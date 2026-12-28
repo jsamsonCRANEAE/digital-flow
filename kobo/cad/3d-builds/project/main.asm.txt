@@ -1,0 +1,33 @@
+partdown 3
+// why: the guitar stands upright with its soundboard to the front, at -Y. Inside, body and neck keep the axes of the workshop drawing
+assembly "Kobo OM guitar" {
+  use body = assembly("body.asm")
+  use neck = assembly("neck_assembly.asm")
+  use bolt_1 = part("neck_bolt.part")
+  use washer_1 = part("washer.part")
+  use bolt_2 = part("neck_bolt.part")
+  use washer_2 = part("washer.part")
+  use string_6 = part("string_6.part")
+  use string_5 = part("string_5.part")
+  use string_4 = part("string_4.part")
+  use string_3 = part("string_3.part")
+  use string_2 = part("string_2.part")
+  use string_1 = part("string_1.part")
+
+  // Upright, with the tail at z = 0
+  frame upright = place(origin: [0, 0, 495 mm], z: [0, -1, 0], x: [0, 0, 1])
+  joint stand = fixed(upright, body.soundboard.seat, same_way: true)
+
+  // The neck leans back 1.20 degrees and is held by two bolts, no glue
+  joint neck_joint = fixed(body.soundboard.neck_seat, neck.neck.seat, same_way: true)
+  joint washer_1_fit = fixed(body.soundboard.seat, washer_1.seat, same_way: true, offset_a: place(origin: [-42.6 mm, 0, -23.605 mm], z: [1, 0, 0], x: [0, 1, 0]))
+  joint bolt_1_fit = fixed(body.soundboard.seat, bolt_1.seat, same_way: true, offset_a: place(origin: [-42.6 mm, 0, -23.605 mm], z: [1, 0, 0], x: [0, 1, 0]))
+  joint washer_2_fit = fixed(body.soundboard.seat, washer_2.seat, same_way: true, offset_a: place(origin: [-42.6 mm, 0, -53.599 mm], z: [1, 0, 0], x: [0, 1, 0]))
+  joint bolt_2_fit = fixed(body.soundboard.seat, bolt_2.seat, same_way: true, offset_a: place(origin: [-42.6 mm, 0, -53.599 mm], z: [1, 0, 0], x: [0, 1, 0]))
+  joint string_6_fit = fixed(body.soundboard.seat, string_6.seat, same_way: true)
+  joint string_5_fit = fixed(body.soundboard.seat, string_5.seat, same_way: true)
+  joint string_4_fit = fixed(body.soundboard.seat, string_4.seat, same_way: true)
+  joint string_3_fit = fixed(body.soundboard.seat, string_3.seat, same_way: true)
+  joint string_2_fit = fixed(body.soundboard.seat, string_2.seat, same_way: true)
+  joint string_1_fit = fixed(body.soundboard.seat, string_1.seat, same_way: true)
+}

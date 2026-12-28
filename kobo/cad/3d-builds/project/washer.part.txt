@@ -1,0 +1,11 @@
+partdown 3
+part "Washer" {
+  material "Zinc-plated steel" (density: 7850 kg/m3)
+  color "#8b8f94"
+  bought
+  designation "1/4 in washer, 18 mm across"
+
+  sketch plan on xy { ring = circle(d: 18 mm) - circle(d: 7 mm) }
+  ring = extrude(plan, 1.5 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

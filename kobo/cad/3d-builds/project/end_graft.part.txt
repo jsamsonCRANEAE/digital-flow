@@ -1,0 +1,31 @@
+partdown 3
+// why: a wedge, 20 mm wide at the top and 14 mm at the back, so it closes both joints as it is pushed in
+part "End graft" {
+  material "Hard maple" (density: 705 kg/m3, modulus: 12.6 GPa)
+  color "#ecd9b0"
+  made by saw then "hand planing"
+  or made by cnc_router then grind
+
+  use top = part("soundboard.part")
+  sketch wedge_plan on xz(480 mm) { wedge = polygon([[-10 mm, 0], [10 mm, 0], [7 mm, -99 mm], [7 mm, -120 mm], [-7 mm, -120 mm], [-7 mm, -99 mm]]) }
+  wedge = extrude(wedge_plan, 20 mm)
+
+  // Bent to the curve of the tail, as thick as the sides
+  sketch curve_plan on xy(-140 mm) { band = spline(top.body_edge) - spline(top.bound_edge) }
+  curve = cut(curve_plan, outside: true)
+
+  // Stops under the top binding
+  sketch top_ledge_section on yz { over = path([-247.5 mm, -1.98 mm], arc([92.5 mm, -9.569 mm], through: [-77.5 mm, -3.876 mm]), line([92.5 mm, 40 mm]), line([-247.5 mm, 40 mm])) }
+  top_ledge = cut(top_ledge_section, axis: y, at: -247.5 mm)
+
+  // Stops over the back binding
+  sketch back_ledge_section on yz { under = path([-422.527 mm, -99.575 mm], line([-422.527 mm, -170 mm]), line([97.473 mm, -170 mm]), line([97.473 mm, -69.894 mm]), arc([-422.527 mm, -99.575 mm], through: [-162.527 mm, -92.173 mm])) }
+  back_ledge = cut(back_ledge_section, axis: y, at: -422.527 mm)
+
+  // Reamed for the strap pin, half way down
+  sketch pin_plan on xz(500 mm) { pin = circle(d: 8 mm, center: [0, -50 mm]) }
+  pin_hole = cut(pin_plan)
+
+  // The guitar's own axes: x across, y along the strings from the neck joint, z out of the soundboard
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

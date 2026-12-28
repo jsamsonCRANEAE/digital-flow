@@ -1,0 +1,17 @@
+partdown 3
+// why: a low socket head, so a hex key put in through the soundhole passes behind the upper brace, where a spanner has no room
+part "Neck bolt" {
+  material "Zinc-plated steel" (density: 7850 kg/m3)
+  color "#8b8f94"
+  bought
+  designation "1/4-20 x 1 1/4 in button-head socket screw, 5/32 in key"
+
+  // rough: the thread is drawn as a plain rod, and the socket as 2 mm deep
+  sketch head_side on xz { dome = path([0, 0], line([5.55 mm, 0]), line([5.55 mm, -0.6 mm]), arc([2.9 mm, -3.35 mm], through: [4.75 mm, -2.4 mm]), line([0, -3.35 mm])) }
+  button = revolve(head_side, axis: y)
+  sketch rod_plan on xy(-1 mm) { rod = circle(d: 0.25 inch) }
+  rod = extrude(rod_plan, 32.75 mm)
+  sketch key_plan on xy(-1.35 mm) { socket = ngon(6, across: 5/32 inch) }
+  socket = cut(key_plan, depth: 2 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

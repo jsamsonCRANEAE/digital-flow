@@ -1,0 +1,12 @@
+partdown 3
+part "Threaded insert" {
+  material "360 brass"
+  color "#c79a48"
+  bought
+  designation "1/4-20 brass insert for wood, 12.7 mm long"
+
+  // rough: the threads inside and out are left out
+  sketch plan on xy { sleeve = circle(d: 9.5 mm) - circle(d: 6.8 mm) }
+  sleeve = extrude(plan, 12.7 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

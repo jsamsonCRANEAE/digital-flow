@@ -1,0 +1,14 @@
+partdown 3
+// why: a separate piece, put in from the front after the tuner's post has come through from the back. It comes with the tuners
+part "Tuner bushing" {
+  material "Nickel-plated steel" (density: 7850 kg/m3)
+  color "#c8c8c4"
+  bought
+  designation ""
+
+  // Sleeve that fills the 10 mm hole, with a collar on the headplate
+  sketch side_view on xz { sleeve = polygon([[3.1 mm, -14.3 mm], [4.95 mm, -14.3 mm], [4.95 mm, 0.2 mm], [6.4 mm, 0.2 mm], [6.2 mm, 1 mm], [3.8 mm, 2.2 mm], [3.1 mm, 2.2 mm]]) }
+  sleeve = revolve(side_view, axis: y)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

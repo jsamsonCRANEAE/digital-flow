@@ -1,0 +1,26 @@
+partdown 3
+// why: maple with its grain across the guitar; the string balls pull up against it
+part "Bridge plate" {
+  material "Hard maple" (density: 705 kg/m3, modulus: 12.6 GPa)
+  color "#ecd9b0"
+  made by saw then "hand planing" then drill
+  or made by cnc_router then grind
+
+  param thick = 2.4 mm in 2..3 mm "Thickness"
+  use top = part("soundboard.part")
+
+  // Ends cut parallel to the X legs, so it fits between them
+  sketch plan on xy(-20 mm) { plate = polygon([[-44 mm, -273.404 mm], [44 mm, -273.404 mm], [88 mm, -311.404 mm], [-88 mm, -311.404 mm]]) }
+  plate = extrude(plan, 40 mm)
+
+  // Glued to the inside of the top, on its dome
+  sketch dome_section on yz { shell = path([-247.5 mm, 1.12 mm], arc([92.5 mm, -6.469 mm], through: [-77.5 mm, -0.776 mm]), line([92.5 mm, -8.869 mm]), arc([-247.5 mm, -1.28 mm], through: [-77.5 mm, -3.176 mm])) }
+  dome = cut(dome_section, axis: y, at: -247.5 mm, outside: true)
+
+  // Holes for the pins, notched for the strings
+  sketch pin_plan on xy(20 mm) { holes = repeat(circle(d: 4.8 mm), at: top.pins) + slot(from: [-27 mm, -300.904 mm], to: [-27 mm, -297.831 mm], width: 1.546 mm) + slot(from: [-16.2 mm, -300.904 mm], to: [-16.2 mm, -297.971 mm], width: 1.267 mm) + slot(from: [-5.4 mm, -300.904 mm], to: [-5.4 mm, -298.098 mm], width: 1.013 mm) + slot(from: [5.4 mm, -300.904 mm], to: [5.4 mm, -298.294 mm], width: 1 mm) + slot(from: [16.2 mm, -300.904 mm], to: [16.2 mm, -298.498 mm], width: 1 mm) + slot(from: [27 mm, -300.904 mm], to: [27 mm, -298.599 mm], width: 1 mm) }
+  pin_holes = cut(pin_plan)
+
+  // The guitar's own axes: x across, y along the strings from the neck joint, z out of the soundboard
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

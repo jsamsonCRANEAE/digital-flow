@@ -1,0 +1,12 @@
+partdown 3
+part "Strap pin" {
+  material "Gaboon ebony" (density: 955 kg/m3, modulus: 16.9 GPa)
+  color "#2b2523"
+  bought
+  designation "End pin, ebony"
+
+  // rough: the 8 mm shank is a guess; ream the hole to the pin you bought
+  sketch profile on xz { pin = path([0, -19 mm], line([3.7 mm, -19 mm]), line([3.98 mm, 0]), line([5 mm, 0]), line([4 mm, 3 mm]), arc([6.8 mm, 13 mm], through: [4 mm, 9 mm]), arc([6 mm, 15.4 mm], through: [6.9 mm, 14.5 mm]), line([0, 16 mm])) }
+  pin = revolve(profile, axis: y)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

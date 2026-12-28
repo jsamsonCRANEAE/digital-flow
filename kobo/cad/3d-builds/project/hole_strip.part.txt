@@ -1,0 +1,15 @@
+partdown 3
+// why: keeps the thin top beside the soundhole from cracking
+part "Soundhole strip" {
+  material "Sitka spruce" (density: 425 kg/m3, modulus: 11 GPa)
+  color "#eed3a3"
+  made by saw then "hand planing"
+  or made by saw then cnc_router
+
+  // 98 mm long, 20 wide and 2 thick; it bends to the dome as it is glued
+  sketch plan on xz { strip = path([-49 mm, 0.158 mm], arc([49 mm, 0.158 mm], through: [0, 0]), line([49 mm, 2.158 mm]), arc([-49 mm, 2.158 mm], through: [0, 2 mm])) }
+  strip = extrude(plan, 20 mm, both: true)
+  soft = chamfer(edges(strip.side(seg[2]), strip.start + strip.end), 1 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

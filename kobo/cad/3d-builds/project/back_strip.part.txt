@@ -1,0 +1,23 @@
+partdown 3
+// why: a cleat of spruce with its grain across the seam, so the glued back joint is held. It is cut away where the braces cross
+part "Back seam strip" {
+  material "Sitka spruce" (density: 425 kg/m3, modulus: 11 GPa)
+  color "#eed3a3"
+  made by saw then "hand planing"
+  or made by saw then cnc_router
+
+  param piece: count = 0 in 0..4 "Which piece, from the neck"
+  let from_y = [-41.9 mm, -66.2 mm, -174.2 mm, -304.2 mm, -414.2 mm][piece]
+  let to_y = [-57.6 mm, -165.6 mm, -295.6 mm, -405.6 mm, -473.1 mm][piece]
+
+  // 18 mm wide, between the blocks and the four back braces
+  sketch plan on xy(-140 mm) { strip = rect(18 mm, from_y - to_y, center: [0, (from_y + to_y) / 2]) }
+  strip = extrude(plan, 90 mm)
+
+  // 2.5 mm thick, on the dome of the back
+  sketch dome_section on yz { shell = path([-422.527 mm, -100.475 mm], arc([97.473 mm, -70.794 mm], through: [-162.527 mm, -93.073 mm]), line([97.473 mm, -73.294 mm]), arc([-422.527 mm, -102.975 mm], through: [-162.527 mm, -95.573 mm])) }
+  dome = cut(dome_section, axis: y, at: -422.527 mm, outside: true)
+
+  // The guitar's own axes: x across, y along the strings from the neck joint, z out of the soundboard
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

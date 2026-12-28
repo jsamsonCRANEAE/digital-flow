@@ -1,0 +1,42 @@
+partdown 3
+// why: quartersawn spruce with the grain running along it, its foot sanded to the dome of the plate
+part "Upper brace" {
+  material "Sitka spruce" (density: 425 kg/m3, modulus: 11 GPa)
+  color "#eed3a3"
+  made by "splitting" then saw then "hand planing" then carve
+  or made by saw then cnc_router
+
+  param length = 250.619 mm "Length"
+  param width = 9.5 mm in 5..12 mm "Width"
+  param height = 16 mm in 6..20 mm "Height"
+  param dome = 7620 mm "Dome radius of the plate"
+
+  param start_cut = 1 mm in 0.1..6 mm "Taken off the first end"
+  param start_skew = 0 deg "Slant of the first end"
+  param end_cut = 1 mm in 0.1..6 mm "Taken off the last end"
+  param end_skew = 0 deg "Slant of the last end"
+
+  // The foot rises toward the ends as the plate does
+  let foot = formula(t, is: length * length * (t - 0.5) * (t - 0.5) / (2 * dome))
+
+  // Side view, as carved
+  sketch side_view on xz { side = path([-length / 2, foot(0)], line([length * -0.5000, foot(0) + 2.5 mm]), spline([[length * -0.4800, foot(0.02) + height * 0.1895], [length * -0.4550, foot(0.045) + height * 0.3625], [length * -0.4200, foot(0.08) + height * 0.5743], [length * -0.3800, foot(0.12) + height * 0.7944], [length * -0.3400, foot(0.16) + height * 1.0000]]), arc([length * 0.3400, foot(0.84) + height * 1.0000], through: [length * 0.0000, foot(0.5) + height * 1.0000]), spline([[length * 0.3800, foot(0.88) + height * 0.7944], [length * 0.4200, foot(0.92) + height * 0.5743], [length * 0.4550, foot(0.955) + height * 0.3625], [length * 0.4800, foot(0.98) + height * 0.1895], [length * 0.5000, foot(1) + 2.5 mm]]), line([length / 2, foot(1)]), arc([-length / 2, foot(0)], through: [0, 0])) }
+  bar = extrude(side_view, width, both: true)
+
+  // The top is rounded with a plane, for less weight where it does least
+  crown = fillet(edges(bar.side(seg[1]) + bar.side(seg[2]) + bar.side(seg[3]), bar.start + bar.end), min(width * 0.3, 2 mm))
+
+  // Both ends are cut to the line of the side, and stop short of it
+  sketch end_plan on xy(-5 mm) {
+    first = rect(20 mm, 40 mm, center: [start_cut - length / 2 - 10 mm / cos(start_skew), 0], turn: start_skew)
+    last = rect(20 mm, 40 mm, center: [length / 2 - end_cut + 10 mm / cos(end_skew), 0], turn: end_skew)
+  }
+  ends = cut(end_plan, both: true, depth: 60 mm)
+
+  // Way in for the truss rod key, its middle 5 mm above the foot
+  sketch key_plan on xz { key = circle(d: 8 mm, center: [0, 5 mm]) }
+  key_hole = cut(key_plan)
+
+  // Middle of the foot; z points into the body
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

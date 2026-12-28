@@ -198,3 +198,20 @@ Known and not hidden:
 - On the neck blank bench the slope of the head starts at the nut line, so that the picture stays simple. On real wood it starts 5 mm further, and the nut stands on that flat. The steps say so.
 - The shop does by itself: opening the body for the neck, flattening the top under the end of the fretboard, the hole for the strap pin, the sole of the plane, sawing out the back of the head.
 - How fast tools take wood, how far a split runs, how hard a hand presses: our estimates, marked E, and nobody has measured them.
+
+## 14. The solid model and the bridge by itself
+
+The guitar also exists as an editable solid model (`docs/3D_BUILDS.md`). The program's exact check finds no two of its 132 parts in the same place. Its bridge was then solved alone, with the real slot, pin holes and string notches (`fea/bridge.py`): ebony with its grain across the guitar, glued to the movement of the X-braced Sitka top, pulled by six strings with 708 N.
+
+Largest pull across the grain, averaged over a ball of 1 mm radius, and the margin after ten years at pitch (6 MPa, of which 60% is left):
+
+| Place | Saddle fits snugly | Saddle fits loosely |
+|---|---|---|
+| Beside a string, at the edge of its notch | 3.2 MPa, ×1.1 | 3.2 MPa, ×1.1 |
+| Glue line, back edge and wing tips | 2.3 MPa, ×1.6 | 2.2 MPa, ×1.6 |
+| Saddle slot | 2.0 MPa, ×1.8 | 2.6 MPa, ×1.4 |
+| Along the pin holes | 1.8 MPa, ×2.1 | 1.5 MPa, ×2.4 |
+
+- A finer mesh (121,000 parts in place of 92,000) moves these by 4% or less, except in the saddle slot, where the place of the peak changes and it reads 1.5 MPa.
+- **We asked for a margin of 2 and do not have it.** The strength of ebony across its grain is our estimate, and beside the strings the true value cannot be had this way. Break a strip of the real wood before trusting either number.
+- "Snugly" and "loosely" are a turning pair of 480 and 700 N on the walls of the slot. Both are our estimate. A loose saddle costs margin: it is one more reason to fit the bone well.

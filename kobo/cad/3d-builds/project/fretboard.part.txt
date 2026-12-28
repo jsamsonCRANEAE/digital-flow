@@ -1,0 +1,40 @@
+partdown 3
+// why: slots measured from the nut, twelve equal steps to the octave, 645.2 mm scale
+part "Fretboard" {
+  material "Gaboon ebony" (density: 955 kg/m3, modulus: 16.9 GPa)
+  color "#2b2523"
+  made by saw then "hand planing"
+  or made by cnc_router then grind
+
+  param scale = 645.2 mm "Scale length"
+  param nut_y = 357.796 mm "Nut to neck joint"
+  param radius = 406 mm in 250..500 mm "Radius of the playing face"
+
+  // Each slot from the nut: scale x (1 - 2 to the power -n/12)
+  let slot_lines = [[0, nut_y - scale * 0.056126], [0, nut_y - scale * 0.109101], [0, nut_y - scale * 0.159104], [0, nut_y - scale * 0.206299], [0, nut_y - scale * 0.250846], [0, nut_y - scale * 0.292893], [0, nut_y - scale * 0.332580], [0, nut_y - scale * 0.370039], [0, nut_y - scale * 0.405396], [0, nut_y - scale * 0.438769], [0, nut_y - scale * 0.470268], [0, nut_y - scale * 0.500000], [0, nut_y - scale * 0.528063], [0, nut_y - scale * 0.554551], [0, nut_y - scale * 0.579552], [0, nut_y - scale * 0.603150], [0, nut_y - scale * 0.625423], [0, nut_y - scale * 0.646447], [0, nut_y - scale * 0.666290], [0, nut_y - scale * 0.685020]]
+
+  // Tapered from 44.5 mm at the nut to 56 at the body and 58.9 at the end
+  sketch plan on xy { board = polygon([[22.25 mm, nut_y], [-22.25 mm, nut_y], [-28 mm, 0], [-29.45 mm, -91.179 mm], [29.45 mm, -91.179 mm], [28 mm, 0]]) }
+  board = extrude(plan, 6.4 mm)
+
+  // Planed to a radius of 406 mm
+  sketch face_plan on xz { over = path([-40 mm, 12 mm], line([-40 mm, 6.4 mm - radius + sqrt(radius * radius - 40 mm * 40 mm)]), arc([40 mm, 6.4 mm - radius + sqrt(radius * radius - 40 mm * 40 mm)], through: [0, 6.4 mm]), line([40 mm, 12 mm])) }
+  face = cut(face_plan)
+
+  // Twenty slots, 0.58 mm wide, sawn level
+  sketch slot_plan on xy(10 mm) { slots = repeat(rect(80 mm, 0.58 mm), at: slot_lines) }
+  fret_slots = cut(slot_plan, depth: 6.4 mm)
+
+  // Seats for the pearl dots
+  sketch dot_plan on xy(10 mm) { dots = repeat(circle(d: 6 mm), at: [[0, 271.273 mm], [0, 210.321 mm], [0, 156.018 mm], [0, 107.64 mm], [0, -8.065 mm], [0, -38.542 mm], [0, -65.693 mm]]) }
+  dot_seats = cut(dot_plan, depth: 4.25 mm)
+  sketch pair_plan on xy(10 mm) { pair = repeat(circle(d: 6 mm), at: [[-13 mm, 44.787 mm], [13 mm, 44.787 mm]]) }
+  pair_seats = cut(pair_plan, depth: 4.458 mm)
+
+  // Side dots on the bass edge, for the player
+  sketch side_plan on yz { side_dots = repeat(circle(d: 2.2 mm), at: [[271.273 mm, 3.97 mm], [210.321 mm, 3.97 mm], [156.018 mm, 3.97 mm], [107.64 mm, 3.97 mm], [44.787 mm, 3.97 mm], [-8.065 mm, 3.97 mm], [-38.542 mm, 3.97 mm], [-65.693 mm, 3.97 mm]]) }
+  side_seats = cut(side_plan, depth: 40 mm, from: 21 mm)
+
+  // The neck's own axes: x across, y along the strings from the neck joint, z out of the face that carries the fretboard
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

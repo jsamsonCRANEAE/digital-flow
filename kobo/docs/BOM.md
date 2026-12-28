@@ -70,7 +70,7 @@ The workbook `shopping/garage_and_first_guitar.xlsx` recalculates when you mark 
 | Fret marker dots, mother-of-pearl | 4 mm $2.59 to 8 mm $3.39; 6 mm falls between | 9 | $2.59–3.39 | [StewMac](https://www.stewmac.com/luthier-tools-and-supplies/materials/inlay-and-pearl/pre-cut-inlays/pearl-dots/) | essential |
 | Side dot material | 2 mm plastic rod, eight dots | 1 | $2.00–5.00 | StewMac or similar | essential |
 | Tuning machines, 3+3 | Grover 102 Rotomatic, nickel | 1 | $57.19–63.49 | [StewMac](https://www.stewmac.com/parts-and-hardware/tuning-machines/solid-peghead-guitar-tuning-machines/grover-original-rotomatics-102-series-33-tuners/) | essential |
-| Neck joint bolts and inserts | Two bolts, inserts, washers | 1 | $5.00–12.00 | Hardware store | essential |
+| Neck joint bolts and inserts | Two 1/4-20 button-head socket screws, 1 1/4 in (5/32 in key), two threaded inserts, two washers | 1 | $5.00–12.00 | Hardware store | essential |
 | Maple dowel, 1/2 in | 12.7 mm across, 300 mm long | 1 | $2.00–5.00 | Hardware store | essential |
 | D'Addario EJ16 phosphor bronze, light | .012-.053, same gauges as the simulator | 1 | $8.99–9.99 | [Dusty Strings, Seattle ($8.99) / national retailers ($9.99)](https://store.dustystrings.com/collections/accessories) | essential |
 | Titebond Original wood glue | 16 oz | 1 | $5.48–6.98 | [Home Depot](https://www.homedepot.com/p/Titebond-16-oz-Original-Wood-Glue-5064/100133256) | essential |

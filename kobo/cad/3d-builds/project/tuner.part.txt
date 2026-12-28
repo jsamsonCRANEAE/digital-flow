@@ -1,0 +1,31 @@
+partdown 3
+// why: the origin is where the post comes out of the face of the head
+part "Tuner" {
+  material "Nickel-plated steel" (density: 7850 kg/m3)
+  color "#c8c8c4"
+  bought
+  designation "Enclosed tuners, 3 + 3, with 10 mm bushings"
+
+  // Button
+  sketch button_plan on xz { bean = spline([[36.2 mm, -20 mm], [35.359 mm, -16.344 mm], [33.233 mm, -13.495 mm], [30.615 mm, -11.827 mm], [28 mm, -11.3 mm], [25.385 mm, -11.827 mm], [22.767 mm, -13.495 mm], [20.641 mm, -16.344 mm], [19.8 mm, -20 mm], [20.641 mm, -23.656 mm], [22.767 mm, -26.505 mm], [25.385 mm, -28.173 mm], [28 mm, -28.7 mm], [30.615 mm, -28.173 mm], [33.233 mm, -26.505 mm], [35.359 mm, -23.656 mm]]) }
+  button = extrude(button_plan, 6.8 mm, both: true)
+  button_soft = fillet(edges(button.start + button.end, button.sides), 2 mm)
+
+  // Housing against the back of the head
+  sketch housing_plan on xy(-25.5 mm) { box = rect(17 mm, 14.5 mm, corner: 3 mm) }
+  housing = extrude(housing_plan, 11 mm)
+  soft = fillet(edges(housing.bottom, housing.sides), 2.5 mm)
+
+  // Post, with the hole for the string
+  sketch post_plan on xy { post = circle(d: 6 mm) }
+  post = extrude(post_plan, 8.6 mm)
+  stem = extrude(post_plan, 15 mm, down: true)
+  post_rim = chamfer(edges(post.top), 0.6 mm)
+  sketch string_plan on yz { hole = circle(d: 1.8 mm, center: [0, 7 mm]) }
+  string_hole = cut(string_plan)
+
+  // Shaft
+  sketch shaft_plan on yz(5 mm) { shaft = circle(d: 4 mm, center: [0, -20 mm]) }
+  shaft = extrude(shaft_plan, 20 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

@@ -1,0 +1,49 @@
+partdown 3
+// why: the two legs of the X are the same bar, one slotted from the top and one from the foot
+part "X brace" {
+  material "Sitka spruce" (density: 425 kg/m3, modulus: 11 GPa)
+  color "#eed3a3"
+  made by "splitting" then saw then "hand planing" then carve
+  or made by saw then cnc_router
+
+  param length = 434.5 mm "Length"
+  param width = 7.9 mm in 5..12 mm "Width"
+  param height = 15.5 mm in 6..20 mm "Height"
+  param dome = 7620 mm "Dome radius of the plate"
+  param over: count = 0 in 0..1 "Slot in the foot (1) or in the top (0)"
+  param start_cut = 1 mm in 0.1..6 mm "Taken off the first end"
+  param start_skew = 0 deg "Slant of the first end"
+  param end_cut = 1 mm in 0.1..6 mm "Taken off the last end"
+  param end_skew = 0 deg "Slant of the last end"
+
+  // The foot rises toward the ends as the plate does
+  let foot = formula(t, is: length * length * (t - 0.5) * (t - 0.5) / (2 * dome))
+
+  // Side view, as carved
+  sketch side_view on xz { side = path([-length / 2, foot(0)], line([length * -0.5000, foot(0) + 2.5 mm]), spline([[length * -0.4800, foot(0.02) + height * 0.1895], [length * -0.4550, foot(0.045) + height * 0.3625], [length * -0.4200, foot(0.08) + height * 0.5743], [length * -0.3800, foot(0.12) + height * 0.7944], [length * -0.3400, foot(0.16) + height * 1.0000]]), arc([length * 0.0000, foot(0.5) + height * 1.0000], through: [length * -0.1700, foot(0.33) + height * 1.0000]), spline([[length * 0.0500, foot(0.55) + height * 0.9990], [length * 0.1000, foot(0.6) + height * 0.9870], [length * 0.1500, foot(0.65) + height * 0.9157], [length * 0.2000, foot(0.7) + height * 0.7266], [length * 0.2600, foot(0.76) + height * 0.5500], [length * 0.3200, foot(0.82) + height * 0.7266], [length * 0.3600, foot(0.86) + height * 0.7974], [length * 0.4000, foot(0.9) + height * 0.6661], [length * 0.4400, foot(0.94) + height * 0.4540], [length * 0.4700, foot(0.97) + height * 0.2618], [length * 0.5000, foot(1) + 2.5 mm]]), line([length / 2, foot(1)]), arc([-length / 2, foot(0)], through: [0, 0])) }
+  bar = extrude(side_view, width, both: true)
+
+  // The top is rounded with a plane, for less weight where it does least
+  crown = fillet(edges(bar.side(seg[1]) + bar.side(seg[2]) + bar.side(seg[3]), bar.start + bar.end), min(width * 0.3, 2 mm))
+
+  // Both ends are cut to the line of the side, and stop short of it
+  sketch end_plan on xy(-5 mm) {
+    first = rect(20 mm, 40 mm, center: [start_cut - length / 2 - 10 mm / cos(start_skew), 0], turn: start_skew)
+    last = rect(20 mm, 40 mm, center: [length / 2 - end_cut + 10 mm / cos(end_skew), 0], turn: end_skew)
+  }
+  ends = cut(end_plan, both: true, depth: 60 mm)
+
+  // rough: left square for 46 mm round the crossing, where the 3 mm cap is glued on before carving
+  sketch land_plan on xy(6 mm) { land = rect([46 mm, 16 mm][over], width, center: [-32.25 mm, 0]) }
+  land = extrude(land_plan, height - 5.9 mm)
+
+  // Half-lap for the other leg, which crosses at 98 degrees, with 0.1 mm of play
+  sketch lap_plan on xy { lap = rect(width + 0.1 mm, 40 mm, center: [-32.25 mm, 0], turn: [8 deg, -8 deg][over]) }
+  lap = cut(lap_plan, from: [-20 mm, -height / 2][over], depth: [20 mm - height / 2, 30 mm][over])
+
+  // The cap over the crossing is glued here
+  frame cap_seat = place(origin: [0, 0, height + 0.25 mm], z: [0, 0, 1], x: [1, 0, 0])
+
+  // Middle of the foot; z points into the body
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

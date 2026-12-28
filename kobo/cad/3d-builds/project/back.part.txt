@@ -1,0 +1,20 @@
+partdown 3
+part "Back" {
+  material "East Indian rosewood" (density: 855 kg/m3, modulus: 12.3 GPa)
+  color "#51302a"
+  made by saw then "hand planing"
+  or made by cnc_router then grind
+
+  use top = part("soundboard.part")
+
+  // Two bookmatched leaves, sawn to the outline inside the binding
+  sketch plan on xy(-140 mm) { outline = spline(top.bound_edge) }
+  leaf = extrude(plan, 90 mm)
+
+  // 2.6 mm thick, braced in a dish to a dome of 4.57 m radius, 86 mm behind the top at the neck and 105 mm at the tail
+  sketch dome_section on yz { shell = path([-422.527 mm, -105.575 mm], arc([97.473 mm, -75.894 mm], through: [-162.527 mm, -98.173 mm]), line([97.473 mm, -73.294 mm]), arc([-422.527 mm, -102.975 mm], through: [-162.527 mm, -95.573 mm])) }
+  dome = cut(dome_section, axis: y, at: -422.527 mm, outside: true)
+
+  // The guitar's own axes: x across, y along the strings from the neck joint, z out of the soundboard
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

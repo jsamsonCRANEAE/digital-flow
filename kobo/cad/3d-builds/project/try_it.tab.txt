@@ -1,0 +1,759 @@
+{
+ "title": "Try it",
+ "show": "world",
+ "format": "4.160",
+ "physics": 8,
+ "result": "simulated",
+ "place": "workbench",
+ "design": {
+  "at": [
+   0,
+   0,
+   "95.00 mm"
+  ],
+  "turn": [
+   "-15 deg",
+   0,
+   0
+  ],
+  "flexible": [
+   "string_1",
+   "string_2",
+   "string_3",
+   "string_4",
+   "string_5",
+   "string_6"
+  ]
+ },
+ "props": {
+  "stand": {
+   "at": [
+    "design",
+    0,
+    0,
+    0
+   ],
+   "mass": "1.6 kg",
+   "material": "oak",
+   "shapes": [
+    {
+     "tube": [
+      [
+       "-112.00 mm",
+       "150.00 mm",
+       "-3.00 mm"
+      ],
+      [
+       "-112.00 mm",
+       "-18.00 mm",
+       "-3.00 mm"
+      ],
+      [
+       "-112.00 mm",
+       "-32.00 mm",
+       "17.00 mm"
+      ]
+     ],
+     "d": "20 mm",
+     "color": "#6b3f2a",
+     "finish": "fabric"
+    },
+    {
+     "tube": [
+      [
+       "-150.00 mm",
+       "-65.71 mm",
+       "-102.50 mm"
+      ],
+      [
+       "-150.00 mm",
+       "339.98 mm",
+       "6.20 mm"
+      ]
+     ],
+     "d": "26 mm",
+     "color": "#b98a55",
+     "finish": "wood"
+    },
+    {
+     "tube": [
+      [
+       "-150.00 mm",
+       "165.34 mm",
+       "-37.49 mm"
+      ],
+      [
+       "-112.00 mm",
+       "150.00 mm",
+       "-3.00 mm"
+      ]
+     ],
+     "d": "24 mm",
+     "color": "#b98a55",
+     "finish": "wood"
+    },
+    {
+     "tube": [
+      [
+       "-112.00 mm",
+       "150.00 mm",
+       "-3.00 mm"
+      ],
+      [
+       "-60.00 mm",
+       "121.50 mm",
+       "400.00 mm"
+      ]
+     ],
+     "d": "24 mm",
+     "color": "#b98a55",
+     "finish": "wood"
+    },
+    {
+     "tube": [
+      [
+       "112.00 mm",
+       "150.00 mm",
+       "-3.00 mm"
+      ],
+      [
+       "112.00 mm",
+       "-18.00 mm",
+       "-3.00 mm"
+      ],
+      [
+       "112.00 mm",
+       "-32.00 mm",
+       "17.00 mm"
+      ]
+     ],
+     "d": "20 mm",
+     "color": "#6b3f2a",
+     "finish": "fabric"
+    },
+    {
+     "tube": [
+      [
+       "150.00 mm",
+       "-65.71 mm",
+       "-102.50 mm"
+      ],
+      [
+       "150.00 mm",
+       "339.98 mm",
+       "6.20 mm"
+      ]
+     ],
+     "d": "26 mm",
+     "color": "#b98a55",
+     "finish": "wood"
+    },
+    {
+     "tube": [
+      [
+       "150.00 mm",
+       "165.34 mm",
+       "-37.49 mm"
+      ],
+      [
+       "112.00 mm",
+       "150.00 mm",
+       "-3.00 mm"
+      ]
+     ],
+     "d": "24 mm",
+     "color": "#b98a55",
+     "finish": "wood"
+    },
+    {
+     "tube": [
+      [
+       "112.00 mm",
+       "150.00 mm",
+       "-3.00 mm"
+      ],
+      [
+       "60.00 mm",
+       "121.50 mm",
+       "400.00 mm"
+      ]
+     ],
+     "d": "24 mm",
+     "color": "#b98a55",
+     "finish": "wood"
+    },
+    {
+     "tube": [
+      [
+       "-150.00 mm",
+       "328.39 mm",
+       "3.10 mm"
+      ],
+      [
+       "150.00 mm",
+       "328.39 mm",
+       "3.10 mm"
+      ]
+     ],
+     "d": "24 mm",
+     "color": "#b98a55",
+     "finish": "wood"
+    },
+    {
+     "tube": [
+      [
+       "-95.00 mm",
+       "107.50 mm",
+       "392.00 mm"
+      ],
+      [
+       "95.00 mm",
+       "107.50 mm",
+       "392.00 mm"
+      ]
+     ],
+     "d": "24 mm",
+     "color": "#6b3f2a",
+     "finish": "fabric"
+    },
+    {
+     "tube": [
+      [
+       "0.00 mm",
+       "328.39 mm",
+       "3.10 mm"
+      ],
+      [
+       "0.00 mm",
+       "125.50 mm",
+       "392.00 mm"
+      ]
+     ],
+     "d": "24 mm",
+     "color": "#b98a55",
+     "finish": "wood"
+    }
+   ]
+  }
+ },
+ "materials": {
+  "Gaboon ebony": {
+   "like": "oak"
+  },
+  "Bone": {
+   "like": "ceramic"
+  },
+  "Mother of pearl": {
+   "like": "ceramic"
+  }
+ },
+ "grips": {
+  "design": {
+   "kind": "wrap",
+   "at": [
+    0,
+    "-2 mm",
+    "760 mm"
+   ],
+   "from": [
+    1,
+    0.6,
+    0
+   ],
+   "thumb": [
+    0,
+    0,
+    1
+   ]
+  }
+ },
+ "let": {
+  "t6": "112.44 N",
+  "t5": "125.37 N",
+  "t4": "128.84 N",
+  "t3": "134.0 N",
+  "t2": "103.87 N",
+  "t1": "103.51 N"
+ },
+ "camera": {
+  "from": [
+   "22 deg",
+   "8 deg"
+  ],
+  "at": [
+   0,
+   "60 mm",
+   "545 mm"
+  ],
+  "span": "1850 mm"
+ },
+ "scenes": [
+  {
+   "title": "First song",
+   "duration": "24 s",
+   "instrument": [
+    {
+     "string": [
+      [
+       "string_6",
+       "-19.00 mm",
+       "neck.fretboard.nut_y",
+       "0.70 mm"
+      ],
+      [
+       "string_6",
+       "-27.00 mm",
+       "-292.00 mm",
+       "17.72 mm"
+      ]
+     ],
+     "d": "string_6.gauge",
+     "material": "wound steel",
+     "tension": "t6",
+     "frets": [
+      0,
+      1,
+      0
+     ],
+     "notes": [
+      0
+     ]
+    },
+    {
+     "string": [
+      [
+       "string_5",
+       "-11.40 mm",
+       "neck.fretboard.nut_y",
+       "0.80 mm"
+      ],
+      [
+       "string_5",
+       "-16.20 mm",
+       "-291.30 mm",
+       "17.87 mm"
+      ]
+     ],
+     "d": "string_5.gauge",
+     "material": "wound steel",
+     "tension": "t5",
+     "frets": [
+      0,
+      1,
+      0
+     ],
+     "notes": [
+      0
+     ]
+    },
+    {
+     "string": [
+      [
+       "string_4",
+       "-3.80 mm",
+       "neck.fretboard.nut_y",
+       "0.81 mm"
+      ],
+      [
+       "string_4",
+       "-5.40 mm",
+       "-290.50 mm",
+       "17.75 mm"
+      ]
+     ],
+     "d": "string_4.gauge",
+     "material": "wound steel",
+     "tension": "t4",
+     "frets": [
+      0,
+      1,
+      0
+     ],
+     "notes": [
+      0
+     ]
+    },
+    {
+     "string": [
+      [
+       "string_3",
+       "3.80 mm",
+       "neck.fretboard.nut_y",
+       "0.71 mm"
+      ],
+      [
+       "string_3",
+       "5.40 mm",
+       "-290.01 mm",
+       "17.37 mm"
+      ]
+     ],
+     "d": "string_3.gauge * 0.953",
+     "material": "steel",
+     "tension": "t3",
+     "frets": [
+      0,
+      1,
+      0
+     ],
+     "notes": [
+      0
+     ]
+    },
+    {
+     "string": [
+      [
+       "string_2",
+       "11.40 mm",
+       "neck.fretboard.nut_y",
+       "0.47 mm"
+      ],
+      [
+       "string_2",
+       "16.20 mm",
+       "-290.00 mm",
+       "16.70 mm"
+      ]
+     ],
+     "d": "string_2.gauge",
+     "material": "steel",
+     "tension": "t2",
+     "frets": [
+      0,
+      1,
+      0
+     ],
+     "notes": [
+      0,
+      1
+     ]
+    },
+    {
+     "string": [
+      [
+       "string_1",
+       "19.00 mm",
+       "neck.fretboard.nut_y",
+       "0.14 mm"
+      ],
+      [
+       "string_1",
+       "27.00 mm",
+       "-289.05 mm",
+       "15.80 mm"
+      ]
+     ],
+     "d": "string_1.gauge",
+     "material": "steel",
+     "tension": "t1",
+     "frets": [
+      0,
+      1,
+      0
+     ],
+     "notes": [
+      0,
+      1,
+      5,
+      7,
+      8
+     ]
+    }
+   ],
+   "expect": [
+    "design on stand",
+    "design stays upright",
+    "travel of design under 6 mm"
+   ],
+   "inputs": [
+    "480 mm <= body.back.zsize <= 500 mm",
+    "370 mm <= all.xsize <= 395 mm"
+   ],
+   "steps": [
+    {
+     "t": "0.3 s",
+     "for": "2.6 s",
+     "play": "1 2 3 4 5 7 - - - - - -",
+     "button": "Strum it"
+    },
+    {
+     "t": "4 s",
+     "for": "18 s",
+     "play": "2+9 - 9 - 10 - - - 9 - 9 - 10 - - - 2+9 - 10 - 11 - 10 - 9 - 10 9 3+8 - - - 1+7 - 6 - 7 - 8 - 7 - 7 6 1+5 - - -",
+     "button": "Play Sakura"
+    },
+    {
+     "t": "4 s",
+     "for": "1.6 s",
+     "camera": {
+      "from": [
+       "12 deg",
+       "7 deg"
+      ],
+      "at": [
+       0,
+       "80 mm",
+       "570 mm"
+      ],
+      "span": "1300 mm"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Tune it up",
+   "duration": "4 s",
+   "instrument": [
+    {
+     "string": [
+      [
+       "string_6",
+       "-19.00 mm",
+       "neck.fretboard.nut_y",
+       "0.70 mm"
+      ],
+      [
+       "string_6",
+       "-27.00 mm",
+       "-292.00 mm",
+       "17.72 mm"
+      ]
+     ],
+     "d": "string_6.gauge",
+     "material": "wound steel",
+     "tension": "t6",
+     "frets": [
+      0,
+      1,
+      0
+     ],
+     "notes": [
+      0
+     ]
+    },
+    {
+     "string": [
+      [
+       "string_5",
+       "-11.40 mm",
+       "neck.fretboard.nut_y",
+       "0.80 mm"
+      ],
+      [
+       "string_5",
+       "-16.20 mm",
+       "-291.30 mm",
+       "17.87 mm"
+      ]
+     ],
+     "d": "string_5.gauge",
+     "material": "wound steel",
+     "tension": "t5",
+     "frets": [
+      0,
+      1,
+      0
+     ],
+     "notes": [
+      0
+     ]
+    },
+    {
+     "string": [
+      [
+       "string_4",
+       "-3.80 mm",
+       "neck.fretboard.nut_y",
+       "0.81 mm"
+      ],
+      [
+       "string_4",
+       "-5.40 mm",
+       "-290.50 mm",
+       "17.75 mm"
+      ]
+     ],
+     "d": "string_4.gauge",
+     "material": "wound steel",
+     "tension": "t4 * p4 / 100",
+     "frets": [
+      0,
+      1,
+      0
+     ],
+     "notes": [
+      0
+     ]
+    },
+    {
+     "string": [
+      [
+       "string_3",
+       "3.80 mm",
+       "neck.fretboard.nut_y",
+       "0.71 mm"
+      ],
+      [
+       "string_3",
+       "5.40 mm",
+       "-290.01 mm",
+       "17.37 mm"
+      ]
+     ],
+     "d": "string_3.gauge * 0.953",
+     "material": "steel",
+     "tension": "t3 * p3 / 100",
+     "frets": [
+      0,
+      1,
+      0
+     ],
+     "notes": [
+      0
+     ]
+    },
+    {
+     "string": [
+      [
+       "string_2",
+       "11.40 mm",
+       "neck.fretboard.nut_y",
+       "0.47 mm"
+      ],
+      [
+       "string_2",
+       "16.20 mm",
+       "-290.00 mm",
+       "16.70 mm"
+      ]
+     ],
+     "d": "string_2.gauge",
+     "material": "steel",
+     "tension": "t2 * p2 / 100",
+     "frets": [
+      0,
+      1,
+      0
+     ],
+     "notes": [
+      0,
+      1
+     ]
+    },
+    {
+     "string": [
+      [
+       "string_1",
+       "19.00 mm",
+       "neck.fretboard.nut_y",
+       "0.14 mm"
+      ],
+      [
+       "string_1",
+       "27.00 mm",
+       "-289.05 mm",
+       "15.80 mm"
+      ]
+     ],
+     "d": "string_1.gauge",
+     "material": "steel",
+     "tension": "t1 * p1 / 100",
+     "frets": [
+      0,
+      1,
+      0
+     ],
+     "notes": [
+      0,
+      1,
+      5,
+      7,
+      8
+     ]
+    }
+   ],
+   "expect": [
+    "design on stand"
+   ],
+   "sliders": [
+    {
+     "name": "Tune D",
+     "id": "p4",
+     "range": [
+      60,
+      115
+     ],
+     "value": 78.0,
+     "step": 0.5,
+     "unit": "% of pitch",
+     "on": "neck.tuner_4"
+    },
+    {
+     "name": "Tune G",
+     "id": "p3",
+     "range": [
+      60,
+      115
+     ],
+     "value": 88.0,
+     "step": 0.5,
+     "unit": "% of pitch",
+     "on": "neck.tuner_3"
+    },
+    {
+     "name": "Tune B",
+     "id": "p2",
+     "range": [
+      60,
+      115
+     ],
+     "value": 82.0,
+     "step": 0.5,
+     "unit": "% of pitch",
+     "on": "neck.tuner_2"
+    },
+    {
+     "name": "Tune high E",
+     "id": "p1",
+     "range": [
+      60,
+      115
+     ],
+     "value": 75.0,
+     "step": 0.5,
+     "unit": "% of pitch",
+     "on": "neck.tuner_1"
+    }
+   ],
+   "inputs": [
+    "370 mm <= all.xsize <= 395 mm"
+   ],
+   "camera": {
+    "from": [
+     "8 deg",
+     "7 deg"
+    ],
+    "at": [
+     0,
+     "250 mm",
+     "1012 mm"
+    ],
+    "span": "470 mm"
+   },
+   "readouts": [
+    {
+     "name": "Pull of the strings",
+     "text": "{t6 + t5 + t4 * p4 / 100 + t3 * p3 / 100 + t2 * p2 / 100 + t1 * p1 / 100 as force}"
+    }
+   ],
+   "steps": [
+    {
+     "t": "0.3 s",
+     "for": "2.6 s",
+     "play": "1 2 3 4 5 7 - - - - - -",
+     "button": "Strum it"
+    }
+   ]
+  }
+ ]
+}

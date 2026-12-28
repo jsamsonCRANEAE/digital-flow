@@ -1,0 +1,27 @@
+partdown 3
+// why: medium wire, 2.5 mm wide and 1.15 mm high, bent to the radius of the fretboard
+part "Fret" {
+  material "Nickel silver" (density: 8700 kg/m3, modulus: 130 GPa, yield: 200 MPa)
+  color "#c8c8c4"
+  made by saw then bend then grind
+  or made by saw then bend then grind, material "304 stainless"
+
+  param length = 50 mm in 40..60 mm "Length"
+  param radius = 406 mm in 250..500 mm "Radius of the playing face"
+  let half = asin(length / 2 / radius)
+
+  // Crown and tang, swept over the curve of the board
+  frame first_end = place(origin: [0, 0, -radius], z: [cos(half), 0, sin(half)], x: [0, 1, 0])
+  sketch wire_plan on first_end {
+    crown = path([-1.25 mm, radius], line([1.25 mm, radius]), arc([-1.25 mm, radius], through: [0, radius + 1.15 mm]))
+    tang = rect(0.54 mm, 1.8 mm, center: [0, radius - 0.7 mm])
+    wire = crown + tang
+  }
+  wire = revolve(wire_plan, axis: x, angle: 2 * half)
+
+  // Ends filed back so they don't catch the hand
+  sketch bevel_plan on xz { ends = polygon([[length / 2, 0.3 mm - length * length / 8 / radius], [length / 2 + 3 mm, 0], [length / 2 + 3 mm, 4 mm], [length / 2 - 0.7 mm, 1.6 mm - length * length / 8 / radius]]) + polygon([[-length / 2, 0.3 mm - length * length / 8 / radius], [-length / 2 - 3 mm, 0], [-length / 2 - 3 mm, 4 mm], [-length / 2 + 0.7 mm, 1.6 mm - length * length / 8 / radius]]) }
+  bevel = cut(bevel_plan)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

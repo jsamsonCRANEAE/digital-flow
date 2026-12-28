@@ -1,0 +1,23 @@
+partdown 3
+// why: six strips glued across the inside of each side should stop a crack from running on
+part "Side tape" {
+  material "Cotton tape" (density: 500 kg/m3)
+  color "#e2dccb"
+  made by cut then glue
+  or made by saw then glue, material "Sitka spruce" (density: 425 kg/m3)
+
+  use top = part("soundboard.part")
+  param piece: count = 0 in 0..5 "Which strip, from the neck"
+  let tape_edge = [[0, -2.4 mm], [31.071 mm, -2.673 mm], [61.904 mm, -6.212 mm], [90.907 mm, -17.036 mm], [114.856 mm, -36.578 mm], [130.984 mm, -63.001 mm], [139.217 mm, -92.865 mm], [138.708 mm, -123.83 mm], [131.412 mm, -154.005 mm], [122.352 mm, -183.726 mm], [118.778 mm, -214.429 mm], [128.273 mm, -243.803 mm], [145.559 mm, -269.592 mm], [162.832 mm, -295.408 mm], [176.849 mm, -323.113 mm], [186.129 mm, -352.72 mm], [189.12 mm, -383.592 mm], [185.153 mm, -414.328 mm], [172.036 mm, -442.316 mm], [150.263 mm, -464.296 mm], [122.865 mm, -478.757 mm], [92.921 mm, -486.917 mm], [62.109 mm, -490.826 mm], [31.072 mm, -492.296 mm], [0, -492.6 mm], [-31.072 mm, -492.296 mm], [-62.109 mm, -490.826 mm], [-92.921 mm, -486.917 mm], [-122.865 mm, -478.757 mm], [-150.263 mm, -464.296 mm], [-172.036 mm, -442.316 mm], [-185.153 mm, -414.328 mm], [-189.12 mm, -383.592 mm], [-186.129 mm, -352.72 mm], [-176.849 mm, -323.113 mm], [-162.832 mm, -295.408 mm], [-145.559 mm, -269.592 mm], [-128.273 mm, -243.803 mm], [-118.778 mm, -214.429 mm], [-122.352 mm, -183.726 mm], [-131.412 mm, -154.005 mm], [-138.708 mm, -123.83 mm], [-139.217 mm, -92.865 mm], [-130.984 mm, -63.001 mm], [-114.856 mm, -36.578 mm], [-90.907 mm, -17.036 mm], [-61.904 mm, -6.212 mm], [-31.071 mm, -2.673 mm]]
+  let middle = [[103.937 mm, -25.495 mm], [138.393 mm, -127.594 mm], [121.185 mm, -225.665 mm], [178.106 mm, -325.398 mm], [177.262 mm, -434.622 mm], [116.519 mm, -481.295 mm]][piece]
+  let along = [-39.04 deg, -100.07 deg, -74.58 deg, -68.20 deg, -119.33 deg, -161.98 deg][piece]
+  let front = [-18.223 mm, -16.48 mm, -15.274 mm, -16.76 mm, -18.64 mm, -18.758 mm][piece]
+  let rear = [-69.109 mm, -75.947 mm, -81.724 mm, -83.07 mm, -84.12 mm, -85.711 mm][piece]
+
+  // rough: 15 mm wide and 0.3 mm thick; the drawing gives only where they go. Their ends really run under the linings
+  sketch plan on xy(rear) { tape = (spline(top.bound_edge) - spline(tape_edge)) & rect(15 mm, 12 mm, center: middle, turn: along) }
+  tape = extrude(plan, front - rear)
+
+  // The guitar's own axes: x across, y along the strings from the neck joint, z out of the soundboard
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

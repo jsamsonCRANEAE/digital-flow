@@ -1,0 +1,19 @@
+partdown 3
+// why: 362 mm long, from 27 mm behind the nut to 31 mm inside the body; its nut end is wider
+part "Truss rod" {
+  material "1018 steel"
+  color "#26211f"
+  bought
+  designation "Two-way truss rod, low profile, 362 mm"
+
+  // rough: the bars and threads inside are left out; this is the space the rod takes
+  sketch bar_plan on xy(-10.15 mm) { bar = rect(6.35 mm, 308 mm, center: [0, 176.8 mm]) + rect(9.5 mm, 54 mm, center: [0, -4.2 mm]) }
+  bar = extrude(bar_plan, 9.5 mm)
+
+  // Socket for a 4 mm key, reached through the soundhole
+  sketch socket_plan on xz(31.2 mm) { socket = move(ngon(6, across: 4 mm), by: [0, -5.4 mm]) }
+  socket = cut(socket_plan, depth: 8 mm)
+
+  // The neck's own axes: x across, y along the strings from the neck joint, z out of the face that carries the fretboard
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

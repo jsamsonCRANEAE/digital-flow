@@ -1,0 +1,11 @@
+partdown 3
+part "Fret dot" {
+  material "Mother of pearl" (density: 2700 kg/m3)
+  color "#e6ebe6"
+  bought
+  designation "Pearl dot 6 mm"
+
+  sketch plan on xy { disc = circle(d: 6 mm) }
+  dot = extrude(plan, 0.65 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

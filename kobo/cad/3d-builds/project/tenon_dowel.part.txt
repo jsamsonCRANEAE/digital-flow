@@ -1,0 +1,20 @@
+partdown 3
+// why: gives the inserts cross-grain wood to bite, because threads in end grain pull out. It goes in from the top and is cut level with the floor of the rod groove, 10.2 mm down
+part "Tenon dowel" {
+  material "Hard maple" (density: 705 kg/m3, modulus: 12.6 GPa)
+  color "#ecd9b0"
+  made by saw then drill
+  or bought
+
+  sketch plan on xy(-67 mm) { rod = circle(d: 12.7 mm, center: [0, -12.5 mm]) }
+  rod = extrude(plan, 56.8 mm)
+
+  // Holes for the threaded inserts and the ends of the bolts
+  sketch insert_plan on xz(25 mm) { inserts = repeat(circle(d: 9.5 mm), at: [[0, -24 mm], [0, -54 mm]]) }
+  insert_holes = cut(insert_plan, depth: 12.7 mm)
+  sketch bolt_plan on xz(25 mm) { bolts = repeat(circle(d: 6.8 mm), at: [[0, -24 mm], [0, -54 mm]]) }
+  bolt_holes = cut(bolt_plan, depth: 15.5 mm)
+
+  // The neck's own axes: x across, y along the strings from the neck joint, z out of the face that carries the fretboard
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

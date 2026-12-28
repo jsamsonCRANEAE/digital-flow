@@ -1,0 +1,12 @@
+partdown 3
+part "Mark ring" {
+  material "Mother of pearl" (density: 2700 kg/m3)
+  color "#e6ebe6"
+  made by saw then "filing"
+  or made by laser
+
+  param radius = 13 mm in 4..14 mm "Outer radius"
+  sketch plan on xy { ring = circle(r: radius) - circle(r: radius - 1 mm) }
+  ring = extrude(plan, 0.5 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

@@ -1,0 +1,58 @@
+partdown 3
+// why: outline, domes and thickness are the workshop's own drawing
+part "Soundboard" {
+  material "Sitka spruce" (density: 425 kg/m3, modulus: 11 GPa)
+  color "#e4c48f"
+  made by saw then "hand planing"
+  or made by cnc_router then grind
+
+  param hole_d = 100 mm in 90..104 mm "Soundhole"
+  param rosette_deep = 1.5 mm in 1..1.8 mm "Rosette channel depth"
+  let body_edge = [[0, 0], [31.385 mm, -0.284 mm], [62.526 mm, -3.891 mm], [91.833 mm, -14.803 mm], [116.149 mm, -34.4 mm], [132.702 mm, -60.929 mm], [141.382 mm, -90.996 mm], [141.357 mm, -122.278 mm], [134.285 mm, -152.825 mm], [125.074 mm, -182.829 mm], [121.13 mm, -213.803 mm], [130.802 mm, -243.43 mm], [148.392 mm, -269.398 mm], [165.708 mm, -295.561 mm], [179.664 mm, -323.647 mm], [188.762 mm, -353.638 mm], [191.503 mm, -384.848 mm], [187.221 mm, -415.857 mm], [173.76 mm, -444.034 mm], [151.725 mm, -466.2 mm], [124.078 mm, -480.864 mm], [93.852 mm, -489.184 mm], [62.736 mm, -493.185 mm], [31.387 mm, -494.689 mm], [0, -495 mm], [-31.387 mm, -494.689 mm], [-62.736 mm, -493.185 mm], [-93.852 mm, -489.184 mm], [-124.078 mm, -480.864 mm], [-151.725 mm, -466.2 mm], [-173.76 mm, -444.034 mm], [-187.221 mm, -415.857 mm], [-191.503 mm, -384.848 mm], [-188.762 mm, -353.638 mm], [-179.664 mm, -323.647 mm], [-165.708 mm, -295.561 mm], [-148.392 mm, -269.398 mm], [-130.802 mm, -243.43 mm], [-121.13 mm, -213.803 mm], [-125.074 mm, -182.829 mm], [-134.285 mm, -152.825 mm], [-141.357 mm, -122.278 mm], [-141.382 mm, -90.996 mm], [-132.702 mm, -60.929 mm], [-116.149 mm, -34.4 mm], [-91.833 mm, -14.803 mm], [-62.526 mm, -3.891 mm], [-31.385 mm, -0.284 mm]]
+  let bound_edge = [[0, -2.1 mm], [31.11 mm, -2.375 mm], [61.981 mm, -5.922 mm], [91.023 mm, -16.757 mm], [115.018 mm, -36.305 mm], [131.199 mm, -62.742 mm], [139.489 mm, -92.632 mm], [139.041 mm, -123.636 mm], [131.772 mm, -153.858 mm], [122.692 mm, -183.614 mm], [119.072 mm, -214.35 mm], [128.589 mm, -243.756 mm], [145.914 mm, -269.568 mm], [163.192 mm, -295.427 mm], [177.202 mm, -323.18 mm], [186.459 mm, -352.835 mm], [189.418 mm, -383.749 mm], [185.411 mm, -414.519 mm], [172.252 mm, -442.53 mm], [150.446 mm, -464.534 mm], [123.016 mm, -479.02 mm], [93.038 mm, -487.2 mm], [62.187 mm, -491.121 mm], [31.112 mm, -492.595 mm], [0, -492.9 mm], [-31.112 mm, -492.595 mm], [-62.187 mm, -491.121 mm], [-93.038 mm, -487.2 mm], [-123.016 mm, -479.02 mm], [-150.446 mm, -464.534 mm], [-172.252 mm, -442.53 mm], [-185.411 mm, -414.519 mm], [-189.418 mm, -383.749 mm], [-186.459 mm, -352.835 mm], [-177.202 mm, -323.18 mm], [-163.192 mm, -295.427 mm], [-145.914 mm, -269.568 mm], [-128.589 mm, -243.756 mm], [-119.072 mm, -214.35 mm], [-122.692 mm, -183.614 mm], [-131.772 mm, -153.858 mm], [-139.041 mm, -123.636 mm], [-139.489 mm, -92.632 mm], [-131.199 mm, -62.742 mm], [-115.018 mm, -36.305 mm], [-91.023 mm, -16.757 mm], [-61.981 mm, -5.922 mm], [-31.11 mm, -2.375 mm]]
+  let line_edge = [[0, -3.1 mm], [30.98 mm, -3.37 mm], [61.722 mm, -6.889 mm], [90.637 mm, -17.687 mm], [114.478 mm, -37.214 mm], [130.48 mm, -63.606 mm], [138.581 mm, -93.411 mm], [137.931 mm, -124.282 mm], [130.573 mm, -154.349 mm], [121.56 mm, -183.988 mm], [118.092 mm, -214.611 mm], [127.536 mm, -243.911 mm], [144.733 mm, -269.649 mm], [161.992 mm, -295.364 mm], [176.026 mm, -322.958 mm], [185.359 mm, -352.453 mm], [188.423 mm, -383.225 mm], [184.548 mm, -413.881 mm], [171.534 mm, -441.814 mm], [149.837 mm, -463.74 mm], [122.511 mm, -478.142 mm], [92.649 mm, -486.256 mm], [61.926 mm, -490.138 mm], [30.981 mm, -491.598 mm], [0, -491.9 mm], [-30.981 mm, -491.598 mm], [-61.926 mm, -490.138 mm], [-92.649 mm, -486.256 mm], [-122.511 mm, -478.142 mm], [-149.837 mm, -463.74 mm], [-171.534 mm, -441.814 mm], [-184.548 mm, -413.881 mm], [-188.423 mm, -383.225 mm], [-185.359 mm, -352.453 mm], [-176.026 mm, -322.958 mm], [-161.992 mm, -295.364 mm], [-144.733 mm, -269.649 mm], [-127.536 mm, -243.911 mm], [-118.092 mm, -214.611 mm], [-121.56 mm, -183.988 mm], [-130.573 mm, -154.349 mm], [-137.931 mm, -124.282 mm], [-138.581 mm, -93.411 mm], [-130.48 mm, -63.606 mm], [-114.478 mm, -37.214 mm], [-90.637 mm, -17.687 mm], [-61.722 mm, -6.889 mm], [-30.98 mm, -3.37 mm]]
+  let lining_edge = [[0, -8.1 mm], [30.325 mm, -8.349 mm], [60.427 mm, -11.724 mm], [88.707 mm, -22.34 mm], [111.764 mm, -41.77 mm], [126.854 mm, -67.942 mm], [133.98 mm, -97.317 mm], [132.312 mm, -127.5 mm], [124.562 mm, -156.8 mm], [115.933 mm, -185.868 mm], [113.201 mm, -215.915 mm], [122.289 mm, -244.674 mm], [138.828 mm, -270.056 mm], [155.967 mm, -295.065 mm], [170.115 mm, -321.865 mm], [179.818 mm, -350.553 mm], [183.418 mm, -380.607 mm], [180.207 mm, -410.685 mm], [167.938 mm, -438.231 mm], [146.792 mm, -459.772 mm], [119.983 mm, -473.747 mm], [90.709 mm, -481.53 mm], [60.62 mm, -485.223 mm], [30.326 mm, -486.612 mm], [0, -486.9 mm], [-30.326 mm, -486.612 mm], [-60.62 mm, -485.223 mm], [-90.709 mm, -481.53 mm], [-119.983 mm, -473.747 mm], [-146.792 mm, -459.772 mm], [-167.938 mm, -438.231 mm], [-180.207 mm, -410.685 mm], [-183.418 mm, -380.607 mm], [-179.818 mm, -350.553 mm], [-170.115 mm, -321.865 mm], [-155.967 mm, -295.065 mm], [-138.828 mm, -270.056 mm], [-122.289 mm, -244.674 mm], [-113.201 mm, -215.915 mm], [-115.933 mm, -185.868 mm], [-124.562 mm, -156.8 mm], [-132.312 mm, -127.5 mm], [-133.98 mm, -97.317 mm], [-126.854 mm, -67.942 mm], [-111.764 mm, -41.77 mm], [-88.707 mm, -22.34 mm], [-60.427 mm, -11.724 mm], [-30.325 mm, -8.349 mm]]
+  let pins = [[-27 mm, -300.904 mm], [-16.2 mm, -300.904 mm], [-5.4 mm, -300.904 mm], [5.4 mm, -300.904 mm], [16.2 mm, -300.904 mm], [27 mm, -300.904 mm]]
+
+  // Two bookmatched leaves, glued on the centre line and sawn to the outline, inside the binding
+  sketch plan on xy(-20 mm) { outline = spline(bound_edge) }
+  leaf = extrude(plan, 40 mm)
+
+  // Braced in a dish to a dome of 7.62 m radius. This is the lower layer, that carries the step for the thin dark line
+  sketch dome_section on yz { shell = path([-247.5 mm, 2.82 mm], arc([92.5 mm, -4.769 mm], through: [-77.5 mm, 0.924 mm]), line([92.5 mm, -6.469 mm]), arc([-247.5 mm, 1.12 mm], through: [-77.5 mm, -0.776 mm])) }
+  dome = cut(dome_section, axis: y, at: -247.5 mm, outside: true)
+
+  // The rest of its 2.9 mm, one line width smaller all round
+  sketch show_plan on xy(20 mm) { inside_line = spline(line_edge) }
+  show_layer = extrude(show_plan, to: dome.near([0, -400 mm, 1.294 mm]), down: true)
+
+  // The show face, planed and scraped to the same dome
+  sketch show_face_section on yz { over = path([-247.5 mm, 4.02 mm], arc([92.5 mm, -3.569 mm], through: [-77.5 mm, 2.124 mm]), line([92.5 mm, 40 mm]), line([-247.5 mm, 40 mm])) }
+  show_face = cut(show_face_section, axis: y, at: -247.5 mm)
+
+  // The soundhole
+  sketch hole_plan on xy(20 mm) { round_hole = circle(d: hole_d, center: [0, -147.179 mm]) }
+  soundhole = cut(hole_plan)
+  // Channel for the rosette, 55 to 65 mm from the middle of the hole, as deep everywhere under the dome
+  sketch ring_plan on xy(-20 mm) { ring = circle(r: 65 mm, center: [0, -147.179 mm]) - circle(r: 55 mm, center: [0, -147.179 mm]) }
+  rosette_channel = offset(show_face.near([0, -207.179 mm, 3.914 mm]), by: -rosette_deep, within: ring_plan)
+
+  // Six holes for the bridge pins, each with a notch for its string
+  sketch pin_plan on xy(20 mm) { holes = repeat(circle(d: 4.8 mm), at: pins) + slot(from: [-27 mm, -300.904 mm], to: [-27 mm, -297.831 mm], width: 1.546 mm) + slot(from: [-16.2 mm, -300.904 mm], to: [-16.2 mm, -297.971 mm], width: 1.267 mm) + slot(from: [-5.4 mm, -300.904 mm], to: [-5.4 mm, -298.098 mm], width: 1.013 mm) + slot(from: [5.4 mm, -300.904 mm], to: [5.4 mm, -298.294 mm], width: 1 mm) + slot(from: [16.2 mm, -300.904 mm], to: [16.2 mm, -298.498 mm], width: 1 mm) + slot(from: [27 mm, -300.904 mm], to: [27 mm, -298.599 mm], width: 1 mm) }
+  pin_holes = cut(pin_plan)
+
+  // Way in for the nut end of the truss rod
+  sketch rod_plan on xy(20 mm) { rod = rect(10 mm, 42 mm, center: [0, -19 mm]) }
+  rod_slot = cut(rod_plan)
+
+  // Planed flat under the end of the fretboard, on the line of the neck
+  frame neck_line = place(origin: [0, 0.126 mm, 5.999 mm], z: [0, 0.020928, 0.999781], x: [1, 0, 0])
+  sketch flat_plan on neck_line { outline = polygon([[-28 mm, 6 mm], [28 mm, 6 mm], [29.45 mm, -91.17 mm], [-29.45 mm, -91.17 mm]]) }
+  board_seat = cut(flat_plan, depth: 6 mm)
+
+  // The guitar's own axes: x across, y along the strings from the neck joint, z out of the soundboard
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+
+  // Where the neck's own axes stand, leaning back 1.20 degrees
+  frame neck_seat = place(origin: [0, 0, 0], z: [0, 0.020928, 0.999781], x: [0, 0.999781, -0.020928])
+}

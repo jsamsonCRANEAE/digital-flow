@@ -1,0 +1,22 @@
+partdown 3
+// why: drawn as it lies at pitch, from the ball under the bridge plate over saddle and nut to the post
+part "String 3" {
+  material "Phosphor bronze on steel" (density: 7600 kg/m3)
+  color "#b77b40"
+  bought
+  designation "Phosphor bronze light set, .024 in"
+
+  let gauge = 0.024 inch
+  wire = tube(along: [[21.352 mm, 488.373 mm, -34.602 mm], [3.79 mm, 361.99 mm, 0.692 mm], [5.4 mm, -290.014 mm, 17.431 mm], [5.4 mm, -293.124 mm, 16.403 mm], [5.4 mm, -298.199 mm, 11.011 mm], [5.4 mm, -298.199 mm, -3.459 mm]], d: gauge, bend: 0.6 mm)
+
+  // Two and a half turns round the post
+  winding = tube(along: helix(d: 6.65 mm, pitch: 0.86 mm, turns: 2.5, hand: right, about: place(origin: [24.78 mm, 487.575 mm, -34.385 mm], z: [0.000000, -0.262175, -0.965020], x: [-0.991162, 0.128017, -0.034779])), d: gauge)
+
+  // The ball end, under the bridge plate
+  frame ball_end = place(origin: [5.4 mm, -296.954 mm, -3.459 mm], z: [1, 0, 0])
+  sketch ball_plan on ball_end { ball = circle(d: 4 mm) }
+  ball = extrude(ball_plan, 2.6 mm, both: true)
+
+  // The guitar's own axes: x across, y along the strings from the neck joint, z out of the soundboard
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

@@ -1,0 +1,29 @@
+partdown 3
+part "Dark line" {
+  material "Black-dyed maple" (density: 705 kg/m3, modulus: 12.6 GPa)
+  color "#26211f"
+  made by saw then bend
+  or made by bend, material "Black fiber" (density: 1300 kg/m3)
+
+  use top = part("soundboard.part")
+
+  // Two strips of dyed veneer beside the top binding
+  sketch strip_plan on xy(-140 mm) { strip = (spline(top.bound_edge) - spline(top.line_edge)) & rect(260 mm, 560 mm, center: [130 mm, -250 mm]) }
+  strip = extrude(strip_plan, 160 mm)
+
+  // 1.2 mm deep, level with the top
+  sketch edge_section on yz { shell = path([-247.5 mm, 4.02 mm], arc([92.5 mm, -3.569 mm], through: [-77.5 mm, 2.124 mm]), line([92.5 mm, -4.769 mm]), arc([-247.5 mm, 2.82 mm], through: [-77.5 mm, 0.924 mm])) }
+  edge = cut(edge_section, axis: y, at: -247.5 mm, outside: true)
+
+  // Opened for the truss rod
+  sketch rod_plan on xy(20 mm) { rod = rect(10 mm, 42 mm, center: [0, -19 mm]) }
+  rod_slot = cut(rod_plan)
+
+  // Planed flat under the end of the fretboard, on the line of the neck
+  frame neck_line = place(origin: [0, 0.126 mm, 5.999 mm], z: [0, 0.020928, 0.999781], x: [1, 0, 0])
+  sketch flat_plan on neck_line { outline = polygon([[-28 mm, 6 mm], [28 mm, 6 mm], [29.45 mm, -91.17 mm], [-29.45 mm, -91.17 mm]]) }
+  board_seat = cut(flat_plan, depth: 6 mm)
+
+  // The guitar's own axes: x across, y along the strings from the neck joint, z out of the soundboard
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

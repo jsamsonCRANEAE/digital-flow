@@ -1,0 +1,11 @@
+partdown 3
+part "Side dot" {
+  material "ABS"
+  color "#e6ebe6"
+  bought
+  designation "Side dot rod 2 mm"
+
+  sketch plan on xy { disc = circle(d: 2.2 mm) }
+  dot = extrude(plan, 2 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

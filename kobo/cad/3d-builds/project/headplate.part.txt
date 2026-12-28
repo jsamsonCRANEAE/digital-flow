@@ -1,0 +1,21 @@
+partdown 3
+part "Headplate" {
+  material "Gaboon ebony" (density: 955 kg/m3, modulus: 16.9 GPa)
+  color "#2b2523"
+  made by saw then "hand planing"
+  or made by cnc_router then grind
+
+  use neck = part("neck.part")
+
+  // 1.8 mm of ebony over the face of the head
+  frame head_face = place(origin: [0, 362.296 mm, 0], z: [0, 0.241922, 0.970296], x: [1, 0, 0])
+  sketch head_plan on head_face { outline = path([-23 mm, 0], line([-29 mm, 16 mm]), line([-34 mm, 40 mm]), spline([[-36.5 mm, 90 mm], [-38.5 mm, 140 mm], [-39 mm, 160 mm], [-36 mm, 172 mm], [-27 mm, 179.5 mm], [-14 mm, 184 mm], [0, 187 mm], [14 mm, 188.5 mm], [27 mm, 187.5 mm], [36 mm, 182 mm], [40.5 mm, 170 mm], [39.5 mm, 140 mm], [36.5 mm, 90 mm], [34 mm, 40 mm]]), line([29 mm, 16 mm]), line([23 mm, 0])) & rect(120 mm, 220 mm, center: [0, 110.1 mm]) - repeat(circle(d: 10 mm), at: neck.posts) }
+  plate = extrude(head_plan, 1.8 mm, from: -1.6 mm)
+
+  // Three thin grooves for the workshop's mark
+  sketch mark_plan on head_face { rings = circle(r: 13 mm, center: [0, 158 mm]) - circle(r: 12 mm, center: [0, 158 mm]) + (circle(r: 8.6 mm, center: [0, 158 mm]) - circle(r: 7.6 mm, center: [0, 158 mm])) + (circle(r: 4.4 mm, center: [0, 158 mm]) - circle(r: 3.4 mm, center: [0, 158 mm])) }
+  mark = cut(mark_plan, depth: 0.8 mm, from: -0.5 mm)
+
+  // The neck's own axes: x across, y along the strings from the neck joint, z out of the face that carries the fretboard
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

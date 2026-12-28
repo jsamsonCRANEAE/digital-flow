@@ -1,0 +1,37 @@
+partdown 3
+// why: ebony with its grain across the guitar, 9 mm high in the middle and 3.8 mm lower wings, so the edges can move with the top
+part "Bridge" {
+  // rough: strength and stiffness across the grain, because a bridge splits along its pins. No published figure was found for ebony; 6 MPa is taken from other dense hardwoods
+  material "Gaboon ebony across the grain" (density: 955 kg/m3, modulus: 1.7 GPa, yield: 6 MPa, ultimate: 6 MPa)
+  color "#2b2523"
+  made by saw then carve then drill
+  or made by cnc_router then grind
+
+  use top = part("soundboard.part")
+  param slot_w = 3.2 mm in 2.4..3.6 mm "Saddle slot width"
+
+  // 152 mm long and 39 mm deep in the middle, straight in front and swelling behind the pins
+  sketch plan on xy(-3 mm) { outline = path([-76 mm, -272.404 mm], line([76 mm, -272.404 mm]), line([76 mm, -302.964 mm]), spline([[65.143 mm, -303.573 mm], [54.286 mm, -304.585 mm], [43.429 mm, -306.037 mm], [32.571 mm, -307.807 mm], [21.714 mm, -309.578 mm], [10.857 mm, -310.908 mm], [0, -311.404 mm], [-10.857 mm, -310.908 mm], [-21.714 mm, -309.578 mm], [-32.571 mm, -307.807 mm], [-43.429 mm, -306.037 mm], [-54.286 mm, -304.585 mm], [-65.143 mm, -303.573 mm], [-76 mm, -302.964 mm]])) }
+  blank = extrude(plan, 15.916 mm)
+
+  // Its foot is fitted to the dome of the top
+  sketch foot_section on yz { under = path([-247.5 mm, 4.02 mm], arc([92.5 mm, -3.569 mm], through: [-77.5 mm, 2.124 mm]), line([92.5 mm, -20 mm]), line([-247.5 mm, -20 mm])) }
+  foot = cut(foot_section, axis: y, at: -247.5 mm)
+
+  // Wings carved down to 3.8 mm
+  sketch wing_side on xz { wings = path([42 mm, 12.916 mm], spline([[45 mm, 12.602 mm], [49 mm, 11.972 mm], [54 mm, 11.013 mm], [60 mm, 9.692 mm], [68 mm, 7.716 mm]]), line([80 mm, 7.716 mm]), line([80 mm, 20 mm]), line([42 mm, 20 mm])) + path([-42 mm, 12.916 mm], spline([[-45 mm, 12.602 mm], [-49 mm, 11.972 mm], [-54 mm, 11.013 mm], [-60 mm, 9.692 mm], [-68 mm, 7.716 mm]]), line([-80 mm, 7.716 mm]), line([-80 mm, 20 mm]), line([-42 mm, 20 mm])) }
+  wings = cut(wing_side)
+
+  // Slanted slot for the saddle, 5 mm deep
+  sketch slot_plan on xy(12.916 mm) { slot = slot(from: [-35.4 mm, -292.977 mm], to: [35.4 mm, -289.831 mm], width: slot_w) }
+  saddle_slot = cut(slot_plan, depth: 5 mm)
+
+  // Six pin holes 10.8 mm apart, each with a sawn notch for its string, at least 1 mm wide, and a ramp up to the saddle
+  sketch pin_plan on xy(20 mm) { holes = repeat(circle(d: 4.8 mm), at: top.pins) + slot(from: [-27 mm, -300.904 mm], to: [-27 mm, -297.831 mm], width: 1.546 mm) + slot(from: [-16.2 mm, -300.904 mm], to: [-16.2 mm, -297.971 mm], width: 1.267 mm) + slot(from: [-5.4 mm, -300.904 mm], to: [-5.4 mm, -298.098 mm], width: 1.013 mm) + slot(from: [5.4 mm, -300.904 mm], to: [5.4 mm, -298.294 mm], width: 1 mm) + slot(from: [16.2 mm, -300.904 mm], to: [16.2 mm, -298.498 mm], width: 1 mm) + slot(from: [27 mm, -300.904 mm], to: [27 mm, -298.599 mm], width: 1 mm) }
+  pin_holes = cut(pin_plan)
+  sketch ramp_plan on xy(12.916 mm) { ramps = slot(from: [-27 mm, -300.904 mm], to: [-27 mm, -296.488 mm], width: 1.546 mm) + slot(from: [-16.2 mm, -300.904 mm], to: [-16.2 mm, -296.359 mm], width: 1.267 mm) + slot(from: [-5.4 mm, -300.904 mm], to: [-5.4 mm, -296.182 mm], width: 1.013 mm) + slot(from: [5.4 mm, -300.904 mm], to: [5.4 mm, -296.047 mm], width: 1 mm) + slot(from: [16.2 mm, -300.904 mm], to: [16.2 mm, -295.869 mm], width: 1 mm) + slot(from: [27 mm, -300.904 mm], to: [27 mm, -295.071 mm], width: 1 mm) }
+  ramps = cut(ramp_plan, depth: 2.5 mm)
+
+  // The guitar's own axes: x across, y along the strings from the neck joint, z out of the soundboard
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

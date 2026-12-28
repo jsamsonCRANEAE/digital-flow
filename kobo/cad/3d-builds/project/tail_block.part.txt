@@ -1,0 +1,32 @@
+partdown 3
+part "Tail block" {
+  material "Honduran mahogany" (density: 590 kg/m3, modulus: 10.1 GPa)
+  color "#93573a"
+  made by saw then "hand planing" then drill
+  or made by cnc_router then grind
+
+  use top = part("soundboard.part")
+
+  // 76 mm wide and 19 mm thick, grain from side to side
+  sketch block_plan on xy(-140 mm) { block = rect(76 mm, 40 mm, center: [0, -493.9 mm]) }
+  block = extrude(block_plan, 160 mm)
+
+  // Hollowed to the curve of the sides
+  sketch curve_plan on xy(-140 mm) { inside = spline(top.bound_edge) }
+  curve = cut(curve_plan, outside: true)
+
+  // Sanded in the dish to fit under the top
+  sketch top_face_section on yz { over = path([-247.5 mm, 1.12 mm], arc([92.5 mm, -6.469 mm], through: [-77.5 mm, -0.776 mm]), line([92.5 mm, 40 mm]), line([-247.5 mm, 40 mm])) }
+  top_face = cut(top_face_section, axis: y, at: -247.5 mm)
+
+  // and to fit on the back
+  sketch back_face_section on yz { under = path([-422.527 mm, -102.975 mm], line([-422.527 mm, -170 mm]), line([97.473 mm, -170 mm]), line([97.473 mm, -73.294 mm]), arc([-422.527 mm, -102.975 mm], through: [-162.527 mm, -95.573 mm])) }
+  back_face = cut(back_face_section, axis: y, at: -422.527 mm)
+
+  // Reamed for the strap pin
+  sketch pin_plan on xz(460 mm) { pin = circle(d: 8 mm, center: [0, -50 mm]) }
+  pin_hole = cut(pin_plan)
+
+  // The guitar's own axes: x across, y along the strings from the neck joint, z out of the soundboard
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

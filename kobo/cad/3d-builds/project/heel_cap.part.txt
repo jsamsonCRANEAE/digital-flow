@@ -1,0 +1,19 @@
+partdown 3
+part "Heel cap" {
+  material "Gaboon ebony" (density: 955 kg/m3, modulus: 16.9 GPa)
+  color "#2b2523"
+  made by saw then "filing"
+  or made by cnc_router then grind
+
+  use top = part("soundboard.part")
+  sketch plan on xy(-86.6 mm) { cap = path([-14.2 mm, -1 mm], line([14.2 mm, -1 mm]), line([14.2 mm, 1 mm]), spline([[13 mm, 7 mm], [8 mm, 13 mm], [0, 15.5 mm], [-8 mm, 13 mm], [-13 mm, 7 mm], [-14.2 mm, 1 mm]])) }
+  cap = extrude(plan, 1.8 mm)
+
+  // Shoulder cut to the curve of the body, at the angle that lets a straightedge on the frets just clear the bridge
+  frame body_line = place(origin: [0, -0.209 mm, 9.998 mm], z: [0, -0.020928, 0.999781], x: [1, 0, 0])
+  sketch shoulder_plan on body_line { body = spline(top.body_edge) & rect(150 mm, 60 mm, center: [0, -28 mm]) }
+  shoulder = cut(shoulder_plan, depth: 110 mm)
+
+  // The neck's own axes: x across, y along the strings from the neck joint, z out of the face that carries the fretboard
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

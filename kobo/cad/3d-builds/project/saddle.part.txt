@@ -1,0 +1,19 @@
+partdown 3
+// why: its crown steps back string by string, so every string plays in tune
+part "Saddle" {
+  material "Bone" (density: 1900 kg/m3)
+  color "#f0e8d3"
+  made by saw then "filing"
+  or made by saw then "filing", material "Micarta" (density: 1900 kg/m3)
+
+  // 3.2 mm thick, rounded at both ends like the slot
+  sketch plan on xy(7.916 mm) { slip = slot(from: [-35.4 mm, -292.977 mm], to: [35.4 mm, -289.831 mm], width: 3.2 mm) }
+  slip = extrude(plan, 14 mm)
+
+  // Filed to height and to a crown, about 4 mm over the bridge, less on the treble side
+  let crown_lines = [[[-42 mm, -289.521 mm, 13.83 mm], [-42 mm, -290.721 mm, 14.594 mm], [-42 mm, -291.621 mm, 14.912 mm], [-42 mm, -292.121 mm, 14.964 mm], [-42 mm, -292.621 mm, 14.789 mm], [-42 mm, -293.521 mm, 14.474 mm], [-42 mm, -294.721 mm, 14.054 mm], [-42 mm, -296.121 mm, 13.564 mm]], [[-34 mm, -289.404 mm, 14.87 mm], [-34 mm, -290.604 mm, 15.634 mm], [-34 mm, -291.504 mm, 15.952 mm], [-34 mm, -292.004 mm, 16.004 mm], [-34 mm, -292.504 mm, 15.829 mm], [-34 mm, -293.404 mm, 15.514 mm], [-34 mm, -294.604 mm, 15.094 mm], [-34 mm, -296.004 mm, 14.604 mm]], [[-27 mm, -289.404 mm, 15.78 mm], [-27 mm, -290.604 mm, 16.544 mm], [-27 mm, -291.504 mm, 16.862 mm], [-27 mm, -292.004 mm, 16.914 mm], [-27 mm, -292.504 mm, 16.739 mm], [-27 mm, -293.404 mm, 16.424 mm], [-27 mm, -294.604 mm, 16.004 mm], [-27 mm, -296.004 mm, 15.514 mm]], [[-16.2 mm, -288.704 mm, 16.075 mm], [-16.2 mm, -289.904 mm, 16.84 mm], [-16.2 mm, -290.804 mm, 17.157 mm], [-16.2 mm, -291.304 mm, 17.209 mm], [-16.2 mm, -291.804 mm, 17.034 mm], [-16.2 mm, -292.704 mm, 16.719 mm], [-16.2 mm, -293.904 mm, 16.299 mm], [-16.2 mm, -295.304 mm, 15.809 mm]], [[-5.4 mm, -287.904 mm, 16.083 mm], [-5.4 mm, -289.104 mm, 16.847 mm], [-5.4 mm, -290.004 mm, 17.164 mm], [-5.4 mm, -290.504 mm, 17.216 mm], [-5.4 mm, -291.004 mm, 17.041 mm], [-5.4 mm, -291.904 mm, 16.726 mm], [-5.4 mm, -293.104 mm, 16.306 mm], [-5.4 mm, -294.504 mm, 15.816 mm]], [[5.4 mm, -287.414 mm, 15.803 mm], [5.4 mm, -288.614 mm, 16.567 mm], [5.4 mm, -289.514 mm, 16.884 mm], [5.4 mm, -290.014 mm, 16.936 mm], [5.4 mm, -290.514 mm, 16.761 mm], [5.4 mm, -291.414 mm, 16.446 mm], [5.4 mm, -292.614 mm, 16.026 mm], [5.4 mm, -294.014 mm, 15.536 mm]], [[16.2 mm, -287.404 mm, 15.236 mm], [16.2 mm, -288.604 mm, 16 mm], [16.2 mm, -289.504 mm, 16.317 mm], [16.2 mm, -290.004 mm, 16.369 mm], [16.2 mm, -290.504 mm, 16.194 mm], [16.2 mm, -291.404 mm, 15.879 mm], [16.2 mm, -292.604 mm, 15.459 mm], [16.2 mm, -294.004 mm, 14.969 mm]], [[27 mm, -286.454 mm, 14.38 mm], [27 mm, -287.654 mm, 15.145 mm], [27 mm, -288.554 mm, 15.462 mm], [27 mm, -289.054 mm, 15.514 mm], [27 mm, -289.554 mm, 15.339 mm], [27 mm, -290.454 mm, 15.024 mm], [27 mm, -291.654 mm, 14.604 mm], [27 mm, -293.054 mm, 14.114 mm]], [[34 mm, -286.304 mm, 13.47 mm], [34 mm, -287.504 mm, 14.235 mm], [34 mm, -288.404 mm, 14.552 mm], [34 mm, -288.904 mm, 14.604 mm], [34 mm, -289.404 mm, 14.429 mm], [34 mm, -290.304 mm, 14.114 mm], [34 mm, -291.504 mm, 13.694 mm], [34 mm, -292.904 mm, 13.204 mm]], [[42 mm, -286.304 mm, 12.43 mm], [42 mm, -287.504 mm, 13.195 mm], [42 mm, -288.404 mm, 13.512 mm], [42 mm, -288.904 mm, 13.564 mm], [42 mm, -289.404 mm, 13.389 mm], [42 mm, -290.304 mm, 13.074 mm], [42 mm, -291.504 mm, 12.654 mm], [42 mm, -292.904 mm, 12.164 mm]]]
+  crown = cut(surface: crown_lines, toward: [0, 0, 1])
+
+  // The guitar's own axes: x across, y along the strings from the neck joint, z out of the soundboard
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

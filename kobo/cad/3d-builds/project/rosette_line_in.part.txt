@@ -1,0 +1,18 @@
+partdown 3
+// why: two strips of 0.5 mm veneer on each side of the ring
+part "Inner rosette line" {
+  material "Black-dyed maple" (density: 705 kg/m3, modulus: 12.6 GPa)
+  color "#26211f"
+  made by cut then bend
+  or made by laser
+
+  sketch plan on xy(-20 mm) { line = circle(r: 56.016 mm, center: [0, -147.179 mm]) - circle(r: 55 mm, center: [0, -147.179 mm]) }
+  line = extrude(plan, 40 mm)
+
+  // 1.5 mm deep and level with the top
+  sketch dome_section on yz { shell = path([-247.5 mm, 4.02 mm], arc([92.5 mm, -3.569 mm], through: [-77.5 mm, 2.124 mm]), line([92.5 mm, -5.069 mm]), arc([-247.5 mm, 2.52 mm], through: [-77.5 mm, 0.624 mm])) }
+  dome = cut(dome_section, axis: y, at: -247.5 mm, outside: true)
+
+  // The guitar's own axes: x across, y along the strings from the neck joint, z out of the soundboard
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

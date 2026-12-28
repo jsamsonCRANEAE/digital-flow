@@ -525,7 +525,7 @@
     "fail": "Over 50% RH: do not glue today."
    },
    {
-    "do": "Drill an 8 mm hole through the transverse brace from side to side, on the centre line, its middle about 5 mm above the foot: the way in for the truss rod key. Then glue the bridge plate between the X legs, the transverse brace, tone bars, finger braces and the flat strips beside the soundhole, all in the dish.",
+    "do": "Drill an 8 mm hole through the transverse brace from side to side, on the centre line, its middle about 5 mm above the foot: the way in for the truss rod key. The rod lies lower than that, about 3 mm above the foot, so the key goes in tilted by about one degree. Then glue the bridge plate between the X legs, the transverse brace, tone bars, finger braces and the flat strips beside the soundhole, all in the dish.",
     "tools": [
      "glue_brush",
      "radius_dish",
@@ -894,7 +894,7 @@
   "goal": "A straight neck at the right angle, with twenty level frets.",
   "ops": [
    {
-    "do": "Saw the 14 degree head joint, cut the groove for the truss rod and try the rod in it, take the rod out again, and cut the tenon with its two bolts. Fit it to the slot in the body.",
+    "do": "Saw the 14 degree head joint, cut the groove for the truss rod and try the rod in it, take the rod out again, and cut the tenon. With the rod still out, drill down through the tenon from the top, 12.7 mm, and glue in a grooved hardwood dowel for the two inserts to bite into. Then fit the tenon to the slot in the body and draw it home with its two bolts.",
     "tools": [
      "ryoba",
      "nomi_12",

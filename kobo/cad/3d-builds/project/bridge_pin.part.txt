@@ -1,0 +1,12 @@
+partdown 3
+part "Bridge pin" {
+  material "Bone" (density: 1900 kg/m3)
+  color "#f0e8d3"
+  bought
+  designation "Bridge pin, unslotted"
+
+  // Tapered shank; the string runs in the notch in front of it
+  sketch profile on xz { pin = path([0, -16 mm], line([1.7 mm, -16 mm]), line([2.38 mm, 0]), line([2.7 mm, 1 mm]), arc([4.1 mm, 2 mm], through: [3.6 mm, 1.35 mm]), arc([3 mm, 4.2 mm], through: [3.95 mm, 3.3 mm]), arc([0, 4.8 mm], through: [1.6 mm, 4.65 mm])) }
+  pin = revolve(profile, axis: y)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

@@ -1,0 +1,4 @@
+{"views": [
+ {"name": "Inside the top", "look": "back", "section": {"axis": "y", "at": 0.35}},
+ {"name": "Exploded", "look": "home", "explode": 0.6},
+ {"name": "Neck joint", "look": "right", "section": {"axis": "x", "at": 0.5}}]}

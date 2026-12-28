@@ -1,0 +1,22 @@
+partdown 3
+part "Nut" {
+  material "Bone" (density: 1900 kg/m3)
+  color "#f0e8d3"
+  made by saw then "filing"
+  or made by print, material "PLA", warning "Soft plastic wears and dulls the open strings"
+
+  // 44.5 mm wide, sloping back to the head
+  sketch side_view on yz(-22.25 mm) { side = polygon([[357.796 mm, 0], [362.196 mm, 0], [362.196 mm, 7.1 mm], [360.396 mm, 8.35 mm], [357.796 mm, 8.4 mm]]) }
+  blank = extrude(side_view, 44.5 mm)
+
+  // Rounded like the fretboard
+  sketch face_plan on xz { over = path([-40 mm, 14 mm], line([-40 mm, 6.425 mm]), arc([40 mm, 6.425 mm], through: [0, 8.4 mm]), line([40 mm, 14 mm])) }
+  face = cut(face_plan)
+
+  // Six slots, 7.6 mm apart, filed until the strings clear the first fret by a hair
+  sketch slot_plan on xz { slots = circle(r: 0.793 mm, center: [-19 mm, 8.248 mm]) + rect(1.586 mm, 4 mm, center: [-19 mm, 10.228 mm]) + circle(r: 0.653 mm, center: [-11.4 mm, 8.393 mm]) + rect(1.307 mm, 4 mm, center: [-11.4 mm, 10.373 mm]) + circle(r: 0.526 mm, center: [-3.8 mm, 8.409 mm]) + rect(1.053 mm, 4 mm, center: [-3.8 mm, 10.389 mm]) + circle(r: 0.425 mm, center: [3.8 mm, 8.307 mm]) + rect(0.85 mm, 4 mm, center: [3.8 mm, 10.287 mm]) + circle(r: 0.323 mm, center: [11.4 mm, 8.063 mm]) + rect(0.646 mm, 4 mm, center: [11.4 mm, 10.043 mm]) + circle(r: 0.272 mm, center: [19 mm, 7.728 mm]) + rect(0.545 mm, 4 mm, center: [19 mm, 9.708 mm]) }
+  slots = cut(slot_plan)
+
+  // The neck's own axes: x across, y along the strings from the neck joint, z out of the face that carries the fretboard
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

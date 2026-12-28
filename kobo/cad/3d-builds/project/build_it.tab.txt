@@ -1,0 +1,3585 @@
+{
+ "title": "Build it",
+ "about": "Cut list and order of work by hand",
+ "show": "build",
+ "format": "4.160",
+ "buy": [
+  {
+   "name": "{material} top set",
+   "parts": [
+    "soundboard.part"
+   ],
+   "note": "Two bookmatched, quartersawn leaves, each at least 204 × 523 mm and 4.5 mm thick. The offcuts make the thin inside pieces.",
+   "count": 1
+  },
+  {
+   "name": "{material} back set",
+   "parts": [
+    "back.part"
+   ],
+   "note": "Two bookmatched leaves, each at least 204 × 523 mm and 3.5 mm thick",
+   "count": 1
+  },
+  {
+   "name": "{material} sides, a matched pair",
+   "parts": [
+    "side.part"
+   ],
+   "note": "Each at least 800 × 115 mm and 2.5 mm thick. Usually sold with the back.",
+   "count": 1
+  },
+  {
+   "name": "{material} brace billet",
+   "parts": [
+    "x_brace.part",
+    "upper_brace.part",
+    "tone_bar.part",
+    "back_brace.part",
+    "finger_brace.part"
+   ],
+   "size": [
+    "482 mm",
+    "50 mm",
+    "19 mm"
+   ],
+   "color": "#eed3a3",
+   "kerf": "1 mm",
+   "holdable": [
+    0,
+    0
+   ],
+   "note": "Quartersawn, straight grain, 19 × 2 × 3/4 in.",
+   "pieces": [
+    {
+     "part": [
+      "x_brace.part"
+     ],
+     "name": "X leg",
+     "size": [
+      "440 mm",
+      "{body.x_leg_bass.width + 2 mm}"
+     ]
+    },
+    {
+     "part": "body.back_brace_4",
+     "name": "Back brace, lower",
+     "size": [
+      "{body.back_brace_4.length + 6 mm}",
+      "10 mm"
+     ]
+    },
+    {
+     "part": "body.back_brace_3",
+     "name": "Back brace, third",
+     "size": [
+      "{body.back_brace_3.length + 6 mm}",
+      "10 mm"
+     ]
+    },
+    {
+     "part": "body.back_brace_1",
+     "name": "Back brace, upper",
+     "size": [
+      "{body.back_brace_1.length + 6 mm}",
+      "10 mm"
+     ]
+    },
+    {
+     "part": "body.back_brace_2",
+     "name": "Back brace, second",
+     "size": [
+      "{body.back_brace_2.length + 6 mm}",
+      "10 mm"
+     ]
+    },
+    {
+     "part": "upper_brace.part",
+     "name": "Upper brace",
+     "size": [
+      "{upper_brace.length + 6 mm}",
+      "11.5 mm"
+     ]
+    },
+    {
+     "part": "body.tone_bar_long",
+     "name": "Long tone bar",
+     "size": [
+      "{body.tone_bar_long.length + 8 mm}",
+      "8.5 mm"
+     ]
+    },
+    {
+     "part": "body.tone_bar_short",
+     "name": "Short tone bar",
+     "size": [
+      "{body.tone_bar_short.length + 8 mm}",
+      "8.5 mm"
+     ]
+    },
+    {
+     "part": "finger_brace.part",
+     "name": "Finger brace",
+     "size": [
+      "78 mm",
+      "8 mm"
+     ]
+    }
+   ],
+   "step": {
+    "mark": {
+     "title": "Mark the braces on the billets",
+     "note": "Measure from the split face, along the grain.\nEach strip is 2 mm wider than its brace.",
+     "do": [
+      "ruler",
+      "square"
+     ]
+    },
+    "title": "Saw the brace strips",
+    "note": "Rip along the grain, following the split, then cut to length.\nClamp the billet. A pull saw cuts toward you, so keep your body out of its path.",
+    "do": {
+     "tool": "pull_saw",
+     "in": "clamps"
+    }
+   }
+  },
+  {
+   "name": "{material} board, 1 × 4 in, 4 ft",
+   "parts": [
+    "neck.part"
+   ],
+   "size": [
+    "1219 mm",
+    "89 mm",
+    "23 mm"
+   ],
+   "color": "#93573a",
+   "kerf": "1 mm",
+   "holdable": [
+    0,
+    0
+   ],
+   "note": "Quartersawn and straight. Still 23 mm thick when planed flat.",
+   "pieces": [
+    {
+     "part": "neck.part",
+     "name": "Neck and head, in one length",
+     "size": [
+      "680 mm",
+      "89 mm"
+     ],
+     "count": 1
+    },
+    {
+     "part": "neck.part",
+     "name": "Heel block",
+     "size": [
+      "92 mm",
+      "89 mm"
+     ],
+     "count": 3
+    }
+   ],
+   "step": {
+    "mark": {
+     "title": "Mark the neck board",
+     "note": "Plane both faces flat and the edges square first, to 23 mm.\nDraw an arrow for the grain on every piece.",
+     "do": [
+      "ruler",
+      "square"
+     ]
+    },
+    "title": "Cut the neck board",
+    "note": "One long piece for neck and head, and three heel blocks.",
+    "do": {
+     "tool": "pull_saw",
+     "in": "clamps"
+    }
+   }
+  },
+  {
+   "name": "{material} neck block",
+   "parts": [
+    "neck_block.part"
+   ],
+   "note": "At least 68 × 90 × 40 mm, grain along the 68",
+   "count": 1
+  },
+  {
+   "name": "{material} tail block",
+   "parts": [
+    "tail_block.part"
+   ],
+   "note": "At least 76 × 108 × 20 mm, grain along the 76. Many sold are too short.",
+   "count": 1
+  },
+  {
+   "name": "{material} kerfed lining strip",
+   "parts": [
+    "lining_top.part",
+    "lining_back.part"
+   ],
+   "note": "6 × 15 mm, at least 700 mm long. If yours are shorter, buy eight and butt them.",
+   "count": 5
+  },
+  {
+   "name": "{material} binding strip",
+   "parts": [
+    "binding_top.part",
+    "binding_back.part"
+   ],
+   "note": "2.1 × 6.4 mm, at least 800 mm long. One is a spare.",
+   "count": 5
+  },
+  {
+   "name": "{material} veneer line, 0.5 mm",
+   "parts": [
+    "purfling.part",
+    "rosette_line_out.part",
+    "rosette_line_in.part"
+   ],
+   "note": "2.4 mm wide, 800 mm long. Two are spares.",
+   "count": 8
+  },
+  {
+   "name": "{material} leaf, 160 × 160 × 3 mm",
+   "parts": [
+    "rosette_ring.part"
+   ],
+   "count": 1
+  },
+  {
+   "name": "{material}, 200 × 75 × 3 mm",
+   "parts": [
+    "bridge_plate.part",
+    "end_graft.part"
+   ],
+   "note": "For the bridge plate and the wedge at the tail",
+   "count": 1
+  },
+  {
+   "name": "{material} fretboard blank, unslotted",
+   "parts": [
+    "fretboard.part",
+    "heel_cap.part"
+   ],
+   "note": "At least 470 × 62 × 8 mm. A ready-slotted board needs the same scale, {fretboard.scale as length:1}.",
+   "count": 1
+  },
+  {
+   "name": "{material} head veneer",
+   "parts": [
+    "headplate.part"
+   ],
+   "note": "At least 90 × 200 × 2 mm",
+   "count": 1
+  },
+  {
+   "name": "{material} bridge blank",
+   "parts": [
+    "bridge.part"
+   ],
+   "note": "At least 156 × 41 × 9.4 mm, grain along its length",
+   "count": 1
+  },
+  {
+   "name": "{material} dowel, 12.7 mm",
+   "parts": [
+    "tenon_dowel.part"
+   ],
+   "note": "300 mm is the usual length",
+   "count": 1
+  },
+  {
+   "name": "{material} fretwire, medium",
+   "parts": [
+    "fret.part"
+   ],
+   "note": "2 ft lengths. Tang about 0.5 mm thick, to suit your saw.",
+   "count": 3
+  },
+  {
+   "name": "{material} nut blank",
+   "parts": [
+    "nut.part"
+   ],
+   "note": "At least 45 × 9 × 5 mm",
+   "count": 1
+  },
+  {
+   "name": "{material} saddle blank",
+   "parts": [
+    "saddle.part"
+   ],
+   "note": "At least 75 × 12 × 3.3 mm",
+   "count": 1
+  },
+  {
+   "name": "{material} piece, 30 × 30 × 1 mm",
+   "parts": [
+    "mark_ring.part"
+   ],
+   "count": 1
+  },
+  {
+   "name": "{material}, 15 mm wide",
+   "parts": [
+    "side_tape.part"
+   ],
+   "note": "About 1 m",
+   "count": 1
+  },
+  {
+   "name": "Wood glue, original",
+   "note": "Titebond Original, 16 oz"
+  },
+  {
+   "name": "Thin CA glue",
+   "note": "For frets and dots"
+  },
+  {
+   "name": "Dewaxed shellac and pure ethanol"
+  },
+  {
+   "name": "Clear pore filler",
+   "note": "For back, sides and neck, never the spruce"
+  },
+  {
+   "name": "Sandpaper, 80 to 320 and 1500 grit"
+  },
+  {
+   "name": "Tape",
+   "note": "Binding tape, low-tack masking tape and packing tape"
+  },
+  {
+   "name": "Cotton cord, 10 m",
+   "note": "3 to 4 mm thick, to bind the body"
+  },
+  {
+   "name": "Waxed paper, card, chalk and a wax candle"
+  },
+  {
+   "name": "Neutral silicone, small tube",
+   "note": "Beds the truss rod"
+  },
+  {
+   "name": "MDF sheet, 18 mm, 4 × 8 ft",
+   "note": "Mould, go-bar deck, work board, templates",
+   "count": 2
+  },
+  {
+   "name": "Threaded rod, 3/8 in × 3 ft",
+   "note": "With 16 nuts and washers, for the go-bar deck",
+   "count": 4
+  },
+  {
+   "name": "Fiberglass rod, 3/16 in × 4 ft",
+   "note": "Cut in half, for 24 go-bars",
+   "count": 12
+  },
+  {
+   "name": "Radius dishes, 24 in",
+   "note": "One of 25 ft (7.62 m) and one of 15 ft (4.57 m), with sandpaper"
+  }
+ ],
+ "tools": [
+  "Hygrometer",
+  "Thickness caliper",
+  "600 mm straightedge",
+  "Steel square and ruler",
+  "Marking gauge and marking knife",
+  "Sharpening stones, 1000 and 6000",
+  "Smoothing plane and small plane",
+  "Chisels, 6, 12 and 24 mm",
+  "Mallet and light hammer",
+  "Pull saw (ryoba) and fine back saw",
+  "Keyhole or coping saw",
+  "Jeweler's saw",
+  "Circle cutter",
+  "Cabinet scraper",
+  "Side-bending iron, water mister and steel strap",
+  "Drill, with 3, 4.8, 6, 7.5, 8, 9.5 and 12.7 mm bits, and one for your tuners",
+  "Spokeshave or drawknife",
+  "Fret saw, 0.55 to 0.58 mm",
+  "406 mm (16 in) radius sanding block",
+  "Fret nippers, fret rocker, leveling beam and crowning file",
+  "Nut files",
+  "Bridge pin reamer",
+  "Four screw clamps and six bar clamps",
+  "Three deep bridge clamps",
+  "About 30 spool clamps",
+  "50 clothes pegs, wound with rubber bands",
+  "Feeler gauges",
+  "5/32 in hex key for the neck bolts, and the truss rod's own key",
+  "Inspection mirror and lamp",
+  "Strobe tuner",
+  "Kitchen scale and a 1 kg weight",
+  "Respirator with P100 filters",
+  "Eye protection and heat-proof gloves"
+ ],
+ "inputs": [
+  "98 mm <= soundboard.hole_d <= 104 mm",
+  "soundboard.rosette_deep = 1.5 mm",
+  "fretboard.scale = 645.2 mm",
+  "300 mm <= fretboard.radius <= 500 mm",
+  "19 mm <= neck_block.slot_w <= 19.4 mm",
+  "3 mm <= bridge.slot_w <= 3.4 mm",
+  "2.2 mm <= bridge_plate.thick <= 2.6 mm",
+  "2.5 mm <= x_cap.thick <= 3.5 mm"
+ ],
+ "ownTools": {
+  "kanna": {
+   "like": "plane",
+   "pieces": [
+    {
+     "box": [
+      "245 mm",
+      "64 mm",
+      "30 mm"
+     ],
+     "at": [
+      "-20 mm",
+      0,
+      "15.5 mm"
+     ],
+     "color": "#d8b483",
+     "soft": "2 mm"
+    },
+    {
+     "box": [
+      "7 mm",
+      "50 mm",
+      "78 mm"
+     ],
+     "at": [
+      "-22 mm",
+      0,
+      "38 mm"
+     ],
+     "turn": [
+      0,
+      "-42 deg",
+      0
+     ],
+     "color": "steel"
+    },
+    {
+     "rod": [
+      [
+       "-5 mm",
+       "-29 mm",
+       "21 mm"
+      ],
+      [
+       "-5 mm",
+       "29 mm",
+       "21 mm"
+      ]
+     ],
+     "d": "5 mm",
+     "color": "steel"
+    }
+   ]
+  },
+  "neck_glue_up": {
+   "does": "glue",
+   "pieces": [
+    {
+     "plate": [
+      [
+       "-383 mm",
+       0
+      ],
+      [
+       "5 mm",
+       0
+      ],
+      [
+       "97 mm",
+       "23 mm"
+      ],
+      [
+       "-383 mm",
+       "23 mm"
+      ]
+     ],
+     "thick": "89 mm",
+     "color": "#93573a"
+    },
+    {
+     "plate": [
+      [
+       "97 mm",
+       "23 mm"
+      ],
+      [
+       "2 mm",
+       "23 mm"
+      ],
+      [
+       "188.6 mm",
+       "69.5 mm"
+      ],
+      [
+       "194.2 mm",
+       "47.2 mm"
+      ]
+     ],
+     "thick": "89 mm",
+     "color": "#a3664a",
+     "at": [
+      "60 mm * (1 - ease(t, 0, 0.3))",
+      0,
+      "110 mm * (1 - ease(t, 0, 0.3))"
+     ]
+    },
+    {
+     "box": [
+      "92 mm",
+      "89 mm",
+      "23 mm"
+     ],
+     "color": "#a3664a",
+     "at": [
+      "-337 mm",
+      0,
+      "34.5 mm + 170 mm * (1 - ease(t, 0.3, 0.5))"
+     ],
+     "show": "t - 0.25"
+    },
+    {
+     "box": [
+      "92 mm",
+      "89 mm",
+      "23 mm"
+     ],
+     "color": "#93573a",
+     "at": [
+      "-337 mm",
+      0,
+      "57.5 mm + 170 mm * (1 - ease(t, 0.5, 0.7))"
+     ],
+     "show": "t - 0.45"
+    },
+    {
+     "box": [
+      "92 mm",
+      "89 mm",
+      "23 mm"
+     ],
+     "color": "#a3664a",
+     "at": [
+      "-337 mm",
+      0,
+      "80.5 mm + 170 mm * (1 - ease(t, 0.7, 0.9))"
+     ],
+     "show": "t - 0.65"
+    }
+   ]
+  },
+  "go_bar": {
+   "like": "clamp",
+   "does": "clamp",
+   "pieces": [
+    {
+     "rod": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       "18 mm",
+       0,
+       "150 mm"
+      ],
+      [
+       "26 mm",
+       0,
+       "300 mm"
+      ],
+      [
+       "18 mm",
+       0,
+       "450 mm"
+      ],
+      [
+       0,
+       0,
+       "600 mm"
+      ]
+     ],
+     "d": "4.8 mm",
+     "curved": true,
+     "color": "#3a3a3a"
+    }
+   ]
+  },
+  "deep_clamp": {
+   "like": "clamp",
+   "does": "clamp",
+   "pieces": [
+    {
+     "rod": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       "70 mm"
+      ]
+     ],
+     "d": "9 mm",
+     "color": "steel"
+    },
+    {
+     "round": [
+      [
+       "11 mm",
+       "70 mm"
+      ],
+      [
+       "13 mm",
+       "85 mm"
+      ],
+      [
+       "11 mm",
+       "130 mm"
+      ]
+     ],
+     "color": "wood"
+    },
+    {
+     "box": [
+      "190 mm",
+      "10 mm",
+      "16 mm"
+     ],
+     "at": [
+      "-88 mm",
+      0,
+      "45 mm"
+     ],
+     "color": "#8f959b"
+    },
+    {
+     "round": [
+      [
+       "10 mm",
+       0
+      ],
+      [
+       "10 mm",
+       "5 mm"
+      ]
+     ],
+     "color": "#8f959b"
+    }
+   ]
+  },
+  "keyhole_saw": {
+   "like": "coping_saw",
+   "pieces": [
+    {
+     "plate": [
+      [
+       "-1 mm",
+       "-12 mm"
+      ],
+      [
+       "3 mm",
+       "-12 mm"
+      ],
+      [
+       "7 mm",
+       "95 mm"
+      ],
+      [
+       "-3 mm",
+       "95 mm"
+      ]
+     ],
+     "thick": "0.6 mm",
+     "color": "steel"
+    },
+    {
+     "rod": [
+      [
+       "2 mm",
+       0,
+       "90 mm"
+      ],
+      [
+       "2 mm",
+       0,
+       "260 mm"
+      ]
+     ],
+     "d": "22 mm",
+     "color": "wood"
+    }
+   ]
+  },
+  "circle_cutter": {
+   "like": "knife",
+   "does": "score",
+   "pieces": [
+    {
+     "plate": [
+      [
+       "0 mm",
+       0
+      ],
+      [
+       "6 mm",
+       "9 mm"
+      ],
+      [
+       "6 mm",
+       "45 mm"
+      ],
+      [
+       "-4 mm",
+       "45 mm"
+      ],
+      [
+       "-4 mm",
+       "7 mm"
+      ]
+     ],
+     "thick": "1.2 mm",
+     "color": "steel"
+    },
+    {
+     "box": [
+      "70 mm",
+      "16 mm",
+      "14 mm"
+     ],
+     "at": [
+      "-20 mm",
+      0,
+      "50 mm"
+     ],
+     "color": "wood"
+    }
+   ]
+  }
+ },
+ "before": [
+  {
+   "title": "Hold the shop at 45% humidity",
+   "note": "Keep 40 to 50% on a checked hygrometer, for the whole build.\nOutside that, stop gluing and wait a week after you correct it.\nWood glued in damp air shrinks later, and cracks."
+  },
+  {
+   "title": "Let all the wood settle",
+   "note": "Stack it on sticks in the shop, a week for wood bought dry.\nWeigh it. Go on when it changes less than 0.5% in 3 days.\nMark which face and end is which before you stack it."
+  },
+  {
+   "title": "Make the jigs",
+   "note": "18 mm MDF, about two sheets. Trace the body from the full-size template under Download.\nMould: glue up 4 layers, sawn to the outside of the body, in two bolted halves, with windows for clamps at both blocks. Add a spreader for the waist and one for each bout.\nAlso make a half template of the body, a flat work board and a shooting board.\nGo-bar deck: two boards 600 mm square on four threaded rods. Set the lid so that a 610 mm bar, stood on a brace in the dish, is a little too long and has to bend."
+  },
+  {
+   "title": "Sharpen the plane and chisels",
+   "note": "1000 stone until a burr runs along the whole edge, then 6000.\nTest on spruce: a full-width shaving that you can see through.\nA kanna cuts as you pull it toward you, so clamp the work and keep your body out of its path.\nNever run a finger along the edge.",
+   "do": {
+    "tool": "kanna",
+    "scrap": [
+     "400 mm",
+     "60 mm",
+     "20 mm",
+     "spruce"
+    ],
+    "on": "top",
+    "in": "clamps"
+   }
+  },
+  {
+   "title": "Split the brace billets true",
+   "note": "Read the end: the rings are lines. Set a wide chisel square across them, in the middle, and strike.\nLet the crack run right through. Plane the split face flat, and make every later cut follow it.\nA sawn face that crosses the fibers makes a brace that can snap.\nClamp the billet, and wear eye protection.",
+   "do": {
+    "tool": "chisel",
+    "does": "splitting",
+    "scrap": [
+     "482 mm",
+     "57 mm",
+     "19 mm",
+     "spruce"
+    ],
+    "along": [
+     [
+      [
+       "-241 mm",
+       0,
+       "19 mm"
+      ],
+      [
+       "241 mm",
+       0,
+       "19 mm"
+      ]
+     ]
+    ],
+    "in": "wood_vise"
+   }
+  }
+ ],
+ "making": [
+  {
+   "parts": [
+    "soundboard.part"
+   ],
+   "inputs": [
+    "method = Saw"
+   ],
+   "blank": [
+    "408 mm",
+    "523 mm",
+    "9 mm"
+   ],
+   "steps": [
+    {
+     "title": "Plane the two edges as one",
+     "note": "Fold the leaves shut like a book, straightest grain at the seam.\nPlane both edges together on the shooting board, short strokes in the middle, then a few full ones.\nHold the open joint to a window: no light may show.\nAbout 45 minutes.",
+     "do": {
+      "tool": "kanna",
+      "scrap": [
+       "523 mm",
+       "204 mm",
+       "9 mm",
+       "spruce"
+      ],
+      "on": "back",
+      "in": "clamps"
+     }
+    },
+    {
+     "title": "Glue the two halves",
+     "note": "Pin one outer edge to a board. Set the seam on a 6 mm strip, pin the other edge tight, then rehearse: pull the strip, press the seam flat.\nGlue one edge and press flat. Cover with waxed paper, add a batten and weights.\nDo it within 10 minutes, then wait 24 hours.",
+     "do": [
+      {
+       "tool": "brush",
+       "does": "add",
+       "on": "all",
+       "pieces": 2,
+       "from": "+x"
+      },
+      {
+       "tool": "weights",
+       "on": "all"
+      }
+     ]
+    },
+    {
+     "title": "Flatten the show face",
+     "note": "Plane with the grain, very fine cut, until a straightedge shows no light.\nLeave the other face for now.",
+     "do": {
+      "tool": "kanna",
+      "on": "show_face",
+      "in": "clamps"
+     }
+    },
+    {
+     "title": "Mark the center lines",
+     "note": "On the inside, in pencil: the center line, the body edge, the soundhole center 147.2 mm from it, and the saddle line 287.4 mm from it.\nThese place the braces. The bridge is placed later, from the finished neck.",
+     "do": {
+      "tool": "ruler",
+      "on": "soundhole + leaf.sides",
+      "up": "-z"
+     }
+    },
+    {
+     "title": "Cut the rosette channel",
+     "note": "Drill 6 mm at the soundhole center and pin the top to a board.\nScore at 65.0 and 55.0 mm radius, very light first laps, until 1.8 mm deep.\nClear it with a 6 mm chisel to {soundboard.rosette_deep as length} deep, bevel down, following the grain round.\nMeasure in twelve places. Allow 1 to 2 hours.",
+     "do": [
+      {
+       "tool": "circle_cutter",
+       "does": "score",
+       "on": "rosette_channel"
+      },
+      {
+       "tool": "chisel",
+       "on": "rosette_channel"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "parts": [
+    "back.part"
+   ],
+   "inputs": [
+    "method = Saw"
+   ],
+   "blank": [
+    "408 mm",
+    "523 mm",
+    "4 mm"
+   ],
+   "steps": [
+    {
+     "title": "Join the back the same way",
+     "note": "Plane the edges as one, glue over a strip, and wait 24 hours.\nWear a respirator: this dust can cause allergies.",
+     "do": [
+      {
+       "tool": "brush",
+       "does": "add",
+       "on": "all",
+       "pieces": 2,
+       "from": "+x"
+      },
+      {
+       "tool": "weights",
+       "on": "all"
+      }
+     ]
+    },
+    {
+     "title": "Plane the back to 2.6 mm",
+     "note": "Both faces, even within 0.1 mm. Check with a caliper every few passes.\nAllow 1 to 2 hours.\nWear a respirator: this dust can cause allergies.",
+     "do": {
+      "tool": "kanna",
+      "on": "dome",
+      "in": "clamps"
+     }
+    },
+    {
+     "title": "Saw the back's outline",
+     "note": "Trace the half template on both sides of the seam. Saw 3 to 5 mm outside the line, on a notched board that holds up both sides of the cut.\nWork from the wide places toward the narrow ones.\nThe saw's tip comes up through the plate, so don't lean over it.",
+     "do": [
+      {
+       "tool": "template",
+       "on": "leaf.sides"
+      },
+      {
+       "tool": "keyhole_saw",
+       "on": "leaf.sides"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "parts": [
+    "side.part"
+   ],
+   "inputs": [
+    "method = Saw and bend"
+   ],
+   "blank": [
+    "800 mm",
+    "115 mm",
+    "2.6 mm"
+   ],
+   "steps": [
+    {
+     "title": "Mark the pair as a book",
+     "note": "Lay the two sides open like a book. Mark outside, top edge and neck end on both.\nSquare a neck line across, 15 mm in from the end. Mark the waist 309 mm from it, and the tail line at 753 mm.\nTwo left sides is the classic first mistake.",
+     "do": {
+      "tool": "ruler",
+      "on": "outline"
+     }
+    },
+    {
+     "title": "Saw the curved back edge",
+     "note": "Plane the top edge straight. From it, mark the depth at each distance from the neck line:\n0: 88.5   100: 89.1   200: 94.6   300: 101.0\n400: 103.2   500: 103.9   600: 105.4   753: 107.5 mm\nJoin them in a smooth curve, tape the pair together and saw just outside it. That leaves 5 mm for later.\nWear a respirator: this dust can cause allergies.",
+     "do": {
+      "tool": "pull_saw",
+      "on": "back_ledge.walls",
+      "in": "clamps"
+     }
+    },
+    {
+     "title": "Plane the sides to 2.1 mm",
+     "note": "2.0 to 2.2 mm, even within 0.1 mm. Thick spots crack on the iron.",
+     "do": {
+      "tool": "kanna",
+      "on": "strip.sides",
+      "in": "clamps"
+     }
+    },
+    {
+     "title": "Practise bending on scrap",
+     "note": "Two strips of the same wood, just as thick. Mist them and heat the iron to 175 to 200 °C.\nPress gently and keep it moving. It gives when it is ready.\nCracks: hotter, damper, slower. Brown marks: keep it moving. If you still can't, buy bent sides.\nThe iron burns, and it is mains power beside wet wood: gloves, dry hands, a GFCI socket.",
+     "do": {
+      "tool": "hand",
+      "does": "bend",
+      "in": "pipe",
+      "heat": "during",
+      "on": "strip",
+      "scrap": true
+     }
+    },
+    {
+     "title": "Bend the sides on the iron",
+     "note": "Mist the wood and heat the iron to 175 to 200 °C. Bend the waist first, then the big bout, then the small one.\nRock it slowly and press only as hard as it gives.\nClamp each into the mould while warm, and leave it 48 hours. It must go back in with light finger pressure.\nDry hands, gloves and a GFCI socket. Allow 1 to 2 hours.",
+     "do": {
+      "tool": "hand",
+      "does": "bend",
+      "in": "pipe",
+      "heat": "during",
+      "on": "strip"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "neck_block.part",
+    "tail_block.part"
+   ],
+   "inputs": [
+    "method = Saw"
+   ],
+   "steps": [
+    {
+     "title": "Saw the two blocks",
+     "note": "Neck block 68 mm wide, 39 thick, 88.5 high. Tail block 76 mm wide, 19 thick, 107.5 high.\nThe grain runs from side to side, as it does in the sides.",
+     "do": {
+      "tool": "pull_saw",
+      "on": "block.sides",
+      "in": "wood_vise"
+     }
+    },
+    {
+     "title": "Fit them to the curve",
+     "note": "Stick 80 grit paper inside the mould where the block goes. Rub the block there from side to side until the pencil on it is gone.",
+     "do": {
+      "tool": "sandpaper",
+      "on": "curve"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "neck_block.part"
+   ],
+   "inputs": [
+    "method = Saw"
+   ],
+   "steps": [
+    {
+     "title": "Cut the neck slot",
+     "note": "{neck_block.slot_w as length:1} wide, 24.4 mm deep, down to 68 mm below the top of the finished block. Two saw cuts, then a chisel.\nCarry a groove for the truss rod on through the top end, 10 mm wide and 10.8 deep.",
+     "do": [
+      {
+       "tool": "backsaw",
+       "on": "neck_slot",
+       "in": "wood_vise"
+      },
+      {
+       "tool": "chisel",
+       "on": "rod_groove",
+       "in": "wood_vise"
+      }
+     ]
+    },
+    {
+     "title": "Drill the two bolt holes",
+     "note": "7.5 mm, on the center line, 24 and 54 mm below the top.\nClamp scrap behind, so that they come out clean.",
+     "do": {
+      "tool": "drill",
+      "on": "bolt_holes",
+      "in": "wood_vise",
+      "using": [
+       "twist_bit"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "tone_bar.part",
+    "x_brace.part",
+    "upper_brace.part",
+    "back_brace.part",
+    "finger_brace.part"
+   ],
+   "inputs": [
+    "method = Splitting and carve"
+   ],
+   "steps": [
+    {
+     "title": "Plane the braces to width",
+     "note": "Between two rails as thick as the finished brace: X {body.x_leg_bass.width as length:1}, upper {body.upper_brace.width as length:1}, tone bars {body.tone_bar_long.width as length:1}, back braces {body.back_brace_1.width as length:1}, finger braces {body.finger_treble.width as length:1}.\nOn the end, the ring lines must stand upright, like books on a shelf.",
+     "do": {
+      "tool": "kanna",
+      "scrap": [
+       "440 mm",
+       "7.9 mm",
+       "19 mm",
+       "spruce"
+      ],
+      "on": "top",
+      "in": "clamps"
+     }
+    },
+    {
+     "title": "Curve the feet in the dish",
+     "note": "Chalk the dish: 7.62 m radius for the top braces, 4.57 m for the back braces.\nPlane from the middle toward the ends, then rub the brace in the dish until all the chalk shows on it.\nHold a lamp behind it: no light.",
+     "do": [
+      {
+       "tool": "kanna",
+       "on": "bar.side(seg[5])",
+       "up": "-z",
+       "in": "wood_vise"
+      },
+      {
+       "tool": "lapping_board",
+       "on": "bar.side(seg[5])"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "parts": [
+    "x_brace.part"
+   ],
+   "inputs": [
+    "method = Splitting and carve"
+   ],
+   "steps": [
+    {
+     "title": "Half-lap the two X legs",
+     "note": "Lay both legs on the plan. Mark the crossing with a knife, using one leg as the ruler for the other.\nSlot one from the top, the other from the foot, each half of {body.x_leg_bass.height as length:1}.\nSaw inside the lines and pare. They must close with finger pressure. If it's loose, make another leg, since glue won't fill it.",
+     "do": [
+      {
+       "tool": "backsaw",
+       "on": "lap",
+       "in": "wood_vise"
+      },
+      {
+       "tool": "paring_chisel",
+       "on": "lap",
+       "in": "wood_vise"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "parts": [
+    "upper_brace.part"
+   ],
+   "inputs": [
+    "method = Splitting and carve"
+   ],
+   "steps": [
+    {
+     "title": "Drill the key hole",
+     "note": "8 mm, from side to side on the center line, its middle 5 mm above the foot.\nThe truss rod key goes through here, so do it before you glue the brace.\nClamp scrap behind it.",
+     "do": {
+      "tool": "drill",
+      "on": "key_hole",
+      "in": "wood_vise"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "hole_strip.part",
+    "x_cap.part",
+    "back_strip.part"
+   ],
+   "inputs": [
+    "hole_strip.method = Saw",
+    "x_cap.method = Saw and carve",
+    "back_strip.method = Saw"
+   ],
+   "steps": [
+    {
+     "title": "Cut the thin spruce pieces",
+     "note": "From the offcuts of the top:\nTwo soundhole strips, 20 × 98 mm, 2 mm thick.\nA cap for the X, {x_cap.thick as length} thick, as wide as the X leg and 46 mm long.\nBack seam strip, 18 mm wide and 2.5 thick, with the grain across it. Short lengths may butt.",
+     "do": [
+      {
+       "tool": "pull_saw",
+       "on": "outline"
+      },
+      {
+       "tool": "kanna",
+       "on": "all",
+       "in": "clamps"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "parts": [
+    "bridge_plate.part"
+   ],
+   "inputs": [
+    "method = Saw"
+   ],
+   "steps": [
+    {
+     "title": "Make the bridge plate",
+     "note": "{bridge_plate.thick as length} thick, 38 mm deep, 88 mm long in front and 176 behind.\nCut it a little large, and trim it to the braces when they're on. The holes come later.",
+     "do": [
+      {
+       "tool": "ruler",
+       "on": "plate.sides"
+      },
+      {
+       "tool": "pull_saw",
+       "on": "plate.sides"
+      },
+      {
+       "tool": "kanna",
+       "on": "dome",
+       "in": "clamps"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "parts": [
+    "rosette_ring.part"
+   ],
+   "inputs": [
+    "method = Cut"
+   ],
+   "blank": [
+    "160 mm",
+    "160 mm",
+    "3 mm"
+   ],
+   "steps": [
+    {
+     "title": "Cut the walnut ring",
+     "note": "Pin the leaf to a board. Score 2.1 mm deep at 64.0 mm radius, then at 56.0 mm.\nTape it face down and plane its back away until the ring drops free.\nLift it all at once on a sheet of card.",
+     "do": [
+      {
+       "tool": "circle_cutter",
+       "does": "cut",
+       "on": "ring.sides"
+      },
+      {
+       "tool": "kanna",
+       "on": "dome",
+       "up": "-z"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "parts": [
+    "rosette_line_out.part",
+    "rosette_line_in.part"
+   ],
+   "inputs": [
+    "method = Cut and bend"
+   ],
+   "steps": [
+    {
+     "title": "Cut the four dark lines",
+     "note": "Two strips of 0.5 mm veneer for each wall of the channel.\nBend them dry, by hand, and let the joints fall on the neck side, where the fretboard hides them.",
+     "do": [
+      {
+       "tool": "knife",
+       "on": "all"
+      },
+      {
+       "tool": "hand",
+       "does": "bend",
+       "on": "all"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "parts": [
+    "side_tape.part"
+   ],
+   "inputs": [
+    "method = Cut"
+   ],
+   "steps": [
+    {
+     "title": "Cut the six tapes for each side",
+     "note": "15 mm wide, as long as the side is deep at its place.",
+     "do": {
+      "tool": "scissors",
+      "on": "all"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "lining_top.part",
+    "lining_back.part"
+   ],
+   "inputs": [
+    "method = Saw"
+   ],
+   "steps": [
+    {
+     "title": "Fit the four lining strips",
+     "note": "Cut each to reach from block to block, about 670 mm.\nThe saw cuts let it bend cold. Dampen it at the waist and flex it once with your fingers.\nTry it dry, with clothes pegs.",
+     "do": [
+      {
+       "tool": "pull_saw",
+       "on": "ends"
+      },
+      {
+       "tool": "hand",
+       "does": "bend",
+       "on": "strip"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "parts": [
+    "binding_top.part",
+    "binding_back.part"
+   ],
+   "inputs": [
+    "method = Saw and bend"
+   ],
+   "blank": [
+    "850 mm",
+    "2.1 mm",
+    "6.4 mm"
+   ],
+   "steps": [
+    {
+     "title": "Bend the binding",
+     "note": "Pick strips with straight grain and tape them side by side in one band.\nDampen it and heat the iron to about 180 °C. Waist first, then the bouts, with a steel strap outside each bend.\nLeave them taped into the mould overnight, and cut to length when you fit them.",
+     "do": [
+      {
+       "tool": "hand",
+       "does": "bend",
+       "in": "pipe",
+       "heat": "during",
+       "on": "strip"
+      },
+      {
+       "tool": "scraper",
+       "on": "strip.sides"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "parts": [
+    "purfling.part"
+   ],
+   "inputs": [
+    "method = Saw and bend"
+   ],
+   "steps": [
+    {
+     "title": "Cut the dark lines for the top",
+     "note": "Two strips of 0.5 mm veneer for each half of the body, about 770 mm long.\nThey bend cold as you press them into the ledge.",
+     "do": [
+      {
+       "tool": "knife",
+       "on": "all",
+       "does": "saw"
+      },
+      {
+       "tool": "hand",
+       "does": "bend",
+       "on": "strip"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "parts": [
+    "end_graft.part"
+   ],
+   "inputs": [
+    "method = Saw"
+   ],
+   "steps": [
+    {
+     "title": "Make the maple wedge",
+     "note": "20 mm wide at the top, 14 mm at the back, and a little thicker than the side.\nLeave it 15 mm too long.",
+     "do": [
+      {
+       "tool": "pull_saw",
+       "on": "wedge.sides"
+      },
+      {
+       "tool": "kanna",
+       "on": "curve.walls",
+       "in": "clamps"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "parts": [
+    "neck.part"
+   ],
+   "inputs": [
+    "method = Saw and carve"
+   ],
+   "steps": [
+    {
+     "title": "Saw the slope for the head",
+     "note": "Mark the nut line 383 mm from one end, a second line 5 mm further, and a third 92 mm beyond that.\nJoin the last two across both edges: that slope is 14 degrees.\nSaw it on edge, just outside the line. Turn the board every 25 mm.",
+     "do": {
+      "tool": "pull_saw",
+      "scrap": [
+       "680 mm",
+       "89 mm",
+       "23 mm",
+       "mahogany"
+      ],
+      "along": [
+       [
+        [
+         "50 mm",
+         "44.5 mm",
+         "23 mm"
+        ],
+        [
+         "142 mm",
+         "44.5 mm",
+         0
+        ]
+       ]
+      ],
+      "from": "+y",
+      "up": "+y",
+      "in": "wood_vise"
+     }
+    },
+    {
+     "title": "Plane both slopes together",
+     "note": "Lay one piece on the other so that the two slopes make one long one. Clamp, and plane across both.\nNo light under a straightedge, along it or across.",
+     "do": {
+      "tool": "kanna",
+      "scrap": [
+       "190 mm",
+       "89 mm",
+       "46 mm",
+       "mahogany"
+      ],
+      "on": "top",
+      "in": "clamps"
+     }
+    },
+    {
+     "title": "Glue the head and heel",
+     "note": "Turn the short piece over and glue it behind the long one. Two cut-off brads stop it from sliding. Wait 24 hours.\nThen stack the three heel blocks under the other end, grain all one way.\nPlane the face flat from heel to nut, and check it straight.",
+     "do": [
+      {
+       "tool": "neck_glue_up",
+       "does": "add",
+       "on": "all",
+       "pieces": 4,
+       "from": "-z"
+      }
+     ]
+    },
+    {
+     "title": "Cut the truss rod groove",
+     "note": "Set your tools to the rod that you bought. Groove 6.4 mm wide, 10.2 deep, starting 27 mm from the nut line.\nOpen the last 54 mm at the body to 9.6 mm, for the rod's nut.\nDrop the rod in, turn it both ways with its key, then take it out.\nNever let the chisel point at your hand.",
+     "do": {
+      "tool": "chisel",
+      "on": "rod_groove",
+      "in": "clamps"
+     }
+    },
+    {
+     "title": "Saw and pare the tenon",
+     "note": "19 mm wide, 25 long and 58 deep. It starts 9 mm below the neck's face.\nLean the shoulder so that the neck is 1.6 mm shorter at the heel end, over 80 mm.\nSaw outside the lines, pare to them, and try it in the block. It must slide home by hand.\nAllow a day for groove and tenon.",
+     "do": [
+      {
+       "tool": "backsaw",
+       "on": "tenon",
+       "in": "wood_vise"
+      },
+      {
+       "tool": "paring_chisel",
+       "on": "shoulder",
+       "in": "wood_vise"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "parts": [
+    "tenon_dowel.part"
+   ],
+   "inputs": [
+    "method = Saw"
+   ],
+   "steps": [
+    {
+     "title": "Cut the maple dowel",
+     "note": "A little over 57 mm long, from 12.7 mm rod. Cut or file a shallow groove down one side, so that glue can get out.",
+     "do": {
+      "tool": "pull_saw",
+      "on": "ends"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "headplate.part"
+   ],
+   "inputs": [
+    "method = Saw"
+   ],
+   "steps": [
+    {
+     "title": "Prepare the headplate",
+     "note": "About 2 mm thick, 90 × 195 mm. Cut its lower end straight and square, so that the nut gets a clean seat.\nLeave the outline for later.",
+     "do": {
+      "tool": "kanna",
+      "on": "plate.end",
+      "in": "clamps"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "mark_ring.part"
+   ],
+   "inputs": [
+    "method = Saw"
+   ],
+   "steps": [
+    {
+     "title": "Cut the pearl rings",
+     "note": "Outside radius 13, 8.6 and 4.4 mm, each 1 mm wide, from one 30 mm piece.\nSaw with a jeweler's saw over a V-board, then file.\nKeep it wet and wear a respirator: shell dust harms the lungs. You can leave this inlay out.",
+     "do": [
+      {
+       "tool": "jewelers_saw",
+       "on": "ring.sides"
+      },
+      {
+       "tool": "file",
+       "on": "ring.sides"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "parts": [
+    "heel_cap.part"
+   ],
+   "inputs": [
+    "method = Saw"
+   ],
+   "steps": [
+    {
+     "title": "Cut the heel cap",
+     "note": "From a fretboard offcut, 2 mm thick and a little too large.",
+     "do": [
+      {
+       "tool": "jewelers_saw",
+       "on": "cap.sides"
+      },
+      {
+       "tool": "file",
+       "on": "cap.end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "parts": [
+    "fretboard.part"
+   ],
+   "inputs": [
+    "method = Saw"
+   ],
+   "steps": [
+    {
+     "title": "Mark the twenty slots",
+     "note": "Plane the blank flat, 6.4 mm thick, one end dead square. That end is the nut.\nMeasure every slot from the nut, never from the last slot. Show drawing has all twenty.\nCheck: fret 1 at 36.21, 12 at 322.60, 20 at 441.97 mm.",
+     "do": {
+      "tool": "ruler",
+      "on": "fret_slots",
+      "pen": "scriber"
+     }
+    },
+    {
+     "title": "Saw the fret slots",
+     "note": "With a fret saw, 0.55 to 0.58 mm wide, against a square block.\n2.4 mm deep at the nut, rising to 2.9 mm at fret 20.\nWithin 0.2 mm each. A wrong one: fill it with ebony dust and glue, and cut again.\nWear a respirator: this dust can cause allergies.",
+     "do": {
+      "tool": "backsaw",
+      "on": "fret_slots",
+      "in": "clamps"
+     }
+    },
+    {
+     "title": "Saw the taper",
+     "note": "{44.5 mm as length:1} wide at the nut, 56 mm at fret 14 and 58.9 mm at the end.\nPlane both edges to the line.",
+     "do": {
+      "tool": "pull_saw",
+      "on": "board.sides",
+      "in": "clamps"
+     }
+    },
+    {
+     "title": "Shape the playing face",
+     "note": "Work a block of {fretboard.radius as length} radius along the board until its pencil marks are gone everywhere.\nIt takes 0.6 to 1.1 mm off the edges. At least 1.8 mm of slot must be left there.\nWear a respirator: this dust can cause allergies.",
+     "do": [
+      {
+       "tool": "kanna",
+       "on": "face",
+       "in": "clamps"
+      },
+      {
+       "tool": "sanding_block",
+       "on": "face"
+      }
+     ]
+    },
+    {
+     "title": "Drill for the dots",
+     "note": "6 mm seats between the frets: 3, 5, 7, 9, 15, 17 and 19 on the center line, two at 12.\nJust deep enough that a dot stands proud. Then 2.2 mm holes in the bass edge, for the side dots.",
+     "do": {
+      "tool": "drill",
+      "on": "dot_seats + pair_seats + side_seats",
+      "in": "clamps"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "fret.part"
+   ],
+   "inputs": [
+    "method = Saw and bend"
+   ],
+   "steps": [
+    {
+     "title": "Cut and curve the frets",
+     "note": "Bend the wire a little tighter than the board, to about 350 mm radius, so that its ends press down first.\nCut twenty, each 5 mm too long.\nThe ends fly: wear eye protection.",
+     "do": [
+      {
+       "tool": "hand",
+       "does": "bend",
+       "on": "all"
+      },
+      {
+       "tool": "wire_cutters",
+       "on": "ends",
+       "does": "saw"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "parts": [
+    "bridge.part"
+   ],
+   "inputs": [
+    "method = Saw and carve"
+   ],
+   "blank": [
+    "156 mm",
+    "41 mm",
+    "9.4 mm"
+   ],
+   "steps": [
+    {
+     "title": "Mark the bridge",
+     "note": "Grain along its length. Plane it 9.4 mm thick, with a straight front edge.\nSix pins on a line 28.5 mm behind the front, 10.8 mm apart.\nFront of the saddle slot: 18.6 mm behind the front at string 6, 16.2 at string 1.",
+     "do": {
+      "tool": "ruler",
+      "on": "pin_holes + saddle_slot"
+     }
+    },
+    {
+     "title": "Drill the pin holes",
+     "note": "4.8 mm, right through into scrap. Stand a square beside the bit.",
+     "do": {
+      "tool": "drill",
+      "on": "pin_holes",
+      "in": "clamps"
+     }
+    },
+    {
+     "title": "Cut the saddle slot",
+     "note": "{bridge.slot_w as length:1} wide and 5 mm deep. Drill a row of 3 mm holes between the lines, chop out what stands, and pare to the lines.",
+     "do": [
+      {
+       "tool": "drill",
+       "on": "saddle_slot",
+       "d": "3 mm",
+       "in": "clamps"
+      },
+      {
+       "tool": "chisel",
+       "on": "saddle_slot",
+       "in": "clamps"
+      }
+     ]
+    },
+    {
+     "title": "Shape the back and wings",
+     "note": "Saw the back edge to its curve, 39 mm deep in the middle and 31 at the tips.\nFull height out to 42 mm from the center, then down to 3.8 mm at the tips.\nCut from the thick part toward the tip, then file and scrape.\nWear a respirator: this dust can cause allergies.",
+     "do": [
+      {
+       "tool": "coping_saw",
+       "on": "blank.sides",
+       "in": "wood_vise"
+      },
+      {
+       "tool": "chisel",
+       "on": "wings",
+       "in": "clamps"
+      },
+      {
+       "tool": "file",
+       "on": "wings",
+       "in": "clamps"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "parts": [
+    "nut.part",
+    "saddle.part"
+   ],
+   "inputs": [
+    "method = Saw"
+   ],
+   "steps": [
+    {
+     "title": "Rough out the bone",
+     "note": "Saw the nut and saddle a little too long and too high.\nRub the saddle on 150 grit until your thumb can push it into its slot and pliers can lift it out.\nDo it wet, or wear a respirator.",
+     "do": [
+      {
+       "tool": "jewelers_saw",
+       "on": "ends"
+      },
+      {
+       "tool": "lapping_board",
+       "on": "all"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Glue in the rosette",
+   "note": "Rehearse it dry. Seal the channel's walls with one thin coat of shellac.\nGlue the floor and walls. Lay the dark lines against the walls, then the ring between them.\nWaxed paper, a flat block and even weight. Wait a day.",
+   "moves": [
+    {
+     "on": "body.soundboard",
+     "up": "-y"
+    },
+    {
+     "add": [
+      "body.rosette_line_out",
+      "body.rosette_line_in"
+     ],
+     "on": "body.soundboard",
+     "from": "-y",
+     "glue": true
+    },
+    {
+     "add": "body.rosette_ring",
+     "on": "body.soundboard",
+     "from": "-y",
+     "glue": true
+    }
+   ],
+   "do": {
+    "tool": "weights",
+    "on": "body.rosette_ring"
+   }
+  },
+  {
+   "title": "Level the rosette",
+   "note": "Plane it to a hair above the spruce next day. Wait until the third day for the rest, or it sinks later.\nFinish with a hard flat block, along the grain.",
+   "do": {
+    "tool": "scraper",
+    "on": "body.rosette_ring + body.rosette_line_out + body.rosette_line_in"
+   }
+  },
+  {
+   "title": "Plane the top to 2.9 mm",
+   "note": "From the inside only, even within 0.1 mm. First guitar: stop at 3.1.\nTest: rest it on two rods 400 mm apart, grain from rod to rod, with 1 kg in the middle. It should sink about 1.5 mm. Over 2.0: stop planing.\nAllow 1 to 2 hours.",
+   "moves": [
+    {
+     "on": "body.soundboard",
+     "up": "+y"
+    }
+   ],
+   "do": {
+    "tool": "kanna",
+    "on": "body.soundboard.dome"
+   }
+  },
+  {
+   "title": "Cut the soundhole",
+   "note": "{soundboard.hole_d as length} across, on the same center pin. Score from the show face, turn it over and finish from the inside.\nThe blade comes through where you can't see it, so keep your other hand well outside the circle.",
+   "do": {
+    "tool": "circle_cutter",
+    "does": "cut",
+    "on": "body.soundboard.soundhole"
+   }
+  },
+  {
+   "title": "Saw the top's outline",
+   "note": "Line the half template up with the center line and the soundhole. Trace both halves.\nSaw 3 to 5 mm outside the line, from the wide places toward the narrow ones, fully supported.",
+   "do": [
+    {
+     "tool": "template",
+     "on": "body.soundboard.leaf.sides"
+    },
+    {
+     "tool": "keyhole_saw",
+     "on": "body.soundboard.leaf.sides"
+    }
+   ]
+  },
+  {
+   "title": "Glue the X in the dish",
+   "note": "Lay card over the grit in the 7.62 m dish and the top on it, inside up. Set every go-bar once without glue.\nThen glue both feet and the lap. The leg with its slot open on top goes first. Bars from the crossing outward, every 50 to 75 mm, within 10 minutes.\nOver 50% humidity, wait for another day.\nGo-bars are springs: eye protection on, face out of line.",
+   "moves": [
+    {
+     "add": "body.x_leg_bass",
+     "on": "body.soundboard",
+     "from": "+y",
+     "glue": true
+    },
+    {
+     "add": "body.x_leg_treble",
+     "on": "body.soundboard",
+     "from": "+y",
+     "glue": true
+    }
+   ],
+   "do": {
+    "tool": "go_bar",
+    "at": [
+     [
+      0,
+      "15.4 mm",
+      "266 mm"
+     ],
+     [
+      "60 mm",
+      "15.5 mm",
+      "214 mm"
+     ],
+     [
+      "-60 mm",
+      "15.5 mm",
+      "214 mm"
+     ],
+     [
+      "60 mm",
+      "14 mm",
+      "318 mm"
+     ],
+     [
+      "-60 mm",
+      "14 mm",
+      "318 mm"
+     ],
+     [
+      "120 mm",
+      "15 mm",
+      "162 mm"
+     ],
+     [
+      "-120 mm",
+      "15 mm",
+      "162 mm"
+     ]
+    ],
+    "body": "body.x_leg_treble",
+    "from": "+y"
+   }
+  },
+  {
+   "title": "Glue the other top braces",
+   "note": "After an hour, trim the bridge plate to slip between the X legs, and glue it.\nThen the upper brace, two tone bars, two finger braces and two soundhole strips, all in the dish.\nLeave it 24 hours.",
+   "moves": [
+    {
+     "add": "body.bridge_plate",
+     "on": "body.soundboard",
+     "from": "+y",
+     "glue": true
+    },
+    {
+     "add": [
+      "body.upper_brace",
+      "body.tone_bar_long",
+      "body.tone_bar_short",
+      "body.finger_treble",
+      "body.finger_bass",
+      "body.strip_treble",
+      "body.strip_bass"
+     ],
+     "on": "body.soundboard",
+     "from": "+y",
+     "glue": true
+    }
+   ],
+   "do": {
+    "tool": "go_bar",
+    "on": "body.upper_brace + body.tone_bar_long + body.tone_bar_short",
+    "from": "+y"
+   }
+  },
+  {
+   "title": "Cap the open X joint",
+   "note": "Glue the spruce cap over the slot, grain along the brace. Wait 12 hours.\nRun a fingernail round it. If an edge lifts, glue on a new one.\nThe slot leaves only half the brace here, where the strings press hardest.",
+   "moves": [
+    {
+     "add": "body.x_cap",
+     "on": "body.x_leg_bass",
+     "from": "+y",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Carve the top braces",
+   "note": "Round the tops. Bring the ends down to 2.5 mm. Scallop only the lower X legs and the tone bars.\nLeave the X at full height for 40 mm round the crossing, and never under 8 mm in the scallop. Tone bars: not under 6 mm.\nCut away from your other hand. Allow 2 to 3 hours.",
+   "do": [
+    {
+     "tool": "paring_chisel",
+     "on": "body.x_leg_bass.bar.sides + body.x_leg_treble.bar.sides",
+     "does": "carve"
+    },
+    {
+     "tool": "paring_chisel",
+     "on": "body.upper_brace.bar.sides + body.tone_bar_long.bar.sides + body.tone_bar_short.bar.sides + body.finger_treble.bar.sides + body.finger_bass.bar.sides",
+     "does": "carve"
+    },
+    {
+     "tool": "sandpaper",
+     "on": "body.x_leg_bass.land + body.x_leg_treble.land",
+     "does": "carve"
+    }
+   ]
+  },
+  {
+   "title": "Strip and brace the back",
+   "note": "In the 4.57 m dish, glue the seam strip down the middle. Next day, cut it away where each brace crosses.\nGlue the braces at 62, 170, 300 and 410 mm from the neck end. Wait 48 hours.",
+   "moves": [
+    {
+     "on": "body.back",
+     "up": "-y"
+    },
+    {
+     "add": [
+      "body.back_strip_1",
+      "body.back_strip_2",
+      "body.back_strip_3",
+      "body.back_strip_4",
+      "body.back_strip_5"
+     ],
+     "on": "body.back",
+     "from": "-y",
+     "glue": true
+    },
+    {
+     "add": [
+      "body.back_brace_1",
+      "body.back_brace_2",
+      "body.back_brace_3",
+      "body.back_brace_4"
+     ],
+     "on": "body.back",
+     "from": "-y",
+     "glue": true
+    }
+   ],
+   "do": {
+    "tool": "go_bar",
+    "at": [
+     [
+      "-80 mm",
+      "75.7 mm",
+      "433 mm"
+     ],
+     [
+      "0 mm",
+      "75.7 mm",
+      "433 mm"
+     ],
+     [
+      "80 mm",
+      "75.7 mm",
+      "433 mm"
+     ],
+     [
+      "-80 mm",
+      "83 mm",
+      "325 mm"
+     ],
+     [
+      "0 mm",
+      "83 mm",
+      "325 mm"
+     ],
+     [
+      "80 mm",
+      "83 mm",
+      "325 mm"
+     ],
+     [
+      "-80 mm",
+      "88 mm",
+      "195 mm"
+     ],
+     [
+      "0 mm",
+      "88 mm",
+      "195 mm"
+     ],
+     [
+      "80 mm",
+      "88 mm",
+      "195 mm"
+     ],
+     [
+      "-80 mm",
+      "89.5 mm",
+      "85 mm"
+     ],
+     [
+      "0 mm",
+      "89.5 mm",
+      "85 mm"
+     ],
+     [
+      "80 mm",
+      "89.5 mm",
+      "85 mm"
+     ]
+    ],
+    "body": "body.back_brace_3",
+    "from": "-y"
+   }
+  },
+  {
+   "title": "Carve the back braces",
+   "note": "Round the tops, and taper the last 40 mm to 2.5 mm.\nAbout an hour.",
+   "do": {
+    "tool": "paring_chisel",
+    "on": "body.back_brace_1.bar.sides + body.back_brace_2.bar.sides + body.back_brace_3.bar.sides + body.back_brace_4.bar.sides",
+    "does": "carve"
+   }
+  },
+  {
+   "title": "Glue the sides to the blocks",
+   "note": "Put both sides in the mould and open the spreaders until they touch it all round. Saw them off at the neck and tail lines.\nGlue the blocks on the center line, level with both edges. Use screw clamps and flat cauls, one block at a time.\nLeave it in the mould for 24 hours.",
+   "moves": [
+    {
+     "on": "body.neck_block",
+     "up": "-y"
+    },
+    {
+     "add": "body.side_treble",
+     "on": "body.neck_block",
+     "from": "+x",
+     "glue": true
+    },
+    {
+     "add": "body.side_bass",
+     "on": "body.neck_block",
+     "from": "-x",
+     "glue": true
+    },
+    {
+     "add": "body.tail_block",
+     "on": "body.side_treble",
+     "from": "-y",
+     "glue": true
+    }
+   ],
+   "do": {
+    "tool": "clamp",
+    "on": "body.neck_block + body.tail_block"
+   }
+  },
+  {
+   "title": "Plane the rim to depth",
+   "note": "Down to your line: 80.5 mm deep at the neck, 96.4 at the waist, 99.5 at the tail.\nFrom the tail toward the neck on the back edge. Never straight between the ends, since both edges curve.\nStop 0.3 mm above the line. About an hour.",
+   "do": {
+    "tool": "kanna",
+    "on": "body.neck_block.top_face + body.tail_block.top_face + body.neck_block.back_face + body.tail_block.back_face"
+   }
+  },
+  {
+   "title": "Glue the cotton tapes",
+   "note": "Six across the inside of each side, the full depth. Soak them in warm glue.\nThey're meant to stop a crack in the side from running. Leave them overnight.",
+   "moves": [
+    {
+     "add": [
+      "body.tape_treble_1",
+      "body.tape_treble_2",
+      "body.tape_treble_3",
+      "body.tape_treble_4",
+      "body.tape_treble_5",
+      "body.tape_treble_6"
+     ],
+     "on": "body.side_treble",
+     "from": "-x",
+     "glue": true
+    },
+    {
+     "add": [
+      "body.tape_bass_1",
+      "body.tape_bass_2",
+      "body.tape_bass_3",
+      "body.tape_bass_4",
+      "body.tape_bass_5",
+      "body.tape_bass_6"
+     ],
+     "on": "body.side_bass",
+     "from": "+x",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Peg on the linings",
+   "note": "One strip at a time, glue on its flat back, 0.75 mm above the edge of the side.\nPegs at both ends, then the waist, then every 25 mm. Leave each an hour, and the last overnight.",
+   "moves": [
+    {
+     "add": [
+      "body.lining_top_treble",
+      "body.lining_back_treble"
+     ],
+     "on": "body.side_treble",
+     "from": "-x",
+     "glue": true,
+     "with": "spring_clamp"
+    },
+    {
+     "add": [
+      "body.lining_top_bass",
+      "body.lining_back_bass"
+     ],
+     "on": "body.side_bass",
+     "from": "+x",
+     "glue": true,
+     "with": "spring_clamp"
+    }
+   ]
+  },
+  {
+   "title": "Sand the rim in the dishes",
+   "note": "Chalk the linings. Turn the rim in the 7.62 m dish on its top edge and the 4.57 m dish on its back edge, until the chalk is gone all round.\nAbout an hour.\nWear a respirator: this dust can cause allergies.",
+   "do": {
+    "tool": "sanding_block",
+    "on": "body.lining_top_treble.strip + body.lining_top_bass.strip"
+   }
+  },
+  {
+   "title": "Cut pockets for the brace ends",
+   "note": "Lay the top on, center line on center line. Saw the X and upper brace ends to reach 2.5 mm into the linings, and mark them there. Then the back.\nCut each pocket as deep as its brace end is high, about 2.5 mm. Stop 0.8 mm short of the side.\nThe plates must touch the lining all round with no force. Allow 1 to 2 hours.",
+   "do": [
+    {
+     "tool": "pull_saw",
+     "on": "body.x_leg_bass.ends + body.x_leg_treble.ends + body.upper_brace.ends"
+    },
+    {
+     "tool": "pull_saw",
+     "on": "body.back_brace_1.ends + body.back_brace_2.ends + body.back_brace_3.ends + body.back_brace_4.ends"
+    },
+    {
+     "tool": "chisel",
+     "on": "body.lining_top_treble.pocket_1 + body.lining_top_treble.pocket_2 + body.lining_top_treble.pocket_3 + body.lining_top_bass.pocket_1 + body.lining_top_bass.pocket_2 + body.lining_top_bass.pocket_3"
+    }
+   ]
+  },
+  {
+   "title": "Glue the top on",
+   "note": "Two locating pins on the center lines of the blocks. Set all the spool clamps dry first, then glue.\nCenter line within 0.5 mm at both blocks, or the strings will run off the neck. Wait 24 hours.",
+   "moves": [
+    {
+     "add": "body.soundboard",
+     "on": "body.neck_block",
+     "from": "-y",
+     "glue": true
+    }
+   ],
+   "do": {
+    "tool": "clamp",
+    "on": "body.soundboard.leaf.sides"
+   }
+  },
+  {
+   "title": "Look inside, then glue the back",
+   "note": "Tap every brace and listen for a rattle. Lay the truss rod in its groove, and turn it with the key through the soundhole and the upper brace.\nClean off glue and sign it. This is the last chance.\nGlue the back on, and wait 24 hours.",
+   "moves": [
+    {
+     "on": "body.neck_block",
+     "up": "+y"
+    },
+    {
+     "add": "body.back",
+     "on": "body.neck_block",
+     "from": "+y",
+     "glue": true
+    }
+   ],
+   "do": {
+    "tool": "clamp",
+    "on": "body.back.leaf.sides"
+   }
+  },
+  {
+   "title": "Trim the plates flush",
+   "note": "Wait a full day first. Take the overhang down with a chisel, its back flat on the side, from the wide places toward the narrow ones.\nWork from both corners toward the middle across the neck and tail ends.",
+   "do": {
+    "tool": "chisel",
+    "does": "smooth",
+    "on": "body.back.leaf.sides + body.soundboard.leaf.sides"
+   }
+  },
+  {
+   "title": "Let in the maple wedge",
+   "note": "On the tail's center line, 20 mm wide at the top and 14 at the back. Saw inside the lines, and pare down to the block.\nPlane the wedge until it fits without light, then glue it. Scrape it level next day.",
+   "moves": [
+    {
+     "on": "body.tail_block",
+     "up": "-z"
+    },
+    {
+     "tool": "backsaw",
+     "on": "body.side_treble.graft_slot + body.side_bass.graft_slot"
+    },
+    {
+     "add": "body.end_graft",
+     "on": "body.tail_block",
+     "from": "-z",
+     "glue": true
+    }
+   ],
+   "do": {
+    "tool": "scraper",
+    "on": "body.end_graft.curve.walls"
+   }
+  },
+  {
+   "title": "Cut the binding ledges",
+   "note": "Measure your strips first. Knife all the lines: 6.0 mm down the side and 2.0 mm in, top and back.\nOn the top, a second step for the dark line: 3.1 mm in and 1.2 mm down.\nPull lightly, four or five times, then pare in thin chips from the wide places toward the narrow ones.\nAllow half a day.\nWear a respirator: this dust can cause allergies.",
+   "moves": [
+    {
+     "on": "body.soundboard",
+     "up": "-y"
+    }
+   ],
+   "do": [
+    {
+     "tool": "marking_gauge",
+     "on": "body.side_treble.top_ledge + body.side_bass.top_ledge",
+     "does": "score"
+    },
+    {
+     "tool": "paring_chisel",
+     "on": "body.side_treble.top_ledge + body.side_bass.top_ledge + body.end_graft.top_ledge + body.soundboard.show_layer.sides",
+     "along": [
+      [
+       [
+        "0.0 mm",
+        "-0.0 mm",
+        "495.0 mm"
+       ],
+       [
+        "62.5 mm",
+        "0.1 mm",
+        "491.1 mm"
+       ],
+       [
+        "116.1 mm",
+        "-0.2 mm",
+        "460.6 mm"
+       ],
+       [
+        "141.4 mm",
+        "-1.1 mm",
+        "404.0 mm"
+       ],
+       [
+        "134.3 mm",
+        "-2.2 mm",
+        "342.2 mm"
+       ],
+       [
+        "121.1 mm",
+        "-3.0 mm",
+        "281.2 mm"
+       ],
+       [
+        "148.4 mm",
+        "-2.5 mm",
+        "225.6 mm"
+       ],
+       [
+        "179.7 mm",
+        "-1.5 mm",
+        "171.4 mm"
+       ],
+       [
+        "191.5 mm",
+        "-0.4 mm",
+        "110.2 mm"
+       ],
+       [
+        "173.8 mm",
+        "0.5 mm",
+        "51.0 mm"
+       ],
+       [
+        "124.1 mm",
+        "0.6 mm",
+        "14.1 mm"
+       ],
+       [
+        "62.7 mm",
+        "0.2 mm",
+        "1.8 mm"
+       ],
+       [
+        "0.0 mm",
+        "-0.0 mm",
+        "0.0 mm"
+       ]
+      ],
+      [
+       [
+        "-0.0 mm",
+        "-0.0 mm",
+        "495.0 mm"
+       ],
+       [
+        "-62.5 mm",
+        "0.1 mm",
+        "491.1 mm"
+       ],
+       [
+        "-116.1 mm",
+        "-0.2 mm",
+        "460.6 mm"
+       ],
+       [
+        "-141.4 mm",
+        "-1.1 mm",
+        "404.0 mm"
+       ],
+       [
+        "-134.3 mm",
+        "-2.2 mm",
+        "342.2 mm"
+       ],
+       [
+        "-121.1 mm",
+        "-3.0 mm",
+        "281.2 mm"
+       ],
+       [
+        "-148.4 mm",
+        "-2.5 mm",
+        "225.6 mm"
+       ],
+       [
+        "-179.7 mm",
+        "-1.5 mm",
+        "171.4 mm"
+       ],
+       [
+        "-191.5 mm",
+        "-0.4 mm",
+        "110.2 mm"
+       ],
+       [
+        "-173.8 mm",
+        "0.5 mm",
+        "51.0 mm"
+       ],
+       [
+        "-124.1 mm",
+        "0.6 mm",
+        "14.1 mm"
+       ],
+       [
+        "-62.7 mm",
+        "0.2 mm",
+        "1.8 mm"
+       ],
+       [
+        "-0.0 mm",
+        "-0.0 mm",
+        "0.0 mm"
+       ]
+      ]
+     ],
+     "curved": true
+    },
+    {
+     "tool": "paring_chisel",
+     "on": "body.side_treble.back_ledge + body.side_bass.back_ledge + body.end_graft.back_ledge",
+     "up": "+y",
+     "along": [
+      [
+       [
+        "0.0 mm",
+        "86.0 mm",
+        "495.0 mm"
+       ],
+       [
+        "62.5 mm",
+        "86.0 mm",
+        "491.1 mm"
+       ],
+       [
+        "116.1 mm",
+        "87.6 mm",
+        "460.6 mm"
+       ],
+       [
+        "141.4 mm",
+        "91.4 mm",
+        "404.0 mm"
+       ],
+       [
+        "134.3 mm",
+        "95.6 mm",
+        "342.2 mm"
+       ],
+       [
+        "121.1 mm",
+        "99.2 mm",
+        "281.2 mm"
+       ],
+       [
+        "148.4 mm",
+        "100.6 mm",
+        "225.6 mm"
+       ],
+       [
+        "179.7 mm",
+        "101.0 mm",
+        "171.4 mm"
+       ],
+       [
+        "191.5 mm",
+        "101.4 mm",
+        "110.2 mm"
+       ],
+       [
+        "173.8 mm",
+        "102.2 mm",
+        "51.0 mm"
+       ],
+       [
+        "124.1 mm",
+        "103.5 mm",
+        "14.1 mm"
+       ],
+       [
+        "62.7 mm",
+        "104.6 mm",
+        "1.8 mm"
+       ],
+       [
+        "0.0 mm",
+        "105.0 mm",
+        "0.0 mm"
+       ]
+      ],
+      [
+       [
+        "-0.0 mm",
+        "86.0 mm",
+        "495.0 mm"
+       ],
+       [
+        "-62.5 mm",
+        "86.0 mm",
+        "491.1 mm"
+       ],
+       [
+        "-116.1 mm",
+        "87.6 mm",
+        "460.6 mm"
+       ],
+       [
+        "-141.4 mm",
+        "91.4 mm",
+        "404.0 mm"
+       ],
+       [
+        "-134.3 mm",
+        "95.6 mm",
+        "342.2 mm"
+       ],
+       [
+        "-121.1 mm",
+        "99.2 mm",
+        "281.2 mm"
+       ],
+       [
+        "-148.4 mm",
+        "100.6 mm",
+        "225.6 mm"
+       ],
+       [
+        "-179.7 mm",
+        "101.0 mm",
+        "171.4 mm"
+       ],
+       [
+        "-191.5 mm",
+        "101.4 mm",
+        "110.2 mm"
+       ],
+       [
+        "-173.8 mm",
+        "102.2 mm",
+        "51.0 mm"
+       ],
+       [
+        "-124.1 mm",
+        "103.5 mm",
+        "14.1 mm"
+       ],
+       [
+        "-62.7 mm",
+        "104.6 mm",
+        "1.8 mm"
+       ],
+       [
+        "-0.0 mm",
+        "105.0 mm",
+        "0.0 mm"
+       ]
+      ]
+     ],
+     "curved": true
+    }
+   ]
+  },
+  {
+   "title": "Glue the top binding",
+   "note": "Half a ledge at a time: glue, the two dark strips, then the maple. Tape every 40 mm, waist first.\nWind cotton cord round the body over the tape. Wait 8 hours before you turn it over.",
+   "moves": [
+    {
+     "on": "body.soundboard",
+     "up": "-y"
+    },
+    {
+     "add": [
+      "body.purfling_treble"
+     ],
+     "on": "body.soundboard",
+     "from": "+x",
+     "glue": true
+    },
+    {
+     "add": "body.purfling_bass",
+     "on": "body.soundboard",
+     "from": "-x",
+     "glue": true
+    },
+    {
+     "add": "body.binding_top_treble",
+     "on": "body.side_treble",
+     "from": "+x",
+     "glue": true
+    },
+    {
+     "add": "body.binding_top_bass",
+     "on": "body.side_bass",
+     "from": "-x",
+     "glue": true
+    }
+   ],
+   "do": {
+    "tool": "tape",
+    "on": "body.binding_top_treble + body.binding_top_bass"
+   }
+  },
+  {
+   "title": "Glue the back binding",
+   "note": "The same, with no dark line. Then wait two or three days.\nWarm the tape with a hair dryer and peel it slowly at 45 degrees.",
+   "moves": [
+    {
+     "on": "body.back",
+     "up": "+y"
+    },
+    {
+     "add": "body.binding_back_treble",
+     "on": "body.side_treble",
+     "from": "+x",
+     "glue": true
+    },
+    {
+     "add": "body.binding_back_bass",
+     "on": "body.side_bass",
+     "from": "-x",
+     "glue": true
+    }
+   ],
+   "do": [
+    {
+     "tool": "tape",
+     "on": "body.binding_back_treble + body.binding_back_bass"
+    },
+    {
+     "tool": "peel",
+     "on": "body.binding_back_treble + body.binding_back_bass"
+    },
+    {
+     "tool": "peel",
+     "on": "body.binding_top_treble + body.binding_top_bass",
+     "up": "-y"
+    }
+   ]
+  },
+  {
+   "title": "Scrape the binding level",
+   "note": "Keep the scraper's weight on the maple and tilt it a little every few strokes. Stop when it glides.\nBrush the dark dust off the spruce. Never wipe it with a damp cloth.",
+   "do": [
+    {
+     "tool": "scraper",
+     "along": [
+      [
+       [
+        "0.0 mm",
+        "-0.0 mm",
+        "495.0 mm"
+       ],
+       [
+        "62.5 mm",
+        "0.1 mm",
+        "491.1 mm"
+       ],
+       [
+        "116.1 mm",
+        "-0.2 mm",
+        "460.6 mm"
+       ],
+       [
+        "141.4 mm",
+        "-1.1 mm",
+        "404.0 mm"
+       ],
+       [
+        "134.3 mm",
+        "-2.2 mm",
+        "342.2 mm"
+       ],
+       [
+        "121.1 mm",
+        "-3.0 mm",
+        "281.2 mm"
+       ],
+       [
+        "148.4 mm",
+        "-2.5 mm",
+        "225.6 mm"
+       ],
+       [
+        "179.7 mm",
+        "-1.5 mm",
+        "171.4 mm"
+       ],
+       [
+        "191.5 mm",
+        "-0.4 mm",
+        "110.2 mm"
+       ],
+       [
+        "173.8 mm",
+        "0.5 mm",
+        "51.0 mm"
+       ],
+       [
+        "124.1 mm",
+        "0.6 mm",
+        "14.1 mm"
+       ],
+       [
+        "62.7 mm",
+        "0.2 mm",
+        "1.8 mm"
+       ],
+       [
+        "0.0 mm",
+        "-0.0 mm",
+        "0.0 mm"
+       ]
+      ],
+      [
+       [
+        "-0.0 mm",
+        "-0.0 mm",
+        "495.0 mm"
+       ],
+       [
+        "-62.5 mm",
+        "0.1 mm",
+        "491.1 mm"
+       ],
+       [
+        "-116.1 mm",
+        "-0.2 mm",
+        "460.6 mm"
+       ],
+       [
+        "-141.4 mm",
+        "-1.1 mm",
+        "404.0 mm"
+       ],
+       [
+        "-134.3 mm",
+        "-2.2 mm",
+        "342.2 mm"
+       ],
+       [
+        "-121.1 mm",
+        "-3.0 mm",
+        "281.2 mm"
+       ],
+       [
+        "-148.4 mm",
+        "-2.5 mm",
+        "225.6 mm"
+       ],
+       [
+        "-179.7 mm",
+        "-1.5 mm",
+        "171.4 mm"
+       ],
+       [
+        "-191.5 mm",
+        "-0.4 mm",
+        "110.2 mm"
+       ],
+       [
+        "-173.8 mm",
+        "0.5 mm",
+        "51.0 mm"
+       ],
+       [
+        "-124.1 mm",
+        "0.6 mm",
+        "14.1 mm"
+       ],
+       [
+        "-62.7 mm",
+        "0.2 mm",
+        "1.8 mm"
+       ],
+       [
+        "-0.0 mm",
+        "-0.0 mm",
+        "0.0 mm"
+       ]
+      ]
+     ],
+     "curved": true,
+     "body": "body.binding_top_treble",
+     "up": "-y",
+     "does": "smooth"
+    },
+    {
+     "tool": "scraper",
+     "along": [
+      [
+       [
+        "0.0 mm",
+        "86.0 mm",
+        "495.0 mm"
+       ],
+       [
+        "62.5 mm",
+        "86.0 mm",
+        "491.1 mm"
+       ],
+       [
+        "116.1 mm",
+        "87.6 mm",
+        "460.6 mm"
+       ],
+       [
+        "141.4 mm",
+        "91.4 mm",
+        "404.0 mm"
+       ],
+       [
+        "134.3 mm",
+        "95.6 mm",
+        "342.2 mm"
+       ],
+       [
+        "121.1 mm",
+        "99.2 mm",
+        "281.2 mm"
+       ],
+       [
+        "148.4 mm",
+        "100.6 mm",
+        "225.6 mm"
+       ],
+       [
+        "179.7 mm",
+        "101.0 mm",
+        "171.4 mm"
+       ],
+       [
+        "191.5 mm",
+        "101.4 mm",
+        "110.2 mm"
+       ],
+       [
+        "173.8 mm",
+        "102.2 mm",
+        "51.0 mm"
+       ],
+       [
+        "124.1 mm",
+        "103.5 mm",
+        "14.1 mm"
+       ],
+       [
+        "62.7 mm",
+        "104.6 mm",
+        "1.8 mm"
+       ],
+       [
+        "0.0 mm",
+        "105.0 mm",
+        "0.0 mm"
+       ]
+      ],
+      [
+       [
+        "-0.0 mm",
+        "86.0 mm",
+        "495.0 mm"
+       ],
+       [
+        "-62.5 mm",
+        "86.0 mm",
+        "491.1 mm"
+       ],
+       [
+        "-116.1 mm",
+        "87.6 mm",
+        "460.6 mm"
+       ],
+       [
+        "-141.4 mm",
+        "91.4 mm",
+        "404.0 mm"
+       ],
+       [
+        "-134.3 mm",
+        "95.6 mm",
+        "342.2 mm"
+       ],
+       [
+        "-121.1 mm",
+        "99.2 mm",
+        "281.2 mm"
+       ],
+       [
+        "-148.4 mm",
+        "100.6 mm",
+        "225.6 mm"
+       ],
+       [
+        "-179.7 mm",
+        "101.0 mm",
+        "171.4 mm"
+       ],
+       [
+        "-191.5 mm",
+        "101.4 mm",
+        "110.2 mm"
+       ],
+       [
+        "-173.8 mm",
+        "102.2 mm",
+        "51.0 mm"
+       ],
+       [
+        "-124.1 mm",
+        "103.5 mm",
+        "14.1 mm"
+       ],
+       [
+        "-62.7 mm",
+        "104.6 mm",
+        "1.8 mm"
+       ],
+       [
+        "-0.0 mm",
+        "105.0 mm",
+        "0.0 mm"
+       ]
+      ]
+     ],
+     "curved": true,
+     "body": "body.binding_back_treble",
+     "up": "+y",
+     "does": "smooth"
+    }
+   ]
+  },
+  {
+   "title": "Open the body for the neck",
+   "note": "Knife the slot through the seam of the sides, {neck_block.slot_w as length:1} wide, from just below the binding to 68 mm under the top. Pare it out to the walls of the block's slot.\nThen a slot for the truss rod through binding and top, 10 mm wide and 40 long.",
+   "moves": [
+    {
+     "on": "body.neck_block",
+     "up": "+z"
+    }
+   ],
+   "do": [
+    {
+     "tool": "paring_chisel",
+     "on": "body.side_treble.neck_slot + body.side_bass.neck_slot"
+    },
+    {
+     "tool": "paring_chisel",
+     "on": "body.soundboard.rod_slot + body.binding_top_treble.rod_slot + body.binding_top_bass.rod_slot + body.purfling_treble.rod_slot + body.purfling_bass.rod_slot",
+     "up": "-y"
+    }
+   ]
+  },
+  {
+   "title": "Drill for the strap pin",
+   "note": "On the center line, half way down the tail, through wedge and block. Ream it until your pin stops 1 mm short.\nA hole drilled after the finish chips it.",
+   "moves": [
+    {
+     "on": "body.tail_block",
+     "up": "-z"
+    }
+   ],
+   "do": {
+    "tool": "drill",
+    "on": "body.tail_block.pin_hole + body.end_graft.pin_hole"
+   }
+  },
+  {
+   "title": "Fit the dowel and inserts",
+   "note": "See that the truss rod is out. Drill 12.7 mm down through the tenon from the top, 12.5 mm in front of the shoulder, with scrap clamped below. Glue in the dowel, and pare it level with the floor of the rod groove.\nMark the bolts through the block's holes. Drill 9.5 mm, square to the tenon's end, and turn in the waxed inserts.\nThe dowel lets them grip across the grain.",
+   "moves": [
+    {
+     "on": "neck.neck",
+     "up": "-y"
+    },
+    {
+     "tool": "drill",
+     "on": "neck.neck.dowel_hole"
+    },
+    {
+     "add": "neck.tenon_dowel",
+     "on": "neck.neck",
+     "from": "-y",
+     "glue": true
+    },
+    {
+     "on": "neck.neck",
+     "up": "-z"
+    },
+    {
+     "tool": "drill",
+     "on": "neck.neck.insert_holes + neck.tenon_dowel.insert_holes"
+    },
+    {
+     "tool": "drill",
+     "on": "neck.tenon_dowel.bolt_holes"
+    },
+    {
+     "add": [
+      "neck.insert_1",
+      "neck.insert_2"
+     ],
+     "on": "neck.tenon_dowel",
+     "from": "-z",
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Glue the headplate",
+   "note": "Plane the back of the head until it is 12.9 mm thick. Glue the plate on with a flat block and many clamps, its square end 5 mm beyond the nut line.\nWait 12 hours. Then glue in the pearl rings, and level them.",
+   "moves": [
+    {
+     "on": "neck.neck",
+     "up": "+y"
+    },
+    {
+     "tool": "kanna",
+     "on": "neck.neck.peghead.end"
+    },
+    {
+     "on": "neck.neck",
+     "up": "-y"
+    },
+    {
+     "add": "neck.headplate",
+     "on": "neck.neck",
+     "from": [
+      0,
+      -0.97,
+      0.24
+     ],
+     "glue": true
+    },
+    {
+     "tool": "knife",
+     "does": "cut",
+     "on": "neck.headplate.mark"
+    },
+    {
+     "add": [
+      "neck.mark_1",
+      "neck.mark_2",
+      "neck.mark_3"
+     ],
+     "on": "neck.headplate",
+     "from": [
+      0,
+      -0.97,
+      0.24
+     ],
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Shape the head and drill it",
+   "note": "Saw 1 mm outside the outline, then chisel, file and scrape.\nMeasure your tuners first. Six holes, 44, 86 and 128 mm from the back of the nut, with scrap clamped tight behind.\nTry the tuners, then take them out again.",
+   "do": [
+    {
+     "tool": "coping_saw",
+     "on": "neck.headplate.outline + neck.neck.peghead.sides"
+    },
+    {
+     "tool": "drill",
+     "on": "neck.headplate.holes + neck.neck.tuner_holes"
+    }
+   ]
+  },
+  {
+   "title": "Set the neck angle",
+   "note": "Bolt the neck on dry. Lay a straightedge on its bare face, over the top.\nFlatten the top under the end of the fretboard to that line, no more than 0.6 mm at the far end, with 2.3 mm of spruce left.\nAt the saddle line, the gap down to the top must be 1.5 to 2.0 mm. Too small: shave the shoulder at the heel end. Too large: at the top. Equal strokes on both sides.\nAllow half a day.",
+   "moves": [
+    {
+     "on": "body.soundboard",
+     "up": "-y"
+    }
+   ],
+   "do": [
+    {
+     "tool": "dry_fit",
+     "on": "body.soundboard + neck.neck"
+    },
+    {
+     "tool": "sanding_block",
+     "on": "body.soundboard.board_seat.floor + body.rosette_ring.board_seat + body.binding_top_treble.board_seat + body.binding_top_bass.board_seat + body.purfling_treble.board_seat + body.purfling_bass.board_seat",
+     "does": "grind"
+    }
+   ]
+  },
+  {
+   "title": "Bed the rod, glue the fretboard",
+   "note": "Take the neck off. Tape beside the groove, set the rod in three small dabs of silicone, and pull the tape.\nGlue the fretboard on, nut end exactly on the nut line. Two brads stop it from sliding.\nKeep glue out of the groove. Wait 12 hours.",
+   "moves": [
+    {
+     "on": "neck.neck",
+     "up": "-y"
+    },
+    {
+     "add": "neck.truss_rod",
+     "on": "neck.neck",
+     "from": "-y"
+    },
+    {
+     "add": "neck.fretboard",
+     "on": "neck.neck",
+     "from": "-y",
+     "glue": true
+    }
+   ],
+   "do": {
+    "tool": "clamp",
+    "on": "neck.fretboard"
+   }
+  },
+  {
+   "title": "Carve the neck",
+   "note": "With the fretboard, 21.0 mm thick at fret 1 and 23.4 at fret 10.\nMeasure often: the rod's groove is close underneath.\nShape the heel, glue on its cap, and trim that flush. Then let the neck rest a week.\nAllow 1 to 3 hours.",
+   "moves": [
+    {
+     "on": "neck.neck",
+     "up": "+y"
+    },
+    {
+     "add": "neck.heel_cap",
+     "on": "neck.neck",
+     "from": "+y",
+     "glue": true
+    }
+   ],
+   "do": [
+    {
+     "tool": "spokeshave",
+     "on": "neck.neck.shaft.sides",
+     "does": "carve"
+    },
+    {
+     "tool": "scraper",
+     "on": "neck.neck.shaft.sides + neck.neck.throat.sides"
+    },
+    {
+     "tool": "file",
+     "on": "neck.heel_cap.shoulder",
+     "does": "filing"
+    }
+   ]
+  },
+  {
+   "title": "Glue in the dots",
+   "note": "Pearl dots on the face, 2 mm rod in the bass edge, each with a drop of thin CA glue. Level them with the {fretboard.radius as length} block.\nCA fumes sting: open a window and wear glasses.",
+   "moves": [
+    {
+     "on": "neck.fretboard",
+     "up": "-y"
+    },
+    {
+     "add": [
+      "neck.dot_1",
+      "neck.dot_2",
+      "neck.dot_3",
+      "neck.dot_4",
+      "neck.dot_5",
+      "neck.dot_6",
+      "neck.dot_7",
+      "neck.dot_8",
+      "neck.dot_9"
+     ],
+     "on": "neck.fretboard",
+     "from": "-y",
+     "glue": true
+    },
+    {
+     "add": [
+      "neck.side_dot_3",
+      "neck.side_dot_5",
+      "neck.side_dot_7",
+      "neck.side_dot_9",
+      "neck.side_dot_12",
+      "neck.side_dot_15",
+      "neck.side_dot_17",
+      "neck.side_dot_19"
+     ],
+     "on": "neck.fretboard",
+     "from": "-x",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Press in the frets",
+   "note": "Set the truss rod neutral and check the board straight.\nTap each fret in, ends first, then the middle. Support the neck underneath.\nClip the ends flush, then bevel them. They fly, so wear eye protection.",
+   "moves": [
+    {
+     "add": [
+      "neck.fret_1",
+      "neck.fret_2",
+      "neck.fret_3",
+      "neck.fret_4",
+      "neck.fret_5",
+      "neck.fret_6",
+      "neck.fret_7",
+      "neck.fret_8",
+      "neck.fret_9",
+      "neck.fret_10",
+      "neck.fret_11",
+      "neck.fret_12",
+      "neck.fret_13",
+      "neck.fret_14",
+      "neck.fret_15",
+      "neck.fret_16",
+      "neck.fret_17",
+      "neck.fret_18",
+      "neck.fret_19",
+      "neck.fret_20"
+     ],
+     "on": "neck.fretboard",
+     "from": "-y",
+     "by": "press",
+     "with": "hammer"
+    }
+   ]
+  },
+  {
+   "title": "Level and polish the frets",
+   "note": "Mark the tops, level with a straight beam until every top is touched, then round each one again and polish.\nA fret rocker must find no high fret. Allow 3 to 5 hours for the frets.",
+   "do": {
+    "tool": "file",
+    "on": "neck.fret_1.bevel + neck.fret_2.bevel + neck.fret_3.bevel + neck.fret_4.bevel + neck.fret_5.bevel + neck.fret_6.bevel + neck.fret_7.bevel + neck.fret_8.bevel + neck.fret_9.bevel + neck.fret_10.bevel + neck.fret_11.bevel + neck.fret_12.bevel + neck.fret_13.bevel + neck.fret_14.bevel + neck.fret_15.bevel + neck.fret_16.bevel + neck.fret_17.bevel + neck.fret_18.bevel + neck.fret_19.bevel + neck.fret_20.bevel",
+    "does": "grind"
+   }
+  },
+  {
+   "title": "Fit the whole guitar dry",
+   "note": "Bolt the neck on. A straightedge along each fretboard edge must pass the center line at equal distances, within 0.5 mm.\nRest the bridge on the saddle line. A straightedge on the frets must touch its top, or clear it by up to 0.8 mm.\nIf it hits the bridge's front, go back to the heel. Ask an experienced builder to look.",
+   "do": {
+    "tool": "dry_fit",
+    "on": "body.soundboard + neck.neck"
+   }
+  },
+  {
+   "title": "Place the bridge",
+   "note": "Measure from the nut: the front of the saddle slot is 646.4 mm away at string 1, and 648.8 at string 6.\nFit its underside on sandpaper laid on the top. Pin it, trace it, and mask 1 mm inside the line.\n1 mm here moves the twelfth fret by about 2.7 cents.",
+   "moves": [
+    {
+     "on": "body.soundboard",
+     "up": "-y"
+    }
+   ],
+   "do": [
+    {
+     "tool": "sandpaper",
+     "on": "body.bridge.foot",
+     "does": "grind"
+    },
+    {
+     "tool": "tape_measure",
+     "on": "body.soundboard.pin_holes"
+    }
+   ]
+  },
+  {
+   "title": "Seal and build the finish",
+   "note": "Neck off. Mask the fretboard, the neck joint and the bridge's place. Scrape, and sand to 320 grit.\nSeal the spruce and maple first, then the dark wood, each with its own pad. Fill pores on back, sides and neck only.\nEight thin shellac sessions, one a day.\nIt's dissolved in alcohol: no flame, no hot iron, open window, gloves.",
+   "do": {
+    "tool": "rag",
+    "does": "coat",
+    "on": "body.soundboard.show_face + body.back.dome"
+   }
+  },
+  {
+   "title": "Let it harden, then polish",
+   "note": "Wait three weeks. A fingernail must leave no mark on a scrap finished with it.\nLevel lightly with 1500 grit behind cork, off the edges, and polish.",
+   "do": [
+    {
+     "tool": "sanding_block",
+     "on": "body.soundboard.show_face"
+    },
+    {
+     "tool": "rag",
+     "on": "body.soundboard.show_face",
+     "does": "smooth"
+    }
+   ]
+  },
+  {
+   "title": "Bolt on the neck",
+   "note": "Slide the tenon home. Bring washers and bolts in through the soundhole. Put the long arm of a 5/32 in hex key into the bolt and turn the short arm in the soundhole. The upper bolt lies 6 mm behind the brace. Stop when it is snug, about 1 N m.\nCheck the center line and angle again. Then glue only the end of the fretboard to bare spruce, and wait 24 hours.",
+   "moves": [
+    {
+     "on": "body.soundboard",
+     "up": "-y"
+    },
+    {
+     "add": "neck.neck",
+     "on": "body.neck_block",
+     "from": "+z"
+    },
+    {
+     "add": "washer_1",
+     "on": "body.neck_block",
+     "from": "-y",
+     "slide": [
+      0,
+      "44 mm",
+      "-58 mm"
+     ]
+    },
+    {
+     "add": "washer_2",
+     "on": "body.neck_block",
+     "from": "-y",
+     "slide": [
+      0,
+      0,
+      "-58 mm"
+     ]
+    },
+    {
+     "add": "bolt_1",
+     "on": "body.neck_block",
+     "from": "-y",
+     "slide": [
+      0,
+      "30 mm",
+      "-88 mm"
+     ],
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "bolt_2",
+     "on": "body.neck_block",
+     "from": "-y",
+     "slide": [
+      0,
+      0,
+      "-90 mm"
+     ],
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Glue on the bridge",
+   "note": "Measure from the nut once more. Cut the finish along the bridge's edge, and scrape the last 1 mm to bare wood.\nSet three deep clamps and an inside block dry first. Then glue.\nWait 24 hours. A 0.05 mm feeler may enter nowhere. Never string over a gap.",
+   "moves": [
+    {
+     "add": "body.bridge",
+     "on": "body.soundboard",
+     "from": "-y",
+     "glue": true
+    }
+   ],
+   "do": {
+    "tool": "deep_clamp",
+    "at": [
+     [
+      "-48 mm",
+      "-10.5 mm",
+      "208 mm"
+     ],
+     [
+      0,
+      "-12.9 mm",
+      "212 mm"
+     ],
+     [
+      "48 mm",
+      "-10.5 mm",
+      "208 mm"
+     ]
+    ],
+    "body": "body.bridge",
+    "from": "-y"
+   }
+  },
+  {
+   "title": "Drill and ream the pin holes",
+   "note": "Clamp a hardwood block inside, flat on the bridge plate. Take your hand out, then drill 4.8 mm through top and plate.\nReam a few turns at a time until each pin's collar stands 1 mm proud.\nSaw a slot for the string on the side toward the saddle.",
+   "do": {
+    "tool": "drill",
+    "on": "body.soundboard.pin_holes + body.bridge_plate.pin_holes"
+   }
+  },
+  {
+   "title": "Fit the tuners, nut and pin",
+   "note": "Posts in from the back, bushings from the front, each round its post. Line up the buttons on a rule, then drill for the small screws.\nSeat the nut with a drop of glue. Press in the strap pin.",
+   "moves": [
+    {
+     "add": [
+      "neck.tuner_1",
+      "neck.tuner_2",
+      "neck.tuner_3",
+      "neck.tuner_4",
+      "neck.tuner_5",
+      "neck.tuner_6"
+     ],
+     "on": "neck.neck",
+     "from": [
+      0,
+      0.97,
+      -0.242
+     ],
+     "by": "press",
+     "with": "hand"
+    },
+    {
+     "add": [
+      "neck.bushing_1",
+      "neck.bushing_2",
+      "neck.bushing_3",
+      "neck.bushing_4",
+      "neck.bushing_5",
+      "neck.bushing_6"
+     ],
+     "on": "neck.headplate",
+     "from": [
+      0,
+      -0.97,
+      0.242
+     ],
+     "by": "press",
+     "with": "hand"
+    },
+    {
+     "add": "neck.nut",
+     "on": "neck.neck",
+     "from": "-y",
+     "glue": true
+    },
+    {
+     "add": "body.end_pin",
+     "on": "body.tail_block",
+     "from": "-z",
+     "by": "press",
+     "with": "hand"
+    }
+   ]
+  },
+  {
+   "title": "Shape and slot the bone",
+   "note": "Saddle: draw the top 5.6 mm above the bridge at string 6 and 5.2 at string 1, with the board's curve. Sand to it.\nNut: outer strings 3.25 mm in from the edges, with equal gaps between the strings.\nFile shallow slots now, and finish them at pitch.",
+   "moves": [
+    {
+     "add": "body.saddle",
+     "on": "body.bridge",
+     "from": "-y",
+     "by": "press",
+     "with": "hand"
+    }
+   ],
+   "do": {
+    "tool": "file",
+    "on": "neck.nut.slots",
+    "does": "filing"
+   }
+  },
+  {
+   "title": "String it up",
+   "note": "One light set, .012 to .053. Ball against the plate, then the pin.\nBring all six up together: slack, then a tone low, then E A D G B E.\nLook along the back of the bridge after an hour, a day, three days and a week. If a 0.05 mm blade enters, slacken the strings the same day.\nA string can whip, so protect your eyes.",
+   "moves": [
+    {
+     "add": [
+      "string_6",
+      "string_5",
+      "string_4",
+      "string_3",
+      "string_2",
+      "string_1"
+     ],
+     "on": "body.bridge",
+     "from": "-y"
+    },
+    {
+     "add": [
+      "body.pin_1",
+      "body.pin_2",
+      "body.pin_3",
+      "body.pin_4",
+      "body.pin_5",
+      "body.pin_6"
+     ],
+     "on": "body.bridge",
+     "from": "-y",
+     "by": "press",
+     "with": "hand"
+    }
+   ]
+  },
+  {
+   "title": "Set the neck's relief",
+   "note": "Tuned to pitch, hold string 6 down at frets 1 and 14. The gap at fret 7 must be 0.10 to 0.25 mm.\nThe key goes through the soundhole and the hole in the upper brace. Clockwise flattens the neck.\nAn eighth of a turn at a time, then retune. More than one full turn, or it won't move: stop and ask.",
+   "show": [
+    "neck.truss_rod"
+   ]
+  },
+  {
+   "title": "Set the string height",
+   "note": "At fret 12: 2.2 to 2.8 mm at string 6, 1.5 to 2.0 at string 1.\nTake off the bottom of the saddle, twice what you want to lose at fret 12. Keep 2.5 mm standing above the bridge.\nThen file the nut slots: 0.50 mm over fret 1 at string 6, down to 0.25 at string 1.",
+   "do": {
+    "tool": "lapping_board",
+    "scrap": [
+     "74 mm",
+     "3.2 mm",
+     "12 mm",
+     "bone"
+    ],
+    "on": "bottom"
+   }
+  },
+  {
+   "title": "Set the intonation",
+   "note": "Compare the harmonic at fret 12 with the fretted note, on a strobe tuner.\nFretted note sharp: file the saddle's crown so that it touches further back. Aim for 2 cents on every string.\nRetune, and go through all three checks again until they pass twice in a row.",
+   "do": {
+    "tool": "file",
+    "on": "body.saddle.crown",
+    "does": "filing"
+   }
+  }
+ ],
+ "flexible": [
+  "string_1",
+  "string_2",
+  "string_3",
+  "string_4",
+  "string_5",
+  "string_6",
+  "neck.tuner_1",
+  "neck.tuner_2",
+  "neck.tuner_3",
+  "neck.tuner_4",
+  "neck.tuner_5",
+  "neck.tuner_6",
+  "body.tape_treble_1",
+  "body.tape_treble_2",
+  "body.tape_treble_3",
+  "body.tape_treble_4",
+  "body.tape_treble_5",
+  "body.tape_treble_6",
+  "body.tape_bass_1",
+  "body.tape_bass_2",
+  "body.tape_bass_3",
+  "body.tape_bass_4",
+  "body.tape_bass_5",
+  "body.tape_bass_6",
+  "body.purfling_treble",
+  "body.purfling_bass",
+  "body.binding_top_treble",
+  "body.binding_top_bass",
+  "body.binding_back_treble",
+  "body.binding_back_bass",
+  "body.lining_top_treble",
+  "body.lining_top_bass",
+  "body.lining_back_treble",
+  "body.lining_back_bass"
+ ]
+}

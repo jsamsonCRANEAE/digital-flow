@@ -12,7 +12,8 @@ A first-person luthier's workshop: build a steel-string acoustic guitar from raw
 | `sim/` | The C++ core: splitting, sawing and joining, plate vibration, tapping, carving, humidity and splitting, hot bending, the closed box, the neck and frets, the finish and setup, mentor, replay, timeline. No engine needed. |
 | `blender/` | CAD of the guitar, about 40 tools and the workshop, built by script. |
 | `cad/` | Exports: `guitar.glb`, `tools.glb`, and `soundboard_x.step` for any CAD program. |
-| `fea/` | 3D finite element checks: natural notes and string load. |
+| `cad/3d-builds/` | The guitar as an editable solid model for Claude's 3D Builds: 132 parts, build steps, stress tests, and the whole thing as STEP. See `docs/3D_BUILDS.md`. |
+| `fea/` | 3D finite element checks: natural notes, string load, and the bridge by itself with its grain (`bridge.py`). |
 | `unreal/` | Project skeleton that wraps the same core. Syntax-checked against stand-in headers only. |
 | `plan/` | Full-size soundboard and brace drawing, and the side template, SVG and DXF. |
 | `shopping/` | Workbook: parts, tools and Seattle cost. |

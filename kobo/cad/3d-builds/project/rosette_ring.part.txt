@@ -1,0 +1,23 @@
+partdown 3
+// why: cut from one walnut leaf and planed flush with the top
+part "Rosette ring" {
+  material "Black walnut" (density: 610 kg/m3, modulus: 11.6 GPa)
+  color "#6a4a34"
+  made by cut then "hand planing"
+  or made by laser
+
+  sketch plan on xy(-20 mm) { ring = circle(r: 63.984 mm, center: [0, -147.179 mm]) - circle(r: 56.016 mm, center: [0, -147.179 mm]) }
+  ring = extrude(plan, 40 mm)
+
+  // 1.5 mm deep and level with the top
+  sketch dome_section on yz { shell = path([-247.5 mm, 4.02 mm], arc([92.5 mm, -3.569 mm], through: [-77.5 mm, 2.124 mm]), line([92.5 mm, -5.069 mm]), arc([-247.5 mm, 2.52 mm], through: [-77.5 mm, 0.624 mm])) }
+  dome = cut(dome_section, axis: y, at: -247.5 mm, outside: true)
+
+  // Planed flat under the end of the fretboard, on the line of the neck
+  frame neck_line = place(origin: [0, 0.126 mm, 5.999 mm], z: [0, 0.020928, 0.999781], x: [1, 0, 0])
+  sketch flat_plan on neck_line { outline = polygon([[-28 mm, 6 mm], [28 mm, 6 mm], [29.45 mm, -91.17 mm], [-29.45 mm, -91.17 mm]]) }
+  board_seat = cut(flat_plan, depth: 6 mm)
+
+  // The guitar's own axes: x across, y along the strings from the neck joint, z out of the soundboard
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

@@ -1,0 +1,80 @@
+partdown 3
+// why: the head is a scarf joint at 14 degrees and the heel is stacked, all from one board 23 mm thick, so the grain runs along every piece
+part "Neck" {
+  material "Honduran mahogany" (density: 590 kg/m3, modulus: 10.1 GPa, yield: 46.7 MPa, ultimate: 79.3 MPa)
+  color "#93573a"
+  made by saw then glue then carve
+  or made by cnc_router then "hand carving"
+
+  use top = part("soundboard.part")
+  let posts = [[-22.2 mm, 44 mm], [-22.3 mm, 86 mm], [-24.78 mm, 128 mm], [24.78 mm, 128 mm], [22.3 mm, 86 mm], [22.2 mm, 44 mm]]
+
+  // The shaft, 14.6 mm deep at the nut and 17 at the tenth fret, with the heel running down to the back
+  sketch section_1 on xz(-357.796 mm) { outline = path([22.25 mm, 0], spline([[21.453 mm, -3.519 mm], [19.124 mm, -7.038 mm], [15.449 mm, -10.137 mm], [10.726 mm, -12.549 mm], [5.363 mm, -14.077 mm], [0, -14.6 mm], [-5.363 mm, -14.077 mm], [-10.726 mm, -12.549 mm], [-15.449 mm, -10.137 mm], [-19.124 mm, -7.038 mm], [-21.453 mm, -3.519 mm], [-22.25 mm, 0]])) }
+  sketch section_2 on xz(-280 mm) { outline = path([23.5 mm, 0], spline([[22.658 mm, -3.678 mm], [20.198 mm, -7.356 mm], [16.317 mm, -10.595 mm], [11.329 mm, -13.115 mm], [5.665 mm, -14.713 mm], [0, -15.26 mm], [-5.665 mm, -14.713 mm], [-11.329 mm, -13.115 mm], [-16.317 mm, -10.595 mm], [-20.198 mm, -7.356 mm], [-22.658 mm, -3.678 mm], [-23.5 mm, 0]])) }
+  sketch section_3 on xz(-200 mm) { outline = path([24.786 mm, 0], spline([[23.898 mm, -3.842 mm], [21.303 mm, -7.683 mm], [17.209 mm, -11.066 mm], [11.949 mm, -13.698 mm], [5.975 mm, -15.367 mm], [0, -15.938 mm], [-5.975 mm, -15.367 mm], [-11.949 mm, -13.698 mm], [-17.209 mm, -11.066 mm], [-21.303 mm, -7.683 mm], [-23.898 mm, -3.842 mm], [-24.786 mm, 0]])) }
+  sketch section_4 on xz(-120 mm) { outline = path([26.072 mm, 0], spline([[25.137 mm, -4.005 mm], [22.408 mm, -8.01 mm], [18.102 mm, -11.537 mm], [12.569 mm, -14.281 mm], [6.284 mm, -16.021 mm], [0, -16.616 mm], [-6.284 mm, -16.021 mm], [-12.569 mm, -14.281 mm], [-18.102 mm, -11.537 mm], [-22.408 mm, -8.01 mm], [-25.137 mm, -4.005 mm], [-26.072 mm, 0]])) }
+  sketch section_5 on xz(-80 mm) { outline = path([26.714 mm, 0], spline([[25.757 mm, -4.087 mm], [22.961 mm, -8.174 mm], [18.548 mm, -11.772 mm], [12.879 mm, -14.573 mm], [6.439 mm, -16.348 mm], [0, -16.955 mm], [-6.439 mm, -16.348 mm], [-12.879 mm, -14.573 mm], [-18.548 mm, -11.772 mm], [-22.961 mm, -8.174 mm], [-25.757 mm, -4.087 mm], [-26.714 mm, 0]])) }
+  sketch section_6 on xz(-62 mm) { outline = path([27.004 mm, 0], spline([[26.036 mm, -4.098 mm], [23.209 mm, -8.195 mm], [18.749 mm, -11.804 mm], [13.018 mm, -14.611 mm], [6.509 mm, -16.391 mm], [0, -17 mm], [-6.509 mm, -16.391 mm], [-13.018 mm, -14.611 mm], [-18.749 mm, -11.804 mm], [-23.209 mm, -8.195 mm], [-26.036 mm, -4.098 mm], [-27.004 mm, 0]])) }
+  sketch section_7 on xz(-53 mm) { outline = path([27.148 mm, 0], spline([[26.137 mm, -4.367 mm], [23.278 mm, -8.694 mm], [18.803 mm, -12.492 mm], [13.072 mm, -15.442 mm], [6.561 mm, -17.309 mm], [0, -17.948 mm], [-6.561 mm, -17.309 mm], [-13.072 mm, -15.442 mm], [-18.803 mm, -12.492 mm], [-23.278 mm, -8.694 mm], [-26.137 mm, -4.367 mm], [-27.148 mm, 0]])) }
+  sketch section_8 on xz(-45 mm) { outline = path([27.277 mm, 0], spline([[26.088 mm, -5.55 mm], [23.138 mm, -10.846 mm], [18.679 mm, -15.431 mm], [13.049 mm, -18.966 mm], [6.652 mm, -21.194 mm], [0, -21.955 mm], [-6.652 mm, -21.194 mm], [-13.049 mm, -18.966 mm], [-18.679 mm, -15.431 mm], [-23.138 mm, -10.846 mm], [-26.088 mm, -5.55 mm], [-27.277 mm, 0]])) }
+  sketch section_9 on xz(-38 mm) { outline = path([27.389 mm, 0], spline([[25.844 mm, -7.852 mm], [22.732 mm, -14.876 mm], [18.315 mm, -20.822 mm], [12.891 mm, -25.348 mm], [6.74 mm, -28.181 mm], [0, -29.145 mm], [-6.74 mm, -28.181 mm], [-12.891 mm, -25.348 mm], [-18.315 mm, -20.822 mm], [-22.732 mm, -14.876 mm], [-25.844 mm, -7.852 mm], [-27.389 mm, 0]])) }
+  sketch section_10 on xz(-31.5 mm) { outline = path([27.494 mm, 0], spline([[25.338 mm, -11.607 mm], [21.979 mm, -21.117 mm], [17.619 mm, -28.935 mm], [12.498 mm, -34.79 mm], [6.746 mm, -38.418 mm], [0, -39.648 mm], [-6.746 mm, -38.418 mm], [-12.498 mm, -34.79 mm], [-17.619 mm, -28.935 mm], [-21.979 mm, -21.117 mm], [-25.338 mm, -11.607 mm], [-27.494 mm, 0]])) }
+  sketch section_11 on xz(-26 mm) { outline = path([27.582 mm, 0], spline([[24.592 mm, -16.515 mm], [20.929 mm, -28.837 mm], [16.627 mm, -38.669 mm], [11.849 mm, -45.908 mm], [6.592 mm, -50.353 mm], [0, -51.853 mm], [-6.592 mm, -50.353 mm], [-11.849 mm, -45.908 mm], [-16.627 mm, -38.669 mm], [-20.929 mm, -28.837 mm], [-24.592 mm, -16.515 mm], [-27.582 mm, 0]])) }
+  sketch section_12 on xz(-21 mm) { outline = path([27.663 mm, 0], spline([[23.56 mm, -22.809 mm], [19.54 mm, -38.239 mm], [15.288 mm, -50.19 mm], [10.888 mm, -58.844 mm], [6.218 mm, -64.107 mm], [0, -65.875 mm], [-6.218 mm, -64.107 mm], [-10.888 mm, -58.844 mm], [-15.288 mm, -50.19 mm], [-19.54 mm, -38.239 mm], [-23.56 mm, -22.809 mm], [-27.663 mm, 0]])) }
+  sketch section_13 on xz(-17 mm) { outline = path([27.727 mm, 0], spline([[22.426 mm, -29.407 mm], [18.061 mm, -47.668 mm], [13.846 mm, -61.467 mm], [9.786 mm, -71.322 mm], [5.683 mm, -77.269 mm], [0, -79.259 mm], [-5.683 mm, -77.269 mm], [-9.786 mm, -71.322 mm], [-13.846 mm, -61.467 mm], [-18.061 mm, -47.668 mm], [-22.426 mm, -29.407 mm], [-27.727 mm, 0]])) }
+  sketch section_14 on xz(-14 mm) { outline = path([27.775 mm, 0], spline([[21.936 mm, -33.304 mm], [17.425 mm, -53.304 mm], [13.22 mm, -68.277 mm], [9.291 mm, -78.916 mm], [5.418 mm, -85.316 mm], [0, -87.455 mm], [-5.418 mm, -85.316 mm], [-9.291 mm, -78.916 mm], [-13.22 mm, -68.277 mm], [-17.425 mm, -53.304 mm], [-21.936 mm, -33.304 mm], [-27.775 mm, 0]])) }
+  sketch section_15 on xz(-11 mm) { outline = path([27.823 mm, 0], spline([[21.975 mm, -36.528 mm], [17.455 mm, -58.465 mm], [13.243 mm, -74.887 mm], [9.307 mm, -86.556 mm], [5.427 mm, -93.576 mm], [0, -95.922 mm], [-5.427 mm, -93.576 mm], [-9.307 mm, -86.556 mm], [-13.243 mm, -74.887 mm], [-17.455 mm, -58.465 mm], [-21.975 mm, -36.528 mm], [-27.823 mm, 0]])) }
+  sketch section_16 on xz(-7 mm) { outline = path([27.888 mm, 0], spline([[22.025 mm, -40.855 mm], [17.496 mm, -65.391 mm], [13.273 mm, -83.758 mm], [9.329 mm, -96.809 mm], [5.44 mm, -104.661 mm], [0, -107.285 mm], [-5.44 mm, -104.661 mm], [-9.329 mm, -96.809 mm], [-13.273 mm, -83.758 mm], [-17.496 mm, -65.391 mm], [-22.025 mm, -40.855 mm], [-27.888 mm, 0]])) }
+  sketch section_17 on xz(-3 mm) { outline = path([27.952 mm, 0], spline([[22.076 mm, -42.548 mm], [17.536 mm, -68.1 mm], [13.304 mm, -87.229 mm], [9.35 mm, -100.821 mm], [5.452 mm, -108.997 mm], [0, -111.73 mm], [-5.452 mm, -108.997 mm], [-9.35 mm, -100.821 mm], [-13.304 mm, -87.229 mm], [-17.536 mm, -68.1 mm], [-22.076 mm, -42.548 mm], [-27.952 mm, 0]])) }
+  sketch section_joint on xz(1.5 mm) { outline = path([28 mm, 0], spline([[22.114 mm, -43.135 mm], [17.566 mm, -69.039 mm], [13.327 mm, -88.431 mm], [9.366 mm, -102.21 mm], [5.462 mm, -110.5 mm], [0, -113.27 mm], [-5.462 mm, -110.5 mm], [-9.366 mm, -102.21 mm], [-13.327 mm, -88.431 mm], [-17.566 mm, -69.039 mm], [-22.114 mm, -43.135 mm], [-28 mm, 0]])) }
+  shaft = loft([section_1, section_2, section_3, section_4, section_5, section_6, section_7, section_8, section_9, section_10, section_11, section_12, section_13, section_14, section_15, section_16, section_17, section_joint])
+
+  // Behind the nut the shaft runs out into the back of the head
+  sketch throat_1 on xz(-357.796 mm) { outline = path([22.25 mm, 0], spline([[21.453 mm, -3.519 mm], [19.124 mm, -7.038 mm], [15.449 mm, -10.137 mm], [10.726 mm, -12.549 mm], [5.363 mm, -14.077 mm], [0, -14.6 mm], [-5.363 mm, -14.077 mm], [-10.726 mm, -12.549 mm], [-15.449 mm, -10.137 mm], [-19.124 mm, -7.038 mm], [-21.453 mm, -3.519 mm], [-22.25 mm, 0]])) }
+  sketch throat_2 on xz(-365.796 mm) { outline = path([22.53 mm, -1.273 mm], spline([[21.723 mm, -4.686 mm], [19.364 mm, -8.099 mm], [15.643 mm, -11.104 mm], [10.861 mm, -13.443 mm], [5.431 mm, -14.925 mm], [0, -15.433 mm], [-5.431 mm, -14.925 mm], [-10.861 mm, -13.443 mm], [-15.643 mm, -11.104 mm], [-19.364 mm, -8.099 mm], [-21.723 mm, -4.686 mm], [-22.53 mm, -1.273 mm]])) }
+  sketch throat_3 on xz(-375.796 mm) { outline = path([23.668 mm, -4.266 mm], spline([[22.819 mm, -7.547 mm], [20.342 mm, -10.827 mm], [16.433 mm, -13.716 mm], [11.41 mm, -15.964 mm], [5.705 mm, -17.388 mm], [0, -17.876 mm], [-5.705 mm, -17.388 mm], [-11.41 mm, -15.964 mm], [-16.433 mm, -13.716 mm], [-20.342 mm, -10.827 mm], [-22.819 mm, -7.547 mm], [-23.668 mm, -4.266 mm]])) }
+  sketch throat_4 on xz(-386.796 mm) { outline = path([25.929 mm, -7.559 mm], spline([[25 mm, -10.693 mm], [22.286 mm, -13.828 mm], [18.003 mm, -16.588 mm], [12.5 mm, -18.736 mm], [6.25 mm, -20.098 mm], [0, -20.564 mm], [-6.25 mm, -20.098 mm], [-12.5 mm, -18.736 mm], [-18.003 mm, -16.588 mm], [-22.286 mm, -13.828 mm], [-25 mm, -10.693 mm], [-25.929 mm, -7.559 mm]])) }
+  sketch throat_5 on xz(-397.796 mm) { outline = path([29.25 mm, -10.851 mm], spline([[28.202 mm, -13.84 mm], [25.14 mm, -16.829 mm], [20.309 mm, -19.461 mm], [14.101 mm, -21.509 mm], [7.051 mm, -22.807 mm], [0, -23.251 mm], [-7.051 mm, -22.807 mm], [-14.101 mm, -21.509 mm], [-20.309 mm, -19.461 mm], [-25.14 mm, -16.829 mm], [-28.202 mm, -13.84 mm], [-29.25 mm, -10.851 mm]])) }
+  throat = loft([throat_1, throat_2, throat_3, throat_4, throat_5])
+
+  // The head leans back 14 degrees
+  frame head_face = place(origin: [0, 362.296 mm, 0], z: [0, 0.241922, 0.970296], x: [1, 0, 0])
+  sketch head_plan on head_face { outline = path([-23 mm, 0], line([-29 mm, 16 mm]), line([-34 mm, 40 mm]), spline([[-36.5 mm, 90 mm], [-38.5 mm, 140 mm], [-39 mm, 160 mm], [-36 mm, 172 mm], [-27 mm, 179.5 mm], [-14 mm, 184 mm], [0, 187 mm], [14 mm, 188.5 mm], [27 mm, 187.5 mm], [36 mm, 182 mm], [40.5 mm, 170 mm], [39.5 mm, 140 mm], [36.5 mm, 90 mm], [34 mm, 40 mm]]), line([29 mm, 16 mm]), line([23 mm, 0])) }
+  peghead = extrude(head_plan, 12.9 mm, down: true, from: 1.6 mm)
+
+  // Face planed flat under the fretboard and under the headplate
+  sketch face_side on yz { above_face = polygon([[307.796 mm, 0], [362.246 mm, 0], [362.006 mm, -1.577 mm], [555.968 mm, -49.937 mm], [557.796 mm, 40 mm], [307.796 mm, 40 mm]]) }
+  face = cut(face_side)
+
+  // Heel cut level, for its ebony cap
+  heel_level = cut(below: xy(-84.8 mm))
+
+  // Shoulder cut to the curve of the body, at the angle that lets a straightedge on the frets just clear the bridge
+  frame body_line = place(origin: [0, -0.209 mm, 9.998 mm], z: [0, -0.020928, 0.999781], x: [1, 0, 0])
+  sketch shoulder_plan on body_line { body = spline(top.body_edge) & rect(150 mm, 60 mm, center: [0, -28 mm]) }
+  shoulder = cut(shoulder_plan, depth: 110 mm)
+
+  // Tenon for the slot in the neck block: 19 mm wide, 25 long and 58 high, starting 9 mm below the face
+  sketch tenon_plan on xz(-3 mm) { tenon = rect(19 mm, 58 mm, center: [0, -38 mm]) }
+  tenon = extrude(tenon_plan, 28 mm)
+
+  // Groove for the truss rod, wider at its nut end
+  sketch rod_plan on xy(2 mm) { groove = rect(6.4 mm, 356.9 mm, center: [0, 152.45 mm]) + rect(9.6 mm, 49 mm, center: [0, -1.4 mm]) }
+  rod_groove = cut(rod_plan, depth: 12.2 mm)
+
+  // Hole for a maple dowel, drilled down through the tenon from the top before the rod and the fretboard go on
+  sketch dowel_plan on xy(-8 mm) { dowel = circle(d: 12.7 mm, center: [0, -12.5 mm]) }
+  dowel_hole = cut(dowel_plan, depth: 60 mm)
+
+  // Holes for two threaded inserts, through into the dowel
+  sketch insert_plan on xz(25 mm) { inserts = repeat(circle(d: 9.5 mm), at: [[0, -24 mm], [0, -54 mm]]) }
+  insert_holes = cut(insert_plan, depth: 12.7 mm)
+
+  // Six holes for the tuners
+  sketch tuner_plan on head_face { tuners = repeat(circle(d: 10 mm), at: posts) }
+  tuner_holes = cut(tuner_plan)
+
+  // The neck's own axes: x across, y along the strings from the neck joint, z out of the face that carries the fretboard
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

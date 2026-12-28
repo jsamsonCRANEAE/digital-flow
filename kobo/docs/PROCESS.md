@@ -218,7 +218,7 @@ Quartersawn spruce braces, curved to the dome and glued.
    - Why: Titebond Original, cold, from a brush. Have everything clamped within 10 minutes. Braces glued in damp air flatten the dome later.
    - If not: Over 50% RH: do not glue today.
    - **Safety**: Go-bars are springs. Wear eye protection and keep your face out of line.
-5. Drill an 8 mm hole through the transverse brace from side to side, on the centre line, its middle about 5 mm above the foot: the way in for the truss rod key. Then glue the bridge plate between the X legs, the transverse brace, tone bars, finger braces and the flat strips beside the soundhole, all in the dish.
+5. Drill an 8 mm hole through the transverse brace from side to side, on the centre line, its middle about 5 mm above the foot: the way in for the truss rod key. The rod lies lower than that, about 3 mm above the foot, so the key goes in tilted by about one degree. Then glue the bridge plate between the X legs, the transverse brace, tone bars, finger braces and the flat strips beside the soundhole, all in the dish.
    - Tools: glue brush, radius dish, go bar deck, go bar
    - Time: 90-120 min, then wait 24 h
    - Move on when: 24 h before carving
@@ -340,7 +340,7 @@ Blocks, linings, top and back become one body.
 
 A straight neck at the right angle, with twenty level frets.
 
-1. Saw the 14 degree head joint, cut the groove for the truss rod and try the rod in it, take the rod out again, and cut the tenon with its two bolts. Fit it to the slot in the body.
+1. Saw the 14 degree head joint, cut the groove for the truss rod and try the rod in it, take the rod out again, and cut the tenon. With the rod still out, drill down through the tenon from the top, 12.7 mm, and glue in a grooved hardwood dowel for the two inserts to bite into. Then fit the tenon to the slot in the body and draw it home with its two bolts.
    - Tools: ryoba, nomi 12, kanna, drill
    - Time: 480-900 min
    - Move on when: Rod turns freely; tenon slides home by hand

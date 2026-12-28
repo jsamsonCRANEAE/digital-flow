@@ -1,0 +1,19 @@
+partdown 3
+// why: the slot leaves half the brace, so a 3 mm cap over the open side gives the crossing its stiffness back
+part "X cap" {
+  material "Sitka spruce" (density: 425 kg/m3, modulus: 11 GPa)
+  color "#eed3a3"
+  made by saw then carve
+  or made by saw then cnc_router
+
+  param thick = 3 mm in 2..4 mm "Thickness"
+  // rough: 46 mm long; the drawing gives only the thickness
+  sketch plan on xy { cap = rect(46 mm, 7.9 mm, center: [-32.25 mm, 0]) }
+  cap = extrude(plan, thick)
+
+  // Carved to a crown with the brace, and feathered at both ends
+  crown = fillet(edges(cap.top, cap.front + cap.back), 1.8 mm)
+  feather = chamfer(edges(cap.top, cap.left + cap.right), 2 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

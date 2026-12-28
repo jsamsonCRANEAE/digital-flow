@@ -1,0 +1,20 @@
+partdown 3
+part "Back binding" {
+  material "Hard maple" (density: 705 kg/m3, modulus: 12.6 GPa)
+  color "#ecd9b0"
+  made by saw then "scraping" then bend
+  or made by bend, material "Cellulose acetate" (density: 1300 kg/m3)
+
+  use top = part("soundboard.part")
+
+  // A strip bent on the iron, one for each half of the body
+  sketch strip_plan on xy(-140 mm) { strip = (spline(top.body_edge) - spline(top.bound_edge)) & rect(260 mm, 560 mm, center: [130 mm, -250 mm]) }
+  strip = extrude(strip_plan, 160 mm)
+
+  // 6 mm high, scraped flush with the plate
+  sketch edge_section on yz { shell = path([-422.527 mm, -105.575 mm], arc([97.473 mm, -75.894 mm], through: [-162.527 mm, -98.173 mm]), line([97.473 mm, -69.894 mm]), arc([-422.527 mm, -99.575 mm], through: [-162.527 mm, -92.173 mm])) }
+  edge = cut(edge_section, axis: y, at: -422.527 mm, outside: true)
+
+  // The guitar's own axes: x across, y along the strings from the neck joint, z out of the soundboard
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

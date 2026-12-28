@@ -1,0 +1,42 @@
+partdown 3
+// why: slotted for a bolted tenon, so the neck can come off again for a reset
+part "Neck block" {
+  material "Honduran mahogany" (density: 590 kg/m3, modulus: 10.1 GPa)
+  color "#93573a"
+  made by saw then "hand planing" then drill
+  or made by cnc_router then grind
+
+  use top = part("soundboard.part")
+  param slot_w = 19.1 mm in 19..19.4 mm "Neck slot width"
+
+  // 68 mm wide and 39 mm thick, grain from side to side
+  sketch block_plan on xy(-140 mm) { block = rect(68 mm, 60 mm, center: [0, -11.1 mm]) }
+  block = extrude(block_plan, 160 mm)
+
+  // Its outside is hollowed to the curve of the sides
+  sketch curve_plan on xy(-140 mm) { inside = spline(top.bound_edge) }
+  curve = cut(curve_plan, outside: true)
+
+  // Sanded in the dish to fit under the top
+  sketch top_face_section on yz { over = path([-247.5 mm, 1.12 mm], arc([92.5 mm, -6.469 mm], through: [-77.5 mm, -0.776 mm]), line([92.5 mm, 40 mm]), line([-247.5 mm, 40 mm])) }
+  top_face = cut(top_face_section, axis: y, at: -247.5 mm)
+
+  // and to fit on the back
+  sketch back_face_section on yz { under = path([-422.527 mm, -102.975 mm], line([-422.527 mm, -170 mm]), line([97.473 mm, -170 mm]), line([97.473 mm, -73.294 mm]), arc([-422.527 mm, -102.975 mm], through: [-162.527 mm, -95.573 mm])) }
+  back_face = cut(back_face_section, axis: y, at: -422.527 mm)
+
+  // Slot for the tenon, 24.4 mm deep
+  sketch slot_plan on xy(20 mm) { slot = rect(slot_w, 40 mm, center: [0, -6.5 mm]) }
+  neck_slot = cut(slot_plan)
+
+  // Groove for the truss rod
+  sketch rod_plan on xz(-10 mm) { rod = rect(10 mm, 30 mm, center: [0, 4.4 mm]) }
+  rod_groove = cut(rod_plan)
+
+  // Two holes with room round the neck bolts
+  sketch bolt_plan on xz(-10 mm) { bolts = repeat(circle(d: 7.5 mm), at: [[0, -23.605 mm], [0, -53.599 mm]]) }
+  bolt_holes = cut(bolt_plan)
+
+  // The guitar's own axes: x across, y along the strings from the neck joint, z out of the soundboard
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}
