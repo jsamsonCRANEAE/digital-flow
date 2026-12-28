@@ -137,7 +137,7 @@ The open song is in `localStorage` (`swell.v1`), where older versions of the pag
 
 ## No sound?
 
-Swell says so when it notices. What it cannot see is where your computer sends the sound.
+Under **BPM**, press **Check the sound**. Swell plays two notes and asks if you hear them. If not, it sends them another way, and then shows where to look. You can also choose the output there, except inside a page that forbids it, such as Claude's: open `index.html` as a file, or choose it in Windows.
 
 - **The playhead moves**: sound is being made and goes somewhere else. On Windows, click the speaker in the taskbar and look at the chosen output. An audio interface often takes over, and Bluetooth headphones can go quiet while a microphone is in use
 - **It stands still**: the output did not start. Another program may be holding it. Swell tries again by itself at the output's own rate. Under **BPM**, **Audio engine** sets it by hand

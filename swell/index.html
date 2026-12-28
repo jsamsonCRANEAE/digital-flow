@@ -146,6 +146,7 @@ header{position:relative}#songB{position:absolute;left:100px;top:0;width:106px;h
 #ef.hears #sounds,#ef.hears label,#ef.hears #dice,#ef.hears #clear,#ef.hears #mute,#ef.hears #up,#ef.hears #down{visibility:hidden}#ef.hears #hum{min-width:164px;background:var(--rec);color:var(--bg)}
 @media(max-width:600px){#ef>span.row{flex-wrap:nowrap;gap:2px;width:100%}#ef>span.row button{padding:0 7px;font-size:14px;flex:0 0 auto}#ef>span.row #up,#ef>span.row #down{min-width:44px;padding:0}#ef.hears #dice{display:none}#ef>span.row:has(#humS:not([hidden])) #dice,#humS span{display:none}}
 #rule{z-index:1;text-shadow:0 0 4px var(--bg),0 0 4px var(--bg),0 0 6px var(--bg),0 0 9px var(--bg)}@media(max-width:600px){#rule span{display:none}}
+#pHear{max-width:340px}#pHear [hidden]{display:none}#heQ:focus{outline:0}#heO{display:grid;gap:12px}
 </style>
 </head>
 <body>
@@ -253,8 +254,15 @@ header{position:relative}#songB{position:absolute;left:100px;top:0;width:106px;h
   <label class="f">Chords<select id="prog"></select></label>
   <label class="f">Swing<input type="range" id="swing" min="0" max="0.6" step="0.02"></label>
   <label class="f">Audio engine<select id="rate"><option value="96000">96 kHz</option><option value="48000">48 kHz</option><option value="44100">44.1 kHz</option></select></label>
+  <button id="hearB">Check the sound</button>
   <div class="two"><button id="motion" aria-pressed="true">Motion</button><button id="brush" aria-pressed="true">Sound as I shape</button></div>
   <button id="reset">Reset to the starter song</button>
+</div>
+<div class="pop" id="pHear" role="dialog" aria-label="Check the sound" hidden>
+  <p id="heQ" role="status" tabindex="-1"></p>
+  <div class="two" id="heA"><button id="heY">Yes</button><button id="heN">No</button></div>
+  <div id="heO" hidden><label class="f">Output<select id="out"></select></label><button id="heL">Name my outputs</button><p class="note">In a browser, right-click the tab: is this page muted? On Windows, right-click the speaker in the taskbar and open the volume mixer: is your browser turned down, or sent somewhere else?</p></div>
+  <button id="heR" hidden>Play the notes again</button><p class="note" id="heF"></p>
 </div>
 <div class="pop" id="pExp" hidden>
   <p>Saves a zip for Ableton Live or another DAW: the mix as a 24-bit WAV, your own loops and recordings without effects at their original sample rate, and a MIDI file with one track per built-in sound.</p>
@@ -768,7 +776,7 @@ let sayT;const say=m=>{$('say').textContent=m;clearTimeout(sayT);sayT=setTimeout
 
 /* ---- transport ---- */
 let ctx,G,I,P=null,cur=0,keep=null,log=[]; // log: when each bar of the current run was played
-function ac(){if(!ctx){const A=window.AudioContext||window.webkitAudioContext;session(false);try{ctx=new A({...(hark.own?{}:{sampleRate:prefs.rate}),latencyHint:'interactive'})}catch{ctx=new A()}}if(ctx.state!=='running')ctx.resume();return ctx}
+function ac(){if(!ctx){const A=window.AudioContext||window.webkitAudioContext;session(false);try{ctx=new A({...(hark.own?{}:{sampleRate:prefs.rate}),latencyHint:'interactive'})}catch{ctx=new A()}sink()}if(ctx.state!=='running')ctx.resume();return ctx}
 const live=()=>{ac();return P?G:I=I&&I.ctx===ctx?I:graph(ctx,S.bpm)};
 const pos=()=>{if(!P)return cur;const n=ctx.currentTime;while(P.q.length>1&&P.q[1][0]<=n)P.q.shift();const[t,s]=P.q[0]||[n,cur];return s+clamp((n-t)/sd(S),0,1)};
 // what the hands are doing right now sits on top of the song without changing it
@@ -1127,7 +1135,7 @@ function ui(){SONGS.paint();$('play').setAttribute('aria-label',P?'Stop':'Play')
 function all(){zoom=Math.min(zoom,16);x0=clamp(x0,0,S.bars-vb());for(const k of['bpm','key','scale','prog','swing'])$(k).value=S[k];$('rate').value=prefs.rate;$('erate').value=prefs.erate;const o=$('bars');[...o.options].filter(p=>p.dataset.x).forEach(p=>p.remove());if(![...o.options].some(p=>+p.value===S.bars)){const p=new Option(S.bars+' bars',S.bars);p.dataset.x=1;o.add(p,0)}o.value=S.bars;labs();secs();dock();ui();changed();playUI()}
 
 /* ---- controls ---- */
-const pops=[['pSong','setup'],['pExp','export'],['pSec',null],['pSongs','songB']];
+const pops=[['pSong','setup'],['pExp','export'],['pSec',null],['pHear',null],['pSongs','songB']];
 function shut(){mixed=null;pops.forEach(([p,b])=>{$(p).hidden=true;if(b)$(b).setAttribute('aria-expanded',false)})}
 function open(p,b){p.hidden=false;const r=b.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight;p.style.left=clamp(r.left,16,innerWidth-w-16)+'px';p.style.top=clamp(r.bottom+8+h>innerHeight?r.top-h-8:r.bottom+8,16,Math.max(16,innerHeight-h-16))+'px';(p.hasAttribute('tabindex')?p:p.querySelector('button,input,select')).focus({preventScroll:true})}
 for(const[p,b]of pops)if(b)$(b).onclick=()=>{const was=!$(p).hidden;shut();if(!was){if(p==='pExp'){loudSay();stemSay()}open($(p),$(b));$(b).setAttribute('aria-expanded',true)}};
@@ -2351,10 +2359,33 @@ const session=on=>{try{if(navigator.audioSession)navigator.audioSession.type=on?
 // Some outputs never start at the rate they were asked for: nothing moves, nothing is heard and nothing is said. So the clock has to have moved a little after Play.
 // If it has not, the song starts again at the rate the output itself has, and if that does not help either, the page says what to look at
 function hark(){clearTimeout(hark.w);hark.peak=0;const c=ctx,t=c.currentTime,look=ms=>{hark.w=setTimeout(()=>{if(!P||ctx!==c)return;
- if(c.currentTime>t+.05){if(hark.own===1){hark.own=2;say(`This output did not start at ${kh(prefs.rate)}, so Swell plays at ${kh(c.sampleRate)}.`)}hark.hush=setTimeout(()=>{if(P&&ctx===c&&hark.peak<1e-4&&!rec)say(S.layers.every(l=>l.mute)?'Every band is muted, so nothing is heard.':'This part is silent: its strings are gathered in. Pull a cord to let some out.')},4000);return}
+ if(c.currentTime>t+.05){if(hark.own===1){hark.own=2;const was=prefs.rate;if(RATES.includes(c.sampleRate)){prefs.rate=c.sampleRate;$('rate').value=c.sampleRate;savePrefs()}say(`This output did not start at ${kh(was)}, so Swell plays at ${kh(c.sampleRate)}.`)}hark.hush=setTimeout(()=>{if(P&&ctx===c&&hark.peak<1e-4&&!rec)say(S.layers.every(l=>l.mute)?'Every band is muted, so nothing is heard.':'This part is silent: its strings are gathered in. Pull a cord to let some out.')},4000);return}
  if(ms<2000)return look(2000);
- if(rec||hark.own){stop();say(c.state==='running'||hark.own?'No sound comes out here. Another program may be holding the output. Close it, or choose another output in your computer’s sound settings, then press Play.':'The browser holds the sound back. Press Play once more.');return}
+ if(rec||hark.own){stop();say(c.state==='running'||hark.own?'No sound comes out here. Another program may be holding the output. Under BPM, press Check the sound.':'The browser holds the sound back. Press Play once more.');return}
  const at=P.from;stop();closeIn('Audio engine changed. Connect the input again.');hark.own=1;ctx=G=I=null;c.close().catch(()=>{});start(at)},ms)};clearTimeout(hark.hush);look(600)}
+
+/* ---- do you hear it? ---- */
+// What the page cannot know is whether the sound arrives. So it plays two notes and asks. If they are not heard, they come again at the rate of the output itself, and if that is not heard either, the sound is lost after Swell: then another output can be chosen
+const RATES=[96000,48000,44100],hear={},outsOf=async()=>{try{return(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audiooutput'&&d.deviceId!=='communications')}catch{return[]}};
+// a new engine, at the rate asked for. If the output has one of its own that Swell offers, it is remembered
+function newEngine(rate){if(P)stop();closeIn('Audio engine changed. Connect the input again.');const c=ctx;ctx=G=I=null;c?.close().catch(()=>{});if(RATES.includes(rate)){prefs.rate=rate;$('rate').value=rate;hark.own=0;savePrefs()}else if(rate)hark.own=2}
+const sink=async()=>{if(!prefs.out||!ctx?.setSinkId)return true;try{await ctx.setSinkId(prefs.out);return true}catch{prefs.out='';savePrefs();return false}};
+function twoNotes(c,to){const t=c.currentTime+.08;[523.25,783.99].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain(),a=t+i*.4;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(.4,a+.02);g.gain.setTargetAtTime(0,a+.25,.12);o.connect(g).connect(to);o.start(a);o.stop(a+1.2)})}
+// what was measured, in one line, to read out to whoever helps
+async function hearFacts(c,peak,t){const D=await outsOf(),d=D.find(d=>d.deviceId===(c.sinkId||'default')),on=c.currentTime>t+.05;hear.on=on;$('heF').textContent=`${kh(c.sampleRate)}, ${on?`running, level ${peak>1e-5?Math.round(20*Math.log10(peak))+' dB':'zero'}`:'not running'}. Output: ${d?.label||'the one your computer has chosen'}.`}
+async function hearOuts(){const D=await outsOf(),can=!!window.AudioContext?.prototype.setSinkId,named=D.some(d=>d.label);$('out').parentNode.hidden=!can||!named;$('heL').hidden=!can||named;$('out').innerHTML='<option value="">The one your computer has chosen</option>'+D.filter(d=>d.deviceId&&d.deviceId!=='default').map(d=>`<option value="${esc(d.deviceId)}">${esc(d.label||'Output')}</option>`).join('');$('out').value=prefs.out||''}
+async function hearPlay(way){const n=hear.n=(hear.n||0)+1;hear.way=way;if(P)stop();$('heA').hidden=false;$('heO').hidden=true;$('heR').hidden=true;$('heF').textContent='';
+ let c,to,own;if(way===2){c=own=new(window.AudioContext||window.webkitAudioContext)();to=c.createAnalyser();to.connect(c.destination);c.resume()}else{c=ac();await sink();to=(c.bus||bus(c)).in}
+ $('heQ').textContent=way===2?'The same two notes, sent another way. Do you hear them now?':way===3?'Two notes to this output. Do you hear them?':'Swell plays two notes. Do you hear them?';
+ const an=own?to:c.bus.an,x=new Float32Array(an.fftSize),t=c.currentTime,z=performance.now();let peak=0;twoNotes(c,to);while(performance.now()-z<1500){an.getFloatTimeDomainData(x);for(const v of x)if(v>peak)peak=v;await new Promise(y=>setTimeout(y,25))}
+ if(hear.n===n){hear.rate=c.sampleRate;await hearFacts(c,peak,t)}if(own)setTimeout(()=>own.close().catch(()=>{}),900)}
+async function hearNo(){$('heA').hidden=true;$('heR').hidden=false;if(hear.way===1&&ctx){let own=0;try{const c=new(window.AudioContext||window.webkitAudioContext)();own=c.sampleRate;c.close().catch(()=>{})}catch{}if(own&&own!==ctx.sampleRate||!hear.on)return hearPlay(2)}
+ $('heQ').textContent=hear.on===false?'The output does not start. Another program may be holding it: close it, or choose another output.':'Swell is making sound, but it is lost on the way to you.';$('heO').hidden=false;await hearOuts();$('heQ').focus({preventScroll:true})}
+function hearYes(){$('heA').hidden=true;$('heR').hidden=false;if(hear.way===2){newEngine(hear.rate);$('heQ').textContent=`Then this output does not work at the rate Swell used. It now runs at ${kh(hear.rate)}. Press the ring to play.`}else $('heQ').textContent='Good, the sound reaches you. Press the ring to play the song.';$('heQ').focus({preventScroll:true})}
+$('hearB').onclick=()=>{shut();open($('pHear'),$('setup'));hearPlay(1)};$('heY').onclick=hearYes;$('heN').onclick=hearNo;$('heR').onclick=()=>hearPlay(1);
+$('out').onchange=async e=>{prefs.out=e.target.value;savePrefs();ac();if(!prefs.out)await ctx.setSinkId('').catch(()=>{});if(await sink())return hearPlay(3);await hearOuts();$('heQ').textContent='Swell may not choose the output here. On Windows: Settings, System, Sound, Volume mixer. There you can choose it for your browser.'};
+// the browser names the outputs only to a page that may use the microphone. Nothing is recorded: it is let go at once
+$('heL').onclick=async()=>{try{(await navigator.mediaDevices.getUserMedia({audio:true})).getTracks().forEach(t=>t.stop())}catch{say('Your browser keeps the names of the outputs to itself here.')}await hearOuts()};
 
 /* ---- boot ---- */
 function size(){dpr=Math.min(2,devicePixelRatio||1);const r=cv.getBoundingClientRect();W=r.width;H=r.height;OX=st_.getBoundingClientRect().width-W;dpr=Math.min(dpr,Math.sqrt(4.2e6/Math.max(1,(W+OX)*H)));st_.width=Math.round((W+OX)*dpr);st_.height=Math.round(H*dpr);if(silk.ok)silk.size();inkC.width=Math.round(W*dpr);inkC.height=Math.round(44*dpr);FW=Math.min(W,64);ft.width=Math.round(FW*dpr);ft.height=Math.round(H*dpr);ft.style.width=FW+'px';dirty=true;fitOpen();labs();secs();drawGrid()}
