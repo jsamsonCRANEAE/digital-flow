@@ -342,7 +342,10 @@ function hall(ctx){const k='h'+ctx.sampleRate;if(!bufs[k]){const n=ctx.sampleRat
 // The end of the line: glue and limiter. On the speakers there is one for good, because a new compressor starts out half closed, and the first hit would come out quiet
 function bus(ctx){const c=ctx.createDynamicsCompressor(),lim=ctx.createWaveShaper();c.threshold.value=-12;c.ratio.value=4;c.attack.value=.004;c.release.value=.18;lim.curve=Float32Array.from({length:2049},(_,i)=>{const x=i/1024-1,a=Math.abs(x);return Math.sign(x)*(a<.7?a:.7+.27*Math.tanh((a-.7)/.27))});c.connect(lim).connect(ctx.destination);const off_=ctx instanceof OfflineAudioContext;if(off_)lim.oversample='4x';
  const B={in:c,an:null,at:ctx.currentTime};if(!off_){B.an=ctx.createAnalyser();B.an.fftSize=1024;lim.connect(B.an);ctx.bus=B}return B}
-function graph(ctx,bpm){const g=v=>{const n=ctx.createGain();n.gain.value=v;return n},out=g(.5),B=ctx.bus||bus(ctx),duck=g(1),rev=g(.5),cv=ctx.createConvolver(),dly=g(.3),d=ctx.createDelay(1.5),fb=g(.34);
+// An export goes on ringing after its last note has ended, but by then nothing on the page points to the rooms it rings in, and the browser may clear them away in the middle of it. So each is held on to until it is done
+const aloft=new Set(),holdOn=(ctx,G)=>{if(ctx.startRendering){aloft.add(G);ctx.addEventListener('complete',()=>aloft.delete(G))}return G};
+function graph(ctx,bpm){return holdOn(ctx,wire(ctx,bpm))}
+function wire(ctx,bpm){const g=v=>{const n=ctx.createGain();n.gain.value=v;return n},out=g(.5),B=ctx.bus||bus(ctx),duck=g(1),rev=g(.5),cv=ctx.createConvolver(),dly=g(.3),d=ctx.createDelay(1.5),fb=g(.34);
  cv.buffer=hall(ctx);d.delayTime.value=60/bpm*.75;
  // performance effects on the whole mix: dark (low-pass) <-> thin (high-pass), space (echo and hall) <-> grit (crushed drive)
  const lo=ctx.createBiquadFilter(),hi=ctx.createBiquadFilter(),dry=g(1),cr=ctx.createWaveShaper(),wet=g(0),spc=g(0),sd2=ctx.createDelay(1.5),sf=g(.5),scv=ctx.createConvolver(),srt=g(.9),sum=g(1);

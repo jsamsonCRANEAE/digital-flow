@@ -251,7 +251,7 @@ Every song that any test makes is now also checked for whether it would open aga
 
 One older fault in the sound came to light through a test that failed only now and then. A struck note is made of two recordings, and it was taken apart when the shorter one ended, which cut the longer one off while it still rang. It also made two exports of one song differ, by up to 0.5% of full scale. A note is now taken apart when all of it has ended. Two exports of a struck note are identical, and of a held one normally within about -80 dB.
 
-**Still open:** once in some 20 to 30 runs, on a busy computer, one held note (Rim) comes out clearly different the second time, by up to 9% of full scale. It was there before any of this. It is not that a sound was missing, or replaced by a better one: a watch on both found neither, though in runs where the fault did not show.
+One fault hid behind it for days: now and then a render went completely silent while its last note was still ringing. When a note's sources have ended, nothing on the page points to the room it rings in any more, so the browser's own memory clean-up could clear the room away in the middle of a render. An instrument take could lose its last ring that way. Forcing the clean-up all the while made it happen every time: the ring fell from -38 dB to silence. The page now holds on to every render until it is done, and with the clean-up still forced, nothing changes. The first explanation, that sounds were being replaced, had been wrong, and it was a test that kept failing once in a while that said so.
 
 ## What the prototype does not do yet
 
