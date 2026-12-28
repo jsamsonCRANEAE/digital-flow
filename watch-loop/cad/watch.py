@@ -19,7 +19,7 @@ P = dict(
     knob_x=12.6, knob_d=7.6, knob_h=2.5, lift=0.42,   # magnetic setting knob: turns on a post in the front plate and presses down 0.3 mm on a silicone ring; read through steel and glass
     mag_od=6.35, mag_id=3.18, mag_t=0.79,        # stock ring magnet, 1/4 x 1/8 x 1/32 inch, magnetised across its diameter
     foam=0.5, pad=0.35,                                    # behind the display. Was 0.8: the battery contacts need the room
-    disp_w=31.8, disp_l=37.32, disp_t=1.0, active=27.0, top_border=2.4,        # Good Display GDEY0154D67. The top border is an estimate
+    disp_w=31.8, disp_l=37.32, disp_t=1.0, active=27.0, top_border=2.4,        # Good Display GDEY0154D67, from the maker's drawing (sheet of 2020-11-23, page 7)
     sx=14.0, sy=21.6, screw=2.0, clear=2.2, tap=1.6, screw_len=6.0, neck=1.45, # four flush M2 screws from the back, tapped into the root of each lug. The back is tapped too and the screws have a thin neck, so an undone screw stays with it
     lug_x0=11.0, lug_x1=16.6, lug_out=6.0, lug_bar=3.6, bar_d=1.5, strap=22.0, # lugs are part of the lower body plate
     cell_d=24.5, cell_h=5.0, cell_y=5.0,

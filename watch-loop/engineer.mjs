@@ -6,8 +6,8 @@ const USE = readFileSync(new URL('./data/use.jsonl', import.meta.url), 'utf8').t
 export const use = n => USE.find(u => u.name === n);
 
 export const IN = {
-  quick:   { lo: 3.1, mid: 5,    hi: 18,   tag: 'S', name: 'Energy per quick redraw, mJ', src: 'three published figures, about sixfold apart' },
-  full:    { lo: 9.6, mid: 15,   hi: 57,   tag: 'S', name: 'Energy per full redraw, mJ', src: 'same three sources; drawn together with the quick one' },
+  quick:   { lo: 3.1, mid: 4,    hi: 9,    tag: 'S', name: 'Energy per quick redraw, mJ', src: 'the maker rates this display at 4.5 mW, for 0.7 s. High end is three times that, until measured' },
+  full:    { lo: 9.6, mid: 12,   hi: 28,   tag: 'S', name: 'Energy per full redraw, mJ', src: 'the same, for 2.1 s' },
   usable:  { lo: 434, mid: 465,  hi: 496,  tag: 'S', name: 'Usable cell capacity, mAh', src: '70 to 80% of a 620 mAh CR2450, from pulse tests' },
   leak:    { lo: 1,   mid: 3,    hi: 6,    tag: 'A', name: 'Leakage of a 100 uF capacitor left on, uA' },
   refill:  { lo: 0.8, mid: 1.5,  hi: 2.3,  tag: 'S', name: 'Refilling that capacitor each redraw, uA', src: 'calculated from 200 uF on the drawing' },
@@ -59,7 +59,7 @@ export const CHANGES = [
 ];
 export const GOALS = [
   { k: 'months',  name: 'Battery life, on average', unit: 'months', min: 24, why: 'Two years before you open the back' },
-  { k: 'sure',    name: 'Chance it lasts 18 months or more', unit: '%', min: 90, why: 'Published display figures differ sixfold, so allow for a bad one' },
+  { k: 'sure',    name: 'Chance it lasts 18 months or more', unit: '%', min: 90, why: 'The display could use more than its maker says, so allow for that' },
   { k: 'panel',   name: 'Rated display life', unit: 'years', min: 5, why: 'The most its maker rates it for' },
   { k: 'grams',   name: 'Alarm strength on the wrist', unit: 'g', min: 0.5, why: 'My guess at what you would notice. Needs a wear test' },
   { k: 'jobs',    name: 'Phone jobs with nothing to install', unit: 'of 3', min: 3, why: 'Time, alarms and a message, on iPhone and Android alike' },

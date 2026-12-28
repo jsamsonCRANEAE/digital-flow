@@ -20,7 +20,7 @@ export const LINKS = r => [
   ['Bluetooth, always on', 'Also live calls and messages', 'usd:always', 'mo:always', 'Only if buyers pay for it'],
 ];
 export const RISKS = (lost, worst) => [
-  ['The display drinks more than published.', 'At the worst published figure the battery lasts about ' + worst + ' months. Measure one redraw in week one. The answer, if bad, is fewer idle redraws.'],
+  ['The display drinks more than its maker says.', 'At three times the maker’s figure the battery lasts about ' + worst + ' months. Measure one redraw in week one. The answer, if bad, is fewer idle redraws.'],
   ['Half strength does not wake you.', 'I found no trustworthy figure for how strong is enough. Wear the motor for a week before the board is ordered. Full strength is a software change, and costs about ' + lost + ' months of battery.'],
   ['The knob is hard to read through steel.', 'The field is strong enough on paper. A phone’s magnet can swamp it, so the software ignores readings that make no sense. Test through the real plate first.'],
   ['The glass breaks.', 'No maker gives a drop figure. That is why a sealed test piece comes before your own board.'],

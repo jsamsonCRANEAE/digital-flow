@@ -37,7 +37,6 @@ All page numbers come from the models when the page is built. `node --test test/
 - The clear back needs the same four holes tapped M2, so an undone screw stays with it. The screws need a thin neck.
 - The front plate needs one M1.6 hole tapped for the knob.
 - `1_back` is clear polycarbonate. The other four are stainless.
-- How far the picture sits from the display's edge is an estimate until checked against the maker's drawing.
 
 ## Rebuilding the pictures
 
