@@ -1,0 +1,66 @@
+stage,kind,item,exactly what,how many,usd each,where,link,price,check first
+1 On your desk,Part,"Test computer board, NUCLEO-U083RC",Stands in for the watch chip,1,13.57,DigiKey,https://www.digikey.com/en/products/detail/stmicroelectronics/NUCLEO-U083RC/22470458,Seen 2026-12-28,
+1 On your desk,Part,"Motor driver board, Adafruit 2305",Also at DigiKey,1,7.95,DigiKey,https://www.adafruit.com/product/2305,Seen 2026-12-28,
+1 On your desk,Part,"Vibration motor, VG0832013D",The same one the watch uses,1,3.62,DigiKey,https://www.digikey.com/en/products/detail/vybronics-inc/VG0832013D/9974290,Seen 2026-12-28,
+1 On your desk,Part,"Plug-to-socket cable, Adafruit 4397",From the test board to the first sensor,1,0.95,DigiKey,https://www.digikey.com/en/products/detail/adafruit-industries-llc/4397/10824270,Seen 2026-12-28,
+1 On your desk,Part,"Plug-to-plug cable, Adafruit 4210",Sensor to sensor,2,0.95,DigiKey,https://www.digikey.com/en/products/detail/adafruit-industries-llc/4210/10230021,Seen 2026-12-28,
+1 On your desk,Part,"Knob sensor board, SEN-23880",Not the mini one,1,4.95,SparkFun,https://www.sparkfun.com/sparkfun-linear-3d-hall-effect-sensor-tmag5273-qwiic.html,Seen 2026-12-28,
+1 On your desk,Part,"Motion sensor board, SEN-21208",Not the micro one: it lacks a pin you need,1,8.95,SparkFun,https://www.sparkfun.com/sparkfun-triple-axis-accelerometer-breakout-bma400-qwiic.html,Seen 2026-12-28,
+1 On your desk,Part,"Light sensor board, BOB-08688",As named,1,4.95,SparkFun,https://www.sparkfun.com/products/8688,Seen 2026-12-28,
+1 On your desk,Part,"The display, GDEY0154D67",Buy two. The glass is 1 mm thick and one goes in the drop test,2,5.98,Good Display shop,https://www.buy-lcd.com/products/154-inch-electronic-paper-display-200x200-partial-refresh-digital-price-tags-sreen-gdey0154d67,Seen 2026-12-28,
+1 On your desk,Part,"Display adapter, DESPI-C02","Ships from China, so order this first",1,8.5,Good Display shop,https://www.buy-lcd.com/products/development-kit-connection-adapter-board-for-eaper-display-demo-kit,Seen 2026-12-28,
+1 On your desk,Part,"Ring magnet, 1/4 x 1/8 x 1/32 inch, magnetised across",It must say diametrically magnetised. An ordinary ring will not work,1,4.22,First4Magnets,https://www.first4magnets.com/us/product/n42-neodymium-diametrically-magnetised-ring-magnet-1-4-in-od-x-1-8-in-id-x-1-32-in-thick-19263,Seen 2026-12-28,
+2 Plastic case,Part,"Plastic case, printed","Six files: mechanical/print/plastic_*.stl. Resin at 0.05 mm layers, or PETG at 0.12",1,25,Your printer or a print service,,Guess,
+3 Your own board,Part,Five boards: assembly fees,"JLCPCB Standard assembly, bottom side, 0.8 mm. Files in electronics/order",1,108.92,JLCPCB,https://jlcpcb.com/help/article/pcb-assembly-price,Seen 2026-12-28,Do the paper check first
+3 Your own board,Part,Five boards: parts they fit,"From order/bom_jlc.csv, at LCSC prices",1,141.33,JLCPCB / LCSC,,Seen 2026-12-28,Processor and motion sensor stock was nearly gone. BMA400 is $73 of this
+3 Your own board,Part,Five boards: bare boards with ENIG,"32 x 37.65 mm, 4 layers",1,26,JLCPCB,,Guess,Their quote page could not be read
+3 Your own board,Part,Post and duty on the boards,Depends on the day,1,60,JLCPCB,,Guess,
+3 Your own board,Part,Vibration motor for the boards,Vybronics VG0832013D. You solder it,5,3.62,DigiKey,https://www.digikey.com/en/products/detail/vybronics-inc/VG0832013D/9974290,Seen 2026-12-28,
+3 Your own board,Part,Side spring for the cell,Keystone 110. You solder it,5,0.27,"DigiKey, 4499205",,Seen 2026-12-28,
+3 Your own board,Tool,Programmer,STLINK-V3MINIE. The test board from stage 1 can only program itself,1,11.74,"DigiKey, seen on findchips.com",https://www.findchips.com/detail/STLINK-V3MINIE/STMicroelectronics,Seen 2026-12-28,
+3 Your own board,Tool,Meter that reads microamps,For example Nordic PPK2. Skip it if you own one,1,107.3,DigiKey,https://www.digikey.com/en/products/detail/nordic-semiconductor-asa/NRF-PPK2/13557476,Seen 2026-12-28,
+4 Steel case,Part,Laser-cut set,"the twelve files in mechanical/order, quantities in order.csv. Sold as: 20 pieces incl. spares and drill guide",1,120.0,none: prices need an upload to app.sendcutsend.com,,Guess,$85 to $170
+4 Steel case,Part,Window glass,"flat clear mineral glass 1.5 thick, cut to 32.4 x 37.9. Sold as: 3 pieces 40 x 50 or larger",1,15.0,no flat 1.5 rectangle with a price found. esslinger.com has a curved one for cutting at $9.95: wrong shape,,Guess,
+4 Steel case,Part,Captive screws,"Accu SIPA-M2-8-A4, M2 x 8 pan head, neck 1.4 x 4, A4 stainless; cut to 6.7. Sold as: 50",1,20.0,accu-components.com/us/vis-phillips-pan-head-captive/283160-SIPA-M2-8-A4,,Guess,"size seen, pack of 50 seen on the German page"
+4 Steel case,Part,Knob screw,"M2 x 4 pan head, DIN 7985, A2; head 4.0 x 1.6; cut to 3.2. Sold as: 100",1,20.45,zoro.com G708420565 (20 for GBP 1.07 at westfieldfasteners.co.uk),,Seen 2026-12-28,
+4 Steel case,Part,O-ring,"45 x 1.0, nitrile 70 Shore A. Sold as: 50",1,11.49,tameson.com s24w8-x50,,Seen 2026-12-28,before tax
+4 Steel case,Part,Spring bars,"22 mm, 1.78 body, 1.1 tips, Island Watch SB-02. Sold as: pair",1,2.95,longislandwatch.com pair-of-22mm-spring-bars-with-fat-seiko-tips-sb-02,,Seen 2026-12-28,
+4 Steel case,Part,Strap,"22 mm perforated tropical style, silicone; grey must be asked for. Sold as: 1",1,19.99,reach.dog/shop/viva-timepiece (grey rubber one $33 at analogshift.com),,Seen 2026-12-28,colour check
+4 Steel case,Part,Brass tube,"3.0 x 0.45 wall, 300 long, K&S 9821. Sold as: 4 tubes",1,21.59,zoro.com G304085205 (12.99 at sunwardhobbies.ca),,Seen 2026-12-28,
+4 Steel case,Part,Knob,"printed in resin, or 8 mm rod. Sold as: 1",1,5.0,nobody sells one that takes this magnet,,Guess,
+4 Steel case,Part,Very soft foam 0.8,"PORON 4701-30, .031 in, 5 to 12 psi at 25%. Sold as: one sheet, 150 x 150 is plenty",1,20.0,rogerscorp.com and modusadvanced.com data sheets for the figures; no price for this thickness,,Guess,
+4 Steel case,Part,Solid silicone sheet 0.5,"40 to 50 Shore, 8 mm disc. Sold as: one small sheet",1,8.0,Any shop,,Guess,
+4 Steel case,Part,Structural epoxy,"3M Scotch-Weld DP420NS black, 50 ml. 20 min to work, 2.5 h to handle, 24 h full. Sold as: one cartridge",1,55.0,walmart.com (GBP 34.10 at farnell); times from 3M data sheet,,Seen 2026-12-28,
+4 Steel case,Part,Primer,2K epoxy primer spray for stainless. Sold as: one can,1,25.0,Any shop,,Guess,check it names stainless
+4 Steel case,Part,Colour,2K matt spray mixed to RAL 7044 silk grey. Sold as: one 400 ml can,1,25.0,"nonpaints.com, EUR 19.79 before tax, Netherlands. US: ask a car paint shop to fill a can",,Seen 2026-12-28,"in EUR; colour is my match to the pictures, check a chip"
+4 Steel case,Part,Matt clear,SprayMax 2K matte clear 3680065. Sold as: one can,1,37.99,autobodytoolmart.com ($39.59 at zoro.com),,Seen 2026-12-28,
+4 Steel case,Part,Marks,clear waterslide decal paper. Sold as: 5 sheets,1,10.0,Any shop,,Guess,"Or a laser engraver, quote needed"
+4 Steel case,Part,Amber film,"polyimide (Kapton) tape, 1 mil film, 2.5 mil in all, 25 wide. Sold as: 3 rolls",1,31.89,zoro.com G9889115. One roll $42 at uline.com S-11730. Shorter rolls exist,,Seen 2026-12-28,colour check on the display first
+4 Steel case,Part,Border paint,"light warm grey acrylic spray, matched to the display. Sold as: one can",1,8.0,Any shop,,Guess,
+4 Steel case,Part,Thin double-sided tape,"0.05, 2 to 3 wide, phone repair type. Sold as: one roll",1,7.0,Any shop,,Guess,
+4 Steel case,Part,Threadlocker,"medium, Loctite 243 or alike. Never near the plastic back. Sold as: 6 ml",1,9.0,Any shop,,Guess,
+4 Steel case,Part,Silicone grease,"plain, for O-rings and diving gear. Sold as: small tube",1,7.0,Any shop,,Guess,
+4 Steel case,Part,Printing resin or PETG,for the eight files in mechanical/print. Sold as: 30 g,1,2.0,Any shop,,Guess,
+4 Steel case,Part,"Sandpaper, wet and dry","120, 220, 400, 600, 800, plus a 120 cloth strip. Sold as: mixed pack",1,18.0,Any shop,,Guess,
+4 Steel case,Part,Cleaning,"acetone, isopropyl alcohol, lint-free wipes, nitrile gloves. Sold as: one of each",1,22.0,Any shop,,Guess,
+4 Steel case,Tool,"Digital calipers, 0.01",everything,1,25.0,Any tool shop,,Guess,Skip it if you own one
+4 Steel case,Tool,"Micrometer, 0 to 25",plates and frames: they decide the seal,1,30.0,Any tool shop,,Guess,
+4 Steel case,Tool,"Drill bits 1.6 cobalt, 5 of them",screw holes in 316; expect to break one,1,15.0,Any tool shop,,Guess,
+4 Steel case,Tool,"Drill bits 1.2 cobalt, 5 of them",lug holes,1,15.0,Any tool shop,,Guess,
+4 Steel case,Tool,"M2 x 0.4 tap for stainless, 2 of them","six holes if the cutter will not, and the back",1,80.0,Any tool shop,,Guess,
+4 Steel case,Tool,Small tap wrench,Case work,1,10.0,Any tool shop,,Guess,
+4 Steel case,Tool,"Drill bit 4.2, tip ground flat",screw head pockets. It is the ordinary M5 tap drill,1,3.0,Any tool shop,,Guess,Skip it if you own one
+4 Steel case,Tool,Tapping oil for stainless,Case work,1,10.0,Any tool shop,,Guess,
+4 Steel case,Tool,"Files: 200 mm coarse, 200 mm smooth, needle set","round edge, lugs",1,30.0,Any tool shop,,Guess,Skip it if you own one
+4 Steel case,Tool,"Plate glass or a granite tile, 300 x 300",the flat surface for all sanding,1,10.0,Any tool shop,,Guess,Skip it if you own one
+4 Steel case,Tool,Six small clamps,gluing,1,15.0,Any tool shop,,Guess,Skip it if you own one
+4 Steel case,Tool,"Applicator gun for 50 ml 2:1 cartridges, mixing nozzles",the epoxy,1,25.0,Any tool shop,,Guess,
+4 Steel case,Tool,Glass cutter and running pliers,window,1,18.0,Any tool shop,,Guess,
+4 Steel case,Tool,"Diamond sharpening plate, 400 grit","glass edges, used wet",1,18.0,Any tool shop,,Guess,
+4 Steel case,Tool,"Phillips PH1 and PH0 drivers, good ones",screws,1,10.0,Any tool shop,,Guess,Skip it if you own one
+4 Steel case,Tool,"Loupe, 10x",dirt in the seal,1,10.0,Any tool shop,,Guess,
+4 Steel case,Tool,"Respirator with organic vapour filters, goggles",2K spray hardener harms lungs. Spray outdoors,1,40.0,Any tool shop,,Guess,Not optional: paint hardener harms your lungs
+4 Steel case,Tool,Small suction cup,lowering the glass,1,5.0,Any tool shop,,Guess,
+4 Steel case,Tool,Dry pressure tester for watches,3 bar test after the bucket test,1,49.0,Any tool shop,,Guess,
+5 Finished watch,Part,Spare display,GDEY0154D67,1,5.98,Good Display shop,https://www.buy-lcd.com/products/154-inch-electronic-paper-display-200x200-partial-refresh-digital-price-tags-sreen-gdey0154d67,Seen 2026-12-28,
+5 Finished watch,Part,Coin cells,"CR2450, a known brand. Not a rechargeable LIR2450: its voltage is too high",4,2.29,Any shop,,Guess,

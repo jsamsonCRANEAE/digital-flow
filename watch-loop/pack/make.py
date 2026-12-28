@@ -1,0 +1,36 @@
+"""Collects every file a builder needs into one zip, in the order they are used: python3 pack/make.py [folder to write to]"""
+import hashlib, pathlib, sys, zipfile
+R = pathlib.Path(__file__).parent.parent; out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else R / 'pack' / 'out'); out.mkdir(parents=True, exist_ok=True)
+START = """# Start here
+
+This is everything needed to build one e-ink watch. **Nobody has built it yet.** It is checked by calculation, by tests on a computer and by three separate reviewers, but not by a real board or a real case. That is why it goes in stages, and each stage ends in a test.
+
+Open `build-book.html` in a browser first. It has the steps in order, with tick boxes, and says when to stop.
+
+| Folder | Use it when | What is in it |
+|---|---|---|
+| 1-on-your-desk | Now | The program for the ready-made test board |
+| 2-print-in-plastic | The desk watch works | The whole case for a 3D printer, and the paper check for the circuit board |
+| 3-circuit-board | The plastic case fits and the paper check passes | Files to order the board, the circuit drawing, the first-power sheet, the program |
+| 4-steel-case | You have worn the plastic one | Cutting files, 16 drawings, printed helpers, the full guide |
+
+`parts-list.xlsx` is every part and price in one place.
+
+**Three rules.** Order nothing for a stage until the one before it has passed. Never plug in the display with the power on. Never put the electronics in a steel case that has not passed its water test empty.
+"""
+FILES = {'build-book.html': 'book/index.html', 'parts-list.xlsx': 'bom/watch_bom.xlsx',
+  '1-on-your-desk': ['firmware/release/watch_bench.bin', 'firmware/release/watch_bench.hex', 'firmware/release/BUILD.txt'],
+  '2-print-in-plastic': ['mechanical/print/plastic_*.stl', 'electronics/order/print_check.pdf'],
+  '3-circuit-board': ['electronics/order/*', 'electronics/bringup.md', 'electronics/out/schematic_pages.pdf', 'electronics/out/board.step', 'firmware/release/watch_board.bin', 'firmware/release/watch_board.hex'],
+  '4-steel-case': ['mechanical/ASSEMBLY.md', 'mechanical/parts.csv', 'mechanical/tools.csv', 'cad/drawings/00_all_sheets.pdf'],
+  '4-steel-case/cut': ['mechanical/order/*.dxf', 'mechanical/order/order.csv'],
+  '4-steel-case/print-helpers': ['mechanical/print/[!p]*.stl']}
+z = out / 'watch-build-pack.zip'; n = 0
+with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED) as f:
+    def put(name, data): f.writestr(zipfile.ZipInfo('watch-build-pack/' + name, (2026, 12, 28, 12, 0, 0)), data, zipfile.ZIP_DEFLATED)      # a fixed date, so the same files always make the same zip
+    put('START-HERE.md', START)
+    for to, src in FILES.items():
+        for pat in [src] if isinstance(src, str) else src:
+            got = sorted(p for p in R.glob(pat) if p.is_file()); assert got, 'nothing found for ' + pat
+            for p in got: put(to if isinstance(src, str) else f'{to}/{p.name}', p.read_bytes()); n += 1
+print(z, n + 1, 'files,', round(z.stat().st_size / 1e6, 2), 'MB', hashlib.sha256(z.read_bytes()).hexdigest()[:12])

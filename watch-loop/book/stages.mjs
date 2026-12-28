@@ -38,6 +38,37 @@ export const STAGES = [
     ] },
   ] },
 
+  { id: 'board', name: 'Your own board', title: 'Stage 3. Your own circuit board', lead: 'Five boards, made and mostly assembled by a factory. About $300 before post and duty. Order them only after the desk watch works and the paper check passes.', blocks: [
+    { k: 'note', t: '<p><b>Why paper first.</b> The ribbon has 1.5 mm to spare and nobody has folded a real one yet. A sheet of paper finds that out for nothing. A wrong board costs about $300 and three weeks.</p>' },
+    { k: 'h', t: 'Before you order' }, { k: 'steps', a: [
+      ['bo-desk', 'Finish stages 1 and 2', 'Every self-test passed, and the plastic case fits.', '', 'any test still fails. The board copies the same circuit, faults included.'],
+      ['bo-paper', 'Print the check sheet at 100%', 'It is <code>print_check.pdf</code> in the build pack, four pages. Measure the printed ruler.', '50 mm both ways.', 'the ruler is off. Turn off "fit to page".'],
+      ['bo-lay', 'Lay the real parts on it', 'Display and ribbon on sheet 3. Cell and motor on sheet 1.', 'ribbon end 14.0 to 14.6 mm from the glass, contact 1 on the left.', 'any of the five notes on sheet 3 differs. Send me a photo with the ruler in view.'],
+    ] },
+    { k: 'h', t: 'Order at JLCPCB' }, { k: 'table', head: ['They ask', 'You choose'], rows: [
+      ['Gerber file', '<code>gerbers.zip</code>'], ['Layers', '4'], ['Quantity', '5'], ['Thickness', '0.8 mm'], ['Surface finish', 'ENIG'], ['Assembly', 'On, Standard, bottom side'], ['BOM', '<code>bom_jlc.csv</code>'], ['CPL', '<code>cpl_jlc.csv</code>'], ['Confirm parts placement', 'Yes'],
+    ] },
+    { k: 'steps', a: [
+      ['bo-stock', 'Look at the stock first', 'Two parts were nearly gone on 28 December 2026: the processor and its stand-in, with 18 left between them, and the motion sensor. If the site cannot find one, stop and tell me.'],
+      ['bo-turn', 'Check which way each part faces', 'Hold sheet 4 next to their preview. I could not open their part drawings, so the turns in the file are my best guess.', 'every red corner in the same place.', 'one is turned. Turn it in the preview before you pay.'],
+      ['bo-hand', 'Buy the parts you solder yourself', 'Five VG0832013D motors and five Keystone 110 springs from DigiKey, about $20.'],
+      ['bo-pay', 'Read the total before you pay', 'I expect about $300 plus post and duty. I could not read their quote page.', '', 'it is over $400. Ask me first.'],
+    ] },
+    { k: 'h', t: 'When they arrive' }, { k: 'steps', a: [
+      ['bo-look', 'Look, then measure with no power', 'Magnifier first. Then ohms between test pads 1 and 2.', 'it climbs above 10,000 ohms within five seconds.', 'under 1,000 ohms. That is a short. Do not power it.'],
+      ['bo-power', 'First power', 'Bench supply at 3.00 V with a 20 mA limit. Plus to pad 1, minus to pad 2.', 'under 5 mA.', 'it hits the limit or anything gets warm.'],
+      ['bo-load', 'Load the watch software', 'Programmer on pads 3, 4, 5 and 2, its voltage pin on pad 1. File: <code>watch_board.bin</code>. Then power off for ten seconds.', 'a line of text from pad 6.'],
+      ['bo-test', 'Run the self-test', 'The motor and display fail at this point because they are not fitted yet.', 'everything else passes.'],
+      ['bo-sleep', 'Measure it asleep', 'All wires off but power. Wait two minutes.'],
+      ['bo-rest', 'Add the spring, motor and display', 'Solder the spring and motor, repeat the ohms check, then plug in the display with the power off.', 'the watch face.', 'you are about to plug the display in with the power on. That can kill it.'],
+    ] },
+    { k: 'p', t: 'The full 16-step sheet with a stop limit for each step is <b>bringup.md</b> in the build pack.' },
+    { k: 'read', a: [
+      { id: 'bsleep', name: 'Current asleep', unit: 'µA', max: 7, how: 'Microamp meter in the plus wire. About 5 expected.' },
+      { id: 'bpeak', name: 'Highest current while drawing', unit: 'mA', max: 15, how: 'Scope or a fast meter.' },
+      { id: 'blow', name: 'Lowest cell voltage while drawing', unit: 'V', min: 2.3, how: 'With a real coin cell, not the bench supply.' },
+    ] },
+  ] },
   { id: 'steel', name: 'Steel case', title: 'Stage 4. The steel case, empty', lead: 'About 25 hours over two or three weeks, most of it waiting for glue and paint. You seal it with nothing inside first, because a first try will probably leak.', blocks: [
     { k: 'note', t: '<p><b>What it costs.</b> One watch uses about $150 of parts, but glue, paint, screws and O-rings come in packs. Expect about $530 the first time and up to $325 of tools you may not have. Later watches need far less.</p>' },
     { cols: [[{ k: 'h', t: 'Cut parts' }, { k: 'csv', src: 'order' }], [{ k: 'h', t: 'Everything else' }, { k: 'csv', src: 'parts' }]] },

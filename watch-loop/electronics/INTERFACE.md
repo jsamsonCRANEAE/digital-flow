@@ -4,7 +4,7 @@ One page. If a line here changes, the board, the firmware and the CAD all change
 
 ## Chip and pins
 
-STM32U073KCU6 (UFQFPN32, 256 KB flash, 40 KB RAM). Pin numbers come from ST's own `STM32_open_pin_data`. The STM32U031K8 has the same pin-out.
+STM32U073KCU6 (UFQFPN32, 256 KB flash, 40 KB RAM). The STM32U083KCU6 fits the same pads and is the stand-in when the first is out of stock. Pin numbers come from ST's own `STM32_open_pin_data`. The STM32U031K8 has the same pin-out.
 
 | Pin | Port | Net | Use |
 |---|---|---|---|
@@ -47,12 +47,12 @@ The I2C pull-ups go to a supply that stays on. The motor driver must not drag th
 
 ## Shape, millimetres. x right and y towards 12 o'clock, seen from the front
 
-- Pocket in the steel: 33.0 x 38.5, corners r 1.2, centred on 0, 0. Every part goes on the board's underside, facing the clear back.
-- Board: 32 x 36.3 x 0.8, centred on 0, 0.55, plus a tab for the knob sensor.
-- Knob axis: x = 12.6, y = -18.6. The sensor's centre must be within 1.5 mm of it.
-- Display ribbon: 12.5 wide, centred on x = 0, wraps the bottom edge and runs 0.5 mm below the board to a 24-pin socket. No parts under it. Centred because two open watch designs with this display have it there. Check a real one on a paper print of the board first.
-- Height under the board: 6.08, with 0.5 foam behind the display.
-- Cell: CR2450, 24.5 across, 5.0 thick, centred on 0.5, 6.3, so the side spring is squeezed by 0.28. It drops in from the back and leaves the same way. A soft 0.5 pad on the back pushes it onto the flat - spring. A side spring touches the rim for +. A nylon ring keeps the can, which is +, off the steel.
+- Pocket in the steel: 33.0 x 38.5, corners r 0.5, centred on 0, 0. Every part goes on the board's underside, facing the clear back.
+- Board: 32 x 37.65 x 0.8, with a notch at the bottom for the ribbon. The corners are in `out/placement.json`, `board.corners`.
+- Knob axis: x = 12.6, y = -17.6. The sensor's centre must be within 1.5 mm of it.
+- Display ribbon: 12.5 wide, centred on x = 0, 14.3 long (maker's drawing, page 7), wraps the bottom edge, hangs in a loop up to 2.2 below the board and ends in a 24-pin socket at y = -8.85. The path is in `ribbon.path_y_height`. No parts under it. Lay a real one on `order/print_check.pdf`, sheet 3, before ordering boards.
+- Height under the board: 6.34, with 0.5 foam behind the display.
+- Cell: CR2450, 24.5 across, 5.0 thick, centred on 0.65, 6.3. The smallest allowed for is 24.2 across and 4.6 thick; that figure is not confirmed from a maker's sheet. It drops in from the back and leaves the same way. A soft pad on the back, 0.61 when squeezed, pushes it onto the flat - spring. A side spring 38 degrees below 3 o'clock touches the rim for +. A nylon ring keeps the can, which is +, off the steel.
 - The light sensor must not be hidden by the cell.
 - No coil or other iron within 9 mm of the knob sensor.
 - The motor sits on the board. A hard spacer with a rubber face presses it to the back, so the wrist feels it and the foam does not soak it up.
