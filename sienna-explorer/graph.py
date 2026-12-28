@@ -11,7 +11,8 @@ The loop is: next, change something, check, commit, next. Run it with the Python
 A step runs again when the content of a file it reads has changed, not its date. If a step runs and its result comes out the same, nothing after it runs. Python files a step imports count as read.
 A fresh copy of the project needs nothing else: python graph.py check builds all of it, and git status must be clean afterwards. The first time, the castings take long.
 build.sh stays for what is seldom needed: views, room and factory."""
-import ast, functools, hashlib, json, os, re, shlex, subprocess, sys, threading, time
+import ast, functools, hashlib, json, os, re, subprocess, sys, threading, time
+from fnmatch import fnmatch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -153,10 +154,9 @@ class Memory:
 
 
 def before(n):
-    """The steps that make something this one reads"""
-    made = {q: [str(f) for g in NODES[q]['gives'] for f in ([g] if '*' not in g else [g, *Path().glob(g)])] for q in NODES if q != n and NODES[q]['gives']}
-    mine = {str(f) for g in NODES[n]['reads'] for f in ([g] if '*' not in g else [g, *Path().glob(g)])}
-    return {q for q, L in made.items() if mine & set(L)}
+    """The steps that make something this one reads. By the patterns, not by the files that happen to lie there: in a fresh copy there are none yet"""
+    meet = lambda a, b: a == b or fnmatch(a, b) or fnmatch(b, a)
+    return {q for q in NODES if q != n and any(meet(g, r) for g in NODES[q]['gives'] for r in NODES[n]['reads'])}
 
 
 def able(n):
