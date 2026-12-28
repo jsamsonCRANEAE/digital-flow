@@ -16,12 +16,15 @@ for shop, items in carts:
     for key, name, qty, price, link, note in items: add(1, name, note or 'As named', qty, price, shop, link, True)
 for key, name, qty, price, note in extra: add(1, name, note, qty, price, 'Any shop', '', False, 'Skip it if you own one', 'Tool' if key == 'meter' else 'Part')
 for key, name, qty, price, shop, link, seen, note in plastic: add(2, name, note, qty, price, shop, link, seen)
-add(3, 'Five boards: assembly fees', 'JLCPCB Standard assembly, bottom side, 0.8 mm. Files in electronics/order', 1, 108.92, 'JLCPCB', 'https://jlcpcb.com/help/article/pcb-assembly-price', True, 'Do the paper check first')
-add(3, 'Five boards: parts they fit', 'From order/bom_jlc.csv, at LCSC prices', 1, 141.33, 'JLCPCB / LCSC', '', True, 'Processor and motion sensor stock was nearly gone. BMA400 is $73 of this')
-add(3, 'Five boards: bare boards with ENIG', '32 x 37.65 mm, 4 layers', 1, 26, 'JLCPCB', '', False, 'Their quote page could not be read')
-add(3, 'Post and duty on the boards', 'Depends on the day', 1, 60, 'JLCPCB')
-add(3, 'Vibration motor for the boards', 'Vybronics VG0832013D. You solder it', 5, 3.62, 'DigiKey', 'https://www.digikey.com/en/products/detail/vybronics-inc/VG0832013D/9974290', True)
-add(3, 'Side spring for the cell', 'Keystone 110. You solder it', 5, .27, 'DigiKey, 4499205', '', True)
+N, FEES, BARE, POST = 4, 120.25, 45, 60                                                              # electronics/order/FABRICATION.md: two fitted panels of two boards
+add(3, 'Four boards: assembly fees', 'JLCPCB Standard assembly, bottom side, 0.8 mm, two panels fitted. Files in folder 3', 1, FEES, 'JLCPCB', 'https://jlcpcb.com/help/article/pcb-assembly-price', True, 'Do the paper check first')
+add(3, 'Four boards: parts they fit', 'From bom_jlc.csv, with the spares they add', 1, 117.30, 'JLCPCB / LCSC', '', True, 'Only 16 processors were left. The motion sensor is $59 of this')
+add(3, 'Five bare panels, gold finish', '80 x 72 mm, 4 layers, two boards in each', 1, BARE, 'JLCPCB', '', False, 'Could be $30 to $60. Their quote page could not be read')
+add(3, 'Post and duty on the boards', 'Depends on the day', 1, POST, 'JLCPCB')
+add(3, 'Vibration motor for the boards', 'Vybronics VG0832013D. You solder it', N, 3.62, 'DigiKey', 'https://www.digikey.com/en/products/detail/vybronics-inc/VG0832013D/9974290', True)
+add(3, 'Side spring for the cell', 'Keystone 110. You solder it', N, .27, 'DigiKey, 4499205', '', True)
+add(3, 'Two AA cells in a holder, and resistors of 10, 100 and 1000 ohm', 'Safe first power without a bench supply, and to empty the display supply', 1, 7, 'Any shop', '', False, 'Skip the cells if you own a supply with a current limit. You still need the 1000 ohm', 'Tool')
+add(3, 'Thin wire, flush cutters, magnifier', 'To cut the boards out and wire the programmer', 1, 18, 'Any shop', '', False, 'Skip it if you own one', 'Tool')
 add(3, 'Programmer', 'STLINK-V3MINIE. It also carries the text the board prints. The test board from stage 1 can only program itself', 1, 11.74, 'DigiKey, seen on findchips.com', 'https://www.findchips.com/detail/STLINK-V3MINIE/STMicroelectronics', True, '', 'Tool')
 add(3, 'Meter that reads microamps', 'For example Nordic PPK2. Skip it if you own one', 1, 107.30, 'DigiKey', 'https://www.digikey.com/en/products/detail/nordic-semiconductor-asa/NRF-PPK2/13557476', True, '', 'Tool')
 CASE_SKIP = {'Ring magnet': 'bought in stage 1', 'Strap': 'bought in stage 2', 'Spring bars': 'bought in stage 2', 'Knob screw': 'in the M2 set from stage 2', 'Printing resin or PETG': None}
@@ -59,7 +62,7 @@ for r in range(top + 1, last + 1):
 dv = DataValidation(type='list', formula1='"To buy,Ordered,Got it,Have it already"'); ws.add_data_validation(dv); dv.add(f'A{top + 1}:A{last}')
 
 board = [r for r in rows('electronics/parts.csv') if num(r['count']) and not r['parts'].startswith(('TOTAL', '('))]; bs = wb.create_sheet('Circuit board')
-bs['A1'] = 'Every part on one circuit board. Prices are for a run of five'; bs['A1'].font = Font(bold=True, size=14)
+bs['A1'] = 'Every part on one circuit board. Prices are for a small run'; bs['A1'].font = Font(bold=True, size=14)
 table(bs, 3, ['Places on the board', 'Count', 'What it is', 'Maker', 'Part number', 'LCSC number', 'In stock', 'Price each', 'Cost', 'Fitted by', 'If it runs out'],
       [[r['parts'], int(num(r['count'])), r['value'], r['maker'], r['part number'], r['lcsc'], int(num(r['lcsc stock']) or 0), num(r['usd each for 5 boards']), f'=B{4 + i}*H{4 + i}', r['fitted by'], r['if it runs out']] for i, r in enumerate(board)], [28, 8, 24, 16, 26, 14, 12, 11, 11, 12, 48], (1, 11))
 n = 3 + len(board); bs.cell(n + 2, 1, 'One board').font = BOLD; bs.cell(n + 2, 9, f'=SUM(I4:I{n})').font = BOLD
@@ -70,8 +73,8 @@ cut = [r for r in rows('mechanical/order/order.csv') if int(r['order'])]; cs = w
 table(cs, 3, ['Part', 'Order', 'For one watch', 'Material', 'Thickness, mm', 'Thickness, inch', 'Outside size', 'Tapping', 'Finish', 'File'],
       [[r['part'], int(r['order']), int(r['needed_for_one']), r['material'], float(r['thickness_mm']), float(r['menu_thickness_inch']), r['size_mm'], r['tapping'], r['finishing'], r['file']] for r in cut], [36, 8, 10, 20, 12, 12, 18, 28, 36, 44], (1, 8, 9))
 
-os_ = wb.create_sheet('One watch'); os_['A1'] = 'What one more watch uses up, once you own the packs and tools'; os_['A1'].font = Font(bold=True, size=14); fee = (108.92 + 26 + 60) / 5
-one = [['Circuit board, parts', "='Circuit board'!I%d" % (n + 2), 'At the price for five boards'], ['Circuit board, making it', round(fee, 2), 'Fees, bare board, post and duty, shared by five'], ['Display', 5.98, 'Shop price seen 2026-12-28'], ['Coin cell', 2.29, 'Price seen for a tabbed one']] + [['Case: ' + r['item'], num(r['share_one_watch_uses_usd']), 'Share of a pack' + ('' if 'price seen' in r['status'] else '. Price is a guess')] for r in rows('mechanical/parts.csv') if num(r['share_one_watch_uses_usd'])]
+os_ = wb.create_sheet('One watch'); os_['A1'] = 'What one more watch uses up, once you own the packs and tools'; os_['A1'].font = Font(bold=True, size=14); fee = (FEES + BARE + POST) / N
+one = [['Circuit board, parts', "='Circuit board'!I%d" % (n + 2), 'At small-run prices'], ['Circuit board, making it', round(fee, 2), 'Fees, bare boards, post and duty, shared by four'], ['Display', 5.98, 'Shop price seen 2026-12-28'], ['Coin cell', 2.29, 'Price seen for a tabbed one']] + [['Case: ' + r['item'], num(r['share_one_watch_uses_usd']), 'Share of a pack' + ('' if 'price seen' in r['status'] else '. Price is a guess')] for r in rows('mechanical/parts.csv') if num(r['share_one_watch_uses_usd'])]
 table(os_, 3, ['What', 'Cost', 'Note'], one, [40, 12, 56], (3,)); e = 3 + len(one); os_.cell(e + 2, 1, 'Parts in one watch').font = BOLD; os_.cell(e + 2, 2, f'=SUM(B4:B{e})').font = BOLD; os_.cell(e + 2, 3, 'About 25 hours of your work on the first one, not counted')
 for r in list(range(4, e + 1)) + [e + 2]: os_.cell(r, 2).number_format = '$#,##0.00'
 wb.save(HERE / 'watch_bom.xlsx')

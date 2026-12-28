@@ -4,8 +4,8 @@ python3 board.py route    place the parts, then find new tracks with route.cpp (
 KiCad x = 100 + x and y = 100 - y. F.Cu faces the display. Every part is on B.Cu, facing the clear back."""
 import csv, json, math, os, subprocess, sys
 import pcbnew
-import lib
-from parts import P, NETS, OX, OY, THICK, BODY_OFF, BOARD
+import boxes, lib
+from parts import P, NETS, OX, OY, THICK, BODY_OFF, BOARD, TABS, PLANE_EDGE
 
 HERE = lib.HERE
 PCB, ROUTES = HERE / 'watch.kicad_pcb', HERE / 'routes.json'
@@ -20,14 +20,14 @@ RULES = dict(clearance=.127, track=.15, via=.45, drill=.2, edge=.25)
 def places(): return {r['ref']: (float(r['x']), float(r['y']), float(r['turn'])) for r in csv.DictReader(open(HERE / 'placement.csv'))}
 
 
-def project():
+def project(name='watch'):
     cls = [dict(name='Default', clearance=RULES['clearance'], track_width=RULES['track'], via_diameter=RULES['via'], via_drill=RULES['drill'], bus_width=12, diff_pair_gap=.25, diff_pair_via_gap=.25, diff_pair_width=.2, line_style=0, microvia_diameter=.3, microvia_drill=.1, pcb_color='rgba(0, 0, 0, 0.000)', schematic_color='rgba(0, 0, 0, 0.000)', wire_width=6)]
     pat = []
     for w in sorted(set(WIDE.values())): cls.append({**cls[0], 'name': f'W{int(w * 100)}', 'track_width': w})
     for n, w in WIDE.items(): pat.append(dict(netclass=f'W{int(w * 100)}', pattern=n))
     r = dict(min_clearance=RULES['clearance'], min_track_width=.127, min_via_diameter=RULES['via'], min_through_hole_diameter=RULES['drill'], min_via_annular_width=.125, min_copper_edge_clearance=RULES['edge'], min_hole_clearance=.2, min_hole_to_hole=.25, min_silk_clearance=0.0, solder_mask_clearance=0.0, solder_mask_min_width=0.0, min_resolved_spokes=1, min_text_height=.6, min_text_thickness=.08)
     off = {k: 'ignore' for k in ('courtyards_overlap', 'silk_overlap', 'silk_over_copper', 'silk_edge_clearance', 'lib_footprint_issues', 'lib_footprint_mismatch', 'footprint_type_mismatch', 'text_height', 'text_thickness')}
-    (HERE / 'watch.kicad_pro').write_text(json.dumps(dict(board=dict(design_settings=dict(rules=r, rule_severities=off)), net_settings=dict(classes=cls, meta=dict(version=3), net_colors=None, netclass_assignments=None, netclass_patterns=pat), meta=dict(filename='watch.kicad_pro', version=1), schematic=dict(), sheets=[], text_variables=dict()), indent=1) + '\n')
+    (HERE / f'{name}.kicad_pro').write_text(json.dumps(dict(board=dict(design_settings=dict(rules=r, rule_severities=off)), net_settings=dict(classes=cls, meta=dict(version=3), net_colors=None, netclass_assignments=None, netclass_patterns=pat), meta=dict(filename=f'{name}.kicad_pro', version=1), schematic=dict(), sheets=[], text_variables=dict()), indent=1) + '\n')
 
 
 def corners():
@@ -45,9 +45,26 @@ def outline(b):
     for i in range(n): s = pcbnew.PCB_SHAPE(b, pcbnew.SHAPE_T_SEGMENT); s.SetStart(at(*ends[i][1])); s.SetEnd(at(*ends[(i + 1) % n][0])); add(s)
 
 
+def outline_poly(b): p = pcbnew.SHAPE_POLY_SET(); b.GetBoardPolygonOutlines(p); return p
+
+
+def tab_box(side, mid, wide, out, deep):
+    """The strip of edge a tab uses, reaching out from the edge and deep into the board: x0, y0, x1, y1. The tab is 2 wider at the board than at its narrowest, for the round slot ends."""
+    h = wide / 2 + 1; o = BOARD; return {'top': (mid - h, o['top'] - deep, mid + h, o['top'] + out), 'left': (o['left'] - out, mid - h, o['left'] + deep, mid + h), 'right': (o['right'] - deep, mid - h, o['right'] + out, mid + h)}[side]
+
+
+def poly_box(x0, y0, x1, y1):
+    p = pcbnew.SHAPE_POLY_SET(); p.NewOutline()
+    for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)): p.Append(at(x, y))
+    return p
+
+
 def zone(b, net, layer, prio=0):
-    z = pcbnew.ZONE(b); z.SetLayer(layer); z.SetNet(b.FindNet(net)); o = z.Outline(); o.NewOutline()
-    for x, y, _ in corners(): o.Append(at(x, y))
+    """A copper area over the whole board, well back from the edge and further back where a tab is broken off."""
+    z = pcbnew.ZONE(b); z.SetLayer(layer); z.SetNet(b.FindNet(net)); p = outline_poly(b); p.Inflate(-mm(PLANE_EDGE + .01), 32)
+    for t in TABS: p.BooleanSubtract(poly_box(*tab_box(*t, 1, 1.0)), pcbnew.SHAPE_POLY_SET.PM_FAST)
+    o = z.Outline(); o.NewOutline(); q = p.Outline(0)
+    for i in range(q.PointCount()): o.Append(q.CPoint(i))
     z.SetLocalClearance(mm(.15)); z.SetMinThickness(mm(.15)); z.SetThermalReliefGap(mm(.18)); z.SetThermalReliefSpokeWidth(mm(.2)); z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL); z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS); z.SetAssignedPriority(prio); z.SetZoneName(f'{net} {b.GetLayerName(layer)}'); b.Add(z); return z
 
 
@@ -59,6 +76,8 @@ def place():
         d, name = lib.fp_path(p['fp']); f = pcbnew.FootprintLoad(d, name); x, y, turn = pos[ref]; b.Add(f); f.SetReference(ref); f.SetValue(p['value']); f.SetFPID(pcbnew.LIB_ID(*p['fp'].split(':')))
         f.SetPosition(at(x, y)); f.Flip(at(x, y), True); f.SetOrientationDegrees(turn); f.Reference().SetTextSize(pcbnew.VECTOR2I(mm(.6), mm(.6))); f.Reference().SetTextThickness(mm(.1)); f.Reference().SetVisible(False); f.Value().SetVisible(False)
         f.SetAttributes(f.GetAttributes() | pcbnew.FP_EXCLUDE_FROM_POS_FILES | pcbnew.FP_EXCLUDE_FROM_BOM if ref.startswith('TP') else f.GetAttributes())
+        while f.Models().size(): f.Models().pop_back()
+        if p['height'] > 0: m = pcbnew.FP_3DMODEL(); m.m_Filename = '${KIPRJMOD}/out/boxes/' + boxes.file(ref); f.Models().push_back(m)
         for q in f.Pads():
             net = p['pins'].get(q.GetNumber())
             if net: q.SetNet(nets[net])
@@ -160,16 +179,52 @@ def stitch(b):
     return new
 
 
+def stack(path):
+    """KiCad's STEP export takes the thickness from a layer list, which pcbnew cannot write. Without one it draws 1.6 mm. The split between layers is only a picture: JLCPCB uses its own."""
+    d = round((THICK - 2 * .01 - 2 * .035 - 2 * .0175 - 2 * .1), 4); L = lambda n, t, k='', extra='': f'(layer "{n}" (type "{t}"){f" (thickness {k})" if k else ""}{extra})'; fr = ' (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02)'
+    rows = [L('F.SilkS', 'Top Silk Screen'), L('F.Paste', 'Top Solder Paste'), L('F.Mask', 'Top Solder Mask', .01), L('F.Cu', 'copper', .035), L('dielectric 1', 'prepreg', .1, fr), L('In1.Cu', 'copper', .0175), L('dielectric 2', 'core', d, fr), L('In2.Cu', 'copper', .0175), L('dielectric 3', 'prepreg', .1, fr), L('B.Cu', 'copper', .035), L('B.Mask', 'Bottom Solder Mask', .01), L('B.Paste', 'Bottom Solder Paste'), L('B.SilkS', 'Bottom Silk Screen'), '(copper_finish "ENIG")', '(dielectric_constraints no)']
+    t = path.read_text(); i = t.index('(setup'); assert '(stackup' not in t; path.write_text(t[:i] + '(setup\n    (stackup\n      ' + '\n      '.join(rows) + '\n    )' + t[i + len('(setup'):])
+
+
+def letter(b, t, x, y, size=1.0, turn=0):
+    k = pcbnew.PCB_TEXT(b); k.SetText(t); k.SetPosition(at(x, y)); k.SetLayer(pcbnew.B_SilkS); k.SetMirrored(True); k.SetTextSize(pcbnew.VECTOR2I(mm(size * .85), mm(size))); k.SetTextThickness(mm(.15)); k.SetTextAngle(pcbnew.EDA_ANGLE(turn, pcbnew.DEGREES_T)); b.Add(k); return k
+
+
+def names(b):
+    """Letters the test pads, and the small parts that bringup.md sends you to, next to each and clear of everything else. A name further than 0.8 away would point at the wrong thing, so those are left to the map on sheet 5 of print_check.pdf. 1.0 high with 0.15 lines is JLCPCB's smallest."""
+    box = lambda r, m=0: (r.GetLeft() / 1e6 - OX - m, OY - r.GetBottom() / 1e6 - m, r.GetRight() / 1e6 - OX + m, OY - r.GetTop() / 1e6 + m); over = lambda a, c: a[0] < c[2] and c[0] < a[2] and a[1] < c[3] and c[1] < a[3]
+    busy = [(x0 - .15, y0 - .15, x1 + .15, y1 + .15) for _, _, _, x0, y0, x1, y1 in pads(b)] + [box(d.GetBoundingBox(), .1) for d in b.GetDrawings() if d.GetLayer() == pcbnew.B_SilkS]; fp = {f.GetReference(): f for f in b.GetFootprints()}
+    for r, f in fp.items():
+        if P[r]['height'] > 0 and r != 'BT1': c = body(f); busy.append((min(x for x, _ in c), min(y for _, y in c), max(x for x, _ in c), max(y for _, y in c)))
+        busy += [box(g.GetBoundingBox(), .1) for g in f.GraphicalItems() if g.GetLayer() == pcbnew.B_SilkS]
+    room = outline_poly(b); room.Inflate(-mm(.35), 16); inside = lambda q: all(room.Contains(at(x, y)) for x in (q[0], q[2]) for y in (q[1], q[3])); left = []; spots = {r: xy(f.GetPosition()) for r, f in fp.items()}
+    for r in [f'TP{i}' for i in range(1, 15)] + ['C6', 'C9', 'R2', 'R3', 'R4']:
+        X, Y = spots[r]; best = None; k = letter(b, r, 0, 0); sign = {'TP1': '+', 'TP2': '-'}.get(r, '')
+        for word, turn in [(w, a) for w in ([r + sign, r[2:] + sign, r[2:]] if r[:2] == 'TP' else [r]) for a in (0, 90)]:
+            if best and best[5] != word: break                    # a longer name found room
+            k.SetText(word); k.SetTextAngle(pcbnew.EDA_ANGLE(turn, pcbnew.DEGREES_T))
+            for i in range(-34, 35):
+                for j in range(-34, 35):
+                    x, y = X + i * .1, Y + j * .1; k.SetPosition(at(x, y)); q = box(k.GetBoundingBox()); near = math.hypot(max(q[0] - X, X - q[2], 0), max(q[1] - Y, Y - q[3], 0)); cost = near + .15 * math.hypot(i, j) * .1 + (.3 if turn else 0)
+                    if near > .8 or best and cost >= best[0] or not inside(q) or any(over(q, z) for z in busy): continue
+                    if any(math.hypot(max(q[0] - u, u - q[2], 0), max(q[1] - v, v - q[3], 0)) < near + .25 for o, (u, v) in spots.items() if o != r and o[:2] == r[:2] and (o.startswith('TP') or P[o]['height'] > 0)): continue
+                    best = (cost, x, y, turn, q, word)
+        if best is None: b.Remove(k); left.append(r); continue
+        k.SetText(best[5]); k.SetPosition(at(best[1], best[2])); k.SetTextAngle(pcbnew.EDA_ANGLE(best[3], pcbnew.DEGREES_T)); busy.append(tuple(v + m for v, m in zip(best[4], (-.15, -.15, .15, .15))))
+    return left
+
+
 def finish():
+    boxes.write()
     b = place(); tracks(b, json.loads(ROUTES.read_text()) + stitch(b))
     zone(b, 'GND', pcbnew.F_Cu); zone(b, 'GND', pcbnew.B_Cu)
     if LAYERS == 4: zone(b, 'GND', pcbnew.In1_Cu); zone(b, 'VBAT', pcbnew.In2_Cu)
     k = pcbnew.ZONE(b); k.SetIsRuleArea(True); k.SetLayer(pcbnew.B_Cu); k.SetDoNotAllowCopperPour(True); k.SetDoNotAllowTracks(True); k.SetDoNotAllowVias(True); k.SetDoNotAllowPads(False); k.SetDoNotAllowFootprints(False); k.SetZoneName('bare under the motion sensor'); o = k.Outline(); o.NewOutline(); X, Y, _ = places()['U3']      # Bosch, BMA400 sheet page 117
     for dx, dy in ((-.55, -.55), (.55, -.55), (.55, .55), (-.55, .55)): o.Append(at(X + dx, Y + dy))
     b.Add(k)
-    for x, y, t, s in ((.5, 1.6, 'NOT BUILT OR TESTED', 1.0), (.5, 10.4, 'WATCH B', 1.0)):
-        k = pcbnew.PCB_TEXT(b); k.SetText(t); k.SetPosition(at(x, y)); k.SetLayer(pcbnew.B_SilkS); k.SetMirrored(True); k.SetTextSize(pcbnew.VECTOR2I(mm(s), mm(s))); k.SetTextThickness(mm(.15)); b.Add(k)
-    pcbnew.SaveBoard(str(PCB), b, True); b = pcbnew.LoadBoard(str(PCB)); pcbnew.ZONE_FILLER(b).Fill(b.Zones()); pcbnew.SaveBoard(str(PCB), b, True); return b
+    letter(b, 'NOT BUILT OR TESTED', .65, 9.6); letter(b, 'WATCH B', .65, 11.0); left = names(b)
+    if left: print('no room beside', ', '.join(left), 'for a name: see the map')
+    pcbnew.SaveBoard(str(PCB), b, True); stack(PCB); b = pcbnew.LoadBoard(str(PCB)); pcbnew.ZONE_FILLER(b).Fill(b.Zones()); pcbnew.SaveBoard(str(PCB), b, True); return b
 
 
 if __name__ == '__main__':

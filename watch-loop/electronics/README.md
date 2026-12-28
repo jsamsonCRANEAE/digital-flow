@@ -16,9 +16,10 @@ To order: read `order/FABRICATION.md`, and print `order/print_check.pdf` first. 
 | `parts.py` | The one source: every part, footprint, pin-to-net link and case size |
 | `placement.csv`, `routes.json` | Where the parts sit, and the finished tracks |
 | `watch.kicad_sch`, `watch.kicad_pcb` | Made from those. Open them in KiCad, but edit `parts.py` |
-| `order/` | Upload these: Gerbers, parts list, positions. Also the page to read and the sheet to print |
+| `panel.py`, `panel.kicad_pcb` | Two boards in one frame, as the factory gets them |
+| `order/` | Upload these: Gerbers, parts list, positions, all for the panel. Also the page to read and the sheets to print. `single_board/` has the same for one board without a frame |
 | `parts.csv`, `stock.csv` | Parts with LCSC numbers, prices, stock and stand-ins |
-| `out/` | `schematic_pages.pdf` (one block a page), pictures, STEP, `placement.json`, `checks.txt` |
+| `out/` | `schematic_pages.pdf` (one block a page), pictures, `board.step` with every part as a plain block, `placement.json`, `checks.txt` |
 | `bench.md` | Wiring for a first prototype from ready-made boards |
 
 ## Which way the sensors point
@@ -42,7 +43,7 @@ A field pointing along a knob axis reads positive. A motion axis pointing at the
 
 ## Display supply
 
-EPD_ON high starts a slow switch that fills C10 and C11 (200 uF by label, less at 3 V) at about 12 mA. TI gives 3.8 us per pF at 3.6 V until the output is up: 125 ms with C9. **Wait 140 ms** before talking to the display.
+EPD_ON high starts a slow switch that fills C10 and C11 (200 uF by label, less at 3 V) at about 12 mA. TI gives 3.8 us per pF at 3.6 V until the output is up: 125 ms with C9. **Wait 140 ms** before talking to the display. Nothing empties the capacitors afterwards: U5's discharge pin is open on purpose, to save the charge for the next picture. So empty TP12 through 1 kohm before touching the ribbon.
 
 ## Settled from the makers' own sheets
 
@@ -59,7 +60,8 @@ EPD_ON high starts a slow switch that fills C10 and C11 (200 uF by label, less a
 ## Not proven
 
 - **Everything electrical:** display start-up, sleep current, knob reading through steel, motor strength, light link.
-- **The turn of each part in the factory's file** is the usual one for its package. Their preview decides.
+- **The turn of each part in the factory's file** is the usual one for its package. They place parts by the marks printed on the board and send a placement file to approve.
+- **The panel** keeps every rule on JLCPCB's pages, but nobody there has looked at it yet.
 - **Ribbon thickness:** the display maker allows 0.25 to 0.35, the socket maker 0.27 to 0.33. A thick one is hard to push in; try yours in a loose socket.
 - **L1** saturates at 380 mA; the display maker draws a 500 mA coil. No 3 mm coil in stock does better than 430.
 - **L1's pads** are KiCad's for a Taiyo Yuden coil with the same body and electrodes; Murata's sheet gives no pattern.

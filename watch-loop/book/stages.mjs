@@ -41,35 +41,35 @@ export const STAGES = [
       ['pl-wear', 'Wear it for a day, weighted', 'Tape about 90 g of coins or washers inside, because the steel one weighs about 110 g without its strap. It is 14.7 mm thick, 18 at the knob and 62 across the lugs, and the lugs do not curve down. Under a cuff, on a bike, at a desk.', '', 'it is too big for you. Changing plastic is cheap, and changing steel is not.'],
     ] },
   ] },
-  { id: 'board', name: 'Your own board', title: 'Stage 3. Your own circuit board', lead: 'Five boards, made and mostly assembled by a factory. About $300 before post and duty. Order them only after the desk watch works and the paper check passes.', blocks: [
+  { id: 'board', name: 'Your own board', title: 'Stage 3. Your own circuit board', lead: 'Four boards, made and mostly assembled by a factory. About $300 before post and duty. Order them only after the desk watch works and the paper check passes.', blocks: [
     { k: 'note', t: '<p><b>Why paper first.</b> The ribbon has 1.5 mm to spare and nobody has folded a real one yet. A sheet of paper finds that out for nothing. A wrong board costs about $300 and three weeks.</p>' },
     { k: 'h', t: 'Before you order' }, { k: 'steps', a: [
       ['bo-desk', 'Finish stages 1 and 2', 'Every self-test passed, and the plastic case fits.', '', 'any test still fails. The board copies the same circuit, faults included.'],
-      ['bo-paper', 'Print the check sheet at 100%', 'It is <code>print_check.pdf</code> in the build pack, four pages. Measure the printed ruler.', '50 mm both ways.', 'the ruler is off. Turn off "fit to page".'],
-      ['bo-lay', 'Lay the real parts on it', 'Display and ribbon on sheet 3. Cell and motor on sheet 1.', 'ribbon end 14.0 to 14.6 mm from the glass, contact 1 on the left.', 'any of the five notes on sheet 3 differs. Send me a photo with the ruler in view.'],
+      ['bo-paper', 'Print the check sheets at 100%', 'They are in <code>print_check.pdf</code>, folder 3, five pages. Measure the printed ruler.', '50 mm both ways.', 'the ruler is off. Turn off "fit to page".'],
+      ['bo-lay', 'Lay the real parts on them', 'Display and ribbon on sheet 3. Cell and motor on sheet 1.', 'ribbon end 14.0 to 14.6 mm from the glass, contact 1 on the left.', 'any of the five notes on sheet 3 differs. Send me a photo with the ruler in view.'],
+      ['bo-stock', 'Look at the stock', 'On 28 December 2026 only 16 of the processor (C22459164) and 220 of the motion sensor (C437655) were left.', '', 'either is gone. Tell me before you order anything else.'],
     ] },
-    { k: 'h', t: 'Order at JLCPCB' }, { k: 'table', head: ['They ask', 'You choose'], rows: [
-      ['Gerber file', '<code>gerbers.zip</code>'], ['Layers', '4'], ['Quantity', '5'], ['Thickness', '0.8 mm'], ['Surface finish', 'ENIG'], ['Assembly', 'On, Standard, bottom side'], ['BOM', '<code>bom_jlc.csv</code>'], ['CPL', '<code>cpl_jlc.csv</code>'], ['Confirm parts placement', 'Yes'],
+    { k: 'h', t: 'Order at JLCPCB' }, { k: 'p', t: 'You order five panels and have two of them fitted with parts. Each panel holds two boards, so you get four working ones. Two is the fewest they fit. The full list of settings is in <b>FABRICATION.md</b>.' }, { k: 'table', head: ['They ask', 'You choose'], rows: [
+      ['Gerber file', '<code>gerbers.zip</code>'], ['Size', '80 x 72 mm, that is the panel'], ['Layers', '4'], ['Quantity', '5'], ['Delivery format', 'Panel by Customer, 2 columns, 1 row'], ['Thickness', '0.8 mm'], ['Surface finish', 'ENIG'], ['Assembly', 'On, Standard, bottom side, quantity 2'], ['BOM', '<code>bom_jlc.csv</code>'], ['CPL', '<code>cpl_jlc.csv</code>'], ['Confirm parts placement', 'Yes, and not automatically'],
     ] },
     { k: 'steps', a: [
-      ['bo-stock', 'Look at the stock first', 'Two parts were nearly gone on 28 December 2026: the processor and its stand-in, with 18 left between them, and the motion sensor. If the site cannot find one, stop and tell me.'],
-      ['bo-turn', 'Check which way each part faces', 'Hold sheet 4 next to their preview. I could not open their part drawings, so the turns in the file are my best guess.', 'every red corner in the same place.', 'one is turned. Turn it in the preview before you pay.'],
-      ['bo-hand', 'Buy the parts you solder yourself', 'Five VG0832013D motors and five Keystone 110 springs from DigiKey, about $20. Also a programmer, STLINK-V3MINIE, about $12: the board from stage 1 can only program itself. And a meter that reads microamps if you own none, about $107.'],
-      ['bo-pay', 'Read the total before you pay', 'I expect about $300 plus post and duty. I could not read their quote page.', '', 'it is over $400. Ask me first.'],
+      ['bo-hand', 'Buy what you solder yourself, and three tools', 'Four VG0832013D motors and four Keystone 110 springs. The programmer STLINK-V3MINIE, because the board from stage 1 can only program itself. A microamp meter if you own none. Two AA cells in a holder with 100 ohm, 10 ohm and 1000 ohm resistors, or a bench supply with a current limit.'],
+      ['bo-pay', 'Read the total before you pay', 'I expect about $280 plus post and duty. I could not read their quote page.', '', 'it is over $400. Ask me first.'],
+      ['bo-turn', 'Check which way each part faces', 'They e-mail you a placement file after you order. Hold sheet 4 next to it and check both boards. The picture on the order page does not count.', 'every red corner in the same place.', 'one is turned. Answer "No, modification needed" and say which.'],
     ] },
-    { k: 'h', t: 'When they arrive' }, { k: 'steps', a: [
-      ['bo-look', 'Look, then measure with no power', 'Magnifier first. Then ohms between test pads 1 and 2.', 'it climbs above 10,000 ohms within five seconds.', 'under 1,000 ohms. That is a short. Do not power it.'],
-      ['bo-power', 'First power', 'Bench supply at 3.00 V with a 20 mA limit. Plus to pad 1, minus to pad 2.', 'under 5 mA.', 'it hits the limit or anything gets warm.'],
-      ['bo-load', 'Load the watch software', 'Programmer on pads 3, 4, 5 and 2, its voltage pin on pad 1. File: <code>watch_board.bin</code>. Then power off for ten seconds.', 'a line of text from pad 6.'],
-      ['bo-test', 'Run the self-test', 'The motor and display fail at this point because they are not fitted yet.', 'everything else passes.'],
-      ['bo-sleep', 'Measure it asleep', 'All wires off but power. Wait two minutes.'],
-      ['bo-rest', 'Add the spring, motor and display', 'Solder the spring and motor, repeat the ohms check, then plug in the display with the power off.', 'the watch face.', 'you are about to plug the display in with the power on. That can kill it.'],
+    { k: 'h', t: 'When they arrive' }, { k: 'p', t: 'This is the short form. <b>bringup.md</b> in folder 3 has all 16 steps with a limit for each. Do one board to the end before you start the next.' }, { k: 'steps', a: [
+      ['bo-cut', 'Cut the boards out', 'Flush cutters, one tab at a time. File any stub along the edge.', '', 'you are about to snap or bend it. That cracks the small parts.'],
+      ['bo-look', 'Look, then measure with no power', 'Magnifier first. Then ohms between pads 1 and 2.', 'it climbs above 10,000 ohms within five seconds.', 'under 1,000 ohms. That is a short. Do not power it.'],
+      ['bo-power', 'First power', '3 volts with a 20 mA limit, or two AA cells through the 100 ohm resistor. Plus to pad 1, minus to pad 2.', 'under 5 mA, or under half a volt across the resistor.', 'it hits the limit or anything gets warm.'],
+      ['bo-load', 'Load the watch software', 'Solder thin wires from the programmer as bringup.md shows. Free program: STM32CubeProgrammer. File: <code>watch_board.bin</code>. Then power off for ten seconds.', '&ldquo;File download complete&rdquo;.'],
+      ['bo-test', 'Run the self-test', 'With AA cells, change to the 10 ohm resistor now. Hold the <b>t</b> key while you switch the board on, then type <b>1</b>.', 'everything passes but the motor and the display, which are not fitted yet.', 'nothing appears. The two text wires, pads 6 and 7, are swapped.'],
+      ['bo-sleep', 'Measure it asleep', 'Take every programmer wire off. Wait two minutes.'],
+      ['bo-empty', 'Empty the display supply, every time', 'Before you plug the display in or out: power off, then hold the 1000 ohm resistor from pad 12 to pad 2 for five seconds.', 'under 0.1 V between them.', 'you skipped this. That supply stays charged for minutes and can kill the display.'],
+      ['bo-rest', 'Add the spring, motor and display', 'Solder the spring and the motor, repeat the ohms check, empty the supply, then plug in the display.', 'the watch face.'],
     ] },
-    { k: 'p', t: 'The full 16-step sheet with a stop limit for each step is <b>bringup.md</b> in the build pack.' },
     { k: 'read', a: [
       { id: 'bsleep', name: 'Current asleep', unit: 'µA', max: 7, how: 'Microamp meter in the plus wire. About 5 expected.' },
-      { id: 'bpeak', name: 'Highest current while drawing', unit: 'mA', max: 15, how: 'Scope or a fast meter.' },
-      { id: 'blow', name: 'Lowest cell voltage while drawing', unit: 'V', min: 2.3, how: 'With a real coin cell, not the bench supply.' },
+      { id: 'bpeak', name: 'Highest current while drawing', unit: 'mA', max: 15, how: 'Only if you have a scope: across the 10 ohm resistor, 0.15 V is 15 mA. Otherwise leave it empty.' },
     ] },
   ] },
   { id: 'steel', name: 'Steel case', title: 'Stage 4. The steel case, empty', lead: 'About 25 hours over two or three weeks, most of it waiting for glue and paint. You seal it with nothing inside first, because a first try will probably leak.', blocks: [

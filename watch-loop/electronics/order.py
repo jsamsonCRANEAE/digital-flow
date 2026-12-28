@@ -2,10 +2,12 @@
 Limits and fees were read from JLCPCB's own pages on the day in READ."""
 import csv, math, re, zipfile
 import pcbnew
-import board, lib, ribbon, stock
-from parts import P, LCSC, SWAP, BY_HAND, CELL, HEIGHT, KNOB, POCKET, RIBBON, SOCKET, TAIL, THICK
+import board, lib, panel, ribbon, stock
+from parts import P, LCSC, SWAP, BY_HAND, CELL, HEIGHT, KNOB, PANEL, PLANE_EDGE, POCKET, RIBBON, SOCKET, TABS, TAIL, THICK
 
-ORDER, READ, BOARDS = lib.HERE / 'order', '2026-12-28', 5
+ORDER, READ = lib.HERE / 'order', '2026-12-28'
+SINGLE = ORDER / 'single_board'                       # the same board without its frame, for another factory
+PANELS, BOARDS = 2, 4                                 # the fewest panels their Standard line fits, and the watches that makes
 # How far JLCPCB's own drawing of each package is turned from KiCad's. Its drawings cannot be opened from here, so these are the usual values for the package. Their preview has the last word.
 TURN = {'UFQFPN-32': 270, 'SOT-23-6': 270, 'VSSOP-10': 270, 'Kionix_LGA-12': 270, 'SOT-323': 180}
 SURE = {'UFQFPN-32': "JLCPCB's name for this package ends in BL: pin 1 bottom left"}
@@ -23,27 +25,38 @@ def factory():
     return out
 
 
-def files(b, gerbers):
-    ORDER.mkdir(exist_ok=True); parts = factory(); fitted = {r for p in parts for r in p['refs']}
-    with zipfile.ZipFile(ORDER / 'gerbers.zip', 'w', zipfile.ZIP_DEFLATED) as z:
-        for f in sorted(gerbers.iterdir()):
-            if f.suffix != '.gbrjob': z.writestr(zipfile.ZipInfo(f.name, (2026, 1, 1, 0, 0, 0)), f.read_bytes())
-    with open(ORDER / 'bom_jlc.csv', 'w', newline='') as f:
-        w = csv.writer(f, lineterminator='\n'); w.writerow(['Comment', 'Designator', 'Footprint', 'LCSC Part #'])
-        for p in parts: w.writerow([p['name'] if p['swapped'] or P[p['refs'][0]]['value'] in p['name'] else f"{P[p['refs'][0]]['value']} {p['name']}", ','.join(p['refs']), P[p['refs'][0]]['fp'].split(':')[1], p['code']])
-    with open(ORDER / 'cpl_jlc.csv', 'w', newline='') as f:
-        w = csv.writer(f, lineterminator='\n'); w.writerow(['Designator', 'Mid X', 'Mid Y', 'Layer', 'Rotation'])
-        for q in sorted(b.GetFootprints(), key=lambda q: list(P).index(q.GetReference())):
-            r = q.GetReference()
-            if r not in fitted: continue
-            bx = [v.GetBoundingBox() for v in q.Pads() if v.GetNumber()]; x = (min(v.GetLeft() for v in bx) + max(v.GetRight() for v in bx)) / 2e6; y = (min(v.GetTop() for v in bx) + max(v.GetBottom() for v in bx)) / 2e6
-            w.writerow([r, f'{x:.4f}', f'{-y:.4f}', 'Bottom', f'{rotation(q):.0f}'])
+def files(b, p, gerbers, panel_gerbers):
+    """The panel's files, which are the ones to order from, and the single board's."""
+    parts = factory(); SINGLE.mkdir(parents=True, exist_ok=True)
+    for zipped, src in ((ORDER / 'gerbers.zip', panel_gerbers), (SINGLE / 'gerbers_single_board.zip', gerbers)):
+        with zipfile.ZipFile(zipped, 'w', zipfile.ZIP_DEFLATED) as z:
+            for f in sorted(src.iterdir()):
+                if f.suffix != '.gbrjob': z.writestr(zipfile.ZipInfo(f.name, (2026, 1, 1, 0, 0, 0)), f.read_bytes(), zipfile.ZIP_DEFLATED)
+    both = lambda refs: refs + [panel.second(r) for r in refs]
+    for bom, cpl, brd, name in ((ORDER / 'bom_jlc.csv', ORDER / 'cpl_jlc.csv', p, both), (SINGLE / 'bom_single_board.csv', SINGLE / 'cpl_single_board.csv', b, list)):
+        with open(bom, 'w', newline='') as f:
+            w = csv.writer(f, lineterminator='\n'); w.writerow(['Comment', 'Designator', 'Footprint', 'LCSC Part #'])
+            for q in parts: v = P[q['refs'][0]]['value']; w.writerow([q['name'] if q['swapped'] or v in q['name'] else f"{v} {q['name']}", ','.join(name(q['refs'])), P[q['refs'][0]]['fp'].split(':')[1], q['code']])
+        with open(cpl, 'w', newline='') as f:
+            w = csv.writer(f, lineterminator='\n'); w.writerow(['Designator', 'Mid X', 'Mid Y', 'Layer', 'Rotation'])
+            for r in name([r for q in parts for r in q['refs']]):
+                q = brd.FindFootprintByReference(r); x, y = middle(q); w.writerow([r, f'{x:.4f}', f'{-y:.4f}', 'Bottom', f'{rotation(q):.0f}'])
     return parts
+
+
+def middle(q):
+    """The middle of a part's pads, on KiCad's page: that is where their machine aims."""
+    bx = [v.GetBoundingBox() for v in q.Pads() if v.GetNumber()]; return (min(v.GetLeft() for v in bx) + max(v.GetRight() for v in bx)) / 2e6, (min(v.GetTop() for v in bx) + max(v.GetBottom() for v in bx)) / 2e6
+
+
+def first(ref):
+    """The part on the first board that a part on the second board repeats. C201 is C1 again."""
+    m = re.fullmatch(r'([A-Z]+)(\d+)', ref); return ref if int(m[2]) <= PANEL['add'] else f"{m[1]}{int(m[2]) - PANEL['add']}"
 
 
 def rotation(q):
     """Seen from the underside, counter-clockwise, from JLCPCB's own drawing of the package."""
-    name = P[q.GetReference()]['fp'].split(':')[1]; add = next((v for k, v in TURN.items() if name.startswith(k)), 0); return (180 - q.GetOrientationDegrees() + add) % 360
+    name = P[first(q.GetReference())]['fp'].split(':')[1]; add = next((v for k, v in TURN.items() if name.startswith(k)), 0); return (180 - q.GetOrientationDegrees() + add) % 360
 
 
 # ---------------------------------------------------------------- limits and price
@@ -58,27 +71,62 @@ def measure(b):
     return dict(track=min(t.GetWidth() for t in tr) / 1e6, drill=min(d for _, d in at), via=min(v.GetWidth() for v in via) / 1e6, holes=min(math.dist(p, q) - (d + e) / 2 for i, (p, d) in enumerate(at) for q, e in at[:i]), pads=gap, pad=min(min(q.GetSize().x, q.GetSize().y) for q, _ in ps) / 1e6, vias=len(via))
 
 
+def edges(b):
+    """How near copper comes to the board's edge: the areas, then every pad, track and via nearer than they are. The nearest of each net on each layer."""
+    keep_ = board.outline_poly(b); o = keep_.Outline(0); e = [board.xy(o.CPoint(i)) for i in range(o.PointCount())]; gap = lambda p: min(board.pd(p, (e[i - 1], e[i])) for i in range(len(e))); near = {}
+    def keep(d, what): near[what] = min(near.get(what, 9), d)
+    for t in b.GetTracks():
+        r = t.GetWidth() / 2e6
+        if t.GetClass() == 'PCB_VIA': keep(gap(board.xy(t.GetPosition())) - r, ('via', t.GetNetname()))
+        else: a, c = board.xy(t.GetStart()), board.xy(t.GetEnd()); keep(min(gap((a[0] + (c[0] - a[0]) * k / 16, a[1] + (c[1] - a[1]) * k / 16)) for k in range(17)) - r, (f'track on {t.GetLayerName()}', t.GetNetname()))
+    for f in b.GetFootprints():
+        for q in f.Pads():
+            if q.IsOnLayer(pcbnew.B_Mask): w = q.GetEffectivePolygon(); p = w.Outline(0); keep(min(gap(board.xy(p.CPoint(i))) for i in range(p.PointCount())), (f'pad of {f.GetReference()}', q.GetNetname()))
+    areas = 9
+    for z in b.Zones():
+        if z.GetIsRuleArea(): continue
+        p = z.GetFilledPolysList(z.GetLayer())
+        for i in range(p.OutlineCount()): q = p.Outline(i); areas = min(areas, *(gap(board.xy(q.CPoint(k))) for k in range(q.PointCount())))
+    return areas, sorted((round(d, 3), *w) for w, d in near.items() if d < PLANE_EDGE - .01)
+
+
+def spacing(b):
+    """The least room round the two chips whose joints cannot be seen: they advise 1.0 there."""
+    c = {q.GetReference(): board.body(q) for q in b.GetFootprints()}; far = lambda A, C: min(min(board.pd(p, (S[i - 1], S[i])) for i in range(len(S))) for S, T in ((A, C), (C, A)) for p in T)
+    return min((far(c[u], c[r]), u, r) for u in ('U1', 'U3') for r in c if r != u and P[r]['height'] > 0)
+
+
 def margins(b):
-    m, R = measure(b), board.RULES; hole = (m['via'] - m['drill']) / 2
+    m, R = measure(b), board.RULES; hole = (m['via'] - m['drill']) / 2; areas, near = edges(b)
     rows = [('Track width', m['track'], .09, 'multilayer, 1 oz'), ('Gap between tracks', R['clearance'], .09, 'multilayer, 1 oz'), ('Via hole', m['drill'], .15, 'they prefer 0.2 or more, and so do we'), ('Via size', m['via'], .25, '0.2 holes in a via under 0.45 cost extra; ours are 0.45'), ('Ring of copper round a via hole', hole, .05, 'their via row: 0.1 more than the hole across, 0.15 preferred'), ('Via hole to track', hole + R['clearance'], .2, ''),
-            ('Via hole to copper on inner layers', hole + .15, .2, ''), ('Hole to hole', m['holes'], .2, ''), ('Pads of different nets', m['pads'], .15, ''), ('Smallest pad side', m['pad'], .25, 'the motion sensor'), ('Solder mask bar between pads', m['pads'], .10, 'green'), ('Copper to board edge', R['edge'], .2, 'routed edge'), ('Line width of lettering', .15, .15, ''), ('Board thickness', THICK, .4, '')]
+            ('Via hole to copper on inner layers', hole + .15, .2, ''), ('Hole to hole', m['holes'], .2, ''), ('Pads of different nets', m['pads'], .15, ''), ('Smallest pad side', m['pad'], .25, 'the motion sensor'), ('Solder mask bar between pads', m['pads'], .10, 'green'), ('Copper areas to board edge', areas, .2, 'routed edge'), ('Nearest track, pad or via to board edge', near[0][0], .2, f'{near[0][1]}, {near[0][2]}'), ('Height of lettering', 1.0, 1.0, ''), ('Line width of lettering', .15, .15, ''), ('Board thickness', THICK, .4, '')]
     return rows, m
+
+
+def panel_rules():
+    """Their rules for a panel that the customer draws, and ours: what, ours, least, most, where it says so."""
+    t = panel.tabs(); page, line = 'limits page, "Mouse bites Panel"', 'assembly page'; o = (PANEL['pitch'] - PANEL['bite'])
+    return [('Panel, short side', min(PANEL['size']), 70, 250, line), ('Panel, long side', max(PANEL['size']), 70, 250, line), ('Between boards', PANEL['gap'], 1.6, 2.0, page), ('Rails', min(panel.RAIL.values()), 5, 99, page), ('Tab at its narrowest', min(w for _, _, w in TABS), 5, 99, page), ('Small holes, across', PANEL['bite'], .5, .8, page), ('Small holes, between', o, .2, .3, page),
+            ('Tooling holes, across', PANEL['tool'], 2, 2, page), ('Round marks, across', PANEL['mark'], 1, 1, page), ('Round marks, from the panel edge', PANEL['mark_at'], 3.85, 3.85, page), ('Different designs in the panel', 1, 1, 10, 'ordering instructions, 14')]
 
 
 def joints(refs): return sum(len({k for k, v in P[r]['pins'].items()}) for r in refs)
 
 
-def price(parts, rate=lambda p: p['price']):
-    """Both kinds of assembly for five boards, without the bare boards, post or tax. Fees from the PCBA price page."""
-    n = BOARDS; j = joints([r for p in parts for r in p['refs']]) * n; goods = sum(rate(p) * len(p['refs']) for p in parts) * n; ext = sum(p['kind'] == 'extended' for p in parts); xray = 2 * n * 1.64 if 2 * n <= 10 else 2 * n * .82
-    return dict(joints=j, goods=goods, extended=ext, kinds=len(parts), xray=xray, economic=8.18 + 1.53 + 3.07 * ext + .0016 * j + xray + .45, standard=25.56 + 8.21 + 1.53 * len(parts) + .0016 * j + xray + .45 + .5 + 16.42)
+def price(parts):
+    """What two panels cost, line by line: what, dollars, how sure. Fees from the PCBA price page, Standard column."""
+    j = joints([r for p in parts for r in p['refs']]) * BOARDS; s = stock.read(); goods = 0
+    for p in parts: k = s[p['mpn']]; goods += p['price'] * max(len(p['refs']) * BOARDS + int(k['spares they add']), int(k['least they charge']))
+    read = 'read'; rows = [('Set-up, one side', 25.56, read), ('Stencil', 8.21, read), (f"Loading {len(parts)} kinds of part at 1.53", 1.53 * len(parts), read), (f'{j} solder joints at 0.0016', .0016 * j, read), (f'X-ray of U1 and U3, {2 * BOARDS} at 1.64', 1.64 * 2 * BOARDS, read), ('You confirm the placement', .45, read), ('Packing', .5, read), ('Two fixtures', 16.42, 'read, but their page does not say if every order needs them'), ('Handling fee', 14.93, 'read. By their wording it is only for orders that the Economic line could also build, and it cannot build this one. Counted here to be safe')]
+    hand = sum(v[1] for v in HAND.values()) * BOARDS
+    return dict(rows=rows, fees=sum(r[1] for r in rows), goods=goods, hand=hand, bare=45.0, joints=j, total=sum(r[1] for r in rows) + goods + hand + 45.0)
 
 
 # ---------------------------------------------------------------- the sheet to print at full size
 def sheet(b, path):
     from reportlab.pdfgen import canvas
     from reportlab.lib.units import mm
-    c = canvas.Canvas(str(path), pagesize=(210 * mm, 297 * mm), invariant=1); c.setTitle('Watch main board, print check'); INK, STEEL, RED, BLUE, GREEN, SOFT = (.1, .1, .1), (.45, .45, .45), (.8, .15, .1), (.1, .3, .75), (.05, .5, .3), (.75, .75, .75)
+    c = canvas.Canvas(str(path), pagesize=(210 * mm, 297 * mm), invariant=1, pageCompression=0); c.setTitle('Watch main board, print check'); INK, STEEL, RED, BLUE, GREEN, SOFT = (.1, .1, .1), (.45, .45, .45), (.8, .15, .1), (.1, .3, .75), (.05, .5, .3), (.75, .75, .75)
     fp = {r: b.FindFootprintByReference(r) for r in P}; body = {r: board.body(q) for r, q in fp.items()}; R = ribbon.report(); J = body['J1']; mouth, stop = R['mouth'], R['stop']; flat = R['cases'][0]['flat_from']
     poly = pcbnew.SHAPE_POLY_SET(); b.GetBoardPolygonOutlines(poly); o = poly.Outline(0); edge = [board.xy(o.CPoint(i)) for i in range(o.PointCount())]
     def text(x, y, t, size=8, ink=INK, how='left', font='Helvetica'): c.setFillColorRGB(*ink); c.setFont(font, size); (c.drawString if how == 'left' else c.drawCentredString if how == 'mid' else c.drawRightString)(x * mm, y * mm, t)
@@ -119,7 +167,7 @@ def sheet(b, path):
                     if r.startswith('TP') and int(r[2:]) <= 6: X, Y = board.xy(fp[r].GetPosition()); s.say(X, Y - 1.0, r, 5, GREEN)
                 s.say(-5.75, -10.6, '1', 7, RED); s.say(5.75, -10.6, '24', 7, RED)
     x_, y_ = (lambda p: sum(v[0] for v in p) / len(p)), (lambda p: sum(v[1] for v in p) / len(p))
-    def head(t, n): text(15, 283, t, 15, font='Helvetica-Bold'); text(195, 283, f'sheet {n} of 4', 8, STEEL, 'right'); text(15, 277.5, 'Print at 100 per cent, never "fit to page". Then measure the ruler: it must read 50 mm both ways.', 9, RED)
+    def head(t, n): text(15, 283, t, 15, font='Helvetica-Bold'); text(195, 283, f'sheet {n} of 5', 8, STEEL, 'right'); text(15, 277.5, 'Print at 100 per cent, never "fit to page". Then measure the ruler: it must read 50 mm both ways.' if n < 4 else 'For reading, at any size. This sheet is not to scale.', 9, RED if n < 4 else STEEL)
     # 1 and 2: the board from both sides
     for n, m, t, lines in ((1, -1, 'The underside, as you see it with the back off', ['Lay these on the small drawing:', '- a real cell on the black circle. It may cover nothing but BT2 and the tips of BT1.', '- the real socket on J1, mouth towards 6 o\'clock (down). Its 24 legs and 2 end tabs must fall on the green boxes.', '- the real side spring on BT1, bulge towards the cell. Its tail must lie inside the green box.', '- the motor on M1. Its wires come out at the dashed box, on the side away from the board, and end at the two boxes beside it.']), (2, 1, 'The same board, seen through from the front', ['This one is mirrored. Use it with the display in your hand, picture towards you:', '- put the glass on the grey box of sheet 3 first and read the ribbon there.', '- 12 o\'clock is up on every sheet. Ribbon contact 1 is on your left here, and on your right on sheet 1.', '- the knob is at the lower right here, under the red cross.'])):
         head(t, n); v = View(62, 228, 1, m); v.draw(False); ruler(100, 204); ruler(100, 204, True); text(125, 200, 'full size, 1 : 1', 8, STEEL, 'mid'); para(15, 193, lines); big = View(105, 95, 4, m); big.draw(True); text(105, 12, 'four times full size, only for the names. Grey: steel pocket. Green: board and pads. Red: ribbon and knob axis. Blue: parts you fit or check by hand.', 8, STEEL, 'mid'); c.showPage()
@@ -140,7 +188,7 @@ def sheet(b, path):
     note(-20.2, 2.4, 'steel'); note(-10, .25, 'board'); note(-10, 1.4, 'display glass'); note(mouth + .3, -.95, 'socket'); note(-5.0, -3, 'cell', 'right'); note(-15.2, -2.6, f"ribbon: {-R['cases'][0]['lowest']:.1f} mm below the board at most, {R['spare']:.1f} mm longer than it must be", 'left', RED); note(-14.4, -1.5, 'stiff part', 'left', RED)
     text(15, 178, 'The fold, seen from the 3 o\'clock side, nine times full size. Thin lines: the shortest and the longest ribbon the maker allows.', 9); para(15, 62, ['The ribbon leaves the glass, turns down between glass and steel, turns under the board and goes 1.3 mm into the socket.', 'It must not be pulled tight: let it hang in this loop. The last 6 mm is stiff and must stay flat.', 'One strip of thin tape across the stiff part holds it to the board.', f"The tightest bend is {ribbon.R1} mm, set by the gap between glass and steel. Bend it once, gently, and do not work it back and forth."]); c.showPage()
     # 4: pin 1
-    head('Where pin 1 must be in JLCPCB\'s preview', 4); v = View(105, 170, 4.6, -1); v.shape(edge, GREEN, .8)
+    head('Which way each part must face', 4); v = View(105, 170, 4.6, -1); v.shape(edge, GREEN, .8)
     for r, q in fp.items():
         if P[r]['height'] <= 0: continue
         hot = r[0] in 'UQDJ' or r in ('BT1', 'M1'); v.shape(body[r], INK if hot else SOFT, .5 if hot else .3, (.96, .96, .9) if hot and r not in BY_HAND else None)
@@ -150,98 +198,104 @@ def sheet(b, path):
             for w in q.Pads():
                 if w.GetNumber() and w.GetNumber() != '33':
                     bb = w.GetBoundingBox(); (x0, y1), (x1, y0) = board.xy(bb.GetOrigin()), board.xy(bb.GetEnd()); one = w.GetNumber() == '1'; v.shape([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], RED if one else STEEL, .3, (.9, .1, .1) if one else None)
-    text(105, 268, 'The bottom side, as their preview shows it. Red is pin 1; on a diode it is the end with the stripe. Not to scale.', 9, STEEL, 'mid')
-    para(15, 70, ['Compare part by part. If a part is turned in their preview, click it and turn it there until its dot matches the red pad here.', 'U1: dot at the red corner. U2, U5, U6: six legs, pin 1 as shown. U3: 12 pads, the dot is tiny, so zoom in. U4: ten legs.', 'J1: the mouth looks to 6 o\'clock, down in this picture. Its legs are on the cell side.', 'D1, D2, D3: the stripe sits on the red pad. Q1, Q2, Q3: one leg alone on its side.', 'BT1 and M1 are yours to solder. They must not appear in the preview.', 'Tick "Confirm parts placement" when you order, and send them this sheet if they ask.']); c.showPage(); c.save()
+    text(105, 268, 'The bottom side of one board, 12 o\'clock up. Red is pin 1; on a diode it is the end with the stripe.', 9, STEEL, 'mid')
+    para(15, 70, ['Compare this with the parts placement file that JLCPCB sends you after you order, on both boards of the panel.', 'The picture on the order page may show parts turned, and does not count. They go by the marks printed on the board.', 'U1: dot at the red corner. U2, U5, U6: six legs, pin 1 as shown. U3: 12 pads, the dot is tiny, so zoom in. U4: ten legs.', 'J1: the mouth looks to 6 o\'clock, down in this picture. Its legs are on the cell side.', 'D1, D2, D3: the stripe sits on the red pad. Q1, Q2, Q3: one leg alone on its side.', 'BT1 and M1 are yours to solder. They must not appear.', 'The second board of the panel has the same parts with 200 added: U1 there is U201.']); c.showPage()
+    # 5: the map
+    head('Map of every pad and part', 5); v = View(105, 178, 4.6, -1); v.shape(edge, GREEN, .8); seek = ('C6', 'C7', 'C8', 'C9', 'C10', 'C11', 'R2', 'R3', 'R4', 'U5', 'Y1')
+    text(105, 268, 'The underside, 12 o\'clock up. Green: test pads. Yellow: parts that bringup.md may send you to.', 9, STEEL, 'mid'); v.ring(CELL['x'], CELL['y'], CELL['r'], SOFT, .4, (2, 2))
+    for r, q in sorted(fp.items(), key=lambda t: t[0].startswith('TP')):
+        X, Y = v.at((x_(body[r]), y_(body[r])))
+        if r.startswith('TP'): x, y = board.xy(q.GetPosition()); c.setFillColorRGB(.8, .95, .85); c.setStrokeColorRGB(*GREEN); c.setLineWidth(.7); X, Y = v.at((x, y)); c.circle(X, Y, 2.35 * mm, stroke=1, fill=1); c.setFillColorRGB(*INK); c.setFont('Helvetica-Bold', 5.2); c.drawCentredString(X, Y - 1.8, r); continue
+        v.shape(body[r], INK if r in seek else STEEL, .6 if r in seek else .3, (1, .92, .45) if r in seek else (.97, .97, .97)); w, l = (max(p[i] for p in body[r]) - min(p[i] for p in body[r]) for i in (0, 1)); size = 5 if min(w, l) < .7 else 6 if min(w, l) < 1.5 else 8
+        c.saveState(); c.translate(X, Y); c.rotate(90 if l > w * 1.2 and r not in ('BT1', 'M1') else 0); c.setFillColorRGB(*INK); c.setFont('Helvetica-Bold' if r in seek else 'Helvetica', size); c.drawCentredString(0, -size * .35, r); c.restoreState()
+    use = {'VBAT': 'plus, from the supply or cell', 'GND': 'minus', 'SWDIO': 'program', 'SWCLK': 'program', 'NRST': 'reset', 'TX': 'text out of the watch', 'RX': 'text into the watch', 'PIEZO': 'spare: sounder', 'SPARE1': 'spare', 'RADIO_ON': 'spare: radio', 'RADIO_IRQ': 'spare: radio', 'VEPD': 'display supply', 'SCL': 'sensor bus', 'SDA': 'sensor bus'}
+    for i in range(14): r = f'TP{i + 1}'; text(15 + 65 * (i // 5), 80 - 5 * (i % 5), f"{r}  {P[r]['value']}: {use[P[r]['value']]}", 8.5)
+    para(15, 52, ['TP1 to TP6 stay in reach with the cell in. TP7 to TP14 lie under it, inside the dashed ring, and carry their names on the board.', 'TP1 to TP6 have no room for a name beside them, so find them here.', 'TP12 stays charged for minutes after the display supply was on.', 'Empty it into TP2 through 1 kohm before you touch the display\'s ribbon.'], 9); c.showPage(); c.save()
 
 
 # ---------------------------------------------------------------- the page to read before ordering
 HAND = {'M1': ('Vybronics VG0832013D motor', 3.62, 'digikey.com 9974290, seen 2026-12-28 in a search extract. LCSC C17335304 has none'), 'BT1': ('Keystone 110 side spring', .27, 'digikey.com 4499205, same day. LCSC C238075 had 10')}
 
 
-def fabrication(b, parts, path):
-    rows, m = margins(b); e = price(parts); hand = sum(v[1] for v in HAND.values()) * BOARDS; swapped = [p for p in parts if p['swapped']]; dear = max(parts, key=lambda p: p['price'])
-    w, h = (max(c[i] for c in board.corners()) - min(c[i] for c in board.corners()) for i in (0, 1)); t = [f'''# Ordering five boards from JLCPCB
 
-Made by `build.py` on the numbers in `stock.csv` ({stock.read()['BMA400']['seen']}). **No board from these files has ever been made.** Do the paper check first, every time.
+
+def fabrication(b, parts, path):
+    rows, m = margins(b); e = price(parts); swapped = [p for p in parts if p['swapped']]; dear = max(parts, key=lambda p: p['price']); s = stock.read(); day = s['BMA400']['seen']; W, H = PANEL['size']; areas, near = edges(b); q, u, r = spacing(b); bma = s['BMA400']
+    slow = [f"{', '.join(p['refs'])} {p['name']}" for p in parts if s[p['mpn']]['assembly line'] == 'Standard Only']; n = lambda v: f'{v:.3g}'; one = {p['refs'][0]: p for p in parts}['U1']
+    t = [f"""# Ordering the circuit boards from JLCPCB
+
+You order **five panels and have two of them fitted with parts**. A panel is a frame with two boards in it. That makes **four working boards**, and six bare ones left over. Two fitted panels is the fewest they accept.
+
+**No board from these files has ever been made.** Stock and prices are from {day}.
 
 ## Before you order
 
-1. Print `print_check.pdf` at 100 per cent. Lay a real display, cell, socket, spring and motor on it. Sheet 3 is the one that matters most.
-2. Run `python3 stock.py` and then `python3 build.py`. That refreshes stock and prices, and swaps in the stand-in for anything that has run out.
+1. Print `print_check.pdf` at 100 per cent. Lay a real display, cell, socket, spring and motor on it. Sheet 3 matters most.
+2. Have the desk watch working first.
+3. On the order page, look at the stock of the two scarce parts: U1 ({one['code']}, {one['stock']} left on {day}) and U3 (C437655, {bma['stock']} left). If U1 has run out, its twin is C22445363, STM32U073KCU6, or have them order either one through "Global Sourcing". Any other part that is short: stop, and ask.
 
-## Upload
+## Files to upload, all in this folder
 
 | Where they ask | File |
 |---|---|
-| Gerber file | `gerbers.zip`, drill file inside |
+| Gerber file | `gerbers.zip`: the whole panel, drill holes included |
 | BOM | `bom_jlc.csv` |
-| CPL, or pick and place | `cpl_jlc.csv` |
+| CPL | `cpl_jlc.csv` |
+
+The second board's parts have 200 added to their numbers: C1 there is C201. Their rules want every name once.
 
 ## What to click
+
+I could not open the order page itself, so its words may differ a little.
 
 | Setting | Choose |
 |---|---|
 | Material, layers | FR-4, **4** |
-| Size | Filled in for you: {w:.0f} x {h:.2f} mm |
-| Different designs, delivery | 1, single board. For Standard assembly let them add the panel and rails |
-| Quantity | 5 |
-| **Thickness** | **0.8 mm**. The case is drawn for it. See "Two ways" below |
+| Size | **{W:g} x {H:g} mm**. That is the panel |
+| Quantity | **5** |
+| Different designs | 1 |
+| Delivery format | **Panel by Customer**, 2 columns, 1 row. Not "Panel by JLCPCB" |
+| **Thickness** | **{THICK} mm** |
 | Colour | Green |
-| Surface finish | ENIG with Standard assembly. Lead-free HASL with Economic: it is all they offer there |
+| Surface finish | ENIG (gold) |
 | Copper | 1 oz outside, 0.5 oz inside |
-| Smallest via | 0.2 mm hole, 0.45 mm via |
+| Smallest via | 0.2 mm hole, 0.45 mm across |
 | Via covering | Tented |
-| Mark on board | Remove, or "specify a place" |
-| Assembly | On. **Side: bottom** |
-| Confirm parts placement | **Yes** ($0.45). They wait for your answer before soldering |
+| Outline tolerance | Precision, 0.1 mm, if they offer it for this size. The steel is only 0.3 from the board at 6 o'clock |
+| Mark on the board | Order number at a specified place. The panel has JLCJLCJLCJLC on its frame for it |
+| Assembly | On. Type **Standard**. Side **bottom**. Quantity **2** |
+| Edge rails, fiducials, tooling holes | Ours: "added by customer" |
+| Confirm parts placement | **Yes, and do not confirm automatically**. Otherwise it goes ahead by itself after 72 hours |
+| How to pay | "Review Before Payment" if they offer it: they check the files and fix the price first |
 
-## Two ways to have it assembled
+It has to be Standard: {' and '.join(slow)} cannot go through their Economic line ("Standard Only" on its part page).
 
-Their [assembly page](https://jlcpcb.com/capabilities/pcb-assembly-capabilities) lists which boards the cheap line takes. I read it as: four layers only at 1.0 mm or more, green, HASL. The layer column did not load here, so the order page has the last word.
+## After you order: check the placement
 
-| | Standard, 0.8 mm | Economic, 1.0 mm |
-|---|---|---|
-| Fits the case as drawn | Yes | Only if the case gives up 0.2 mm: the cell's gap to the board goes from 0.73 to 0.53. The flat spring is 1.04 free, so it still works |
-| Smallest piece | 70 x 70 with rails, so a panel of four boards. They can make it | One board |
-| Fewest you can have fitted | 2 panels | 2 boards |
-| Assembly fees for five | ${e['standard']:.0f} | ${e['economic']:.0f} |
-
-Both use the same files. **I would take the Economic way** for the first boards, and have only two of the five fitted: the first one always teaches something. The case must be told first. A 1.0 board also puts the knob sensor 0.2 further from its magnet, about a tenth less field.
-
-## Limits and margins
-
-Their limits, read on {READ} from [their page](https://jlcpcb.com/capabilities/pcb-capabilities). Lengths in mm.
-
-| What | This board | Their limit | Margin | Note |
-|---|---|---|---|---|''']
-    t += [f'| {n} | {a:.3g} | {l:.3g} | {a - l:+.2f} | {k} |' for n, a, l, k in rows]
-    t += [f'''
-The motion sensor's pads and the lettering sit on the limit, not under it. Everything else has room. {m['vias']} vias.
-
-## Price for five
-
-| Item | US dollars | From |
-|---|---|---|
-| Assembly fees, Standard (Economic) | {e['standard']:.2f} ({e['economic']:.2f}) | [Their fee table](https://jlcpcb.com/help/article/pcb-assembly-price), read {READ}: set-up, stencil, {e['kinds']} kinds of part of which {e['extended']} "extended", {e['joints']} joints, X-ray of U1 and U3, placement check. Standard also has fixtures and packing |
-| Parts they fit | {e['goods']:.2f} | LCSC prices in `stock.csv` |
-| Parts you solder: motor, side spring | {hand:.2f} | DigiKey |
-| Bare boards | about 8, and about 18 more for ENIG | **Not read by me.** Their quote page is blocked here; figures quoted by another site |
-| **Together** | **about {e['standard'] + e['goods'] + hand + 26:.0f}** (about {e['economic'] + e['goods'] + hand + 8:.0f} the Economic way) | before post, duty, displays and cells |
-
-**{dear['mpn']} is the dear one:** ${dear['price']:.2f} each here, ${dear['price'] * BOARDS:.0f} of the sum above. DigiKey listed it at about $2.20. Their "Global Sourcing" can order it from DigiKey or Mouser for you before you place the assembly order: compare.
-''']
-    if swapped: t += ['**Stand-ins in this order**, because LCSC had too few:'] + [f"- {', '.join(p['refs'])}: {p['name']} ({p['code']}, {p['stock']} in stock) instead of {p['mpn']}. {SWAP[p['mpn']][1].split('. ', 1)[-1]}." for p in swapped] + ['']
-    t += ['## Not fitted by the factory', '', '| Part | Why | Buy |', '|---|---|---|'] + [f'| {r} {HAND[r][0]} | {BY_HAND[r].capitalize()} | {HAND[r][2]} |' for r in BY_HAND] + ['', 'TP1 to TP14 are bare pads. If the site lists them, choose "do not place".', '''
-## Check in their preview
-
-Open the bottom side and hold sheet 4 of `print_check.pdf` next to it. **The turn of each part in `cpl_jlc.csv` is my best guess.** Their own drawings of the parts could not be opened from here. A wrong turn is easy to see and to correct there, and ruins the board if missed.
+They e-mail you when the **parts placement file** is ready. That file is what gets built. The picture on the order page is not, and may show parts turned. They go by the marks printed on the board, which are right. Open the bottom side next to sheet 4 of `print_check.pdf` and look at **both boards**.
 
 | Part | Must be |
-|---|---|''']
-    fp = {q.GetReference(): q for q in b.GetFootprints()}; body = lambda r: [sum(v[i] for v in board.body(fp[r])) / 4 for i in (0, 1)]
+|---|---|"""]
+    fp = {q.GetReference(): q for q in b.GetFootprints()}; mid = lambda r: [sum(v[i] for v in board.body(fp[r])) / 4 for i in (0, 1)]
     def side(r):
-        x, y = board.xy(next(q for q in fp[r].Pads() if q.GetNumber() == '1').GetPosition()); X, Y = body(r); dx, dy = -(x - X), y - Y; v = 'top' if dy > .3 else 'bottom' if dy < -.3 else ''; k = 'right' if dx > .3 else 'left' if dx < -.3 else ''; return ' '.join(z for z in (v, k) if z)
-    for r in ('U1', 'U2', 'U3', 'U4', 'U5', 'U6', 'U7'): t += [f"| {r} {P[r]['mpn']} | Pin 1 at the {side(r)}, board upright, 12 o'clock up |"]
-    t += ["| J1 socket | Mouth towards 6 o'clock, down. The row of 24 legs on the upper side |"] + [f'| {r} diode | Stripe at the {side(r)} |' for r in ('D1', 'D2', 'D3')] + [f'| {r} transistor | Leg 1 at the {side(r)} |' for r in ('Q1', 'Q2', 'Q3')]
-    t += ['| BT2 flat spring | Its long way from left to right |', '| Everything else | Either way round is right |', '', '"Left" and "right" are as you see the underside.']
+        x, y = board.xy(next(q for q in fp[r].Pads() if q.GetNumber() == '1').GetPosition()); X, Y = mid(r); dx, dy = -(x - X), y - Y; v = 'top' if dy > .3 else 'bottom' if dy < -.3 else ''; k = 'right' if dx > .3 else 'left' if dx < -.3 else ''; return ' '.join(z for z in (v, k) if z)
+    name = {p['refs'][0]: p['name'] for p in parts}; name['U6'] = name['U5']
+    for k in ('U1', 'U2', 'U3', 'U4', 'U5', 'U6', 'U7'): t += [f"| {k} {name[k]} | Pin 1 at the {side(k)}, 12 o'clock up |"]
+    t += ["| J1 display socket | Mouth towards 6 o'clock, down. The row of 24 legs on the upper side |"] + [f'| {k} diode | Stripe at the {side(k)} |' for k in ('D1', 'D2', 'D3')] + [f'| {k} transistor | Leg 1 at the {side(k)} |' for k in ('Q1', 'Q2', 'Q3')]
+    t += ['| BT2 flat spring | Its long way from left to right |', '| Everything else | Either way round is right |', '| BT1, M1, BT201, M201 and the round pads | Not there. BT1 and M1 are yours to solder |', '', 'Left and right are as you see the underside. If one is wrong, answer "No, modification needed", name the part and say how it must face.', '', f"""## When the panels arrive
+
+Cut each board out with **flush cutters, one tab at a time: one at 12 o'clock, one on each side near 6 o'clock**. Never bend or snap them: a bent board cracks the small capacitors, and D1 sits right beside a tab. Then trim the stubs. The rows of small holes lie {PANEL['inset']} mm inside the board's edge, so what is left stays inside the outline. No tab is at the 6 o'clock edge or the ribbon notch. If a stub still sticks out, file it along the edge, not across. Wear a dust mask: the dust is glass.
+
+## What it costs
+
+| Item | US dollars | How sure |
+|---|---|---|"""]
+    t += [f'| {a} | {v:.2f} | {k.capitalize() if k == "read" else k[0].upper() + k[1:]} |' for a, v, k in e['rows']]
+    t += [f"| **Fees together** | **{e['fees']:.2f}** | [Their fee table](https://jlcpcb.com/help/article/pcb-assembly-price), Standard column, {READ} |", f"| Parts they fit, for four boards | {e['goods']:.2f} | Read: their stock list, {day}, with the spares they add |", f"| Motor and side spring, four of each | {e['hand']:.2f} | Seen in a search extract from DigiKey, not on the page itself |", f"| Five bare panels, four layers, gold | {e['bare']:.0f} | **A guess, 30 to 60.** Their price page does not open here |", f"| **Four boards** | **about {e['total']:.0f}** | Before post, duty, displays and cells |", '',
+          f"**{dear['mpn']} is the dear one:** {dear['price']:.2f} each, {dear['price'] * BOARDS:.0f} of the sum. DigiKey had it at about 2.20. Their \"Global Sourcing\" can order it from there before you place this order: compare.", '']
+    if swapped: t += [f"**Stand-in:** {', '.join(p['refs'])} is {p['name']} ({p['code']}) because LCSC had only {s[p['mpn']]['stock']} of {p['mpn']}. {SWAP[p['mpn']][1].split('. ', 1)[-1]}. The program runs on both." for p in swapped] + ['']
+    t += ['## You solder these yourself', '', '| Part | Why | Buy |', '|---|---|---|'] + [f'| {r} {HAND[r][0]} | {BY_HAND[r].capitalize()} | {HAND[r][2]} |' for r in BY_HAND]
+    t += ['', '## The panel against their rules', '', f'Lengths in mm. The panel is ours, not theirs, so nothing is left to a default. Nothing on their pages forbids it.', '', '| What | Ours | Their rule | Where |', '|---|---|---|---|'] + [f"| {a} | {n(o)} | {n(lo) if lo == hi else f'{n(lo)} to {n(hi)}' if hi < 99 else f'{n(lo)} or more'} | {w} |" for a, o, lo, hi, w in panel_rules()]
+    t += ['', 'No V-cut anywhere. Pages: [limits](https://jlcpcb.com/capabilities/pcb-capabilities), [assembly](https://jlcpcb.com/capabilities/pcb-assembly-capabilities), [ordering](https://jlcpcb.com/help/article/instructions-for-ordering), all read ' + READ + '.', '', '## The board against their limits', '', '| What | This board | Their limit | Margin | Note |', '|---|---|---|---|---|'] + [f'| {a} | {n(v)} | {n(l)} | {v - l:+.2f} | {k} |' for a, v, l, k in rows]
+    t += ['', f"The motion sensor's pads and the lettering sit on the limit, not under it. {m['vias']} vias a board. They advise 1.0 round chips with hidden joints, for easy repair; {r} is {q:.2f} from {u}. That is advice, not a limit.", '', f'Copper areas stop {areas:.2f} from the edge on every layer, and 1.0 or more at the tabs. These tracks, pads and vias are nearer than {PLANE_EDGE}: ' + '; '.join(f'{w} ({v}) {d:.2f}' for d, w, v in near) + '.']
     path.write_text('\n'.join(t) + '\n')

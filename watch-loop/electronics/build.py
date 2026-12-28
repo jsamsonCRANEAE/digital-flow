@@ -1,7 +1,7 @@
 """Rebuilds everything from parts.py, placement.csv and routes.json: python3 build.py
 Needs KiCad 7 (kicad-cli and the pcbnew Python module), reportlab, numpy and pdfunite. New tracks: see board.py. New prices: stock.py."""
 import csv, json, math, pathlib, re, shutil, subprocess, sys, tempfile
-import board, lib, order, ribbon, schematic, stock
+import board, lib, order, panel, ribbon, schematic, stock
 from parts import P, CELL, KNOB, HEIGHT, AXES, HALL_SPOT, PAD, SPRING, TAIL, BY_HAND
 
 HERE, OUT = lib.HERE, lib.HERE / 'out'
@@ -75,13 +75,17 @@ def pages():
         subprocess.run(['pdfunite', *map(str, one), str(OUT / 'schematic_pages.pdf')], check=True)
 
 
+def gerbers(pcb, name):
+    """The nine drawings and the drill file, in the layers JLCPCB's page for KiCad 7 asks for. The top has no paste and no lettering on the single board."""
+    g = OUT / name; shutil.rmtree(g, ignore_errors=True); g.mkdir()
+    cli('pcb', 'export', 'gerbers', '--subtract-soldermask', '--layers', 'F.Cu,In1.Cu,In2.Cu,B.Cu,F.Mask,B.Mask,B.Paste,B.SilkS,Edge.Cuts', '-o', f'{g}/', pcb); cli('pcb', 'export', 'drill', '-o', f'{g}/', pcb); return g
+
+
 def main():
     OUT.mkdir(exist_ok=True); lib.write_footprints(); lib.write_symbols(); schematic.build(HERE / 'watch.kicad_sch'); b = board.finish(); parts_list(); placement(b)
     cli('sch', 'export', 'pdf', '-o', OUT / 'schematic.pdf', HERE / 'watch.kicad_sch'); cli('sch', 'export', 'svg', '-o', OUT, HERE / 'watch.kicad_sch'); (OUT / 'watch.svg').replace(OUT / 'schematic.svg'); pages()
-    g = OUT / 'gerbers'; shutil.rmtree(g, ignore_errors=True); g.mkdir(); cu = ['F.Cu', 'In1.Cu', 'In2.Cu', 'B.Cu'] if board.LAYERS == 4 else ['F.Cu', 'B.Cu']
-    cli('pcb', 'export', 'gerbers', '--layers', ','.join(cu + ['F.Mask', 'B.Mask', 'B.Paste', 'B.SilkS', 'Edge.Cuts']), '-o', f'{g}/', board.PCB); cli('pcb', 'export', 'drill', '-o', f'{g}/', board.PCB)
-    cli('pcb', 'export', 'pos', '--format', 'csv', '--units', 'mm', '--side', 'back', '-o', OUT / 'pick_and_place.csv', board.PCB)
-    parts = order.files(b, g); order.sheet(b, order.ORDER / 'print_check.pdf'); order.fabrication(b, parts, order.ORDER / 'FABRICATION.md')
+    p = panel.make(); g, h = gerbers(board.PCB, 'gerbers'), gerbers(panel.FILE, 'gerbers_panel'); cli('pcb', 'export', 'pos', '--format', 'csv', '--units', 'mm', '--side', 'back', '-o', OUT / 'pick_and_place.csv', board.PCB)
+    parts = order.files(b, p, g, h); order.sheet(b, order.ORDER / 'print_check.pdf'); order.fabrication(b, parts, order.ORDER / 'FABRICATION.md')
     try: cli('pcb', 'export', 'step', '--force', '--subst-models', '-o', OUT / 'board.step', board.PCB)
     except subprocess.CalledProcessError: print('STEP export failed')
     picture(); print('files in', OUT, 'and', order.ORDER); r = subprocess.run([sys.executable, str(HERE / 'checks.py')], capture_output=True, text=True); print(r.stdout + r.stderr); (OUT / 'checks.txt').write_text(r.stdout); return r.returncode

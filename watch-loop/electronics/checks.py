@@ -112,22 +112,46 @@ slew = 1900 / 33000 * 1000; i = 200e-6 * slew * 1000; say(i + 2 <= 15, 'filling 
 print('note  parts whose pin-out was only seen in a search extract: ' + (', '.join(r for r in P if P[r]['src'] == CHECK) or 'none')); print()
 
 # 7. the order folder
-import csv, zipfile, stock
-from order import ORDER, factory, margins
-from parts import BY_HAND
-if (ORDER / 'bom_jlc.csv').exists():
-    bom = {r: q['LCSC Part #'] for q in csv.DictReader(open(ORDER / 'bom_jlc.csv')) for r in q['Designator'].split(',')}; cpl = {q['Designator']: q for q in csv.DictReader(open(ORDER / 'cpl_jlc.csv'))}; names = zipfile.ZipFile(ORDER / 'gerbers.zip').namelist(); want = {r for r in ON if r not in BY_HAND}
-    off = [r for r in cpl if near(B[r], float(cpl[r]['Mid X']) - OX, float(cpl[r]['Mid Y']) + OY) > .3]
-    say(set(bom) == set(cpl) == want and not off and all(re.fullmatch(r'C\d+', c) for c in bom.values()), 'the factory gets every part but the ones you solder, each with an LCSC number and a place', f'{len(bom)} parts, {len(set(bom.values()))} numbers; you solder {", ".join(BY_HAND)}')
-    say(len(names) == 10 and any(n.endswith('.drl') for n in names), 'the Gerber zip holds four copper layers, two masks, paste, lettering, outline and drill', f'{len(names)} files')
-    short = [f"{p['name']} {p['stock']}" for p in factory() if p['stock'] < 5 * len(p['refs']) + 5]; say(not short, 'LCSC has stock for five boards and a few spare', ', '.join(short) or 'on ' + stock.read()['BMA400']['seen'])
-    m, _ = margins(b); low = [f'{n} {a:.3g} against {l}' for n, a, l, _ in m if a < l - 1e-6]; say(not low, "nothing on the board is finer than JLCPCB's limits", ', '.join(low) or f'{len(m)} limits')
+import csv, zipfile, panel, stock
+from order import ORDER, SINGLE, BOARDS, factory, first, margins, edges, middle, panel_rules
+from parts import BY_HAND, PANEL, PLANE_EDGE, TABS
+def faults(brd, path):
+    """KiCad's design-rule check. Counts each kind that is not switched off in board.py."""
+    pcbnew.WriteDRCReport(brd, str(path), pcbnew.EDA_UNITS_MILLIMETRES, True); s = path.read_text(); c = {}; blocks = re.split(r'\n(?=\[)', s)
+    for k in blocks:
+        m = re.match(r'\[(\w+)\]', k)
+        if m and 'everity: ignore' not in k and not m[1].startswith(('silk', 'lib_')): c[m[1]] = c.get(m[1], 0) + 1
+    return c, sorted(set(re.findall(r'\[([A-Z0-9_]+)\]', ' '.join(k for k in blocks if k.startswith('[unconnected_items]')))) - {'NC'})
+pb = pcbnew.LoadBoard(str(panel.FILE)); PF = {f.GetReference(): f for f in pb.GetFootprints()}; want = {r for r in ON if r not in BY_HAND}
+read = lambda n: list(csv.DictReader(open(n)))
+def listed(bom, cpl, brd, names, zipped):
+    """The parts list and the positions agree with each other, with the board they are for, and with JLCPCB's rule that a name appears once."""
+    b_ = [(r, q['LCSC Part #']) for q in read(bom) for r in q['Designator'].split(',')]; c_ = {q['Designator']: q for q in read(cpl)}; g = zipfile.ZipFile(zipped).namelist()
+    off = [r for r in names if r not in c_ or math.dist((float(c_[r]['Mid X']), -float(c_[r]['Mid Y'])), middle(brd[r])) > .01]
+    return len(b_) == len(set(b_)) == len(read(cpl)) == len(names) and {r for r, _ in b_} == set(c_) == names and not off and all(re.fullmatch(r'C\d+', c) for _, c in b_) and len(g) == 10 and any(n.endswith('.drl') for n in g), len({c for _, c in b_})
+both = want | {panel.second(r) for r in want}; ok, kinds = listed(ORDER / 'bom_jlc.csv', ORDER / 'cpl_jlc.csv', PF, both, ORDER / 'gerbers.zip')
+say(ok, 'the factory gets every part of both boards but the ones you solder, each named once, with an LCSC number and its place on the panel', f'{len(both)} parts, {kinds} numbers; you solder {", ".join(BY_HAND)}')
+say(listed(SINGLE / 'bom_single_board.csv', SINGLE / 'cpl_single_board.csv', FP, want, SINGLE / 'gerbers_single_board.zip')[0], 'the single-board files agree too', f'{len(want)} parts')
+short = [f"{p['name']} {p['stock']}" for p in factory() if p['stock'] < BOARDS * len(p['refs']) + 5]; say(not short, f'LCSC has stock for {BOARDS} boards and a few spare', ', '.join(short) or 'on ' + stock.read()['BMA400']['seen'])
+m, _ = margins(b); low = [f'{n} {a:.3g} against {l}' for n, a, l, _ in m if a < l - 1e-6]; say(not low, "nothing on the board is finer than JLCPCB's limits", ', '.join(low) or f'{len(m)} limits')
+areas, close = edges(b); say(areas >= PLANE_EDGE and close[0][0] >= .25 - 1e-6, f'copper areas stop {PLANE_EDGE} from the edge, and nothing else is nearer than 0.25', f'areas {areas:.2f}; nearest {close[0][1]} ({close[0][2]}) {close[0][0]:.2f}, {len(close)} things nearer than {PLANE_EDGE}')
+# the panel
+broke = [f'{n} {o:.3g}' for n, o, lo, hi, _ in panel_rules() if not lo - 1e-6 <= o <= hi + 1e-6]; say(not broke, "the panel keeps JLCPCB's rules for one that the customer draws", ', '.join(broke) or f'{PANEL["size"][0]:g} x {PANEL["size"][1]:g}, {len(panel_rules())} rules')
+c, un = faults(pb, HERE / 'out' / 'drc_panel.txt'); say(not c, "KiCad's design-rule check of the panel", ', '.join(f'{v} {k}' for k, v in c.items()) or 'no faults, both boards fully joined up')
+q = pcbnew.SHAPE_POLY_SET(); pb.GetBoardPolygonOutlines(q); holes_ = [t for t in panel.tabs()]; pad_hole = [v for n, f in PF.items() if n.startswith('BITE') for v in f.Pads()]
+cop = [(xy(v.GetPosition()), v.GetWidth() / 2e6) for v in b.GetTracks() if v.GetClass() == 'PCB_VIA'] + [((x, y), 0) for _, _, _, x0, y0, x1, y1 in pads(b) for x in (x0, x1) for y in (y0, y1)] + [((xy(t.GetStart())[0] + (xy(t.GetEnd())[0] - xy(t.GetStart())[0]) * k / 20, xy(t.GetStart())[1] + (xy(t.GetEnd())[1] - xy(t.GetStart())[1]) * k / 20), t.GetWidth() / 2e6) for t in b.GetTracks() if t.GetClass() != 'PCB_VIA' for k in range(21)]
+near_hole = min(math.dist(p, h) - r - PANEL['bite'] / 2 for t in holes_ if t['board'] == 0 for h in t['holes'] for p, r in cop); inner = all(inside(*h) for t in holes_ if t['board'] == 0 for h in t['holes'])
+say(len(pad_hole) == sum(len(t['holes']) for t in holes_) == 54 and q.OutlineCount() == 1 and q.HoleCount(0) == 4 and near_hole >= .3 and inner, 'the frame holds both boards by six tabs, and the rows of holes lie inside the board edge, clear of copper', f'nearest copper {near_hole:.2f} from a hole; {q.HoleCount(0)} cut-outs')
+say(all(side != 'bottom' for side, _, _ in TABS), 'no tab at 6 o clock, where the steel is only 0.30 away and the ribbon passes')
+slip = [r for r in P if math.dist((PF[r].GetPosition().x / 1e6 + PANEL['step'], PF[r].GetPosition().y / 1e6), (PF[panel.second(r)].GetPosition().x / 1e6, PF[panel.second(r)].GetPosition().y / 1e6)) > .001 or PF[r].GetPosition() != FP[r].GetPosition() or first(panel.second(r)) != r]; say(not slip, 'both boards of the panel are the checked board, part for part', ', '.join(slip))
+# names and faces
+silk = {d.GetText(): xy(d.GetPosition()) for d in b.GetDrawings() if d.GetClass() == 'PCB_TEXT' and d.GetLayer() == pcbnew.B_SilkS}; under = [f'TP{i}' for i in range(7, 15)]; bare = [r for r in under if r not in silk or min((math.dist(silk[r], xy(FP[o].GetPosition())), o) for o in FP if o.startswith('TP'))[1] != r]
+say(not bare and all(d.GetTextHeight() >= 999999 and d.GetTextThickness() >= 149999 for d in b.GetDrawings() if d.GetClass() == 'PCB_TEXT'), 'TP7 to TP14 are named on the board, each name nearest its own pad, at 1.0 mm or more', ', '.join(bare))
+pdf = (ORDER / 'print_check.pdf').read_bytes().decode('latin-1').split('Map of every pad and part')[-1]; lost = [r for r in P if f'({r})' not in pdf]; say(not lost and all(f'(TP{i}  ' in pdf for i in range(1, 15)), 'the map in print_check.pdf shows every pad and part by name', ', '.join(lost) or f'{len(P)} names')
+rows_ = [r for r in P if P[r]['height'] > .9 and r not in ('J1', 'BT2') and not (max(x for x, _ in B[r]) < -LEVER['x'] - .5 or min(x for x, _ in B[r]) > LEVER['x'] + .5) and LEVER['y'] < max(y for _, y in B[r]) and min(y for _, y in B[r]) < LEVER['y'] + 3]; tallest = max((P[r]['height'], r) for r in ON if r not in ('J1', 'BT2') and max(x for x, _ in B[r]) > -LEVER['x'] - .5 and min(x for x, _ in B[r]) < LEVER['x'] + .5 and LEVER['y'] < min(y for _, y in B[r]) < LEVER['y'] + 3)
+say(not rows_, 'a toothpick can roll the socket lever shut: nothing behind it stands as high as the closed lever, 0.9', f'tallest there {tallest[1]}, {tallest[0]}' if not rows_ else ', '.join(rows_))
 
 # 8. KiCad's own rules
-rep = HERE / 'out' / 'drc.txt'; pcbnew.WriteDRCReport(b, str(rep), pcbnew.EDA_UNITS_MILLIMETRES, True); s = rep.read_text(); items = re.findall(r'^\[(\w+)\]: (.*)\n\s+(?:Rule|Local|Net)[^;]*; Severity: (\w+)|^\[(\w+)\]', s, re.M)
-c = {}; blocks = re.split(r'\n(?=\[)', s)
-for k in blocks:
-    m = re.match(r'\[(\w+)\]', k)
-    if m and 'everity: ignore' not in k and not m[1].startswith(('silk', 'lib_')): c[m[1]] = c.get(m[1], 0) + 1
-say(not c, "KiCad's design-rule check", ', '.join(f'{v} {k}' for k, v in c.items()) or 'no faults'); un = sorted(set(re.findall(r'\[([A-Z0-9_]+)\]', ' '.join(k for k in blocks if k.startswith('[unconnected_items]')))) - {'NC'}); print('note  nets not fully routed: ' + (', '.join(un) or 'none'))
+c, un = faults(b, HERE / 'out' / 'drc.txt')
+say(not c, "KiCad's design-rule check", ', '.join(f'{v} {k}' for k, v in c.items()) or 'no faults'); print('note  nets not fully routed: ' + (', '.join(un) or 'none'))
 print(f'\n{sum(res)} of {len(res)} pass'); sys.exit(0 if all(res) else 1)
