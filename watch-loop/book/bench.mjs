@@ -20,12 +20,17 @@ export const CARTS = [
     ['mag', 'Ring magnet, 1/4 x 1/8 x 1/32 inch, magnetised across', 1, 4.22, 'https://www.first4magnets.com/us/product/n42-neodymium-diametrically-magnetised-ring-magnet-1-4-in-od-x-1-8-in-id-x-1-32-in-thick-19263', 'It must say diametrically magnetised. An ordinary ring will not work'],
   ]],
 ];
-export const HAVE = ['Soldering iron, thin solder', 'About 15 jumper wires with a socket at each end. No breadboard needed', 'A row of pin header to solder onto the display adapter and light sensor, if they come without pins', 'USB-C cable that carries data', 'A computer and a phone', 'Tape and a wooden stick or pencil, to hold the magnet'];
-export const METER = 'For one reading you also need a multimeter that shows hundredths of a milliamp and can average, often a button marked MIN MAX AVG. The $100 meter I mentioned earlier can wait for the real circuit board.';
+// Small things nobody lists and everybody lacks. Prices are guesses. [box, name, how many, price, note]
+export const EXTRA = [
+  ['jump', 'Jumper wires with a socket at each end, pack of 20 or more', 1, 5, 'You use 13. No breadboard needed'],
+  ['pins', 'Pin header, one strip', 1, 2, 'Solder it to any board that comes without pins. Two loose pins also join your meter to a jumper'],
+  ['meter', 'Multimeter that averages milliamps', 1, 45, 'Often a button marked MIN MAX AVG. It must show hundredths of a milliamp. Skip it if you own one'],
+];
+export const HAVE = ['Soldering iron and thin solder', 'USB-C cable that carries data', 'A computer and a phone', 'Tape and a wooden stick or pencil, to hold the magnet'];
 // Every pin below was checked against ST's manual for this board, UM3256 rev 2, table 11.
 // what plugs into what. [module, note, [[pad on the module, Arduino name on the test board, connector-pin, colour, why]]]
 export const WIRES = [
-  ['Display adapter', 'Set its small switch to the 2.2 or 3 ohm side, not 0.47. Slide the ribbon in with its gold contacts facing the way the adapter’s guide shows, then close the latch.', [
+  ['Display adapter', 'Set its small switch to the 2.2 or 3 ohm side, not 0.47. Lift the latch, slide the ribbon in straight with the picture side of the display facing up, and close the latch.', [
     ['3.3V', '3V3', 'CN7-12', 'red', 'Power'], ['GND', 'GND', 'CN7-8', 'ground', 'Ground'], ['SDI', 'D11', 'CN10-15', 'teal', 'Picture data'], ['SCK', 'D13', 'CN10-11', 'teal', 'Clock'], ['CS', 'A2', 'CN7-32', 'teal', 'Select'], ['D/C', 'D12', 'CN10-13', 'teal', 'Data or command'], ['RES', 'A3', 'CN7-34', 'teal', 'Reset'], ['BUSY', 'none', 'CN10-24', 'teal', 'Says when it is still drawing'],
   ]],
   ['Knob sensor', 'Plug the 4397 cable into this board first. Its four sockets go to the test board.', [

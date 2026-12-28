@@ -9,7 +9,7 @@ Open `build-book.html` in a browser first. It has the steps in order, with tick 
 
 | Folder | Use it when | What is in it |
 |---|---|---|
-| 1-on-your-desk | Now | The program for the ready-made test board |
+| 1-on-your-desk | Now | The program for the ready-made test board, how to load it, and a copy of the page your phone uses to set the watch |
 | 2-print-in-plastic | The desk watch works | The whole case for a 3D printer, and the paper check for the circuit board |
 | 3-circuit-board | The plastic case fits and the paper check passes | Files to order the board, the circuit drawing, the first-power sheet, the program |
 | 4-steel-case | You have worn the plastic one | Cutting files, 17 drawings, printed helpers, the full guide |
@@ -19,7 +19,7 @@ Open `build-book.html` in a browser first. It has the steps in order, with tick 
 **Three rules.** Order nothing for a stage until the one before it has passed. Never plug in the display with the power on. Never put the electronics in a steel case that has not passed its water test empty.
 """
 FILES = {'build-book.html': 'book/index.html', 'parts-list.xlsx': 'bom/watch_bom.xlsx',
-  '1-on-your-desk': ['firmware/release/watch_bench.bin', 'firmware/release/watch_bench.hex', 'firmware/release/BUILD.txt'],
+  '1-on-your-desk': ['firmware/release/watch_bench.bin', 'firmware/release/watch_bench.hex', 'firmware/release/README.md', 'proto/set.html'],
   '2-print-in-plastic': ['mechanical/print/plastic_*.stl', 'electronics/order/print_check.pdf', 'cad/drawings/17_putting_the_board_in.pdf'],
   '3-circuit-board': ['electronics/order/*', 'electronics/bringup.md', 'electronics/out/schematic_pages.pdf', 'electronics/out/board.step', 'firmware/release/watch_board.bin', 'firmware/release/watch_board.hex'],
   '4-steel-case': ['mechanical/ASSEMBLY.md', 'mechanical/parts.csv', 'mechanical/tools.csv', 'cad/drawings/00_all_sheets.pdf'],

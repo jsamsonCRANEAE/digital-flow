@@ -10,7 +10,11 @@ stage,kind,item,exactly what,how many,usd each,where,link,price,check first
 1 On your desk,Part,"The display, GDEY0154D67",Buy two. The glass is 1 mm thick and one goes in the drop test,2,5.98,Good Display shop,https://www.buy-lcd.com/products/154-inch-electronic-paper-display-200x200-partial-refresh-digital-price-tags-sreen-gdey0154d67,Seen 2026-12-28,
 1 On your desk,Part,"Display adapter, DESPI-C02","Ships from China, so order this first",1,8.5,Good Display shop,https://www.buy-lcd.com/products/development-kit-connection-adapter-board-for-eaper-display-demo-kit,Seen 2026-12-28,
 1 On your desk,Part,"Ring magnet, 1/4 x 1/8 x 1/32 inch, magnetised across",It must say diametrically magnetised. An ordinary ring will not work,1,4.22,First4Magnets,https://www.first4magnets.com/us/product/n42-neodymium-diametrically-magnetised-ring-magnet-1-4-in-od-x-1-8-in-id-x-1-32-in-thick-19263,Seen 2026-12-28,
+1 On your desk,Part,"Jumper wires with a socket at each end, pack of 20 or more",You use 13. No breadboard needed,1,5,Any shop,,Guess,Skip it if you own one
+1 On your desk,Part,"Pin header, one strip",Solder it to any board that comes without pins. Two loose pins also join your meter to a jumper,1,2,Any shop,,Guess,Skip it if you own one
+1 On your desk,Tool,Multimeter that averages milliamps,Often a button marked MIN MAX AVG. It must show hundredths of a milliamp. Skip it if you own one,1,45,Any shop,,Guess,Skip it if you own one
 2 Plastic case,Part,"Plastic case, printed","Six files: mechanical/print/plastic_*.stl. Resin at 0.05 mm layers, or PETG at 0.12",1,25,Your printer or a print service,,Guess,
+2 Plastic case,Part,Coin cells,"CR2450, a known brand. One to fit in the plastic case, the rest for the watch. Not a rechargeable LIR2450: its voltage is too high",4,2.29,Any shop,,Guess,
 3 Your own board,Part,Five boards: assembly fees,"JLCPCB Standard assembly, bottom side, 0.8 mm. Files in electronics/order",1,108.92,JLCPCB,https://jlcpcb.com/help/article/pcb-assembly-price,Seen 2026-12-28,Do the paper check first
 3 Your own board,Part,Five boards: parts they fit,"From order/bom_jlc.csv, at LCSC prices",1,141.33,JLCPCB / LCSC,,Seen 2026-12-28,Processor and motion sensor stock was nearly gone. BMA400 is $73 of this
 3 Your own board,Part,Five boards: bare boards with ENIG,"32 x 37.65 mm, 4 layers",1,26,JLCPCB,,Guess,Their quote page could not be read
@@ -63,4 +67,3 @@ stage,kind,item,exactly what,how many,usd each,where,link,price,check first
 4 Steel case,Tool,Small suction cup,lowering the glass,1,5.0,Any tool shop,,Guess,
 4 Steel case,Tool,Dry pressure tester for watches,3 bar test after the bucket test,1,49.0,Any tool shop,,Guess,
 5 Finished watch,Part,Spare display,GDEY0154D67,1,5.98,Good Display shop,https://www.buy-lcd.com/products/154-inch-electronic-paper-display-200x200-partial-refresh-digital-price-tags-sreen-gdey0154d67,Seen 2026-12-28,
-5 Finished watch,Part,Coin cells,"CR2450, a known brand. Not a rechargeable LIR2450: its voltage is too high",4,2.29,Any shop,,Guess,

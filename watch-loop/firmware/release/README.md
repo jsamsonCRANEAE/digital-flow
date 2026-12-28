@@ -11,7 +11,7 @@ The `.hex` files hold the same thing, for other programming tools. `BUILD.txt` s
 
 ## 1. Load it
 
-1. Wire the parts as in `electronics/bench.md`. Then plug the Nucleo into your computer with a USB cable that carries data.
+1. Wire the parts as the build book shows, stage 1. Then plug the Nucleo into your computer with a USB cable that carries data.
 2. A drive called **NOD_U083RC** appears. Drag `watch_bench.bin` onto it.
 3. The drive vanishes and comes back. The file is not there any more: that is normal.
 4. If `FAIL.TXT` appears instead, press the black button, then drag the file again straight away.
@@ -28,10 +28,11 @@ PuTTY works too: type Serial, the COM number, speed 115200. On the watch's own b
 
 ## 3. Run the self-test
 
-1. Press the **black** button. You see `Watch Loop, bench image ...`.
-2. Type **t** within 5 seconds (1 second on the watch's own board). You can also hold t down while you press the button.
-3. Type **1**. Do what each line asks. It takes about 2 minutes.
-4. Copy the whole text and send it back, also if everything passed.
+1. Tape the magnet flat, about 6 mm above the knob sensor chip. The test reads it once, straight away.
+2. Press the **black** button. You see `Watch Loop, bench image ...`.
+3. Type **t** within 5 seconds (1 second on the watch's own board). You can also hold t down while you press the button.
+4. Type **1**. Do what each line asks. It takes about 2 minutes.
+5. Copy the whole text and send it back, also if everything passed.
 
 It never touches the settings. Do not press the blue button: it disturbs the clock crystal.
 

@@ -11,10 +11,12 @@ STAGES = ['1 On your desk', '2 Plastic case', '3 Your own board', '4 Steel case'
 buy = []                                                                                            # stage, item, exactly what, how many to buy, price each, seller, link, is the price seen, check this first
 def add(stage, item, spec, qty, price, seller, link='', seen=False, check='', kind='Part'): buy.append([STAGES[stage - 1], kind, item, spec, qty, price, seller, link, 'Seen 2026-12-28' if seen else 'Guess', check])
 
-carts = json.loads(subprocess.run(['node', '--input-type=module', '-e', "import('./book/bench.mjs').then(m => console.log(JSON.stringify(m.CARTS)))"], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
+carts, extra = json.loads(subprocess.run(['node', '--input-type=module', '-e', "import('./book/bench.mjs').then(m => console.log(JSON.stringify([m.CARTS, m.EXTRA])))"], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
 for shop, items in carts:
     for key, name, qty, price, link, note in items: add(1, name, note or 'As named', qty, price, shop, link, True)
+for key, name, qty, price, note in extra: add(1, name, note, qty, price, 'Any shop', '', False, 'Skip it if you own one', 'Tool' if key == 'meter' else 'Part')
 add(2, 'Plastic case, printed', 'Six files: mechanical/print/plastic_*.stl. Resin at 0.05 mm layers, or PETG at 0.12', 1, 25, 'Your printer or a print service')
+add(2, 'Coin cells', 'CR2450, a known brand. One to fit in the plastic case, the rest for the watch. Not a rechargeable LIR2450: its voltage is too high', 4, 2.29, 'Any shop', '', False)
 add(3, 'Five boards: assembly fees', 'JLCPCB Standard assembly, bottom side, 0.8 mm. Files in electronics/order', 1, 108.92, 'JLCPCB', 'https://jlcpcb.com/help/article/pcb-assembly-price', True, 'Do the paper check first')
 add(3, 'Five boards: parts they fit', 'From order/bom_jlc.csv, at LCSC prices', 1, 141.33, 'JLCPCB / LCSC', '', True, 'Processor and motion sensor stock was nearly gone. BMA400 is $73 of this')
 add(3, 'Five boards: bare boards with ENIG', '32 x 37.65 mm, 4 layers', 1, 26, 'JLCPCB', '', False, 'Their quote page could not be read')
@@ -33,7 +35,6 @@ for r in rows('mechanical/tools.csv'):
     if not num(r['price_usd_guess']): r['price_usd_guess'] = re.search(r'guess \$(\d+)', r['buy_or_have']).group(1)
     add(4, r['tool'], r['for'] or 'Case work', 1, num(r['price_usd_guess']), 'Any tool shop', '', False, 'Skip it if you own one' if 'common' in r['buy_or_have'] else ('Not optional: paint hardener harms your lungs' if 'optional' in r['buy_or_have'] else ''), 'Tool')
 add(5, 'Spare display', 'GDEY0154D67', 1, 5.98, 'Good Display shop', 'https://www.buy-lcd.com/products/154-inch-electronic-paper-display-200x200-partial-refresh-digital-price-tags-sreen-gdey0154d67', True)
-add(5, 'Coin cells', 'CR2450, a known brand. Not a rechargeable LIR2450: its voltage is too high', 4, 2.29, 'Any shop', '', False)
 
 wb = Workbook(); GREY = PatternFill('solid', fgColor='F3F3F3'); INPUT = Font(color='1155CC'); BOLD = Font(bold=True); wrap = Alignment(wrap_text=True, vertical='top')
 def table(ws, top, head, body, widths, wraps=()):
