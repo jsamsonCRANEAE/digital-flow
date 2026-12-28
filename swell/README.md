@@ -27,6 +27,7 @@ Melody sits above a horizon and rhythm below it. Time runs along the horizon.
 - **Record**: play into a chosen section, through an effect, or drop in audio files
 - **Change a note after you played it**: open an instrument's take and its notes are on strings. Drag one to move it, the dot at its end for its length, tap an empty spot to add one. Half steps, strength and **Remove note** are underneath. **As played** to **On the grid** tightens the timing at any moment, and back. The new sound comes in by itself, also while the song plays
 - **Mix**: one room, seen from where you listen. Drag a name sideways to place that sound left or right, down to bring it nearer (louder), up to send it further away (quieter, with more room). Double tap puts it back. Its string swings as wide as it is loud. Choose an effect for it beside the room
+- **Keep what I move**, in Mix, lets the song remember a band's way through the room. Near and far, and left and right, are two lines. All movement goes along when a section is moved, copied or cut, and when another shape is chosen
 - **Export**: a zip with a 24-bit WAV mix at the loudness you choose (as it is, -14 LUFS for streaming, or -9 LUFS), a MIDI file, your own loops and recordings without effects, and, if you ask for it, every band as its own file. **Check how loud it is** measures the song without saving it. While either works, the other button stops it
 - Keys: Space plays, A to ; and Q to P play the instrument while its panel is open, R records into the section you are in once an input is connected, Ctrl or Cmd+Z undoes, Esc closes; with the shape focused, arrows move by bar and nudge the upper edge (Shift for the lower edge). Ctrl or Cmd with the wheel zooms
 
@@ -47,6 +48,7 @@ Nothing here is a preset. Each instrument starts as recordings of physical thing
 - **Across is pitch, up and down moves between the instrument's two ends**, such as Finger and Frost. Strings are always in the song's key, and the notes of the chord that is sounding stand out
 - **Far Weather has five weathers**: Dusk, Fog, Storm, Thaw and Abyss. Each sets every dial at once. Rim, Tide Harp and Iron Voice have moods that do the same
 - **Dials**: strike, brightness, drift (how unsteady it is), halo (an octave above), scatter (bells, wires and glasses thrown about, some backwards) and space. The space itself is made from the ring of a gong, a zither, a slammed door or the sea
+- **Keep what I turn** makes the song remember a dial while you turn it, for as long as your hand is on it. The movement is a fine line across the band that plays the instrument. Touch the dial to open the line, then draw on it, pull it, or use the arrow keys. Tap its name, or press Escape, to put it away. **Clear** takes it out again. With Keep off, a dial changes the whole song, or, where the song already moves it, all of that stretch. There is one value a beat, so a faster wobble is not kept
 - **Hold** keeps notes sounding with your hands off. Touch a held string to let it go
 - **They answer your hand.** Playing harder changes the tone as well as the volume. Struck notes come in pairs made with different recordings, which take turns, and every strike lands on a different spot, so no two in a row are the same
 - **Bend a string**: rest on it, then pull it sideways. Pull further to cross to the next one
@@ -65,7 +67,7 @@ The left hand is melody and the right hand is rhythm, as in the shape.
 | Control | Does |
 |---|---|
 | Left trigger, right trigger | Squeeze the melody side, squeeze the rhythm side. Let go and it swells back |
-| Right shoulder | Keep: write squeezes, notes and effects into the song. Press again to stop |
+| Right shoulder | Keep: write squeezes, notes, effects and dials into the song. Press again to stop |
 | Left shoulder | Undo |
 | D-pad | Bells, lead, chords, bass |
 | Left stick | Notes around the rim, always in key. Flick harder for louder |
@@ -151,7 +153,7 @@ Under **BPM**, press **Check the sound**. Swell plays two notes and asks if you 
     node test/record.test.js 96000           # also 44100, playing, timing and section; Linux with PulseAudio
     node test/webkit.test.js                 # is it heard in Safari's engine; Linux, see the top of the file for what it needs
 
-Needs Playwright. The `files` test also needs Python 3 with `mido`. Tests: `gestures ride layout audio files pad fx loops strum strings font takes arrange punch real without again touch play perform after mine safe own mix fix edges chords harmony hum feel keep heard`. `safe` covers saving, songs, versions and song files, `own` the loops of a section and how hard a note is, `mix` the room, loudness and the band files, `fix` and `edges` the notes of a take, `chords` and `harmony` the chords, `hum` singing and tapping, `feel` keys, controller and coming straight in, `keep` what **Keep what I just played** gives back, `heard` whether sound goes out under the browser's own rules. The eight before them cover the instruments: tuning, a browser that can't make them, a second visit, how they answer the hand, playing, recording a performance, keeping one afterwards, and instruments of your own.
+Needs Playwright. The `files` test also needs Python 3 with `mido`. Tests: `gestures ride layout audio files pad fx loops strum strings font takes arrange punch real without again touch play perform after mine safe own mix fix edges chords harmony hum feel keep heard moves turns`. `safe` covers saving, songs, versions and song files, `own` the loops of a section and how hard a note is, `mix` the room, loudness and the band files, `fix` and `edges` the notes of a take, `chords` and `harmony` the chords, `hum` singing and tapping, `feel` keys, controller and coming straight in, `keep` what **Keep what I just played** gives back, `heard` whether sound goes out under the browser's own rules, `moves` dials and places that change through the song, `turns` the hand that turns them. The eight before them cover the instruments: tuning, a browser that can't make them, a second visit, how they answer the hand, playing, recording a performance, keeping one afterwards, and instruments of your own.
 
 `record.test.js` checks every sample of a take for breaks. `STRINGS=1` in front of it draws with the software renderer, the heaviest case.
 

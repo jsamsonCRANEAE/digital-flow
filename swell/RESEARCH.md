@@ -237,6 +237,19 @@ This was the biggest musical gap: each built-in sound had one loop for the whole
 
 Checked on 14 random songs with up to six loops in every band: all 25,956 notes agree between what is heard, what is drawn and what the MIDI file holds, and 105 moves, copies and deletions keep every bar's loop.
 
+## A sound that changes through the song
+
+In most music software, automation is a graph under the track, drawn point by point. Here the song is the graph already, so a movement lies on the song itself: a fine line across the band it belongs to, which opens over that half of the song when the dial is touched. It is made by turning the dial while the song plays, and changed with the same hand that pulls the cords.
+
+| Measured | |
+|---|---|
+| A song without movement | Every instruction to the audio engine is the same as before |
+| Playing against exporting | The lines for held notes and the targets for spaces and places are identical |
+| A held note under a moving dial | Within 0.6 dB of the same note with the dial standing there |
+| An export at 96 kHz, eight bars of the starter song | 48% of real time, 49% with ten movements, 69% if all eight bands wander through the room as well |
+
+The sound held up in the review. The hand did not: fifteen faults, most of them about when a hand is on a dial and when it is not. Turning a dial up could move the sound down, because the change was measured against a line that was itself climbing. Two fingers on two dials used up the whole Undo list in nine seconds. Both are fixed, and each fault has a test. The way out of an open line was the Escape key, which a phone does not have. Now the name of the line is the way out.
+
 ## Nothing between the hand and the sound
 
 A good moment cannot be asked for twice, so the page has to have it already. What was hard was not remembering the notes but knowing where they belong. The first version worked it out from the bar the song was in, and a reviewer lost whole phrases with it: one last note after Stop, the same bar played twice, a look at another part of the song. Now the song writes down which step it sounded at which moment, and every note is put back by that. Speed changes, jumps and loops come out right without being treated one by one.
