@@ -37,22 +37,17 @@ def matrix(d, text, x, y, p, rad=None, ghost=False, fill=0):
                 if v == '1': d.rectangle((cx, cy, cx + p - 1, cy + p - 1), fill=fill) if rad is None else d.ellipse((cx - rad, cy - rad, cx + rad, cy + rad), fill=fill)
                 elif ghost: d.point((cx, cy), fill=fill)
 
-def face():                                                    # the real thing: 200 x 200 dots, one bit each
-    im = Image.new('1', (200, 200), 1); d = ImageDraw.Draw(im)
-    matrix(d, '10', 13, 14, 11, 4.6, True); matrix(d, '09', 13, 113, 11, 4.6, True)                       # hours over minutes, unlit dots just showing
-    d.line((132, 6, 132, 193), fill=0); d.line((132, 112, 194, 112), fill=0); d.line((132, 164, 194, 164), fill=0)
-    matrix(d, 'MON', 140, 9, 3); matrix(d, '28', 140, 39, 5); matrix(d, 'DEC', 140, 83, 3)
-    for i in range(24):                                         # one dot an hour
-        cx, cy = 143 + (i % 6) * 9.4, 121 + (i // 6) * 11; d.ellipse((cx - 3.3, cy - 3.3, cx + 3.3, cy + 3.3), fill=0 if i < 10 else 1, outline=0)
-    d.rectangle((139, 174, 190, 189), outline=0); d.rectangle((191, 178, 193, 185), fill=0)
-    for i in range(8): d.rectangle((142 + i * 6, 177, 145 + i * 6, 186), fill=0)
-    im.save(T / 'face_200x200.png'); a = np.asarray(im, float); k = 10; b = zoom(a, k, order=0); g = rnd.standard_normal(b.shape); grain = blur(g, 1.6) * 3.2 + blur(g, .7) * 1.2; b = blur(b, 1.1)
-    yy, xx = np.mgrid[0:200 * k, 0:200 * k]; gap = ((xx % k == 0) | (yy % k == 0)) * .035; lin = .032 + b * (.46 - .032); lin = lin * (1 + .03 * grain) - gap * b * .35; save('face_color.png', np.clip(lin[..., None] * np.array([1.0, .99, .955]), 0, 1) ** (1 / 2.2))
+def face():                                                    # the real thing: the firmware's own screen, from ../firmware/web/shot.mjs.
+    im = Image.open(T.parent.parent / 'face.pbm').convert('1')
+    im.save(T / 'face_200x200.png'); paper(im, 'face_color.png'); paper(Image.new('1', (200, 200), 1), 'blank_color.png')      # the blank one sits behind the live simulator
+def paper(im, name):
+    a = np.asarray(im, float); k = 10; b = zoom(a, k, order=0); g = rnd.standard_normal(b.shape); grain = blur(g, 1.6) * 3.2 + blur(g, .7) * 1.2; b = blur(b, 1.1)
+    yy, xx = np.mgrid[0:200 * k, 0:200 * k]; gap = ((xx % k == 0) | (yy % k == 0)) * .035; lin = .032 + b * (.46 - .032); lin = lin * (1 + .03 * grain) - gap * b * .35; save(name, np.clip(lin[..., None] * np.array([1.0, .99, .955]), 0, 1) ** (1 / 2.2))
 
 def mask():                                                    # black print under the glass, 34.7 x 38.7 mm. The hole shows the centre 32.4 mm square, 3 mm above the middle
     k = 60; W, H = int(34.7 * k), int(38.7 * k); im = Image.new('RGB', (W, H), (9, 9, 10)); d = ImageDraw.Draw(im); X = lambda x: (x + 17.35) * k; Yy = lambda y: (19.35 - y) * k; f = F(500, int(1.32 * k)); c = (196, 196, 192); top, bot, L, R = 3 + 14.88, 3 - 14.88, -13.5, 13.5
     d.text((X(L), Yy(top)), 'NO RADIO', font=f, fill=c, anchor='lm'); d.text((X(R), Yy(top)), 'NO CHARGER', font=f, fill=c, anchor='rm'); d.text((X(L), Yy(bot)), 'E-INK 200×200', font=f, fill=c, anchor='lm'); d.text((X(R), Yy(bot)), 'TURN TO SET', font=f, fill=(255, 92, 30), anchor='rm')
-    d.ellipse((X(0) - .52 * k, Yy(top) - .52 * k, X(0) + .52 * k, Yy(top) + .52 * k), outline=c, width=5); d.ellipse((X(0) - .2 * k, Yy(top) - .2 * k, X(0) + .2 * k, Yy(top) + .2 * k), fill=(60, 14, 8)); im.save(T / 'mask_color.png')
+    im.save(T / 'mask_color.png')
 
 def board(n=60):                                               # drawn as you see it through the clear back; the underside is mirrored when applied
     W, H = int(32 * n), int(36.3 * n)

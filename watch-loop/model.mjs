@@ -4,8 +4,10 @@
 // because most prices can run over further than they can run under.
 export const INPUTS = {
   panel:     { lo: 8,   mid: 12,  hi: 19,  tag: 'S', name: '1.54 in e-ink display', src: 'RobotShop, eBay' },
+  adapter:   { lo: 4.5, mid: 8.5, hi: 10,  tag: 'S', name: 'Adapter board, to run the bare display on a desk', src: 'Buy-LCD, Alibaba' },
   board:     { lo: 25,  mid: 43,  hi: 65,  tag: 'S', name: 'Your STM32 board, assembled', src: 'one EEVblog order of 50; ten will cost more' },
-  radio:     { lo: 4,   mid: 8,   hi: 14,  tag: 'A', name: 'Bluetooth parts' },
+  sense:     { lo: 7,   mid: 8.5, hi: 12,  tag: 'S', name: 'Motor and driver, motion, knob and light sensors', src: 'DigiKey and Mouser prices, 1 to 100 pieces' },
+  radio:     { lo: 5,   mid: 9,   hi: 11,  tag: 'S', name: 'Bluetooth module', src: 'DigiKey, ST store' },
   coin:      { lo: 2,   mid: 3,   hi: 6,   tag: 'A', name: 'CR2450 coin cell and holder' },
   lipo:      { lo: 8,   mid: 12,  hi: 20,  tag: 'A', name: 'Rechargeable cell, charger and contacts' },
   plates:    { lo: 18,  mid: 28,  hi: 45,  tag: 'A', name: 'Laser-cut plates, four steel and one clear' },
@@ -19,9 +21,10 @@ export const INPUTS = {
   scrap:     { lo: 0.05,mid: 0.12,hi: 0.25,tag: 'A', name: 'Parts spoiled, share of parts cost' },
   returns:   { lo: 0.03,mid: 0.08,hi: 0.2, tag: 'A', name: 'Watches that come back for repair' },
   tester:    { lo: 49,  mid: 49,  hi: 97,  tag: 'S', name: 'Pressure tester, 6 bar', src: 'eBay' },
-  nucleo:    { lo: 10,  mid: 13,  hi: 20,  tag: 'S', name: 'STM32U031 Nucleo board', src: 'Avnet, TME, Future' },
+  nucleo:    { lo: 10,  mid: 13,  hi: 20,  tag: 'S', name: 'STM32U083 Nucleo board', src: 'one shop, $12.97' },
   proto:     { lo: 150, mid: 350, hi: 700, tag: 'A', name: 'First run of your own board' },
-  lab:       { lo: 1000,mid: 3000,hi: 10000,tag: 'A', name: 'Radio test lab' },
+  lab:       { lo: 1000,mid: 1800,hi: 3000,tag: 'S', name: 'Emissions test every watch needs, radio or not', src: 'vendor guides, not quotes' },
+  radioLab:  { lo: 13124,mid: 14124,hi: 19124,tag: 'S', name: 'Extra for Bluetooth: $12,000 listing fee, module test, app fees', src: 'Bluetooth SIG fee schedule, vendor guides, Apple, Google' },
   mill:      { lo: 3824,mid: 5606,hi: 9060,tag: 'S', name: 'Home-built mill, parts to finish it', src: 'Your mill twin' },
   hBuild:    { lo: 0.75,mid: 1.25,hi: 2.5, tag: 'A', name: 'Hours: assemble, bond, seal and program' },
   hWeather:  { lo: 0.5, mid: 0.75,hi: 1.5, tag: 'A', name: 'Hours: weather the case' },
@@ -32,16 +35,15 @@ export const INPUTS = {
   dPlates:   { lo: 5,   mid: 8,   hi: 12,  tag: 'S', name: 'Days: cut plates arrive', src: 'SendCutSend, 2 to 4 working days plus post' },
   dBoard:    { lo: 90,  mid: 150, hi: 240, tag: 'A', name: 'Days: design, make and debug your board' },
   dMill:     { lo: 90,  mid: 180, hi: 365, tag: 'A', name: 'Days: finish and prove the mill' },
-  jPart:     { lo: 3.5, mid: 5,   hi: 6.4, tag: 'S', name: 'Energy per quick refresh, mJ', src: 'two vendor figures' },
-  jFull:     { lo: 12,  mid: 15,  hi: 22,  tag: 'S', name: 'Energy per full refresh, mJ', src: 'one vendor table' },
-  sleep:     { lo: 1.5, mid: 4,   hi: 9,   tag: 'A', name: 'Asleep, with a motion sensor on, microamps' },
-  radioUa:   { lo: 25,  mid: 60,  hi: 150, tag: 'A', name: 'Bluetooth, averaged over the day, microamps' },
+  jPart:     { lo: 3.1, mid: 5,   hi: 18,  tag: 'S', name: 'Energy per quick redraw, mJ. A full one takes about 3.1 times as much', src: 'three published figures, about sixfold apart' },
+  sleep:     { lo: 5.5, mid: 7.3, hi: 10,  tag: 'S', name: 'Everything except the display, microamps', src: 'part by part in engineer.mjs' },
+  radioUa:   { lo: 5.3, mid: 7.7, hi: 15.4,tag: 'S', name: 'Bluetooth, always connected, microamps', src: 'ST and Nordic measurements' },
   glances:   { lo: 80,  mid: 160, hi: 350, tag: 'A', name: 'Times a day you look at it' },
 };
 export const FEES = { etsy: { pct: 0.095, flat: 0.45 }, direct: { pct: 0.03, flat: 0.30 } };  // Etsy 6.5% + 3% + $0.25 + $0.20 listing. Direct: assumed card fee
 export const PANEL_LIFE = { refreshes: 1e6, years: 5, partialPerFull: 5 };                    // Good Display GDEY0154D67 sheet
 export const BUDGET = PANEL_LIFE.refreshes / PANEL_LIFE.years / 365;                         // redraws a day that spend the panel's rated life exactly at its rated age
-export const CELL = { coin: 620 * 3 * 3.6 * 0.8, lipo: 200 * 3.7 * 3.6 * 0.85 };              // J. CR2450 is 620 mAh; Watchy's pack is 200 mAh. A: the usable share
+export const CELL = { coin: 620 * 3 * 3.6 * 0.75, lipo: 200 * 3.7 * 3.6 * 0.85 };              // J. CR2450 is 620 mAh; Watchy's pack is 200 mAh. A: the usable share
 
 export const FIRST = { make: 'cut', link: 'bluetooth', power: 'lipo', tick: 'minute', window: 'sapphire', strap: 'fitted', channel: 'etsy', price: 225, stock: 10, lead: 'watch', water: 'tester', group: 1 };
 
@@ -53,24 +55,26 @@ export const draw = (rnd, scale = {}, flat = false) => Object.fromEntries(Object
 export function rng(seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 export function unit(s, v) {
-  const board = v.board + (s.link === 'bluetooth' ? v.radio : 0), cell = s.power === 'lipo' ? v.lipo : v.coin, kase = s.make === 'cut' ? v.metal : v.plates, glass = v[s.window], strap = s.strap === 'none' ? 0 : v.strapBasic, f = FEES[s.channel];
+  const board = v.board + v.sense + (s.link === 'bluetooth' ? v.radio : 0), cell = s.power === 'lipo' ? v.lipo : v.coin, kase = s.make === 'cut' ? v.metal : v.plates, glass = v[s.window], strap = s.strap === 'none' ? 0 : v.strapBasic, f = FEES[s.channel];
   const parts = v.panel + board + cell + kase + glass + v.seals + strap;
-  const lines = { 'E-ink display': v.panel, 'Board and firmware chip': board, Battery: cell, 'Steel case': kase, 'Window, seals, screws': glass + v.seals, Strap: strap, 'Finish, box, shipping': v.supplies + v.ship, 'Spoiled parts and repairs': v.scrap * parts + v.returns * (v.panel + board + v.ship), 'Selling fees': f.pct * s.price + f.flat };
+  const lines = { 'E-ink display': v.panel, 'Board, chip and sensors': board, Battery: cell, 'Steel case': kase, 'Window, seals, screws': glass + v.seals, Strap: strap, 'Finish, box, shipping': v.supplies + v.ship, 'Spoiled parts and repairs': v.scrap * parts + v.returns * (v.panel + board + v.ship), 'Selling fees': f.pct * s.price + f.flat };
   const cost = Object.values(lines).reduce((a, b) => a + b, 0), saved = s.group > 1 ? 0.8 : 1;       // A: working in groups of five saves a fifth of bench time
   const hours = saved * (v.hBuild + v.hWeather + v.hTest + (s.make === 'cut' ? v.hCut : 0)) + v.hAdmin + v.hSell + (s.channel === 'direct' ? 0.5 : 0);
   return { lines, parts, cost, left: s.price - cost, hours, perHour: (s.price - cost) / hours };
 }
-// How long the battery and the panel last. 'minute' redraws every minute all day. 'glance' redraws when the wrist lifts, and about every
-// 5 minutes while worn (17 h, assumed), inside a daily budget: a heavy glancer gets fewer idle redraws, so the panel still reaches its rated age.
+// How long the battery and the panel last. 'minute' redraws every minute all day. 'glance' redraws when the wrist lifts and now and then while worn.
+// SEEN comes from running the real firmware through five simulated years for each kind of wearer: looks a day, quick redraws, full redraws.
+export const SEEN = [[80, 187.1, 56.8], [160, 228.8, 63.8], [350, 333.2, 73.2]], FULL = 3.1;
+export function redraws(g) { const i = g < SEEN[1][0] ? 0 : 1, [a, b] = [SEEN[i], SEEN[i + 1]], t = (g - a[0]) / (b[0] - a[0]); return [a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
 export function endurance(s, v) {
-  const quick = s.tick === 'minute' ? 1440 : Math.min(17 * 12 + v.glances, BUDGET / (1 + 1 / PANEL_LIFE.partialPerFull)), full = quick / PANEL_LIFE.partialPerFull, ua = v.sleep + (s.link === 'bluetooth' ? v.radioUa : 0);
-  const perDay = (quick * v.jPart + full * v.jFull) / 1e3 + ua * 1e-6 * 3 * 86400;
+  const [quick, full] = s.tick === 'minute' ? [1440, 1440 / PANEL_LIFE.partialPerFull] : redraws(v.glances), ua = v.sleep + (s.link === 'bluetooth' ? v.radioUa : 0);
+  const perDay = (quick + full * FULL) * v.jPart / 1e3 + ua * 1e-6 * 3 * 86400;
   return { redraws: quick + full, perDay, battery: CELL[s.power] / perDay / 30.4, panel: Math.min(PANEL_LIFE.years, PANEL_LIFE.refreshes / (quick + full) / 365) };
 }
 export function start(s, v) {
   const u = unit(s, v), cutting = s.make === 'cut', stock = s.stock * u.parts, water = s.water === 'tester' ? v.tester : 0;     // stock: watches built before anyone has paid
-  const kase = cutting ? v.metal : v.plates, piece = v.panel + kase + v[s.window] + v.seals + v.nucleo + water;                   // a real display sealed in a real case, driven from a dev board
-  const mill = cutting ? v.mill : 0, lab = s.link === 'bluetooth' ? v.lab : 0;
+  const kase = cutting ? v.metal : v.plates, piece = v.panel + v.adapter + kase + v[s.window] + v.seals + v.nucleo + water;                   // a real display sealed in a real case, driven from a dev board
+  const mill = cutting ? v.mill : 0, lab = v.lab + (s.link === 'bluetooth' ? v.radioLab : 0);
   if (s.lead === 'reserve') return { cash: piece + mill + stock, days: (cutting ? v.dMill : v.dPlates) + 4 };
   return { cash: piece + mill + lab + v.proto + u.parts + stock, days: Math.max(cutting ? v.dMill : 0, v.dBoard) + 14 };
 }

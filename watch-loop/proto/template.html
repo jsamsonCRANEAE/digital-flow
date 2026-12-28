@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Watch prototype plan</title>
+<meta name="claude:search" content="An engineering plan for a first working prototype of a rugged e-ink watch. The top is a live simulator: the watch's real software runs in the page, and you turn its knob, set alarms, chill it and send it settings from a pretend phone by light. Below are the design loop for parts and phone link, the battery budget, a system diagram, the circuit board, scope for hardware, software and integration, tests, and a phased timeline with costs. Teal and white, around a render of a square steel watch.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101617);--ink:light-dark(#14191a,#eef2f1);--soft:light-dark(#4f5a59,#a9b6b4);--rule:light-dark(#cfd6d5,#2f3a3b);--band:light-dark(#0c4a51,#0a383e);--field:light-dark(#eef1f0,#1a2324);--teal:light-dark(#0b6e78,#4fc0ca);--bad:light-dark(#c02613,#ff7a63)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.2vw,50px)}h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:10px}h3{font-size:20px;margin:0 0 8px}
+p{margin:0 0 12px;max-width:68ch}a{color:inherit;text-underline-offset:3px}img{max-width:100%;height:auto;display:block}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}section{padding-block:clamp(30px,4.5vw,60px)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4.5vw,64px);align-items:start}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px clamp(24px,3vw,44px);margin-top:18px}
+.alt{background:var(--field)}
+#top{background:var(--band);color:#fff}#top .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:clamp(20px,4vw,60px);align-items:center}
+#top p{color:#d9ebec;font-size:17px;margin-top:12px}#top small{color:#d9ebec;font-size:14px;line-height:1.35}
+#body{position:relative;aspect-ratio:4/5;width:100%;max-width:440px;margin:auto;overflow:hidden}#body img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#eink{position:absolute;image-rendering:pixelated;mix-blend-mode:multiply}#knob{position:absolute;border-radius:50%;cursor:grab;touch-action:none;background-repeat:no-repeat;padding:0;border:0;min-height:0}
+#body.buzz{animation:bz .09s linear 4}@keyframes bz{25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}@media(prefers-reduced-motion:reduce){#body.buzz{animation:none}}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+button,input,select{font:inherit}button,select,input[type=time],input[type=text]{min-height:44px;padding:0 14px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:4px;font-size:16px}button{font-weight:500;cursor:pointer}button:hover{border-color:var(--teal)}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid #f0a02c;outline-offset:2px}
+#top button,#top select,#top input[type=time],#top input[type=text]{background:#0a383e;border-color:#4d8c93;color:#fff}#top button.go{background:#fff;color:#0a383e;border-color:#fff}#top input{color-scheme:dark}
+#say{font:600 19px/1.25 "Barlow Semi Condensed",sans-serif;min-height:2.5em;margin-top:14px}
+.ph{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;margin-top:16px;padding-top:16px;border-top:1px solid #4d8c93;align-items:start}#patch{width:104px;height:104px;background:#052227}#patch.on{background:#fff}.bar{height:4px;background:#0a383e;margin-top:6px}.bar i{display:block;height:100%;width:0;background:#fff}
+.set{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}.set label{display:block;font-size:14px;color:#d9ebec;margin-bottom:4px}.set select,.set input{width:100%}.set input[type=range]{height:44px;accent-color:#fff}
+.fig{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 28px;margin:20px 0 26px}.fig b{display:block;font:600 clamp(30px,4vw,44px)/1 "Barlow Semi Condensed",sans-serif;margin-bottom:5px;color:var(--teal)}.fig div{font-size:15px;color:var(--soft);line-height:1.35}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:9px 12px 9px 0;border-top:1px solid var(--rule);vertical-align:top;line-height:1.35}th{color:var(--soft);font-weight:500;border:0}td:first-child{font-weight:500}td.no{color:var(--bad);font-weight:600}td.ok{color:var(--teal);font-weight:600}td small{display:block;color:var(--soft);font-weight:400;font-size:14px}
+.h{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;margin-bottom:12px;font-variant-numeric:tabular-nums}.h b{font-weight:600;text-align:right}.h i{grid-column:1/-1;height:10px;background:color-mix(in srgb,var(--teal) 14%,transparent);display:block;position:relative}.h u{position:absolute;top:0;height:100%;background:var(--teal);border-radius:0 4px 4px 0}.h .m{background:var(--bad)}.h i.rng u{opacity:.35;border-radius:4px}.h i.rng u+u{opacity:1;width:4px;border-radius:0}.h small{grid-column:1/-1;color:var(--soft);font-size:14px;line-height:1.35}
+.scroll{overflow-x:auto}figure{margin:18px 0 0}figcaption{font-size:14px;color:var(--soft);margin-top:8px;max-width:80ch}#sys{min-width:760px;width:100%;height:auto;display:block}#sys text{font:500 14px Barlow,sans-serif;fill:currentColor}#sys .s{font-weight:400;font-size:12.5px;fill:var(--soft)}
+ul{margin:0;padding-left:20px;max-width:72ch}li{margin-bottom:8px}
+.p{display:grid;grid-template-columns:190px minmax(0,1fr) 86px;gap:4px 20px;padding:14px 0;border-top:1px solid var(--rule)}.p b{font-weight:600}.p span{color:var(--soft);font-size:14px;line-height:1.35;display:block}.p em{font-style:normal;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}.p i{display:block;height:12px;position:relative;background:color-mix(in srgb,var(--teal) 10%,transparent);margin:4px 0 6px}.p u{position:absolute;top:0;height:100%;background:var(--teal);border-radius:3px}.p.lab u{background:var(--bad)}
+details summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:center}.key{font-size:14px;color:var(--soft)}
+.dec{background:var(--band);color:#fff}.dec p{color:#d9ebec}
+@media(max-width:900px){#top .w{grid-template-columns:minmax(0,1fr)}#body{max-width:360px;grid-row:1}.two{grid-template-columns:minmax(0,1fr)}.three{grid-template-columns:minmax(0,1fr)}.fig{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.set{grid-template-columns:minmax(0,1fr)}.p{grid-template-columns:minmax(0,1fr) auto}.p>div{grid-column:1/-1}.p em{grid-row:1;grid-column:2}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0 3px 7.5em}.stack td::before{content:attr(data-l);float:left;width:7em;margin-left:-7.5em;color:var(--soft);font-weight:400}}
+</style>
+</head>
+<body>
+<section id="top"><div class="w">
+  <div><h1>The watch’s software already runs</h1>
+    <p>This is the real code, compiled to run in your browser. Turn the orange knob, set an alarm, put it in the freezer. No hardware exists yet.</p>
+    <div class="row"><button id="tl" type="button">Turn left</button><button id="pr" class="go" type="button">Press</button><button id="tr" type="button">Turn right</button><button id="lift" type="button">Set it down</button></div>
+    <div id="say" aria-live="polite">Loading the watch</div>
+    <div class="set"><div><label for="speed">Speed of time</label><select id="speed"><option value="1">Real time</option><option value="60">A minute a second</option><option value="3600">An hour a second</option></select></div><div><label for="temp">Air: <output id="tempo" for="temp">21 °C</output></label><input id="temp" type="range" min="-15" max="55" value="21"></div><div><label for="cell">Coin cell</label><select id="cell"><option value="2950">Fresh</option><option value="2600">Getting low</option><option value="2300">Flat</option></select></div></div>
+    <div class="ph"><div><div id="patch" role="img" aria-label="Flashing square on the phone screen"></div><div class="bar"><i id="prog"></i></div></div>
+      <div><b>Your phone</b><br><small>No app. A web page flashes and the watch reads it through its clear back. The small square flickers about ten times a second while it sends.</small>
+      <div class="row"><input id="at" type="time" value="06:45" aria-label="Alarm time" style="width:128px"><input id="al" type="text" value="Gym" maxlength="8" aria-label="Alarm name" style="width:110px"><button id="send" type="button">Send time and alarm</button></div></div></div>
+  </div>
+  <div id="body"><img src="img/blank.jpg" width="1280" height="1600" alt="Front of the watch: steel case, black face, orange knob"><canvas id="eink" width="200" height="200" role="img" aria-label="Watch display"></canvas><button id="knob" type="button" aria-label="Knob. Drag round to turn, click to press"></button></div>
+</div></section>
+
+<section><div class="w"><h2 id="h-arch"></h2><p>Same method as your mill twin: goals first, then one change at a time, and a change stays only if it breaks nothing already met. It started from what most people would build, a Bluetooth watch chip that redraws every minute.</p>
+  <div class="fig" id="fig"></div>
+  <div class="two"><div><h3>Goals, before and after</h3><table><thead><tr><th>Goal</th><th>Start</th><th>Pick</th></tr></thead><tbody id="goals"></tbody></table></div>
+  <div><h3>What the loop kept</h3><table class="stack"><thead><tr><th>Change</th><th>The catch</th></tr></thead><tbody id="steps"></tbody></table><h3 style="margin-top:24px">What it turned down</h3><table class="stack"><thead><tr><th>Change</th><th>Why</th></tr></thead><tbody id="rej"></tbody></table></div></div></div></section>
+
+<section class="alt"><div class="w two"><div><h2 id="h-bat"></h2><p>Average current in millionths of an amp, for someone who looks 160 times a day.</p><div id="amps"></div></div>
+  <div><h2>How long that lasts</h2><p>Dark mark: the average. Pale bar: where 9 in 10 watches should land. The spread is wide because published figures for the display’s energy differ sixfold, so that is the first thing to measure.</p><div id="lasts"></div></div></div></section>
+
+<section><div class="w"><h2>Light does the essential phone jobs for no fee</h2><p>Bluetooth can show calls and messages as they arrive. Nothing else here can. It also brings a $12,000 listing fee for each new design, even with a ready-approved module.</p>
+  <table class="stack"><thead><tr><th>Phone link</th><th>What it can do</th><th>Tests and fees first</th><th>Battery</th><th>Call</th></tr></thead><tbody id="links"></tbody></table>
+  <p class="key" style="margin-top:14px" id="lightnote"></p></div></section>
+
+<section class="alt"><div class="w"><h2>Nothing needs a hole in the case</h2><p>The knob works by magnet, the phone by light, the alarm by shaking the steel. So there is no button or charging port to leak.</p>
+  <figure><div class="scroll">/*SVG*/</div><figcaption>How the parts talk. The chip cuts power to the display and the motor driver whenever they are idle, which is most of what makes the battery last.</figcaption></figure></div></section>
+
+<section><div class="w two"><div><h2 id="h-board"></h2><p id="boardp"></p><div id="boardt"></div></div><div><figure style="margin:0"><img src="img/board.jpg" loading="lazy" alt="The circuit board seen from the back of the watch, with the coin cell outline, chip, motor and sensors"><figcaption id="boardc"></figcaption></figure></div></div></section>
+
+<section class="alt"><div class="w"><h2>Who builds what</h2><p>Scope for each part of the job, from today to the watch you sell.</p><div class="three" id="scope"></div></div></section>
+
+<section><div class="w"><h2 id="h-plan"></h2><p id="planp"></p><div id="phases"></div><p class="key" style="margin-top:14px">Bars show the likely start and finish at 8 to 10 hours a week, from simulated schedules that include failed gates and second tries. Money is before tax and shipping.</p></div></section>
+
+<section class="alt"><div class="w"><h2>What it must do, and how we will know</h2><table class="stack"><thead><tr><th>It must</th><th>The proof</th><th>Today</th></tr></thead><tbody id="needs"></tbody></table></div></section>
+
+<section><div class="w two"><div><h2>What could sink it</h2><ul id="risks"></ul></div><div><h2>Order this first</h2><p>The bench stage. Prices are listings seen on December 28, 2026, so check them.</p><table><tbody id="buys"></tbody></table><p class="key" style="margin-top:12px">You also need a meter that reads from a millionth of an amp to 50 milliamps. Nordic’s Power Profiler Kit II is about $100. Use your own gear, nothing from work.</p></div></div></section>
+
+<section class="dec"><div class="w"><h2 id="h-dec"></h2><p id="decp"></p></div></section>
+
+<section><div class="w"><h2>Where the numbers come from</h2><p>Most prices and part figures were read in search results on December 28, 2026, because the makers’ sites could not be opened from here. Open the real datasheet before ordering. The federal rules, ST’s pin data and the display driver sheet were read directly.</p><details><summary>Sources and assumptions</summary><table class="stack"><thead><tr><th>Input</th><th>Low</th><th>Likely</th><th>High</th><th>Basis</th></tr></thead><tbody id="inputs"></tbody></table><p id="src" style="margin-top:14px"></p></details></div></section>
+
+<script type="application/json" id="data">/*DATA*/</script>
+<script>
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+{ const $ = i => document.getElementById(i), D = JSON.parse($('data').textContent), usd = v => '$' + Math.round(v).toLocaleString('en-US'), rows = (id, a) => { $(id).innerHTML = a.map(r => '<tr>' + r.map(c => Array.isArray(c) ? `<td class="${c[1]}">${c[0]}</td>` : `<td>${c}</td>`).join('') + '</tr>').join(''); };
+  const f = (k, v) => k === 'fees' ? usd(v) : k === 'sure' || k === 'memory' ? Math.round(v) + '%' : k === 'grams' ? v.toFixed(2) + ' g' : k === 'panel' ? v.toFixed(1) + ' yr' : k === 'months' ? Math.round(v) + ' mo' : k === 'pull' ? Math.round(v) + ' mA' : k === 'wait' ? Math.round(v) + ' wk' : k === 'jobs' ? v + ' of 3' : String(Math.round(v));
+  const met = (g, v) => g.max !== undefined ? v <= g.max + 1e-9 : v >= g.min - 1e-9, T = D.text; for (const k in T.html) $(k).innerHTML = T.html[k];
+  rows('goals', D.goals.map(g => [`${g.name}<small>${g.max !== undefined ? 'At most' : 'At least'} ${f(g.k, g.max ?? g.min)}. ${g.why}</small>`, [f(g.k, D.start[g.k]), met(g, D.start[g.k]) ? '' : 'no'], [f(g.k, D.pick[g.k]), met(g, D.pick[g.k]) ? 'ok' : 'no']]));
+  rows('steps', D.steps.map(s => [s.name, s.catch])); rows('rej', D.rejected.map(s => [s.name, s.why])); rows('links', D.links); rows('needs', D.needs); rows('buys', D.buys); rows('inputs', D.inputs);
+  $('fig').innerHTML = D.fig.map(([b, t]) => `<div><b>${b}</b>${t}</div>`).join('');
+  const top = Math.max(...D.amps.map(a => a[1])); $('amps').innerHTML = D.amps.map(([n, v]) => `<div class="h"><span>${n}</span><b>${v.toFixed(v < 1 ? 2 : 1)}</b><i><u style="width:${100 * v / top}%"></u></i></div>`).join('');
+  $('lasts').innerHTML = D.lasts.map(([n, avg, [a, b], note]) => `<div class="h"><span>${n}</span><b>${Math.round(avg)} months</b><i class="rng"><u style="left:${a * 2}%;width:${(b - a) * 2}%"></u><u style="left:calc(${avg * 2}% - 2px)"></u></i><small>${Math.round(a)} to ${Math.round(b)}. ${note}</small></div>`).join('');
+  $('scope').innerHTML = D.scope.map(([h, parts]) => `<div><h3>${h}</h3>${parts.map(([t, l]) => `<p style="margin:14px 0 6px"><b>${t}</b></p><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul>`).join('')}</div>`).join('');
+  const end = D.phases.at(-1).weeks[1]; $('phases').innerHTML = D.phases.map((p, i) => { const a = i ? D.phases[i - 1].weeks[1] : 0, b = p.weeks[1]; return `<div class="p${p.id === 'pilot' ? ' lab' : ''}"><div><b>${p.name}</b><span>${p.makes}</span></div><div><i><u style="left:${100 * a / end}%;width:${100 * (b - a) / end}%"></u></i><span>Done by week ${Math.round(b)}, or ${Math.round(p.weeks[0])} to ${Math.round(p.weeks[2])}. To pass: ${p.gate}.</span></div><em>${p.spend ? usd(p.spend >= 1000 ? Math.round(p.spend / 100) * 100 : p.spend) : ''}</em></div>`; }).join('');
+  $('risks').innerHTML = D.risks.map(([b, t]) => `<li><b>${b}</b> ${t}</li>`).join(''); $('src').innerHTML = D.sources.map(([n, u]) => `<a href="${u}">${n}</a>`).join(', ');
+}
+</script>
+<script type="module">
+/*FLASH*/
+const $ = i => document.getElementById(i), G = /*GEOM*/, body = $('body'), cv = $('eink'), cx = cv.getContext('2d'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+Object.assign(cv.style, { left: G.face[0] + '%', top: G.face[1] + '%', width: G.face[2] + '%', height: G.face[3] + '%' }); { const [x, y, w, h] = G.knob, k = $('knob').style; Object.assign(k, { left: x + '%', top: y + '%', width: w + '%', height: h + '%', backgroundImage: 'url(img/blank.jpg)', backgroundSize: `${1e4 / w}% ${1e4 / h}%`, backgroundPosition: `${100 * x / (100 - w)}% ${100 * y / (100 - h)}%` }); }
+const S = { t: localSeconds() + (Date.now() % 1000) / 1000, speed: 1, wake: 0, temp: 210, mv: 2950, worn: true, link: false, jump: false, quick: 0, full: 0, last: 0, buzz: 0, send: null }; let w, mem, timer;
+const paint = (fb, inv) => { const im = cx.createImageData(200, 200); for (let i = 0; i < 40000; i++) { const on = fb[i >> 3] >> (7 - (i & 7)) & 1, v = on ^ inv ? [255, 255, 255] : [26, 30, 32]; im.data.set([...v, 255], i * 4); } cx.putImageData(im, 0, 0); };
+const env = { now: () => S.t, set: t => { S.t = t; S.jump = true; }, wake: t => { S.wake = t; }, temp: () => S.temp, mv: () => S.mv, panel: (p, full) => { const fb = new Uint8Array(mem.buffer, p, 5000).slice(); full ? S.full++ : S.quick++; clearTimeout(timer); if (full && S.speed === 1 && !calm) { paint(fb, 1); timer = setTimeout(() => paint(fb, 0), 260); } else paint(fb, 0); return 1; }, buzz: n => { if (n) { S.buzz = performance.now(); body.classList.remove('buzz'); void body.offsetWidth; body.classList.add('buzz'); } }, trim() {}, link: on => { S.link = !!on; }, tx() {} };
+const NAMES = ['Showing the time', 'Resting off the wrist. It hides the time so it can never be wrong', 'In the menu', 'Choosing an alarm', 'Setting an alarm', 'Setting a timer', 'Setting the clock', 'Watching for a phone', 'About', 'Ringing', 'Showing a message', 'Too cold or hot to draw. Alarms still work', 'Flat. It shows no time, so it can’t mislead you', 'Display fault'];
+const clock = t => { const s = Math.floor(t) % 86400, z = x => String(x).padStart(2, '0'); return z(Math.floor(s / 3600)) + ':' + z(Math.floor(s / 60) % 60) + ':' + z(s % 60); };
+const say = () => { const m = NAMES[w.screen()] + '.', z = S.wake ? ` Asleep until ${clock(S.wake)}.` : ' Asleep for good.', n = `${S.quick + S.full} redraws so far.`; const s = w.ringing() ? 'Buzzing your wrist. Turn to snooze, press to stop.' : m + (S.speed === 1 && !S.link ? z : '') + ' ' + n; if ($('say').textContent !== s) $('say').textContent = s; };
+const go = (k, n = 0) => { w.event(k, n, 0); say(); }; let angle = 0; const turn = n => { angle += 15 * n; $('knob').style.transform = `rotate(${angle}deg)`; go(1, n); }, press = () => { $('knob').animate?.([{ scale: 1 }, { scale: .93 }, { scale: 1 }], 160); go(2); };
+const tick = now => { const dt = Math.min(.25, (now - S.last) / 1000); S.last = now; let end = S.t + dt * S.speed, guard = 0; while (S.wake && S.wake <= end && guard++ < 400) { S.t = Math.max(S.t, S.wake); S.wake = 0; S.jump = false; w.event(0, 0, 0); if (S.jump) { end = S.t; break; } } S.t = Math.max(S.jump ? S.t : end, 0); S.jump = false; if (S.send) feed(now); say(); requestAnimationFrame(tick); };
+const feed = now => { const q = S.send, ms = now - q.t0, n = q.lev.length; for (; q.fed < ms; q.fed += 2) { const lv = q.lev[Math.min(n - 1, Math.floor(q.fed / HALF_MS))] || 0; q.y += (lv - q.y) * .2; w.light(Math.round(80 + 1200 * q.y + 20 * Math.random()), 2); } const i = Math.floor(ms / HALF_MS); if (!calm) $('patch').classList.toggle('on', !!q.lev[i]); $('prog').style.width = Math.min(100, 100 * i / n) + '%'; if (i > n + 8) { S.send = null; $('patch').classList.remove('on'); $('send').disabled = false; $('send').textContent = w.got() ? 'Sent. Send again' : 'Not read. Try again'; } };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+$('send').onclick = async () => { const [h, m] = $('at').value.split(':').map(Number); if (Number.isNaN(h + m)) return; $('send').disabled = true; $('speed').value = '1'; S.speed = 1; for (let i = 0; i < 6 && w.screen() !== 0; i++) { if (w.screen() === 1) { S.worn = true; $('lift').textContent = 'Set it down'; go(3); } else press(); await wait(150); } turn(1); await wait(350); turn(1); await wait(350); turn(1); await wait(350); press(); if (!S.link) { $('send').disabled = false; return; } $('send').textContent = 'Sending'; const q = schedule([setAlarm(1, h, m, 31, true, $('al').value.replace(/[^ -~]/g, ''))]); S.t = localMs() / 1000; S.send = { lev: q.lev, t0: performance.now() + q.start - Date.now(), fed: 0, y: 0 }; };
+$('tl').onclick = () => turn(-1); $('tr').onclick = () => turn(1); $('pr').onclick = press; $('lift').onclick = () => { S.worn = !S.worn; $('lift').textContent = S.worn ? 'Set it down' : 'Lift your wrist'; go(S.worn ? 3 : 4); };
+$('speed').onchange = e => { S.speed = +e.target.value; }; $('temp').oninput = e => { S.temp = e.target.value * 10; $('tempo').textContent = e.target.value + ' °C'; go(0); }; $('cell').onchange = e => { const flat = S.mv < 2350; S.mv = +e.target.value; if (flat && S.mv > 2350) w.start(); else w.check(); say(); };
+{ let a0 = null, moved = 0; const k = $('knob'), ang = e => { const r = k.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180 / Math.PI; }; k.onpointerdown = e => { a0 = ang(e); moved = 0; k.setPointerCapture(e.pointerId); }; k.onpointermove = e => { if (a0 === null) return; let d = ang(e) - a0; d = (d + 540) % 360 - 180; const n = Math.trunc(d / 15); if (n) { a0 += n * 15; moved = 1; turn(n); } }; k.onpointerup = () => { a0 = null; }; k.onclick = () => { if (!moved) press(); moved = 0; }; k.onkeydown = e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); turn(e.key === 'ArrowLeft' ? -1 : 1); } }; }
+WebAssembly.instantiate(Uint8Array.from(atob('/*WASM*/'), c => c.charCodeAt(0)), { hal: env }).then(m => { w = m.instance.exports; mem = w.memory; w.start(); w.alarm(0, 7, 0, 31, 1); S.last = performance.now(); window.watch = { S, w }; requestAnimationFrame(tick); }).catch(e => { $('say').textContent = 'The simulator could not start in this browser. ' + e.message; });
+</script>
+</body>
+</html>

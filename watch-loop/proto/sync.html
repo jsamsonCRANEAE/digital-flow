@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Set your watch</title>
+<meta name="claude:search" content="The phone page that sets a rugged e-ink watch by light. You pick alarms and a short message, lay the watch on a flashing square, and it takes the time, clock changes and alarms through its clear back. Teal and white, one large square and a short list.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}body{margin:0;background:#0c4a51;color:#fff;font:17px/1.45 Barlow,system-ui,sans-serif;color-scheme:dark}main{max-width:460px;margin:auto;padding:22px 18px 40px}
+h1{font:600 32px/1.05 "Barlow Semi Condensed",sans-serif;margin:0 0 8px}p{margin:0 0 14px;color:#d9ebec}
+#patch{width:150px;height:150px;background:#000;margin:0 auto;display:grid;place-items:center;color:#7fa9ae;font-size:15px;text-align:center}#patch.on{background:#fff}#patch.go{color:transparent}
+.bar{height:5px;background:#0a383e;margin:14px 0 18px}.bar i{display:block;height:100%;width:0;background:#fff}
+button,input{font:inherit;min-height:46px;border-radius:4px;border:1px solid #4d8c93;background:#0a383e;color:#fff;padding:0 12px}button{width:100%;font-weight:600;background:#fff;color:#0a383e;cursor:pointer}button:disabled{opacity:.6}:focus-visible{outline:3px solid #f0a02c;outline-offset:2px}
+.a{display:grid;grid-template-columns:30px 124px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #2c6a71}.a input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:#fff}.a label{font-size:14px;display:flex;gap:6px;align-items:center;color:#d9ebec}small{color:#d9ebec;font-size:14px;display:block;margin-top:14px}#msg{width:100%;margin-top:8px}
+</style></head><body><main>
+<h1>Set your watch</h1><p id="say" aria-live="polite">On the watch, turn to PHONE and press. Then lay it here, clear back down.</p>
+<div id="patch">Watch goes here</div><div class="bar"><i id="prog"></i></div><button id="go" type="button">Send</button>
+<h2 style="font:600 21px/1.1 'Barlow Semi Condensed',sans-serif;margin:26px 0 8px">Alarms</h2><div id="list"></div>
+<input id="msg" type="text" maxlength="65" placeholder="A message to yourself, if you like" aria-label="Message">
+<small>The square flickers about ten times a second. If flashing light can affect you, cover it before you press Send. Nothing leaves this phone.</small></main>
+<script type="module">
+/*FLASH*/
+const $ = i => document.getElementById(i), N = 4, saved = (() => { try { return JSON.parse(localStorage.getItem('watch-alarms')) || []; } catch { return []; } })();
+$('list').innerHTML = Array.from({ length: N }, (_, i) => `<div class="a"><input type="checkbox" id="on${i}" aria-label="Alarm ${i + 1} on"><input type="time" id="t${i}" aria-label="Alarm ${i + 1} time"><input type="text" id="n${i}" maxlength="8" placeholder="Name" aria-label="Alarm ${i + 1} name"><label><input type="checkbox" id="w${i}">Weekdays</label></div>`).join('');
+for (let i = 0; i < N; i++) { const s = saved[i] || [i === 0, i === 0 ? '07:00' : '12:00', i === 0 ? 'Wake up' : '', true]; [$('on' + i).checked, $('t' + i).value, $('n' + i).value, $('w' + i).checked] = s; }
+const read = () => Array.from({ length: N }, (_, i) => [$('on' + i).checked, $('t' + i).value, $('n' + i).value, $('w' + i).checked]);
+let live = null; const draw = () => { if (!live) return; const i = Math.floor((Date.now() - live.start) / HALF_MS), n = live.lev.length; $('patch').classList.toggle('on', !!live.lev[i]); $('prog').style.width = Math.max(0, Math.min(100, 100 * i / n)) + '%'; if (i > n) { live = null; $('patch').className = ''; $('go').disabled = false; $('go').textContent = 'Send again'; $('say').textContent = 'Done. The watch says TIME SET if it read it. If not, turn your screen up and send again.'; return; } requestAnimationFrame(draw); };
+$('go').onclick = () => { const a = read(); try { localStorage.setItem('watch-alarms', JSON.stringify(a)); } catch {} const ascii = t => t.replace(/[^ -~]/g, '');
+  const rest = [setChanges(clockChanges().slice(0, 4)), ...a.map(([on, t, name, wk], i) => { const [h, m] = (t || '00:00').split(':').map(Number); return setAlarm(i, h, m, wk ? 31 : 127, on, ascii(name)); })]; if ($('msg').value.trim()) rest.push(note('From you', ascii($('msg').value)));
+  live = schedule(rest); window.sent = live; $('patch').className = 'go'; $('go').disabled = true; $('go').textContent = 'Sending'; $('say').textContent = `Keep still for ${Math.round(live.lev.length * HALF_MS / 1000)} seconds.`; try { navigator.wakeLock?.request('screen').catch(() => {}); } catch {} requestAnimationFrame(draw); };
+</script></body></html>

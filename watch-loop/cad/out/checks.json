@@ -1,14 +1,14 @@
 {
  "bad_solids": [],
  "overlaps": [],
- "mass_g": 90.1,
+ "mass_g": 91.2,
  "clearance_mm": {
   "display to steel": 0.16,
   "window to frame": 0.2,
-  "cell to back plate": 0.68,
-  "cell to body": 2.0,
+  "cell to back plate": 0.63,
+  "cell to body": 1.4,
   "flex to body": 0.05,
-  "board to body": 0.5
+  "board to body": 0.299
  },
  "thinnest_wall_mm": {
   "screw to pocket": 1.55,
@@ -16,14 +16,15 @@
   "screw head to outside": 0.45,
   "window opening to outside": 3.3
  },
- "magnet_to_sensor_mm": 5.8,
- "thread_in_steel_mm": 4.0,
+ "magnet_to_sensor_mm": 5.96,
+ "height_under_board_mm": 6.08,
+ "thread_in_steel_mm": 3.85,
  "size_mm": {
   "wide": 42.0,
   "long": 48.0,
   "across_lugs": 60.0,
-  "thick": 12.97,
-  "thick_at_knob": 15.59
+  "thick": 13.47,
+  "thick_at_knob": 16.09
  },
  "borders_mm": {
   "top": 4.8,

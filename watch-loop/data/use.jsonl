@@ -1,0 +1,4 @@
+{"name":"light","lifts":80,"quick":187.1,"full":56.8,"pulses":243.0,"wakes":341.3,"phone_s":3.0,"stale":0,"looks":141139,"redraws5y":445303,"clock_error_s":-0.5}
+{"name":"typical","lifts":160,"quick":228.8,"full":63.8,"pulses":234.3,"wakes":403.5,"phone_s":12.9,"stale":0,"looks":287566,"redraws5y":534303,"clock_error_s":-0.3}
+{"name":"heavy","lifts":350,"quick":333.2,"full":73.2,"pulses":460.3,"wakes":601.7,"phone_s":90.0,"stale":0,"looks":624397,"redraws5y":742167,"clock_error_s":0.2}
+{"name":"never taken off","lifts":200,"quick":303.4,"full":83.0,"pulses":230.0,"wakes":504.9,"phone_s":12.9,"stale":0,"looks":360068,"redraws5y":705510,"clock_error_s":0.1}

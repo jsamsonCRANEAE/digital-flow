@@ -14,3 +14,6 @@ export function levels(frames) {                                     // half bit
   const out = [0, 0, 0, 0]; for (const byte of [0xff, 0xff, 0xff, 0x2d, ...frames.flat()]) for (let i = 7; i >= 0; i--) out.push(...(byte >> i & 1 ? [0, 1] : [1, 0])); return [...out, 0, 0, 0, 0];
 }
 export const seconds = frames => levels(frames).length * HALF_MS / 1000;
+// The time message takes about 11 seconds to arrive, so it carries the time it will be when its last bit lands, on a whole second.
+export const localMs = (ms = Date.now()) => ms - new Date(ms).getTimezoneOffset() * 6e4 - Date.UTC(2000, 0, 1);
+export function schedule(rest = [], ms = Date.now()) { const lead = (4 + (4 + setTime(0).length) * 16 - 1) * HALF_MS + 12, T = Math.ceil((localMs(ms) + lead + 250) / 1000); return { lev: levels([setTime(T), ...rest]), start: ms + T * 1000 - lead - localMs(ms), time: T }; }     // 12 ms: the watch's own light filter

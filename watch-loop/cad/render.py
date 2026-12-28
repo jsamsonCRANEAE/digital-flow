@@ -1,5 +1,5 @@
 """Cycles scenes for the watch. python render.py SHOT [width] [samples] [out.png]   SHOT: hero, front, macro, exploded, back, or 'blend' to save the scene"""
-import sys, math, pathlib, bpy, bmesh
+import os, sys, math, pathlib, bpy, bmesh
 from mathutils import Vector, Matrix
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 HERE = pathlib.Path(__file__).parent; T = HERE / 'out' / 'tex'; STL = HERE / 'out' / 'stl'; S = .1                     # 1 Blender unit = 10 mm
@@ -56,7 +56,7 @@ def plain(name, color, rough=.5, metal=0.0, **k): s = N(name); return s.end(s.ad
 def glass(name='Mineral glass', ior=1.50, tint=(.990, .993, .990, 1)):
     s = N(name); dust = s.ramp(s.add('TexNoise', None, Vector=s.mapped(1.0), Scale=2.2, Detail=6.0, Roughness=.7).outputs[0], .50, .85, .004, .028); sm = s.add('TexNoise', None, Vector=s.mapped(1.0), Scale=60.0, Detail=2.0).outputs[0]
     g = s.add('BsdfGlass', {'distribution': 'GGX'}, Color=tint, IOR=ior, Roughness=dust); lp = s.add('LightPath'); tr = s.add('BsdfTransparent', None, Color=(.965, .97, .965, 1)); m = s.add('MixShader'); any_ = s.math('MAXIMUM', lp.outputs['Is Shadow Ray'], lp.outputs['Is Diffuse Ray']); s.put(m, '_0', any_); s.t.links.new(g.outputs[0], m.inputs[1]); s.t.links.new(tr.outputs[0], m.inputs[2]); return s.end(m)
-def face(): s = N('E-ink picture'); return s.end(s.add('BsdfPrincipled', None, Base_Color=s.tex('face_color.png', s.add('TexCoord').outputs['UV']), Roughness=.62, Specular_IOR_Level=.28))
+def face(): s = N('E-ink picture'); return s.end(s.add('BsdfPrincipled', None, Base_Color=s.tex('blank_color.png' if SHOT == 'sim' else 'face_color.png', s.add('TexCoord').outputs['UV']), Roughness=.62, Specular_IOR_Level=.28))
 def pcb(): s = N('Circuit board'); return s.end(s.add('BsdfPrincipled', None, Base_Color=s.tex('board_color.png', s.add('TexCoord').outputs['UV']), Roughness=.46, Specular_IOR_Level=.4))
 def cell(): s = N('Coin cell'); return s.end(s.add('BsdfPrincipled', None, Base_Color=s.tex('cell_color.png', s.add('TexCoord').outputs['UV']), Metallic=.85, Roughness=.34))
 def mask(): s = N('Printed mask'); return s.end(s.add('BsdfPrincipled', None, Base_Color=s.tex('mask_color.png', s.add('TexCoord').outputs['UV']), Roughness=.5, Specular_IOR_Level=.3))
@@ -80,7 +80,7 @@ def part(name, mat, parent):
         for f in bm.faces:
             zs = [v.co.z for v in f.verts]; c = f.calc_center_median(); chin = abs(c.x) < 1.95 and -2.36 < c.y < -1.40
             if chin and min(zs) >= lo - 1e-4 and max(zs) <= TH + 1e-4 and min(zs) < hi: f.material_index = 1
-            elif min(zs) > 1.140 and (f.normal.z > .06 or (abs(c.x) < 1.70 and abs(c.y - .3) < 1.70)): f.material_index = 2
+            elif min(zs) > TH - .157 and (f.normal.z > .06 or (abs(c.x) < 1.70 and abs(c.y - .3) < 1.70)): f.material_index = 2
         bm.to_mesh(me); bm.free()
     smooth(o); o.parent = parent; return o
 def planar_uv(o, w, l, cy=0.0):
@@ -124,7 +124,8 @@ def strap(parent, sign, table_z, length=9.5):
 SEAMS = (.675, .993, 1.145)
 M = dict(bonded=steel('Satin steel', 2.35, 1.0, 1.0, seams=SEAMS), back=steel('Steel back', 1.3), a=steel('Steel body', 4.7), b=steel('Steel body 2', 7.9, .94), frame=steel('Steel frame', 11.2, .97), front=steel('Steel front', 2.35), coat=steel('Black front', 2.35, coat=True), mark=plain('Laser mark', (.78, .775, .76), .42, .85), screw=steel('Screw', 5.5, .55, .6), bar=plain('Bar', (.55, .55, .54), .28, 1.0), glass=glass(), face=face(), pcb=pcb(), rubber=rubber(), clear=glass('Clear back', 1.58, (.985, .990, .992, 1)), mask=mask(), knob=plain('Orange knob', (.90, .115, .008), .36, Coat_Weight=.15, Coat_Roughness=.3), ink=plain('White ink', (.80, .80, .78), .5), magnet=plain('Magnet', (.45, .45, .46), .25, 1.0), plaster=plaster(),
          gasket=plain('Orange seal', (.90, .125, .010), .50), foam=plain('Foam', (.03, .03, .032), .95), panel=plain('Panel glass', (.40, .394, .372), .55), cell=cell(), chip=plain('Chip', (.018, .018, .02), .42), socket=plain('Socket', (.72, .68, .58), .5), can=plain('Can', (.7, .7, .68), .25, 1.0), flex=plain('Flex', (.55, .22, .035), .3, Coat_Weight=.5))
-WHICH = {'1_back': 'clear', 'mask': 'mask', 'knob': 'knob', 'knob_dot': 'ink', 'knob_magnet': 'magnet', 'knob_post': 'screw', 'hall_sensor': 'chip', '2_body_with_lugs': 'a', '3_body': 'b', '4_window_frame': 'frame', '5_front': 'front', 'bonded_body': 'bonded', 'gasket': 'gasket', 'window': 'glass', 'display': 'panel', 'display_picture': 'face', 'cushion': 'foam', 'board': 'pcb', 'coin_cell': 'cell', 'stm32': 'chip', 'flex_socket': 'socket', 'crystal': 'can', 'motion_sensor': 'chip', 'booster_coil': 'chip', 'flex': 'flex', 'screws': 'screw', 'spring_bars': 'bar'}
+WHICH = {'1_back': 'clear', 'mask': 'mask', 'knob': 'knob', 'knob_dot': 'ink', 'knob_magnet': 'magnet', 'knob_post': 'screw', 'knob_spring': 'foam', '2_body_with_lugs': 'a', '3_body': 'b', '4_window_frame': 'frame', '5_front': 'front', 'bonded_body': 'bonded', 'gasket': 'gasket', 'window': 'glass', 'display': 'panel', 'display_picture': 'face', 'cushion': 'foam', 'board': 'pcb', 'coin_cell': 'cell', 'flex': 'flex', 'screws': 'screw', 'spring_bars': 'bar'}
+import json; PLACE = json.loads(pathlib.Path(os.environ.get('PLACEMENT', HERE.parent / 'electronics' / 'out' / 'placement.json')).read_text()); WHICH.update({'pcb_' + q['name']: q.get('look', 'chip') for q in PLACE['parts']})
 watch = bpy.data.objects.new('watch', None); col.objects.link(watch)
 for n, m in WHICH.items():
     if (n == 'bonded_body') == (SHOT == 'exploded') and n in ('bonded_body',) or SHOT != 'exploded' and n in ('2_body_with_lugs', '3_body', '4_window_frame', '5_front'): continue
@@ -132,7 +133,7 @@ for n, m in WHICH.items():
     if n == 'display_picture': planar_uv(o, 27, 27, 3.0)
     if n == 'mask': planar_uv(o, 34.7, 38.7, 0)
     if n == 'coin_cell':
-        planar_uv(o, 24.5, 24.5, 5.0)
+        planar_uv(o, 24.5, 24.5, PLACE['cell_y'])
         for l_ in o.data.uv_layers.active.data: l_.uv.x = 1 - l_.uv.x
     if n == '1_back': o.location.z -= .003                      # a hair of air between the clear back and the seal
     if n == 'board':                                            # one picture, two halves: top on the left, underside on the right and mirrored
@@ -154,19 +155,19 @@ def bench():
     me = bpy.data.meshes.new('bench'); me.from_pydata([(-60, -60, 0), (60, -60, 0), (60, 60, 0), (-60, 60, 0)], [], [(0, 1, 2, 3)]); o = bpy.data.objects.new('bench', me); col.objects.link(o); me.materials.append(M['plaster'])
 if SHOT not in ('exploded', 'unreal'):
     bench(); world((.15, .153, .158), 1.0, (.33, .34, .355))
-if SHOT in ('hero', 'macro', 'front', 'blend'): watch.location = (0, 0, .002); strap(watch, 1, 0); strap(watch, -1, 0)
+if SHOT in ('hero', 'macro', 'front', 'sim', 'blend'): watch.location = (0, 0, .002); strap(watch, 1, 0); strap(watch, -1, 0)
 def flag(name, loc, look, w, h):                                # a black card: gives the steel dark edges to reflect
     me = bpy.data.meshes.new(name); me.from_pydata([(-w / 2, -h / 2, 0), (w / 2, -h / 2, 0), (w / 2, h / 2, 0), (-w / 2, h / 2, 0)], [], [(0, 1, 2, 3)]); o = bpy.data.objects.new(name, me); col.objects.link(o); o.location = loc; o.rotation_euler = (Vector(look) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); me.materials.append(plain(name, (.004, .004, .004), .9)); o.visible_camera = False; o.visible_shadow = False; o.visible_diffuse = False
 if SHOT in ('hero', 'blend'):
     watch.rotation_euler = (0, 0, math.radians(-24)); area('Key softbox', (-8, 4, 13), (0, 0, .5), 6.5, 1750, (1, .955, .90)); area('Edge strip', (11, 7, 6), (0, 0, 1), 1.6, 620, (.93, .97, 1), 12); flag('Flag front', (4, -15, 1.5), (0, 0, 1), 22, 5); flag('Flag right', (15, -5, 3), (0, 0, 1), 14, 6); camera((4.6, -14.2, 13.2), (.08, -.10, .5), 72, 8, (.4, -1.2, 1.3))
-if SHOT == 'front':
-    area('Key softbox', (-10, 8, 12), (0, 0, 1), 7, 1900, (1, .955, .90)); area('Edge strip', (13, 0, 7), (0, 0, 1), 1.8, 480, (.93, .97, 1), 14); flag('Flag top', (0, 2, 34), (0, 0, 0), 26, 26); camera((0, 0, 27), (0, 0, 0), 80)
+if SHOT in ('front', 'sim'):
+    area('Key softbox', (-10, 8, 12), (0, 0, 1), 7, 1900, (1, .955, .90)); area('Edge strip', (13, 0, 7), (0, 0, 1), 1.8, 480, (.93, .97, 1), 14); flag('Flag top', (0, 2, 34), (0, 0, 0), 26, 26); camera((0, 0, 27), (0, 0, 0), 120 if SHOT == 'sim' else 80)
 if SHOT == 'macro':
     area('Key softbox', (-5, 5, 13), (1, -1, 1), 5, 1300, (1, .955, .90)); area('Edge strip', (12, 2, 5), (1, -1.5, 1), 1.4, 460, (.93, .97, 1), 10); flag('Flag front', (3, -16, 1.2), (1, -1, 1), 22, 4.5); camera((5.6, -9.4, 6.0), (.75, -1.42, 1.1), 98, 8, (1.2, -1.95, 1.45))
 if SHOT == 'back':
-    watch.rotation_euler = (0, math.radians(180), math.radians(20)); watch.location = (0, 0, 1.301); area('Key softbox', (-8, 5, 13), (0, 0, 1), 6.5, 1750, (1, .955, .90)); area('Edge strip', (11, 7, 6), (0, 0, 1), 1.6, 620, (.93, .97, 1), 12); flag('Flag front', (4, -15, 1.5), (0, 0, 1), 22, 5); camera((3.4, -13.2, 13.2), (0, -.05, .6), 80, 9, (0, 0, 1.3))
+    watch.rotation_euler = (0, math.radians(180), math.radians(20)); watch.location = (0, 0, 1.351); area('Key softbox', (-8, 5, 13), (0, 0, 1), 6.5, 1750, (1, .955, .90)); area('Edge strip', (11, 7, 6), (0, 0, 1), 1.6, 620, (.93, .97, 1), 12); flag('Flag front', (4, -15, 1.5), (0, 0, 1), 22, 5); camera((3.4, -13.2, 13.2), (0, -.05, .6), 80, 9, (0, 0, 1.3))
 if SHOT == 'exploded':
-    lift = {'screws': -1.35, '1_back': 0, 'gasket': .75, '2_body_with_lugs': 1.5, 'spring_bars': 1.5, 'coin_cell': 2.8, 'stm32': 3.5, 'flex_socket': 3.5, 'crystal': 3.5, 'motion_sensor': 3.5, 'booster_coil': 3.5, 'board': 3.5, 'cushion': 4.3, '3_body': 5.0, 'display': 6.0, 'display_picture': 6.0, 'flex': 6.0, '4_window_frame': 7.0, 'window': 7.85, 'mask': 7.75, '5_front': 8.8, 'knob_post': 10.9, 'knob': 9.9, 'knob_dot': 9.9, 'knob_magnet': 9.45, 'hall_sensor': 3.5}
+    lift = {'screws': -1.35, '1_back': 0, 'gasket': .75, '2_body_with_lugs': 1.5, 'spring_bars': 1.5, 'coin_cell': 2.8, 'board': 3.5, 'cushion': 4.3, '3_body': 5.0, 'display': 6.0, 'display_picture': 6.0, 'flex': 6.0, '4_window_frame': 7.0, 'window': 7.85, 'mask': 7.75, '5_front': 8.8, 'knob_post': 10.9, 'knob': 9.9, 'knob_dot': 9.9, 'knob_magnet': 9.45, 'knob_spring': 9.2, **{'pcb_' + q['name']: 3.5 for q in PLACE['parts']}}
     for n, z in lift.items(): Y(n).location.z += z
     world((.20, .205, .21), 1.0, (.42, .43, .44)); t = sc.world.node_tree; bg = t.nodes['Background']; b2 = t.nodes.new('ShaderNodeBackground'); b2.inputs[0].default_value = (.60, .597, .585, 1); mx = t.nodes.new('ShaderNodeMixShader'); lp = t.nodes.new('ShaderNodeLightPath'); t.links.new(lp.outputs['Is Camera Ray'], mx.inputs[0]); t.links.new(bg.outputs[0], mx.inputs[1]); t.links.new(b2.outputs[0], mx.inputs[2]); t.links.new(mx.outputs[0], next(n for n in t.nodes if n.type == 'OUTPUT_WORLD').inputs[0])
     area('Key softbox', (-16, -8, 20), (0, 0, 6), 9, 4200, (1, .955, .90)); area('Rim', (15, 12, 12), (0, 0, 6), 4, 1900, (.9, .95, 1), 16); area('Fill', (12, -18, 4), (0, 0, 5), 10, 500)
@@ -195,6 +196,6 @@ if SHOT == 'unreal':                                          # one real-size mo
             uv = me.uv_layers.new(name='UVMap'); nl = len(me.loops); co = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3); vi = np.empty(nl, int); me.loops.foreach_get('vertex_index', vi); pn = np.empty(len(me.polygons) * 3); me.polygons.foreach_get('normal', pn); ax = np.repeat(np.abs(pn.reshape(-1, 3)).argmax(1), 3); q = co[vi] / 3.0; out = np.where((ax == 2)[:, None], q[:, [0, 1]], np.where((ax == 0)[:, None], q[:, [1, 2]], q[:, [0, 2]])); uv.data.foreach_set('uv', out.ravel())
     watch.scale = (.01,) * 3; tris = sum(len(o.data.polygons) for o in col.all_objects if o.type == 'MESH')
     [x.select_set(True) for x in col.all_objects]; bpy.ops.export_scene.gltf(filepath=DEST, export_format='GLB', use_selection=True, export_image_format='JPEG', export_image_quality=90, export_tangents=False); print('triangles', tris, 'bytes', pathlib.Path(DEST).stat().st_size); sys.exit()
-AR = {'hero': (3, 2), 'front': (4, 5), 'macro': (3, 2), 'exploded': (3, 4), 'back': (3, 2), 'blend': (3, 2)}[SHOT]; sc.render.resolution_x = WIDTH; sc.render.resolution_y = WIDTH * AR[1] // AR[0]; sc.render.resolution_percentage = 100; sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - High Contrast'; sc.view_settings.exposure = {'exploded': .25, 'front': .62}.get(SHOT, .42); sc.render.image_settings.file_format = 'PNG'; sc.render.threads_mode = 'AUTO'
+AR = {'hero': (3, 2), 'front': (4, 5), 'sim': (4, 5), 'macro': (3, 2), 'exploded': (3, 4), 'back': (3, 2), 'blend': (3, 2)}[SHOT]; sc.render.resolution_x = WIDTH; sc.render.resolution_y = WIDTH * AR[1] // AR[0]; sc.render.resolution_percentage = 100; sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - High Contrast'; sc.view_settings.exposure = {'exploded': .25, 'front': .62, 'sim': .62}.get(SHOT, .42); sc.render.image_settings.file_format = 'PNG'; sc.render.threads_mode = 'AUTO'
 if SHOT == 'blend': bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=DEST, compress=True)
 else: sc.render.filepath = DEST; bpy.ops.render.render(write_still=True)
