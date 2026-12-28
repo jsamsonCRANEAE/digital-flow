@@ -19,8 +19,9 @@ export function taig(u) {
 const mid = () => 0.5; export const TAIG_K = taig(mid);
 const frame = d => ({ bridge_b: 101.6, bridge_t: 6.35, col_b: 101.6, col_t: 6.35, span: SIZE.tableW * 25.4 + 60 + 101.6, col_h: 300, tip_drop: 190, tip_out: 206, rail_out: 155, yaw: 150, x_rail_s: OPTIONS.bridge[d.bridge].rail, x_block_s: 130, z_over: 180, z_block_s: 130, part_h: 100, y_rail_s: 230, screw_root: 12.9, screw_L: 350, x_screw_L: 330, y_screw_L: 230, z_screw_L: 200, joint_scale: 0.5 * OPTIONS.alu[d.alu].joint });
 const column = d => ({ kind: 'column', col_b: 152.4, col_t: 6.35, col_h: 400, z_over: 180, reach: 241, rail_out: 165, saddle: 60, part_h: 100, x_rail_s: 120, y_rail_s: 200, z_rail_s: 110, z_block_s: 130, screw_root: 12.9, x_screw_L: 330, y_screw_L: 230, z_screw_L: 200, joint_scale: 0.5 * OPTIONS.alu[d.alu].joint, bridge_b: 152.4, bridge_t: 6.35, ...(OPTIONS.frame[d.frame].four ? { col_b: 101.6, y_rail_s: 160, reach: 216 } : {}), ...(OPTIONS.frame[d.frame].drawn ? DRAWN : {}) });
-// Sizes read off the saved 3D design (version 1798434996-e6e3), head halfway up. The riser box adds one more bolted joint.
-const DRAWN = { col_h: 420, z_over: 190, reach: 242, rail_out: 60, x_rail_s: 110, y_rail_s: 212, z_rail_s: 104, z_block_s: 130, saddle: 62, part_h: 75, foot: 2 };
+// Sizes read off the finished 3D design (version 1798436330-beb0), mid travel. The riser box adds one more bolted joint.
+const DRAWN = { col_h: 425, z_over: 175, reach: 242, rail_out: 60, x_rail_s: 90, y_rail_s: 212, z_rail_s: 104, z_block_s: 130, saddle: 71, part_h: 87, foot: 2, x_screw_L: 227, y_screw_L: 110, z_screw_L: 150 };
+const REAL = { X: 11.57, Y: 6.16, Z: 6.97, table: 166 };      // the drawn mill's travels and table
 SPINDLES.router = { ...SPINDLES.small, P: 500, baseHz: 400 };
 const memo = new Map();
 function perform(d) {
@@ -32,8 +33,8 @@ function perform(d) {
 }
 function run(d, sp, jb) {
   for (const k in BASE) if (k !== 'backlash') Object.assign(INPUTS[k], BASE[k]); const W = Math.min(jb === 'router' ? 500 : sp.amps, 930); range('p_small', [W * 0.85, W, W]); if (jb === 'router') range('k_spindle', [18, 36, 54]);      // A: a hand router's nose is softer
-  const belt = jb === 'belt', care = !!OPTIONS.extras[d.extras].care, s = { frame: 'small', spin: jb, stiff: 1, filled: true, mat: 'alu', D: belt ? 8 : 6, rpm: belt ? Math.min(sp.top, 6000) : 18000, fz: 0.03, ap: belt ? 4 : 5, ae: 0.6, calibrated: true, spring: care, gauge: care };
-  const c = X.compliance(s, X.draw()), k = Math.min(1 / c.X, 1 / c.Y, 1 / c.Z) / 1e3, j = plan(s), a = analyse(s, j, true), i = inspect(s, j, a, 400), w = [...i].sort((p, q) => (p.cut ? p.p : 0) - (q.cut ? q.p : 0))[0];
+  const belt = jb === 'belt', care = !!OPTIONS.extras[d.extras].care, s = { frame: 'small', spin: jb, stiff: 1, filled: true, mat: 'alu', D: belt ? OPTIONS.extras[d.extras].D ?? 8 : 6, rpm: belt ? Math.min(sp.top, 6000) : 18000, fz: 0.03, ap: belt ? 4 : 5, ae: 0.6, calibrated: true, spring: care, gauge: care };
+  const c = X.compliance(s, X.draw()), k = Math.min(1 / c.X, 1 / c.Y, 1 / c.Z) / 1e3, j = plan(s), a = analyse(s, j, true), i = inspect(s, j, a, 1500), w = [...i].sort((p, q) => (p.cut ? p.p : 0) - (q.cut ? q.p : 0))[0];
   return { on: jb, k, sizes: a.stop ? 0 : (w.cut ? w.p : 0) * 100, worst: w.name, min: j.total / 60, stop: a.stop && a.stop.why, chatter: a.stop ? 100 : chatterOdds(s, j, a, 'step', 20) * 100 };
 }
 export function price(d) {
@@ -49,8 +50,9 @@ export function odds(d, runs = 3000) {
   all.sort((a, b) => a - b); return { win: win / runs, p10: all[runs * 0.1 | 0], p90: all[runs * 0.9 | 0] };
 }
 export function score(d) {
+  const z = OPTIONS.frame[d.frame].drawn ? REAL : { ...SIZE, table: SIZE.tableW * SIZE.tableD };
   const p = price(d), f = perform(d), sp = OPTIONS.spindle[d.spindle], amps = Math.min(sp.amps, 930) / 0.75 / 0.65 / 120;
-  const g = { price: p.likely < T.price, travel: (OPTIONS.frame[d.frame].drawn ? 11.7 : SIZE.X) > T.travelX_in && SIZE.Y > T.travelY_in && SIZE.Z > T.travelZ_in, table: SIZE.tableW * SIZE.tableD > T.table_in2, power: sp.W > T.power_W, topSpeed: sp.top > T.topSpeed_rpm, lowTorque: sp.low > T.lowTorque_Nm, collet: sp.collet > T.collet_in, screws: 16 > T.screw_mm, stiffness: f.k >= R.stiffnessTimes * TAIG_K, sizes: f.sizes >= R.sizes_pct, chatter: f.chatter <= 5, circuit: amps <= R.maxAmps };
+  const g = { price: p.likely < T.price, travel: z.X > T.travelX_in && z.Y > T.travelY_in && z.Z > T.travelZ_in, table: z.table > T.table_in2, power: sp.W > T.power_W, topSpeed: sp.top > T.topSpeed_rpm, lowTorque: sp.low > T.lowTorque_Nm, collet: sp.collet > T.collet_in, screws: 16 > T.screw_mm, stiffness: f.k >= R.stiffnessTimes * TAIG_K, sizes: f.sizes >= R.sizes_pct, chatter: f.chatter <= 5, circuit: amps <= R.maxAmps };
   if (g.price) { const o = odds(d); g.priceOdds = o.win >= R.costOdds; g.o = o; } else { g.priceOdds = false; g.o = { win: 0, p10: p.low, p90: p.high }; }
   const { o, ...goals } = g; return { d, goals, odds: o, fails: Object.values(goals).filter(x => !x).length, price: p, perf: f, amps };
 }

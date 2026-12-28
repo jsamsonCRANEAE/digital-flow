@@ -1,6 +1,6 @@
 {
- "tried": 1728,
- "passed": 1,
+ "tried": 864,
+ "passed": 2,
  "size": {
   "X": 12,
   "Y": 6.5,
@@ -18,25 +18,25 @@
    "frame": "drawn",
    "alu": "slot",
    "rails": "direct",
-   "screws": "shop",
+   "screws": "direct",
    "motors": "open",
    "spindle": "beltSmall",
    "board": "grblhal",
    "panel": "simple",
    "bridge": "low",
-   "extras": "care"
+   "extras": "big"
   },
   "names": {
    "frame": "The column mill as drawn in 3D",
    "alu": "Bought slotted table, 1/2 in head plate",
    "rails": "Rails from marketplace sellers",
-   "screws": "Ballscrews from US shops",
+   "screws": "Ballscrews from marketplace sellers",
    "motors": "3-axis basic set, as on the Taig",
    "spindle": "ER20 belt spindle plus a small 500 W 12,000 rpm spindle",
    "board": "grblHAL board",
    "panel": "Small box with emergency stop contactor, fuses and filter",
    "bridge": "4 in rail plate",
-   "extras": "Second finishing pass, bore gauged and re-cut"
+   "extras": "The same care, with a 3/8 in cutter in place of 8 mm"
   },
   "goals": {
    "price": true,
@@ -54,12 +54,12 @@
    "priceOdds": true
   },
   "cost": {
-   "low": 1920.6000000000001,
-   "likely": 2739.6000000000004,
-   "high": 4433.400000000001,
-   "win": 0.821,
-   "p10": 2675.5311144532816,
-   "p90": 3412.3812759425446,
+   "low": 1915.1000000000001,
+   "likely": 2680.2000000000003,
+   "high": 4357.5,
+   "win": 0.8703333333333333,
+   "p10": 2628.7197470009583,
+   "p90": 3344.2316720077642,
    "lines": {
     "epoxy": [
      40,
@@ -104,16 +104,22 @@
      "L cable chain $10.95 to $42 each, E cable and sensors"
     ],
     "tube": [
-     200,
-     285,
-     420,
-     "L steel $22.82 and $16.69 a foot, E laser cutting four tubes and freight"
+     210,
+     295,
+     435,
+     "L steel $22.82 and $16.69 a foot, one tube now 3/8 in wall, E laser cutting and freight"
     ],
     "plates": [
-     110,
-     165,
-     260,
-     "E about 23 lb of 1/2 in steel in 5 shapes, 3 bent brackets, no threads"
+     125,
+     190,
+     300,
+     "E about 41 lb of 1/2 in steel, 3 bent brackets, no threads, 27 pieces in all"
+    ],
+    "tnuts": [
+     10,
+     16,
+     26,
+     "E 26 T-nuts and washers"
     ],
     "table": [
      55,
@@ -134,10 +140,10 @@
      "L $45.99 and $51.99 a set, a little more for 500 mm"
     ],
     "ballscrews": [
-     135,
-     250,
-     450,
-     "E"
+     95,
+     145,
+     300,
+     "L $31.26 to $48.40 a set, one at $150"
     ],
     "motors": [
      190,
@@ -178,10 +184,10 @@
   },
   "perf": {
    "on": "belt",
-   "k": 8.692302965904032,
-   "sizes": 95,
+   "k": 9.042051625913077,
+   "sizes": 96.93333333333334,
    "worst": "Bearing bore, H7 fit",
-   "min": 255.38548068813918,
+   "min": 254.78649980665472,
    "stop": null,
    "chatter": 0
   },

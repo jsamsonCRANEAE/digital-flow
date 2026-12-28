@@ -8,7 +8,7 @@ export const OPTIONS = {
     laser: { name: 'Tube cut and holed by a laser shop', cost: { tube: [260, 380, 560, 'E no published price'], plates: [200, 320, 480, 'E laser cut, about 50 holes tapped at $3'] }, tools: [110, 170, 260] },
     home: { name: 'Tube sawn by the supplier, drilled and tapped at home', cost: { tube: [180, 250, 350, 'L scaled by weight from $25 a foot for 6 x 6 x 1/4 in'], plates: [110, 170, 260, 'E laser cut, tapped at home'] }, tools: [260, 390, 560] },
     column: { name: 'Single 6 in column on a bed, cut and holed by a laser shop', column: true, cost: { tube: [150, 230, 340, 'E 6.5 ft of 6 x 6 x 1/4 in at $25 a foot, plus cutting'], plates: [130, 210, 320, 'E laser cut and tapped, no bridge or back plate'] }, tools: [110, 170, 260] },
-    drawn: { name: 'The column mill as drawn in 3D', column: true, drawn: true, cost: { tube: [200, 285, 420, 'L steel $22.82 and $16.69 a foot, E laser cutting four tubes and freight'], plates: [110, 165, 260, 'E about 23 lb of 1/2 in steel in 5 shapes, 3 bent brackets, no threads'] }, tools: [110, 170, 260] },
+    drawn: { name: 'The column mill as drawn in 3D', column: true, drawn: true, cost: { tube: [210, 295, 435, 'L steel $22.82 and $16.69 a foot, one tube now 3/8 in wall, E laser cutting and freight'], plates: [125, 190, 300, 'E about 41 lb of 1/2 in steel, 3 bent brackets, no threads, 27 pieces in all'], tnuts: [10, 16, 26, 'E 26 T-nuts and washers'] }, tools: [110, 170, 260] },
     column4: { name: 'Single 4 in column on a bed, cut and holed by a laser shop', column: true, four: true, cost: { tube: [110, 165, 250, 'E by weight, about $16 a foot plus cutting'], plates: [130, 210, 320, 'E laser cut and tapped'] }, tools: [110, 170, 260] },
     columnHome: { name: 'Single 6 in column on a bed, drilled and tapped at home', column: true, cost: { tube: [130, 190, 270, 'L 6.5 ft at about $25 a foot, plus sawing'], plates: [80, 130, 200, 'E laser cut, tapped at home'] }, tools: [260, 390, 560] },
   },
@@ -27,5 +27,5 @@ export const OPTIONS = {
   board: { linuxcnc: { name: 'LinuxCNC card', cost: { board: [150, 170, 220, 'L $150'] } }, grblhal: { name: 'grblHAL board', cost: { board: [58, 65, 125, 'L $27.99 plus $31.50'] } } },
   panel: { full: { name: 'Full cabinet with safety relay', cost: { panel: [330, 455, 700, 'E'] } }, simple: { name: 'Small box with emergency stop contactor, fuses and filter', cost: { panel: [120, 167, 250, 'L box $31 to $73, contactor $24 to $52, stop button $13 to $38, E fuses, cords, terminals'] } } },
   bridge: { low: { name: '4 in rail plate', rail: 80, cost: {} }, tall: { name: '6 in rail plate on the 4 in bridge', rail: 120, cost: { railplate: [10, 20, 35, 'E'] } } },
-  extras: { none: { name: 'Single finishing pass', cost: {} }, care: { name: 'Second finishing pass, bore gauged and re-cut', cost: {}, care: true } },
+  extras: { none: { name: 'Single finishing pass', cost: {} }, care: { name: 'Second finishing pass, bore gauged and re-cut', cost: {}, care: true }, big: { name: 'The same care, with a 3/8 in cutter in place of 8 mm', cost: {}, care: true, D: 9.525 } },
 };
