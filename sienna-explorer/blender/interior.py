@@ -320,7 +320,23 @@ ys = BP[1] - .004
 stop_ = (U(cyl((.519, ys, .834), (.553, ys, .834), .0050, n=14), cyl((.533, ys, .834), (.538, ys, .834), .0095, n=6), cyl((.541, ys, .834), (.546, ys, .834), .0095, n=6)), U(cyl((.5005, ys, .834), (.520, ys, .834), .0030, n=10), cyl((.546, ys, .834), (.560, ys, .834), .0100, n=18)), plug((.559, ys, .834), (.3, 0, 1), (1, 0, 0), .012, .010, .016))      # stop lamp switch with its lock nuts
 cb = U(turn([(0, 0), (.0125, 0), (.0125, .003), (.0085, .004), (.0085, .013), (.0045, .016), (0, .016)], (.3440, -.3435, .847), (1, 0, 0), 20))
 N('pedals', 'Pedals', [(U(bk, ped, gb), 'dark_steel'), (U(rod_, spr, ga, cyl((.355, -.3435, .847), (.374, -.344, .849), .0014, n=8)), 'steel'), (U(stop_[0], rbox((.541, -.388, .553), (.004, .078, .046), .0018, 6, R=Rp)), 'dark_steel'), (U(stop_[1], stop_[2][0]), 'white'), (stop_[2][1], 'loom'), (U(tread((.541, -.388, .553), .095, .054, 5, Rp, .010), tread(V(.555, -.245, .545) + Rp @ V(.001, 0, 0), .050, .115, 9, Rp)), 'rubber'), (U(gpad, cb), 'black')],
-  (.02, -.05, .98), tol=.0009, n=3250, fn='Accelerator and brake. The parking brake pedal sits further left.', seats={0: [(.3465, BP[1] - .050, .897), (.3465, BP[1] + .050, .897), (.3465, -.351, .752), (.3465, -.243, .780)]})
+  (.02, -.05, .98), tol=.0009, n=3250, fn='Accelerator and brake. The parking brake has a pedal of its own, further left.', seats={0: [(.3465, BP[1] - .050, .897), (.3465, BP[1] + .050, .897), (.3465, -.351, .752), (.3465, -.243, .780)]})
+# parking brake pedal (Toyota 46200-08020): a pressed bracket on the firewall, the pedal's arm on its pivot, and a toothed sector that holds it. The cable hangs in front of the pivot, so pressing the pad pulls it up
+QP, QY = V(.4520, 0, .8000), -.6550
+qdisc = lambda r, y0, y1, n=28: cyl((QP[0], y0, QP[2]), (QP[0], y1, QP[2]), r, n=n)
+qside = ext(outline([(.3445, .7060), (.3445, .8860), (.3900, .8860), (.4700, .8420), (.4900, .8080), (.4820, .7700), (.4300, .7280), (.3900, .7060)], .008), QY - .0240, QY - .0215, 'xz') - ext(outline([(.3640, .7700), (.3640, .8560), (.4000, .8480), (.4100, .8000), (.3960, .7600)], .010), QY - .04, QY, 'xz')
+qbr = U(qside, box((.3457, QY - .0010, .7960), (.0024, .0460, .1800)), box((.4000, QY - .0110, .7270), (.0300, .0250, .0024)) - cyl((.402, QY, .70), (.402, QY, .75), .0045, n=14))
+qbolt = [V(.3469, QY + .0060, z) for z in (.7240, .8020, .8700)]
+qbr -= U([cyl(q - V(.02, 0, 0), q + V(.02, 0, 0), .0046, n=14) for q in qbolt])
+qpath = [((.3980, .8060), .0090), ((.4520, .8000), .0170), ((.4740, .7450), .0125), ((.5200, .6700), .0120), ((.5700, .6180), .0110)]
+qarm = U([M.batch_hull([cyl((x, QY - .0030, z), (x, QY + .0030, z), r, n=20) for (x, z), r in (a, b)]) for a, b in zip(qpath[:-1], qpath[1:])])
+qsec = (ext(outline([(QP[0] + r * math.cos(math.radians(a)), QP[2] + r * math.sin(math.radians(a))) for a, r in [(20 + i * 3, .0480 - .0032 * (i % 2)) for i in range(31)]] + [(QP[0], QP[2])]), QY - .0110, QY - .0075, 'xz'))
+Rq = rot('y', -38)
+qpaw = M.batch_hull([cyl((.4760, QY - .0110, .8480), (.4760, QY - .0070, .8480), .0070, n=16), cyl((.4640, QY - .0110, .8490), (.4640, QY - .0070, .8490), .0035, n=12)]) + cyl((.4300, QY - .0220, .8390), (.4300, QY - .0070, .8390), .0030, n=12)
+N('parking_pedal', 'Parking brake pedal', [(U(qbr, qarm, qsec, rbox((.5810, QY, .6090), (.0040, .0420, .0580), .0018, 6, R=Rq)), 'dark_steel'),
+                                            (U(qdisc(.0070, QY - .0260, QY + .0080), qdisc(.0125, QY - .0285, QY - .0240, 6), qdisc(.0125, QY + .0035, QY + .0065), qpaw, cyl((.3980, QY - .0080, .8060), (.3980, QY + .0080, .8060), .0040, n=14), pipe([(.3980, QY + .0060, .8060), (.4000, QY + .0050, .7800), (.4020, QY, .7500), (.4020, QY, .7280)], .0016, 6, 3), cyl((.402, QY, .7215), (.402, QY, .7330), .0070, n=6), coil(QP + V(0, QY + .0070, 0), QP + V(0, QY + .0230, 0), .0105, .0012, 6, 4, 9)), 'steel'),
+                                            (tread((.5835, QY, .6090), .0480, .0640, 4, Rq), 'rubber')],
+  (.02, -.05, .98), tol=.0009, n=2600, fn='Pressing it pulls the cable to the rear shoes. A toothed sector holds it down.', note='After Toyota’s own drawing (46200-08020), which has no scale. It ships in a box of 16.5 x 9.5 x 5.6 inches. Its place left of the brake pedal is estimated.', seats={0: qbolt})
 # ---- seats ------------------------------------------------------------------------------------------------------
 Rb = rot('y', 20)
 

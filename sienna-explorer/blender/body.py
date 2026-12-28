@@ -389,7 +389,8 @@ fz_ = lambda x: float(np.interp(x, *zip(*floor_poly)))
 plugs = both(U([turn([(0, -.0105), (.0145, -.0105), (.0150, 0), (.0205, 0), (.0190, .0026), (.0125, .0030), (.0115, .0010), (0, .0010)], (x, y, fz_(x)), (0, 0, 1), 12) for x, y in drain]))
 # rear end panel: closes the cabin off ahead of the bumper bar and folds back over it to the shell
 endp = (box((3.86, 0, .4860), (.163, 1.166, .108)) - box((3.87, 0, .4838), (.1785, 1.1616, .108))) ^ level(.0395)
-P('floor', 'Floor pan', 'Body', [(U(slim(floor_m, 3300), endp), 'undercoat'), (plugs, 'rubber')], ex=(0, 0, .55), fn='Ribbed steel floor. The center tunnel gives the exhaust and brake lines room.')
+pbh, pbd = V(.5084, -.5880, .4599), V(.0380, .0306, -.0280) / np.linalg.norm((.0380, .0306, -.0280))       # where the front parking brake cable goes through the floor, with its grommet
+P('floor', 'Floor pan', 'Body', [(U(slim(floor_m, 3300), endp) - cyl(pbh - pbd * .04, pbh + pbd * .04, .0125, n=20), 'undercoat'), (U(plugs, turn([(.0062, -.0120), (.0120, -.0120), (.0160, -.0060), (.0160, .0060), (.0120, .0120), (.0062, .0120)], pbh, pbd, 20)), 'rubber')], ex=(0, 0, .55), fn='Ribbed steel floor. The center tunnel gives the exhaust and brake lines room.')
 def hat_(st, across=False, lip=0, t=.0022, f=.013):
     """Pressed hat section with its open side welded up to the floor. st: (along, side, side, top, bottom) at each bend; across runs it from side to side; the welding flange starts at bend number lip. Returns the sheet and its hollow."""
     at = lambda u, v, z: (v, u, z) if across else (u, v, z)
@@ -457,7 +458,8 @@ cross = ext(rc - outline([(3.2872, .48), (3.2872, .4150), (3.2900, .4124), (3.43
 cross = cross - U([cyl((3.300, .235 + s * .036, .40), (3.300, .235 + s * .036, .42), .0045, n=12) for s in (-1, 1)], [cyl((3.365, y, .40), (3.365, y, .42), .013, n=16) for y in (-.06, .06, -.40, .40)]) + U([cyl((3.300, .235 + s * .036, .4120), (3.300, .235 + s * .036, .4190), .0085, n=6) - cyl((3.300, .235 + s * .036, .40), (3.300, .235 + s * .036, .43), .0045, n=12) for s in (-1, 1)])
 (rail_r, core_r), (rail_l, _) = rail_(1), rail_(-1)
 cross -= both(core_r)
-rails = U(rail_r, mirror(rail_l - pbslot), strapb, arch_, cross, box((-.115, .5068, .518), (.085, .0348, .002))) - ribs
+ctab = U([box((x, -.0486, .3610), (.024, .0038, .1500)) for x in (2.902, 3.048)], [box((x, -.0400, .4350), (.024, .0210, .0030)) for x in (2.902, 3.048)]) - U([cyl((x, -.06, .300), (x, -.03, .300), .0036, n=12) for x in (2.902, 3.048)])      # two tabs under the floor for the charcoal canister
+rails = U(rail_r, mirror(rail_l - pbslot), strapb, arch_, cross, ctab, box((-.115, .5068, .518), (.085, .0348, .002))) - ribs
 P('rails', 'Frame rails and cross members', 'Body', [(rails, 'undercoat')], ex=(0, 0, .30), fn='Pressed hat sections welded up to the floor. Subframe, rear axle, springs, fuel tank and both bumper bars mount to them.', note='Section sizes and routing are estimated around the parts they carry. The left rail steps out by 41 mm beside the gearbox: Toyota’s section of the A541E (40-1, D07436) puts the gearbox’s end 438 mm from the engine, good to 8 mm, and with the engine where it stands here a straight rail would leave no room.')
 wbead = lambda y: rev([(.408, y - .012), (.412, y - .012), (.4155, y - .007), (.4155, y + .007), (.412, y + .012), (.408, y + .012)], (WHEELBASE, 0, .334), (0, 1, 0), 48)
 wh = U(wellr(WHEELBASE), [wbead(y) ^ box((WHEELBASE, .7, .80), (1, .6, .50)) for y in (.58, .67, .76)], U([hull(*[cyl((WHEELBASE + r * math.cos(t), y, .334 + r * math.sin(t)), (WHEELBASE + r * math.cos(t), .505, .334 + r * math.sin(t)), w, n=8) for r in (.20, .355) for y, w in ((.4935, .0085), (.4990, .0150))]) for t in np.radians((28, 59, 90, 152))]) ^ box((WHEELBASE, .7, .87), (1, .6, .80)))
@@ -479,8 +481,9 @@ grom_ = U([turn([(.0095, -.002), (.0135, -.002), (.0185, .000), (.0185, .002), (
           rev([(.0315, .008), (.0335, .008), (.0460, .008), (.0460, .0125), (.0350, .0140), (.0340, .0320), (.0360, .0340), (.0340, .0370), (.0315, .0365)], (.3350, -.360, .5920), (1, 0, 0), 32),
           [turn([(0, 0), (.0190, 0), (.0190, -.0020), (.0120, -.0035), (0, -.0035)][::-1], (.3350, y, .605), (1, 0, 0), 20) + cyl((.334, y, .605), (.343, y, .605), .0140, n=20) for y in (.10, .46)])
 P('firewall', 'Firewall', 'Body', [(slim(U(fw, fw_r) - gaps + (ledge ^ level(.03)) + both(shelf), 1720), 'primer'), (slim(grom_, 1300), 'rubber')], ex=(0, 0, .55), fn='Separates engine from cabin and carries the pedals, brake booster and heater pipes.', note='Openings are placed to match what passes through them. The pressed ribs are estimated.')
-tower = rev([(.085, 0), (.100, 0), (.105, -.010), (.112, -.26), (.140, -.34), (.140, -.35), (.106, -.26), (.099, -.014), (.085, -.012)], (.054, .655, .858), (0, 0, 1), 48)
-apron = U(rbox((-.215, .714, .660), (.93, .010, .30), .004), rbox((-.215, .625, .513), (.93, .180, .008), .003), tower, rbox((-.22, .728, .800), (1.02, .030, .05), .010)) - cyl((.054, .655, .56), (.054, .655, .95), .084, n=40)
+tower = rev([(.0370, 0), (.100, 0), (.105, -.010), (.112, -.26), (.140, -.34), (.140, -.35), (.106, -.26), (.099, -.014), (.097, -.0078), (.0370, -.0078)], (.054, .655, .858), (0, 0, 1), 48)
+tower -= U([cyl((.054 + .0500 * math.sin(a), .655 + .0500 * math.cos(a), .84), (.054 + .0500 * math.sin(a), .655 + .0500 * math.cos(a), .87), .0052, n=14) for a in np.radians((30, 150, 270))])        # the strut mount's hub and its three studs come up through here
+apron = U(rbox((-.215, .714, .660), (.93, .010, .30), .004), rbox((-.215, .625, .513), (.93, .180, .008), .003), tower, rbox((-.22, .728, .800), (1.02, .030, .05), .010)) - cyl((.054, .655, .56), (.054, .655, .8500), .0965, n=48)
 behind_lamp = both(hl) - level(.068)                           # room for the headlights: the frame passes behind them
 apron = (apron ^ level(.02) - cyl((0, .54, .334), (0, 1.1, .334), .404, n=96)) - behind_lamp
 apron = max(apron.decompose(), key=lambda c: c.volume())

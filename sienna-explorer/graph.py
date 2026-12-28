@@ -100,6 +100,7 @@ step('solids', py('tests/test_solids.py', *(f'{IMPORT}/{f}.glb' for f in ('van',
 for t, more in (('paint', ['data/factory/*.json', 'blender/paintshop/*.py']), ('paint_shop', ['data/factory/*.json', 'blender/paintshop/*.py']), ('plant', ['data/factory/*.json', 'blender/*.py']), ('engine_book', ['data/engine/*'])):
     step(t.replace('_', ' ') + ' rules', py(f'tests/test_{t}.py'), more, py=f'tests/test_{t}.py', check=True)
 step('torques', py('tests/test_torque.py'), ['web/assets/service.json', 'web/assets/lab.json', 'blender/engine_van.py'], py='tests/test_torque.py', check=True)
+step('boxes', py('tests/test_boxes.py'), [*{f for m in MODS for f in pulls(f'blender/{m}.py')}, 'data/engine/in_van.json', 'data/boxes.json', 'web/assets/numbers.json'], py='tests/test_boxes.py', cores=2, check=True)
 step('order of work', py('tests/test_order.py'), ['web/assets/service.json'], py='tests/test_order.py', check=True)
 step('surface', ['node', 'tests/surface.test.js'], ['web/js/*.js', 'blender/surface.py', 'tests/surface.test.js', 'unreal/SiennaTwin/Content/Python/twin_look.py'], check=True, needs='DXC')
 step('reach', py('tests/reach.py'), [f'{IMPORT}/van.glb', f'{IMPORT}/twin.json'], py='tests/reach.py', check=True, slow=True, cores=2)

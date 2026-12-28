@@ -264,6 +264,7 @@ for c, (x, y, s) in CORNERS.items():
         P(f'shoes_{c}', f'Brake shoes and wheel cylinder, {cname[c]}', B_, fix(drum_brake), ex=(0, .56 * s, 0), fn='Hydraulic cylinder forces two lined shoes against the drum. The parking brake works these too.', src='pub', note='Shoes drawn 47 mm wide for the 250 mm drum, per parts catalogs. The cylinder, springs and adjuster follow the usual layout and are not checked against a drawing.', seats=spots(shoe_seats))
 
 # ---- front suspension (right side, then mirrored) ---------------------------------------------------------------
+MSR = .0500                                   # the strut mount's three studs stand this far from its middle
 top, low = V(.054, .655, .850), V(.006, TRF - .1405, WZ + .150)         # 10 mm clear of the tire's inner sidewall
 d = (top - low) / np.linalg.norm(top - low)
 ax = lambda t: low + d * t                                                                   # a point on the strut's axis
@@ -292,15 +293,15 @@ damper = U(turn([(0, .034), (.0180, .034), (.0235, .039), (.0235, .206), (.0218,
            U(box(hoseb - V(.0330, 0, 0), (.0300, .0220, .0026)), box(hoseb - V(.0467, 0, .0060), (.0026, .0220, .0146))) - cyl(hoseb - V(.0350, 0, .01), hoseb - V(.0350, 0, -.01), .0062, n=10),
            U(box((.0530, .6482, .560), (.0360, .0035, .0320)), box((.0330, .6524, .560), (.0040, .0110, .0320))) - cyl((.0580, .63, .560), (.0580, .67, .560), .0052, n=10))
 LR('strut_f', 'Front strut damper', S_, [(damper, 'dark_steel'), (cyl(ax(.21), ax(.346), .010, n=16) + cyl(ax(.34), top + d * .0240, .0060, n=12), 'chrome'), (U(ruff(ax(.236), ax(.338), .0195, .0180, 6, 14, .32), turn([(.0585, .2012), (.0745, .2030), (.0745, .2070), (.0585, .2070)], low, d, 20)), 'rubber')],
-   ex=(-.10, .30, .30), fn='Shock absorber and upper steering pivot in one unit (MacPherson strut).', seats={0: [p + V(.0145, 0, 0) for p in hold2], 1: [top + V(.062 * math.sin(a), .062 * math.cos(a), 0) for a in np.radians((30, 150, 270))]})
+   ex=(-.10, .30, .30), fn='Shock absorber and upper steering pivot in one unit (MacPherson strut).', seats={0: [p + V(.0145, 0, 0) for p in hold2], 1: [top + V(MSR * math.sin(a), MSR * math.cos(a), .0085) for a in np.radians((30, 150, 270))]})
 LR('spring_f', 'Front coil spring', S_, [(spring(ax(.2137), top - d * .0378, .066, .0066, 4.2), 'dark_steel')], ex=(.18, .52, .46), fn='Carries the front corner of the van.')
-# strut mount: pressed cup with three studs, rubber round a steel sleeve, bearing and upper spring seat under it
-mstud = [top + V(.062 * math.sin(a), .062 * math.cos(a), 0) for a in np.radians((30, 150, 270))]
+# strut mount: round pressed cup with a tall hub and three studs near its rim (Toyota's drawing of 48603-08010), rubber round a steel sleeve; bearing and upper spring seat under it. Both sides ship in boxes of 5.3 x 5 x 2.2 in, so the cup is at most 135 mm across
+mstud = [top + V(MSR * math.sin(a), MSR * math.cos(a), 0) for a in np.radians((30, 150, 270))]
 LR('mount_strut', 'Strut mount', S_, [
-    (U(turn([(.0285, .0030), (.0315, .0030), (.0315, .0105), (.0370, .0105), (.0440, -.0028), (.0780, -.0028), (.0815, -.0080), (.0838, -.0080), (.0800, 0), (.0460, 0), (.0390, .0135), (.0285, .0135)], top, n=26), turn([(.0540, -.0250), (.0600, -.0290), (.0750, -.0290), (.0800, -.0350), (.0822, -.0340), (.0775, -.0262), (.0600, -.0262), (.0520, -.0190), (.0480, -.0190), (.0480, -.0215)], top, d, 24)), 'dark_steel'),
-    (U(turn([(.0110, .0100), (.0300, .0100), (.0300, .0040), (.0360, -.0010), (.0480, -.0030), (.0480, -.0085), (.0110, -.0120)], top, n=20), turn([(.0585, -.0290), (.0740, -.0290), (.0740, -.0310), (.0585, -.0310)], top, d, 20)), 'rubber'),
-    (U(turn([(.0063, -.0200), (.0120, -.0200), (.0120, .0135), (.0185, .0135), (.0185, .0160), (.0063, .0160)], top, d, 14), turn([(.0100, -.0080), (.0490, -.0080), (.0500, -.0120), (.0500, -.0200), (.0100, -.0200)], top, d, 20), [cyl(p - V(0, 0, .0035), p + V(0, 0, .0105), .0040, n=8) for p in mstud]), 'steel')],
-   ex=(0, .40, .78), fn='Rubber-isolated bearing at the top of the strut.', seats={0: [top + V(0, .0838, -.0078)], 1: [top + d * .0160]})
+    (U(turn([(.0245, .0140), (.0245, .0165), (.0262, .0185), (.0282, .0185), (.0302, .0160), (.0302, .0020), (.0322, 0), (.0590, 0), (.0625, -.0030), (.0625, -.0150), (.0600, -.0150), (.0600, -.0040), (.0580, -.0026), (.0300, -.0026), (.0276, .0010), (.0276, .0140)], top, n=40), turn([(.0540, -.0250), (.0600, -.0290), (.0750, -.0290), (.0800, -.0350), (.0822, -.0340), (.0775, -.0262), (.0600, -.0262), (.0520, -.0190), (.0480, -.0190), (.0480, -.0215)], top, d, 24)), 'dark_steel'),
+    (U(turn([(.0110, .0100), (.0274, .0130), (.0274, .0010), (.0300, -.0028), (.0560, -.0028), (.0560, -.0079), (.0110, -.0120)], top, n=32), turn([(.0585, -.0290), (.0740, -.0290), (.0740, -.0310), (.0585, -.0310)], top, d, 20)), 'rubber'),
+    (U(turn([(.0063, -.0200), (.0120, -.0200), (.0120, .0135), (.0185, .0135), (.0185, .0160), (.0063, .0160)], top, d, 14), turn([(.0100, -.0080), (.0490, -.0080), (.0500, -.0120), (.0500, -.0200), (.0100, -.0200)], top, d, 20), [cyl(p - V(0, 0, .0035), p + V(0, 0, .0230), .0040, n=10) for p in mstud]), 'steel')],
+   ex=(0, .40, .78), fn='Rubber-isolated bearing at the top of the strut.', seats={0: [top + V(0, .0822, -.0340)], 1: [top + d * .0160]})
 # lower arm: forged L with pockets, bushing across at the front, big upright bushing behind, ball joint bolted under the outer end
 BJ = V(0, TH - .092, .232)
 armz = lambda y: .262 - (y - .395) * .1067
@@ -440,24 +441,27 @@ P('inter_shaft', 'Intermediate shaft', 'Transmission', [
   ex=(.15, .34, -.20), tag='spin', fn='Extends the right output past the engine so both axles are nearly equal in length.', note='Ends where Toyota’s standard length of the right shaft puts it (ACRM033V2 30-2). The seal at the gearbox runs on 40 mm: read from sellers’ lists, not from Toyota. Bearing size estimated. Its bolt (32 N·m, always a new one) and the snap ring sit in the bearing bracket.', seats={0: [(DX, .2390 + SLIP, DZ - .0480)], 1: [(DX, .2477 + SLIP, DZ + .0360)]})
 PARTS['inter_shaft']['ways'] = [V(0, 0, -1), V(0, 1, 0), V(0, 0, -1)]
 
-# open-bottomed pressed beam with a torsion bar inside, boxed trailing arms, spring pans and spindle plates; swings on two big front bushings
+# open-bottomed pressed beam with a torsion bar inside, round trailing arms, spring pans and hub plates; swings on two big front bushings. Shape after Toyota's drawing of 42110-08010
 SH0, SH1, PV = V(3.000, .600, .300), V(2.965, .600, .692), V(2.42, .620, .335)               # shock eyes and beam pivot
 hat = outline([(2.545, .290), (2.560, .354), (2.576, .375), (2.624, .375), (2.640, .354), (2.655, .290)])
 hat = hat.offset(-.010, m3.JoinType.Round, 2., 12).offset(.010, m3.JoinType.Round, 2., 12)
 beam_ = ext(hat - off(hat, -.0055) - outline([(2.5, .20), (2.7, .20), (2.7, .298), (2.5, .298)]) - outline([(2.5535, .28), (2.6465, .28), (2.6465, .312), (2.5535, .312)]), -.590, .590, 'xz')
-arm_ = U([M.batch_hull(q) for q in (
-    [cyl(PV - V(0, .026, 0), PV + V(0, .020, 0), .030, n=16), rbox((2.515, .612, .338), (.05, .050, .062), .010, 6)], [rbox((2.515, .612, .338), (.05, .050, .062), .010, 6), rbox((2.640, .606, .335), (.09, .056, .086), .012, 6)],
-    [rbox((2.640, .606, .335), (.09, .056, .086), .012, 6), rbox((2.790, .622, .332), (.10, .056, .084), .012, 6)], [rbox((2.790, .622, .332), (.10, .056, .084), .012, 6), rbox((2.900, .674 + HO, WZ), (.086, .036, .088), .010, 6)],
-    [box((2.900, .688 + HO, WZ), (.090, .008, .090)), cyl((2.900, .719 + HO, WZ), (2.900, .722 + HO, WZ), .0500, n=20)], [cyl((2.900 + a * .036, .7200 + HO, WZ + b * .036), (2.900 + a * .036, THR - .0730, WZ + b * .036), .0175, n=10) for a in q2 for b in q2],
+arc_ = [((2.440, .6170, .3345), .0270), ((2.530, .6090, .3380), .0320), ((2.640, .6050, .3400), .0370), ((2.760, .6180, .3400), .0400), ((2.850, .6480 + HO * .7, .3380), .0410), ((2.892, .6740 + HO, .3360), .0410)]      # the arm's middle line and its radius there
+ball = lambda c, r: place(M.sphere(r, 28), V(*c), np.eye(3))
+arm_ = U([M.batch_hull([ball(*a), ball(*b)]) for a, b in zip(arc_[:-1], arc_[1:])]).trim_by_plane((0, -1, 0), -(.6900 + HO))
+arm_ += U([M.batch_hull(q) for q in (
+    [rbox((2.900, .688 + HO, WZ), (.124, .008, .112), .0030, 6), cyl((2.900, .719 + HO, WZ), (2.900, .722 + HO, WZ), .0500, n=20)], [cyl((2.900 + a * .036, .7200 + HO, WZ + b * .036), (2.900 + a * .036, THR - .0730, WZ + b * .036), .0175, n=10) for a in q2 for b in q2],
     [cyl((2.79, .545, .3180), (2.79, .545, .3465), .046, n=16), rbox((2.79, .600, .330), (.110, .040, .050), .008, 6)],
-    [rbox((2.895, .600 + HO / 2, .322), (.045, .110 + HO, .044), .008, 6)], [rbox((2.895, .564, .322), (.045, .036, .044), .008, 6), cyl((SH0[0], .5475, SH0[2]), (SH0[0], .5760, SH0[2]), .0190, n=14)])])
+    [rbox((2.895, .600 + HO / 2, .322), (.045, .110 + HO, .044), .008, 6)], [rbox((2.895, .5608, .322), (.045, .030, .044), .008, 6), cyl((SH0[0], .5475, SH0[2]), (SH0[0], .5760, SH0[2]), .0190, n=14)])])
+gus = outline([(2.6300, .590), (2.6300, .470), (2.6600, .456), (2.7700, .470), (2.8500, .510), (2.8600, .590)], .010)
+arm_ += U(ext(gus, .3180, .3215, 'xy'), ext(gus - off(gus, -.0035), .3070, .3215, 'xy') ^ box((2.80, .52, .31), (.24, .13, .06)), cyl((2.7052, .6113, .2902), (2.7052, .6113, .3150), .0140, n=16))      # sheet that ties arm, beam and spring seat together, its rear edge turned down; and the boss for the parking brake cable's clip
 arm_ += U(cyl(PV - V(0, .035, 0), PV + V(0, .035, 0), .0365, n=24), turn([(0, 0), (.0400, 0), (.0460, .0100), (.0690, .0085), (.0735, .0200), (.0760, .0200), (.0745, .0050), (.0480, -.0020), (.0440, .0140), (.0180, .0160), (0, .0160)], (2.79, .545, .345), n=20), ext([(2.640, .3730), (2.640, .3000), (2.712, .3000)], .5735, .5775, 'xz'))
 arm_ -= U(cyl(PV - V(0, .04, 0), PV + V(0, .04, 0), .0315, n=24), cyl((2.900, .60, WZ), (2.900, .82, WZ), .0340, n=24), [cyl((2.900 + a * .0325, .70 + HO, WZ + b * .0325), (2.900 + a * .0325, .76 + HO, WZ + b * .0325), .0050, n=8) for a in q2 for b in q2], cyl((2.79, .545, .3556), (2.79, .545, .3900), .0700, n=20) - cyl((2.79, .545, .3), (2.79, .545, .4), .0470, n=16))
 hang = U(box((2.420, .6810, .3688), (.150, .0420, .0036)), M.batch_hull([box((2.420, .6620, .3688), (.100, .0040, .0036)), cyl(PV + V(0, .0400, 0), PV + V(0, .0440, 0), .0200, n=14)])) - U([cyl((2.420 + q * .054, .683, .3), (2.420 + q * .054, .683, .4), .0039, n=10) for q in q2])
 P('torsion_beam', 'Rear axle beam', S_, [(U(beam_, both(U(arm_, hang)), cyl((2.60, -.60, .330), (2.60, .60, .330), .011, n=14)), 'dark_steel'),
                                          (both(U(cyl(PV - V(0, .033, 0), PV + V(0, .033, 0), .0316, n=24) - U([ext([(q * x, z) for x, z in sector(.0165, .0255, 48, 5)], .5, .7, 'xz').translate([PV[0], 0, PV[2]]) for q in q2]), turn([(.0475, .0070), (.0660, .0072), (.0660, .0105), (.0475, .0105)], (2.79, .545, .345), n=14))), 'rubber'),
                                          (both(U(cyl(PV - V(0, .039, 0), PV + V(0, .0385, 0), .0110, n=14), cyl(PV + V(0, .04, 0), PV + V(0, .0525, 0), .0098, n=6))), 'steel')],
-  ex=(0, 0, .12), fn='One flexible beam links both rear wheels and twists to act as the roll bar.', note='Layout is assumed from typical Toyota practice; not confirmed in a 2003 source.',
+  ex=(0, 0, .12), fn='One flexible beam links both rear wheels and twists to act as the roll bar.', note='Shape after Toyota’s own drawing of this beam (42110-08010): open beam, round arms, large hub plates. Its proportions agree with this model within about 8 percent: in the drawing the arms are some 40 mm shorter.',
   seats={0: [(2.420 + q * .054, s * .683, .3670) for s in q2 for q in q2]})
 LR('spring_r', 'Rear coil spring', S_, [(spring((2.79, .545, .3622), (2.79, .545, .575), .056, .0065, 5.0), 'dark_steel')], ex=(-.10, .16, .34), fn='Carries the rear corner of the van and its cargo.')
 sd = (SH1 - SH0) / np.linalg.norm(SH1 - SH0)
@@ -493,7 +497,7 @@ def clip(p, u, h):
 
 
 # both cables stay left of the exhaust, dip under the beam behind the tank and are clipped under the trailing arms
-P('parking_cable', 'Parking brake cables', B_, [(U(pipe([(.55, -.55, .42), (.572, -.528, .4135), (.602, -.496, .3985), (.67, -.463, .387), (.78, -.400, .3775), (.9, -.33, .3775), (1.00, -.2935, .3615), (1.06, -.272, .3615), (1.25, -.205, .372), (1.6, -.10, .3665), (1.7, -.103, .3655), (2.2, -.14, .366), (2.34, -.152, .362), (2.45, -.24, .328), (2.56, -.38, .286), (2.6915, -.6205, .2800), (2.77, -.705 - HO * .6, .298), (2.808, -.7345 - HO, .322)], .005, 6, 3),
+P('parking_cable', 'Parking brake cables', B_, [(U(pipe([(.402, -.655, .7212), (.402, -.655, .690), (.407, -.652, .620), (.436, -.638, .555), (.500, -.596, .468), (.55, -.55, .42), (.572, -.528, .4135), (.602, -.496, .3985), (.67, -.463, .387), (.78, -.400, .3775), (.9, -.33, .3775), (1.00, -.2935, .3615), (1.06, -.272, .3615), (1.25, -.205, .372), (1.6, -.10, .3665), (1.7, -.103, .3655), (2.2, -.14, .366), (2.34, -.152, .362), (2.45, -.24, .328), (2.56, -.38, .286), (2.6915, -.6205, .2800), (2.77, -.705 - HO * .6, .298), (2.808, -.7345 - HO, .322)], .005, 6, 3),
                                                   pipe([(1.7, -.094, .3655), (2.2, -.1245, .366), (2.36, -.134, .363), (2.45, -.15, .328), (2.55, -.08, .286), (2.62, .25, .283), (2.6915, .6205, .2800), (2.77, .705 + HO * .6, .298), (2.808, .7345 + HO, .322)], .005, 6, 3)), 'rubber'),
                                                (U([clip(*c) for c in cl_], rbox(eq, (.040, .034, .011), .003, 6), cyl(eq - V(.050, 0, 0), eq, .0040, n=8), cyl(eq - V(.032, 0, 0), eq - V(.024, 0, 0), .0072, n=6)), 'steel')],
   ex=(0, 0, .16), fn='Pull the rear shoes on mechanically, independent of the hydraulics.', seats={0: [V(*p) + V(*u) * .0165 + V(0, 0, h - .0015) for p, u, h in cl_]})
@@ -671,13 +675,25 @@ X('fuel_filler', 'Fuel filler neck', [
   seats={0: [cp[i] + V(.004, .0280, .003) for i in (18, 22)], 1: mouth})
 FEED_ = eport('fuel_connector', (.0105, -.0004, .0942))[0]                 # open end of the connector on the engine's own fuel pipe (blender/lab/fuel.py)
 X('fuel_lines', 'Fuel lines', [(U(pipe([(1.785, .36, .372), (1.71, .21, .374), (1.60, .147, .373), (.62, .147, .381), (.533, .110, .383), (.492, .045, .410), (.455, -.08, .428), (.392, -.150, .462), (.336, -.20, .52), (.3292, -.19, .585), (.312, -.17, .6954), *[(x, y + SLIP * w, z) for x, y, z, w in ((.28, -.18, .7363, .2), (.21, -.19, .7578, .5), (.12, -.205, .76, .8), (.02, -.21, .765, 1), (-.03, -.195, .7665, 1))], FEED_ + (0, -.024, 0), FEED_], .0042, 7, 3), pipe([(1.795, .35, .372), (1.73, .195, .374), (1.60, .135, .373), (.63, .135, .381), (.562, .094, .383), (.508, .040, .416), (.470, -.08, .452), (.398, -.135, .497), (.337, -.180, .541), (.3285, -.177, .585), (.305, -.145, .72)], .0034, 6, 3)), 'steel')], (0, 0, .25), fn='Carry fuel forward to the injectors and vapor back.', note='Routing is estimated.')
-# canister: ribbed plastic box with a lid seam, three hose ports, held in a steel bracket
-KC = V(2.98, -.02, .415)
-kb = [KC + V(x, y, -.0415) for x, y in ((-.070, -.0890), (.070, -.0890), (0, .0890))]
+# canister after Toyota's drawing of 77740-08042: an upright black block with a rimmed foot, its valves and hose ports on top, and a plate with two holes on the driver's side that bolts to two tabs under the floor (body.py)
+KC = V(2.975, .060, .3000)
+kpl = outline([(-.092, -.010), (-.070, -.030), (-.036, -.046), (.036, -.046), (.070, -.030), (.092, -.010), (.092, .014), (.072, .030), (.044, .072), (-.044, .072), (-.072, .030), (-.092, .014)], .006)
+kbolt = [KC + V(x, -.1080, 0) for x in (-.073, .073)]
+kport = [KC + V(-.0880, y, z) for y, z in ((.036, .0925), (-.030, .0885))]                      # ends of the two hose ports, both look forward
+kv = KC + V(0, 0, .0750)                                                                     # the deck the valves stand on
+deck = U(rbox(kv + V(0, 0, .0030), (.150, .166, .008), .003, 6),
+         M.batch_hull([cyl(kv + V(-.050, y, .0050), kv + V(-.050, y, .0230), .0190, n=22) for y in (.020, .058)]), [turn([(0, .0230), (.0150, .0230), (.0150, .0290), (.0120, .0310), (0, .0310)], kv + V(-.050, y, 0), n=20) for y in (.020, .058)],      # valve that holds the tank's pressure, two chambers under one oval lid
+         rbox(kv + V(-.040, -.030, .0170), (.046, .040, .026), .004, 6), rbox(kv + V(.004, .004, .0190), (.030, .036, .032), .004, 6), cyl(kv + V(.004, .004, .030), kv + V(.004, .004, .0450), .0085, n=16),
+         turn([(0, .0050), (.0300, .0050), (.0300, .0220), (.0325, .0240), (.0325, .0280), (.0270, .0370), (.0120, .0420), (0, .0420)], kv + V(.044, -.034, 0), n=30),
+         [turn([(0, 0), (.0072, 0), (.0088, .0060), (.0072, .0090), (.0072, .0300), (0, .0300)], q, (1, 0, 0), 16) for q in kport])
+kvs = plug(KC + V(.052, .0900, .1120), (0, 1, 0), (0, 0, 1), .018, .016, .020)                 # plug of its electric valve, faces the passenger's side
+deck += rbox(KC + V(.052, .0660, .1000), (.030, .036, .040), .004, 6)
 X('canister', 'Charcoal canister', [
-    (U(rbox(KC, (.192, .146, .080), .014, 8), rbox(KC + V(0, 0, .0200), (.200, .154, .008), .003, 6), [rbox(KC + V(x, 0, -.0120), (.004, .152, .052), .0019, 4) for x in (-.066, -.022, .022, .066)], [turn([(0, -.004), (.0078, -.004), (.0078, .0100), (.0092, .0125), (.0074, .0180), (0, .0180)], KC + V(x, y, -.040), dn, 14) for x, y in ((-.040, .032), (.040, -.030))]), 'plastic'),
-    (U(box(KC + V(0, 0, -.0405), (.160, .170, .0020)) - box(KC + V(0, 0, -.0405), (.120, .100, .01)), [box(KC + V(0, s * .0770, -.0150), (.120, .0020, .050)) for s in q2], [cyl(c, c + V(0, 0, .0020), .0115, n=12) for c in kb]) - U([cyl(c - V(0, 0, .01), c + V(0, 0, .01), .0031, n=10) for c in kb]), 'steel')],
-  (.0, .30, .20), fn='Traps fuel vapor and feeds it back to the engine later.', note='Position is estimated.', seats={0: [V(*c) for c in kb], 1: [KC + V(x, y, -.0580) for x, y in ((-.040, .032), (.040, -.030))]})
+    (U(rbox(KC, (.170, .186, .150), .014, 8), rbox(KC - V(0, 0, .0790), (.182, .198, .012), .004, 8), deck, kvs[0]), 'plastic'),
+    (U(ext(kpl, KC[1] - .1065, KC[1] - .1035, 'xz').translate([KC[0], 0, KC[2]]) - U([cyl(q - V(0, .02, 0), q + V(0, .02, 0), .0033, n=14) for q in kbolt]), [box(KC + V(x, -.0985, .040), (.022, .0110, .040)) for x in (-.034, .034)], [cyl(q + V(0, .0045, 0), q + V(0, .0105, 0), .0070, n=6) - cyl(q, q + V(0, .02, 0), .0033, n=12) for q in kbolt],
+       [turn([(.0092, .0120), (.0108, .0120), (.0108, .0180), (.0092, .0180)], q, (1, 0, 0), 18) for q in kport]), 'steel')],
+  (.0, .30, .20), fn='Traps fuel vapor and feeds it back to the engine later.', note='Shape after Toyota’s own drawing (77740-08042); it ships in a box of 20.7 x 10.2 x 9.9 inches. Where it hangs under the floor is estimated.', seats={0: [q - V(0, .0025, 0) for q in kbolt], 1: [q + V(.0150, 0, .0108) for q in kport]})
+PARTS['canister']['ways'] = [V(0, -1, 0), V(0, 0, 1)]
 
 # the cuts above leave slivers: merge everything flatter than a fifth of a millimetre
 for q in PARTS.values():

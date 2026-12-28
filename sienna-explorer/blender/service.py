@@ -196,7 +196,7 @@ for c in ('rr', 'rl'):
     s('drum_' + c, f'hammer x2 {o}', d=o, needs=f'wheel_{c}')
     s('shoes_' + c, f'pliers x3 {o}', d=o, needs=f'drum_{c}', skip=f'hub_{c}')
 # ---- suspension and steering
-s('strut_f', 'impact 19 x2 +x bot; ratchet 14 x3 +z top on:mount_strut~', first=('0,-.98,-.2', .060), d='.56,.24,-.79', r=.15, needs='wheel_f~ stab_link~')
+s('strut_f', 'impact 19 x2 +x bot; ratchet 14 x3 +z top on:mount_strut~', first=('-z', .032), d='.56,.24,-.79', r=.15, needs='wheel_f~ stab_link~', skip='knuckle_f~ hub_f~ rotor_f~ caliper_f~ dust_f~ pads_f~', note='Lower it until its three studs are out of the tower, then swing the knuckle out of its bracket.')
 s('mount_strut', 'spring x1 +y; impact 17 x1 +z top', d='+z', rides='strut_f~', bench=1, warn='The spring holds enough force to kill. Compress it before you touch the top nut.')
 s('spring_f', 'hand x1 +y', d='+z', rides='strut_f~', bench=1, needs='mount_strut~')
 s('lca', 'breaker 17 x3 -z; fork x1 -z', d='-z', needs='wheel_f~')
@@ -228,7 +228,7 @@ s('fuel_filler', 'pliers x2 +y; ratchet 10 x3 +y', d='-z +y', needs='wheel_rr', 
 s('fuel_lines', 'line 14 x4 -z', d='-z', flex=1, prep='fuel')
 s('fuel_rail', 'ratchet 10 x2 *; ratchet 10 x2 *; ratchet 12 x1 *', d='U', r=.18, prep='fuel', needs='plenum')
 s('injectors', 'hand bare x3 *; hand bare x3 *', d='U', r=.10, needs='fuel_rail')
-s('canister', 'ratchet 10 x3 -z; pliers x2 -z', d='-z')
+s('canister', 'ratchet 10 x2 -y; pliers x2 +z', d='-z')
 # ---- cooling
 s('radiator', 'pliers x2 -z', d='+z', prep='coolant', needs='radiator_mounts hose_upper hose_lower fan_shroud')
 s('radiator_mounts', 'ratchet 12 x2 +z', d='+z')
@@ -293,6 +293,7 @@ s('console', 'phillips x4 +x', d='+x')
 s('steering_wheel', 'breaker 19 x1 +x; puller x1 +x', d='+x', r=.10, needs='airbag_d', skip='column')
 s('column', 'ratchet 12 x4 +x; hand plug x2 +x', d='+x', r=.20, needs='steering_wheel inter_steer cluster shifter')
 s('shifter', 'phillips x3 +x; wrench 12 x1 +x', first=('-.92,-.2,.35', .015), d='-.44,.35,-.83', r=.10, skip='column')
+s('parking_pedal', 'ratchet 12 x3 +x', d='.32,.3,-.9', r=.15)
 s('pedals', 'ratchet 12 x4 +x', first=('.3,.95,.11', .015), d='.32,-.72,-.61', r=.15)
 s('seat_belts', 'hex T50 x3 +y; hex T50 x3 -y', d='+z', flex=1)
 s('rear_mirror', 'hex T20 x1 +x', d='+x')
@@ -317,7 +318,7 @@ def spec(pid):
     o = dict(o)
     for k in ('needs', 'skip', 'rides'):
         if k in o:
-            o[k] = re.sub(r'(\w+)~', lambda m: m[1] + side if m[1].endswith(('wheel_f', 'knuckle_f', 'wheel_r', 'rotor_f', 'caliper_f', 'pads_f')) else f'{m[1]}_{side}', o[k])
+            o[k] = re.sub(r'(\w+)~', lambda m: m[1] + side if m[1].endswith(('wheel_f', 'knuckle_f', 'wheel_r', 'rotor_f', 'caliper_f', 'pads_f', 'hub_f', 'dust_f')) else f'{m[1]}_{side}', o[k])
     g = re.sub(r'on:(\w+)~', lambda m: f'on:{m[1]}_{side}', g)
     return g, o, side == 'l'
 
