@@ -1,9 +1,12 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { params as P, physics as X } from '../mill/physics.mjs';
-import { CASE, BAR, volume, job, caseLoop, CASE_GOALS, METALS } from '../mill/case.mjs';
+import { CASE, BAR, PANEL, STACK, volume, job, caseLoop, CASE_GOALS, METALS } from '../mill/case.mjs';
 test('physics still gives the mill twin\'s published stiffness', () => { const c = X.compliance({ frame: 'thin', stiff: 1 }, X.draw()); const k = Math.min(...['X', 'Y', 'Z'].map(a => 1 / c[a] / 1e3)); assert.ok(Math.abs(k - 12.42) < 0.02, k); });
-test('the movement fits the case and the bar holds it', () => { assert.ok(CASE.bore > 29.36 && CASE.seat > CASE.bore && CASE.back < CASE.d - 3); assert.ok(BAR.L > CASE.lugs && BAR.W > CASE.d && BAR.H > CASE.h); });
-test('metal removed is the bar less the case', () => { const v = volume(); assert.ok(Math.abs(v.bar - v.kept - v.cut) < 1e-6 && v.kept > 2000 && v.kept < 8000); });
+test('the display, board and cell fit the case, and the bar holds it', () => {
+  assert.ok(CASE.inW - PANEL.w > 0.8 && CASE.inL - PANEL.l > 0.8); assert.ok(CASE.winW > CASE.view + 4 && CASE.w - CASE.winW > 5 && CASE.l - CASE.winL > 5); assert.ok(BAR.L > CASE.lugs && BAR.W > CASE.w && BAR.H > CASE.h);
+  const p = STACK.plates, thick = p.reduce((a, b) => a + b, 0), room = p[2] + p[3], need = Object.values(STACK.inside).reduce((a, b) => a + b, 0); assert.ok(Math.abs(thick - CASE.h) < 0.05, thick); assert.ok(room > need, `${room} vs ${need}`); assert.ok(p[1] >= STACK.window);
+});
+test('metal removed is the bar less the case', () => { const v = volume(); assert.ok(Math.abs(v.bar - v.kept - v.cut) < 1e-6 && v.kept > 6000 && v.kept < 16000); });
 test('cutting power worked by hand: shearing the chip plus rubbing along the edge', () => {
   const M = METALS.steel, c = M.cuts.brisk, r = job({ metal: 'steel', cut: 'brisk' }), arc = Math.acos(1 - 2 * c.ae / c.D);      // radians of each turn a flute spends in metal
   const shear = M.kc[1] * r.mrr / 60e3, edge = M.ke[1] * M.flutes * c.ap * arc / (2 * Math.PI) * (M.vc / 60); assert.ok(Math.abs(r.power - shear - edge) < 0.02 * r.power, `${r.power} vs ${shear} + ${edge}`);

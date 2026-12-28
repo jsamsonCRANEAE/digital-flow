@@ -1,31 +1,33 @@
 // Words and judgement calls for the page. Scores follow the venture engine's order:
 // speed, cash, your edge, need, reach, 12-month pull, no conflict with work, repeatable, physical, hard to copy, margin
 export const IDEAS = [
-  ['Weathered bare cases for people who build watches', [5, 5, 3, 2, 4, 3, 5, 4, 5, 3, 3], 'Start now', 'Fastest and cheapest way to learn if strangers want your finish'],
-  ['Numbered mechanical watch with its own test card', [3, 3, 5, 3, 4, 3, 4, 4, 4, 4, 4], 'Second, on deposits', 'The real business. Your testing habit is hard to fake'],
-  ['Brass buckles, then cases, cut in-house', [1, 1, 4, 3, 3, 3, 5, 3, 3, 5, 4], 'Third, once the mill runs', 'Hardest to copy, but months from a first dollar'],
-  ['Weathering watches people already own', [5, 5, 3, 3, 3, 3, 5, 3, 5, 2, 4], 'No', 'You carry the risk on someone else\'s watch, and anyone can do it with an abrasive pad'],
-  ['Quartz field watch', [3, 4, 2, 3, 4, 3, 5, 4, 4, 2, 3], 'No', 'Brings in the button-battery rule, and there are plenty already'],
-  ['Metal press dies for watch builders', [1, 2, 3, 3, 4, 2, 5, 4, 4, 2, 2], 'No', 'Plastic dies do crack, but cheap metal sets already exist'],
-  ['Watch from catalogue parts, no special finish', [4, 3, 1, 1, 4, 2, 5, 4, 5, 1, 1], 'No', 'One parts guide puts parts at $180 to $284, and plenty of finished ones are listed under $300'],
-  ['Stainless cases cut in-house for sale', [1, 1, 4, 2, 3, 3, 5, 3, 3, 4, 2], 'Later', 'Bought ones cost $20 to $70, so yours must be a shape nobody sells'],
+  ['Rugged e-ink watch: no phone, no charger, sold with its test results', [3, 4, 5, 3, 4, 4, 3, 5, 4, 5, 3], 'Go, by reservation', 'Hardware, firmware and test data together. The hardest one here to copy'],
+  ['Same case and window as a kit, for people who build e-ink gadgets', [4, 4, 4, 3, 4, 3, 4, 4, 5, 3, 3], 'Second product', 'Reuses the plates and the seal you will already have proved'],
+  ['One-piece milled case', [1, 1, 4, 3, 3, 3, 5, 3, 3, 4, 3], 'Once the mill runs', 'Fewer joints to leak than stacked plate'],
+  ['Weathered mechanical watch', [3, 3, 3, 3, 4, 3, 5, 4, 4, 3, 4], 'Fallback', 'Clears about $161 at $395 on paper, but anyone can buy the same movement'],
+  ['Sealed case for the Watchy e-ink kit', [4, 4, 4, 3, 3, 1, 5, 3, 5, 3, 1], 'Not now', 'Its metal cases sold for $35 to $45, and two shops have dropped the kit'],
+  ['E-ink watch with Bluetooth', [1, 1, 3, 3, 4, 4, 5, 4, 3, 2, 2], 'No', 'Straight into a $225 Pebble, with a radio lab bill first'],
+  ['Rugged e-ink panel for field equipment', [2, 3, 5, 3, 2, 3, 2, 4, 4, 5, 4], 'No', 'Too close to your day job'],
 ];
 export const DAYS = [
-  ['Day 1', 'Order one $29 case, the pressure tester and abrasives. Send your employer the question below.'],
-  ['Days 2 and 3', 'Finish six scraps of stainless six ways. Photograph them in the same light.'],
-  ['Days 4 and 5', 'Read 30 owner comments on Out of Order and Laco\'s aged watches. Write down their words, not yours.'],
-  ['Day 6', 'Put the six scraps in front of five people who wear watches. Ask which one they would wear, then stay quiet.'],
-  ['Day 7', 'Post the photos and that same question in two watch groups, after reading their selling rules. First public test.', 1],
-  ['Days 8 and 9', 'When the case lands, pressure test it, take it apart and weather it with the winning finish. Parts take 5 to 12 days, and the holiday may add to that.'],
-  ['Day 10', 'Pressure test it again. Write the finish down as a recipe someone else could follow.'],
-  ['Day 11', 'List the case at $95, made to order. Offer watch numbers 1 to 10 at $395 on a refundable deposit, with an honest ship date.', 1],
-  ['Days 12 and 13', 'Answer every reply. Message ten people who build watches and ask what they would change.'],
-  ['Day 14', 'Count paid orders and decide.', 1],
+  ['Day 1', 'Order the display and the STM32U031 board. Send five plates to the laser cutter. Send your employer the question below.'],
+  ['Days 2 and 3', 'Finish six scraps of stainless six ways and photograph them in the same light.'],
+  ['Days 4 and 5', 'Get a clock face running on the display. Measure the energy of one quick redraw and one full one.'],
+  ['Day 6', 'Show five people who wear watches the scraps and the face. Ask which they would wear, then stay quiet.'],
+  ['Day 7', 'Post a photo and that same question in two groups, after reading their selling rules. First public test.', 1],
+  ['Days 8 and 9', 'Plates land. Weather them, bond the front, seal the display inside.'],
+  ['Day 10', 'Drop it 1 m onto wood: left side, glass, right side. Film every drop, including a bad one.'],
+  ['Day 11', 'Leave it under water overnight with dry paper inside. Then chill it until the display stops, and write down the temperature.'],
+  ['Day 12', 'Post the drop film. Open ten numbered reservations at $345 with a small refundable deposit and an honest ship date.', 1],
+  ['Day 13', 'Answer every reply. Ask ten people what would stop them buying.'],
+  ['Day 14', 'Count paid reservations and decide.', 1],
+];
+export const LADDER = [
+  ['Watchy, bare e-ink kit', 59, 69], ['Pebble Round 2', 199, 199], ['Pebble Time 2, steel', 225, 225], ['This watch, at the loop pick', 295, 295, 1], ['This watch, at the price it needs', 'need', 'need', 1], ['Full-metal G-Shock, used', 271, 390], ['Full-metal G-Shock, new', 527, 600],
 ];
 export const SOURCES = [
-  ['Out of Order, black distressed automatic', 'https://outoforderwatches.com/products/black-automatico-quaranta-ultra-distressed'], ['WatchNation listing', 'https://www.watchnation.com/products/out-of-order-automatico-quaranta-ultra-distressed-automatic-black-dial-steel-strap-mens-watch-ooo-001-21-ne'],
-  ['Laco aged Paderborn', 'https://www.laco.de/en/watches/pilot-watch-original/pilot-watch-paderborn-erbstueck-42mm-automatic'], ['Laco standard Paderborn price', 'https://www.laco.de/en/watches/pilot-watch-original/muenster-bronze'],
-  ['Etsy NH35 watches', 'https://www.etsy.com/market/nh35_mod_watch'], ['HPS1 movement price', 'https://www.hps1source.com/products/nh38-seiko'], ['Crystal Times movements', 'https://usa.crystaltimes.net/product-category/movements/'], ['Nomods parts guide', 'https://nomods.co/blogs/featured/understanding-the-essential-parts-of-wrist-watches'],
-  ['NH38 dimensions', 'https://calibercorner.com/seiko-sii-caliber-nh38a/'], ['Pressure testers', 'https://www.ebay.com/itm/205872957566'], ['Etsy fees', 'https://checkoutpage.com/blog/etsy-fees'], ['Press die reviews', 'https://www.watchuseek.com/threads/crystal-press-should-i-go-for-the-ones-with-metal-plastic-dies.3210274/'],
-  ['Stainless cutting force', 'https://www.mmc-carbide.com/in/technical_information/formula/tec_milling_power_formula'], ['Brass cutting force', 'https://iscar.com/Catalogs/publication-2023/english-1/Aluminum_Machining_catalog_2023/flipview-Aluminum_Machining_catalog_2023/files/basic-html/page161.html'], ['Lead-free brass', 'https://www.concast.com/c69300.php'], ['American Watch Association on the battery rule', 'https://downloads.regulations.gov/CPSC-2023-0004-0068/attachment_1.pdf'],
+  ['Good Display panel sheet', 'https://evelta.com/content/datasheets/496-GDEY0154D67.pdf'], ['SSD1681 display driver sheet', 'https://cdn.shopify.com/s/files/1/0264/7629/files/SSD1681.pdf'], ['STM32U031', 'https://www.st.com/en/microcontrollers-microprocessors/stm32u031k6.html'], ['Watchy campaign', 'https://www.crowdsupply.com/sqfmi/watchy'], ['Watchy on water', 'https://github.com/sqfmi/Watchy/issues/95'], ['Watchy metal cases', 'https://shop.sqfmi.com/collections/watchy/case'], ['Watchy at The Pi Hut', 'https://thepihut.com/products/sqfmi-watchy'],
+  ['Pebble Time 2 price', 'https://idevice.com/smart-watches/pebble-time-2/roadmap'], ['Pebble Time 2 review', 'https://gizmodo.com/pebble-time-2-review-the-most-joyful-smartwatch-ive-ever-worn-2000804346'], ['Pebble Round 2', 'https://cumbernauld-media.com/pebble-time-2-core-devices-rebble-app-store/'], ['G-Shock new', 'https://watchcompared.com/watch/casio/casio-g-shock-full-metal-gmw-b5000d-1'], ['G-Shock retail', 'https://www.safajewelers.com/products/gmwb5000mb-1'], ['G-Shock used', 'https://www.watchpatrol.net/discover/brands/casio/gmw-b5000-full-metal/'],
+  ['Laser-cut stainless', 'https://sendcutsend.com/materials/stainless-steel/'], ['Display price', 'https://robotshop.com/products/154-e-paper-module-200x200'], ['Glass price', 'https://www.esslinger.com/watch-mineral-glass-crystals-curved-rectangular-1-5mm-thickness-for-cutting/'], ['Board cost example', 'https://www.eevblog.com/forum/manufacture/jlc-tarriffs-etc-to-us/'], ['CR2450', 'https://energy.panasonic.com/dam/master/pdf/en/datasheet/lithium/CR2450_Datasheet_EN.pdf'], ['Redraw energy', 'https://www.displaymodule.com/blogs/knowledge/best-display-for-battery-devices-e-paper-pmoled-low-power-lcds'],
+  ['Shock-resistant watches', 'https://en.wikipedia.org/wiki/Shock-resistant_watch'], ['Bonding e-paper', 'https://www.ien.eu/article/optical-bonding-of-e-paper-displays/'], ['Stainless cutting force', 'https://www.mmc-carbide.com/in/technical_information/formula/tec_milling_power_formula'], ['Brass cutting force', 'https://iscar.com/Catalogs/publication-2023/english-1/Aluminum_Machining_catalog_2023/flipview-Aluminum_Machining_catalog_2023/files/basic-html/page161.html'], ['Etsy fees', 'https://checkoutpage.com/blog/etsy-fees'],
 ];
