@@ -25,14 +25,16 @@ MODS = 'body interior gearbox engine_van chassis bay spare'.split()
 
 # ---- what a Python file pulls in -------------------------------------------------------------------------------------------
 @functools.cache
-def pulls(file, words=False):
-    """Every file of ours that this one imports, and theirs. words: also modules it names in a text, for the ones that load them by name"""
+def pulls(file, words=False, leaf=()):
+    """Every file of ours that this one imports, and theirs. words: also modules it names in a text, for the ones that load them by name. leaf: files that lend one small function, so what they import does not matter"""
     seen, todo = set(), [Path(file)]
     while todo:
         f = todo.pop()
         if f in seen or not f.exists():
             continue
         seen.add(f)
+        if str(f) in leaf:
+            continue
         names = set()
         for n in ast.walk(ast.parse(f.read_text(encoding='utf-8'))):
             if isinstance(n, ast.Import):
@@ -50,8 +52,8 @@ def pulls(file, words=False):
 NODES = {}
 
 
-def step(name, cmd, reads=(), gives=(), py=None, words=False, cores=1, check=False, slow=False, needs=None):
-    own = pulls(py, words) if py else ()
+def step(name, cmd, reads=(), gives=(), py=None, words=False, cores=1, check=False, slow=False, needs=None, leaf=()):
+    own = pulls(py, words, leaf) if py else ()
     reads = [*reads, *own]
     if any(f.endswith(('/engine_van.py', '/gearbox.py')) for f in reads):
         reads += ['data/engine/in_van.json']                                                # where the engine stands
@@ -76,7 +78,7 @@ step('pack', py('blender/pack.py', 'van', 'lift', 'tools'), [f'blender/cache/{n}
 SHOWN = ['van.json', 'parts.json', 'lift.json', 'room.json', 'room.jpg', 'env.png', 'tools.json', 'service.json']
 step('sizes', py('graph.py', 'sizes'), [f'web/assets/{f}' for f in SHOWN], ['web/js/sizes.js'])
 
-step('engine bench', py('blender/lab/export.py'), ['blender/lab/*.py', 'data/engine/*.json', 'data/engine/audit/*.json'], ['blender/cache/lab.raw.glb', 'blender/cache/lab_*.raw.glb', 'web/assets/lab.json'], 'blender/lab/export.py', cores=4)
+step('engine bench', py('blender/lab/export.py'), ['blender/lab/*.py', 'data/engine/*.json', 'data/engine/audit/*.json'], ['blender/cache/lab.raw.glb', 'blender/cache/lab_*.raw.glb', 'web/assets/lab.json'], 'blender/lab/export.py', cores=4, leaf=('blender/garage.py', 'blender/bench.py'))
 step('pack bench', py('blender/pack.py', 'lab'), ['blender/cache/lab.raw.glb', 'blender/cache/lab_*.raw.glb'], ['web/assets/lab_*.json'], 'blender/pack.py', cores=2)
 
 IMPORT = 'unreal/SiennaTwin/Import'
@@ -98,6 +100,7 @@ step('solids', py('tests/test_solids.py', *(f'{IMPORT}/{f}.glb' for f in ('van',
 for t, more in (('paint', ['data/factory/*.json', 'blender/paintshop/*.py']), ('paint_shop', ['data/factory/*.json', 'blender/paintshop/*.py']), ('plant', ['data/factory/*.json', 'blender/*.py']), ('engine_book', ['data/engine/*'])):
     step(t.replace('_', ' ') + ' rules', py(f'tests/test_{t}.py'), more, py=f'tests/test_{t}.py', check=True)
 step('torques', py('tests/test_torque.py'), ['web/assets/service.json', 'web/assets/lab.json', 'blender/engine_van.py'], py='tests/test_torque.py', check=True)
+step('order of work', py('tests/test_order.py'), ['web/assets/service.json'], py='tests/test_order.py', check=True)
 step('surface', ['node', 'tests/surface.test.js'], ['web/js/*.js', 'blender/surface.py', 'tests/surface.test.js', 'unreal/SiennaTwin/Content/Python/twin_look.py'], check=True, needs='DXC')
 step('reach', py('tests/reach.py'), [f'{IMPORT}/van.glb', f'{IMPORT}/twin.json'], py='tests/reach.py', check=True, slow=True, cores=2)
 

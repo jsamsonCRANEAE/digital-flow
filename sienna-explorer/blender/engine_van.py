@@ -132,13 +132,13 @@ HOLD = {'engine_cover': 'engine_cover_bolt', 'main_caps': 'main_cap_bolt; side_b
         'oil_pan': 'pan1_bolt; pan1_nut; pan1_bolt_10; pan2_bolt; pan2_nut', 'oil_pickup': 'strainer_nut; strainer_bolt', 'oil_pump': 'oil_pump_bolt_10; oil_pump_bolt_12; oil_pump_bolt_14',
         'crank_sensor': 'crank_sensor_bolt', 'flexplate': 'flex_bolt', 'head_r': 'head_bolt; head_bolt_hex', 'head_f': 'head_bolt_f; head_bolt_hex_f', 'cams_r': 'cap_bolt', 'cams_f': 'cap_bolt_f',
         'cam_valves': 'ocv_bolt >R; ocv_bolt >F; vvt_sensor_bolt >R; vvt_sensor_bolt >F', 'valve_cover_r': 'cover_bolt', 'valve_cover_f': 'cover_bolt', 'cam_pulley_r': 'cam_pulley_bolt', 'cam_pulley_f': 'cam_pulley_bolt',
-        'idler': 'idler_2_bolt', 'tensioner': 'tensioner_bolt tensioner_bolt_long; idler_1_pivot', 'water_pump': 'pump_bolt; pump_nut', 'timing_cover_i': 'timing_cover_3_bolt; idler_bracket_bolt',
-        'timing_cover_u': 'timing_cover_2_bolt', 'timing_cover_l': 'timing_cover_1_bolt; belt_plate_bolt', 'crank_pulley': 'crank_pulley_bolt', 'alternator': 'br_gen_bolt_a; br_gen_bolt_b',
-        'bracket_alt': 'br_gen_1_nut; br_gen_2_nut; br_bar_nut; br_bar_bolt_b; br_bar_bolt_c; br_comp_bolt', 'ac_compressor': 'br_comp_stud_bolt; br_comp_low_bolt; br_link_bolt; br_link_nut',
+        'idler': 'idler_2_bolt', 'tensioner': 'tensioner_bolt tensioner_bolt_long; idler_1_pivot', 'water_pump': 'pump_bolt; pump_nut', 'timing_cover_i': 'timing_cover_3_bolt; idler_bracket_bolt', 'crank_sprocket': 'belt_plate_bolt',
+        'timing_cover_u': 'timing_cover_2_bolt', 'timing_cover_l': 'timing_cover_1_bolt', 'crank_pulley': 'crank_pulley_bolt', 'alternator': 'br_gen_bolt_a; br_gen_bolt_b',
+        'bracket_alt': 'br_gen_1_nut; br_bar_nut; br_bar_bolt_b; br_bar_bolt_c; br_comp_bolt', 'ac_compressor': 'br_comp_stud_bolt; br_comp_low_bolt; br_link_bolt; br_link_nut',
         'ps_pump': 'br_pump_bolt_a; br_pump_bolt_b', 'bracket_ps': 'br_pump_bracket_bolt; br_pump_bracket_bolt_low; br_mount_lower_bolt_c', 'belt_alt': '', 'plenum': 'plenum_bolt; plenum_nut; stay_bolt#0; stay_bolt#1; hanger_1_bolt#0; hanger_1_bolt#1',
         'intake_flap': 'acis_nut', 'throttle_body': 'throttle_bolt throttle_bolt_short; throttle_nut', 'intake_lower': 'intake_bolt_long intake_bolt_short; intake_nut', 'fuel_rail': 'rail_bolt >R; rail_bolt >F; fuel_pipe_bolt',
-        'exhaust_manifold_r': 'manifold_nut', 'exhaust_manifold_f': 'manifold_nut; stay_nut; stay_bolt_ex', 'mount_right': 'br_rubber_nut_b', 'mount_bracket': 'br_mount_lower_bolt br_mount_lower_bolt_long; br_mount_lower_nut',
-        'mount_upper': 'br_rubber_nut_a; br_mount_upper_nut', 'dipstick': 'guide_bolt', 'thermostat': 'water_inlet_nut; inlet_pipe_bolt', 'inlet_housing': 'inlet_housing_bolt; inlet_housing_nut',
+        'exhaust_manifold_r': 'manifold_nut', 'exhaust_manifold_f': 'manifold_nut; stay_nut; stay_bolt_ex', 
+        'mount_upper': 'br_gen_2_nut; br_mount_upper_nut', 'dipstick': 'guide_bolt', 'thermostat': 'water_inlet_nut; inlet_pipe_bolt', 'inlet_housing': 'inlet_housing_bolt; inlet_housing_nut',
         'water_outlet': 'water_outlet_bolt water_outlet_bolt_long; water_outlet_nut', **{f'coil_{i}': 'coil_bolt' for i in range(1, 7)}, **{f'rod_{i}': 'rod_bolt' if i % 2 else 'rod_bolt_f' for i in range(1, 7)}}
 HOLD['belt_alt'] = 'br_screw'                                                            # belongs to the bracket and stays in it; turning it slackens the belt
 for v_, g_ in dict(alternator='@alternator', ac_compressor='@compressor', starter='@starter; @starter_ear', oil_filter='@oil_filter', ps_pump='@ps_switch', cam_valves='@oil_valve >R; @oil_valve >F; @cam_sensor >R; @cam_sensor >F', crank_sensor='@crank_sensor', knock_sensors='@knock >R; @knock >F; @knock_hex >R; @knock_hex >F',
@@ -178,7 +178,7 @@ def holds(v, W, at_, tops):
             out.append([]), at.append([p for p, _ in q]), d.append(np.mean([e for _, e in q], 0))
             assert min(e @ d[-1] for _, e in q) > .97, f'{v}: {g} points {np.round([e for _, e in q], 2).tolist()}'
             continue
-        L_ = [(i, n) for q in names.split() for i, _, c in [q.partition('#')] for n, T in enumerate(W[i]['at']) if (owner(i, n) == v or v in ('mount_upper', 'belt_alt')) and c in ('', str(n)) and (not side or T[:3, 2] @ SIDE[side] > .2)]
+        L_ = [(i, n) for q in names.split() for i, _, c in [q.partition('#')] for n, T in enumerate(W[i]['at']) if (owner(i, n) == v or v == 'belt_alt') and c in ('', str(n)) and (not side or T[:3, 2] @ SIDE[side] > .2)]
         assert L_, f'{v}: no {g}'
         z = np.array([W[i]['at'][n][:3, 2] for i, n in L_])
         assert (z @ z[0] > .97).all(), f'{v}: {g} points {np.round(z, 2).tolist()}'
@@ -452,7 +452,7 @@ PART = {
     'cam_pulley_f': ('Camshaft pulley, front bank', 'Engine', 'der', (-0.08, 0.24, 0.08), 'Twice as many teeth as the crank sprocket, so the cams turn at half speed.',
         '48 teeth are counted on Toyota’s drawing and the place is scaled from its timing belt diagram. Five spokes follow RM917E 14-26; hub and width of the spokes are by eye.'),
     'crank_sprocket': ('Crankshaft timing sprocket', 'Engine', 'der', (0.0, 0.24, -0.04), 'Drives the timing belt. The toothed plate behind it tells the engine computer where the crankshaft is.',
-        '24 belt teeth and 34 sensor teeth on 36 places are counted on Toyota’s drawings.'),
+        'With the small belt plate behind it. 24 belt teeth and 34 sensor teeth on 36 places are counted on Toyota’s drawings.'),
     'timing_belt': ('Timing belt', 'Engine', 'pub', (0.0, 0.4, 0.02), 'Toothed rubber belt that keeps the crankshaft and camshafts in step.',
         '211 teeth, 32 mm wide, from parts catalogs; the path is from Toyota’s diagram. Sources disagree on whether valves hit pistons if it breaks. Treat it as a must-not-fail part.'),
     'idler': ('Timing belt idler pulley', 'Engine', 'der', (-0.1, 0.28, -0.02), 'Guides the belt.',
@@ -466,7 +466,7 @@ PART = {
     'timing_cover_u': ('Upper timing cover', 'Engine', 'der', (0.0, 0.56, 0.16), 'Keeps dirt off the belt.',
         'Toyota’s No. 2 cover: outline and five screws as Toyota draws them on the cover behind it. Depth and wall are by eye.'),
     'timing_cover_l': ('Lower timing cover', 'Engine', 'der', (0.0, 0.56, -0.06), 'Sits behind the crankshaft pulley.',
-        'Toyota’s No. 1 cover. Its edge follows the wall round the belt on the oil pump (RM1088E 14-23); depth and the timing scale are by eye.'),
+        'Toyota’s No. 1 cover, and behind it the belt guide, a cupped disc that slips off the crankshaft. Its edge follows the wall round the belt on the oil pump (RM1088E 14-23); depth and the timing scale are by eye.'),
     'crank_pulley': ('Crankshaft pulley', 'Engine', 'der', (0.0, 0.74, -0.06), 'Drives the accessory belts and damps crankshaft vibration.',
         'Six outer grooves for the alternator and air conditioning belt, four inner ones for the power steering belt. A rubber ring between hub and rim soaks up vibration. Scaled from Toyota’s section by the spacing of its ribs, good to about 1 mm (NCF209E EG-53).'),
     'alternator': ('Alternator', 'Electrical', 'der', (-0.5, 0.22, 0.16), 'Charges the battery and runs the electrics while the engine turns.',
@@ -478,7 +478,7 @@ PART = {
     'ps_pump': ('Power steering pump', 'Suspension & steering', 'est', (0.32, 0.3, 0.06), 'Supplies hydraulic pressure to the steering rack.',
         'Built after the pump pages for this engine in Toyota’s Camry manual (RM915E). Its height on the engine is good to about 8 mm.'),
     'bracket_ps': ('Steering pump bracket', 'Engine', 'est', (0.2, 0.18, 0.03), 'Holds the power steering pump on the block. The pump swings on it to tighten its belt.',
-        'Read from a slanted drawing (RM915E 14-166).'),
+        'Read from a slanted drawing (RM915E 14-166). The slotted plate that sets the belt stands on a plain post by eye: in the Camry it is bolted to a bracket that this van does not have, and no page shows its foot here. Toyota lists it as an adjusting strut, 44446-AC010.'),
     'belt_alt': ('Alternator and A/C belt', 'Engine', 'der', (-0.3, 0.92, 0.06), 'Ribbed belt off the crank pulley.',
         'Six ribs. 1,018 mm around with the three pulleys where Toyota’s front view shows them (RM915E 14-141). Shops list a 1,036 mm belt for cars with this engine; whether the Sienna has that one is open.'),
     'belt_ps': ('Power steering belt', 'Engine', 'der', (0.14, 0.96, 0.0), 'Second ribbed belt off the crank pulley.',
@@ -503,12 +503,8 @@ PART = {
         'Height and outline scaled from Toyota’s view square on to the flange (NCF209E EG-64, RM915E 14-155), depth and the brown color from the engine bay photo. A first small converter sits inside its lower end.'),
     'af_sensors': ('Air-fuel sensors', 'Fuel & exhaust', 'est', (-0.1, 0, -0.1), 'One ahead of each converter in the manifolds. They tell the computer how much fuel to add.',
         'That a sensor sits there is Toyota’s (NCF209E EG-64); its shape is typical for this kind.'),
-    'mount_right': ('Engine mount, timing side', 'Engine', 'est', (0.1, 0.62, 0.34), 'Holds the timing end of the engine. It has to come off for a timing belt change.',
-        'The rubber mount between the shelf of its bracket and the front frame, after RM915E 17-14. Good to about 10 mm.'),
-    'mount_bracket': ('Engine mount bracket, timing side', 'Engine', 'est', (0.05, 0.62, 0.10), 'Plate and shelf on the end of the block. The right engine mount carries the engine by this shelf, and it stands in front of the belt covers.',
-        'After RM915E 17-19, good to about 6 mm.'),
-    'mount_upper': ('Upper engine bracket', 'Engine', 'est', (0.16, 0.5, 0.62), 'Bolts on top of the right engine mount and ties it to the engine.',
-        'The photo shows a bolted bracket here. No Toyota page at hand draws it; its shape and bolts are an estimate.'),
+    'mount_upper': ('Upper engine mount bracket', 'Engine', 'est', (0.16, 0.5, 0.62), 'Sits across the timing belt on the front of the engine. Alternator bracket No. 2 on top of it carries the stay of the control rod. For the belt it comes off after the two covers.',
+        'Two brackets that come off one after the other: alternator bracket No. 2, measured on Toyota’s front view (RM915E 14-141), and the mount bracket behind it. Toyota’s drawing of this van’s own part, 12315-0A010, shows that second one as a compact casting with three holes and a tab on top; ours is still a wide beam by eye. 28 N·m each.'),
     'dipstick': ('Oil dipstick', 'Engine', 'pho', (-0.3, 0.1, 0.42), 'Shows the oil level.',
         'Yellow loop seen in the photo. Its place on the tube, the marks and the length are by eye.'),
     'thermostat': ('Water inlet and thermostat housing', 'Cooling', 'est', (0, -0.26, 0.52), 'Stays shut until the engine warms, then lets coolant circulate through the radiator.',
@@ -619,6 +615,9 @@ def socket(name):
     return spots(name, made()['at'], made()['tops'])
 
 
+FOOT = np.array([-.1494, .0490])                                                         # foot of that plate on the bench (lab/brackets.py)
+
+
 def register():
     done = made()['parts']
     TAG.update({f'cam_pulley_{k}': spin('cam', port('cam_pulley_bolt', n=n)[0]) for n, k in enumerate('rf')})      # they turn on the axis of their own bolt
@@ -631,7 +630,15 @@ def register():
         d, e = done[i], way(en)
         P(i, name, system, [(solid(v, f), m) for v, f, m in d['body']], src, np.array([XC, YS, .62]) + .55 * e, fn, note, en=e, tag=TAG.get(i), seats=d['seats'])
         assert all(m.volume() > 0 for m, _ in PARTS[i]['geo']), f'{i} is inside out'                      # solid() has already refused what is not closed
-        PARTS[i].update(meshes=d['mesh'], ways=d['ways'])
+        PARTS[i].update(meshes=list(d['mesh']), ways=d['ways'])
+    q = np.vstack([[(*(FOOT + .0095 * np.array([math.cos(a), math.sin(a)])), z) for a in np.arange(24) * math.pi / 12] for z in (.3992, .4763)])      # what holds the foot of the pump's slotted plate is not known on this van
+    T = made()['at']['br_pump_plate'][0]                                                  # the plate's own frame, in the van
+    post = M.hull_points([tuple(p) for p in q @ T[:3, :3].T + T[:3, 3]])
+    PARTS['bracket_ps']['geo'].append((post, 'dark_steel'))
+    g = post.to_mesh()
+    c, f = np.asarray(g.vert_properties, float)[:, :3], np.asarray(g.tri_verts, int)
+    n = np.cross(c[f[:, 1]] - c[f[:, 0]], c[f[:, 2]] - c[f[:, 0]])
+    PARTS['bracket_ps']['meshes'].append((c[f].reshape(-1, 3), np.arange(3 * len(f)).reshape(-1, 3), np.repeat(n / np.linalg.norm(n, axis=1)[:, None], 3, 0), 'dark_steel'))
 
 
 if __name__ == '__main__':

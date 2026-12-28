@@ -219,6 +219,7 @@ export class Film {
     v0.normalize().applyQuaternion(new Q().slerp(turn, e)).multiplyScalar(r);
     a.copy(to);
     p.copy(to).add(v0);
+    p.y = Math.max(p.y, .12);                                                                  // a swing from below to the side stays above the floor
   }
 
   // The hand tool that is at work, or on its way there

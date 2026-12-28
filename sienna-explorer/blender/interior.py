@@ -89,11 +89,14 @@ dash = ((dash + hood_) - inn - under - U(dcut)) ^ level(.05)
 ring_ = lambda pts, plane, a, b, w=.0009: ext(off(outline(pts, .010), w) - off(outline(pts, .010), -w), a, b, plane)
 skin_ = ext(prof, -.8, .8, 'xz') - ext(off(prof, -.0022), -.8, .8, 'xz')
 quad = lambda a, b, c, d: [(a, c), (b, c), (b, d), (a, d)]
-dash -= skin_ ^ U(ring_(quad(.615, .752, .268, .592), 'xy', .97, 1.05), ring_(quad(-.700, -.462, .675, .868), 'yz', .74, .9), ring_(quad(-.308, -.120, .675, .868), 'yz', .74, .9), ring_(quad(-.118, .158, .640, .975), 'yz', .74, .9))        # seams: airbag door, knee panels, center panel
+dash -= skin_ ^ U(ring_(quad(-.700, -.462, .675, .868), 'yz', .74, .9), ring_(quad(-.308, -.120, .675, .868), 'yz', .74, .9), ring_(quad(-.118, .158, .640, .975), 'yz', .74, .9))        # seams: knee panels, center panel
 tray = ext([(.235, 1.095), (.34, 1.088), (.46, 1.036), (.54, 1.031), (.54, 1.010), (.44, 1.010), (.33, 1.070), (.235, 1.078)], -.72, .72, 'xz') ^ level(.014)      # shelf up to the windshield
 slot_ = [rbox((.500, s * .27, 1.02), (.030, .42, .06), .012) for s in (-1, 1)]
 dash += tray - U(slot_) + rbox((.4545, 0, 1.002), (.004, 1.40, .036), .0015, 6)
 dash += U([rbox((.757, s * .655, .642), (.004, .050, .040), .0015, 6) for s in (-1, 1)], [ext([(.665, .652), (.690, .640), (.770, .660), (.805, .760), (.782, .760), (.752, .690)], y - .0013, y + .0013, 'xz') for y in (-.62, .19, .66)])
+LID = outline(quad(.592, .746, .262, .612), .010)                                       # the lid over the passenger airbag belongs to the airbag: Toyota draws it on the module (73970-08010)
+lid_ = dash ^ ext(off(LID, -.0008), .950, 1.06, 'xy')
+dash -= ext(LID, .950, 1.06, 'xy')
 lou = U([rbox((.832, v[1], v[2] + z), (.020, .110, .0035), .001, 6) for v in vents for z in (-.016, -.005, .006, .017)], [rbox((.815, v[1] + y, v[2]), (.016, .0022, .046), .0008, 6) for v in vents for y in (-.036, -.018, 0, .018, .036)], [rbox((.8375, v[1], v[2] - .0005), (.012, .008, .010), .002, 6) for v in vents],
         [box((.500, s * .27, 1.0235), (.034, .43, .003)) - U([box((.500, s * .27 + y, 1.02), (.020, .017, .02)) for y in np.linspace(-.185, .185, 17)]) for s in (-1, 1)])
 duct_ = lambda *p: U([hull(rbox(a[:3], a[3:], .008, 6), rbox(b[:3], b[3:], .008, 6)) for a, b in zip(p[:-1], p[1:])])
@@ -186,8 +189,9 @@ fold_ = U([rbox((x, .43, .945), (.0215, .262, .022), .0095, 8) for x in (.6265, 
 infl = turn([(0, 0), (.0105, 0), (.0105, .010), (.0200, .012), (.0215, .016), (.0215, .288), (.0200, .292), (.0105, .294), (.0105, .302), (0, .302)], (.6665, .279, .898), (0, 1, 0), 28) + U([turn([(.0212, 0), (.0224, .001), (.0224, .004), (.0212, .005)], (.6665, y, .898), (0, 1, 0), 28) for y in (.33, .525)])
 bagp = plug((.6665, .5805, .898), (.25, 1, 0), (0, 0, 1), .013, .010, .012)
 bcon = plug((.706, .592, .880), (1, 0, 0), (0, 0, 1), .018, .012, .018)
-N('airbag_p', 'Passenger airbag', [(fold_, 'cloth_light'), (U(can, capp, bagr, rbox((.690, .578, .881), (.036, .020, .003), .0012, 6), rbox((.700, .585, .872), (.016, .008, .020), .0012, 6)), 'dark_steel'), (infl, 'steel', 460), (U(lip, hook), 'black'), (U(bagp[0], bcon[0]), 'yellow'), (U(bagp[1], bcon[1], pipe([(.669, .5925, .898), (.678, .600, .899), (.692, .598, .888), (.700, .5925, .8805)], .0028, 6, 3)), 'loom')],
-  (-.05, .10, 1.36), n=1600, fn='Folded cushion under a hinged dash cover.', seats={0: [(.7377, y + s * .0115, .8785) for y in (.335, .525) for s in (-1, 1)], 1: [(.706 + .0162, .598, .880)]})
+lid_ += rbox((.6665, .43, .9680), (.1185, .2765, .0320), .003) - rbox((.6665, .43, .9680), (.1125, .2705, .05), .003)          # its walls stand in the mouth of the can
+N('airbag_p', 'Passenger airbag', [(lid_, 'trim_dark'), (fold_, 'cloth_light'), (U(can, capp, bagr, rbox((.690, .578, .881), (.036, .020, .003), .0012, 6), rbox((.700, .585, .872), (.016, .008, .020), .0012, 6)), 'dark_steel'), (infl, 'steel', 460), (U(lip, hook), 'black'), (U(bagp[0], bcon[0]), 'yellow'), (U(bagp[1], bcon[1], pipe([(.669, .5925, .898), (.678, .600, .899), (.692, .598, .888), (.700, .5925, .8805)], .0028, 6, 3)), 'loom')],
+  (-.05, .10, 1.36), n=1600, fn='Folded cushion under its own lid in the top of the dash.', note='Toyota’s drawing of this van’s part shows lid and airbag as one, so it lifts out upward. Sizes and place are by eye.', seats={0: [(.7377, y + s * .0115, .8785) for y in (.335, .525) for s in (-1, 1)], 1: [(.706 + .0162, .598, .880)]})
 cprof = [(.738, .4752), (.738, .626), (.780, .638), (.800, .694), (.846, .694), (.862, .672), (.864, .535), (.852, .4752)]
 cons_ = lite(cast(splate(cprof, -.090, .130, 'xz', .011, .0), h=.0030, tol=.0003), 700)
 cons_ = cons_ - ext(outline([(.70, .47), (.70, .632), (.776, .642), (.792, .690), (.798, .690), (.798, .47)], .004), -.0855, .1255, 'xz') - rbox((.852, .02, .6605), (.094, .176, .046), .008) - rbox((.857, .02, .526), (.100, .176, .062), .010) - ring_(quad(-.070, .110, .568, .628), 'yz', .8615, .88, .0009) - rbox((.866, .02, .628), (.012, .060, .012), .004)

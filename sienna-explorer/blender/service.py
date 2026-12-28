@@ -91,7 +91,7 @@ s('washer_nozzles', 'trim x2 +z', d='+z', flex=1)
 HEAD = {'r': 'rear', 'f': 'front'}
 s('engine_cover', 'ratchet 10 x3 *', d='U +z')
 s('oil_cap', 'hand x1 F', self=1, d='F', rides='valve_cover_f')
-s('block', 'crane x1 +z', d='+z', needs='head_r head_f crankshaft oil_pump water_pump inlet_housing knock_sensors rear_seal flexplate starter bracket_alt bracket_ps mount_bracket mount_right mount_front mount_rear')
+s('block', 'crane x1 +z', d='+z', needs='head_r head_f crankshaft oil_pump water_pump inlet_housing knock_sensors rear_seal flexplate starter bracket_alt bracket_ps mount_front mount_rear')
 s('main_caps', 'breaker 12pt x16 *; ratchet 12 x4 *; ratchet 12 x4 *', d='N', needs='oil_pan oil_pickup oil_pump flexplate rear_seal')
 s('crankshaft', 'hand x1 N', d='N', needs='main_caps ' + ' '.join(f'rod_{i}' for i in range(1, 7)))
 s('rear_seal', 'ratchet 10 x6 *', d='-y', r=.05, needs='flexplate oil_pan')
@@ -104,7 +104,7 @@ for i in range(1, 7):
     s(f'piston_{i}', f'snapring x1 {b}', d=b, r=.12, rides=f'rod_{i}', bench=1, note='It comes out with its rod. On the bench the snap rings come out and the pin is pushed through.')
     s(f'coil_{i}', 'ratchet 10 x1 *; hand bare x1 *', d=b, needs='plenum' if n == 'r' else 'engine_cover', r=.10)
     s(f'plug_{i}', f'plug 16 x1 {b}', self=1, d=b, r=.10, needs=f'coil_{i}')
-s('oil_pan', 'ratchet 12 x12 *; ratchet nut 12 x2 *; ratchet 10 x3 *; ratchet 10 x10 *; ratchet nut 10 x2 *', first=('+y', .006), d='C N', r=.08, apart=1, prep='oil', needs='front_pipe dipstick bell_cover mount_right bracket_alt', note='Two pans, one below the other. The steel one comes down first, then the aluminum one: tip it to clear the front crossmember. The two bolts into the gearbox come out too: move both pans about 6 mm toward the belts, off the bell. Toyota’s Camry manual also takes them off with the crossmember in place.')
+s('oil_pan', 'ratchet 12 x12 *; ratchet nut 12 x2 *; ratchet 10 x3 *; ratchet 10 x10 *; ratchet nut 10 x2 *', first=('+y', .006), d='C N', r=.08, apart=1, prep='oil', needs='front_pipe dipstick bell_cover bracket_alt', note='Two pans, one below the other. The steel one comes down first, then the aluminum one: tip it to clear the front crossmember. The two bolts into the gearbox come out too: move both pans about 6 mm toward the belts, off the bell. Toyota’s Camry manual also takes them off with the crossmember in place.')
 s('oil_pickup', 'ratchet nut 10 x2 *; ratchet 10 x1 *', d='N', r=.09, needs='oil_pan')
 s('oil_pump', 'ratchet 10 x6 *; ratchet 12 x2 *; ratchet 14 x1 *', d='+y', r=.05, needs='crank_sprocket crank_sensor oil_pan oil_pickup')
 s('oil_filter', 'filter x1 *', self=1, d='*', r=.08, prep='oil')
@@ -118,20 +118,20 @@ for n, b in (('r', 'R'), ('f', 'F')):
     s(f'valve_cover_{n}', 'ratchet 10 x9 *', d=b, r=.08, needs=' '.join(f'coil_{i}' for i in mine) + (' plenum' if n == 'r' else ' engine_cover'))
     s(f'cam_pulley_{n}', 'breaker 19 x1 *', d='+y', r=.05, needs='timing_belt')
 s('cam_valves', 'ratchet 10 x1 *; ratchet 10 x1 *; ratchet 10 x1 *; ratchet 10 x1 *; hand bare x1 *; hand bare x1 *; hand bare x1 *; hand bare x1 *', d='U * *1 *2 *3 *4 *5 *6 *7', apart=1, r=.06, needs='plenum')
-s('crank_sprocket', 'puller x1 +y', d='+y', r=.05, needs='timing_belt')
-s('timing_belt', 'hand x1 +y', d='+y', r=.05, needs='tensioner timing_cover_u timing_cover_l mount_bracket', warn='Line up the timing marks first and take a photo. Keep the crank and cams still while the belt is off.')
+s('crank_sprocket', 'ratchet 10 x1 *; puller x1 +y', d='+y', r=.05, needs='timing_belt')
+s('timing_belt', 'hand x1 +y', d='+y', r=.05, needs='tensioner timing_cover_u timing_cover_l mount_upper', warn='Line up the timing marks first and take a photo. Keep the crank and cams still while the belt is off.')
 s('idler', 'hex 10 x1 *', d='+y', r=.05, needs='timing_belt')
-s('tensioner', 'ratchet 12 x2 *; hex 10 x1 *', first=('+y', .010), d='1,0,-1 -z', r=.08, needs='timing_cover_l timing_cover_u mount_bracket')
+s('tensioner', 'ratchet 12 x2 *; hex 10 x1 *', d='+y', r=.05, needs='timing_cover_l timing_cover_u mount_upper', skip='ps_pump bracket_ps')      # passes the slotted plate of the pump at an angle
 s('water_pump', 'ratchet 10 x4 *; ratchet nut 10 x2 *', d='+y', r=.07, prep='coolant', needs='timing_belt timing_cover_i')
 s('timing_cover_i', 'ratchet 10 x6 *; ratchet 12 x2 *', d='+y', r=.05, needs='cam_pulley_r cam_pulley_f idler')
-s('timing_cover_u', 'ratchet 10 x5 *', d='+y', r=.07, needs='mount_upper')
-s('timing_cover_l', 'ratchet 10 x2 *; ratchet 10 x1 *', d='+y', r=.05, needs='crank_pulley')
+s('timing_cover_u', 'ratchet 10 x5 *', d='+y', r=.07, needs='control_rod timing_cover_l')
+s('timing_cover_l', 'ratchet 10 x2 *', d='+y', r=.05, needs='crank_pulley')
 s('crank_pulley', 'breaker 22 x1 *; puller x1 +y', first=('+y', .030), d='C', r=.115, needs='belt_alt belt_ps wheel_fr liner_f_r', note='The frame rail leaves 48 mm in front of the pulley, and it needs 28 to come off the shaft. Then it goes down past the rail.')
 s('alternator', 'ratchet 14 x1 *; ratchet 12 x1 *; hand bare x1 *', d='W', r=.20, needs='belt_alt battery_cables', note='Set the belt first. Then Toyota tightens the 14 mm pivot bolt, and the 12 mm lock bolt last.')
-s('bracket_alt', 'ratchet nut 14 x3 *; ratchet nut 12 x1 *; ratchet nut 14 x2 *; ratchet 12 x1 *; ratchet 10 x1 *; ratchet 12 x2 *', d='-x +y>-x', r=.12, apart=1, needs='alternator ac_compressor')
+s('bracket_alt', 'ratchet nut 14 x3 *; ratchet nut 14 x2 *; ratchet 12 x1 *; ratchet 10 x1 *; ratchet 12 x2 *', d='-x +y>-x', r=.12, apart=1, needs='alternator ac_compressor')
 s('ac_compressor', 'ratchet 12 x2 *; ratchet 12 x1 *; ratchet 12 x1 *; ratchet nut 12 x1 *; hand bare x1 *', d='-x C F', r=.12, needs='belt_alt ac_lines', prep='refrigerant')
 s('ps_pump', 'ratchet 14 x1 *; ratchet 14 x1 *; hand bare x1 *', d='+x', r=.06, needs='belt_ps ps_hoses wheel_fr', prep='ps')
-s('bracket_ps', 'ratchet 14 x2 *; ratchet 14 x1 *; ratchet 14 x1 *', d='+x +y', r=.12, needs='ps_pump mount_bracket')
+s('bracket_ps', 'ratchet 14 x2 *; ratchet 14 x1 *; ratchet 14 x1 *', d='+x +y', r=.12, needs='ps_pump')
 s('belt_alt', 'wrench 12 bare x1 *', d='+y', flex=1)
 s('belt_ps', 'wrench 14 bare x2 +y', at=[p for g in (0, 1) for p in PARTS['ps_pump']['seats'][g]], d='+y', flex=1, needs='belt_alt')
 s('starter', 'hand bare x1 *; ratchet 14 x2 *', d='-y', r=.045, needs='battery_tray cruise_actuator')      # ACRM033, 19-25: battery with tray, cruise control actuator, the starter's connector, its two bolts; it comes out with its cable
@@ -143,18 +143,17 @@ s('intake_lower', 'ratchet 12 x9 *; ratchet nut 12 x2 *', d='U', r=.16, apart=1,
 s('exhaust_manifold_f', 'ratchet nut 14 x6 *; ratchet nut 14 x1 *; ratchet 14 x1 *', d='* -x', r=.08, needs='front_pipe af_sensors')
 s('exhaust_manifold_r', 'ratchet nut 14 x6 *', first=('*', .022), d='E', r=.22, needs='front_pipe af_sensors ps_pump', note='Off its studs, then straight down between the engine and the steering rack.')
 s('af_sensors', 'hand bare x1 *; hand bare x1 *; o2 22 x1 *; o2 22 x1 *', d='U * *1 *2 *3', apart=1, r=.06, self=1)
-s('mount_right', 'breaker nut 17 x3 *', first=('+z', .025), jack=(0, 0, .030), d='A', r=.16, needs='mount_upper', warn='Hold the engine up with a jack and a block of wood under the pan before you undo this mount.', note='With the nuts off, lift this end of the engine about 30 mm with the jack. The studs come up out of the frame and the mount slides out to the side.')
-s('mount_bracket', 'breaker 14 x3 *; breaker nut 14 x1 *', first=('+y', .012), d='B', r=.15, needs='mount_right')
-s('mount_upper', 'ratchet nut 17 x1 *; ratchet nut 12 x1 *', d='+y', r=.085, needs='control_rod')
+s('mount_upper', 'ratchet nut 12 x1 *; ratchet nut 12 x1 *', d='+y', r=.085, needs='control_rod belt_alt timing_cover_u', skip='alternator', note='The fork of the alternator’s bracket sits behind the head of the pivot bolt. Slacken that bolt a few turns, as for the belt, and the fork slides out.')
 s('mount_front', 'breaker 14 x2 *; breaker 17 x1 *; breaker 14 x2 *', d='W', r=.045, warn='Support the engine first.', note='The big bolt on top gets the 87 N·m. The two bolts into the frame take 52 N·m (38 ft·lbf).')
+s('mount_damper', 'ratchet 14 x2 *; ratchet 12 x2 *', d='-x +z', r=.10)
 s('mount_rear', 'breaker 14 x2 *; ratchet 14 x2 *', d='0,-.5,.87', r=.05, warn='Support the engine first.')
 s('control_rod', 'ratchet 14 x1 *; breaker 14 x3 *; ratchet 14 x2 *', d='+z', r=.12, needs='cowl_shield overflow_hose', note='Lift it about 100 mm, bring it 80 mm forward, then take it up.')
 s('dipstick', 'ratchet 10 x1 *', d='F', r=.11)
 # ---- transaxle
-s('mount_left', 'breaker nut 17 x1 *; breaker 14 x3 *; breaker nut 17 x3 *', first=('0,-.6,.8', .030), jack=(0, 0, .030), d='-.95,-.3,0', r=.10, warn='Lift the gearbox about 30 mm with a jack and a block of wood, so that the studs come up out of the frame.')
+s('mount_left', 'breaker 14 x2 *; breaker 14 x2 *; breaker 14 x3 *; breaker nut 17 x2 *', first=('0,-.6,.8', .030), jack=(0, 0, .030), d='-.95,-.3,0', r=.10, warn='Lift the gearbox about 30 mm with a jack and a block of wood, so that the studs come up out of the frame.')
 s('bell_cover', 'ratchet 10 x2 *', d='*1', needs='front_pipe')
 s('shaft_bracket', 'breaker 14 x3 *', d='*', r=.055, needs='inter_shaft')
-s('trans_case', 'breaker 17 x5 -y; breaker 17 x1 +y; breaker 14 x2 +y; tjack x1 -z', d='-y', jack=(0, .024, 0), r=.012, prep='atf', needs='starter bell_cover axle_l inter_shaft subframe mount_left mount_right mount_front mount_rear battery_tray cruise_actuator', note='The gears, clutches and torque converter come out with the case. It has to come 36 mm off the dowels of the engine, and the left frame rail leaves only 12. So push the engine 24 mm toward the passenger side on its jack first. Open the gears up on the table.')
+s('trans_case', 'breaker 17 x5 -y; breaker 17 x1 +y; breaker 14 x2 +y; tjack x1 -z', d='-y', jack=(0, .024, 0), r=.012, prep='atf', needs='starter bell_cover axle_l inter_shaft subframe mount_left mount_front mount_rear mount_damper battery_tray cruise_actuator', note='The gears, clutches and torque converter come out with the case. It has to come 36 mm off the dowels of the engine, and the left frame rail leaves only 12. So push the engine 24 mm toward the passenger side on its jack first. Open the gears up on the table.')
 s('torque_converter', 'ratchet 14 x6 +y', d='+y', rides='trans_case', bench=1)
 s('clutches', 'snapring x3 *', d='+y', rides='trans_case', bench=1, needs='trans_pump valve_body')
 s('planetary', 'hand x1 +y', d='+y', rides='trans_case', bench=1, needs='clutches', note='The piston of the first and reverse brake comes out last. Toyota pushes it out with compressed air through its oil channel.')
@@ -205,7 +204,7 @@ s('stab_bar', 'ratchet 14 x4 +z', first=('0,-.72,.69', .020), d='.95,-.27,-.15',
 s('stab_link', 'ratchet 14 x2 +y', first=('-y', .020), d='+z', r=.10, needs='wheel_f~')
 s('steering_rack', 'breaker 17 x4 +x', d='+x', r=.22, needs='tie_rod_r tie_rod_l inter_steer ps_hoses', prep='ps')
 s('tie_rod', 'wrench 17 x1 -z; fork x1 -z; pliers x2 -z', d='.35,.92,-.16', r=.10, skip='knuckle_f~', needs='wheel_f~')
-s('subframe', 'breaker 19 x6 -z; tjack x1 -z', d='-z', needs='lca_r lca_l stab_bar steering_rack mount_front mount_rear mount_left mount_right front_pipe')
+s('subframe', 'breaker 19 x6 -z; tjack x1 -z', d='-z', needs='lca_r lca_l stab_bar steering_rack mount_front mount_rear mount_left mount_damper front_pipe')
 s('torsion_beam', 'breaker 17 x4 -z; tjack x1 -z', d='-z', needs='shock_r_r shock_r_l spring_r_r spring_r_l hub_rr hub_rl shoes_rr shoes_rl')
 s('spring_r', 'hand x1 +y', d='+y', r=.10, needs='shock_r~', skip='torsion_beam rails fuel_filler')
 s('shock_r', 'breaker 17 x2 +y', d='.56,.24,-.79', r=.15, needs='wheel_r~')
@@ -288,7 +287,7 @@ s('radio', 'ratchet 10 x4 +x; hand plug x1 +x', d='+x', r=.15)
 s('climate', 'phillips x4 +x', d='+x', needs='radio')
 s('glovebox', 'phillips x4 +x', d='+x', r=.06, skip='seat_pass')
 s('hvac', 'ratchet 10 x6 +x; pliers x2 -x', d='+x', needs='dash dash_beam heater_hoses ac_lines ecu', prep='refrigerant')
-s('airbag_p', 'ratchet 10 x4 +x; hand plug x1 +x', d='+x +z', needs='battery_cables glovebox', skip='dash', warn=SRS)
+s('airbag_p', 'ratchet 10 x4 +x; hand plug x1 +x', d='+z', r=.16, needs='battery_cables glovebox', warn=SRS)
 s('airbag_d', 'hex T30 x2 S; hand plug x1 T', d='+x', needs='battery_cables', warn=SRS)
 s('console', 'phillips x4 +x', d='+x')
 s('steering_wheel', 'breaker 19 x1 +x; puller x1 +x', d='+x', r=.10, needs='airbag_d', skip='column')
@@ -579,11 +578,11 @@ def plan():
     return out, clos
 
 
-# Tightening torque in N·m, then extra degrees where Toyota gives them. 'eng': repair manual for the 1MZ-FE engine, RM917E. 'cam': the same engine in a Camry, RM915E. 'sis': the 3.3 liter sister of this engine, RM1088E. 'box': the gearbox A541E, Toyota's repair manual for the Australian Camry of August 2002. 'om': the Sienna's owner's manual.
+# Tightening torque in N·m, then extra degrees where Toyota gives them. 'eng': repair manual for the 1MZ-FE engine, RM917E. 'cam': the same engine in a Camry, RM915E. 'sis': the 3.3 liter sister of this engine, RM1088E. 'aus': the Australian Camry with this engine and gearbox, ACRM033V2. 'box': the gearbox A541E, Toyota's repair manual for the Australian Camry of August 2002. 'om': the Sienna's owner's manual.
 TORQUE = {k: v for ids, v in {
-    'lugs_fr lugs_fl lugs_rr lugs_rl': ('om', 104), 'mount_right': ('cam', 87), 'mount_bracket': ('cam', 54), 'rod_1 rod_2 rod_3 rod_4 rod_5 rod_6': ('eng', 25, 90),
+    'lugs_fr lugs_fl lugs_rr lugs_rl': ('om', 104), 'mount_upper': ('cam', 28), 'rod_1 rod_2 rod_3 rod_4 rod_5 rod_6': ('eng', 25, 90),
     'cams_r cams_f': ('eng', 16), 'cam_pulley_r cam_pulley_f': ('eng', 125), 'crank_pulley': ('eng', 215), 'idler': ('eng', 43), 'valve_cover_r valve_cover_f': ('eng', 8),
-    'timing_cover_u': ('eng', 8.5), 'water_pump rear_seal crank_sensor dipstick': ('eng', 8), 'cam_valves': ('sis', 8), 'intake_flap': ('cam', 15), 'oil_pickup': ('eng', 8), 'plug_1 plug_2 plug_3 plug_4 plug_5 plug_6': ('eng', 18),
+    'timing_cover_u timing_cover_l': ('eng', 8.5), 'crank_sprocket': ('eng', 8), 'water_pump rear_seal crank_sensor dipstick': ('eng', 8), 'cam_valves': ('sis', 8), 'intake_flap': ('cam', 15), 'oil_pickup': ('eng', 8), 'plug_1 plug_2 plug_3 plug_4 plug_5 plug_6': ('eng', 18),
     'coil_1 coil_2 coil_3 coil_4 coil_5 coil_6': ('cam', 8), 'flexplate': ('cam', 83), 'intake_lower': ('cam', 15), 'exhaust_manifold_r': ('cam', 49),
     'starter': ('cam', 42), 'starter_cable': ('cam', 9.8), 'ps_pump': ('cam', 43), 'knock_sensors': ('cam', 39), 'inlet_housing': ('cam', 8), 'throttle_body': ('cam', 20), 'water_outlet': ('cam', 15),
     'shaft_bracket': ('cam', 64), 'bell_cover': ('cam', 7.8), 'trans_pan': ('box', 4.9), 'trans_upper_cover': ('box', 9.8), 'trans_end_case': ('box', 25), 'diff_carrier': ('box', 39), 'diff_retainer_r diff_retainer_l': ('box', 19), 'trans_pump': ('box', 22), 'countershaft': ('box', 280), 'valve_body': ('cam', 10.8), 'torque_converter': ('cam', 41),
@@ -591,19 +590,19 @@ TORQUE = {k: v for ids, v in {
 # Parts whose bolts differ: one torque for each group of bolts, in the order of the part's line above. None: not on any page we have.
 # RM917E 03-6; RM915E 03-8, 03-17 to 03-24, 03-28, 03-45, 14-153, 14-168, 17-19
 TORQUES = {k: [q and (src, *(q if isinstance(q, tuple) else (q,))) for q in v] for k, src, v in [
-    ('alternator', 'cam', [58, 18]), ('bracket_alt', 'cam', [58, 28, 43, 18, 8, 25]), ('bracket_ps', 'cam', [32, 32, 43]), ('ac_compressor', 'cam', [25, 25, 25, 26]), ('plenum', 'cam', [43, 43, 20, 20, 39, 39]),
-    ('fuel_rail', 'cam', [10, 10, 20]), ('exhaust_manifold_f', 'cam', [49, 34, 34]), ('thermostat', 'cam', [8, 20]), ('mount_upper', 'cam', [95, 28]), ('mount_front', 'cam', [64, 87, 52]), ('mount_left', 'cam', [95, None, None]),
+    ('alternator', 'cam', [58, 18]), ('bracket_alt', 'cam', [58, 43, 18, 8, 25]), ('bracket_ps', 'cam', [32, 32, 43]), ('ac_compressor', 'cam', [25, 25, 25, 26]), ('plenum', 'cam', [43, 43, 20, 20, 39, 39]),
+    ('fuel_rail', 'cam', [10, 10, 20]), ('exhaust_manifold_f', 'cam', [49, 34, 34]), ('thermostat', 'cam', [8, 20]), ('mount_front', 'cam', [64, 87, 52]), ('mount_damper', 'aus', [48, None]),
     ('control_rod', 'cam', [64, 64, None]), ('trans_case', 'cam', [64, 64, 37]), ('front_pipe', 'cam', [62, 62, None]),
     ('head_r', 'eng', [(54, 90), 19]), ('head_f', 'eng', [(54, 90), 19]), ('main_caps', 'eng', [(22, 90), 27, 27]), ('oil_pump', 'eng', [8, 20, 43]), ('oil_pan', 'eng', [20, 20, 8, 8, 8]),
-    ('timing_cover_l', 'eng', [8.5, 8]), ('timing_cover_i', 'eng', [8.5, 28]), ('tensioner', 'eng', [27, 34])]}
+    ('timing_cover_i', 'eng', [8.5, 28]), ('tensioner', 'eng', [27, 34])]}
 BOLT = 'hex', 'nut', 'lug', 'flare'
 assert not set(TORQUE) & set(TORQUES)
 
 
 # Engine, gearbox and front frame come down together (RM915E 14-156 to 14-163, 2002 Camry, same engine): what has to be loose first, what comes along, and how far down it goes before it can move forward under the bumper
-ENGINE_OUT = 'battery_tray airbox air_filter resonator intake_hose breather_hose hose_upper hose_lower heater_hoses overflow_hose slim_hose bypass_hose harness_engine throttle_cables throttle_hoses cruise_actuator fuel_lines ps_hoses ac_lines belt_alt belt_ps alternator ac_compressor starter axle_r axle_l inter_shaft front_pipe control_rod mount_upper lca_r lca_l tie_rod_r tie_rod_l stab_link_r stab_link_l inter_steer'.split()
+ENGINE_OUT = 'battery_tray airbox air_filter resonator intake_hose breather_hose hose_upper hose_lower heater_hoses overflow_hose slim_hose bypass_hose harness_engine throttle_cables throttle_hoses cruise_actuator fuel_lines ps_hoses ac_lines belt_alt belt_ps alternator ac_compressor starter axle_r axle_l inter_shaft front_pipe control_rod lca_r lca_l tie_rod_r tie_rod_l stab_link_r stab_link_l inter_steer'.split()
 ENGINE_FIRST = (0, -.010, 0)                                                            # the steering pump needs this to pass the right frame rail
-ENGINE_WITH, ENGINE_FREE, ENGINE_DOWN = 'subframe steering_rack stab_bar mount_right mount_left mount_front mount_rear'.split(), ['subframe'], .80
+ENGINE_WITH, ENGINE_FREE, ENGINE_DOWN = 'subframe steering_rack stab_bar mount_left mount_front mount_rear mount_damper'.split(), ['subframe'], .80
 JOBS = [
     ('oil', 'Change the oil filter', ['oil_filter']), ('brakes', 'Front brake pads, both sides', ['pads_fr', 'pads_fl']), ('rotor', 'Front brake rotors', ['rotor_fr', 'rotor_fl']), ('battery', 'Battery', ['battery']),
     ('air', 'Engine air filter', ['air_filter']), ('plugs', 'All six spark plugs', [f'plug_{i}' for i in range(1, 7)]), ('alt', 'Alternator', ['alternator']), ('starter', 'Starter', ['starter']),

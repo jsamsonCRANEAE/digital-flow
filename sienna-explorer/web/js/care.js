@@ -40,6 +40,13 @@ export class Care {
     if (!this.data) [this.plan, this.data] = await Promise.all([get('assets/schedule.json'), get('assets/codes.json')]);
     return this.data;
   }
+  // What Toyota asks for when a part goes back on, what to measure, and which gaskets are bought new: fetched when the first card or sheet asks for them
+  notes(then) {
+    if (this.tips) return this.tips;
+    this.wait ??= fetch('assets/notes.json').then(r => r.json()).then(d => { this.tips = d.parts; }, () => { this.tips = {}; });
+    this.wait.then(then);
+    return null;
+  }
   // Toyota's part numbers, fetched when the first card asks for them
   numbers(then) {
     if (this.num) return this.num;

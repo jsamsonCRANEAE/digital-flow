@@ -2,7 +2,7 @@
 from registry import *
 from cast import *
 from hardware import *
-from gearbox import DX, DZ, FMC, LEG, LMC, RMY, SINK, SLIP
+from gearbox import DX, DY, DZ, FMC, LEG, LMC, RMY, SINK, SLIP, d0
 from engine_van import outlet, port as eport
 
 TRF, TRR, WB = 1.565 / 2, 1.610 / 2, 2.900    # published track widths and wheelbase
@@ -376,37 +376,33 @@ LR('tie_rod', 'Tie rod and boot', S_, [(U(tboot, ruff(TE - V(0, 0, .0105), TE - 
 # front subframe: welded box-section cradle with a seam flange, body mounts at four corners, pads for the engine mounts, posts for the rack
 beam = lambda *n: [M.batch_hull([rbox(c, s, .009, 6) for c, s in q]) for q in zip(n[:-1], n[1:])]
 fr0, rr0, h_ = .272 + SINK, .26175, .0495                                                   # front and rear cross member. The front one and the side rails go up and down with the engine, the rear one carries the steering rack and stays
-PADZ = .25865 + SINK                                                                                 # top of the sheet the two big engine mounts stand on
-R_NUT = [(x, y + SLIP) for x, y in ((-.1036, .4194), (-.0172, .4354), (-.0593, .4872))]          # studs of the bench's right mount; the left ones come from gearbox.py
+PADZ = .25865 + SINK                                                                                 # top of the sheet the mount on the gearbox side stands on
 
 
-def rail_side(pad, pocket, nuts, low_=False):
-    """One side of the cradle, drawn for the right: out round the oil pan, a wide pad under the engine mount, then in behind it to the steering rack. The pad's nuts sit in a pocket that is open below. low_: behind the pad the rail dips under the gearbox's oil pan."""
-    a = U(beam(((-.545, 0, fr0), (.072, .06, .054)), ((-.545, .445, fr0), (.074, .085, .054))), beam(((-.545, .445, fr0), (.074, .085, .054)), ((-.400, .4745, .259 + SINK), (.060, .051, .050)), ((-.150 if low_ else -.112, .4745, .2362 + SINK), (.030, .051, .045))),
-          beam(*([((-.140, .4745, .2362 + SINK), (.030, .051, .045)), ((-.045, .462, .2362 + SINK), (.060, .050, .045)), ((-.024, .425, .1840), (.046, .046, .040)), ((-.018, .332, .1770), (.046, .056, .040)), ((.040, .322, .1900), (.050, .050, .044))] if low_ else [((-.021, .425, .2362 + SINK), (.046, .050, .045)), ((-.021, .338, .2362 + SINK), (.046, .052, .045))]), ((.120, .331, .250), (.060, .046, h_)), ((.215, .300, rr0), (.075, .100, h_))), beam(((.265, 0, rr0), (.130, .06, h_)), ((.265, .300, rr0), (.130, .100, h_))), ext(outline(pad, .007), .2137 + SINK, PADZ, 'xy'),
+def rail_side(pad=(), pocket=(), nuts=(), low_=False):
+    """One side of the cradle, drawn for the right: out round the oil pan, a wide pad under the engine mount if there is one, then in behind it to the steering rack. The pad's nuts sit in a pocket that is open below. low_: behind the pad the rail dips under the gearbox's oil pan."""
+    a = U(beam(((-.545, 0, fr0), (.072, .06, .054)), ((-.545, .445, fr0), (.074, .085, .054))), beam(((-.545, .445, fr0), (.074, .085, .054)), ((-.400, .4745, .259 + SINK), (.060, .051, .050)), ((-.188 if low_ else -.112, .4745, .2362 + SINK), (.030, .051, .045))),
+          beam(*([((-.140, .4745, .2362 + SINK), (.030, .051, .045)), ((-.045, .462, .2362 + SINK), (.060, .050, .045)), ((-.024, .425, .1840), (.046, .046, .040)), ((-.018, .332, .1770), (.046, .056, .040)), ((.040, .322, .1900), (.050, .050, .044))] if low_ else [((-.021, .425, .2362 + SINK), (.046, .050, .045)), ((-.021, .338, .2362 + SINK), (.046, .052, .045))]), ((.120, .331, .250), (.060, .046, h_)), ((.215, .300, rr0), (.075, .100, h_))), beam(((.265, 0, rr0), (.130, .06, h_)), ((.265, .300, rr0), (.130, .100, h_))), ext(outline(pad, .007), .2137 + SINK, PADZ, 'xy') if pad else beam(((-.130, .4745, .2362 + SINK), (.040, .051, .045)), ((-.112, .4745, .2362 + SINK), (.030, .051, .045)), ((-.040, .428, .2362 + SINK), (.040, .051, .045)), ((-.021, .420, .2362 + SINK), (.046, .050, .045))),
           M.batch_hull([rbox((.150, .325, .257), (.08, .05, .036), .006, 6), cyl((.145, .446, .2480), (.145, .446, .2800), .0240, n=24)]),
           M.batch_hull([box((.285, .330, .2735), (.080, .030, .0040)), cyl((.285, .400, .2715), (.285, .400, .2755), .0270, n=24)]) - cyl((.285, .400, .2), (.285, .400, .3), .0062, n=14),
           [M.batch_hull([box((x, .345, .250), (.0036, .020, .046)), cyl((x - .0018, .395, .262), (x + .0018, .395, .262), .0200, n=20)] + ([box((x, .336, .195), (.0036, .040, .024))] if low_ and x < .01 else [])) - cyl((x - .1, .395, .262), (x + .1, .395, .262), .0062, n=14) for x in (.0038, .0902)])
-    rim = [(-.5815, -.001), (-.5815, .4860), (-.510, .4870), (-.400, .4995), (-.130, .4995)] + [p for p in pad if p[1] > .43] + [(.002, .364), (.140, .3540), (.330, .3480), (.330, -.001)]
-    hole = [(-.5095, -.001), (.2005, -.001), (.2005, .2700), (.100, .3085), (-.044, .3120)] + [p for p in pad[::-1] if p[1] < .43] + [(-.130, .4495), (-.400, .4495), (-.470, .4080), (-.5095, .4020)]
+    rim = [(-.5815, -.001), (-.5815, .4860), (-.510, .4870), (-.400, .4995), (-.130, .4995)] + ([p for p in pad if p[1] > .43] or [(-.105, .4995), (-.024, .4530), (.002, .4450)]) + [(.002, .364), (.140, .3540), (.330, .3480), (.330, -.001)]
+    hole = [(-.5095, -.001), (.2005, -.001), (.2005, .2700), (.100, .3085), (-.044, .3120)] + ([p for p in pad[::-1] if p[1] < .43] or [(-.044, .4030)]) + [(-.130, .4495), (-.400, .4495), (-.470, .4080), (-.5095, .4020)]
     lip = (off(outline(rim) - outline(hole), .0060).extrude(.0035)).refine_to_length(.16).warp_batch(lambda p: np.column_stack([p[:, 0], p[:, 1], p[:, 2] + np.interp(p[:, 0], [-.545, -.40, -.112, 0, .12, .21], [.262 + SINK, .249 + SINK, .231 + SINK, .231 + SINK, .240, .252])]))
     a += lip.trim_by_plane((0, 1, 0), 0.) - (box((-.0150, .345, .22), (.150, .130, .10)) if low_ else M())
-    return a - U(ext(outline(pocket, .005), .1, PADZ - .0029, 'xy'), [cyl((x, y, .2), (x, y, .3), .0066, n=20) for x, y in nuts], [cyl((x, y, .2), (x, y, PADZ - .0029), .0140, n=28) for x, y in nuts])
+    return a - U(ext(outline(pocket, .005) if pad else CS(), .1, PADZ - .0029, 'xy'), [cyl((x, y, .2), (x, y, .3), .0066, n=20) for x, y in nuts], [cyl((x, y, .2), (x, y, PADZ - .0029), .0140, n=28) for x, y in nuts])
 
 
-PAD_R = [(-.1240, .4995), (-.1240, .4280), (-.1190, .4128), (-.1100, .4078), (-.0980, .4025), (-.0420, .4005), (.0010, .4120), (.0010, .5070), (-.0060, .5125), (-.1160, .5125)]
-POCK_R = [(-.1200, .4950), (-.1200, .4300), (-.1100, .4100), (-.0980, .4045), (-.0420, .4045), (-.0020, .4150), (-.0020, .5040), (-.0080, .5085), (-.1130, .5085)]
-PAD_L = [(-.158, .5075), (-.158, .436), (-.153, .419), (-.144, .4135), (-.132, .4135), (-.112, .4270), (-.066, .4270), (-.033, .4270), (-.033, .518), (-.040, .5235), (-.150, .5235)]      # the left one steps back under the end of the gearbox
-POCK_L = [(-.154, .503), (-.154, .438), (-.144, .4180), (-.133, .4175), (-.113, .4310), (-.066, .4310), (-.036, .4310), (-.036, .515), (-.042, .5195), (-.147, .5195)]
-shove = lambda pts: [(x, y if y > .43 else y + SLIP) for x, y in pts]      # its inner edge follows the engine
-sfr = rail_side(shove(PAD_R), shove(POCK_R), R_NUT), mirror(rail_side(PAD_L, POCK_L, [(x, -y) for x, y in (LMC + q for q in LEG)], True))
+PAD_L = [(-.183, .4600), (-.176, .4530), (-.052, .4530), (-.045, .4600), (-.045, .5180), (-.052, .5235), (-.176, .5235), (-.183, .5180)]      # it steps back under the end of the gearbox
+POCK_L = [(x + (.004 if x < -.1 else -.004), y + (.004 if y < .49 else -.004)) for x, y in PAD_L]
+sfr = rail_side(), mirror(rail_side(PAD_L, POCK_L, [(x, -y) for x, y in (LMC + q for q in LEG)], True))
 post = lambda y: rbox((.1730, y, .3180), (.0230, .046, .150), .005, 6) - box((.1650, y, .3300), (.0230, .0390, .1200)) - U([cyl((.15, y, z), (.21, y, z), .0050, n=10) for z in (.3035, .3865)])
 sf = U(sfr, post(.280), post(-.262), rbox((.1565, RMY, .2510), (.123, .128, .022), .005, 6),
        both(U([turn([(.0278, -.0100), (.0480, -.0100), (.0480, .0030), (.0440, .0100), (.0380, .0130), (.0278, .0130)], (x, y, z), n=40) for x, y, z in ((-.545, .462, fr0 + .0270), (.145, .446, .2800))])),      # raised round bosses at the four corners
        [box((-.5735, FMC[1] + q * .105, fr0 + .044), (.0036, .040, .050)) for q in q2], [box((-.5570, FMC[1] + q * .105, fr0 + .0285), (.0360, .040, .0036)) for q in q2])      # two small angles beside the front mount, as in Toyota's picture
 ovals = [M.batch_hull([cyl((x, y + w, .1), (x, y + w, .4), r, n=10), cyl((x, y - w, .1), (x, y - w, .4), r, n=10)]) for x, y, w, r in ((-.545, 0, .030, .014), (-.545, .200, .030, .014), (-.545, -.200, .030, .014), (.265, .150, .035, .018), (.265, -.150, .035, .018))]
 ovals += [cyl((x, s * y, .1), (x, s * y, .4), .0100, n=10) for s in q2 for x, y in ((-.470, .4595), (-.260, .4745), (.060, .3350))]
-sf -= U(ovals, [cyl((-.5420, FMC[1] + q * .064, fr0 + .008), (-.5420, FMC[1] + q * .064, fr0 + .05), .0042, n=14) for q in q2], [cyl((.163, RMY + q * .044, .2300), (.163, RMY + q * .044, .28), .0052, n=14) for q in q2], [cyl((.285 + q * .0345, s * .330, .2), (.285 + q * .0345, s * .330, .4), .0039, n=12) for q in q2 for s in q2])
+sf -= U(ovals, [cyl((-.5420, FMC[1] + q * .064, fr0 + .008), (-.5420, FMC[1] + q * .064, fr0 + .05), .0042, n=14) for q in q2], [cyl((.163, RMY + q * .044, .2300), (.163, RMY + q * .044, .28), .0052, n=14) for q in q2], [cyl((d0[0], DY + q * .0375, fr0 + .008), (d0[0], DY + q * .0375, fr0 + .05), .0042, n=14) for q in q2], [cyl((.285 + q * .0345, s * .330, .2), (.285 + q * .0345, s * .330, .4), .0039, n=12) for q in q2 for s in q2])
 bm = [(-.545, .462, .2450 + SINK), (.145, .446, .2480)]
 sleeve = lambda p, h: (turn([(0, -.0030), (.0220, -.0030), (.0220, 0), (.0120, 0), (.0120, h - .0030), (.0260, h - .0030), (.0260, h), (0, h)], p, n=12))
 P('subframe', 'Front subframe', S_, [(sf.simplify(.0002), 'dark_steel'), (both(U([sleeve(p, .4115 - p[2]) for p in bm])), 'steel'), (both(U([turn([(.0115, a), (.0250, a), (.0275, a + .012), (.0275, a + .035), (.0240, a + .046), (.0115, a + .046)], p, n=12) for p, a in zip(bm, (.0530, .0310))])), 'rubber')], ex=(-.10, 0, -.13), fn='Cradle that carries the engine mounts, steering rack and control arms.', note='Toyota’s Camry pictures (RM915E 14-152, ACRM033V2 14-137) show this closed cradle with a round boss at each corner, a mount on each side rail and one between two small angles on the front cross member. Sections and outline are estimated on this model’s own mounting points; behind the left mount the rail dips under the gearbox’s oil pan.',

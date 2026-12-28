@@ -23,7 +23,7 @@ GAP, LIMIT = .001, 60.
 ROUND = 'block thermostat inlet_housing intake_lower water_outlet ps_pump exhaust_manifold_f exhaust_manifold_r'.split()      # what a gasket or a hose is pressed on; plugs, lines and brackets get FINE
 FINE, PLUG = (.0006, 6.), (.0006, 3.)
 TOUCH = [(a, b) for a, L in {
-    'trans_case': 'block starter', 'shaft_bracket': 'block', 'control_rod': 'bracket_alt', 'subframe': 'mount_right', 'front_pipe': 'exhaust_manifold_f exhaust_manifold_r', 'fuel_lines': 'fuel_rail',
+    'trans_case': 'block starter', 'shaft_bracket': 'block', 'control_rod': 'mount_upper', 'subframe': 'mount_left', 'front_pipe': 'exhaust_manifold_f exhaust_manifold_r', 'fuel_lines': 'fuel_rail',
     'hose_upper': 'water_outlet', 'hose_lower': 'thermostat', 'heater_hoses': 'intake_lower inlet_housing', 'overflow_hose': 'water_outlet', 'ps_hoses': 'ps_pump', 'ac_lines': 'ac_compressor',
     'intake_hose': 'throttle_body', 'throttle_cables': 'throttle_body', 'throttle_hoses': 'throttle_body inlet_housing intake_lower', 'starter_cable': 'starter',
     'harness_engine': 'coil_1 coil_2 coil_3 coil_4 coil_5 coil_6 injectors knock_sensors crank_sensor cam_valves af_sensors alternator ac_compressor ps_pump starter intake_flap throttle_body water_outlet'}.items() for b in L.split()]
@@ -79,9 +79,6 @@ def places():
         s = t['r'] * math.cos(q) + math.sqrt(t['L'] ** 2 - (t['r'] * math.sin(q)) ** 2)      # the pin's height in its bore, as the viewer and the films turn the engine
         c = mid(at(i, k)) - t['c']                                                          # the pin sits 1.2 mm beside the middle of the bore, as on the bench; the drawing of the movement leaves that out
         out.append((f'pin of piston {n}', math.hypot(c @ [math.sin(b), 0, math.cos(b)] - s, c[1])))
-    l, r = np.array(P['mount_left']['seats'][2]), np.array(P['mount_right']['seats'][0]) * [1, -1, 1]
-    l, r = l - l.mean(0), r - r.mean(0)
-    out.append(('studs of the left mount, mirrored from the right one', max(np.linalg.norm(r - a, axis=1).min() for a in l)))
     return [(k, float(d) * 1000) for k, d in out]
 
 

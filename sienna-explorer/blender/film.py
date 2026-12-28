@@ -716,7 +716,7 @@ def brackets(st, rig):
         st.solid('eye_' + i, [(geo.U([geo.pipe([P(q) for q in a], .0038, 10, closed=True), geo.pipe([P(e + d * .013), P(h + d * .006)], .0065, 12), geo.cyl(P(h - d * .001), P(h - d * .006), .012, n=20)]), 'steel')], rig, .3)
 
 
-FRAME = ('subframe', 'steering_rack', 'stab_bar', 'mount_right', 'mount_left', 'mount_front', 'mount_rear')
+FRAME = ('subframe', 'steering_rack', 'stab_bar', 'mount_left', 'mount_front', 'mount_rear', 'mount_damper')
 
 
 def powertrain():

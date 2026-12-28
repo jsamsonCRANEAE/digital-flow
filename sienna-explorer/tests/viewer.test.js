@@ -30,7 +30,7 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
 
   if (!only || only === 'desktop') {
     const { p, errs, run } = await open({ viewport: { width: 1200, height: 760 } });
-    ok(await p.evaluate(() => sienna.van.parts.size === 314 && !sienna.van.missing.length), 'all 314 parts load');
+    ok(await p.evaluate(() => sienna.van.parts.size === 313 && !sienna.van.missing.length), 'all 313 parts load');
     const len = await p.evaluate(() => { const b = sienna.van.box(['bumper_f', 'bumper_r']); return b.max.x - b.min.x; });
     ok(Math.abs(len - 4.93) < .01, 'overall length is within 10 mm of the published 4,930 mm', String(len));
     const ht = await p.evaluate(() => sienna.van.box(['roof_rail_l']).max.y);
@@ -449,7 +449,7 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     ok(a1 === a2, 'a moment looks the same however you get there');
     const words = await p.evaluate(() => { const f = sienna.film; return f.film.at.map((a, i) => { f.seek(a + f.film.shots[i].d * .6); f.pose(f.t); f.controls(); return f.said.textContent; }); });
     ok(words.every(w => w.length > 5) && new Set(words).size === words.length, 'every shot says something, also to a screen reader', JSON.stringify(words));
-    ok(/(\d\d) of \1 match/.test(words.join()) && /314 parts/.test(words.join()), 'its numbers come from the model');
+    ok(/(\d\d) of \1 match/.test(words.join()) && /313 parts/.test(words.join()), 'its numbers come from the model');
     await p.keyboard.press('Escape');
     await p.click('#tab-wrench'); await run(.2);
     const after = await state();
@@ -531,6 +531,14 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
         if (/undefined|null|NaN/.test(x)) bad.push(j.id + ' words');
         for (const i of L) for (const w of shop.tight(i)) if (!x.includes(w.split(' N·m')[0].replace('not in our books', '______'))) bad.push(`${j.id} torque of ${i}: ${w}`);
       }
+      const N = (await (await fetch('assets/notes.json')).json()).parts, b = sheet(sienna, shop.data.jobs.find(j => j.id === 'belt')).textContent;
+      for (const [i, n] of Object.entries(N)) {
+        if (!sienna.van.parts.has(i)) bad.push(`note for ${i}`);
+        for (const [w, no] of n.new ?? []) if (!w || !/^([0-9A-Z]{5}-[0-9A-Z]{5}(, )?)+$/.test(no)) bad.push(`${i} ${no}`);
+        for (const [w, src] of n.on ?? []) if (w.length < 20 || !/^(RM|ACRM)\d+\w+ \d\d-\d+/.test(src)) bad.push(`${i} ${src}`);
+        for (const c of n.check ?? []) if (c.length !== 5 || !c[1] && !c[2] || !/^(RM|ACRM)\d+\w+ \d\d-\d+/.test(c[4])) bad.push(`${i} ${c[0]}`);
+      }
+      if (!/two full turns/.test(b) || !/16271-20020/.test(b) || !/617 to 853/.test(b) || !/647 to 843/.test(b) || !/Yours: _/.test(b)) bad.push('belt sheet without Toyota’s notes');
       return { bad, alt: /27060-0A040/.test(t) && /Battery cables/.test(t) && /Ratchet, 3\/8 in, 14 mm/.test(t) && /1 bolt, 14 mm: 58 N·m/.test(t) && /1 bolt, 12 mm: 18 N·m/.test(t) };
     });
     ok(!Q.bad.length && Q.alt, 'every job has a sheet with all its steps, off and on', JSON.stringify(Q));

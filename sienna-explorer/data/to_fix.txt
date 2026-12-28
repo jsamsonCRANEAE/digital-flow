@@ -18,6 +18,14 @@ Known faults of the van model, with their cause and cure. Nothing here is hidden
    frame rail beside the crank pulley: estimated, leaves 18 mm where the pulley needs 28 mm to come off its shaft. service.py moves the engine 10 mm to the driver's side for it.
    front brake hose, driver's side: brushes the strut, .11 cm3 inside each other.
 
+   Toyota's drawing of this van's own frame, 51100-07010 (dealer catalog, read December 28, 2026), is a parallel projection, so its ratios can be trusted. It shows that our frame is laid out wrong:
+     the two rear corner bosses are .66 times as far apart as the front ones (ours: .97); the two pairs of upright ears for the steering rack stand in front of the line of the rear bosses (ours: behind it);
+     a raised platform with four holes for the rear engine mount lies on the passenger half of the rear cross member, some 60 to 140 mm from the middle, in front of the rack. Ours stands on the driver's half.
+     Front to back lengths and heights cannot be read off without a scale: they move by 10 cm with the viewing angle, which the round bosses give only as 15 to 21 degrees. Two tape measurements settle it: between the two rear bolts of the frame, and from a rear to a front bolt.
+     Cure: rebuild frame, rack seats and rear mount together. The rear mount's bracket then carries the ring of the driveshaft bearing as well (12380-0A031 with 12322-20020, or 12321-0A020 with 12371-0A020).
+   gearbox mount: the frame drawing shows two holes in the pad on the driver's rail, as built.
+   upper engine mount bracket: 12315-0A010 is a compact casting with three holes and a tab; ours is a wide beam.
+
 3. Engine on the bench
    settled by the dealer catalog on December 27, 2026: the starter is the 1.4 kW type 28100-03100, now 28100-74260; the alternator gives 100 A (27060-0A040), pulley 27411-0A020; no exhaust gas recirculation valve is listed.
    paint: 3N6 (Vintage Red Pearl) is the only red in the catalog, 4Q2 (Desert Sand Mica) the only beige. To be confirmed on the door sticker.
@@ -36,7 +44,6 @@ Known faults of the van model, with their cause and cure. Nothing here is hidden
    body_shell, floor, firewall, rockers: the welded sheets of the body are drawn into each other instead of lying flange on flange. Cure: real flanges.
    cluster (steering_wheel, column, airbag_d): in the van the wheel is tilted down first, ours stands still. Cure: a tilt for the wheel, or the wheel off first.
    fuel_filler (torsion_beam, quarter_trim_r, fuel_tank, wheelhouses, body_shell) and quarter_trim: our filler pipe runs too close to the rear axle beam. Cure: a new way for the pipe, from a photo or a manual page.
-   airbag_p (dash): our dash has no opening the size of the airbag. It may leave through the lid, through the glovebox or with the dash: needs Toyota's page on the front passenger airbag of this van. No torque or order is guessed.
    fan_shroud (radiator): has to be tipped away from the radiator on the way up. service.py only knows straight ways; it needs a turn.
    oil_pan, trans_pan: leave the frame on a slanted or two-step way; on the real van they are tipped. Same cure.
    glovebox (seat_pass): the seat is pushed back first. Cure: move the seat, or take it out first.
@@ -49,3 +56,6 @@ Known faults of the van model, with their cause and cure. Nothing here is hidden
 
 Unreal
    The hose of a hanging brake caliper does not follow it: brake_lines is one mesh there. Cure: export the two front hoses on their own, or bend them with a few bones.
+
+6. The recorded film (web/clips/reel.mp4)
+   says 314 parts; since December 28, 2026 the van has 313. To be recorded again when the frame is done.

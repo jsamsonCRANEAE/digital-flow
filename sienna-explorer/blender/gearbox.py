@@ -511,9 +511,9 @@ for p_ in [p for p in PARTS.values() if p['mod'] == __name__]:
         p_['tag']['c'] = [float(q) for q in van(p_['tag']['c'])]
 
 # ---- mounts -----------------------------------------------------------------------------------------------------
-# From here on all numbers are van coordinates. RM915E 14-152 (US Camry of 2002) shows upright rubber cans left and right on the frame's side rails and a third one behind the front cross member, and no rear mount.
-# Sellers list a rear one for this van (see there). The gearbox gives the faces: a pad on the bell in front, two lugs on the differential carrier behind, three bosses on the end case at the left.
-# The right one with its two brackets comes from the bench (engine_van.py).
+# From here on all numbers are van coordinates. What this van has is read from Toyota's own line drawings of the parts of the 2003 Sienna (dealer catalog, page "Mounting"): a can in front, a cradle with a rubber cone on the
+# gearbox side, one mount behind, the control rod on top at the belt end, and a damper. Mount kits for the Sienna of 1998 to 2003 hold the same four. There is no rubber mount and no carrying bracket under the belt end:
+# those belong to the US Camry of 2002 (RM915E 14-152). The gearbox gives the faces: a pad on the bell in front, two lugs on the differential carrier behind, three bosses on the end case at the left.
 CX, CZ = float(CRANK[0]), float(CRANK[2])
 E = lambda pid, name, geo, en=(0, 0, 0), **k: P(pid, name, 'Engine', geo, en=en, ex=V(-.10, 0, .62) + .55 * np.array(en, float), **k)
 FY_ = lambda a: float(a + JOINT - .008)                                              # y of an older drawing of the gearbox, whose joint stood at .008
@@ -533,21 +533,45 @@ def drum(c, z0, z1, r):
     return [(U(rev(cup_, p, n=48), rev(cap_, p, n=48)), 'dark_steel'), (rev(gum, p, n=48), 'rubber')]
 
 
-# gearbox side: a cast bracket on three bosses of the end case reaches over a can on the frame's left rail
-LMC, LTOP, LEG = V(-.090, -.490), .357 + SINK, [V(-.0476, .0481), V(.0388, .0321), V(-.0033, -.0197)]      # middle and top of the can; its three studs, mirrored from the right mount of the bench
+def fold(pts, t, a, b, plane='xz', r=0.):
+    """Sheet metal of thickness t folded along a 2D line, from a to b across the plane. r rounds the bends."""
+    p = np.asarray(pts, float)
+    d = np.diff(p, axis=0)
+    n = np.column_stack([-d[:, 1], d[:, 0]]) / np.linalg.norm(d, axis=1)[:, None]
+    m = np.vstack([n[:1], (n[1:] + n[:-1]) / (1 + (n[1:] * n[:-1]).sum(1))[:, None], n[-1:]]) * t / 2
+    return ext(outline(np.vstack([p + m, (p - m)[::-1]]), r), a, b, plane)
+
+
+# gearbox side: a cast bracket on three bosses of the end case ends in a wedge, and the wedge sits between the two wings of a pressed plate. A rubber cone carries that plate on a cradle on the frame's left rail
+LMC, LEG = V(-.1120, -.4900), [V(-.0480, 0), V(.0480, 0)]                              # middle of the cradle; its two studs
 YE, lm = JOINT - .3845, [vanq(*p, 0)[[0, 2]] for p in LM]                              # face of the bosses, and their places
-foot = CS.batch_hull([disc(.0290, LMC), CS.square((.086, .004), True).translate((LMC[0] + .008, YE - .0110))])
-lb = join(splate(big(CS.batch_hull([disc(.0125, p) for p in lm])), YE - .0145, YE - .0065, 'xz', .0025), [scyl((p[0], YE + .001, p[1]), (p[0], YE - .010, p[1]), .0112) for p in lm], splate(big(foot), LTOP, LTOP + .0120, 'xy', .0032), k=.003)
-wing = lambda x, zt, y1: splate([(YE - .0095, LTOP + .003), (YE - .0095, zt), (YE - .0145, zt), (y1, LTOP + .0190), (y1, LTOP + .003)], x - .0040, x + .0040, 'yz', .0025)
-lb = join(lb, wing(lm[0][0] - .009, .3740, LMC[1] + .0175), wing(lm[1][0] - .0135, .3560, LMC[1] + .010), scyl((*LMC, LTOP), (*LMC, LTOP + .0130), .0200), srod((lm[1][0] - .002, YE - .0125, .330), (lm[2][0], YE - .0125, .272), .0055), k=.006)
-lb = thin(cast(lb, .0011, .0002), 4200)
-lb -= U(rev([(0, .380), (.0885, .380), (.0885, .413), (0, .413)], ORIGIN, (0, -1, 0), 72) - cyl((lm[0][0], YE + .01, lm[0][1]), (lm[0][0], YE - .03, lm[0][1]), .0127, n=28), box((0, YE - .5147, LTOP - .0500), (2, 1, .1000)), cyl((*LMC, .20), (*LMC, LTOP), .0460, n=48), box((0, YE + .5, LTOP), (2, 1, 1)), cyl((*LMC, .3), (*LMC, .4), .0066, n=24), cyl((*LMC, LTOP + .0120), (*LMC, .42), .0135, n=28), [cyl((q[0], YE - .03, q[1]), (q[0], YE + .01, q[1]), .0053, n=20) for q in lm], [cyl((q[0], YE - .0145, q[1]), (q[0], YE - .06, q[1]), .0118, n=24) for q in lm])
-can = drum(LMC, .2627 + SINK, LTOP, .0425)
-legs = plan(fillet(merge(disc(.0350, LMC, 40), [ear(LMC + q, LMC, .0130, .0230) for q in LEG]), .010, 8), .2587 + SINK, .2627 + SINK)
-studs = U(cyl((*LMC, LTOP - .004), (*LMC, LTOP + .0290), .0059, n=20), [cyl((*(LMC + q), .2355 + SINK), (*(LMC + q), .2620 + SINK), .0059, n=20) for q in LEG])
-E('mount_left', 'Engine mount, gearbox side', [(lb, 'alu_rough'), (U(can[0][0], legs), 'dark_steel'), can[1], (studs, 'steel')], (-.10, -.40, -.24), fn='Carries the gearbox end of the engine on the left rail of the front frame.',
-  note='Sellers list the insulator for this van as 12372-0A020. Kind of mount and its place beside the lower arm follow Toyota’s picture of the US Camry (RM915E 14-152); read from it the can stands about 60 to 80 mm in front of the axle line, good to 30 mm. Sizes are taken from the right mount of the bench. The bracket is by eye: Toyota’s view of the gearbox’s end (40-20) shows three bosses without a bolt in the lattice of the end case, just above the can, and it is drawn on them. The nut on top gets 95 N·m (RM915E 03-24, 03-15).',
-  seats={0: [(*LMC, LTOP + .0120)], 1: [(q[0], YE - .0145, q[1]) for q in lm], 2: [(*(LMC + q), .2554 + SINK) for q in LEG]})
+Z0 = .2587 + SINK                                                                     # top of the rail's pad
+at_l = lambda q: [(LMC[0] + x, Z0 + z) for x, z in q]
+WB, WT, WZ_, WH = .0300, .0660, .0360, .0820                                          # the winged plate: half its foot, half its width at the tips, height of the foot and of the tips
+unit = lambda v: v / np.linalg.norm(v)
+tl = unit(V(WT - WB, WH - WZ_))
+side_l = lambda s: V(s * tl[1], -tl[0])                                               # out of a wing, down and away from the wedge
+wy = V(-.0118, .0118)                                                                 # two bolts side by side in each wing
+wing_at = lambda s, q, out=0.: V(LMC[0] + s * (WB + tl[0] * q), LMC[1], Z0 + WZ_ + tl[1] * q) + V(side_l(s)[0], 0, side_l(s)[1]) * out
+cradle = fold(at_l([(-.0620, .0020), (-.0360, .0020), (-.0260, .0120), (.0260, .0120), (.0360, .0020), (.0620, .0020)]), .0040, LMC[1] - .0240, LMC[1] + .0240, 'xz')
+cradle += U([ext(outline(at_l([(-.0620, .0030), (-.0360, .0030), (-.0260, .0130), (.0260, .0130), (.0360, .0030), (.0620, .0030), (.0620, .0120), (.0400, .0125), (.0290, .0215), (-.0290, .0215), (-.0400, .0125), (-.0620, .0120)])), y - .0014, y + .0014, 'xz') for y in (LMC[1] - .0226, LMC[1] + .0226)])          # its edges are turned up
+winged = fold(at_l([(-WT, WH), (-WB, WZ_), (WB, WZ_), (WT, WH)]), .0040, LMC[1] - .0220, LMC[1] + .0220, 'xz')
+winged -= U([cyl(wing_at(s, .0380, -.02) + [0, y, 0], wing_at(s, .0380, .02) + [0, y, 0], .0053, n=20) for s in (-1, 1) for y in wy], cyl((*LMC, Z0 + .02), (*LMC, Z0 + .06), .0070, n=28))
+cone = rev([(0, .0141), (.0250, .0141), (.0261, .0170), (.0200, .0339), (.0068, .0339), (.0066, .0385), (0, .0385)], (*LMC, Z0), n=48)
+cup_l = rev([(.0262, .0138), (.0285, .0138), (.0285, .0200), (.0262, .0200)], (*LMC, Z0), n=48)
+wedge = lambda k, y0, y1: ext(outline(at_l([(-WB + .0014 + k * 1.2, WZ_ + .0024 + k), (WB - .0014 - k * 1.2, WZ_ + .0024 + k), (WT - .0024 - k * 1.6, WH + .0006), (-WT + .0024 + k * 1.6, WH + .0006)]), .0012), y0, y1, 'xz')
+lb = join(splate(big(CS.batch_hull([disc(.0125, p) for p in lm])), YE - .0145, YE - .0065, 'xz', .0025), [scyl((p[0], YE + .001, p[1]), (p[0], YE - .010, p[1]), .0112) for p in lm],
+          splate(big(outline(at_l([(-WB + .0014, WZ_ + .0024), (WB - .0014, WZ_ + .0024), (WT - .0024, WH), (-WT + .0024, WH)]))), LMC[1] - .0220, YE - .0080, 'xz', .0020), k=.004)
+lb = thin(cast(lb, .0010, .0002), 4200)
+lb -= U(rev([(0, .380), (.0885, .380), (.0885, .413), (0, .413)], ORIGIN, (0, -1, 0), 72) - cyl((lm[0][0], YE + .01, lm[0][1]), (lm[0][0], YE - .03, lm[0][1]), .0127, n=28), box((0, YE + .5, .3), (2, 1, 1)),
+        ext(outline(at_l([(-.0215, .0480), (.0215, .0480), (.0440, .1000), (-.0440, .1000)]), .006), LMC[1] - .0160, LMC[1] + .0160, 'xz'),          # hollow from above
+        [cyl((p[0], YE + .01, p[1]), (p[0], YE - .03, p[1]), .0053, n=20) for p in lm], [cyl((p[0], YE - .0145, p[1]), (p[0], YE - .04, p[1]), .0108, n=28) for p in lm],
+        winged, [cyl(wing_at(s, .0380, -.0140) + [0, y, 0], wing_at(s, .0380, .01) + [0, y, 0], .0046, n=18) for s in (-1, 1) for y in wy])
+studs = U([cyl((*(LMC + q), Z0 - .0232), (*(LMC + q), Z0 + .0045), .0059, n=20) for q in LEG], [cyl((*(LMC + q), Z0 + .0038), (*(LMC + q), Z0 + .0070), .0095, .0088, 24) for q in LEG])
+cradle -= U([cyl((*(LMC + q), Z0 - .01), (*(LMC + q), Z0 + .01), .0059, n=20) for q in LEG])
+E('mount_left', 'Engine mount, gearbox side', [(lb, 'alu_rough'), (U(cradle, cup_l), 'dark_steel'), (winged, 'dark_steel'), (cone, 'rubber'), (studs, 'steel')], (-.10, -.40, -.24), fn='Carries the gearbox end of the engine on the left rail of the front frame.',
+  note='Its form follows Toyota’s drawing of this van’s own part, 12372-0A020: a pressed cradle, a rubber cone, and a plate with two wings, each with two bolt holes. The drawing has no scale; sizes, and a third or fourth stud that it may hide, are open. How the gearbox reaches the wings no page shows: the cast wedge between them is by eye, on the three bosses that Toyota draws on the end case (40-19).',
+  seats={0: [wing_at(-1, .0380, .0020) + [0, y, 0] for y in wy], 1: [wing_at(1, .0380, .0020) + [0, y, 0] for y in wy], 2: [(q[0], YE - .0145, q[1]) for q in lm], 3: [(*(LMC + q), .2554 + SINK) for q in LEG]})
 
 # front: a cast ear on the bell housing sits on a can that two bent feet hold behind the front cross member
 FMC, FTOP, XB = V(-.458, FY_(-.016)), .398 + SINK, .2990 + SINK                                           # middle and top of the can, top of the cross member (chassis.py)
@@ -570,6 +594,34 @@ E('mount_front', 'Engine mount, front', [(fa, 'alu_rough'), (U(can[0][0], cyl((*
   seats={0: [tuple(p + FR[:, 0] * .0100) for p in fb], 1: [(*FMC, FTOP + .0110)], 2: fs})
 
 
+# damper: a small shock absorber between the front cross member and the gearbox
+DY = -.3660
+d0, d1 = V(-.5430, DY, .3030), V(-.3480, DY, .5000)                                    # the eye at the frame, and where the rod ends
+du, dl = unit(d1 - d0), float(np.linalg.norm(d1 - d0))
+dv = V(-du[2], 0, du[0])                                                              # square to it, up and forward
+on_d = lambda s, v=0., y=0.: d0 + du * s + dv * v + [0, y, 0]
+FT = .2520 + .0270                                                                    # top of the cross member (chassis.py)
+tube_ = rev([(0, .0170), (.0095, .0190), (.0155, .0245), (.0155, .1440), (.0140, .1475), (.0060, .1475), (.0060, dl), (0, dl)], d0, du, 40)
+eye_ = cyl(d0 - [0, .0120, 0], d0 + [0, .0120, 0], .0180, n=36)
+bus_ = cyl(d0 - [0, .0130, 0], d0 + [0, .0130, 0], .0135, n=30) - cyl(d0 - [0, .02, 0], d0 + [0, .02, 0], .0058, n=20)
+boot_ = rev([(.0062, .1478)] + [(.0128 + .0036 * (k % 2), .1480 + .0052 * k) for k in range(9)] + [(.0100, .1920), (.0062, .1920)], d0, du, 36)
+SP = .2090                                                                            # the bracket's plate, along the damper
+pads_d = U([rev([(.0062, SP + s), (.0160, SP + s), (.0175, SP + s + .0030), (.0160, SP + s + .0110), (.0062, SP + s + .0110)], d0, du, 32) for s in (-.0125, .0040)])
+nuts_d = U([cyl(on_d(SP + a), on_d(SP + a + .0020), .0150, n=28) for a in (-.0146, .0151)], cyl(on_d(SP + .0171), on_d(SP + .0250), .0092, n=6), cyl(on_d(SP + .0250), on_d(SP + .0300), .0074, n=6)) - cyl(on_d(.15), on_d(dl + .01), .0061, n=24)
+ears_ = U([ext(CS.batch_hull([disc(.0150, (d0[0], d0[2]), 28), CS.square((.0400, .0030), True).translate((d0[0], FT + .0015))]), *sorted((DY + s * .0170, DY + s * .0200)), 'xz') for s in (-1, 1)],
+          [rbox((d0[0], DY + s * .0325, FT + .0015), (.0340, .0290, .0030), .0012, 8) for s in (-1, 1)]) - U([cyl((d0[0], DY + s * .0375, FT - .01), (d0[0], DY + s * .0375, FT + .01), .0047, n=18) for s in (-1, 1)], cyl(d0 - [0, .03, 0], d0 + [0, .03, 0], .0057, n=20))
+pivot_ = U(cyl(d0 - [0, .0215, 0], d0 + [0, .0215, 0], .0056, n=20), hexhead(d0 - [0, .0200, 0], (0, -1, 0), .014, stud=.0), hexhead(d0 + [0, .0200, 0], (0, 1, 0), .014, stud=.003))
+FX = -.2700                                                                           # face of the two bosses on the gearbox
+fb_ = [V(FX, DY - .0140, .4600), V(FX, DY + .0140, .4600)]
+q_ = [on_d(SP, -.0230)[[0, 2]], on_d(SP, .0230)[[0, 2]]]
+cheek_ = outline([tuple(q_[0]), tuple(q_[1]), (FX - .0010, .4950), (FX - .0010, .4350)], .004)
+hold_ = U([ext(cheek_, *sorted((DY + s * .0235, DY + s * .0260)), 'xz') for s in (-1, 1)], ext(outline([tuple(q_[0] - du[[0, 2]] * .0015), tuple(q_[1] - du[[0, 2]] * .0015), tuple(q_[1] + du[[0, 2]] * .0015), tuple(q_[0] + du[[0, 2]] * .0015)]), DY - .0260, DY + .0260, 'xz'),
+          rbox((FX - .0015, DY, .4650), (.0030, .0520, .0600), .0012, 8)) - U([cyl(p - [.02, 0, 0], p + [.02, 0, 0], .0054, n=18) for p in fb_], cyl(on_d(SP - .01), on_d(SP + .01), .0064, n=20))
+PARTS['trans_case']['geo'][0] = (PARTS['trans_case']['geo'][0][0] + U([cyl(p, (-.2400, *p[1:]), .0125, .0140, 24) for p in fb_]) - U([cyl(p - [.01, 0, 0], p + [.0180, 0, 0], .0044, n=16) for p in fb_]), PARTS['trans_case']['geo'][0][1])      # two bosses for it
+E('mount_damper', 'Engine damper', [(U(tube_, eye_ - cyl(d0 - [0, .02, 0], d0 + [0, .02, 0], .0135, n=30)), 'dark_steel'), (U(boot_, pads_d, bus_), 'rubber'), (U(ears_, hold_), 'dark_steel'), (U(nuts_d, pivot_), 'steel')], (-.40, -.12, .02), fn='A small shock absorber. It calms the engine when it rocks, at idle and when you step on the gas.',
+  note='Toyota lists it for this van as 12307-20021 and draws it with an eye below, a bellows and a cushioned stud above. That it stands in front of the gearbox, leaning back, with two bolts of 48 N·m in the case, is shown for the Australian Camry with this engine and gearbox (ACRM033V2 40-14, 41-183). Sizes and exact place are by eye.',
+  seats={0: [tuple(p - [.0030, 0, 0]) for p in fb_], 1: [(d0[0], DY + s * .0375, FT + .0030) for s in (-1, 1)]})
+
 # rear: a cast arm on the two lugs of the differential carrier holds a voided rubber bush, hung on a cross bolt in a pressed bracket on the subframe
 RMY = FY_(-.0135)                                                                     # its middle, y
 rc, rl_ = V(.158, RMY, .2925), [vanq(*p) for p in RL]                                   # axis of the bush, and the two holes in the lugs
@@ -585,7 +637,7 @@ plate_r = [(rc[0] + .0050, rc[1] + e, rfz + .0030) for e in (-.0440, .0440)]    
 base = flat_r(side, -.0210, -.0180) + flat_r(side, .0180, .0210) + plan(CS.batch_hull([CS.square((.0660, .0420), True).translate((float(rc[0]) + .003, RMY)), *[disc(.0125, p[:2], 20) for p in plate_r]]), rfz, rfz + .0030) - U([cyl(V(*p) - [0, 0, .01], V(*p) + [0, 0, .01], .0052, n=20) for p in plate_r])
 bolt_ = U(cyl(rc - [0, .0215, 0], rc + [0, .0215, 0], .0060, n=20), cyl(rc + [0, .0205, 0], rc + [0, .0245, 0], .0098, .0085, 24), hexhead(rc - [0, .0210, 0], (0, -1, 0), .016, stud=.002))
 E('mount_rear', 'Engine mount, rear', [(arm, 'iron'), (bush, 'rubber'), (flat_r(disc(.0089, n=28), -.0180, .0180), 'steel'), (base, 'dark_steel'), (bolt_, 'steel')], (.36, 0, -.24), fn='Controls how far the engine rocks under power.',
-  note='Toyota parts sellers list a rear insulator, 12371-0A020 (earlier 12371-20030), and a rear bracket, 12322-20020, for the Sienna of 1998 to 2003; read from search results, not from a Toyota page. The US Camry of 2002 stands on another front frame and has none (RM915E 14-152). Its bracket is drawn on the two square lugs that Toyota shows on the back of the differential carrier (40-94, Z12830). Shape, place and size are by eye until there is a picture.',
+  note='Toyota’s parts list for this van holds two rear mounts and does not say which one a van has: a round rubber in a cast housing, 12380-0A031, hung in the bracket 12322-20020 as drawn here, or a can on three legs, 12371-0A020, under a tall bracket, 12321-0A020. In both, Toyota’s drawing shows the seat of the driveshaft bearing in the same casting. A look from below settles it. Shape, place and size are by eye until then.',
   seats={0: [tuple(p + rn * .0100) for p in rl_], 1: plate_r})
 
 # link at the timing end: engine mounting stay No. 2 stands with one foot on the level tab of alternator bracket No. 2; the control rod's bracket is bolted on top of it, and the rod runs from its drum out to the body
@@ -641,9 +693,9 @@ clip_ = (Yc(snap_y - .0007, snap_y + .0007, .0378) - Yc(snap_y - .01, snap_y + .
 bs = [CRANK * [1, 0, 1] + [0, JOINT - .0200, 0] + RAKE @ V(*p, BF + t) for p, t in zip(BO, BT)]
 T_ = lambda pid, name, geo, ex, **k: P(pid, name, 'Transmission', geo, ex=ex, **k)
 T_('shaft_bracket', 'Drive shaft bearing bracket', [(sb, 'alu_rough'), (clip_, 'steel')], (.18, .10, -.16), fn='Carries the long inner end of the right driveshaft on a ball bearing, so both halves outside of it can be about equally long.',
-  note='Outline and holes are traced from Toyota’s picture (RM915E 14-152), and its three holes fit three bosses on the rear side of the bench’s block; 64 N·m each. The small ear on top has no bolt in the picture. The ring stands on the differential’s axis (DX, DZ). A snap ring and one bolt from below (32 N·m, always a new one; 30-10) hold the bearing.',
+  note='Outline and holes are traced from Toyota’s picture (RM915E 14-152), and its three holes fit three bosses on the rear side of the bench’s block; 64 N·m each. That is the US Camry of 2002. The parts list of this van has no such bracket by itself: there the ring is part of the bracket of the rear mount (see there). The small ear on top has no bolt in the picture. The ring stands on the differential’s axis (DX, DZ). A snap ring and one bolt from below (32 N·m, always a new one; 30-10) hold the bearing.',
   seats={0: bs})
 # which way the bolt heads of each group in seats look (service.py: *)
 z_, y_ = V(0, 0, 1), V(0, 1, 0)
-for k_, w_ in dict(mount_left=(z_, -y_, -z_), mount_front=(FR[:, 0], z_, z_), mount_rear=(rn, z_), control_rod=(z_, z_, -y_), bell_cover=(y_, -RAKE[:, 1]), shaft_bracket=(RAKE[:, 2],)).items():
+for k_, w_ in dict(mount_left=(V(side_l(-1)[0], 0, side_l(-1)[1]), V(side_l(1)[0], 0, side_l(1)[1]), -y_, -z_), mount_damper=(V(-1, 0, 0), z_), mount_front=(FR[:, 0], z_, z_), mount_rear=(rn, z_), control_rod=(z_, z_, -y_), bell_cover=(y_, -RAKE[:, 1]), shaft_bracket=(RAKE[:, 2],)).items():
     PARTS[k_]['ways'] = list(w_)

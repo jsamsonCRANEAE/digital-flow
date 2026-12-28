@@ -1,0 +1,841 @@
+{
+ "note": "What Toyota asks for when a part goes back on, in our own words, and what to measure on the way. Pages: RM917E is the manual of this engine, RM915E the 2002 Camry with the same engine, ACRM033V2 the Australian Camry. Numbers of gaskets and seals are from the dealer catalog for the 2003 Sienna 3.0L. Confirm all of it in the van’s own manual.",
+ "parts": {
+  "timing_belt": {
+   "on": [
+    [
+     "Keep the belt clean and dry. Do not bend it sharply and do not turn it inside out.",
+     "RM915E 14-176"
+    ],
+    [
+     "Arrow to the front, its lines on the marks. Lay it over crank sprocket, water pump, front cam pulley, No. 2 idler, rear cam pulley, No. 1 idler, in that order.",
+     "RM915E 14-177"
+    ],
+    [
+     "With the tensioner’s pin out, turn the crankshaft two full turns clockwise by hand and look at all three marks again. If one is off, take the belt off and start over.",
+     "RM915E 14-178"
+    ]
+   ],
+   "check": [
+    [
+     "Cracked or missing teeth, wear on one edge, oil or water on the belt",
+     "none",
+     "",
+     "",
+     "RM915E 14-176"
+    ]
+   ]
+  },
+  "tensioner": {
+   "on": [
+    [
+     "Stand it upright in a press or vise and push the rod in slowly, with no more than 9.8 kN. Hold it with a 1.5 mm hex key through the holes.",
+     "RM915E 14-178"
+    ],
+    [
+     "Tighten its two bolts in turn, a little at a time, so that it does not tilt. Pull the pin after the belt is on.",
+     "RM915E 14-178"
+    ]
+   ],
+   "check": [
+    [
+     "Press the rod hard against the floor: it must not move",
+     "does not move",
+     "",
+     "",
+     "RM915E 14-174"
+    ]
+   ]
+  },
+  "idler": {
+   "check": [
+    [
+     "Spin the roller by hand; look at its seal",
+     "smooth, no grease outside",
+     "",
+     "",
+     "RM915E 14-176"
+    ]
+   ]
+  },
+  "water_pump": {
+   "new": [
+    [
+     "Gasket, water pump",
+     "16271-20020"
+    ]
+   ],
+   "check": [
+    [
+     "Turn the pulley by hand; look for coolant at the drain hole",
+     "smooth and dry",
+     "",
+     "",
+     "RM915E 14-176"
+    ]
+   ]
+  },
+  "timing_cover_u": {
+   "new": [
+    [
+     "Gasket, timing belt cover No. 2, if cracked",
+     "11329-20010"
+    ]
+   ]
+  },
+  "timing_cover_l": {
+   "new": [
+    [
+     "Gasket, timing belt cover No. 1, if cracked",
+     "11328-20020"
+    ]
+   ]
+  },
+  "timing_cover_i": {
+   "new": [
+    [
+     "Gasket, timing belt cover No. 3",
+     "11319-20010"
+    ]
+   ]
+  },
+  "cam_pulley_r": {
+   "on": [
+    [
+     "Its flange looks to the front of the engine, the one of the other pulley to the rear.",
+     "RM917E 14-26"
+    ]
+   ]
+  },
+  "cam_pulley_f": {
+   "on": [
+    [
+     "Its flange looks to the rear of the engine, the one of the other pulley to the front.",
+     "RM917E 14-26"
+    ]
+   ]
+  },
+  "crank_pulley": {
+   "on": [
+    [
+     "Line the key up with the groove before you push it on.",
+     "RM915E 14-179"
+    ]
+   ]
+  },
+  "belt_alt": {
+   "check": [
+    [
+     "Belt tension, new belt, belt gauge",
+     "617 to 853",
+     "",
+     "N",
+     "RM915E 14-137"
+    ],
+    [
+     "Belt tension, used belt",
+     "294 to 490",
+     "",
+     "N",
+     "RM915E 14-137"
+    ],
+    [
+     "Give when pushed with 98 N (22 lbf), new; used",
+     "9.1 to 10.5; 11 to 13.5",
+     "",
+     "mm",
+     "RM915E 14-137"
+    ]
+   ]
+  },
+  "belt_ps": {
+   "check": [
+    [
+     "Belt tension, new belt, belt gauge",
+     "647 to 843",
+     "",
+     "N",
+     "RM915E 14-137"
+    ],
+    [
+     "Belt tension, used belt",
+     "323 to 519",
+     "",
+     "N",
+     "RM915E 14-137"
+    ],
+    [
+     "Give when pushed with 98 N (22 lbf), new; used",
+     "7 to 9; 10 to 12",
+     "",
+     "mm",
+     "RM915E 14-137"
+    ]
+   ]
+  },
+  "alternator": {
+   "check": [
+    [
+     "Charging, idle to 2,000 rpm, nothing switched on",
+     "13.2 to 15.0 V, 10 A or less",
+     "",
+     "",
+     "ACRM033V2 19-42"
+    ],
+    [
+     "Charging, 2,000 rpm, high beam and fan on",
+     "30 A or more",
+     "",
+     "",
+     "ACRM033V2 19-42"
+    ]
+   ]
+  },
+  "oil_filter": {
+   "new": [
+    [
+     "Oil filter",
+     "90915-20003"
+    ]
+   ],
+   "on": [
+    [
+     "Oil the rubber ring, screw it on by hand until it touches, then three quarters of a turn more.",
+     "RM915E 17-22"
+    ]
+   ]
+  },
+  "plug_1": {
+   "on": [
+    [
+     "Start each one by hand, on a cold engine. Never set the gap of these plugs.",
+     "RM915E 18-5, 18-6"
+    ]
+   ],
+   "check": [
+    [
+     "Gap between the tips",
+     "1.0 to 1.1",
+     "1.2",
+     "mm",
+     "RM915E 18-6"
+    ]
+   ]
+  },
+  "plug_2": {
+   "on": [
+    [
+     "Start each one by hand, on a cold engine. Never set the gap of these plugs.",
+     "RM915E 18-5, 18-6"
+    ]
+   ],
+   "check": [
+    [
+     "Gap between the tips",
+     "1.0 to 1.1",
+     "1.2",
+     "mm",
+     "RM915E 18-6"
+    ]
+   ]
+  },
+  "plug_3": {
+   "on": [
+    [
+     "Start each one by hand, on a cold engine. Never set the gap of these plugs.",
+     "RM915E 18-5, 18-6"
+    ]
+   ],
+   "check": [
+    [
+     "Gap between the tips",
+     "1.0 to 1.1",
+     "1.2",
+     "mm",
+     "RM915E 18-6"
+    ]
+   ]
+  },
+  "plug_4": {
+   "on": [
+    [
+     "Start each one by hand, on a cold engine. Never set the gap of these plugs.",
+     "RM915E 18-5, 18-6"
+    ]
+   ],
+   "check": [
+    [
+     "Gap between the tips",
+     "1.0 to 1.1",
+     "1.2",
+     "mm",
+     "RM915E 18-6"
+    ]
+   ]
+  },
+  "plug_5": {
+   "on": [
+    [
+     "Start each one by hand, on a cold engine. Never set the gap of these plugs.",
+     "RM915E 18-5, 18-6"
+    ]
+   ],
+   "check": [
+    [
+     "Gap between the tips",
+     "1.0 to 1.1",
+     "1.2",
+     "mm",
+     "RM915E 18-6"
+    ]
+   ]
+  },
+  "plug_6": {
+   "on": [
+    [
+     "Start each one by hand, on a cold engine. Never set the gap of these plugs.",
+     "RM915E 18-5, 18-6"
+    ]
+   ],
+   "check": [
+    [
+     "Gap between the tips",
+     "1.0 to 1.1",
+     "1.2",
+     "mm",
+     "RM915E 18-6"
+    ]
+   ]
+  },
+  "plenum": {
+   "new": [
+    [
+     "Gasket, surge tank to intake manifold",
+     "17176-62030"
+    ]
+   ],
+   "on": [
+    [
+     "Clean rags out of the ports first. Tighten evenly, in several passes.",
+     "RM915E 14-149"
+    ]
+   ]
+  },
+  "intake_flap": {
+   "new": [
+    [
+     "Gasket, intake air control valve",
+     "17315-62020"
+    ]
+   ],
+   "check": [
+    [
+     "Solenoid, across its pins at 20 °C",
+     "33 to 39",
+     "",
+     "ohm",
+     "RM915E 13-3"
+    ]
+   ]
+  },
+  "throttle_body": {
+   "new": [
+    [
+     "Gasket, throttle body",
+     "22271-20020"
+    ]
+   ],
+   "check": [
+    [
+     "Idle speed, engine warm",
+     "650 to 750",
+     "",
+     "rpm",
+     "ACRM033V2 10-9"
+    ]
+   ]
+  },
+  "fuel_rail": {
+   "new": [
+    [
+     "Gasket, fuel pipe No. 2 (2)",
+     "90430-12026"
+    ]
+   ],
+   "check": [
+    [
+     "Fuel pressure",
+     "304 to 343",
+     "",
+     "kPa",
+     "RM915E 11-53"
+    ]
+   ]
+  },
+  "injectors": {
+   "new": [
+    [
+     "O-ring, one for each injector",
+     "90301-07024"
+    ]
+   ],
+   "on": [
+    [
+     "A light coat of gasoline on the new O-rings, never engine oil. Each injector has to turn freely in the rail; if it does not, its ring is pinched.",
+     "RM915E 11-58"
+    ]
+   ],
+   "check": [
+    [
+     "Resistance across the pins at 20 °C",
+     "13.4 to 14.2",
+     "",
+     "ohm",
+     "RM915E 11-55"
+    ]
+   ]
+  },
+  "intake_lower": {
+   "new": [
+    [
+     "Gasket, intake manifold to head No. 1",
+     "17177-20020"
+    ],
+    [
+     "Gasket, intake manifold to head No. 2",
+     "17178-20020"
+    ]
+   ],
+   "on": [
+    [
+     "Tighten from the middle outward, in several passes. Numbered from the front of the engine to the rear: right side 8, 4, 2, 6, 10; left side 9, 5, 1, 3, 7, 11",
+     "RM915E 14-203"
+    ],
+    [
+     "Then tighten the water outlet once more.",
+     "RM915E 14-203"
+    ]
+   ]
+  },
+  "water_outlet": {
+   "on": [
+    [
+     "New gaskets. Do not scratch its faces on the studs. Tighten bolts and nuts in turn, and once more after the intake manifold is on.",
+     "RM915E 14-203"
+    ]
+   ]
+  },
+  "thermostat": {
+   "new": [
+    [
+     "O-ring, water inlet pipe",
+     "96761-35031"
+    ]
+   ],
+   "on": [
+    [
+     "Its small jiggle valve points to the upper stud, no more than 15 degrees to either side.",
+     "RM915E 16-35"
+    ]
+   ],
+   "check": [
+    [
+     "Starts to open in warm water",
+     "80 to 84",
+     "",
+     "°C",
+     "RM915E 16-26"
+    ],
+    [
+     "Open at 95 °C",
+     "10 or more",
+     "",
+     "mm",
+     "RM915E 16-26"
+    ]
+   ]
+  },
+  "valve_cover_r": {
+   "new": [
+    [
+     "Gasket, cylinder head cover (check by VIN which bank)",
+     "11213-0A010"
+    ]
+   ],
+   "on": [
+    [
+     "Wipe the head clean, put sealant on the marked spots and fit the cover within three minutes. Tighten evenly, in several passes. Do not start the engine for two hours.",
+     "RM917E 14-33"
+    ]
+   ]
+  },
+  "valve_cover_f": {
+   "new": [
+    [
+     "Gasket, cylinder head cover No. 2 (check by VIN which bank)",
+     "11214-0A010"
+    ]
+   ],
+   "on": [
+    [
+     "Wipe the head clean, put sealant on the marked spots and fit the cover within three minutes. Tighten evenly, in several passes. Do not start the engine for two hours.",
+     "RM917E 14-33"
+    ]
+   ]
+  },
+  "head_r": {
+   "new": [
+    [
+     "Gasket, cylinder head",
+     "11115-20032"
+    ]
+   ],
+   "on": [
+    [
+     "Oil the threads and the undersides of the bolt heads. Tighten the eight bolts in several passes to 54 N·m, in Toyota’s order, then mark each head and turn all of them 90 degrees more. The small bolt comes last. Front end at the left. Right head: exhaust row 7, 2, 4, 6; intake row 5, 3, 1, 8. Left head: intake row 5, 3, 1, 8; exhaust row 7, 2, 4, 6 (numbers read front to rear). Several passes to 54, then paint-mark and turn 90 degrees in the same order",
+     "RM917E 14-17, 14-18"
+    ]
+   ],
+   "check": [
+    [
+     "Head bolts, thinnest place",
+     "8.95 to 9.05",
+     "8.75 least",
+     "mm",
+     "RM917E 14-12"
+    ],
+    [
+     "Face of the head, out of flat",
+     "",
+     "0.05",
+     "mm",
+     "RM917E 14-35"
+    ]
+   ]
+  },
+  "head_f": {
+   "new": [
+    [
+     "Gasket, cylinder head No. 2",
+     "11116-20032"
+    ]
+   ],
+   "on": [
+    [
+     "Oil the threads and the undersides of the bolt heads. Tighten the eight bolts in several passes to 54 N·m, in Toyota’s order, then mark each head and turn all of them 90 degrees more. The small bolt comes last. Front end at the left. Right head: exhaust row 7, 2, 4, 6; intake row 5, 3, 1, 8. Left head: intake row 5, 3, 1, 8; exhaust row 7, 2, 4, 6 (numbers read front to rear). Several passes to 54, then paint-mark and turn 90 degrees in the same order",
+     "RM917E 14-17, 14-18"
+    ]
+   ],
+   "check": [
+    [
+     "Head bolts, thinnest place",
+     "8.95 to 9.05",
+     "8.75 least",
+     "mm",
+     "RM917E 14-12"
+    ],
+    [
+     "Face of the head, out of flat",
+     "",
+     "0.05",
+     "mm",
+     "RM917E 14-35"
+    ]
+   ]
+  },
+  "cams_r": {
+   "on": [
+    [
+     "Keep each camshaft level while you tighten its caps, a little at a time, or the head can crack.",
+     "RM917E 14-19 to 14-23"
+    ]
+   ],
+   "check": [
+    [
+     "Valve clearance, cold: intake; exhaust",
+     "0.15 to 0.25; 0.25 to 0.35",
+     "",
+     "mm",
+     "RM917E 14-30"
+    ],
+    [
+     "Camshaft end play",
+     "0.040 to 0.090",
+     "0.12",
+     "mm",
+     "RM917E 14-40"
+    ]
+   ]
+  },
+  "cams_f": {
+   "on": [
+    [
+     "Keep each camshaft level while you tighten its caps, a little at a time, or the head can crack.",
+     "RM917E 14-19 to 14-23"
+    ]
+   ],
+   "check": [
+    [
+     "Valve clearance, cold: intake; exhaust",
+     "0.15 to 0.25; 0.25 to 0.35",
+     "",
+     "mm",
+     "RM917E 14-30"
+    ],
+    [
+     "Camshaft end play",
+     "0.040 to 0.090",
+     "0.12",
+     "mm",
+     "RM917E 14-40"
+    ]
+   ]
+  },
+  "exhaust_manifold_r": {
+   "new": [
+    [
+     "Gasket, exhaust manifold to head",
+     "17173-20010"
+    ]
+   ],
+   "on": [
+    [
+     "Tighten in order, in several passes. Outer side of the engine, looking at the manifold with the converter hanging down: 1 upper middle, 2 lower right of middle, 3 lower right, 4 upper left, 5 lower left, 6 upper right",
+     "RM915E 14-166"
+    ]
+   ]
+  },
+  "exhaust_manifold_f": {
+   "new": [
+    [
+     "Gasket, exhaust manifold to head",
+     "17173-20010"
+    ]
+   ]
+  },
+  "front_pipe": {
+   "new": [
+    [
+     "Gaskets of the exhaust pipe",
+     "90080-43036, 90080-43026"
+    ]
+   ]
+  },
+  "oil_pan": {
+   "new": [
+    [
+     "Gasket, drain plug",
+     "90430-12031"
+    ],
+    [
+     "Gasket, oil strainer",
+     "15147-20010"
+    ]
+   ],
+   "on": [
+    [
+     "Both faces clean and free of oil. Sealant, then fit within three minutes. No oil on it for two hours.",
+     "RM917E 14-15"
+    ]
+   ]
+  },
+  "oil_pump": {
+   "new": [
+    [
+     "Front oil seal",
+     "90311-40022"
+    ]
+   ],
+   "on": [
+    [
+     "A new O-ring on the block, oiled. Fit within three minutes of the sealant, evenly, in several passes. No oil on it for two hours.",
+     "RM917E 14-14"
+    ]
+   ]
+  },
+  "rear_seal": {
+   "new": [
+    [
+     "Rear oil seal",
+     "90311-A0027"
+    ]
+   ],
+   "on": [
+    [
+     "Grease the lip of the seal. Fit within three minutes of the sealant.",
+     "RM917E 14-13"
+    ]
+   ]
+  },
+  "dipstick": {
+   "new": [
+    [
+     "O-ring, dipstick tube",
+     "96721-19010"
+    ]
+   ]
+  },
+  "main_caps": {
+   "on": [
+    [
+     "Oil the threads and the undersides of the bolt heads. Arrows to the front, caps 1 to 4 from the front. The inner bolts first, then the side bolts with new seal washers.",
+     "RM917E 14-66, 14-67"
+    ]
+   ],
+   "check": [
+    [
+     "Cap bolts, thinnest place",
+     "7.5 to 7.6",
+     "7.2 least",
+     "mm",
+     "RM917E 14-55"
+    ],
+    [
+     "Crankshaft end play",
+     "0.04 to 0.24",
+     "0.30",
+     "mm",
+     "RM917E 14-50"
+    ]
+   ]
+  },
+  "rod_1": {
+   "on": [
+    [
+     "The bump on the cap looks to the front. Tighten both bolts evenly in several passes, mark the heads, then turn them 90 degrees more. The crankshaft must still turn freely.",
+     "RM917E 14-68"
+    ]
+   ],
+   "check": [
+    [
+     "Rod bolts, thinnest place",
+     "7.2 to 7.3",
+     "7.0 least",
+     "mm",
+     "RM917E 14-55"
+    ]
+   ]
+  },
+  "rod_2": {
+   "on": [
+    [
+     "The bump on the cap looks to the front. Tighten both bolts evenly in several passes, mark the heads, then turn them 90 degrees more. The crankshaft must still turn freely.",
+     "RM917E 14-68"
+    ]
+   ],
+   "check": [
+    [
+     "Rod bolts, thinnest place",
+     "7.2 to 7.3",
+     "7.0 least",
+     "mm",
+     "RM917E 14-55"
+    ]
+   ]
+  },
+  "rod_3": {
+   "on": [
+    [
+     "The bump on the cap looks to the front. Tighten both bolts evenly in several passes, mark the heads, then turn them 90 degrees more. The crankshaft must still turn freely.",
+     "RM917E 14-68"
+    ]
+   ],
+   "check": [
+    [
+     "Rod bolts, thinnest place",
+     "7.2 to 7.3",
+     "7.0 least",
+     "mm",
+     "RM917E 14-55"
+    ]
+   ]
+  },
+  "rod_4": {
+   "on": [
+    [
+     "The bump on the cap looks to the front. Tighten both bolts evenly in several passes, mark the heads, then turn them 90 degrees more. The crankshaft must still turn freely.",
+     "RM917E 14-68"
+    ]
+   ],
+   "check": [
+    [
+     "Rod bolts, thinnest place",
+     "7.2 to 7.3",
+     "7.0 least",
+     "mm",
+     "RM917E 14-55"
+    ]
+   ]
+  },
+  "rod_5": {
+   "on": [
+    [
+     "The bump on the cap looks to the front. Tighten both bolts evenly in several passes, mark the heads, then turn them 90 degrees more. The crankshaft must still turn freely.",
+     "RM917E 14-68"
+    ]
+   ],
+   "check": [
+    [
+     "Rod bolts, thinnest place",
+     "7.2 to 7.3",
+     "7.0 least",
+     "mm",
+     "RM917E 14-55"
+    ]
+   ]
+  },
+  "rod_6": {
+   "on": [
+    [
+     "The bump on the cap looks to the front. Tighten both bolts evenly in several passes, mark the heads, then turn them 90 degrees more. The crankshaft must still turn freely.",
+     "RM917E 14-68"
+    ]
+   ],
+   "check": [
+    [
+     "Rod bolts, thinnest place",
+     "7.2 to 7.3",
+     "7.0 least",
+     "mm",
+     "RM917E 14-55"
+    ]
+   ]
+  },
+  "trans_pan": {
+   "new": [
+    [
+     "Gasket, transaxle oil pan",
+     "35168-33031"
+    ],
+    [
+     "Gasket, drain plug",
+     "90430-18008"
+    ]
+   ]
+  },
+  "inter_shaft": {
+   "new": [
+    [
+     "Snap ring of the bearing",
+     "90521-78002"
+    ]
+   ]
+  },
+  "axle_r": {
+   "new": [
+    [
+     "Snap ring, right driveshaft",
+     "90080-52013"
+    ]
+   ]
+  },
+  "axle_l": {
+   "new": [
+    [
+     "Snap ring, left driveshaft",
+     "90080-52017"
+    ]
+   ]
+  }
+ }
+}

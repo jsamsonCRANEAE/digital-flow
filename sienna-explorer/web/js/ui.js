@@ -6,7 +6,7 @@ import { Trace } from './trace.js';
 import { sound } from './sound.js';
 import { quality } from './world.js';
 import { today, years } from './care.js';
-import { CSS, page, sheet } from './sheet.js';
+import { CSS, limit, page, sheet } from './sheet.js';
 
 export const $ = s => document.querySelector(s);
 export function h(tag, at = {}, ...kids) {
@@ -21,7 +21,7 @@ export function h(tag, at = {}, ...kids) {
   e.append(...kids.flat().filter(x => x != null && x !== false));
   return e;
 }
-const TQ = { om: 'the 2003 Sienna owner’s manual', eng: 'Toyota’s repair manual for this engine, RM917E', cam: 'Toyota’s repair manual for this engine in the Camry, RM915E', sis: 'Toyota’s repair manual for the 3.3 liter sister of this engine, RM1088E', box: 'Toyota’s repair manual for the gearbox A541E, August 2002' };
+const TQ = { om: 'the 2003 Sienna owner’s manual', eng: 'Toyota’s repair manual for this engine, RM917E', cam: 'Toyota’s repair manual for this engine in the Camry, RM915E', aus: 'Toyota’s repair manual for the Australian Camry with this engine and gearbox, ACRM033V2', sis: 'Toyota’s repair manual for the 3.3 liter sister of this engine, RM1088E', box: 'Toyota’s repair manual for the gearbox A541E, August 2002' };
 const torque = (shop, id) => {
   const L = shop.tight(id), s = shop.svc(id), src = [...new Set([s.tq, ...s.fx.map(g => g.tq)].filter(Boolean).map(q => TQ[q[0]]))].join(' and ');
   return L.length > 1 ? [h('ul', { class: 'fx tq' }, L.map(x => { const [a, b] = x.split(': '); return h('li', {}, h('b', {}, a), h('span', {}, b)); })), h('p', { class: 'sub' }, `From ${src}.`)] : L.length ? h('p', { class: 'sub', style: 'margin-top:8px' }, `Tighten to ${L[0].replace(/ plus (\d+)°/, ', then turn another $1°')}. From ${src}.`) : null;
@@ -198,7 +198,7 @@ export class UI {
   // The job on paper
   async paper(j) {
     const { care } = this.app;
-    if (!care.num) await new Promise(r => { if (care.numbers(r)) r(); });
+    for (const k of ['numbers', 'notes']) await new Promise(r => { if (care[k](r)) r(); });
     const el = sheet(this.app, j), d = h('dialog', { id: 'paper', 'aria-label': `Job sheet: ${j.name}` });
     const save = () => { const a = h('a', { href: URL.createObjectURL(new Blob([page(el, j.name)], { type: 'text/html' })), download: `sienna-${j.id}.html` }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); this.toast('Job sheet saved to your downloads.'); };
     const host = h('div');
@@ -238,6 +238,7 @@ export class UI {
         h('p', {}, off ? 'It is off the van.' : p.fn ?? ''), s.warn ? h('p', { class: 'warn' }, s.warn) : null, s.note ? h('p', { class: 'sub' }, s.note) : null),
       h('div', {}, h('h3', {}, 'What holds it'), h('ul', { class: 'fx' }, rows), shop.tight(p.id).length > 1 ? h('h3', { style: 'margin-top:14px' }, 'Torque') : null, torque(shop, p.id),
         fluid ? h('p', { class: 'sub', style: 'margin-top:8px' }, `${fluid[1]} first. ${fluid[2]}`) : null),
+      this.tips(p.id),
       block.length && shop.rules ? h('div', {}, h('h3', {}, 'In the way'), list(block)) : null,
       wait.length && shop.rules ? h('div', {}, h('h3', {}, 'Goes back on before this'), list(wait)) : null,
       h('div', { class: 'grid' },
@@ -246,6 +247,16 @@ export class UI {
             : h('button', { type: 'button', class: 'btn go', onclick: () => shop.doOne(p.id) }, left < p.fx.length ? 'Finish taking it off' : 'Take it off'),
         h('button', { type: 'button', class: 'btn', onclick: () => shop.goSee(p.id) }, 'Go to it'))
     ];
+  }
+
+  // Toyota's word on putting it back: care, gaskets, what to measure
+  tips(id) {
+    const N = this.app.care.notes(() => { if (this.app.van.selected === id) this.draw(); })?.[id];
+    if (!N) return null;
+    return h('div', { class: 'stack', id: 'tips' },
+      N.on ? [h('h3', {}, 'When it goes back on'), N.on.map(([t, src]) => h('p', {}, t, ' ', h('small', { class: 'sub' }, src)))] : null,
+      N.new ? [h('h3', {}, 'Buy new'), h('ul', { class: 'fx tq' }, N.new.map(([w, no]) => h('li', {}, h('b', {}, w), h('span', {}, no))))] : null,
+      N.check ? [h('h3', {}, 'Measure'), h('ul', { class: 'fx tq' }, N.check.map(c => h('li', {}, h('b', {}, c[0]), h('span', {}, limit(c), ' ', h('small', {}, c[4])))))] : null);
   }
 
   // ---- Care: fault codes and the service log ---------------------------------------------------------------------------
