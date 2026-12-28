@@ -12,7 +12,7 @@ h1{font:600 32px/1.05 "Barlow Semi Condensed",sans-serif;margin:0 0 8px}p{margin
 #patch{width:150px;height:150px;background:#000;margin:0 auto;display:grid;place-items:center;color:#7fa9ae;font-size:15px;text-align:center}#patch.on{background:#fff}#patch.go{color:transparent}
 .bar{height:5px;background:#0a383e;margin:14px 0 18px}.bar i{display:block;height:100%;width:0;background:#fff}
 button,input{font:inherit;min-height:46px;border-radius:4px;border:1px solid #4d8c93;background:#0a383e;color:#fff;padding:0 12px}button{width:100%;font-weight:600;background:#fff;color:#0a383e;cursor:pointer}button:disabled{opacity:.6}:focus-visible{outline:3px solid #f0a02c;outline-offset:2px}
-.a{display:grid;grid-template-columns:30px 124px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #2c6a71}.a input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:#fff}.a label{font-size:14px;display:flex;gap:6px;align-items:center;color:#d9ebec}small{color:#d9ebec;font-size:14px;display:block;margin-top:14px}#msg{width:100%;margin-top:8px}
+.a{display:grid;grid-template-columns:26px 142px minmax(0,1fr);gap:6px 10px;align-items:center;padding:8px 0;border-top:1px solid #2c6a71}.a input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:#fff}.a label{grid-column:2/-1;font-size:15px;display:flex;gap:6px;align-items:center;color:#d9ebec}small{color:#d9ebec;font-size:14px;display:block;margin-top:14px}#msg{width:100%;margin-top:8px}
 </style></head><body><main>
 <h1>Set your watch</h1><p id="say" aria-live="polite">On the watch, turn to PHONE and press. Then lay it here, clear back down.</p>
 <div id="patch">Watch goes here</div><div class="bar"><i id="prog"></i></div><button id="go" type="button">Send</button>

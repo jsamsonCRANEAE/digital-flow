@@ -11,16 +11,16 @@ static void head(const char *s) { rect(0, 0, W - 1, 25, 1); text(8, 6, s, 2, 0);
 static void row(int i, const char *l, const char *r, bool on) { int y = 32 + i * 24; if (on) rect(4, y, W - 5, y + 21, 1); text(10, y + 4, l, 2, !on); text(W - 10 - text_w(r, 2), y + 4, r, 2, !on); }
 static unsigned cell_bars(void) { return app.cell_low == 0 ? 8 : app.cell_low == 1 ? 3 : 1; }
 
-static void side(const cal_t *c, uint32_t now) {
+static void side(const cal_t *c, uint32_t now, bool rest) {
   char b[12]; rect(132, 6, 132, 193, 1); rect(132, 112, 194, 112, 1); rect(132, 164, 194, 164, 1); text(140, 9, WD[c->wd], 3, 1); two(b, c->d); if (c->d < 10) b[0] = ' '; text(140, 39, b, 5, 1); text(140, 83, MO[c->mo - 1], 3, 1);
   uint32_t a = app_next_alarm(now, 0); int ah = a && a - now < 86400 ? (int)(a / 3600 % 24) : -1;
-  for (int i = 0; i < 24; i++) { int x = 1430 + i % 6 * 94, y = 1210 + i / 6 * 110; if (i == ah) { frame(x / 10 - 3, y / 10 - 3, x / 10 + 3, y / 10 + 3); if (i < c->h) rect(x / 10 - 3, y / 10 - 3, x / 10 + 3, y / 10 + 3, 1); } else dot(x, y, 34, i < c->h); }   // square = the hour an alarm is due
+  for (int i = 0; i < 24; i++) { int x = 1430 + i % 6 * 94, y = 1210 + i / 6 * 110; if (i == ah) { frame(x / 10 - 3, y / 10 - 3, x / 10 + 3, y / 10 + 3); if (!rest && i < c->h) rect(x / 10 - 3, y / 10 - 3, x / 10 + 3, y / 10 + 3, 1); } else dot(x, y, 34, !rest && i < c->h); }   // square = the hour an alarm is due
   frame(139, 174, 190, 189); rect(191, 178, 193, 185, 1); for (unsigned i = 0; i < cell_bars(); i++) rect(142 + (int)i * 6, 177, 145 + (int)i * 6, 186, 1);
 }
 static const uint16_t BELL[] = {0x020, 0x070, 0x0F8, 0x1FC, 0x1FC, 0x1FC, 0x1FC, 0x1FC, 0x3FE, 0x7FF, 0x000, 0x070}, GLASS[] = {0x7FF, 0x401, 0x3FE, 0x1FC, 0x0F8, 0x070, 0x070, 0x088, 0x124, 0x272, 0x4F9, 0x7FF}, DOZE[] = {0x7C0, 0x080, 0x100, 0x200, 0x7C0, 0x000, 0x01F, 0x002, 0x004, 0x008, 0x01F, 0x000};
 static void soon_(const uint16_t *icon, uint32_t t) { char b[8]; cal_t q; cal_from(t, &q); hm(b, q.h, q.mi); for (int y = 0; y < 12; y++) for (int x = 0; x < 11; x++) if (icon[y] >> (10 - x) & 1) px(27 + x, 91 + y, 1); text(45, 90, b, 2, 1); }
 static void face(bool rest) {
-  uint32_t now = hal_now(); cal_t c; cal_from(now, &c); char b[24]; side(&c, now); uint32_t a = app_next_alarm(now, 0);
+  uint32_t now = hal_now(); cal_t c; cal_from(now, &c); char b[24]; side(&c, now, rest); uint32_t a = app_next_alarm(now, 0);
   if (rest) {                                                          // off the wrist: no time, because it would soon be wrong
     text(14, 20, "RESTING", 2, 1); text(14, 48, "LIFT TO", 2, 1); text(14, 66, "SEE TIME", 2, 1);
     if (a) { cal_t q; cal_from(a, &q); text(14, 120, "ALARM", 2, 1); hm(b, q.h, q.mi); text(14, 142, b, 3, 1); text(14, 170, WD[q.wd], 2, 1); } return;
@@ -37,9 +37,9 @@ void draw_screen(void) {
   switch (app.screen) {
   case SC_FACE: face(false); break;
   case SC_REST: face(true); break;
-  case SC_MENU: { static const char *const M[] = {"ALARMS", "TIMER", "PHONE", "SET CLOCK", "ABOUT", "BACK"}; head("MENU"); for (int i = 0; i < 6; i++) row(i, M[i], "", app.pick == i); break; }
+  case SC_MENU: { static const char *const M[] = {"ALARMS", "TIMER", "PHONE", "SET CLOCK", "ABOUT", "BACK"}; head(app_unset() ? "SET THE TIME" : "MENU"); for (int i = 0; i < 6; i++) row(i, M[i], "", app.pick == i); break; }
   case SC_ALARMS: head("ALARMS"); for (int i = 0; i < N_ALARMS; i++) { const alarm_t *a = &app.set.alarm[i]; hm(b, a->h, a->mi); row(i, b, a->on ? "ON" : "OFF", app.pick == i); } text(10, 182, app.pick == N_ALARMS ? "> BACK" : "BACK", 2, 1); break;
-  case SC_ALARM: { const alarm_t *a = &app.set.alarm[app.pick]; head(a->label[0] ? a->label : "ALARM"); hm(b, a->h, a->mi); text(28, 44, b, 5, 1); if (app.field < 2) rect(app.field ? 118 : 28, 84, app.field ? 172 : 82, 88, 1);
+  case SC_ALARM: { const alarm_t *a = &app.draft; head(a->label[0] ? a->label : "ALARM"); hm(b, a->h, a->mi); text(28, 44, b, 5, 1); if (app.field < 2) rect(app.field ? 118 : 28, 84, app.field ? 172 : 82, 88, 1);
       days(b, a->days); row(3, "DAYS", b, app.field == 2); row(4, "ALARM", a->on ? "ON" : "OFF", app.field == 3); row(5, "SAVE", "", app.field == 4); break; }
   case SC_TIMER: head("TIMER"); if (app.timer_at) { cal_t c; cal_from(app.timer_at, &c); mid(52, "RINGS AT", 2); hm(b, c.h, c.mi); mid(82, b, 5); mid(150, "PRESS TO CANCEL", 2); } else { num(b, app.timer_min); mid(60, b, 7); mid(120, "MINUTES", 2); mid(160, app.timer_min ? "PRESS TO START" : "PRESS TO LEAVE", 2); } break;
   case SC_CLOCK: { head("SET CLOCK"); hm(b, app.edit.h, app.edit.mi); text(28, 38, b, 5, 1); if (app.field < 2) rect(app.field ? 118 : 28, 78, app.field ? 172 : 82, 81, 1); num(q, app.edit.y); row(3, "YEAR", q, app.field == 2); row(4, "MONTH", MO[app.edit.mo - 1], app.field == 3); num(q, app.edit.d); row(5, "DAY", q, app.field == 4); mid(180, app.field == 5 ? "> PRESS TO SET <" : "SET", 2); break; }

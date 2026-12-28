@@ -12,7 +12,8 @@ bool store_load(settings_t *s) {
   return any;
 }
 bool store_save(const settings_t *s) {
-  static rec_t r; memset(&r, 0, sizeof r); r.magic = MAGIC; r.seq = seq + 1; r.s = *s; r.len = sizeof(settings_t); r.crc = sum(&r);
+  static rec_t r; if (seq && hal_nv_read(last, &r, sizeof r) && good(&r) && !memcmp(&r.s, s, sizeof *s)) return true;       // nothing new: spare the flash
+  memset(&r, 0, sizeof r); r.magic = MAGIC; r.seq = seq + 1; r.s = *s; r.len = sizeof(settings_t); r.crc = sum(&r);
   uint8_t slot = last ^ 1u; if (!hal_nv_write(slot, &r, sizeof r)) return false;
   static rec_t back; if (!hal_nv_read(slot, &back, sizeof back) || !good(&back)) return false;
   last = slot; seq = r.seq; return true;
