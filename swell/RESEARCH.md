@@ -237,6 +237,21 @@ This was the biggest musical gap: each built-in sound had one loop for the whole
 
 Checked on 14 random songs with up to six loops in every band: all 25,956 notes agree between what is heard, what is drawn and what the MIDI file holds, and 105 moves, copies and deletions keep every bar's loop.
 
+## Nothing between the hand and the sound
+
+A good moment cannot be asked for twice, so the page has to have it already. What was hard was not remembering the notes but knowing where they belong. The first version worked it out from the bar the song was in, and a reviewer lost whole phrases with it: one last note after Stop, the same bar played twice, a look at another part of the song. Now the song writes down which step it sounded at which moment, and every note is put back by that. Speed changes, jumps and loops come out right without being treated one by one.
+
+| | Before | Now |
+|---|---|---|
+| The page is busy with the first touch after a start | 70 to 210 ms | 0.3 to 6 ms |
+| The same, with the song stopped | 210 to 470 ms | 0.4 ms |
+| An export at 96 kHz, fullest part | 57% of real time | 37% |
+| Playing live, same part, the audio thread | 61 to 70% | 56 to 64% |
+
+The first touch was slow because the room an instrument stands in was only built when it was needed. It is now there before the hand is. The cheaper way to make rooms saves most of the work of an export. Live it is not used: it very probably made the engine fall behind once by a buffer, and a take came out 12 ms late. Not one saving is worth that.
+
+All of it was played by scripts. What is still unmeasured is the delay of a real interface and a real controller.
+
 ## Singing a loop
 
 A tune arrives in the head and is gone by the time it has been clicked into a grid. So a loop can be sung. The pitch is measured a hundred times a second (YIN), and then three things are done that matter more than the measuring:
