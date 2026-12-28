@@ -46,11 +46,10 @@ def steel(name, seed=0.0, tone=1.0, wear=1.0, rot=0.0, seams=(), coat=False):
         for q in seams: ln = s.math('ADD', ln, s.ramp(s.math('ABSOLUTE', s.math('SUBTRACT', zc, q)), .0008, .0035, 1, 0))
         nz_ = s.add('SeparateXYZ', None, Vector=s.add('TexCoord').outputs['Normal']).outputs[2]; ln = s.math('MULTIPLY', ln, s.ramp(s.math('ABSOLUTE', nz_), .1, .3, 1, 0)); c = s.mix(s.math('MULTIPLY', ln, .38), c, (.16, .155, .15, 1))
     if coat:                                                    # hard black finish, rubbed back to steel on the edges and along the odd scratch
-        big = s.math('MULTIPLY', s.ramp(s.math('SUBTRACT', 1.0, dot.outputs['Value']), .010, .085), s.ramp(s.add('TexNoise', None, Vector=s.mapped(1.0, loc=(seed + 5, 2, 0)), Scale=7.0, Detail=10.0, Roughness=.72).outputs[0], .44, .60), True)
         ob = s.add('SeparateXYZ', None, Vector=s.add('TexCoord').outputs['Object']); up = s.add('SeparateXYZ', None, Vector=s.add('TexCoord').outputs['Normal']).outputs[2]
         lip = s.math('MULTIPLY', s.ramp(up, .30, .62), s.ramp(up, .90, .985, 1, 0)); corner = s.math('MULTIPLY', s.ramp(s.math('ABSOLUTE', ob.outputs[0]), 1.35, 2.0), s.ramp(s.math('ABSOLUTE', ob.outputs[1]), 1.65, 2.3)); wn = s.add('TexNoise', None, Vector=s.mapped(1.0, loc=(3.1, .7, 0)), Scale=5.0, Detail=11.0, Roughness=.74).outputs[0]
-        big = s.math('MAXIMUM', big, s.math('MULTIPLY', lip, s.ramp(s.math('ADD', wn, s.math('MULTIPLY', corner, .16)), .60, .68)))
-        scr = s.ramp(h, .535, .47); bare = s.math('MAXIMUM', big, s.math('MULTIPLY', scr, .75)); c = s.mix(bare, (.030, .030, .031, 1), (.60, .595, .585, 1)); r = s.math('ADD', s.math('MULTIPLY', bare, -.10), .41)
+        big = s.math('MAXIMUM', 0.0, s.math('MULTIPLY', lip, s.ramp(s.math('ADD', wn, s.math('MULTIPLY', corner, .16)), .60, .68)))
+        scr = s.ramp(h, .535, .47); flat = s.ramp(up, .985, .995); bare = s.math('MAXIMUM', big, s.math('MULTIPLY', s.math('MULTIPLY', scr, flat), .45)); c = s.mix(bare, (.030, .030, .031, 1), (.60, .595, .585, 1)); r = s.math('ADD', s.math('MULTIPLY', bare, -.10), .41)
     n = s.add('Bump', None, Strength=.75, Distance=.0040, Height=h, Normal=bev.outputs[0]); return s.end(s.add('BsdfPrincipled', None, Base_Color=c, Metallic=1.0, Roughness=r, Normal=n, Anisotropic=0.0, Tangent=s.add('VectorTransform', {'vector_type': 'VECTOR', 'convert_from': 'OBJECT', 'convert_to': 'WORLD'}, Vector=(1, .06, 0)).outputs[0]))
 
 def plain(name, color, rough=.5, metal=0.0, **k): s = N(name); return s.end(s.add('BsdfPrincipled', None, Base_Color=(*color, 1), Roughness=rough, Metallic=metal, **k))
@@ -161,7 +160,7 @@ def flag(name, loc, look, w, h):                                # a black card: 
 if SHOT in ('hero', 'blend'):
     watch.rotation_euler = (0, 0, math.radians(-24)); area('Key softbox', (-8, 4, 13), (0, 0, .5), 6.5, 1750, (1, .955, .90)); area('Edge strip', (11, 7, 6), (0, 0, 1), 1.6, 620, (.93, .97, 1), 12); flag('Flag front', (4, -15, 1.5), (0, 0, 1), 22, 5); flag('Flag right', (15, -5, 3), (0, 0, 1), 14, 6); camera((4.6, -14.2, 13.2), (.08, -.10, .5), 72, 8, (.4, -1.2, 1.3))
 if SHOT == 'front':
-    area('Key softbox', (-10, 8, 12), (0, 0, 1), 7, 1900, (1, .955, .90)); area('Edge strip', (13, 0, 7), (0, 0, 1), 1.8, 480, (.93, .97, 1), 14); flag('Flag top', (0, 4, 34), (0, 0, 0), 9, 9); camera((0, 0, 27), (0, 0, 0), 80)
+    area('Key softbox', (-10, 8, 12), (0, 0, 1), 7, 1900, (1, .955, .90)); area('Edge strip', (13, 0, 7), (0, 0, 1), 1.8, 480, (.93, .97, 1), 14); flag('Flag top', (0, 2, 34), (0, 0, 0), 26, 26); camera((0, 0, 27), (0, 0, 0), 80)
 if SHOT == 'macro':
     area('Key softbox', (-5, 5, 13), (1, -1, 1), 5, 1300, (1, .955, .90)); area('Edge strip', (12, 2, 5), (1, -1.5, 1), 1.4, 460, (.93, .97, 1), 10); flag('Flag front', (3, -16, 1.2), (1, -1, 1), 22, 4.5); camera((5.6, -9.4, 6.0), (.75, -1.42, 1.1), 98, 8, (1.2, -1.95, 1.45))
 if SHOT == 'back':
@@ -196,6 +195,6 @@ if SHOT == 'unreal':                                          # one real-size mo
             uv = me.uv_layers.new(name='UVMap'); nl = len(me.loops); co = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3); vi = np.empty(nl, int); me.loops.foreach_get('vertex_index', vi); pn = np.empty(len(me.polygons) * 3); me.polygons.foreach_get('normal', pn); ax = np.repeat(np.abs(pn.reshape(-1, 3)).argmax(1), 3); q = co[vi] / 3.0; out = np.where((ax == 2)[:, None], q[:, [0, 1]], np.where((ax == 0)[:, None], q[:, [1, 2]], q[:, [0, 2]])); uv.data.foreach_set('uv', out.ravel())
     watch.scale = (.01,) * 3; tris = sum(len(o.data.polygons) for o in col.all_objects if o.type == 'MESH')
     [x.select_set(True) for x in col.all_objects]; bpy.ops.export_scene.gltf(filepath=DEST, export_format='GLB', use_selection=True, export_image_format='JPEG', export_image_quality=90, export_tangents=False); print('triangles', tris, 'bytes', pathlib.Path(DEST).stat().st_size); sys.exit()
-AR = {'hero': (3, 2), 'front': (4, 5), 'macro': (3, 2), 'exploded': (3, 4), 'back': (3, 2), 'blend': (3, 2)}[SHOT]; sc.render.resolution_x = WIDTH; sc.render.resolution_y = WIDTH * AR[1] // AR[0]; sc.render.resolution_percentage = 100; sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - High Contrast'; sc.view_settings.exposure = {'exploded': .25, 'front': .3}.get(SHOT, .42); sc.render.image_settings.file_format = 'PNG'; sc.render.threads_mode = 'AUTO'
+AR = {'hero': (3, 2), 'front': (4, 5), 'macro': (3, 2), 'exploded': (3, 4), 'back': (3, 2), 'blend': (3, 2)}[SHOT]; sc.render.resolution_x = WIDTH; sc.render.resolution_y = WIDTH * AR[1] // AR[0]; sc.render.resolution_percentage = 100; sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - High Contrast'; sc.view_settings.exposure = {'exploded': .25, 'front': .62}.get(SHOT, .42); sc.render.image_settings.file_format = 'PNG'; sc.render.threads_mode = 'AUTO'
 if SHOT == 'blend': bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=DEST, compress=True)
 else: sc.render.filepath = DEST; bpy.ops.render.render(write_still=True)

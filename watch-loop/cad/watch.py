@@ -79,7 +79,7 @@ def finished(p):
     f = f.cut(cq.Workplane('XY', origin=(g.knob_x, CHIN_Y, z['front'] - 1)).circle(.625).extrude(9))                                  # tapped M1.6, closed from behind by the bonded glass
     for i in range(11):
         t = 225 - i * 27; f = f.cut(cq.Workplane('XY', origin=(g.knob_x, CHIN_Y, THICK - .08)).transformed(rotate=(0, 0, t)).center(4.17, 0).rect(.42 if i % 5 else .62, .16).extrude(1))
-    q['5_front'] = f.cut(cq.Workplane('XY', origin=(0, 0, THICK - .08)).pushPoints(dots('0001', -g.view / 2 + .1, CHIN_Y, .3)).circle(.115).extrude(1))
+    q['5_front'] = f.cut(cq.Workplane('XY', origin=(0, 0, THICK - .08)).pushPoints(dots('0001', -g.view / 2 + 2.7, CHIN_Y, .37)).circle(.15).extrude(1))
     bars = cq.Workplane('YZ', origin=(-g.w, 0, 0)).pushPoints([(s * (g.l / 2 + g.lug_bar), z['body_a'] + g.body_a / 2) for s in (-1, 1)]).circle(g.bar_d / 2 + .05).extrude(2 * g.w)
     a = flat_plates(.4)['2_body_with_lugs']
     q['2_body_with_lugs'] = a.cut(bars)
