@@ -232,11 +232,16 @@ func _notification(w: int) -> void:
 	if w == NOTIFICATION_WM_CLOSE_REQUEST: save_game(); save_cfg()
 	elif w == NOTIFICATION_APPLICATION_FOCUS_IN: _focused = true; _stolen = false
 	elif w == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		_focused = false; _stolen = Time.get_ticks_msec() - _hand > 2000 and G.cfg.fullscreen; if state == "play" and not bot and not Awake.goes_on(): G.party.by = Player.KEYS; pause()
+		var ours: bool = G.house != null and G.house.tv.tube.opening()      # the browser for the television, which steps in front for a moment: see _back_in_front
+		_focused = false; _stolen = Time.get_ticks_msec() - _hand > 2000 and G.cfg.fullscreen or ours; if state == "play" and not bot and not ours and not Awake.goes_on(): G.party.by = Player.KEYS; pause()
 
 ## Is somebody looking at the game? Yes as well if a window pushed itself in front that nobody asked for: Windows opens one of its own when you press the
 ## button with the logo. Whoever goes to another window by hand uses the keyboard or the mouse for it, just before.
 func front() -> bool: return _focused or _stolen
+var _front_t := 0.0
+func _back_in_front(dt: float) -> void:
+	if _focused or not _stolen or headless or G.house == null or not G.house.tv.tube.opening(): return
+	_front_t -= dt; if _front_t < 0.0: _front_t = 0.2; DisplayServer.window_move_to_foreground()
 
 func apply_cfg() -> void:
 	if headless: return
@@ -263,6 +268,7 @@ func _physics_process(dt: float) -> void:
 func tap(a: String) -> bool: return G.player.tap(a)
 
 func _process(dt: float) -> void:
+	_back_in_front(dt)
 	_t += dt; for p in G.players: p.cool = maxf(0.0, p.cool - dt)
 	if not G.cam or not G.cam.is_inside_tree(): return
 	if Bench.on: return      # "Measure this PC" has the camera

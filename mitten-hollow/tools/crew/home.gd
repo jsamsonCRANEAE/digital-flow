@@ -1,6 +1,6 @@
 extends RefCounted
 ## Your home from the inside.
-## groups: home_door,home_walk,home_save home_seats home_couch,home_things home_sleep home_tv,home_web
+## groups: home_door,home_walk,home_save home_seats home_couch,home_things home_sleep home_tv,home_web home_ghost
 var T: Node
 func into(at: Vector3, yaw: float, pitch := -0.2) -> void: var p := G.player; p.mode = "free"; p.position = House.O + at; p.position.y = G.world.ground(p.position.x, p.position.z); p.yaw = yaw; p.cam_yaw = yaw; p.cam_pitch = pitch; p.vel = Vector3.ZERO; p._focus = Vector3.ZERO; p.reset_physics_interpolation(); p._was_at = p.position
 func look(from: Vector3, to: Vector3, fov := 62.0) -> void: var c := Camera3D.new(); c.fov = fov; c.far = 40; c.set_cull_mask_value(9, false); T.add_child(c); c.global_position = House.O + from; c.look_at(House.O + to); c.make_current(); c.reset_physics_interpolation(); G.ui.visible = false; G.main.photo = true
@@ -67,6 +67,16 @@ func t_home_web() -> void: # the whole way, with a real browser, if there is one
 	await start(); var p := G.player; var h := G.house; var tv := h.tv; h.use(p, 1); await T.sim(0.9); G.turn(p, tv.surf.bind(OS.get_environment("MH_TV_URL"), p)); var t := Time.get_ticks_msec(); while tv.tube.frames < 30 and Time.get_ticks_msec() - t < 25000: await T.get_tree().create_timer(0.05, true, false, true).timeout
 	T.ok(tv.web() and tv.tube.frames >= 30, "moving pictures after %.1f s" % ((Time.get_ticks_msec() - t) / 1000.0)); t = Time.get_ticks_msec(); var n: int = tv.tube.frames; await T.get_tree().create_timer(3.0, true, false, true).timeout; T.ok(true, "%d pictures a second" % ((tv.tube.frames - n) / 3)) if tv.tube.frames - n > 30 else print("    slow here: %d pictures in three seconds" % (tv.tube.frames - n)); tv.dot = Vector2(0.5, 0.9); tv._point(); T.key(KEY_SPACE, true); await T.sim(0.1); T.key(KEY_SPACE, false); await T.get_tree().create_timer(1.0, true, false, true).timeout
 	tv.tube.still.save_png(OS.get_environment("MH_TV_OUT")); tv.tube.rest(true); await T.get_tree().create_timer(0.5, true, false, true).timeout; var pid: int = tv.tube._pid; tv.turn(-1); await T.get_tree().create_timer(2.5, true, false, true).timeout; T.ok(tv.tube.state == Tube.OFF and not OS.is_process_running(pid), "off is off: the browser is closed"); await end()
+
+func t_home_ghost() -> void: # off and on again at once; a browser left over from last time; and one that is left alone
+	if not OS.has_environment("MH_BROWSER") or not OS.has_environment("MH_TV_URL"): T.ok(true, "no browser to try this with"); return
+	await start(); var x := G.house.tv.tube; var url := OS.get_environment("MH_TV_URL"); var real := func(s: float) -> void: await T.get_tree().create_timer(s, true, false, true).timeout
+	var up := func() -> bool:
+		var e := Time.get_ticks_msec() + 20000
+		while x.frames < 3 and Time.get_ticks_msec() < e: await T.get_tree().create_timer(0.1, true, false, true).timeout
+		return x.frames >= 3
+	T.ok(x.go(url) and x.opening(), "it opens"); T.ok(await up.call(), "there is a picture"); var a: int = x._pid; x.stop(); x.go(url); T.ok(await up.call() and x._pid != a and not OS.is_process_running(a), "off, and on again at once"); var b: int = x._pid; var door := Tube.home().path_join("DevToolsActivePort"); T.ok(FileAccess.file_exists(door), "the door is written down")
+	x._ws = null; x._pid = -1; x.state = Tube.OFF; x._tidy(); await real.call(4.0); T.ok(not OS.is_process_running(b), "one that was left over is switched off at the next start"); T.ok(not FileAccess.file_exists(door), "and its note is gone"); x.go(url); await up.call(); var c: int = x._pid; x.stop(true); T.ok(not OS.is_process_running(c), "and nothing stays behind when the game goes"); await end()
 
 func s_home_living() -> void: day(0.19); into(Vector3(0.0, 0, 3.6), 0.3); await T.sim(0.6); look(Vector3(5.6, 3.1, 3.6), Vector3(-1.5, 0.9, -1.6)); await T.frames(8)
 func s_home_eve() -> void: day(0.62); G.house.tv.turn(0); into(Vector3(0.4, 0, 2.6), 0.6); await T.sim(1.0); look(Vector3(5.6, 3.1, 3.6), Vector3(-1.5, 0.9, -1.6)); await T.frames(8)
