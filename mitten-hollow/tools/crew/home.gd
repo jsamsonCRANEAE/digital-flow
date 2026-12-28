@@ -71,7 +71,10 @@ func t_home_web() -> void: # the whole way, with a real browser, if there is one
 func s_home_living() -> void: day(0.19); into(Vector3(0.0, 0, 3.6), 0.3); await T.sim(0.6); look(Vector3(5.6, 3.1, 3.6), Vector3(-1.5, 0.9, -1.6)); await T.frames(8)
 func s_home_eve() -> void: day(0.62); G.house.tv.turn(0); into(Vector3(0.4, 0, 2.6), 0.6); await T.sim(1.0); look(Vector3(5.6, 3.1, 3.6), Vector3(-1.5, 0.9, -1.6)); await T.frames(8)
 func s_home_kitchen() -> void: day(0.19); into(Vector3(4.6, 0, 0.6), 0.0); await T.sim(0.6); look(Vector3(-0.6, 2.6, 2.6), Vector3(5.2, 0.9, -2.8)); await T.frames(8)
-func s_home_loft() -> void: day(0.62); into(Vector3(-4.2, 0, -2.0), PI / 2); await T.sim(0.6); look(Vector3(-3.7, 5.0, 3.3), Vector3(-5.9, 2.9, -2.6)); await T.frames(8)
+func s_home_loft() -> void: day(0.62); into(Vector3(-4.2, 0, -2.0), PI / 2); await T.sim(0.6); look(Vector3(-3.55, 4.55, 0.9), Vector3(-6.0, 2.95, -3.2), 70.0); await T.frames(8)
+func s_home_bed() -> void: day(0.72); var p := G.player; G.house.use(p, 17); await T.sim(3.0); G.ui.hush(); await T.frames(6)
+func s_home_split() -> void: # two in, two out
+	await T.crew(4); day(0.62); G.house.tv.turn(2); G.house.use(G.players[0], 1); G.house.use(G.players[1], 0); G.players[2].position = G.world.at(2, 12); G.players[3].position = G.world.at(-3, 14); await T.sim(0.8); G.ui.hush(); await T.frames(4)
 func s_home_play() -> void: day(0.50); into(Vector3(3.2, 0, 2.6), 0.9); await T.sim(1.2); G.ui.hush(); await T.frames(8)
 func s_home_web() -> void:
 	day(0.62); var p := G.player; G.house.use(p, 1); G.house.tv.surf(OS.get_environment("MH_TV_URL"), p); var t := Time.get_ticks_msec(); while G.house.tv.tube.frames < 3 and Time.get_ticks_msec() - t < 60000: await T.frames(1)

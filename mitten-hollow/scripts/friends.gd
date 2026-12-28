@@ -83,6 +83,7 @@ const MEM := {
 		"caught": ["You caught a snowball yesterday! I'd only have dropped it."], "lane": ["You were on the Lane yesterday. I like how the lamps hum there."], "evening": ["My scarf still smells of the fire. That was a good evening, yesterday."],
 		"wild": ["You found {x}! I've only ever seen the footprints. They glow a little, did you notice?"],
 		"flown": ["You went right over me yesterday, on {drag}. I held on to my hat, and then I waved it."],
+		"adopted": ["{x} lives with you now! I asked Biscuit what he thinks. He thinks YES."],
 		"sleigh": ["I watched the sleigh the whole way round last night. You looked very small, and very pleased."], "present": ["{x}! In your parcel! I'd guessed a hat."],
 		"gift:snowman": ["A snowman by your door? How very mysterious."], "gift:lanterns": ["All those lanterns last night. I made a wish for each of us."]},
 	"Bram": {
@@ -96,6 +97,7 @@ const MEM := {
 		"lane": ["You were on the Lane yesterday. Did you pass the bakery? Twice, I hope."], "evening": ["Washed {x} mugs this morning. Never minded less."],
 		"wild": ["{x} let you come close? That takes patience. Good. Patience is most of cooking."],
 		"flown": ["{x} metres on {drag} yesterday. I've been thinking about marshmallows ever since."],
+		"adopted": ["So {x} moved in with you. Good. A fire is better with somebody small in front of it."],
 		"sleigh": ["You flew over my roof last night. I held my mug very still."], "present": ["{x}, from him? He knows his business, that one."],
 		"gift:cocoa": ["A warm mug by your door? Couldn't say. Was it hot enough?"]},
 	"Wren": {
@@ -109,6 +111,7 @@ const MEM := {
 		"caught": ["You caught a snowball yesterday. In MITTENS. Show me. No. Don't."], "evening": ["I wrote my sister two whole pages about yesterday evening. She'll be jealous."],
 		"wild": ["You WALKED up to {x}? Walked? I've tried running eleven times."],
 		"flown": ["{x} metres through the AIR yesterday! I can't race that. I'm going to anyway."],
+		"adopted": ["{x} is yours now? Is {x} fast? I'm only asking. For a race."],
 		"flew": ["We FLEW yesterday. I've checked. That was faster than Biscuit."], "sleigh": ["You went up in that sleigh without me yesterday. Next time I'm sitting in FRONT."],
 		"gift:fort": ["A fort by your door? Never seen it. Lovely corners, though."]},
 	"Otis": {
@@ -122,6 +125,7 @@ const MEM := {
 		"caught": ["You caught one yesterday. It must have been glad to arrive somewhere."], "evening": ["Look how soft it is today. It remembers yesterday evening, I think."], "wish": ["I saw a lantern go up. I didn't read the wish. It was a nice one, though."],
 		"wild": ["{x} came out for you. It never does that for people in a hurry."],
 		"flown": ["I was watching a cloud yesterday, and then it was you."],
+		"adopted": ["{x} looks at you the way people look at a lit window."],
 		"flew": ["The clouds are softer from above. I thought so. Thank you for the seat."], "sleigh": ["You went past the moon last night. It looked up."],
 		"gift:tracks": ["Something hopped past my window with a parcel. I waved."], "gift:stars": ["All those shooting stars last night. I ran out of wishes and just watched."]},
 	"Pip": {
@@ -135,10 +139,11 @@ const MEM := {
 		"evening": ["I stayed up until the END yesterday! I only slept a LITTLE in the middle!"],
 		"wild": ["{x} is REAL! I TOLD everyone! Nobody ever lets me finish TELLING!"],
 		"flown": ["You FLEW on {drag} yesterday! I saw your BOOTS! From UNDERNEATH!"],
+		"adopted": ["{x} is LITTLER than me! FINALLY! Somebody IS!"],
 		"flew": ["WE FLEW! Over my HOUSE! I waved at MYSELF!"], "sleigh": ["You were in the SLEIGH yesterday! In the SKY! Did you see my HAT from up there?"], "present": ["You got {x}?! I got a BOX! Mine's BIGGER!"],
 		"gift:heap": ["Did you use my snowballs? Did you? DID YOU?"], "gift:angels": ["A ring of angels? By YOUR door? I don't know ANYTHING about that."]},
 }
-const WORTH := {"me": 5.0, "me1": 3.5, "won": 6.0, "lost": 6.0, "with": 4.5, "trinket": 5.0, "sled": 4.0, "skate": 4.2, "snowman": 4.2, "pets": 3.2, "walked": 2.2, "ding": 5.0, "bigpine": 4.0, "hiss": 4.7, "trees": 3.0, "angel": 3.8, "stars": 4.8, "view": 4.3, "bench": 4.6, "fetch": 3.3, "wall": 3.6, "bigball": 4.4, "cocoa": 2.4, "mittens": 4.6, "cat": 5.1, "lap": 5.6, "uni": 5.2, "rode": 5.4, "santa": 6.4, "posy": 5.8, "bought": 4.4, "wish": 4.6, "won2": 6.0, "lost2": 6.0, "waves": 5.7, "waves2": 4.9, "caught": 4.7, "lane": 2.0, "evening": 12.0, "sleigh": 8.0, "flew": 9.0, "flown": 7.0, "wild": 8.0, "present": 5.6}
+const WORTH := {"me": 5.0, "me1": 3.5, "won": 6.0, "lost": 6.0, "with": 4.5, "trinket": 5.0, "sled": 4.0, "skate": 4.2, "snowman": 4.2, "pets": 3.2, "walked": 2.2, "ding": 5.0, "bigpine": 4.0, "hiss": 4.7, "trees": 3.0, "angel": 3.8, "stars": 4.8, "view": 4.3, "bench": 4.6, "fetch": 3.3, "wall": 3.6, "bigball": 4.4, "cocoa": 2.4, "mittens": 4.6, "cat": 5.1, "lap": 5.6, "uni": 5.2, "rode": 5.4, "santa": 6.4, "posy": 5.8, "bought": 4.4, "wish": 4.6, "won2": 6.0, "lost2": 6.0, "waves": 5.7, "waves2": 4.9, "caught": 4.7, "lane": 2.0, "evening": 12.0, "sleigh": 8.0, "flew": 9.0, "flown": 7.0, "adopted": 7.6, "wild": 8.0, "present": 5.6}
 ## The best day of a kind, a few days back or more.
 const OLD := {"Juniper": ["snowmen", "I still think about day {d}. {x} snowmen! It was like a meeting."], "Bram": ["pets", "Day {d}. You petted Biscuit {x} times. He's never been the same."], "Wren": ["Wren", "Day {d}. You got me {x} times in one day. I have it written down."],
 	"Otis": ["skated", "Do you remember day {d}? {x} metres on the ice. The pond does."], "Pip": ["sled", "Remember day {d}? {x} KILOMETRES AN HOUR! I drew a picture!"]}
@@ -276,6 +281,7 @@ static func facts(log: Dictionary, n: String) -> Dictionary:
 	if log.get("rode", 0.0) > 100.0: o.rode = roundi(log.rode)
 	if log.get("flown", 0.0) > 100.0: o.flown = roundi(log.flown)
 	if log.has("wild"): o.wild = log.wild
+	if log.has("adopted"): o.adopted = log.adopted
 	if log.has("santa"): o.santa = (log.santa as String).get_slice(".", 0)
 	if log.get("posy", "") == n or log.get("posies", {}).has(n): o.posy = 1
 	if log.has("bought"): o.bought = Goods.spoken(log.bought)

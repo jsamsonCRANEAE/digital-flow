@@ -2,6 +2,27 @@
 
 The newest version first. tools/release.sh wants a part for the version it builds, and puts all of this into README.txt.
 
+## New in 5.0
+
+**Your home**
+- **The door opens.** Walk up to the cabin with the mailbox and press E (X). Inside: a living room with a fire, a kitchen, a tree, and a loft with two beds under the roof.
+- **Sit or lie down** on the couch, in the armchair, in the window, at the table, on the pouf, on the beanbag and on the beds. There is room for all four of you.
+- Put a log on, make cocoa, take a cookie, or dim the lamps. It snows outside the windows, and only there.
+- **Go to bed upstairs,** and that is where you wake up.
+- Playing together, some of you can be in here while the others are out in the snow.
+
+**The television**
+- Four channels of its own: Fireplace, Fish, Night train and Snowfall.
+- **YouTube,** the real one, on the big screen, in Edge or Chrome on your PC. Take the remote, and your controller moves the pointer. Search has letters on the screen.
+  It needs the internet, and everything on it is YouTube's: the videos, the ads and the rules. The game goes online only when you choose it.
+
+**Somebody small**
+- **A bunny, a fox cub, a penguin, a hedgehog, a duckling and a red panda** are waiting at Paws & Whiskers on Lantern Lane. You choose the name.
+- **Come along, or stay at home:** ask them any time (F, or Y). Whoever comes along walks behind you in a row. Whoever stays lives by the fire.
+- Biscuit and the cat can stay at home as well. The unicorn and the dragon are too big for the door, but they can wait in the yard.
+
+Your game from 4.3 carries on where it was.
+
 ## New in 4.3
 
 **Everybody gets in**

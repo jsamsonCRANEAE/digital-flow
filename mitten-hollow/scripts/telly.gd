@@ -39,6 +39,7 @@ func take(p: Player) -> void:
 func drop() -> void: if holder: holder.let_go(); holder = null
 static func _mouse(p: Player) -> bool: return p.dev == Player.KEYS or p.dev == Player.ANY and not G.main.using_pad
 func nudge(by: Vector2) -> void: dot = (dot + by).clamp(Vector2(0.004, 0.006), Vector2(0.996, 0.994)); _point()
+func roll(by: float) -> void: tube.wheel(dot, by)
 func _point() -> void: if _t - _sent > 0.03: _sent = _t; tube.point(dot)
 ## What the holder's buttons do. They sit where they sat; only their thumbs are busy.
 func hands(p: Player, dt: float, mv: Vector2, eye: Vector2) -> void:
@@ -55,7 +56,8 @@ func hands(p: Player, dt: float, mv: Vector2, eye: Vector2) -> void:
 ## Where to look from, so that the screen fills your part of the television in front of you.
 func seat(p: Player) -> Array:
 	var a: Vector2 = G.split.panes[p.seat].size if G.split.on and p.seat < G.split.panes.size() else p.get_viewport().get_visible_rect().size; var asp := a.x / maxf(1.0, a.y); var f := 46.0; var real := Split.fov_for(f, asp) if G.split.on else f; var k := tan(deg_to_rad(real) / 2.0)
-	var d := maxf(H / 2.0 / k, W / 2.0 / (k * asp)) * 1.06; return [Transform3D(Basis(Vector3.UP, PI / 2), global_position + Vector3(d, 0.02, 0)), f]
+	var d := maxf(H / 2.0 / k / 0.87, W / 2.0 / (k * asp)) * 1.04; var down := minf(d * k * 0.97 - H / 2.0, H * 0.10)      # room below the picture for the two buttons: a player's own controls are along its bottom edge
+	return [Transform3D(Basis(Vector3.UP, PI / 2), global_position + Vector3(d, -down, 0)), f]
 
 ## One button, whether you stand in front of it or sit on the couch.
 func offer(p: Player) -> Array:

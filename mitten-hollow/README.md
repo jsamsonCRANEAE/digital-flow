@@ -184,6 +184,42 @@ toys, things for the house, a flower cart and a book cart. Every shop has a keep
 - **Nothing is ever sold out,** no price goes up, and nothing is for today only. Everything can be earned by playing. There is no real money in this game.
 - In a group you share one purse.
 
+### Your home
+
+The cabin with the mailbox is yours. E (X on an Xbox controller) at the door takes you in, and the same button at the door takes you out.
+
+- **Sit down, lie down.** The couch has room for four, or for one lying down. There is an armchair by the fire, a seat in the window, four chairs at the table, a pouf, a beanbag, and two beds in the loft, with room for two each. Hop gets you up again.
+- **Things to do:** put a log on, make cocoa in the kitchen, take a cookie, dim the lamps. None of it has to be done.
+- **Sleep** in the loft or from outside with F (Y). If you went to bed upstairs, you wake up there.
+- **Playing together** you can be in different places: two on the couch, two out on the ice.
+
+### The television
+
+Sit on the couch or stand in front of it, and press E (X). Fireplace, Fish, Night train and Snowfall are built in and need nothing.
+
+**YouTube** and **YouTube Kids** are the real websites. The game opens them in Edge, Chrome or Brave on your PC, out of sight, and shows the picture on the TV. So they need the internet, and what is on them is theirs: videos, ads, rules, and which countries they work in. The game goes online for this only when you choose one of the two. The browser has a drawer of its own (`tv` in the folder of your save), so it does not touch your own tabs or bookmarks. Turning the TV off closes it.
+
+| With the remote | Keyboard & mouse | Xbox |
+|---|---|---|
+| Move the pointer | Mouse, or WASD | Left stick |
+| Press what it points at | Left click, or Space | A |
+| Back | Ctrl or C | B |
+| Up and down the page | Mouse wheel, or I and K | Right stick |
+| Play or pause | E | X |
+| Search, with letters on the screen | F | Y |
+| Whole screen | Right click, or R | RT |
+| Sound off and on | | LT |
+| Ten seconds back / on | Q for on | LB / RB |
+| Put the remote down | Esc | Menu |
+
+### Somebody small
+
+Paws & Whiskers on Lantern Lane is looking for homes for a bunny, a fox cub, a penguin, a hedgehog, a duckling and a red panda. They cost pine cones once, and nothing after that: they are never hungry and never sad.
+
+- **E (X)** close to one pets it. **F (Y)** asks it to stay at home, or to come along.
+- **Along** means in a row behind you, through the door and back out. **At home** means by the fire, in the baskets, on the window seat, or wherever you are sitting.
+- **The others can do it, too.** Biscuit stays in if you ask him. So does the cat, once it trusts you. The unicorn and the dragon wait in the yard.
+
 ### The unicorn
 
 It lives in the round stable at the end of the lane. Hold out a star apple (E, or X on an Xbox controller). It comes home with you after that, follows whoever it likes, and waits outside your door in the morning.
@@ -291,6 +327,9 @@ test harness, starts it, installs and uninstalls it, and only then packs. `--fro
 | `scripts/kid.gd`, `player.gd`, `npc.gd`, `dog.gd` | Characters, camera, friends and rivals |
 | `scripts/lane.gd`, `keeper.gd` | Lantern Lane: twelve shops, the stable, and the animals behind the counters |
 | `scripts/goods.gd`, `shelf.gd` | What the shops sell, the purse, what everything does, and the pages for it |
+| `scripts/house_build.gd`, `house.gd` | Your home: every wall, chair and mug, and what you can do in it |
+| `scripts/telly.gd`, `tube.gd` | The television and its remote; the browser behind it |
+| `scripts/pet.gd`, `pets.gd` | The six small ones: how they look and walk, who comes along and who stays |
 | `scripts/unicorn.gd` | The unicorn: following, riding, its name |
 | `scripts/santa.gd` | Somebody else: where he hides, and what he leaves |
 | `scripts/dragon.gd` | The dragon: the egg, flying round pines and over roofs, two on its back, warm sparks |

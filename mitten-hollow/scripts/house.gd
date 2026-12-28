@@ -81,6 +81,8 @@ func _process(dt: float) -> void:
 	_t += dt; for p: Player in _veil.keys():
 		var v: Array = _veil[p]; var was: float = v[1]; v[1] += dt; if was < 0.28 and v[1] >= 0.28: G.turn(p, _through.bind(p, v[2]))
 		var r: ColorRect = v[0]; r.color.a = smoothstep(0.0, 0.26, v[1]) * smoothstep(0.85, 0.42, v[1]); var a: Control = G.split.panes[p.seat] if G.split.on and p.seat < G.split.panes.size() else G.ui.root; r.position = a.position if a != G.ui.root else Vector2.ZERO; r.size = a.size; if v[1] > 0.85: forget(p)
+	for p in G.players:
+		if here(p) and p.mode in ["sit", "rest"] and G.main.state == "play": var was: float = G.days.mine(p).get("indoors", 0.0); G.days.tally("indoors", dt, p); if was < 8.0 and was + dt >= 8.0: G.turn(p, G.main.task.bind("nest"))
 	var inside := G.players.filter(func(p: Player) -> bool: return here(p)); visible = not inside.is_empty() or G.main.state != "play"
 	for p in G.players: # nobody in here looks further than the walls
 		var on := here(p); if _near.get(p, false) != on: _near[p] = on; if on: _far = maxf(_far, p.cam.far)

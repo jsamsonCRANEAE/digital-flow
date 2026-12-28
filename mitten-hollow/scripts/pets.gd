@@ -2,7 +2,7 @@ class_name Pets
 extends Node3D
 ## Everybody small who lives with you: who they are, who walks behind whom, and who is minding the fire. New ones come from Paws & Whiskers on the Lane.
 
-var all: Array[Pet] = []; var _hint := 90.0
+var all: Array[Pet] = []; var told := false; var _hint := 90.0
 func _ready() -> void: process_mode = Node.PROCESS_MODE_PAUSABLE
 func has(k: String) -> bool: return find(k) != null
 func find(k: String) -> Pet:
@@ -23,6 +23,8 @@ func before(x: Pet) -> Vector3:
 func nook_free(i: int, but: Pet) -> bool:
 	var at: Vector3 = House.O + Pet.NOOKS[i][0]; return not all.any(func(q: Pet) -> bool: return q != but and q.home and (q.nook == i or q.position.distance_to(at) < 0.35)) and not G.players.any(func(p: Player) -> bool: return House.here(p) and G.flat(p.position - at).length() < 0.55) and not (i == 0 and House.here(G.dog))
 func step(dt: float) -> void:
+	if not told and all.is_empty() and G.house.been and G.goods.cones >= 12 and G.main.state == "play": # once, and never again
+		_hint -= dt; if _hint < 0.0: _hint = 10.0; var p := G.players[0]; if G.ui.quiet() and not p.in_fight and not House.here(p) and p.mode == "free": told = true; G.turn(p, func() -> void: G.ui.toast("Paws & Whiskers on Lantern Lane is looking for homes for a few small somebodies.", 7.0)); G.main.save_game()
 	var busy := G.players.any(func(p: Player) -> bool: return House.here(p))
 	for q in all: if busy or not q.home or q.act == "off" or not House.here(q): G.be(q.pal if q.pal and is_instance_valid(q.pal) and q.pal in G.players else G.players[0]); q.step(dt)
 	G.home()
@@ -84,7 +86,7 @@ func name_page(k: String, back: Callable) -> void:
 	v.add_child(ui.button("Not today" if not has(k) else "Leave it", back if has(k) else shop.bind(back), true)); ui._back = back if has(k) else shop.bind(back); ui._focus(first)
 func _named(k: String, n: String, who: Player, back: Callable) -> void:
 	if has(k): find(k).title = n; G.main.save_game(); back.call(); return
-	var cost: int = Pet.KINDS[k].cost; G.goods.cones -= cost; G.ui.purse(-cost); var x := add(k, n); x.pal = who; var p := G.world.push_out(who.position + Basis(Vector3.UP, who.yaw) * Vector3(0.6, 0, 0.5), 0.15); x.place(p, who.yaw); line_up(); G.sfx.ui("done", -5.0); G.days.fact("adopted", n); G.days.note("%s lives with us now. %s" % [n, q_say(k)]); G.main.save_game(); G.main.resume(); G.turn(who, func() -> void: G.ui.toast("%s comes with you. %s says whether to stay at home or come along." % [n, Keys.of("roll", who)], 6.0))
+	var cost: int = Pet.KINDS[k].cost; G.goods.cones -= cost; G.ui.purse(-cost); var x := add(k, n); x.pal = who; var p := G.world.push_out(who.position + Basis(Vector3.UP, who.yaw) * Vector3(0.6, 0, 0.5), 0.15); x.place(p, who.yaw); line_up(); G.sfx.ui("done", -5.0); G.days.fact("adopted", n); G.days.note("%s lives with %s now. %s" % [n, "us" if G.party.together() else "me", q_say(k)]); G.main.save_game(); G.main.resume(); G.turn(who, func() -> void: G.ui.toast("%s comes with you. %s says whether to stay at home or come along." % [n, Keys.of("roll", who)], 6.0))
 static func q_say(k: String) -> String: return Pet.KINDS[k].say
 func note() -> String:
 	var in_ := all.filter(func(q: Pet) -> bool: return q.home).map(func(q: Pet) -> String: return Friends._cap(q.called())); var out := all.filter(func(q: Pet) -> bool: return not q.home).map(func(q: Pet) -> String: return Friends._cap(q.called())); var o := PackedStringArray()
@@ -93,8 +95,8 @@ func note() -> String:
 	return " ".join(o)
 func dump() -> Dictionary:
 	var own := {}; var at := {}; for q in all: own[q.id] = q.title; at[q.id] = int(q.home)
-	return {"own": own, "home": at, "dog": int(G.dog.home), "cat": int(G.cat.home), "uni": int(G.uni.stays), "dragon": int(G.dragon.stays)}
+	return {"own": own, "home": at, "dog": int(G.dog.home), "cat": int(G.cat.home), "uni": int(G.uni.stays), "dragon": int(G.dragon.stays), "told": int(told)}
 func restore(d: Dictionary) -> void:
 	clear(); var own: Dictionary = d.get("own", {}); var at: Dictionary = d.get("home", {})
 	for k: Variant in own: if k is String and Pet.KINDS.has(k) and not has(k): add(k, str(own[k]).substr(0, 14), int(at.get(k, 0)) != 0)
-	G.dog.home = int(d.get("dog", 0)) != 0; G.cat.home = int(d.get("cat", 0)) != 0; G.uni.stays = int(d.get("uni", 0)) != 0; G.dragon.stays = int(d.get("dragon", 0)) != 0; morning()
+	G.dog.home = int(d.get("dog", 0)) != 0; G.cat.home = int(d.get("cat", 0)) != 0; G.uni.stays = int(d.get("uni", 0)) != 0; G.dragon.stays = int(d.get("dragon", 0)) != 0; told = int(d.get("told", 0)) != 0; morning()

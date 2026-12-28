@@ -836,7 +836,7 @@ func _process(dt: float) -> void:
 		_smoke_t = 0.35
 		for c in chimneys: G.fx.emit(Fx.SMOKE, c, Vector3(0.25 + randf() * 0.2, 0.75, 0.1), 5.0, 0.35, -0.02, 0.12, 1.7, Color(0.92, 0.92, 0.96, 0.42))
 	if air.wind > 0.0 and G.cam and randf() < dt * 16.0 * G.players.size(): # loose snow races along the ground
-		var by: Camera3D = G.eyes().pick_random(); var c := by.global_position + G.fwd(by.global_rotation.y) * randf_range(3.0, 13.0) + Fx.rnd(6.0); G.fx.emit(Fx.POWDER, at(c.x, c.z, 0.12), Vector3(5.5, 0.12, 0.6), 1.5, randf_range(0.18, 0.4), 0.0, 0.1, 0.5, Color(1, 1, 1, 0.42))
+		var by: Camera3D = G.eyes().pick_random(); var c := by.global_position + G.fwd(by.global_rotation.y) * randf_range(3.0, 13.0) + Fx.rnd(6.0); if not House.has(c.x, c.z): G.fx.emit(Fx.POWDER, at(c.x, c.z, 0.12), Vector3(5.5, 0.12, 0.6), 1.5, randf_range(0.18, 0.4), 0.0, 0.1, 0.5, Color(1, 1, 1, 0.42))
 	_spark_t -= dt
 	if _spark_t <= 0.0:
 		_spark_t = randf_range(0.08, 0.3)

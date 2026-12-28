@@ -367,7 +367,7 @@ func _interact() -> void:
 
 ## The little line in the corner. The first few minutes are in lesson.gd, help on the spot in nearby.gd.
 func _tips(p: Player) -> void:
-	if p.seat == 0: G.ui.hint.text = "%s  list     %s  pause" % [Keys.of("list", p), Keys.of("menu", p)]
+	if p.seat == 0: G.ui.hint.text = "%s  list     %s  pause" % [Keys.of("list", p), Keys.of("menu", p)] if G.house.tv.holder != p else "%s  put the remote down" % Keys.of("menu", p)
 
 func _input(e: InputEvent) -> void:
 	if state == "boot": return
@@ -390,6 +390,7 @@ func _input(e: InputEvent) -> void:
 	if Desk.take(e): get_viewport().set_input_as_handled(); return
 	if bot: return
 	if G.party.input(e): get_viewport().set_input_as_handled(); return
+	if e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and state == "play" and G.house.tv.holder and G.house.tv.holder == G.party.mouse(): G.house.tv.roll(-120.0 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 120.0); return
 	if e is InputEventMouseMotion and state == "play" and G.house.tv.holder and G.house.tv.holder == G.party.mouse(): G.house.tv.nudge(e.relative * Vector2(0.00062, 0.0011) * G.cfg.sens); return
 	if e is InputEventMouseMotion and state == "play" and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and G.party.mouse(): G.party.mouse().look_input(e.relative * 0.0026 * G.cfg.sens)
 	if e.is_action_pressed("menu"):
