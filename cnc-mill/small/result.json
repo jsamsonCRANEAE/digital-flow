@@ -1,0 +1,184 @@
+{
+ "tried": 8064,
+ "passed": 0,
+ "size": {
+  "X": 12,
+  "Y": 6.5,
+  "Z": 6.5,
+  "tableW": 14,
+  "tableD": 9
+ },
+ "taigStiffness": [
+  5.24,
+  4.03,
+  6.1
+ ],
+ "best": {
+  "design": {
+   "frame": "column",
+   "alu": "thin",
+   "rails": "direct",
+   "screws": "shop",
+   "motors": "open",
+   "spindle": "beltSmall",
+   "board": "grblhal",
+   "panel": "simple",
+   "bridge": "low",
+   "extras": "care"
+  },
+  "names": {
+   "frame": "Single 6 in column on a bed, cut and holed by a laser shop",
+   "alu": "1/2 in moving plates, 3/4 in table",
+   "rails": "Rails from marketplace sellers",
+   "screws": "Ballscrews from US shops",
+   "motors": "3-axis basic set, as on the Taig",
+   "spindle": "ER20 belt spindle plus a small 500 W 12,000 rpm spindle",
+   "board": "grblHAL board",
+   "panel": "Small box with emergency stop contactor, fuses and filter",
+   "bridge": "4 in rail plate",
+   "extras": "Second finishing pass, bore gauged and re-cut"
+  },
+  "goals": {
+   "price": true,
+   "travel": true,
+   "table": true,
+   "power": true,
+   "topSpeed": true,
+   "lowTorque": true,
+   "collet": true,
+   "screws": true,
+   "stiffness": true,
+   "sizes": true,
+   "chatter": true,
+   "circuit": true,
+   "priceOdds": false
+  },
+  "cost": {
+   "low": 2025.1000000000001,
+   "likely": 2902.4,
+   "high": 4675.400000000001,
+   "win": 0.6326666666666667,
+   "p10": 2822.1336099278706,
+   "p90": 3620.934179721963,
+   "lines": {
+    "epoxy": [
+     40,
+     60,
+     90,
+     "E leveling epoxy"
+    ],
+    "stock": [
+     25,
+     40,
+     60,
+     "E flat bar, angle, spacers"
+    ],
+    "screws": [
+     80,
+     120,
+     180,
+     "E all fasteners"
+    ],
+    "finish": [
+     30,
+     45,
+     70,
+     "E paint, caps, plugs"
+    ],
+    "feet": [
+     15,
+     25,
+     40,
+     "E four leveling feet"
+    ],
+    "collets": [
+     25,
+     40,
+     60,
+     "E ER20 collets"
+    ],
+    "cables": [
+     70,
+     110,
+     170,
+     "E cable chain, shielded cable, home sensors"
+    ],
+    "tube": [
+     150,
+     230,
+     340,
+     "E 6.5 ft of 6 x 6 x 1/4 in at $25 a foot, plus cutting"
+    ],
+    "plates": [
+     130,
+     210,
+     320,
+     "E laser cut and tapped, no bridge or back plate"
+    ],
+    "alu": [
+     215,
+     290,
+     430,
+     "L 1/2 in 12 x 24 in plate at $115.32 to $285.05, E table, cutting and tapping"
+    ],
+    "rails": [
+     140,
+     165,
+     330,
+     "L $45.99 and $51.99 a set"
+    ],
+    "ballscrews": [
+     135,
+     250,
+     450,
+     "E"
+    ],
+    "motors": [
+     190,
+     246,
+     400,
+     "L $195 set plus $51.13 brake motor"
+    ],
+    "spindle": [
+     249,
+     280,
+     440,
+     "L $248.58 with motor"
+    ],
+    "fast": [
+     59,
+     98,
+     179,
+     "L $89 to $111 kits with clamp and speed control"
+    ],
+    "board": [
+     58,
+     65,
+     125,
+     "L $27.99 plus $31.50"
+    ],
+    "panel": [
+     130,
+     210,
+     330,
+     "E"
+    ]
+   },
+   "tools": [
+    110,
+    170,
+    260
+   ]
+  },
+  "perf": {
+   "on": "belt",
+   "k": 8.731489686009725,
+   "sizes": 95,
+   "worst": "Bearing bore, H7 fit",
+   "min": 255.38548068813918,
+   "stop": null,
+   "chatter": 0
+  },
+  "amps": 12.82051282051282
+ }
+}

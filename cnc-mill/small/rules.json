@@ -1,0 +1,15 @@
+{
+  "about": "The score to beat. Written before any design was tried. Taig 5023CNC figures are from taigtools.com, read 2026-12-28, unless marked estimate.",
+  "taig": {
+    "price": 3295, "travelX_in": 11.375, "travelY_in": 5.5, "travelZ_in": 6.0, "table_in2": 64.4,
+    "power_W": 560, "topSpeed_rpm": 10000, "collet_in": 0.375, "screw_mm": 12,
+    "lowTorque_Nm": 1.78, "lowTorque_note": "Estimate: all of 3/4 hp delivered at 3,000 rpm, which favours the Taig",
+    "stiffness_note": "Estimate from photos and listed sizes. No published figure"
+  },
+  "fair": [
+    "Both prices cover the mill, motors, controls and software. Guard, computer, vise and cutters are left out of both.",
+    "Ours adds 10% for freight and spares, and the tools a person with none would need to build it. The Taig is charged no freight.",
+    "Ours must keep an emergency stop that cuts the motors and spindle, and a power-off brake on Z."
+  ],
+  "costOdds": 0.8, "stiffnessTimes": 1.5, "sizes_pct": 90, "maxAmps": 16
+}

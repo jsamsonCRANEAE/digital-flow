@@ -261,7 +261,22 @@ const E_ST = 205e3, G_ST = 79e3, PI = Math.PI;
 const series = (...k) => 1 / k.reduce((s, x) => s + 1 / x, 0);
 const tube = (b, t) => { const bi = b - 2 * t; return [(b ** 4 - bi ** 4) / 12, t * (b - t) ** 3]; };
 
+// One stout column on a bed, X table on a Y saddle: the layout of the Taig and most small mills.
+// h = how far the head's slide sits above the tool tip, H = height of that slide above the column foot, reach = spindle to column centre
+function columnMill(g, kBlock, joint, kSpindle, kSupport, kNut) {
+  const [I, J] = tube(g.col_b, g.col_t), EI = E_ST * I, H = g.col_h, h = g.z_over, r = g.reach, kx4 = 4 * kBlock, tilt = (arm, s) => 4 * kBlock * (s / 2) ** 2 / arm ** 2;
+  const kS = (len, root) => series(E_ST * PI / 4 * (root || g.screw_root) ** 2 / len, kSupport, kNut);
+  // push F at the tool = F at the slide plus a moment -F h: deflection at the tool, slope included
+  const bend = (H ** 3 / 3 - h * H * H / 2 - h * (H * H / 2 - h * H)) / EI, c = {
+    Y: { 'Column bending': bend, 'Rail blocks': 2 / kx4 + 1 / tilt(h, g.z_block_s) + 1 / tilt(g.part_h, g.x_rail_s) , 'Ball screw': 1 / kS(g.y_screw_L) },
+    X: { 'Column bending': bend, 'Column twist': r * r * H / (G_ST * J), 'Rail blocks': 2 / kx4 + 1 / tilt(h, g.z_block_s) + 1 / tilt(g.rail_out, g.z_rail_s) + 1 / tilt(g.part_h + g.saddle, g.y_rail_s), 'Ball screw': 1 / kS(g.x_screw_L) },
+    Z: { 'Column bending': r * r * H / EI, 'Rail blocks': 2 / kx4 + 1 / tilt(g.rail_out, g.z_block_s), 'Ball screw': 1 / kS(g.z_screw_L, g.z_root) },
+  };
+  for (const a in c) { c[a]['Bolted joints'] = joint + joint * (g.foot ?? 1); if (a !== 'Z') c[a]['Spindle bearings'] = 1 / kSpindle; }     // the foot counts as one more joint
+  return c;
+}
 function machine(g, kBlock, joint, kSpindle, kSupport, kNut) {
+  if (g.kind === 'column') return columnMill(g, kBlock, joint, kSpindle, kSupport, kNut);
   const [Ib, Jb] = tube(g.bridge_b, g.bridge_t), [Ic] = tube(g.col_b, g.col_t);
   const L = g.span, H = g.col_h, h = g.tip_drop, As = PI / 4 * g.screw_root ** 2;
   // Optional fields (the 3D design fills them in; the sizing sheet lumps them): a length per screw, a thinner Z screw,
