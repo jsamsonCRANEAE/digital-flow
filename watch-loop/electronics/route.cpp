@@ -54,7 +54,7 @@ int route(int n) {
   return miss; }
 int main(int argc, char **argv) {
   int rounds = argc > 1 ? atoi(argv[1]) : 60, n; mt19937 rng(argc > 2 ? atoi(argv[2]) : 1); cin >> n; edge.resize(n); for (auto &e : edge) cin >> e.first >> e.second; cin >> n; M.resize(n); for (auto &m : M) cin >> m.name >> m.plane >> m.wide; cin >> n; P.resize(n);
-  for (int i = 0; i < n; i++) { auto &p = P[i]; cin >> p.net >> p.x0 >> p.y0 >> p.x1 >> p.y1 >> p.big; if (p.net >= 0) M[p.net].pads.push_back(i); else p.net = -100 - i; }
+  for (int i = 0; i < n; i++) { auto &p = P[i]; cin >> p.net >> p.x0 >> p.y0 >> p.x1 >> p.y1 >> p.big; if (p.net < 0) p.net = -100 - i; else if (p.big < 2) M[p.net].pads.push_back(i); }
   for (int l = 0; l < 2; l++) own[l].assign(N, -1), occT[l].assign(N, 0), hist[l].assign(N, 0); ownV.assign(N, -1); occV.assign(N, 0); histV.assign(N, 0); bad.assign(N, 0); badV.assign(N, 0); noVia.assign(N, 0); stamp.assign(N, 0); dist.assign(2 * N, 0); from.assign(2 * N, 0); seen.assign(2 * N, 0);
   dTT = disc(TW + C); dTV = disc((TW + VD) / 2 + C); dVV = disc(VD + C);
   for (int c = 0; c < N; c++) { double x = px(c), y = py(c), e = inside(x, y) ? toEdge(x, y) : 0; bad[c] = e < EDGE + TW / 2; badV[c] = e < EDGE + VD / 2; }

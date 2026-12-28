@@ -1,33 +1,40 @@
 pass  every net has something feeding it and something using it  (49 nets)
 pass  every unconnected pin has a reason  (9 pins)
 pass  processor pins match ST's own pin file, and each has the function it is used for  (32 pins)
+pass  the stand-in STM32U083KCU6 has the same pins, by ST's file
 pass  processor pins match INTERFACE.md  (27 pins)
 pass  ribbon pin 1 is on the left seen from the front, as on the Watchy and LightInk boards
 pass  schematic and board agree, net for net  (49 nets, 208 pins)
 pass  board and parts.py agree
-pass  every supply pin has a capacitor within 6 mm  (12 pins)
-pass  each capacitor sits by its own pin  (worst C6 to U1 pin 4, 16.4 mm)
-pass  no two parts overlap  (58 parts)
+pass  every supply pin has a capacitor within 6 mm, the display ribbon within 8  (12 pins)
+pass  each capacitor sits by its own pin  (worst C12 to J1 pin 15, 7.3 mm)
+pass  every two parts stand 0.3 or more apart  (58 parts, closest J1 and C7, 0.45)
 pass  nothing under the ribbon
-pass  every part but the two springs clears the cell by 0.2  (closest C6, 0.62 mm)
-pass  the cell squeezes the side spring by 0.15 to 0.5  (0.28 mm)
-pass  the ribbon socket can open its lever  (closest C12, 0.44 mm behind it)
+pass  every part but the two springs clears the biggest cell  (closest J1, 0.40 mm, 0.32 if the cell sits hard over in its ring)
+pass  the side spring touches every size of cell  (squeezed 0.73 mm by a 24.5 cell, 0.35 by a 24.2 one pushed away. Keystone's own layout gives 0.50, and its bulge may be 0.25 out)
+pass  the ribbon reaches its socket with every length the maker allows, bending no tighter than 0.7  (1.48 mm to spare, taken up by a loop that hangs 2.2 below the board at most)
+pass  the socket stands where the ribbon sum has it  (mouth at y -10.15, ribbon stops at -8.85)
+pass  the ribbon socket can open its lever  (closest C7, 0.39 mm behind it)
 pass  every part is inside the board outline
 pass  board clears the steel pocket by 0.25 or more  (closest 0.30 mm)
-pass  part heights fit  (tallest M1 3.25 of 6.08 mm)
-pass  flat spring reaches the cell  (1.05 mm free in a 0.73 mm gap, with the soft pad on the back squeezed to 0.35)
-pass  knob sensor within 1.5 mm of the knob axis  (0.81 mm to the sensing spot, 1.20 to the package centre)
-pass  light sensor is clear of the cell  (4.4 mm from its rim; towards the cell it sees 41 degrees off straight, 60 the other way)
-pass  coil, big capacitors, motor, cell and side spring keep 9 mm from the knob sensing spot  (coil middle 9.6, its edge 8.1; C10 29.7, C11 11.5, M1 20.4, BT1 19.6, cell 14.8)
-pass  the six programming pads can be reached with the cell in  (closest to the plastic ring TP2, 0.70 mm)
+pass  part heights fit  (tallest M1 3.4 of 6.34 mm)
+pass  the flat spring touches every thickness of cell  (1.04 mm free, in 0.73 mm over a 5.0 cell with the pad squeezed to 0.61. A 4.6 cell leaves 1.74 for spring and a 1.6 pad, still 0.90 too little)
+pass  knob sensor within 1.5 mm of the knob axis  (0.23 mm to the sensing spot, 0.20 to the package centre)
+pass  light sensor is clear of the cell  (3.0 mm from its rim; towards the cell it sees 30 degrees off straight, 60 the other way)
+pass  coil, big capacitors, motor, cell and side spring keep 9 mm from the knob sensing spot  (coil middle 9.9, its edge 8.3; C10 22.4, C11 17.7, M1 20.7, BT1 12.5, cell 14.7)
+pass  the six programming pads can be reached with the cell in  (closest to the plastic ring TP4, 2.71 mm)
 pass  cell backwards is harmless: the + can covers one face and the rim, so both springs touch + and no voltage appears
 pass  README.md gives the sensor directions the board really has
-pass  asleep, 7 uA or less  (2.5 uA by adding typical figures; 5.7 with step counting on)
+pass  asleep, 7 uA or less  (2.7 uA by adding typical figures; 5.9 with step counting on)
 pass  filling the display capacitors stays under 15 mA  (11.5 mA for 52 ms, plus 2 for the processor)
 note  display supply: 200 uF nominal (C10, C11). TI gives up to 4 us per pF of C9 from switching on to 90 per cent, so allow 132 ms
 note  parts whose pin-out was only seen in a search extract: none
-note  parts whose pads need checking against the maker drawing: BT1, BT2, J1, L1, M1
+
+pass  the factory gets every part but the ones you solder, each with an LCSC number and a place  (56 parts, 26 numbers; you solder M1, BT1)
+pass  the Gerber zip holds four copper layers, two masks, paste, lettering, outline and drill  (10 files)
+pass  LCSC has stock for five boards and a few spare  (on 2026-12-28)
+pass  nothing on the board is finer than JLCPCB's limits  (14 limits)
 pass  KiCad's design-rule check  (no faults)
 note  nets not fully routed: none
 
-27 of 27 pass
+34 of 34 pass

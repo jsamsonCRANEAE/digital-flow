@@ -1,32 +1,33 @@
-parts,count,value,maker,part number,footprint,usd each at 1,usd each at 100,usd per board at 1,usd per board at 100,price seen at,seen,still to check
-U1,1,STM32U073KCU6,ST,STM32U073KCU6,UFQFPN-32-1EP_5x5mm_P0.5mm_EP3.5x3.5mm,2.930,1.880,2.93,1.88,digikey.com 22332782. Price at 1 is a guess from $2.29 at 10,2026-12-28,
-C1 C2 C3 C6 C21 C22 C23,7,100n,Murata,GRM155R71C104KA88D,C_0402_1005Metric,0.100,0.020,0.70,0.14,"my guess, not looked up",,"part number from memory, check it exists"
-C4 C27 C28 C12 C20 C25 C26,7,1u,Murata,GRM155R61A105KE15D,C_0402_1005Metric,0.100,0.020,0.70,0.14,"my guess, not looked up",,"part number from memory, check it exists"
-C5,1,10u,Murata,GRM188R61A106KAALD,C_0603_1608Metric,0.100,0.050,0.10,0.05,"my guess, not looked up",,"part number from memory, check it exists"
-Y1,1,32.768 kHz 7 pF,Epson,FC-135 32.7680KA-AG0,Crystal_SMD_3215-2Pin_3.2x1.5mm,0.550,0.300,0.55,0.30,quarktwin.com; price at 100 is a guess,2026-12-28,
-C7 C8,2,10p,Murata,GRM1555C1H100JA01D,C_0402_1005Metric,0.100,0.020,0.20,0.04,"my guess, not looked up",,"part number from memory, check it exists"
-R1 R7 R9 R10,4,10k,Yageo,RC0402FR-0710KL,R_0402_1005Metric,0.100,0.020,0.40,0.08,"my guess, not looked up",,"part number from memory, check it exists"
-R2 R3,2,4.7k,Yageo,RC0402FR-074K7L,R_0402_1005Metric,0.100,0.020,0.20,0.04,"my guess, not looked up",,"part number from memory, check it exists"
-BT1,1,"Cell +, side spring",Keystone,110,Keystone_110,0.270,0.270,0.27,0.27,digikey.com 4499205; price at 100 not seen,2026-12-28,check land pattern against the maker drawing
-BT2,1,"Cell -, flat spring",Keystone,112,Keystone_112,0.550,0.550,0.55,0.55,digikey.com 4499206; price at 100 not seen,2026-12-28,check land pattern against the maker drawing
-U5 U6,2,TPS22917DBVR,TI,TPS22917DBVR,SOT-23-6,0.480,0.300,0.96,0.60,edinventory.com quoting DigiKey,2026-12-28,
-C9,1,33n,Murata,GRM155R71C333KA01D,C_0402_1005Metric,0.100,0.020,0.10,0.02,"my guess, not looked up",,"part number from memory, check it exists"
-R4 R6 R8,3,1M,Yageo,RC0402FR-071ML,R_0402_1005Metric,0.100,0.020,0.30,0.06,"my guess, not looked up",,"part number from memory, check it exists"
-C10 C11,2,100u,Murata,GRM31CR60J107ME39L,C_1206_3216Metric,0.970,0.670,1.94,1.34,snapeda.com and digikey.com 1033298. Was out of stock at DigiKey,2026-12-28,
-J1,1,Display ribbon,Hirose,FH34SRJ-24S-0.5SH(50),FH34SRJ-24S_ribbon_numbers,0.480,0.280,0.48,0.28,flux.ai quoting DigiKey; lcsc.com C324726,2026-12-28,check land pattern against the maker drawing
-Q1 Q2 Q3,3,Si1308EDL,Vishay,SI1308EDL-T1-GE3,SOT-323_SC-70,0.480,0.200,1.44,0.60,newark.com 05AC7745; price at 100 is a guess,2026-12-28,
-L1,1,47uH 380mA,Murata,LQH3NPN470MMEL,L_Taiyo-Yuden_NR-30xx,0.310,0.220,0.31,0.22,oemstrade.com quoting Newark; price at 100 is a guess,2026-12-28,check land pattern against the maker drawing
-D1 D2 D3,3,MBR0530,onsemi,MBR0530T1G,D_SOD-123,0.140,0.091,0.42,0.27,digikey.com 918575,2026-12-28,
-C13 C14 C15 C16 C17 C18 C19,7,1u 50V,Murata,GRM188R61H105KAALD,C_0603_1608Metric,0.100,0.019,0.70,0.13,"lcsc.com C77386, 50+ price",2026-12-28,
-R5,1,2.2 1%,Yageo,RC0402FR-072R2L,R_0402_1005Metric,0.100,0.020,0.10,0.02,"my guess, not looked up",,"part number from memory, check it exists"
-U2,1,TMAG5273A1,TI,TMAG5273A1QDBVR,SOT-23-6,0.950,0.680,0.95,0.68,"digikey.co.uk 15666785, GBP 0.75 and 0.54 at about 1.27",2026-12-28,
-U3,1,BMA400,Bosch,BMA400,Kionix_LGA-12_2x2mm_P0.5mm_LayoutBorder2x4y,2.190,1.610,2.19,1.61,digikey.com 8634935,2026-12-28,
-U7,1,TEMT6000X01,Vishay,TEMT6000X01,TEMT6000X01,0.970,0.690,0.97,0.69,digikey.com.br 1681410,2026-12-28,
-C29,1,470n,Murata,GRM155R61A474KE15D,C_0402_1005Metric,0.100,0.030,0.10,0.03,"my guess, not looked up",,"part number from memory, check it exists"
-C24,1,1n,Murata,GRM155R71H102KA01D,C_0402_1005Metric,0.100,0.020,0.10,0.02,"my guess, not looked up",,"part number from memory, check it exists"
-U4,1,DRV2605L,TI,DRV2605LDGSR,VSSOP-10_3x3mm_P0.5mm,2.280,1.380,2.28,1.38,digikey.com 5177909,2026-12-28,
-M1,1,Vibration motor,Vybronics,VG0832013D,VG0832013D,3.620,2.840,3.62,2.84,digikey.com 9974290,2026-12-28,check land pattern against the maker drawing
-"(display, not on the board)",1,display,Good Display,GDEY0154D67,,12.000,9.000,12.00,9.00,"the project's own model.mjs, mid price; price at 100 is a guess",2026-12-28,
-"(cell, not on the board)",1,cell,Murata,CR2450X,,2.290,1.140,2.29,1.14,"findchips.com, tabbed version; the price at 100 is the lowest listed",2026-12-28,
-TOTAL on the board,,,,,,,,23.56,14.29,,,
-TOTAL with display and cell,,,,,,,,37.85,24.43,,,
+parts,count,value,maker,part number,footprint,lcsc,jlcpcb library,lcsc stock,usd each for 5 boards,usd each for 100 boards,usd per board at 5,usd per board at 100,seen,fitted by,if it runs out
+U1,1,STM32U073KCU6,ST,STM32U073KCU6,UFQFPN-32-1EP_5x5mm_P0.5mm_EP3.5x3.5mm,C22445363,extended,2,8.1788,6.1133,8.18,6.11,2026-12-28,factory,"C22459164 STM32U083KCU6. Same pins, same memory, one extra block for encryption"
+C1 C2 C3 C6 C21 C22 C23,7,100n,Samsung,CL05B104KO5NNNC,C_0402_1005Metric,C1525,basic,40017606,0.0021,0.0021,0.01,0.01,2026-12-28,factory,
+C4 C27 C28 C12 C18 C19 C20 C25 C26,9,1u,Samsung,CL05A105KA5NQNC,C_0402_1005Metric,C52923,basic,15123001,0.0039,0.0039,0.04,0.04,2026-12-28,factory,
+C5,1,4.7u,Samsung,CL05A475MP5NRNC,C_0402_1005Metric,C23733,basic,3361877,0.0063,0.0063,0.01,0.01,2026-12-28,factory,
+Y1,1,32.768 kHz 7 pF,Epson FC-12M,X1A0000610006,Crystal_SMD_2012-2Pin_2.0x1.2mm,C99009,extended,140228,0.1924,0.1483,0.19,0.15,2026-12-28,factory,"C383843 YXC X201232768KJD2SI, 7 pF, 100 kohm"
+C7 C8,2,10p,Samsung,CL05C100JB5NNNC,C_0402_1005Metric,C32949,basic,877130,0.0049,0.0049,0.01,0.01,2026-12-28,factory,
+R1 R7 R9 R10,4,10k,Uniroyal,0402WGF1002TCE,R_0402_1005Metric,C25744,basic,35421930,0.0009,0.0009,0.00,0.00,2026-12-28,factory,
+R2 R3,2,4.7k,Uniroyal,0402WGF4701TCE,R_0402_1005Metric,C25900,basic,12909090,0.0010,0.0010,0.00,0.00,2026-12-28,factory,
+BT1,1,"Cell +, side spring",Keystone,110,Keystone_110,C238075,extended,10,0.3171,0.3171,0.32,0.32,2026-12-28,by hand,
+BT2,1,"Cell -, flat spring",Keystone,112TR,Keystone_112,C5297623,extended,3730,0.1801,0.1801,0.18,0.18,2026-12-28,factory,C6647603 the same spring sold loose
+U5 U6,2,TPS22917DBVR,TI,TPS22917DBVR,SOT-23-6,C2681320,extended,16999,0.3666,0.2309,0.73,0.46,2026-12-28,factory,
+C9,1,33n,Yageo,CC0402KRX7R7BB333,C_0402_1005Metric,C106863,extended,14760,0.0062,0.0062,0.01,0.01,2026-12-28,factory,C380306 CCTC 33 nF X7R
+R4 R6 R8,3,1M,Uniroyal,0402WGF1004TCE,R_0402_1005Metric,C26083,basic,3401059,0.0009,0.0009,0.00,0.00,2026-12-28,factory,
+C10 C11,2,100u,Samsung,CL31A107MQHNNNE,C_1206_3216Metric,C15008,basic,928214,0.0875,0.0677,0.17,0.14,2026-12-28,factory,
+J1,1,Display ribbon,Hirose,FH34SRJ-24S-0.5SH(50),FH34SRJ-24S_ribbon_numbers,C324726,extended,34843,0.3027,0.2520,0.30,0.25,2026-12-28,factory,
+Q1 Q2 Q3,3,Si1308EDL,Vishay,SI1308EDL-T1-GE3,SOT-323_SC-70,C469327,extended,18003,0.2416,0.1699,0.72,0.51,2026-12-28,factory,C7603347 Tech Public SI1308EDL
+L1,1,47uH 380mA,Murata,LQH3NPN470MMEL,L_Taiyo-Yuden_NR-30xx,C703776,extended,7581,0.2187,0.1775,0.22,0.18,2026-12-28,factory,"C167766 cjiang FNR3015S470MT, 430 mA, same pads, 1.6 ohm instead of 0.8"
+D1 D2 D3,3,B5819WS,MDD,B5819WS,D_SOD-323,C64886,preferred,509303,0.0244,0.0244,0.07,0.07,2026-12-28,factory,C22624 the same type from another maker
+C13,1,4.7u 25V,Samsung,CL21A475KAQNNNE,C_0805_2012Metric,C1779,basic,2331405,0.0195,0.0195,0.02,0.02,2026-12-28,factory,
+C14 C15 C16 C17,4,1u 50V,Samsung,CL10A105KB8NNNC,C_0603_1608Metric,C15849,basic,11551874,0.0087,0.0087,0.03,0.03,2026-12-28,factory,
+R5,1,2.2 1%,Uniroyal,0603WAF220KT5E,R_0603_1608Metric,C22939,basic,154081,0.0029,0.0029,0.00,0.00,2026-12-28,factory,
+U2,1,TMAG5273A1,TI,TMAG5273A1QDBVR,SOT-23-6,C3716049,extended,19486,3.2797,2.2796,3.28,2.28,2026-12-28,factory,C5220660 the same chip on a short reel
+U3,1,BMA400,Bosch,BMA400,Kionix_LGA-12_2x2mm_P0.5mm_LayoutBorder2x4y,C437655,extended,220,14.6842,10.2443,14.68,10.24,2026-12-28,factory,
+U7,1,TEMT6000X01,Vishay,TEMT6000X01,TEMT6000X01,C94098,extended,5161,1.0116,0.6047,1.01,0.60,2026-12-28,factory,
+C29,1,470n,Samsung,CL05A474KP5NNNC,C_0402_1005Metric,C47339,preferred,487503,0.0064,0.0064,0.01,0.01,2026-12-28,factory,C471404 Murata 470 nF 16 V
+C24,1,1n,Fenghua,0402B102K500NT,C_0402_1005Metric,C1523,basic,3982491,0.0017,0.0017,0.00,0.00,2026-12-28,factory,
+U4,1,DRV2605L,TI,DRV2605LDGSR,VSSOP-10_3x3mm_P0.5mm,C527464,extended,8678,1.2305,0.8236,1.23,0.82,2026-12-28,factory,
+M1,1,Vibration motor,Vybronics,VG0832013D,VG0832013D,C17335304,extended,0,6.0038,6.0038,6.00,6.00,2026-12-28,by hand,
+"(display, not on the board)",1,display,Good Display,GDEY0154D67,,,,,12.0000,9.0000,12.00,9.00,2026-12-28,you,"the project's own model.mjs, mid price; not on LCSC"
+"(cell, not on the board)",1,cell,Murata,CR2450X,,,,,2.2900,1.1400,2.29,1.14,2026-12-28,you,"findchips.com, tabbed version"
+TOTAL on the board,,,,,,,,,,,37.45,28.47,,,
+TOTAL with display and cell,,,,,,,,,,,51.74,38.61,,,

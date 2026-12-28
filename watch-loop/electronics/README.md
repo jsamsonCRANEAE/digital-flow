@@ -1,21 +1,25 @@
 # Watch electronics
 
-The schematic, board and parts list for the e-ink watch. **No board has been made. Nothing here has been powered or measured.**
+The schematic, board, parts list and order files for the e-ink watch. **No board has been made. Nothing here has been powered or measured.**
+
+To order: read `order/FABRICATION.md`, and print `order/print_check.pdf` first. To test what arrives: `bringup.md`.
 
 ## Rebuild
 
+    python3 stock.py              # looks up price and stock of every part at JLCPCB
     python3 build.py              # needs KiCad 7. Remakes everything below and runs the checks
-    python3 board.py route        # finds new tracks after you move a part. Needs g++, takes a few minutes
-    python3 checks.py             # the checks alone
+    python3 board.py route        # finds new tracks after you move a part. Needs g++, takes some minutes
+    python3 ribbon.py             # does the display's ribbon reach?
 
 | File | What it is |
 |---|---|
-| `parts.py` | The one source: every part, footprint, and pin-to-net link |
+| `parts.py` | The one source: every part, footprint, pin-to-net link and case size |
 | `placement.csv`, `routes.json` | Where the parts sit, and the finished tracks |
 | `watch.kicad_sch`, `watch.kicad_pcb` | Made from those. Open them in KiCad, but edit `parts.py` |
-| `parts.csv` | Parts list with prices and where each was seen |
+| `order/` | Upload these: Gerbers, parts list, positions. Also the page to read and the sheet to print |
+| `parts.csv`, `stock.csv` | Parts with LCSC numbers, prices, stock and stand-ins |
+| `out/` | `schematic_pages.pdf` (one block a page), pictures, STEP, `placement.json`, `checks.txt` |
 | `bench.md` | Wiring for a first prototype from ready-made boards |
-| `out/` | Schematic PDF and SVG, Gerbers, drill, pick-and-place, STEP, pictures, `placement.json` |
 
 ## Which way the sensors point
 
@@ -26,52 +30,38 @@ In the contract's directions: x to 3 o'clock, y to 12 o'clock, seen from the fro
 | Knob, U2 TMAG5273 | +x (3 o clock) | +y (12 o clock) | towards the display | TI's figure, copied in SparkFun's TMAG5273 guide |
 | Motion, U3 BMA400 | -x (9 o clock) | +y (12 o clock) | towards the clear back | Bosch's BMA400 data sheet, section 8.2, page 115 |
 
-- **Knob interrupt** is open drain: turn on the processor's pull-up on PB4.
-- Knob sensor: a field pointing along an axis should read positive. The sensing spot is not the middle of the chip; `placement.json` gives it.
-- Motion sensor: an axis pointing at the sky reads +1 g.
-- **Keep iron and ferrite away from the knob sensor.** The coil's middle is 9.6 mm from the sensing spot. The reviewer's sum puts its effect at under 0.3% of the field as the knob turns; a press changes it about 11%. C21's nickel ends and the diodes' legs are nearer, but tiny.
+A field pointing along a knob axis reads positive. A motion axis pointing at the sky reads +1 g. The knob interrupt needs the processor's own pull-up on PB4. Keep iron and ferrite 9 mm away from the knob sensor; `placement.json` gives its true sensing spot.
 
-## Cell, motor and light
+## Ribbon, cell and motor
 
-- **Cell.** Keystone 112 flat spring (1.05 mm tall) under the small negative face, Keystone 110 side spring (3.17 mm tall) on the rim for the positive. The cell drops in from the back.
-- **Cell in backwards is harmless.** The positive can covers one face and the rim, so both springs touch it and no voltage appears.
-- **The cell sits at x = 0.5,** so its rim squeezes the side spring by about 0.28 mm.
-- **Fit a 0.5 mm soft pad inside the clear back.** It pushes the cell onto the flat spring. There is 6.08 mm under the board; without the pad the gap is 1.08 mm and the spring does not reach.
-- **Fit a plastic ring round the cell.** The side spring pushes it sideways, and its can must not touch the steel.
-- **Motor.** It sits lower left, far from the knob. Glue a hard 2.5 mm plastic spacer to the clear back, with 0.3 mm of firm rubber on top, so the closed back presses the motor against the case. If only the board holds it, the foam soaks up the buzz.
-- **Light sensor.** Top right corner, clear of the cell.
-- **Programming pads.** TP1 to TP6 (VBAT, GND, SWDIO, SWCLK, NRST, TX) can be reached with the back off and the cell in. TP7 to TP14 lie under the cell.
+- **Ribbon.** The socket sits as close to the cell as its lever allows. The ribbon is then about 1.5 mm longer than it must be, so it hangs in a loop, 2 mm below the board. That is meant. Do not pull it tight. `ribbon.py` has the sum.
+- **Cell.** The flat spring BT2 takes the small face, minus. The side spring BT1 takes the rim, plus. It stands at an angle, 38 degrees below 3 o'clock, because its tail does not fit on the board anywhere nearer to 3. It pushes the cell away from the display socket. Leave a gap in the plastic ring there.
+- **Cell in backwards is harmless.** Both springs then touch the plus can.
+- **Motor.** Stick its can side to the board, so that the lump where the wires leave faces the back and clears U1. The wires go to the two pads beside it.
+- **Programming pads.** TP1 to TP6 can be reached with the cell in. TP7 to TP14 lie under it.
 
 ## Display supply
 
-EPD_ON high starts a slow switch that fills C10 and C11 (200 µF by label, less at 3 V) at about 12 mA. The ramp is about 52 ms. TI allows up to 4 µs per pF before the output reaches 90%, which is 132 ms with C9. **Wait 140 ms** before talking to the display, until someone measures it. For a shorter wait, fit a smaller C9 and one capacitor fewer.
+EPD_ON high starts a slow switch that fills C10 and C11 (200 uF by label, less at 3 V) at about 12 mA. TI gives 3.8 us per pF at 3.6 V until the output is up: 125 ms with C9. **Wait 140 ms** before talking to the display.
 
-## Proven, on paper
+## Settled from the makers' own sheets
 
-All parts are on the underside. Every net is routed. Four layers, because two still had 8 nets crossing. `checks.py` prints pass or fail for each: schematic equals board, pins match ST's file and `INTERFACE.md`, spacing, heights, the cell, the ribbon, supply capacitors, sleep current by sum, and KiCad's design rules.
+| What | Source |
+|---|---|
+| Display: outline, ribbon, pins, contact side, 2.2 to 3.7 V supply, booster parts | Good Display GDEY0154D67, pages 7, 8, 22, 33 |
+| J1: pads, body, 1.30 mm insertion, 0.30 +-0.03 ribbon | Hirose FH34 catalogue, pages 6, 8, 9; drawing EDC-159714-50-08, sheets 1, 2 |
+| BT1, BT2: pads, heights, distance to the cell | Keystone drawing 110 rev F; catalogue page 8 |
+| L1: body, electrodes, 380 mA | Murata O05E, page 74 |
+| U3, U7: pads. U2, U4: pins | Bosch BMA400 page 117; Vishay 81579 page 4; TI SLYS045C table 4-1; TI DRV2605L pin table |
+| M1: 8.0 across, 3.25 high, wire outlet | Vybronics VG0832013D, page 11 |
+| Supply switch, crystal drive, supply capacitors | TI SLVSDW8B section 7.6; ST DS14548 table 51 and figure 13 |
 
 ## Not proven
 
-- **Pads for BT1, BT2, J1, L1 and M1** were not checked against the makers' drawings, which are blocked here. BT1 and BT2 have oversized pads for that reason.
-- **Ribbon position, length and pin 1.** Taken from two open watch designs with this display family (Watchy and LightInk). Both put the ribbon on the display's centre line. **Lay a real display on a paper print of the board before ordering.**
-- **Small resistor and capacitor part numbers** were written from memory. `parts.csv` marks them.
 - **Everything electrical:** display start-up, sleep current, knob reading through steel, motor strength, light link.
-- **On the bench,** set the display adapter's sense resistor to its 2.2 to 3 ohm position, not 0.47. See `bench.md`.
-- **Prices** are single snapshots; those marked as guesses were not looked up.
-
-## Cost of five assembled boards: an estimate
-
-| Item | Estimate |
-|---|---|
-| Five bare boards, four layers, 0.8 mm, gold finish, 0.2 mm holes | $45 |
-| Assembly, one side: set-up, stencil, 27 kinds of part | $80 |
-| Parts at single prices, five at $24 | $120 |
-| Displays and cells, five at $14 | $70 |
-| Post and duty (a guess) | $40 |
-| **Total** | **about $355, say $300 to $450** |
-
-Fees are JLCPCB figures quoted by other sites on 2026-12-28, not a quote. The two cell springs and the motor are soldered by hand.
-
-## Known compromise
-
-C6, the reset capacitor, ended up 16 mm from the processor when the coil moved. It still filters slow noise, but not a fast spark. If a board resets itself, look there first, and bring it closer on the second board.
+- **The turn of each part in the factory's file** is the usual one for its package. Their preview decides.
+- **Ribbon thickness:** the display maker allows 0.25 to 0.35, the socket maker 0.27 to 0.33. A thick one is hard to push in; try yours in a loose socket.
+- **L1** saturates at 380 mA; the display maker draws a 500 mA coil. No 3 mm coil in stock does better than 430.
+- **L1's pads** are KiCad's for a Taiyo Yuden coil with the same body and electrodes; Murata's sheet gives no pattern.
+- **The three diodes** are a smaller type, 40 V and 1 A, than the MBR0530 the display maker draws. There was no room for the larger one.
+- **The cell's smallest size** (24.2 x 4.6) is the standard's, from memory. Energizer's sheet, seen only in a search extract, says 24.3 x 4.6.

@@ -37,7 +37,7 @@ export const STAGES = [
       ['pl-wear', 'Wear it for a day', 'It is about 15 mm thick. Under a cuff, on a bike, at a desk.', '', 'it is too big for you. Changing plastic is free, and changing steel is not.'],
     ] },
   ] },
-  /*BOARD*/
+
   { id: 'steel', name: 'Steel case', title: 'Stage 4. The steel case, empty', lead: 'About 25 hours over two or three weeks, most of it waiting for glue and paint. You seal it with nothing inside first, because a first try will probably leak.', blocks: [
     { k: 'note', t: '<p><b>What it costs.</b> One watch uses about $150 of parts, but glue, paint, screws and O-rings come in packs. Expect about $530 the first time and up to $325 of tools you may not have. Later watches need far less.</p>' },
     { cols: [[{ k: 'h', t: 'Cut parts' }, { k: 'csv', src: 'order' }], [{ k: 'h', t: 'Everything else' }, { k: 'csv', src: 'parts' }]] },

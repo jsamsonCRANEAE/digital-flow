@@ -37,6 +37,9 @@ No custom board needed. Every wire uses the same processor pin as the watch, so 
 | Ground | | | GND | every board |
 
 **Watch out for**
+- **You do not need a breadboard.** ST's manual for this board (UM3256 rev 2, table 11) gives 3.3 V on CN7-12 and CN7-16, and ground on CN7-8, 19, 20, 22 and CN10-20. The three sensor boards chain with Qwiic cables.
+- **Magnet.** The knob checks need a ring magnetised across its diameter. An ordinary one fails.
+- **Do not press the blue button.** It disturbs the clock crystal (ST errata 2.1.1).
 - **Display supply.** The firmware waits 140 ms after switching the display on, because the watch's own switch is slow. The adapter is always powered, so the wait does nothing here. Keep it: the same firmware then suits both.
 - **Do not use the Arduino SCL and SDA pins (D15, D14).** They are PB8 and PB9. The watch uses PB6 and PB7.
 - **PA5 also drives the green LED** on the Nucleo. It flickers with the display clock. That is harmless.
