@@ -237,6 +237,18 @@ This was the biggest musical gap: each built-in sound had one loop for the whole
 
 Checked on 14 random songs with up to six loops in every band: all 25,956 notes agree between what is heard, what is drawn and what the MIDI file holds, and 105 moves, copies and deletions keep every bar's loop.
 
+## Harmony where time runs
+
+Bells, chords and bass already followed the song's harmony by themselves, but it was one of five fixed patterns for the whole song. So it was enough to show the chords and let them be changed. They stand on the horizon, because a chord is something that happens at a time.
+
+- **The order of the choices is a rule, not a taste.** It is the fewest half steps that turn the notes of the chord before into the next one. The page says so: "After F. The nearest come first."
+- **A choice holds for the round, not only for the bar**, because that is how songs repeat. If one of those bars was given a chord of its own, the choice starts with only this bar.
+- **Names are spelled by the key.** F minor has a D flat, not a C sharp. That goes for the strings and the notes of a loop as well.
+
+Checked in 12 keys and 3 scales: every note of bells, chords and bass belongs to the chord that is named, the MIDI file holds the same notes, and in a render the named chord fits best in 35 of 35 bars.
+
+A reviewer found twelve faults. The worst was silent: chords played on a keyboard during a recording were taken as a choice when the recording ended, and changed the song. Playing along with the choice open also filled the whole history of undo. Both are gone.
+
 ## A wrong note is not a lost take
 
 A performance used to become a recording at once, so one wrong note meant playing it all again. Now it stays notes, and its sound is made from them. That only works if making it again gives the same sound.
