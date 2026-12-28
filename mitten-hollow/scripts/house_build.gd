@@ -63,7 +63,7 @@ static func loft() -> MK:
 	for i in 19: var z := -Z + 0.25 + i * 0.5; var end := EDGE + 0.06; _b(m, -X, end if z < 3.9 else -5.0, LOFT - 0.14, LOFT, z - 0.25, minf(z + 0.25, 3.9 if z < 3.9 else Z), BOARD.lerp(LOG, r.randf_range(0.2, 0.8)), 0.0)
 	for i in 4: _b(m, -X, -5.0, LOFT - 0.14, LOFT, 3.9 + i * 0.4, 4.3 + i * 0.4, BOARD.lerp(LOG, r.randf()), 0.0)
 	for i in 19: var z := -Z + 0.25 + i * 0.5; _b(m, EDGE - 0.12, EDGE - 0.02, 0.0, LOFT - 0.12, z - 0.24, minf(z + 0.24, 3.9), SAGE if i % 2 else SAGE.lerp(SAGE2, 0.5), 0.02)      # painted boards behind everything
-	_b(m, EDGE - 0.06, EDGE + 0.12, LOFT - 0.26, LOFT + 0.02, -Z, 3.9, OAK, 0.03)
+	_b(m, EDGE - 0.06, EDGE + 0.07, LOFT - 0.26, LOFT + 0.02, -Z, 3.9, OAK, 0.03)
 	for z: float in [-5.35, -4.25, -0.62, 3.8]: _b(m, EDGE - 0.02, EDGE + 0.12, 0.0, LOFT - 0.2, z - 0.09, z + 0.09, OAK, 0.02)
 	for i in 12: # stairs, with drawers in their side
 		var x := -1.4 - i * 0.3; var h := (i + 1) * LOFT / 12.0; _b(m, x - 0.3, x, 0.0, h - 0.05, 3.98, Z, CREAM.darkened(0.03 * (i % 2)), 0.0); _b(m, x - 0.31, x + 0.03, h - 0.06, h, 3.92, Z, OAK.lightened(0.10), 0.01)
