@@ -30,6 +30,12 @@ def panel(d, x, y, w, h, edge=None):
         d.rect((*edge, .95), x, y, 3 * d.k, h)
 
 
+def chip(d, text, ink, x, y, size):
+    """Small words in a corner, on a dark strip: the floor behind them can be bright"""
+    d.rect(BACK, x - 9 * d.k, y - 5 * d.k, d.wide(text, size) + 18 * d.k, size * 1.3 * d.k + 9 * d.k)
+    d.text(text, ink, x, y, size)
+
+
 def fault(d, w, h, shop):
     """The fault code on the screen: its wires drawn through the van, a number at each part to look at, and what it all means"""
     k, c, all_ = d.k, shop.code, shop.codes
@@ -118,9 +124,9 @@ def draw(d, w, h, play):
     # the tool in use
     t = shop.last or shop.held
     text = shop.tools[t]['name'] if t in shop.tools else 'Tools: automatic'
-    d.text(text, (*(INK if t else DIM), 1), w - 34 * k - d.wide(text, 20), h - 62 * k, 20)
+    chip(d, text, (*(INK if t else (.70, .70, .69)), 1), w - 43 * k - d.wide(text, 20), h - 66 * k, 20)
     if t and not shop.last:
-        d.text('Q: automatic', (*DIM, 1), w - 34 * k - d.wide('Q: automatic', 15), h - 86 * k, 15)
+        chip(d, 'Q: automatic', (.70, .70, .69, 1), w - 43 * k - d.wide('Q: automatic', 15), h - 102 * k, 15)
     if play.help:
         wide = 430 * k
         high = (len(HELP) * 25 + 20) * k
@@ -130,7 +136,7 @@ def draw(d, w, h, play):
             d.text(a, (*INK, 1), 50 * k, y, 16)
             d.text(b, (*DIM, 1), 165 * k, y, 16)
     else:
-        d.text('H: help', (*DIM, 1), 34 * k, h - 62 * k, 16)
+        chip(d, 'H: help', (.70, .70, .69, 1), 43 * k, h - 62 * k, 16)
     if shop.code:
         fault(d, w, h, shop)
     elif play.show_card and play.card():
