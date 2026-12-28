@@ -1,5 +1,5 @@
 // made-up voices: buzz through two resonances, with vibrato, slides, breath, room noise, consonants, singing flat, coming in late
-const fs=require('fs');const src=fs.readFileSync(__dirname+'/../core.js','utf8');const M=new Function(src+';return{humTrack,humMelody,humFit,tapHits,tapKind,humPart}')();const run=g=>{let r;do r=g.next();while(!r.done);return r.value};
+const fs=require('fs');const src=fs.readFileSync(__dirname+'/core.js','utf8');const M=new Function(src+';return{humTrack,humMelody,humFit,tapHits,tapKind,humPart}')();const run=g=>{let r;do r=g.next();while(!r.done);return r.value};
 let sd_=1;const rnd=()=>{sd_=(sd_*16807)%2147483647;return sd_/2147483647},gau=()=>Math.sqrt(-2*Math.log(rnd()+1e-9))*Math.cos(2*Math.PI*rnd());
 const SC=[0,2,3,5,7,8,10],TONES=[0,2,4,7,9,11],PR=[0,5,2,6];
 function pitch(band,row,bar,key){const deg=band==='lead';let d=deg?row:TONES[row],r=deg?0:PR[bar%4];if(r>3)r-=7;d+=r;const base={bass:key>5?24:36,chords:key>6?36:48,lead:key>6?48:60,bells:key>6?60:72}[band];return base+key+(band==='bass'&&d<-3?12:0)+SC[((d%7)+7)%7]+12*Math.floor(d/7)}

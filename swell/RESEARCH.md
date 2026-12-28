@@ -237,6 +237,31 @@ This was the biggest musical gap: each built-in sound had one loop for the whole
 
 Checked on 14 random songs with up to six loops in every band: all 25,956 notes agree between what is heard, what is drawn and what the MIDI file holds, and 105 moves, copies and deletions keep every bar's loop.
 
+## Singing a loop
+
+A tune arrives in the head and is gone by the time it has been clicked into a grid. So a loop can be sung. The pitch is measured a hundred times a second (YIN), and then three things are done that matter more than the measuring:
+
+- **One shift for the whole tune.** Nobody sings at exactly 440, but people are off by about the same all along.
+- **Leaving a note costs something.** The likeliest line of notes is looked for, and a change of note has to be worth it. So a vibrato or a slide does not make notes of its own.
+- **One lateness for the whole take.** Half a step late and half a step early look alike, but people are late.
+
+**Every voice below is made up by a program. Nobody has sung into it yet.**
+
+| Voice | Right step and note |
+|---|---|
+| Ordinary singing, vibrato, a breathy voice in a noisy room, a child, humming with the mouth closed, whistling | 94 to 100% |
+| Swing, eighth notes at 140, 60 cents flat | 95 to 99% |
+| The song leaking into the microphone 12 dB below the voice | 97% |
+| Very loose timing, or 80 ms late at a fast tempo | 87 to 88% |
+| Sixteenths at 140, scoops up to every note, repeated notes run together | 76 to 89% |
+| Sliding everywhere | 71% |
+| Falling away at the end of every note | 98%, but with an extra note for every other one |
+| Taps, claps and a beatbox, on the right step and the right drum of three | 97% |
+
+A reviewer found nine faults. The one that mattered most had nothing to do with notes: pressing the button several times before answering the browser's question left a microphone on, with nothing in the page to turn it off. The page now asks once at a time. The others included joined-up singing at slow tempos that wrote nothing at all, and a beat whose off-beat hats moved by a step when it was dealt out.
+
+A computer that is too busy drops pieces of the input. In a sung note such a hole looked like two notes. Holes are now recognised, because the sound is cut off sharply on both sides, and filled: with six holes in each take, extra notes went from 46 to 10 in 163.
+
 ## Harmony where time runs
 
 Bells, chords and bass already followed the song's harmony by themselves, but it was one of five fixed patterns for the whole song. So it was enough to show the chords and let them be changed. They stand on the horizon, because a chord is something that happens at a time.
