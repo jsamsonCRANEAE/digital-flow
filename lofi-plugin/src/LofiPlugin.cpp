@@ -21,7 +21,7 @@ protected:
     const char* getMaker() const override { return DISTRHO_PLUGIN_BRAND; }
     const char* getHomePage() const override { return DISTRHO_PLUGIN_URI; }
     const char* getLicense() const override { return "ISC"; }
-    uint32_t getVersion() const override { return d_version(1, 2, 3); }
+    uint32_t getVersion() const override { return d_version(1, 3, 0); }
 
     void initParameter(uint32_t i, Parameter& p) override {
         const ParamDef& d = kParams[i];
@@ -72,6 +72,7 @@ protected:
         for (uint32_t i = 0; i < kPresetParams; ++i) values[i] = kPresets[n].v[i];
         values[pVoice] = float(kPresets[n].voice);
         for (uint32_t i = 0; i < kPlayCount; ++i) values[kPlay + i] = kPresets[n].play[i];
+        for (uint32_t i = 0; i < kPedalCount; ++i) values[kPedal + i] = kPresets[n].pedal[i];
         report();
         dirty = true;
     }

@@ -52,6 +52,7 @@ int main(int argc, char** argv) {
     p.rock.overtones = get("over", p.rock.overtones); p.rock.bowed = get("bowed", p.rock.bowed); p.rock.chorus = get("chorus", p.rock.chorus);
     p.rock.space = get("space", p.rock.space); p.rock.mix = get("mix", p.rock.mix);
     p.rock.touch = get("touch", .5f); p.rock.twice = get("double", .5f); p.rock.whammy = get("whammy", 0); p.rock.echo = get("echo", 0); p.rock.echoSec = get("echoSec", .375f); p.rock.echoRepeats = get("repeats", .35f);
+    p.rock.burst = get("burst", 0); p.rock.ghost = get("ghost", 0); p.rock.glue = get("glue", 0);
     p.rock.lag = p.rock.on && (p.rock.drop > 0.005f || p.rock.whammy != 0.f);
     p.rock.voice = a.count("voice") ? int(a["voice"]) : -1;
     for (int i = 0; i < GuitarEar::kSlots; ++i) p.rock.guitar[i] = get(("g" + std::to_string(i)).c_str(), 0);   // a correction learnt earlier
@@ -61,6 +62,7 @@ int main(int argc, char** argv) {
         for (uint32_t i = 0; i < kPresetParams; ++i) v[i] = kPresets[n].v[i];
         v[pVoice] = float(kPresets[n].voice);
         for (uint32_t i = 0; i < kPlayCount; ++i) v[kPlay + i] = kPresets[n].play[i];
+        for (uint32_t i = 0; i < kPedalCount; ++i) v[kPedal + i] = kPresets[n].pedal[i];
         p = toEngine(v);
         std::printf("%-16s ", kPresets[n].name);
     }

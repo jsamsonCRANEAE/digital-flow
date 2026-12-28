@@ -36,9 +36,12 @@ KNOBS = [
     ("touch", "TOUCH", 98, 610, 0, "strings"),
     ("double", "DOUBLE", 221, 610, 0, "ripple"),
     ("whammy", "WHAMMY", 344, 610, 0, "strings"),
-    ("echo", "ECHO", 512, 610, 0, "cassette"),
-    ("echoTime", "TIME", 635, 610, 0, "cassette"),
-    ("echoRepeats", "REPEATS", 758, 610, 0, "cassette"),
+    ("echo", "ECHO", 467, 610, 0, "cassette"),
+    ("echoTime", "TIME", 590, 610, 0, "cassette"),
+    ("echoRepeats", "REPEATS", 713, 610, 0, "cassette"),
+    ("burst", "BURST", 836, 610, 0, "springs"),
+    ("ghost", "GHOST", 959, 610, 0, "cassette"),
+    ("glue", "GLUE", 1082, 610, 0, "leds"),
 ]
 # id, label, x, y, hero scene, label dx, label dy
 BUTTONS = [
@@ -54,7 +57,7 @@ BUTTONS = [
     ("power", "POWER", 990, 318, "cassette", 0, 28),
     ("prev", "", 84, 310, "cassette", 0, 0),
     ("next", "", 296, 310, "cassette", 0, 0),
-    ("sync", "", 685, 574, "cassette", 0, 0),
+    ("sync", "", 640, 574, "cassette", 0, 0),
 ]
 # name -> frames.  loop: played continuously; level: frame picked by signal/parameter
 HEROES = {
@@ -63,7 +66,7 @@ HEROES = {
 }
 HERO_PX = (840, 540)
 # recessed slots drawn by the interface: voice, match, A/B, copy, save, tuner
-CHIPS = [("voice", 474, 378, 232, 19), ("match", 966, 378, 158, 19), ("ab", 852, 580, 130, 26), ("copy", 994, 580, 130, 26), ("save", 852, 616, 130, 26), ("tuner", 994, 616, 130, 26)]
+CHIPS = [("voice", 474, 378, 232, 19), ("match", 966, 378, 158, 19), ("ab", 62, 343, 56, 19), ("copy", 123, 343, 73, 19), ("save", 201, 343, 60, 19), ("tuner", 266, 343, 60, 19)]
 
 
 def header():

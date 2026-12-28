@@ -2,7 +2,7 @@
 
 A lofi effect with a second, separate effect called **Rockman**: direct-recorded baritone guitar in the style of mk.gee. It comes as VST3, CLAP and VST2, 64-bit Windows.
 
-**Download the 1.2 beta:** [`dist/LofiFilter-Windows-VST3.zip`](dist/LofiFilter-Windows-VST3.zip). [`BETA.txt`](BETA.txt) says what to test and report. It passes Steinberg's validator and runs in Wine, but hasn't been tried in a real Windows DAW yet.
+**Download the 1.3 beta:** [`dist/LofiFilter-Windows-VST3.zip`](dist/LofiFilter-Windows-VST3.zip). [`BETA.txt`](BETA.txt) says what to test and report. It passes Steinberg's validator and runs in Wine, but hasn't been tried in a real Windows DAW yet.
 
 ![The plugin window](docs/screenshot.png)
 
@@ -66,12 +66,28 @@ The files are not code-signed. If Windows blocks them, open the zip's Properties
 | Time | Note lengths when the button beside it is lit (follows the song's tempo), milliseconds when it isn't |
 | Repeats | How long the echo goes on |
 
-These work while Rockman is on.
+### Pedals
+
+Three effects from his reported rig that earlier versions didn't have. They start at 0, so older projects and presets sound the same.
+
+| Knob | What it does |
+| --- | --- |
+| Burst | A short reverb driven into distortion. It roars behind a hit and shuts the moment the string stops. Turn Space down to hear it clearly |
+| Ghost | Plays your last notes backwards through a grainy, slow converter, mostly in the gaps. The pieces follow the echo's Time knob |
+| Glue | One compressor over guitar and reverb together, so the room swells up between hits. The volume stays the same |
+
+Presets that use them: **Full Rig** (all three, moderately), **Blown Room** (mostly Burst) and **Backwards** (mostly Ghost).
+
+The idea for each comes from gear reports: a distorted, gated reverb (Rainger Reverb-X), a micro-looper (Chase Bliss Mood) and a 4-track preamp at the end of the chain, after the effects. They're built from descriptions of what such boxes do, not from their circuits. Measured against the records, adding them is neither clearly closer nor clearly further away, so Rockman Standard leaves them off.
+
+Play, Echo and Pedals work while Rockman is on.
 
 ### Tools
 
+The four buttons under the preset name:
+
 - **A / B** switches between two versions of your sound. **Copy** makes them the same.
-- **Save Preset** suggests a name. Type your own, then press Enter or click again. Your presets are in the second column of the preset list. Right-click one twice to delete it. They're text files in `%APPDATA%\Lofi Filter\Presets`, so you can back them up or share them.
+- **Save Preset** suggests a name. Type your own, then press Enter or click Done. Your presets are in the second column of the preset list. Right-click one twice to delete it. They're text files in `%APPDATA%\Lofi Filter\Presets`, so you can back them up or share them.
 - **Tuner** shows the note and how far off it is. It hears the guitar before Drop.
 
 Clean, Edge and Dist are the three clipping modes. **Voice** sets stereo width and tone balance: **Standard**, or one leaning towards a song. Everything else that was fitted is shared by all voices. The presets named after songs pick the matching voice. **Volume On 10** is the fully distorted version, and **Tape Vibrato** adds tape wobble and a small drop.

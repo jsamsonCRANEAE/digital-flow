@@ -31,9 +31,12 @@ constexpr Knob kKnobs[] = {
     {"touch", "TOUCH", 98, 610, 0, kHero_strings, 1},
     {"double", "DOUBLE", 221, 610, 0, kHero_ripple, 2},
     {"whammy", "WHAMMY", 344, 610, 0, kHero_strings, 0},
-    {"echo", "ECHO", 512, 610, 0, kHero_cassette, 1},
-    {"echoTime", "TIME", 635, 610, 0, kHero_cassette, 2},
-    {"echoRepeats", "REPEATS", 758, 610, 0, kHero_cassette, 0},
+    {"echo", "ECHO", 467, 610, 0, kHero_cassette, 1},
+    {"echoTime", "TIME", 590, 610, 0, kHero_cassette, 2},
+    {"echoRepeats", "REPEATS", 713, 610, 0, kHero_cassette, 0},
+    {"burst", "BURST", 836, 610, 0, kHero_springs, 1},
+    {"ghost", "GHOST", 959, 610, 0, kHero_cassette, 2},
+    {"glue", "GLUE", 1082, 610, 0, kHero_leds, 0},
 };
 struct Button { const char* id; float x, y; Hero hero; };
 constexpr Button kButtons[] = {
@@ -49,9 +52,9 @@ constexpr Button kButtons[] = {
     {"power", 990, 318, kHero_cassette},
     {"prev", 84, 310, kHero_cassette},
     {"next", 296, 310, kHero_cassette},
-    {"sync", 685, 574, kHero_cassette},
+    {"sync", 640, 574, kHero_cassette},
 };
 enum Chip { kChip_voice, kChip_match, kChip_ab, kChip_copy, kChip_save, kChip_tuner, kChipCount };
-constexpr Rect kChips[] = {{474, 378, 232, 19}, {966, 378, 158, 19}, {852, 580, 130, 26}, {994, 580, 130, 26}, {852, 616, 130, 26}, {994, 616, 130, 26}};
-constexpr int kKnobCount = 22, kButtonCount = 13;
+constexpr Rect kChips[] = {{474, 378, 232, 19}, {966, 378, 158, 19}, {62, 343, 56, 19}, {123, 343, 73, 19}, {201, 343, 60, 19}, {266, 343, 60, 19}};
+constexpr int kKnobCount = 25, kButtonCount = 13;
 } // namespace layout

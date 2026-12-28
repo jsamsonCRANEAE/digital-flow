@@ -15,6 +15,7 @@
 #include "GuitarEar.hpp"
 #include "KeyGate.hpp"
 #include "NoteShape.hpp"
+#include "Pedals.hpp"
 #include "PluckPoint.hpp"
 #include "Hands.hpp"
 #include "Primitives.hpp"
@@ -41,6 +42,7 @@ struct RockmanParams {
     float touch = 0.5f;      // 0 evens the playing out, 0.5 leaves it, 1 exaggerates soft and hard
     float twice = 0.5f;      // second-take width: 0 mono, 0.5 as the voice has it, 1 wide
     float echo = 0.0f, echoSec = 0.375f, echoRepeats = 0.35f;
+    float burst = 0.0f, ghost = 0.0f, glue = 0.0f;       // Pedals.hpp
     int voice = -1;          // index into kVoices; -1 keeps whatever `voice` was set to by hand
     float guitar[GuitarEar::kSlots] = {};   // correction for the player's guitar: level, then seven tone bands, dB
 };
@@ -57,6 +59,8 @@ public:
         sr = sampleRate;
         os = sr * 8;
         buildLed();
+        burst.prepare(sr); ghost.prepare(sr); glue.prepare(sr); played.prepare(sr); heard.prepare(sr);
+        for (Smooth* s : {&sBurst, &sGhost, &sGlue}) s->prepare(sr, 40.f);
         echo.prepare(sr); sTouch.prepare(sr, 40.f); sWide.prepare(sr, 40.f); sBar.prepare(sr / 32, 10.f);
         shape.prepare(sr);                                // before applyVoice(), which sets its fade
         ear.prepare(sr); spread.prepare(sr); finger.prepare(sr); restGate.prepare(sr);
@@ -127,7 +131,7 @@ public:
     }
 
     void reset() {
-        echo.reset(); eN = -60.f;
+        echo.reset(); burst.reset(); ghost.reset(); glue.reset(); played.reset(); heard.reset(); eN = -60.f;
         drop.reset(); oct.reset(); over.reset(); spread.reset(); partials.reset(); hold.reset(); pluckPoint.reset(); finger.reset(); restGate.reset(); keyGate.reset(); lfoR = 0;
         for (Biquad* b : {&inHp, &flat1, &pickup, &body, &exBand, &exHp, &exLp, &preLs, &prePk, &preHs, &postLs, &postPk,
                           &postHp, &lp1, &lp2, &bax1, &bax2, &bowHp, &bowLp, &bowNoiseBp, &chIn, &chOut, &chHp,
@@ -157,7 +161,7 @@ public:
     void snap() {
         for (Smooth* s : {&sSustain, &sDrive, &sTone, &sOver, &sBow, &sChorus, &sSpace, &sMix, &sOn,
                           &m1, &m2, &m3, &m4, &m5, &mGain, &mBias, &mOpen, &sMake, &sGuitar}) s->snap();
-        spread.snap(); shape.start(); echo.snap(); sTouch.snap(); sWide.snap(); sBar.snap();
+        spread.snap(); shape.start(); echo.snap(); sTouch.snap(); sWide.snap(); sBar.snap(); sBurst.snap(); sGhost.snap(); sGlue.snap();
         updateEq(); updateStrings(true); tick = 0;
     }
 
@@ -271,7 +275,16 @@ public:
         l += bl * bow; r += br * bow;
 
         // ---- gated, dirty, multi-tap BBD reverb ----
-        reverb(0.5f * (l + r), l, r, sp * back * stopped);
+        const float bu = sBurst.next(), gh = sGhost.next(), gl = sGlue.next();
+        const float play = played.next(g);
+        heard.next(amp);
+        float gl_ = 0.f, gr_ = 0.f;
+        if (gh > 1e-4f) ghost.process(amp, play, 2.f * p.echoSec, gh, gl_, gr_);
+        reverb(0.5f * (l + r) + 0.35f * (gl_ + gr_), l, r, sp * back * stopped);
+        l += gl_; r += gr_;
+        if (bu > 1e-4f) burst.process(amp, play, heard.loudest(), bu, l, r);
+        if (gl > 1e-4f) glue.process(l, r, gl);
+        if (bu > 1e-4f || gl > 1e-4f) { l = limit(l); r = limit(r); }
 
         const float snap = shape.on() ? shape.gain(level) : 1.f;         // lifts the sides too, or attacks would narrow the image
         l *= snap; r *= snap;
@@ -317,6 +330,11 @@ private:
     DropShifter partials;
     NoteShape shape;
     Echo echo;
+    Burst burst;
+    Ghost ghost;
+    Glue glue;
+    PlayMeter played, heard;
+    Smooth sBurst, sGhost, sGlue;
     Smooth sTouch, sWide, sBar;
     static constexpr float kTouchRef = -24.f;         // how loud an ordinary note is at the compressor
     float darkSpan = 1.f, eN = -60.f, tNote = 0, barNow = 0;
@@ -415,6 +433,7 @@ private:
         drop.setSemitones(-p.drop);
         sBar.set(p.whammy); partials.setSemitones(barNow - p.drop, p.lag);
         sTouch.set(2.f * p.touch - 1.f); echo.set(p.echo, p.echoSec, p.echoRepeats);
+        sBurst.set(p.burst); sGhost.set(p.ghost); sGlue.set(p.glue);
         const float w = 2.f * clampf(p.twice, 0.f, 1.f);
         spread.set(w <= 1.f ? voice.spread * w : lerp(voice.spread, 0.9f, w - 1.f), voice.spreadHz, voice.spreadMs);
         sWide.set(voice.width * (w <= 1.f ? w : 0.5f + 0.5f * w));

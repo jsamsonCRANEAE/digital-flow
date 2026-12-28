@@ -42,8 +42,9 @@ struct Spring {
 
 constexpr uint32_t kKnobParam[] = {pDrop, pSustain, pDrive, pTone, pOvertones, pBowed, pChorus, pSpace, pMix,
                                    pLowpass, pWarmth, pRoom, pWow, pVinyl, pTape, pOutput,
-                                   pTouch, pDouble, pWhammy, pEcho, pEchoTime, pEchoRepeats};
-constexpr int kKnobSwitch[] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, pLowpassOn, pWarmthOn, pRoomOn, pWowOn, pVinylOn, -1, -1, -1, -1, -1, -1, -1, -1};
+                                   pTouch, pDouble, pWhammy, pEcho, pEchoTime, pEchoRepeats, pBurst, pGhost, pGlue};
+constexpr int kKnobSwitch[] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, pLowpassOn, pWarmthOn, pRoomOn, pWowOn, pVinylOn, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+static_assert(sizeof(kKnobSwitch) / sizeof(kKnobSwitch[0]) == sizeof(kKnobParam) / sizeof(kKnobParam[0]), "every knob needs a switch entry");
 constexpr bool isRockKnob(int k) { return k < 9 || k >= 16; }          // the rest belong to the lofi row
 enum Btn { bLowpass, bWarmth, bRoom, bWow, bVinyl, bPhone, bMode0, bMode1, bMode2, bPower, bPrev, bNext, bSync, bBig, kBtnTotal };
 static_assert(sizeof(kKnobParam) / sizeof(kKnobParam[0]) == layout::kKnobCount, "knob table out of step with art/layout.py");
@@ -289,7 +290,7 @@ private:
     int preset = -1;
     bool presetEdited = false;
     std::vector<user::Preset> mine;                                // the player's own presets
-    std::array<float, kPresetParams + 1 + kPlayCount> slotAB[2] = {};
+    std::array<float, kPresetParams + 1 + kPlayCount + kPedalCount> slotAB[2] = {};
     int ab = 0, dying = -1, scrollRow = 0;
     bool naming = false, untouched = true, usedB = false;
     std::string newName;
@@ -493,9 +494,9 @@ private:
         } else formatValue(p, values[p], v, n);
     }
     void drawTools() {
-        static const char* names[] = {"", "", "", "", "SAVE PRESET", "TUNER"};
+        static const char* names[] = {"", "", "", "", "SAVE", "TUNER"};
         save();
-        fontFace("bold"); fontSize(11.5f); textAlign(ALIGN_CENTER | ALIGN_MIDDLE);
+        fontFace("bold"); fontSize(10.f); textAlign(ALIGN_CENTER | ALIGN_MIDDLE);
         for (int c = layout::kChip_ab; c < layout::kChipCount; ++c) {
             const layout::Rect& r = layout::kChips[c];
             const bool lit = (c == layout::kChip_tuner && on(pTunerOn)) || (c == layout::kChip_save && naming);
@@ -504,15 +505,15 @@ private:
             const int a = int(255 * (0.62f + 0.38f * std::max(h, lit ? 1.f : 0.f)));
             if (c == layout::kChip_ab) {
                 for (int k = 0; k < 2; ++k) {
-                    const float x = cx + (k ? 31.f : -31.f);
-                    if (k == ab) { beginPath(); roundedRect(x - 29, r.y + 3, 58, r.h - 6, 8); fillColor(rgba(255, 112, 44, 170)); fill(); }
+                    const float q = r.w * 0.25f, x = cx + (k ? q : -q);
+                    if (k == ab) { beginPath(); roundedRect(x - q + 2, r.y + 2.5f, 2 * q - 4, r.h - 5, 7); fillColor(rgba(255, 112, 44, 170)); fill(); }
                     fillColor(k == ab ? Color(255, 236, 218) : rgba(255, 196, 150, a * 2 / 3));
                     text(x, cy, k ? "B" : "A", nullptr);
                 }
                 continue;
             }
             fillColor(rgba(255, 214, 180, a));
-            text(cx, cy, c == layout::kChip_copy ? (ab ? "COPY  B > A" : "COPY  A > B") : c == layout::kChip_save && naming ? "CLICK TO SAVE" : names[c], nullptr);
+            text(cx, cy, c == layout::kChip_copy ? (ab ? "COPY B>A" : "COPY A>B") : c == layout::kChip_save && naming ? "DONE" : names[c], nullptr);
         }
         restore();
     }
@@ -531,7 +532,7 @@ private:
         }
         text(r.x + r.w * 0.5f, r.y + r.h * 0.5f, s.c_str(), nullptr);
         fontFace("ui"); fontSize(13.f); fillColor(rgba(236, 226, 214, 170));
-        text(r.x + r.w * 0.5f, r.y + r.h * 0.5f + 44, "Type a name, then press Enter or Click to Save. Esc cancels.", nullptr);
+        text(r.x + r.w * 0.5f, r.y + r.h * 0.5f + 44, "Type a name, then press Enter or click Done. Esc cancels.", nullptr);
     }
     void drawTuner(const layout::Rect& r) {
         static const char* n12[] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
@@ -665,6 +666,7 @@ private:
         }
         for (uint32_t n = 0; n < kPresetCount && exact >= 0 && n <= uint32_t(exact); ++n)
             if (int(n) == exact) for (uint32_t i = 0; i < kPlayCount; ++i) if (kPlay + i != pWhammy && std::fabs(values[kPlay + i] - kPresets[n].play[i]) > 0.1f) exact = -1;
+        for (uint32_t i = 0; i < kPedalCount && exact >= 0; ++i) if (std::fabs(values[kPedal + i] - kPresets[exact].pedal[i]) > 0.1f) exact = -1;
         for (size_t n = 0; n < mine.size() && exact < 0; ++n) if (user::same(mine[n], values)) exact = int(kPresetCount + n);
         if (exact >= 0) { preset = exact; presetEdited = false; }
         else presetEdited = true;
@@ -681,8 +683,8 @@ private:
         syncKnob(i);
     }
     // Everything a preset holds: the sound, not bypass, the guitar match or the tuner.
-    using Sound = std::array<float, kPresetParams + 1 + kPlayCount>;
-    static uint32_t soundParam(size_t k) { return k < kPresetParams ? uint32_t(k) : k == kPresetParams ? uint32_t(pVoice) : kPlay + uint32_t(k - kPresetParams - 1); }
+    using Sound = std::array<float, kPresetParams + 1 + kPlayCount + kPedalCount>;
+    static uint32_t soundParam(size_t k) { return k < kPresetParams ? uint32_t(k) : k == kPresetParams ? uint32_t(pVoice) : k <= kPresetParams + kPlayCount ? kPlay + uint32_t(k - kPresetParams - 1) : kPedal + uint32_t(k - kPresetParams - 1 - kPlayCount); }
     Sound sound() const { Sound s; for (size_t k = 0; k < s.size(); ++k) s[k] = values[soundParam(k)]; return s; }
     void applySound(const Sound& s) { for (size_t k = 0; k < s.size(); ++k) if (soundParam(k) != pWhammy) put(soundParam(k), s[k], true); }
     void applyPreset(int n, bool tellHost) {
@@ -691,6 +693,7 @@ private:
             for (uint32_t i = 0; i < kPresetParams; ++i) put(i, pr.v[i], tellHost);
             put(pVoice, float(pr.voice), tellHost);
             for (uint32_t i = 0; i < kPlayCount; ++i) put(kPlay + i, pr.play[i], tellHost);
+            for (uint32_t i = 0; i < kPedalCount; ++i) put(kPedal + i, pr.pedal[i], tellHost);
         } else {
             const user::Preset& pr = mine[size_t(n) - kPresetCount];
             for (uint32_t i = 0; i < kParamCount; ++i) if (user::stored(i) && std::isfinite(pr.v[i])) put(i, clampf(pr.v[i], kParams[i].min, kParams[i].max), tellHost);
@@ -753,7 +756,7 @@ private:
             } else { k.s.x = k.target; k.s.v = 0; }
             ease(k.hover, hoverKnob == i || dragging == i ? 1.f : 0.f, 0.06f);
             ease(k.touch, dragging == i ? 1.f : 0.f, 0.35f);
-            const bool active = isRockKnob(i) ? on(pRockOn) && (kKnobParam[i] < pEchoTime || kKnobParam[i] > pEchoRepeats || values[pEcho] > 0.f) : (kKnobSwitch[i] < 0 || on(uint32_t(kKnobSwitch[i])));
+            const bool active = isRockKnob(i) ? on(pRockOn) && (kKnobParam[i] < pEchoTime || kKnobParam[i] > pEchoRepeats || values[pEcho] > 0.f || (kKnobParam[i] == pEchoTime && values[pGhost] > 0.f)) : (kKnobSwitch[i] < 0 || on(uint32_t(kKnobSwitch[i])));
             ease(k.live, active && powered ? 1.f : 0.f, 0.10f);
         }
         for (int i = 0; i < kBtnTotal; ++i) {
@@ -803,7 +806,7 @@ private:
             case bWow:     return on(pWowOn);
             case bVinyl:   return on(pVinylOn);
             case bPhone:   return on(pPhoneOn);
-            case bSync:    return on(pEchoSync) && on(pRockOn) && values[pEcho] > 0.f;
+            case bSync:    return on(pEchoSync) && on(pRockOn) && (values[pEcho] > 0.f || values[pGhost] > 0.f);
             case bMode0: case bMode1: case bMode2: return on(pRockOn) && int(values[pMode] + 0.5f) == b - bMode0;
             case bPower:   return true;
             case bBig:     return on(pRockOn);

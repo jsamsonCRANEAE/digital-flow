@@ -32,6 +32,7 @@ int main() {
         double ph = 0;
         for (int b = 0; b < int(20 * sr / 256); ++b) {
             for (int k = 0; k < 2; ++k) { const uint32_t i = uint32_t(U(g) * kPresetParams) % kPresetParams; q.v[i] = i == pOutput ? 0.f : kParams[i].min + U(g) * (kParams[i].max - kParams[i].min); }
+            for (uint32_t i = kPedal; i < kPedal + kPedalCount; ++i) if (U(g) < .1f) q.v[i] = 100 * U(g);
             for (uint32_t i = kPlay; i < kPlay + kPlayCount; ++i) if (U(g) < .1f) q.v[i] = kParams[i].min + U(g) * (kParams[i].max - kParams[i].min);
             if (b % 40 == 0) { q.v[pVoice] = std::floor(U(g) * float(kVoiceCount)); for (uint32_t i = pGuitar0; i <= pGuitar7; ++i) q.v[i] = kParams[i].min + U(g) * (kParams[i].max - kParams[i].min); }
             if (kParams[pMode].kind == Kind::Mode) q.v[pMode] = std::round(q.v[pMode]);
@@ -197,6 +198,24 @@ int main() {
             worst = std::max(worst, std::fabs(1200 * std::log2(std::max(1.0, double(q.e.tuner.hz)) / f)));
         }
         check("tuner is within 2 cents from A1 to E4", worst < 2, worst);
+    }
+    for (double sr : {44100.0, 48000.0, 96000.0, 192000.0}) {          // the pedals on a string that is played for 2 s, then stopped dead
+        const int n = int(3.5 * sr), stop = int(2 * sr);
+        const auto play = [&](float bu, float gh, float gl, float in) {
+            LofiEngine e; std::vector<float> x(size_t(n), 0.f), a(x), b(x);
+            for (int i = 0; i < stop; ++i) { const double t = i / sr, k = std::fmod(t, 0.5); x[size_t(i)] = in * float(std::exp(-3 * k) * (std::sin(2 * kPi * 110 * t) + .5 * std::sin(2 * kPi * 220 * t) + .3 * std::sin(2 * kPi * 554 * t))); }
+            float v[kParamCount]; for (uint32_t i = 0; i < kParamCount; ++i) v[i] = kParams[i].def;
+            for (uint32_t i = 0; i < kPresetParams; ++i) v[i] = kPresets[6].v[i];
+            v[pSpace] = 0; v[pBurst] = bu; v[pGhost] = gh; v[pGlue] = gl;
+            e.setParams(toEngine(v)); e.prepare(sr); e.setParams(toEngine(v)); e.snap(); e.process(x.data(), x.data(), a.data(), b.data(), uint32_t(n)); return a;
+        };
+        const auto rms = [&](const std::vector<float>& a, double t0, double t1) { double q = 0; int c = 0; for (int i = int(t0 * sr); i < int(t1 * sr); ++i, ++c) q += double(a[size_t(i)]) * a[size_t(i)]; return 10 * std::log10(q / c + 1e-15); };
+        const auto dry = play(0, 0, 0, .25f), bu = play(80, 0, 0, .25f), gh = play(0, 80, 0, .25f), gl = play(0, 0, 80, .25f), quiet = play(80, 80, 80, 0.f);
+        char t[96];
+        const double shut = rms(bu, 2.4, 2.9) - rms(bu, 1, 2); std::snprintf(t, sizeof t, "Burst shuts when the string stops, %.0f Hz (dB)", sr); check(t, shut < -45, shut);
+        const double said = rms(gh, 2.2, 2.6) - rms(dry, 2.2, 2.6); std::snprintf(t, sizeof t, "Ghost speaks after the string stops, %.0f Hz (dB more)", sr); check(t, said > 10, said);
+        const double loud = rms(gl, 1, 2) - rms(dry, 1, 2); std::snprintf(t, sizeof t, "Glue keeps the volume, %.0f Hz (dB)", sr); check(t, std::fabs(loud) < 3.5, loud);
+        const double hush = rms(quiet, 0, 3.4); std::snprintf(t, sizeof t, "pedals add nothing to silence, %.0f Hz (dB)", sr); check(t, hush < -90, hush);
     }
     {   // the fast maths against the real thing
         double e = 0, sn = 0, at = 0, cb = 0;

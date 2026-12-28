@@ -21,7 +21,7 @@ smooth = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - 
 PLATES = [(40, 375, 1140, 531), (40, 541, 1140, 689), (40, 699, 1140, 847)]
 SCREWS = [(50, 20), (1130, 20), (50, 848), (1130, 848), (50, 366), (1130, 366)]
 LOVED = dict(drop=.9, drive=1., tone=.55, space=.8, sustain=.5, mix=.45, chorus=.5, overtones=.4, bowed=.2, touch=.6, whammy=1., echo=.8, echoTime=.6,
-             echoRepeats=.45, double=.35, lowpass=.8, warmth=.6, room=.4, wow=.6, vinyl=.35, tape=.3, output=.9)
+             echoRepeats=.45, double=.35, lowpass=.8, warmth=.6, room=.4, wow=.6, vinyl=.35, tape=.3, output=.9, burst=.9, ghost=.5, glue=.7)
 
 
 def noise(size, seed_shift=0, shape=(H, W)):
