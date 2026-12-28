@@ -2,7 +2,7 @@
 export const SCOPE = [
   ['Hardware', [
     ['Done, on paper', ['Parts chosen by the loop', 'Schematic, board layout and parts list', 'Case model with the new parts inside']],
-    ['First prototype', ['Bench rig on a ready-made board', 'Five of your own boards', 'One finished watch, worn for 30 days']],
+    ['First prototype', ['Bench rig on a ready-made board', 'Four of your own boards', 'One finished watch, worn for 30 days']],
     ['Final product', ['Second board with the faults fixed', 'Battery door and emissions tests passed', 'A sheet with each watch: its own water, drop and battery results']]]],
   ['Software', [
     ['Done, in simulation', ['Clock, six alarms, snooze, timer, messages', 'Clock changes set years ahead', 'Phone link by light, and the page that sends it', 'Safe screens for cold, heat and a flat cell']],
