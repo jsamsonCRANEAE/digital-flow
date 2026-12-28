@@ -1,5 +1,5 @@
 // What to do, in order. Stage 1 lives in bench.mjs. Later stages are filled in from the engineers' files.
-import { CARTS, EXTRA, HAVE, WIRES } from './bench.mjs';
+import { CARTS, EXTRA, HAVE, PLASTIC, WIRES } from './bench.mjs';
 const SHOPS = [...CARTS, ['Any shop, prices are guesses', EXTRA.map(([a, b, c, d, e]) => [a, b, c, d, '', e])]], total = CARTS.flatMap(c => c[1]).reduce((t, i) => t + i[2] * i[3], 0);
 export const LEAD = 'Start on your desk today with ready-made boards. Each stage ends in a test, and you only spend on the next one once it passes.';
 export const STAGES = [
@@ -26,18 +26,21 @@ export const STAGES = [
       { id: 'phones', name: 'Phones that set the time by light', unit: 'of 6', min: 5, how: 'Use <a href="https://claude.ai/artifact/C5A9LMsoyr3XYrG1B4Vraw">the phone page</a>. It is private to you, so to try friends’ phones, share it from its menu or sign in on them. Mix iPhone and Android, bright and dim.' },
     ] },
   ] },
-  { id: 'plastic', name: 'Plastic case', title: 'Stage 2. The case, in plastic', lead: 'Print the whole case before you buy any steel. It costs a few dollars and finds the same mistakes.', blocks: [
-    { k: 'steps', a: [
-      ['pl-files', 'Get the files', 'They are in the build pack I sent you, in the folder <b>print-in-plastic</b>. Six files: body, back, window frame, panel, porthole ring, knob.'],
-      ['pl-print', 'Print them, or have them printed', 'Resin gives the best surface, at 0.05 mm layers. PETG at 0.12 mm works too. The body prints face down, the knob right way up.', 'a body 44 by 62 mm that feels like the finished watch, only lighter.'],
-      ['pl-display', 'Slide the display in from behind', 'Do it before any glue. The picture should sit level in the opening, with an even pale border.', 'a gap you can see on all four sides, about the thickness of a business card.', 'the glass touches the wall anywhere. Do not force it: measure the display and tell me.'],
-      ['pl-ribbon', 'Fold the ribbon round a card board', 'Print sheet 1 of the board check at 100%, glue the small drawing to 0.8 mm card and cut it out, ribbon notch included. Lay it on the display with 0.5 mm of foam or paper between, and fold the ribbon over as sheet 17 shows.', 'the ribbon passes the socket’s mouth and reaches at least 1.3 mm in, with a little left to hang in a loop.', 'it does not reach, or has to be pulled. The socket must move before you order boards.'],
-      ['pl-cell', 'Drop in a coin cell and the motor', 'Both should clear the back.'],
-      ['pl-knob', 'Fit the knob and its magnet', 'It should turn freely and press down about 0.3 mm. Hold the sensor board behind the display and watch the self-test count clicks.', '24 clicks a turn.'],
-      ['pl-wear', 'Wear it for a day', 'It is about 15 mm thick. Under a cuff, on a bike, at a desk.', '', 'it is too big for you. Changing plastic is free, and changing steel is not.'],
+  { id: 'plastic', name: 'Plastic case', title: 'Stage 2. The case, in plastic', lead: `Print the whole case before you buy any steel. About $${Math.round(PLASTIC.reduce((t, i) => t + i[2] * i[3], 0))} with a strap and screws, and it finds the same mistakes.`, blocks: [
+    { cols: [[{ k: 'h', t: 'Get these' }, { k: 'carts', a: [['Prices are partly guesses', PLASTIC.map(([a, b, c, d, , , , h]) => ['pl-' + a, b, c, d, '', h])]] }], [{ k: 'h', t: 'You also need' }, { k: 'list', a: ['The display, motor, magnet and knob sensor from stage 1', 'A flat piece of clear film from any packaging', 'Super glue and tape', 'Card 0.8 mm thick, or a cereal box doubled up', 'Thin soft foam, 0.5 mm, or four sheets of paper'] }]] },
+    { k: 'h', t: 'Print' }, { k: 'steps', a: [
+      ['pl-print', 'Print the seven files in folder 2', 'The body prints face down, with <b>supports on, from the bed only</b>: the four lugs hang in the air. Print the knob and sleeve in resin if you can, because the knob’s skirt is thinner than one line of a 0.4 mm nozzle. Resin at 0.05 mm layers, PETG at 0.12.', 'a body 44 by 62 mm.'],
+      ['pl-clean', 'Clean out the holes', 'Turn a 1.6 bit by hand in the six body holes and the knob hole, and a 1.2 bit in the lugs. The holes in the back are wider on purpose.', 'an M2 screw cuts its own thread in the body and drops straight through the back.'],
+      ['pl-film', 'Make the window', 'Cut clear film to 32 by 37 mm and glue it over the front of the window frame. Drop the frame in from behind, film first. Now glue the panel and the porthole ring to the film.', 'both sit level, with the alarm slot at the lower left.'],
+    ] },
+    { k: 'h', t: 'Fit the real parts' }, { k: 'steps', a: [
+      ['pl-display', 'Slide the display in from behind', 'The picture should sit level in the opening, with an even pale border.', 'about 0.6 mm of air at each side.', 'the glass touches the wall anywhere. Do not force it: measure the display and tell me.'],
+      ['pl-ribbon', 'Fold the ribbon round a card board', 'Print sheet 1 of the board check at 100%, glue the small drawing to 0.8 mm card and cut it out, ribbon notch included. Lay it on the display with the foam between, and fold the ribbon over as sheet 17 shows.', 'the ribbon passes the socket’s mouth and reaches at least 1.3 mm in, with a little left to hang in a loop.', 'it does not reach, or has to be pulled. The socket must move before you order boards.'],
+      ['pl-cell', 'Drop in a coin cell and the motor, and close it', 'Six M2 x 6 screws. Stop when the back touches: plastic threads strip easily.', 'the back lies flat with nothing pressing on it.'],
+      ['pl-knob', 'Fit the knob', 'Magnet in the knob with a dot of glue, then sleeve, knob and an M2 x 4 screw. A ring of soft foam under the knob gives it a press. Hold the sensor board behind the display and watch the self-test count clicks.', '24 clicks a turn, and it sinks about 0.3 mm when pressed.'],
+      ['pl-wear', 'Wear it for a day, weighted', 'Tape about 90 g of coins or washers inside, because the steel one weighs about 110 g without its strap. It is 14.7 mm thick, 18 at the knob and 62 across the lugs, and the lugs do not curve down. Under a cuff, on a bike, at a desk.', '', 'it is too big for you. Changing plastic is cheap, and changing steel is not.'],
     ] },
   ] },
-
   { id: 'board', name: 'Your own board', title: 'Stage 3. Your own circuit board', lead: 'Five boards, made and mostly assembled by a factory. About $300 before post and duty. Order them only after the desk watch works and the paper check passes.', blocks: [
     { k: 'note', t: '<p><b>Why paper first.</b> The ribbon has 1.5 mm to spare and nobody has folded a real one yet. A sheet of paper finds that out for nothing. A wrong board costs about $300 and three weeks.</p>' },
     { k: 'h', t: 'Before you order' }, { k: 'steps', a: [

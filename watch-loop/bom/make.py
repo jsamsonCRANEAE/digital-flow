@@ -11,12 +11,11 @@ STAGES = ['1 On your desk', '2 Plastic case', '3 Your own board', '4 Steel case'
 buy = []                                                                                            # stage, item, exactly what, how many to buy, price each, seller, link, is the price seen, check this first
 def add(stage, item, spec, qty, price, seller, link='', seen=False, check='', kind='Part'): buy.append([STAGES[stage - 1], kind, item, spec, qty, price, seller, link, 'Seen 2026-12-28' if seen else 'Guess', check])
 
-carts, extra = json.loads(subprocess.run(['node', '--input-type=module', '-e', "import('./book/bench.mjs').then(m => console.log(JSON.stringify([m.CARTS, m.EXTRA])))"], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
+carts, extra, plastic = json.loads(subprocess.run(['node', '--input-type=module', '-e', "import('./book/bench.mjs').then(m => console.log(JSON.stringify([m.CARTS, m.EXTRA, m.PLASTIC])))"], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
 for shop, items in carts:
     for key, name, qty, price, link, note in items: add(1, name, note or 'As named', qty, price, shop, link, True)
 for key, name, qty, price, note in extra: add(1, name, note, qty, price, 'Any shop', '', False, 'Skip it if you own one', 'Tool' if key == 'meter' else 'Part')
-add(2, 'Plastic case, printed', 'Six files: mechanical/print/plastic_*.stl. Resin at 0.05 mm layers, or PETG at 0.12', 1, 25, 'Your printer or a print service')
-add(2, 'Coin cells', 'CR2450, a known brand. One to fit in the plastic case, the rest for the watch. Not a rechargeable LIR2450: its voltage is too high', 4, 2.29, 'Any shop', '', False)
+for key, name, qty, price, shop, link, seen, note in plastic: add(2, name, note, qty, price, shop, link, seen)
 add(3, 'Five boards: assembly fees', 'JLCPCB Standard assembly, bottom side, 0.8 mm. Files in electronics/order', 1, 108.92, 'JLCPCB', 'https://jlcpcb.com/help/article/pcb-assembly-price', True, 'Do the paper check first')
 add(3, 'Five boards: parts they fit', 'From order/bom_jlc.csv, at LCSC prices', 1, 141.33, 'JLCPCB / LCSC', '', True, 'Processor and motion sensor stock was nearly gone. BMA400 is $73 of this')
 add(3, 'Five boards: bare boards with ENIG', '32 x 37.65 mm, 4 layers', 1, 26, 'JLCPCB', '', False, 'Their quote page could not be read')
@@ -25,7 +24,7 @@ add(3, 'Vibration motor for the boards', 'Vybronics VG0832013D. You solder it', 
 add(3, 'Side spring for the cell', 'Keystone 110. You solder it', 5, .27, 'DigiKey, 4499205', '', True)
 add(3, 'Programmer', 'STLINK-V3MINIE. It also carries the text the board prints. The test board from stage 1 can only program itself', 1, 11.74, 'DigiKey, seen on findchips.com', 'https://www.findchips.com/detail/STLINK-V3MINIE/STMicroelectronics', True, '', 'Tool')
 add(3, 'Meter that reads microamps', 'For example Nordic PPK2. Skip it if you own one', 1, 107.30, 'DigiKey', 'https://www.digikey.com/en/products/detail/nordic-semiconductor-asa/NRF-PPK2/13557476', True, '', 'Tool')
-CASE_SKIP = {'Ring magnet': 'bought in stage 1', 'Printing resin or PETG': None}
+CASE_SKIP = {'Ring magnet': 'bought in stage 1', 'Strap': 'bought in stage 2', 'Spring bars': 'bought in stage 2', 'Knob screw': 'in the M2 set from stage 2', 'Printing resin or PETG': None}
 for r in rows('mechanical/parts.csv'):
     if not num(r['needed_for_one_watch']) or r['item'] in CASE_SKIP and CASE_SKIP[r['item']]: continue
     note = '; '.join(t.strip() for t in re.split(r'[;]', r['status']) if t.strip() and not re.match(r'(guess|price (seen|a guess)|size seen|check)$', t.strip(), re.I)); note = re.sub(r'^(guess|price seen)[.,]?\s*', '', note, flags=re.I)

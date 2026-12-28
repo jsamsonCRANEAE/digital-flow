@@ -13,8 +13,12 @@ stage,kind,item,exactly what,how many,usd each,where,link,price,check first
 1 On your desk,Part,"Jumper wires with a socket at each end, pack of 20 or more",You use 13. No breadboard needed,1,5,Any shop,,Guess,Skip it if you own one
 1 On your desk,Part,"Pin header, one strip",Solder it to any board that comes without pins. Two loose pins also join your meter to a jumper,1,2,Any shop,,Guess,Skip it if you own one
 1 On your desk,Tool,Multimeter that averages milliamps,Often a button marked MIN MAX AVG. It must show hundredths of a milliamp. Skip it if you own one,1,45,Any shop,,Guess,Skip it if you own one
-2 Plastic case,Part,"Plastic case, printed","Six files: mechanical/print/plastic_*.stl. Resin at 0.05 mm layers, or PETG at 0.12",1,25,Your printer or a print service,,Guess,
-2 Plastic case,Part,Coin cells,"CR2450, a known brand. One to fit in the plastic case, the rest for the watch. Not a rechargeable LIR2450: its voltage is too high",4,2.29,Any shop,,Guess,
+2 Plastic case,Part,"The case, printed: seven files","Resin is best, above all for the knob",1,25,"Your printer, a friend, or a print service",,Guess,
+2 Plastic case,Part,CR2450 coin cells,A known brand. Never a rechargeable LIR2450: its voltage is too high,4,2.29,Any shop,,Guess,
+2 Plastic case,Part,"Small M2 screw set: stainless, pan head, with 4 and 6 mm lengths and nuts",Six M2 x 6 close the back and one M2 x 4 holds the knob. The steel watch uses the short ones too,1,9,Any shop,,Guess,
+2 Plastic case,Part,"Drill bits 1.2 and 1.6 mm, ordinary ones",To clean out printed holes by hand,1,6,Any shop,,Guess,
+2 Plastic case,Part,"Spring bars, 22 mm, Island Watch SB-02",A pair,1,2.95,Long Island Watch,,Seen 2026-12-28,
+2 Plastic case,Part,"Strap, 22 mm, perforated tropical style",Ask for grey. It moves to the steel watch later,1,19.99,reach.dog,,Seen 2026-12-28,
 3 Your own board,Part,Five boards: assembly fees,"JLCPCB Standard assembly, bottom side, 0.8 mm. Files in electronics/order",1,108.92,JLCPCB,https://jlcpcb.com/help/article/pcb-assembly-price,Seen 2026-12-28,Do the paper check first
 3 Your own board,Part,Five boards: parts they fit,"From order/bom_jlc.csv, at LCSC prices",1,141.33,JLCPCB / LCSC,,Seen 2026-12-28,Processor and motion sensor stock was nearly gone. BMA400 is $73 of this
 3 Your own board,Part,Five boards: bare boards with ENIG,"32 x 37.65 mm, 4 layers",1,26,JLCPCB,,Guess,Their quote page could not be read
@@ -26,10 +30,7 @@ stage,kind,item,exactly what,how many,usd each,where,link,price,check first
 4 Steel case,Part,Laser-cut set,"the twelve files in mechanical/order, quantities in order.csv. Sold as: 20 pieces incl. spares and drill guide",1,120.0,none: prices need an upload to app.sendcutsend.com,,Guess,$85 to $170
 4 Steel case,Part,Window glass,"flat clear mineral glass 1.5 thick, cut to 32.4 x 37.9. Sold as: 3 pieces 40 x 50 or larger",1,15.0,no flat 1.5 rectangle with a price found. esslinger.com has a curved one for cutting at $9.95: wrong shape,,Guess,
 4 Steel case,Part,Captive screws,"Accu SIPA-M2-8-A4, M2 x 8 pan head, neck 1.4 x 4, A4 stainless; cut to 6.7. Sold as: 50",1,20.0,accu-components.com/us/vis-phillips-pan-head-captive/283160-SIPA-M2-8-A4,,Guess,"size seen, pack of 50 seen on the German page"
-4 Steel case,Part,Knob screw,"M2 x 4 pan head, DIN 7985, A2; head 4.0 x 1.6; cut to 3.2. Sold as: 100",1,20.45,zoro.com G708420565 (20 for GBP 1.07 at westfieldfasteners.co.uk),,Seen 2026-12-28,
 4 Steel case,Part,O-ring,"45 x 1.0, nitrile 70 Shore A. Sold as: 50",1,11.49,tameson.com s24w8-x50,,Seen 2026-12-28,before tax
-4 Steel case,Part,Spring bars,"22 mm, 1.78 body, 1.1 tips, Island Watch SB-02. Sold as: pair",1,2.95,longislandwatch.com pair-of-22mm-spring-bars-with-fat-seiko-tips-sb-02,,Seen 2026-12-28,
-4 Steel case,Part,Strap,"22 mm perforated tropical style, silicone; grey must be asked for. Sold as: 1",1,19.99,reach.dog/shop/viva-timepiece (grey rubber one $33 at analogshift.com),,Seen 2026-12-28,colour check
 4 Steel case,Part,Brass tube,"3.0 x 0.45 wall, 300 long, K&S 9821. Sold as: 4 tubes",1,21.59,zoro.com G304085205 (12.99 at sunwardhobbies.ca),,Seen 2026-12-28,
 4 Steel case,Part,Knob,"printed in resin, or 8 mm rod. Sold as: 1",1,5.0,nobody sells one that takes this magnet,,Guess,
 4 Steel case,Part,Very soft foam 0.8,"PORON 4701-30, .031 in, 5 to 12 psi at 25%. Sold as: one sheet, 150 x 150 is plenty",1,20.0,rogerscorp.com and modusadvanced.com data sheets for the figures; no price for this thickness,,Guess,

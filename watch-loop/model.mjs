@@ -23,7 +23,7 @@ export const INPUTS = {
   returns:   { lo: 0.03,mid: 0.08,hi: 0.2, tag: 'A', name: 'Watches that come back for repair' },
   tester:    { lo: 49,  mid: 49,  hi: 97,  tag: 'S', name: 'Pressure tester, 6 bar', src: 'eBay' },
   kit:       { lo: 65,  mid: 72,  hi: 85,  tag: 'S', name: 'Desk kit: ready-made boards, two displays, magnet', src: 'four shops, see the build book' },
-  printCase: { lo: 8,   mid: 25,  hi: 60,  tag: 'A', name: 'The whole case printed in plastic' },
+  printCase: { lo: 38,  mid: 72,  hi: 115, tag: 'A', name: 'The case printed in plastic, with screws, cells and a strap' },
   firstCase: { lo: 430, mid: 530, hi: 700, tag: 'A', name: 'First steel case: cut parts, glue, paint and screws, in the packs you must buy. $226 of it is seen prices' },
   tools:     { lo: 150, mid: 325, hi: 400, tag: 'A', name: 'Tools you may not have' },
   proto:     { lo: 150, mid: 350, hi: 700, tag: 'A', name: 'First run of your own board' },

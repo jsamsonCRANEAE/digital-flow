@@ -27,6 +27,15 @@ export const EXTRA = [
   ['meter', 'Multimeter that averages milliamps', 1, 45, 'Often a button marked MIN MAX AVG. It must show hundredths of a milliamp. Skip it if you own one'],
 ];
 export const HAVE = ['Soldering iron and thin solder', 'USB-C cable that carries data', 'A computer and a phone', 'Tape and a wooden stick or pencil, to hold the magnet'];
+// Stage 2, the printed case. [box, name, how many, price, shop, link, price seen?, note]
+export const PLASTIC = [
+  ['print', 'The case, printed: seven files', 1, 25, 'Your printer, a friend, or a print service', '', false, 'Resin is best, above all for the knob'],
+  ['cells', 'CR2450 coin cells', 4, 2.29, 'Any shop', '', false, 'A known brand. Never a rechargeable LIR2450: its voltage is too high'],
+  ['m2', 'Small M2 screw set: stainless, pan head, with 4 and 6 mm lengths and nuts', 1, 9, 'Any shop', '', false, 'Six M2 x 6 close the back and one M2 x 4 holds the knob. The steel watch uses the short ones too'],
+  ['bits', 'Drill bits 1.2 and 1.6 mm, ordinary ones', 1, 6, 'Any shop', '', false, 'To clean out printed holes by hand'],
+  ['bars', 'Spring bars, 22 mm, Island Watch SB-02', 1, 2.95, 'Long Island Watch', '', true, 'A pair'],
+  ['strap', 'Strap, 22 mm, perforated tropical style', 1, 19.99, 'reach.dog', '', true, 'Ask for grey. It moves to the steel watch later'],
+];
 // Every pin below was checked against ST's manual for this board, UM3256 rev 2, table 11.
 // what plugs into what. [module, note, [[pad on the module, Arduino name on the test board, connector-pin, colour, why]]]
 export const WIRES = [
