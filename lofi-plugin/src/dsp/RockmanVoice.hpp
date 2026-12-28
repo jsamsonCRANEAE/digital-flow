@@ -31,6 +31,7 @@ struct RockmanVoice {
     float open = 1.0f, behind = 1.0f, second = 1.0f;          // parts of Overtones: open strings, lengths behind the bridge, regenerated 2nd partial
     float finger = 0.0f, fingerSpare = 18.0f;                 // pick click taken off each onset, and how much an onset may stand out, dB
     float rest = 0.0f;                                       // most that hum and hiss are turned down between notes, dB
+    float grit = 0.0f;                                       // preamp noise carried by the playing, against the note's level
     float trim = 0.0f;                                       // output trim in dB, for measuring
 };
 

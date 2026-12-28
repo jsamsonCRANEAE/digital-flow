@@ -12,6 +12,7 @@
 
 #include "DropShift.hpp"
 #include "Echo.hpp"
+#include "Grit.hpp"
 #include "GuitarEar.hpp"
 #include "KeyGate.hpp"
 #include "NoteShape.hpp"
@@ -57,7 +58,7 @@ public:
         sr = sampleRate;
         os = sr * 8;
         buildLed();
-        echo.prepare(sr); sTouch.prepare(sr, 40.f); sWide.prepare(sr, 40.f); sBar.prepare(sr / 32, 10.f);
+        grit.prepare(sr); echo.prepare(sr); sTouch.prepare(sr, 40.f); sWide.prepare(sr, 40.f); sBar.prepare(sr / 32, 10.f);
         shape.prepare(sr);                                // before applyVoice(), which sets its fade
         ear.prepare(sr); spread.prepare(sr); finger.prepare(sr); restGate.prepare(sr);
         for (float& v : guitarSet) v = 1e9f;
@@ -128,7 +129,7 @@ public:
     }
 
     void reset() {
-        echo.reset(); eN = -60.f;
+        grit.reset(); echo.reset(); eN = -60.f;
         drop.reset(); oct.reset(); over.reset(); spread.reset(); partials.reset(); hold.reset(); pluckPoint.reset(); finger.reset(); restGate.reset(); keyGate.reset(); lfoR = 0;
         for (Biquad* b : {&inHp, &flat1, &pickup, &body, &exBand, &exHp, &exLp, &preLs, &prePk, &preHs, &postLs, &postPk,
                           &postHp, &lp1, &lp2, &bax1, &bax2, &bowHp, &bowLp, &bowNoiseBp, &chIn, &chOut, &chHp,
@@ -250,6 +251,7 @@ public:
         // The clipper evens out soft and hard notes; this puts the difference back.
         amp *= touch * dbToGain(voice.touch * clampf(eT + 18.f, -30.f, 10.f));
         amp = limit(amp * comp * 0.72f * sMake.next());
+        amp += grit.process(amp, voice.grit);
 
         // ---- bowed-pad layer ----
         const float bow = sBow.next();
@@ -318,6 +320,7 @@ private:
     DropShifter partials;
     NoteShape shape;
     Echo echo;
+    Grit grit;
     Smooth sTouch, sWide, sBar;
     static constexpr float kTouchRef = -24.f;         // how loud an ordinary note is at the compressor
     float darkSpan = 1.f, eN = -60.f, tNote = 0, barNow = 0;
