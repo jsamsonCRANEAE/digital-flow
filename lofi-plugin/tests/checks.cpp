@@ -221,6 +221,25 @@ int main() {
         std::snprintf(t, sizeof t, "Swell lets the note through, %.0f Hz (dB)", sr); check(t, std::fabs(held) < 4, held);
         const double hush = rms(quiet, 0, 3.4); std::snprintf(t, sizeof t, "pedals add nothing to silence, %.0f Hz (dB)", sr); check(t, hush < -90, hush);
     }
+    for (double sr : {44100.0, 48000.0, 96000.0}) {                    // Drop on ringing strings: how much sound lands where no overtone belongs
+        const auto stray = [&](std::initializer_list<double> notes) {
+            const int n = int(2.6 * sr); std::vector<float> x(size_t(n), 0.f); const double down = std::exp2(-7.0 / 12);
+            int id = 0;
+            for (double f0 : notes) for (int h = 1; h < 24; ++h) { const double fh = f0 * h; if (fh > 5000) break; const double ph = 1.7 * ++id; for (int i = 0; i < n; ++i) { const double t = i / sr; x[size_t(i)] += float(0.15 * std::pow(h, -1.1) * std::exp(-t * (.5 + .25 * h)) * std::sin(2 * kPi * fh * t + ph)); } }
+            DropShifter d; d.prepare(sr); d.setSemitones(-7, true); for (auto& v : x) v = d.process(v);
+            FftR f; const int N = sr > 50000 ? 262144 : 131072; f.init(N); std::vector<float> w(size_t(N), 0.f), re(size_t(N / 2 + 1)), im(re); const int a = int(.3 * sr), L = std::min(N, n - a);
+            for (int i = 0; i < L; ++i) { const double p = 2 * kPi * i / (L - 1); w[size_t(i)] = x[size_t(a + i)] * float(.42 - .5 * std::cos(p) + .08 * std::cos(2 * p)); }
+            f.forward(w.data(), re.data(), im.data());
+            double in = 1e-20, out = 1e-20;
+            for (int k = int(40 * N / sr); k < int(3000 * N / sr); ++k) { const double hz = k * sr / N, e = double(re[size_t(k)]) * re[size_t(k)] + double(im[size_t(k)]) * im[size_t(k)]; bool own = false; for (double f0 : notes) { const double q = hz / (f0 * down); own = own || (q > .5 && std::fabs(q - std::round(q)) * f0 * down < std::max(2.5, .004 * hz)); } (own ? in : out) += e; }
+            return 10 * std::log10(out / in);
+        };
+        char t[96];
+        const double one = stray({82.41}), third = stray({82.41, 98.0}), chord = stray({82.41, 123.47, 164.81, 207.65});
+        std::snprintf(t, sizeof t, "Drop: a low E stays clean, %.0f Hz (dB)", sr); check(t, one < -40, one);
+        std::snprintf(t, sizeof t, "Drop: low E and G stay apart, %.0f Hz (dB)", sr); check(t, third < -25, third);
+        std::snprintf(t, sizeof t, "Drop: a low chord stays clean, %.0f Hz (dB)", sr); check(t, chord < -28, chord);
+    }
     {   // the fast maths against the real thing
         double e = 0, sn = 0, at = 0, cb = 0;
         for (int i = 0; i < 400000; ++i) {

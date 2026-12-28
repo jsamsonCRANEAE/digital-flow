@@ -1,4 +1,4 @@
-LOFI FILTER 1.3 BETA - what's new and what to test
+LOFI FILTER 1.4 BETA - what's new and what to test
 ==================================================
 
 Install it as described in INSTALL.txt, replacing any older LofiFilter.vst3.
@@ -8,6 +8,11 @@ ABLETON LIVE
  Plug-In System Folders" > Rescan. If you set a Track Delay of -11 ms for the
  1.1 beta, put it back to 0: Live now lines the track up by itself.
  Automation and mappings made with 1.1 need to be made again. Settings are kept.
+
+NEW IN 1.4
+ - Drop is rebuilt: clearer chords, a sharper pick, and low notes that ring
+   together without growling. Same delay. Presets and projects that use Drop
+   will sound a little clearer than before.
 
 NEW IN 1.3
  - Pedals: four effects from mk.gee's reported rig that were missing.

@@ -2,7 +2,7 @@
 
 A lofi effect with a second, separate effect called **Rockman**: direct-recorded baritone guitar in the style of mk.gee. It comes as VST3, CLAP and VST2, 64-bit Windows.
 
-**Download the 1.3 beta:** [`dist/LofiFilter-Windows-VST3.zip`](dist/LofiFilter-Windows-VST3.zip). [`BETA.txt`](BETA.txt) says what to test and report. It passes Steinberg's validator and runs in Wine, but hasn't been tried in a real Windows DAW yet.
+**Download the 1.4 beta:** [`dist/LofiFilter-Windows-VST3.zip`](dist/LofiFilter-Windows-VST3.zip). [`BETA.txt`](BETA.txt) says what to test and report. It passes Steinberg's validator and runs in Wine, but hasn't been tried in a real Windows DAW yet.
 
 ![The plugin window](docs/screenshot.png)
 
@@ -88,9 +88,10 @@ Measured with the stricter test below (lower is closer, average of two performan
 | Ghost alone at 35 | 1.49 | 1.51 | 6 / 5 |
 | Glue alone at 50 | 1.50 | 1.58 | 4 / 7 |
 | **Full Rig** | **1.44** | **1.52** | **8 / 3** |
+| **Full Rig with the 1.4 Drop** | **1.41** | **1.51** | |
 | Blown Room | 1.50 | 1.74 | 5 / 7 |
 
-Full Rig's settings were chosen before measuring, and it's the only change so far that got closer on both sets. The gain is small, and three songs got worse. Blown Room is further away: it's an effect, not a match. Backwards and Slow Gear weren't measured. Rockman Standard stays as it was, so older projects don't change.
+Full Rig's settings were chosen before measuring, and it got closer on both sets. The gain is small, and three songs got worse. Blown Room is further away: it's an effect, not a match. Backwards and Slow Gear weren't measured. Rockman Standard stays as it was, so older projects don't change.
 
 Play, Echo and Pedals work while Rockman is on.
 
@@ -142,10 +143,30 @@ Every retune tried against it got closer on the songs it was tuned on and no clo
 
 One difference shows on all twelve songs: between 700 and 1100 Hz the plugin fills the gaps between partials more than his records do. The reverb and Drop both add to it. Playing low with Drop at 0 roughly halves it, but the overall score on the unseen songs stays the same.
 
+**What changed in 1.4**
+
+Drop is rebuilt inside, with the same delay. It was adding sound between the overtones and softening the pick. Every preset that uses Drop sounds a little clearer for it.
+
+| | Before | 1.4 | The same notes on a truly low guitar |
+| --- | --- | --- | --- |
+| Clarity between overtones, 700 to 1100 Hz | 32.3 dB | 36.8 dB | 40.7 dB |
+| Sharpness of the pick | 12.3 | 15.4 | 15.5 |
+| Stray sound, one low E ringing | -35 dB | -50 dB | -59 dB |
+| Stray sound, low E and G ringing together | -1 dB | -36 dB | -58 dB |
+
+- It looks back up to 165 ms to tell strings apart, but only as far as the last pick, so it never mixes a new note with the one before.
+- It follows each overtone's energy further out, and measures each one again once its neighbours are out of the way.
+- What fits no overtone passes whole when a string is struck and is turned down while strings ring.
+- Two notes a whole step apart on the lowest string (E and F sharp) still blur. Three frets apart is fine.
+
+It was designed on plain test notes, not on his records, and still came closer to them on 10 of 12 songs with Full Rig (1.47 to 1.45 on average, measured as in the Pedals table).
+
+Tried in the same round and left out, because they didn't help songs they weren't tuned on: another tune of 26 settings, slower-dying overtones, and a Burst that distorts in separate bands. CPU load is about one percentage point higher.
+
 **What changed in 1.2**
 
 - The delay is shorter and reported to the DAW.
-- Two low notes a whole step apart no longer sound rough through Drop. Stray energy there fell from -6 to -24 dB.
+- Two notes a whole step apart no longer sound rough through Drop, from about the A at the 2nd fret of the G string upwards (stray energy fell from -6 to -24 dB). An earlier version of this page said "low notes"; on the lowest strings that was wrong.
 - New: Touch, Double, Whammy, Echo, A/B, tuner and saved presets.
 - It used about 40% more CPU than 1.1, mostly for the cleaner Drop. Version 1.2.3 cut that by about 43% without changing the sound: the Windows runtime's sines, powers and cube roots were ten to twenty times slower than they needed to be, and the pitch drop's transform now works on four values at a time.
 

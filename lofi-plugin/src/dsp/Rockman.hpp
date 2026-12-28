@@ -68,7 +68,7 @@ public:
         for (float& v : eqState) v = 99.f;                // or the filters keep the old sample rate
         applyVoice();
         drop.prepare(sr);
-        partials.synMs = voice.dropMs; partials.winMs = voice.dropLook; partials.overlap = voice.dropLap; partials.pickHz = voice.dropPick; partials.prepare(sr);
+        partials.synMs = voice.dropMs; partials.winMs = voice.dropLook; partials.overlap = voice.dropLap; partials.rest = voice.dropRest; partials.pickHz = voice.dropPick; partials.prepare(sr);
         oct.prepare(sr);
         over.prepare();
         hold.prepare(sr);

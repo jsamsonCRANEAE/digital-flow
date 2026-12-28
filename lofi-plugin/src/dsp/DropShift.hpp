@@ -110,40 +110,55 @@ struct FftR {
 
 class DropShifter {
 public:
-    float winMs = 64.f, synMs = 10.67f;                     // long look back, and the short window that sets the delay; set before prepare()
-    float overlap = 4.f;                                    // windows sounding at once: 2, 3 or 4. Fewer cost less
+    float winMs = 165.f, synMs = 6.67f;                     // longest look back, and the short window that sets the delay; set before prepare()
+    float midMs = 60.f, shortMs = 25.f;                     // look back while a note is young, so that it never sees the note before
+    float rest = 0.3f;                                      // how much of what fits no partial is kept while strings ring; a pick always passes whole
+    float overlap = 3.f;                                    // windows sounding at once: 2, 3 or 4. Fewer cost less
     float pickHz = 0.f, pickQ = 1.4f;                       // the guitar's pickup resonance, 0 = leave it where the shift puts it
 
     void prepare(double sampleRate) {
         sr = sampleRate;
         const int L = int(sr * winMs * 0.001);
+        W.assign(3, Win()); W[0].len = int(sr * shortMs * 0.001); W[1].len = int(sr * midMs * 0.001); W[2].len = L;
         N = 256; while (N < L - L / 16) N <<= 1;
         const int V = std::max(2, std::min(4, int(overlap + 0.5f)));
         H = std::max(8, int(sr * synMs * 0.001 / V + 0.5)); H += (V * H) & 1; M = V * H; mc = N - M / 2;
         fft.init(N); bins = N / 2 + 1;
-        ring.assign(size_t(N), 0.f); wa.resize(size_t(N)); ws.resize(size_t(M)); fr.assign(size_t(N), 0.f); ola.assign(size_t(M), 0.f);
-        for (int m = 0; m < N; ++m) {
-            const int z = std::max(0, N - L);                    // silence in front rounds the length up to a power of two
-            const double s = m < z ? 0.0 : std::sin(0.5 * kPi * (m - z + 0.5) / (mc - z));
-            wa[size_t(m)] = float(m < mc ? s * s : std::cos(0.5 * kPi * (m + 0.5 - mc) / (M / 2)));
-        }
-        for (int i = 0; i < M; ++i) {
-            const double s = std::sin(kPi * (i + 0.5) / M);
-            ws[size_t(i)] = float(2.0 / V * s * s / std::max(1e-6f, wa[size_t(N - M + i)]));
-        }
-        // Spectrum of one steady partial seen through the analysis window. Row o holds it at every whole bin, o / kOver further up.
-        for (int o = 0; o <= kOver; ++o)
-            for (int j = 0; j < kRow; ++j) {
-                const double nu = double(j - kSpan) + double(o) / kOver, st = -2 * kPi * nu / N, cs = std::cos(st), sn = std::sin(st);
-                double c = std::cos(-st * mc), s = std::sin(-st * mc), a = 0, b = 0;
-                for (int m = 0; m < N; ++m) { a += wa[size_t(m)] * c; b += wa[size_t(m)] * s; const double q = c * cs - s * sn; s = c * sn + s * cs; c = q; }
-                wr[o][j] = float(a); wi[o][j] = float(b);
+        ring.assign(size_t(N), 0.f); fr.assign(size_t(N), 0.f); ola.assign(size_t(M), 0.f);
+        std::vector<float> wave(size_t(N), 0.f), re[2], im[2];
+        for (auto* v : {&re[0], &re[1], &im[0], &im[1]}) v->assign(size_t(bins), 0.f);
+        for (Win& win : W) {
+            win.wa.assign(size_t(N), 0.f); win.ws.assign(size_t(M), 0.f);
+            const int z = std::max(0, N - win.len);              // silence in front rounds the length up to a power of two
+            for (int m = z; m < N; ++m) {
+                const double s = std::sin(0.5 * kPi * (m - z + 0.5) / (mc - z));
+                win.wa[size_t(m)] = float(m < mc ? s * s : std::cos(0.5 * kPi * (m + 0.5 - mc) / (M / 2)));
             }
-        for (int j = 0; j <= 64; ++j) {
-            float r1, i1, r2, i2; const float d = float(j - 32) / 32.f;
-            look(1 - d, r1, i1); look(-1 - d, r2, i2);
-            lean[j] = std::log((r1 * r1 + i1 * i1) / (r2 * r2 + i2 * i2));
+            for (int i = 0; i < M; ++i) {
+                const double s = std::sin(kPi * (i + 0.5) / M);
+                win.ws[size_t(i)] = float(2.0 / V * s * s / std::max(1e-6f, win.wa[size_t(N - M + i)]));
+            }
+            // Spectrum of one steady partial seen through this window. Row o holds it at every whole bin, o / kOver further up:
+            // the transform of the window turned by that fraction of a bin, seen from the middle of the short window.
+            for (int o = 0; o <= kOver; ++o) {
+                for (int part = 0; part < 2; ++part) {
+                    for (int m = 0; m < N; ++m) { const double a = 2 * kPi * double(o) / kOver * m / N; wave[size_t(m)] = win.wa[size_t(m)] * float(part ? -std::sin(a) : std::cos(a)); }
+                    fft.forward(wave.data(), re[part].data(), im[part].data());
+                }
+                for (int j = 0; j < kRow; ++j) {
+                    const int b = j - kSpan; const size_t q = size_t(std::abs(b)); const float f = b < 0 ? -1.f : 1.f;     // below 0 Hz a real wave's spectrum is mirrored
+                    const double x = re[0][q] - f * im[1][q], y = f * im[0][q] + re[1][q], a = 2 * kPi * (double(b) + double(o) / kOver) * mc / N, c = std::cos(a), s = std::sin(a);
+                    win.wr[o][j] = float(x * c - y * s); win.wi[o][j] = float(x * s + y * c);
+                }
+            }
+            cur = &win;
+            for (int j = 0; j <= 64; ++j) {
+                float r1, i1, r2, i2; const float d = float(j - 32) / 32.f;
+                look(1 - d, r1, i1); look(-1 - d, r2, i2);
+                win.lean[j] = std::log((r1 * r1 + i1 * i1) / (r2 * r2 + i2 * i2));
+            }
         }
+        cur = &W.back(); lowBin = int(300.0 * N / sr);
         for (auto* v : {&xr, &xi, &rr, &ri, &yr, &yi, &pw}) v->assign(size_t(bins + 4), 0.f);
         for (auto* v : {&now, &old}) v->assign(size_t(bins), Partial());
         order.assign(size_t(bins), 0);
@@ -155,6 +170,7 @@ public:
         coil.reset();
         for (auto* v : {&ring, &ola}) std::fill(v->begin(), v->end(), 0.f);
         w = 0; t = 0; nOld = 0; warm = 0; asleep = true; fresh = false; since = 1 << 28; hold = 0; fast = slow = l1 = l2 = 0;
+        restNow = 1.f; leftSlow = 0.f; struck = 0.f; quietFor = 1e9f;
         engage.y = engage.target;
     }
     int latency() const { return M; }
@@ -184,7 +200,7 @@ public:
         return x + on * (y - x);
     }
 private:
-    static constexpr int kSpan = 24, kOver = 32, kRow = 2 * kSpan + 1, kMost = 64;
+    static constexpr int kSpan = 96, kOver = 32, kRow = 2 * kSpan + 1, kMost = 64;
     static constexpr float kFloor = 2.512e-8f;                 // partials 76 dB under the loudest are noise
     struct Partial { float f = 0, re = 0, im = 0, amp = 0, before = 0, turn = 0; int k = 0; bool set = false, on = false, drawn = false; };   // turn: output phase minus input phase
     double sr = 48000; float ratio = 1.f;
@@ -192,11 +208,13 @@ private:
     float fast = 0, slow = 0, l1 = 0, l2 = 0, fA = 0, fR = 0, sA = 0;
     bool asleep = true, fresh = false;
     FftR fft;
-    float wr[kOver + 1][kRow] = {}, wi[kOver + 1][kRow] = {}, lean[65] = {};
-    std::vector<float> ring, wa, ws, fr, ola, xr, xi, rr, ri, yr, yi, pw;
+    struct Win { int len = 0; std::vector<float> wa, ws; float wr[kOver + 1][kRow] = {}, wi[kOver + 1][kRow] = {}, lean[65] = {}; };
+    std::vector<Win> W; const Win* cur = nullptr;
+    std::vector<float> ring, fr, ola, xr, xi, rr, ri, yr, yi, pw;
     std::vector<Partial> now, old;
     std::vector<int> order;
     Smooth engage;
+    float restNow = 1.f, leftSlow = 0.f, struck = 0.f, quietFor = 1e9f; int lowBin = 0;    // ms left to let a pick through, ms since the last one
 
     // (s^2 + s r w/Q + r^2 w^2) / (r^2 (s^2 + s w/Q + w^2)): the poles stay put, so only two output gains move with Drop.
     struct Coil {
@@ -211,11 +229,13 @@ private:
     } coil;
     static float wrapPi(float a) { return a - float(2 * kPi) * std::floor(a * float(0.5 / kPi) + 0.5f); }
     void look(float nu, float& r, float& i) const {           // |nu| < kSpan
+        const auto& wr = cur->wr; const auto& wi = cur->wi;
         const float b = std::floor(nu), p = (nu - b) * kOver; const int o = std::min(kOver - 1, int(p)), j = std::max(0, std::min(kRow - 1, int(b) + kSpan)); const float u = p - float(o);
         r = wr[o][j] + u * (wr[o + 1][j] - wr[o][j]); i = wi[o][j] + u * (wi[o + 1][j] - wi[o][j]);
     }
     // Adds one steady partial at bin position f, with its mirror image below 0 Hz. Negative size removes it.
     void draw(float f, float re, float im, float* a, float* b) const {
+        const auto& wr = cur->wr; const auto& wi = cur->wi;
         const int up = int(std::ceil(f)); const float p = (float(up) - f) * kOver; const int o = std::min(kOver - 1, int(p)); const float u = p - float(o), v = 1.f - u;
         const int k0 = std::max(0, up - kSpan), k1 = std::min(bins - 1, up + kSpan - 1), off = kSpan - up;
         const float *__restrict r0 = wr[o] + off + k0, *__restrict r1 = wr[o + 1] + off + k0, *__restrict i0 = wi[o] + off + k0, *__restrict i1 = wi[o + 1] + off + k0;
@@ -227,20 +247,34 @@ private:
         for (int k = 0; float(k) + f < kSpan - 1; ++k) { float r, i; look(float(k) + f, r, i); a[k] += re * r + im * i; b[k] += re * i - im * r; }
     }
     // Position and complex size of the partial that peaks at bin k of (a, b).
-    void fit(const float* a, const float* b, int k, Partial& p) const {
-        const float up = a[k + 1] * a[k + 1] + b[k + 1] * b[k + 1] + 1e-20f, dn = a[k - 1] * a[k - 1] + b[k - 1] * b[k - 1] + 1e-20f, l = std::log(up / dn);
+    void fit(const float* a, const float* b, int k, Partial& p) const { fit3(a + k - 1, b + k - 1, k, p); }
+    void fit3(const float* a, const float* b, int k, Partial& p) const {      // a, b: bins k - 1, k, k + 1
+        const float* lean = cur->lean;
+        const float up = a[2] * a[2] + b[2] * b[2] + 1e-20f, dn = a[0] * a[0] + b[0] * b[0] + 1e-20f, l = std::log(up / dn);
         int j = 0; for (int s = 32; s; s >>= 1) if (j + s < 64 && lean[j + s] <= l) j += s;
         const float d = clampf((float(j - 32) + clampf((l - lean[j]) / (lean[j + 1] - lean[j]), 0.f, 1.f)) / 32.f, -0.9f, 0.9f);
         float nr = 0, ni = 0, q = 0;
-        for (int i = -1; i <= 1; ++i) { float r, m; look(float(i) - d, r, m); nr += a[k + i] * r + b[k + i] * m; ni += b[k + i] * r - a[k + i] * m; q += r * r + m * m; }
+        for (int i = 0; i < 3; ++i) { float r, m; look(float(i - 1) - d, r, m); nr += a[i] * r + b[i] * m; ni += b[i] * r - a[i] * m; q += r * r + m * m; }
         p.f = std::max(0.5f, float(k) + d); p.re = nr / q; p.im = ni / q;
+    }
+    // Measures a partial again with everything else taken out, and corrects what was removed for it.
+    void refine(Partial& p) {
+        float a[3], b[3];
+        for (int i = 0; i < 3; ++i) { float r, m; look(float(p.k + i - 1) - p.f, r, m); a[i] = rr[size_t(p.k + i - 1)] + p.re * r - p.im * m; b[i] = ri[size_t(p.k + i - 1)] + p.re * m + p.im * r; }
+        const Partial was = p;
+        fit3(a, b, p.k, p);
+        draw(was.f, was.re, was.im, rr.data(), ri.data()); draw(p.f, -p.re, -p.im, rr.data(), ri.data());
     }
 
     void frame() {
+        // The longest window that starts after the last pick (its first fifth weighs next to nothing).
+        const float known = std::min(float(since), quietFor * 0.001f * float(sr) + float(M));
+        cur = &W[0];
+        for (const Win& v : W) if (float(v.len) <= 1.25f * known) cur = &v;
         // Time zero of the transform is the middle of the short window.
         for (int i = 0; i < N;) {                                  // in straight runs, between the places where either buffer wraps
             const int to = (i - mc) & (N - 1), from = (w + i) & (N - 1), n = std::min(N - i, std::min(N - to, N - from));
-            float *__restrict o = fr.data() + to; const float *__restrict a = ring.data() + from, *__restrict b = wa.data() + i;
+            float *__restrict o = fr.data() + to; const float *__restrict a = ring.data() + from, *__restrict b = cur->wa.data() + i;
             for (int k = 0; k < n; ++k) o[k] = a[k] * b[k];
             i += n;
         }
@@ -269,11 +303,23 @@ private:
             fit(rr.data(), ri.data(), p.k, p);
             if (i < kMost) { draw(p.f, -p.re, -p.im, rr.data(), ri.data()); p.drawn = true; }
         }
+        for (int i = 0; i < std::min(n, kMost); ++i) if (Partial& p = now[size_t(order[size_t(i)])]; p.drawn) refine(p);     // once more, now that its neighbours are out of the way
         { int j = 0; for (int i = 0; i < n; ++i) if (now[size_t(i)].on) now[size_t(j++)] = now[size_t(i)]; n = std::max(1, j); }
 
         const float hop = float(2 * kPi * H / N), sh = ratio - 1.f, age = float(since - M / 2);     // samples from the pick to the window's middle
         const bool young = age < float(sr * 0.06);
         if (fresh) { fresh = false; for (int i = 0; i < nOld; ++i) { old[size_t(i)].before = old[size_t(i)].amp; old[size_t(i)].set = false; } }
+        // What fits no partial: picks, string noise, tracking errors. It jumps when a string is struck, and is then a good part
+        // of the whole sound. That passes untouched; while strings ring it is turned down, or it fills the gaps between partials.
+        {
+            const auto energy = [&](const std::vector<float>& u, const std::vector<float>& v) { const float *__restrict a = u.data(), *__restrict b = v.data(); float e = 0; for (int k = lowBin; k < bins; ++k) e += a[k] * a[k] + b[k] * b[k]; return e; };
+            const float left = energy(rr, ri), all = energy(xr, xi), hopMs = 1000.f * float(H) / float(sr);
+            if (left > 1.5f * leftSlow && left > 0.2f * all) { struck = 20.f; if (quietFor > 30.f) quietFor = 0.f; }
+            leftSlow += std::min(1.f, hopMs / 45.f) * (left - leftSlow);
+            quietFor = std::min(1e9f, quietFor + hopMs); struck = std::max(0.f, struck - hopMs);
+            const float want = struck > 0.f ? 1.f : rest;
+            restNow += (want > restNow ? 1.f : std::min(1.f, hopMs / 12.f)) * (want - restNow);
+        }
         std::fill(yr.begin(), yr.end(), 0.f); std::fill(yi.begin(), yi.end(), 0.f);
         int o = 0, lo = 0;
         for (int i = 0; i < n; ++i) {
@@ -295,8 +341,9 @@ private:
                 const float g = std::sqrt(q.re * q.re + q.im * q.im);
                 hi = std::max(p.k + 1, std::min(q.k, int((p.f * g + q.f * p.amp) / (p.amp + g + 1e-20f) + 1.f)));
             }
-            const float c = cosTurn(double(p.turn) * (0.5 / kPi)), s = sinTurn(double(p.turn) * (0.5 / kPi));
+            float c = cosTurn(double(p.turn) * (0.5 / kPi)), s = sinTurn(double(p.turn) * (0.5 / kPi));
             if (p.drawn) draw(p.f * ratio, c * p.re - s * p.im, c * p.im + s * p.re, yr.data(), yi.data());
+            c *= restNow; s *= restNow;
             const int d = int(std::lrint(sh * p.f));
             const int q0 = std::max(lo, -d), q1 = std::min(hi, bins - d);
             const float *__restrict fr_ = rr.data(), *__restrict fi_ = ri.data();
@@ -307,7 +354,7 @@ private:
         std::swap(now, old); nOld = n;
         yi[0] = 0; yi[size_t(bins - 1)] = 0;
         fft.backward(yr.data(), yi.data(), fr.data());
-        for (int i = 0; i < M; ++i) ola[size_t(i)] += ws[size_t(i)] * fr[size_t((N - M + i - mc) & (N - 1))];
+        for (int i = 0; i < M; ++i) ola[size_t(i)] += cur->ws[size_t(i)] * fr[size_t((N - M + i - mc) & (N - 1))];
     }
 };
 

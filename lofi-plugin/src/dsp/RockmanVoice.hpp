@@ -25,7 +25,7 @@ struct RockmanVoice {
     float hpHz = 78.0f;
     float revKey = 0.0f, revWander = 0.0f;                   // both reverbs: dB they are turned down when the player stops the string; drift of its loop delay, +- ms
     float loopHz = 2600.0f, roomHz = 4200.0f, roomMid = 0.0f; // both reverbs: highs lost on every trip round the loop, top of what goes in, dB at 900 Hz of what goes in
-    float dropLook = 100.0f, dropLap = 3.0f;                  // DropShift.hpp: ms it looks back to tell strings apart, and how many windows sound at once
+    float dropLook = 165.0f, dropLap = 3.0f, dropRest = 0.3f; // DropShift.hpp: ms it looks back at most to tell strings apart, how much of what fits no partial stays while strings ring, and how many windows sound at once
     float dropNew = 0.0f, dropMs = 6.67f, dropPick = 0.0f;                    // 1 = partial-by-partial drop (DropShift.hpp), 0 = the older splicing one; its delay in ms; the player's pickup resonance in Hz, kept in place (0 = off)
     float hold = 0.0f;                                       // how far a sustained note keeps the treble its attack had, 0..1
     float round = 0.0f, roundTop = 0.0f;                      // fingers near the neck: 2nd partial of high notes, and their 4th and 5th; 1 = as measured
