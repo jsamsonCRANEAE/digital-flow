@@ -77,7 +77,7 @@ test('it refuses more than the owner\'s ceiling, and nonsense amounts', () => {
   assert.throws(() => bot.answer('approve', NaN), /above zero/);
   assert.throws(() => bot.answer('maybe'), /Unknown/);
   assert.equal(bot.s.deposits, 1000); assert.ok(bot.s.request);
-  assert.ok(bot.s.request.amount <= bot.capLeft);
+  assert.ok(bot.request.amount <= bot.capLeft && bot.request.amount > 0);
 });
 
 test('after a no it only researches, and waits two weeks before asking again', () => {

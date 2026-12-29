@@ -151,7 +151,7 @@ export class Bot {
 
   /** Answer a cash request: 'approve' (adds cash), 'continue' (trade what is left) or 'research' (no). */
   answer(choice, amount) {
-    const s = this.s, r = s.request;
+    const s = this.s, r = this.request;
     if (!r) throw new Error('There is no open request');
     if (choice === 'approve') {
       const add = Math.round((amount ?? r.amount) * 100) / 100;
@@ -272,15 +272,20 @@ export class Bot {
     }
   }
 
-  #ask(t) {
-    const s = this.s, amount = Math.floor(Math.min(Math.max(0, s.stake - this.equity), this.capLeft));
+  #ask(t) { this.s.request = { id: ++this.s.seq, t }; }
+
+  /** The open request, worked out from today's facts, so it stays true however long the owner takes. */
+  get request() {
+    const s = this.s;
+    if (!s.request) return null;
+    const amount = Math.floor(Math.min(Math.max(0, s.stake - this.equity), this.capLeft));
     const ready = this.research.filter(r => r.ok).map(r => r.sym), wins = s.trades.filter(x => x.pnl > 0).length;
-    s.request = {
-      id: ++s.seq, t, amount: amount >= LIMITS.minOrder ? amount : 0, left: this.equity, lost: s.deposits - this.equity,
-      wins, losses: s.trades.length - wins, friendly: this.mood.ok, ready,
+    return {
+      ...s.request, amount: amount >= LIMITS.minOrder ? amount : 0, wins, losses: s.trades.length - wins, friendly: this.mood.ok, ready,
+      sold: !Object.keys(s.positions).length, go: this.mood.ok && ready.length >= 2,
       advice: !this.mood.ok ? 'Wait. Bitcoin is below its 100-day average, and most coins fall with it.'
         : ready.length < 2 ? 'Wait. The market is friendly, but fewer than two coins pass my checks.'
-          : 'Reasonable to go on: the market is friendly and several coins pass my checks. More losses are still possible.',
+          : 'Reasonable to go on. The market is friendly and several coins pass my checks. More losses are still possible.',
     };
   }
 
@@ -322,7 +327,7 @@ export class Bot {
     return {
       t: s.t, phase: s.phase, preset: s.preset, equity: this.equity, cash: s.cash, invested: this.invested, deposits: s.deposits, startCash: s.startCash,
       profit: this.profit, target: this.target, goal: s.goal, floor: this.floor, stake: s.stake, maxTotal: s.maxTotal, capLeft: this.capLeft,
-      drawdown: this.drawdown, worst: s.worst, fees: s.fees, coolUntil: s.coolUntil, goalsMet: s.goalsMet, mood: this.mood, request: s.request,
+      drawdown: this.drawdown, worst: s.worst, fees: s.fees, coolUntil: s.coolUntil, goalsMet: s.goalsMet, mood: this.mood, request: this.request,
       wins, losses: s.trades.length - wins, trades: s.trades.slice(-60), journal: s.journal.slice(-120), series: s.series,
       bench: s.series.at(-1)?.b ?? null, pending: s.pending, research: this.research,
       positions: Object.values(s.positions).map(p => ({ ...p, price: s.prices[p.sym], value: p.qty * s.prices[p.sym], pnl: p.qty * s.prices[p.sym] - p.cost })),

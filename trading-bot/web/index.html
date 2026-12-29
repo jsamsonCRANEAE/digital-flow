@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coolhead trading bot</title>
+<meta name="claude:search" content="A crypto paper-trading bot and its control room. It replays real past prices with practice money, picks among bitcoin, large, AI and meme coins, and stops to ask before using more cash. People press play, approve or refuse its requests, change the goal and caution level, and read its journal. Dark blue page with a large line chart. Also called a trading simulator or backtest.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section class="band" id="top">
+    <div class="bar"><strong>Coolhead</strong><span id="mode">Practice money</span></div>
+    <h1 id="say">Loading prices</h1>
+    <p id="sub" class="lead">&nbsp;</p>
+    <div id="controls" class="row"></div>
+    <div id="legend" class="legend"></div>
+    <div id="plot"><svg id="chart" tabindex="0" role="img" aria-label="Account value, money in the market and what the bot was doing, over time. Use the left and right arrow keys to read each day."></svg><div id="tip" hidden></div></div>
+    <div id="phases" class="legend small"></div>
+    <details><summary>See the chart as a table</summary><div class="scroll"><table id="months"></table></div></details>
+  </section>
+
+  <section class="band" id="ask" hidden aria-live="polite"></section>
+
+  <section class="band deep">
+    <div class="two">
+      <div>
+        <h2>What it holds</h2>
+        <div id="holds"></div>
+      </div>
+      <div>
+        <h2>What it is watching</h2>
+        <p id="mood"></p>
+        <div class="chips" id="cats" role="group" aria-label="Filter coins by type"></div>
+        <div id="watch"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="two">
+      <div>
+        <h2>Its journal</h2>
+        <div class="chips" id="kinds" role="group" aria-label="Filter the journal"></div>
+        <ol id="journal" tabindex="0"></ol>
+      </div>
+      <div>
+        <h2>Finished trades</h2>
+        <p id="tally"></p>
+        <div class="scroll"><table id="trades"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band sky" id="proof" hidden></section>
+
+  <section class="band white">
+    <h2>How it keeps its cool</h2>
+    <dl id="rules"></dl>
+    <h2>Run it on live prices</h2>
+    <p>This needs a computer with Node 20 or newer. It reads Kraken's public prices, needs no account, and still trades practice money only.</p>
+    <div class="code"><pre><code id="cmd">cd trading-bot
+npm start</code></pre><button id="copy" type="button">Copy</button></div>
+    <p class="fine">Coolhead is an experiment, not financial advice. It has no connection to any exchange account and cannot place a real order.</p>
+  </section>
+</main>
+
+<dialog id="setup" aria-labelledby="setupTitle">
+  <form method="dialog" id="setupForm">
+    <h2 id="setupTitle">New run</h2>
+    <label id="fromBox">Start from<select id="from"></select></label>
+    <label>Practice money, in dollars<input id="cash" type="number" inputmode="decimal" min="50" max="10000000" step="any" required></label>
+    <label>Profit goal, in percent<input id="goal" type="number" inputmode="decimal" min="1" max="1000" step="any" required></label>
+    <label>Most you will ever put in, in dollars<input id="most" type="number" inputmode="decimal" min="50" step="any" required></label>
+    <label>Caution<select id="preset"></select></label>
+    <p id="setupError" role="alert"></p>
+    <div class="row"><button class="main" id="setupGo" type="submit" value="go">Start</button><button type="button" id="setupNo">Cancel</button></div>
+  </form>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
