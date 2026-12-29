@@ -38,7 +38,7 @@ export const CHASSIS = [
       }
       const v = dt ? (s.a - (s.was ?? s.a)) / dt : 0; if (dt) { s.was = s.a; s.eff = near(s.eff ?? 0, clamp(Math.abs(v) / 200), dt, 4); }
       s.feed.on = s.home.on = !!s.run; s.feed.speed = -.35 - .5 * (s.eff ?? 0); s.home.speed = -.35 - .5 * (s.eff ?? 0);
-      s.push.forEach((f, i) => { const y = i ? -1 : 1; f.on = !!s.run && Math.abs(v) > 20 && Math.sign(v) === -y * -1 * -1; f.speed = .5; });
+      s.push.forEach((f, i) => { const y = i ? -1 : 1; f.on = !!s.run && Math.abs(v) > 20 && Math.sign(v) === -y; f.speed = .5; });
     },
     tell: s => !s.run ? 'The engine is off: the pump stands still, and you have to do all the work. The wheels still turn, but it is heavy.' : Math.abs(s.a) > 530 ? 'At the end of the rack. Do not hold it here for long: the pump works against a closed valve and the fluid gets hot.' : Math.abs(s.a) < 5 ? 'Straight ahead. The fluid runs in a circle and does nothing.' : 'A valve on the pinion feels the twist of your hands and lets fluid push on the side you are steering to.',
     meters: s => [['Inner wheel', `${Math.max(...(s.ang ?? [0]).map(Math.abs)).toFixed(0)}°`], ['Outer wheel', `${Math.min(...(s.ang ?? [0]).map(Math.abs)).toFixed(0)}°`]],
@@ -191,14 +191,14 @@ export const CHASSIS = [
     split: ['jack'], inputs: [{ k: 'v', type: 'range', name: 'Turn the screw', min: 0, max: 1, auto: .22, say: v => `${Math.round(v * 24)} turns` }],
     init(r, s) { s.b0 = r.box('jack').lo; },
     pose(r, s, J) {
-      const [mx, my, mz] = J.jack.mid, L = J.jack.links, side0 = L[0][1], low0 = L[0][0], h0 = mz - low0[1], w0 = mx - side0[0], gap = mx - low0[0], len = Math.hypot(w0 - gap, h0), w = gap + (w0 - gap) * (1 - .72 * s.v), h = Math.sqrt(len * len - (w - gap) ** 2), K = 'jack', dz = h - h0;
+      const [mx, my, mz] = J.jack.mid, L = J.jack.links, side0 = L[0][1], low0 = L[0][0], h0 = mz - low0[1], w0 = mx - side0[0], gap = mx - low0[0], len = Math.hypot(w0 - gap, h0), w = gap + (w0 - gap) * (1 - .72 * s.v), h = Math.sqrt(len * len - (w - gap) ** 2), K = 'jack', dz = h - h0, u0 = L[1][0][1] - mz, up1 = dz + Math.sqrt((w0 - gap) ** 2 + u0 * u0 - (w - gap) ** 2) - u0;      // the upper arms are a millimeter longer
       const foot = [low0[0], my, low0[1]];
-      for (const [i, n, k] of [[0, 'Lower arms', 0], [1, 'Upper arms', 0], [2, 'Lower arms', 1], [3, 'Upper arms', 1]]) { const [p, q] = L[i], e = Math.sign(q[0] - mx), up = p[1] > mz, P = [p[0], my, p[1]], Q = [q[0], my, q[1]], P1 = [p[0], my, up ? p[1] + 2 * dz : p[1]], Q1 = [mx + e * w, my, mz + dz]; r.p(K, n, k).aim(P, Q, P1, Q1); }
-      r.p(K, 'Upper pins').move([0, 0, 2 * dz]); r.p(K, 'Head').move([0, 0, 2 * dz]);
+      for (const [i, n, k] of [[0, 'Lower arms', 0], [1, 'Upper arms', 0], [2, 'Lower arms', 1], [3, 'Upper arms', 1]]) { const [p, q] = L[i], e = Math.sign(q[0] - mx), up = p[1] > mz, P = [p[0], my, p[1]], Q = [q[0], my, q[1]], P1 = [p[0], my, up ? p[1] + up1 : p[1]], Q1 = [mx + e * w, my, mz + dz]; r.p(K, n, k).aim(P, Q, P1, Q1); }
+      r.p(K, 'Upper pins').move([0, 0, up1]); r.p(K, 'Head').move([0, 0, up1]);
       const S = r.parts.get(K).pieces.find(p => p.name === 'Side pins').bodies; for (const b of S) b.grip.move([Math.sign(b.c[0] - mx) * (w - w0), 0, dz]);
-      r.p(K, 'Screw').turn([mx, my, mz], BACK, 24 * 2 * Math.PI * s.v).move([0, 0, dz]);
+      r.p(K, 'Screw').turn([mx, my, mz], BACK, 24 * 2 * Math.PI * s.v).move([w - w0, 0, dz]);                    // its head leans on the right joint, the thread runs through the left one
       for (const n of ['Rubber band', 'Wheel wrench', 'Floor bracket']) r.parts.get(K).pieces.find(p => p.name === n).grip.o.visible = false;
-      s.h = 2 * dz; s.gain = Math.abs((w - gap) / h);
+      s.h = up1; s.gain = Math.abs((w - gap) / h);
     },
     tell: s => s.v < .3 ? 'Low and flat, the arms give a long lift for little screw travel, but the screw is hard to turn.' : s.v < .8 ? 'The steeper the arms stand, the easier it turns.' : 'High up it is easy to turn, but it stands on a small foot. That is why nobody goes under a van on a jack.',
     meters: s => [['Lift', `${Math.round(1000 * (s.h ?? 0))} mm`]],
