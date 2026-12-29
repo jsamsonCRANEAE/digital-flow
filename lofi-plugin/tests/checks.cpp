@@ -240,6 +240,23 @@ int main() {
         std::snprintf(t, sizeof t, "Drop: low E and G stay apart, %.0f Hz (dB)", sr); check(t, third < -25, third);
         std::snprintf(t, sizeof t, "Drop: a low chord stays clean, %.0f Hz (dB)", sr); check(t, chord < -28, chord);
     }
+    for (double sr : {44100.0, 48000.0, 96000.0}) {                    // Vibrato: how far a held note's pitch swings, in cents
+        const auto swing = [&](float on) {
+            const int n = int(3 * sr); LofiEngine e; std::vector<float> x(size_t(n), 0.f), a(x), b(x);
+            for (int i = 0; i < n; ++i) x[size_t(i)] = .1f * float(std::sin(2 * kPi * 440 * i / sr));
+            float v[kParamCount]; for (uint32_t i = 0; i < kParamCount; ++i) v[i] = kParams[i].def;
+            for (uint32_t i = 0; i < kPresetParams; ++i) v[i] = kPresets[6].v[i];
+            v[pSpace] = v[pChorus] = v[pDrop] = v[pOvertones] = v[pDrive] = 0; v[pVibrato] = on;
+            e.setParams(toEngine(v)); e.prepare(sr); e.setParams(toEngine(v)); e.snap(); e.process(x.data(), x.data(), a.data(), b.data(), uint32_t(n));
+            std::vector<double> up; for (int i = int(.5 * sr); i < n; ++i) if (a[size_t(i - 1)] < 0 && a[size_t(i)] >= 0) up.push_back(i - 1 + double(a[size_t(i - 1)]) / (a[size_t(i - 1)] - a[size_t(i)]));
+            double lo = 1e9, hi = -1e9; for (size_t i = 8; i < up.size(); ++i) { const double c = 1200 * std::log2(8 * sr / (up[i] - up[i - 8]) / 440); lo = std::min(lo, c); hi = std::max(hi, c); }
+            return (hi - lo) / 2;
+        };
+        char t[96];
+        const double off = swing(0), on = swing(1);
+        std::snprintf(t, sizeof t, "Vibrato swings the pitch, %.0f Hz (cents)", sr); check(t, on > 12 && on < 22, on);
+        std::snprintf(t, sizeof t, "pitch stays put without it, %.0f Hz (cents)", sr); check(t, off < 7, off);
+    }
     {   // the fast maths against the real thing
         double e = 0, sn = 0, at = 0, cb = 0;
         for (int i = 0; i < 400000; ++i) {

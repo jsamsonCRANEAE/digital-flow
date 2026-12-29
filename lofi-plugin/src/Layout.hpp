@@ -54,8 +54,9 @@ constexpr Button kButtons[] = {
     {"next", 296, 310, kHero_cassette},
     {"sync", 640, 574, kHero_cassette},
     {"swell", 898, 580, kHero_bow},
+    {"vibrato", 898, 418, kHero_ripple},
 };
 enum Chip { kChip_voice, kChip_match, kChip_ab, kChip_copy, kChip_save, kChip_tuner, kChipCount };
 constexpr Rect kChips[] = {{474, 378, 232, 19}, {966, 378, 158, 19}, {62, 343, 56, 19}, {123, 343, 73, 19}, {201, 343, 60, 19}, {266, 343, 60, 19}};
-constexpr int kKnobCount = 25, kButtonCount = 14;
+constexpr int kKnobCount = 25, kButtonCount = 15;
 } // namespace layout

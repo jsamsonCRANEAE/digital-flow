@@ -16,11 +16,11 @@ enum ParamId : uint32_t {
     pHeard0, pHeard1, pHeard2, pHeard3, pHeard4, pHeard5, pHeard6, pHeard7, pLearned,  // outputs: the result, then progress
     pTouch, pDouble, pWhammy, pEcho, pEchoTime, pEchoRepeats, pEchoSync,   // saved with presets, see kPlay
     pTunerOn, pTunerHz,                     // tuner switch, and the pitch it hears (output)
-    pBurst, pGhost, pGlue, pSwell,          // saved with presets, see kPedal
+    pBurst, pGhost, pGlue, pSwell, pVibrato,   // saved with presets, see kPedal
     kParamCount
 };
 constexpr uint32_t kGuitarSlots = 8;
-constexpr uint32_t kPlay = pTouch, kPlayCount = 7, kPedal = pBurst, kPedalCount = 4;
+constexpr uint32_t kPlay = pTouch, kPlayCount = 7, kPedal = pBurst, kPedalCount = 5;
 constexpr bool isOutput(uint32_t i) { return (i >= pMeterIn && i <= pMeterGr) || (i >= pHeard0 && i <= pLearned) || i == pTunerHz; }
 constexpr uint32_t kPresetParams = pBypass;    // presets store everything before the bypass switch
 
@@ -89,6 +89,7 @@ constexpr ParamDef kParams[kParamCount] = {
     {"ghost", "Ghost", Kind::Percent, 0, 100, 0},
     {"glue", "Glue", Kind::Percent, 0, 100, 0},
     {"swell", "Swell", Kind::Toggle, 0, 1, 0},
+    {"vibrato", "Vibrato", Kind::Toggle, 0, 1, 0},
 };
 
 struct Preset { const char* name; int voice; float v[kPresetParams]; float play[kPlayCount] = {50, 50, 0, 0, 62.5f, 35, 1}; float pedal[kPedalCount] = {}; };
@@ -138,7 +139,7 @@ constexpr Preset kPresets[] = {
     {"Dream Lead",         0, {0, 6000,  0, 1, 15, 1, 12, 1, 14, 0, 10,   0,     -1.2f,   1, 2, 7,  70,  40,  50,  60,  15,  60,  45, 100}, {55, 70, 0, 35, 62.5f, 40, 1}},
     {"Bowed Pad",          0, {0, 6000,  0, 1, 12, 1, 25, 1, 14, 0, 10,   0,     -3.4f,   1, 0, 7,  65,  30,  50,  45,  80,  55,  45, 100}, {50, 80, 0, 25, 75, 45, 1}},
     {"Bedroom 4-Track",    0, {1, 4200,  0, 1, 45, 1, 18, 1, 32, 1, 16,  -0.20f,   -0.7f,   1, 1, 7,  60,  55,  50,  40,  10,  45,  30, 100}},
-    {"Full Rig",           0, {0, 6000,  0, 0, 15, 0, 20, 0, 12, 0, 10,   0,  -1.3f,   1, 1, 7,  15,  62,  55,  33,   0,  34,  34, 100}, {50, 50, 0, 0, 62.5f, 35, 1}, {50, 35, 50}},
+    {"Full Rig",           0, {0, 6000,  0, 0, 15, 0, 20, 1, 10, 0, 10,   0,     0,   1, 1, 7,   8,  57,  55,  33,   8,  60,  32, 100}, {50, 50, 0, 0, 62.5f, 35, 1}, {0, 40, 0, 0, 1}},
     {"Blown Room",         0, {0, 6000,  0, 0, 15, 0, 20, 0, 12, 0, 10,   0,  -3.2f,   1, 1, 7,  25,  78,  52,  30,   0,  25,  12, 100}, {60, 50, 0, 0, 62.5f, 35, 1}, {85, 0, 65}},
     {"Backwards",          0, {0, 6000,  0, 0, 15, 0, 20, 0, 12, 0, 10,   0,     0,   1, 1, 7,  20,  45,  50,  40,   0,  55,  55, 100}, {40, 65, 0, 0, 75, 35, 1}, {15, 85, 45}},
     {"Slow Gear",          0, {0, 6000,  0, 0, 15, 0, 20, 0, 12, 0, 10,   0,     0,   1, 1, 7,  30,  50,  52,  40,   0,  60,  60, 100}, {50, 70, 0, 0, 75, 35, 1}, {0, 35, 35, 1}},
@@ -160,7 +161,7 @@ inline lofi::EngineParams toEngine(const float* v, double bpm = 120.0) {
     r.voice = int(v[pVoice] + 0.5f);
     for (uint32_t i = 0; i < kGuitarSlots; ++i) r.guitar[i] = v[pGuitar0 + i];
     r.touch = pc(pTouch); r.twice = pc(pDouble); r.whammy = v[pWhammy]; r.echo = pc(pEcho); r.echoRepeats = pc(pEchoRepeats);
-    r.burst = pc(pBurst); r.ghost = pc(pGhost); r.glue = pc(pGlue); r.swell = on(pSwell) ? 1.f : 0.f;
+    r.burst = pc(pBurst); r.ghost = pc(pGhost); r.glue = pc(pGlue); r.swell = on(pSwell) ? 1.f : 0.f; r.vibrato = on(pVibrato) ? 1.f : 0.f;
     r.echoSec = on(pEchoSync) ? kEchoSteps[echoStep(v[pEchoTime])].beats * float(60.0 / std::max(20.0, bpm)) : 0.001f * echoMs(v[pEchoTime]);
     LagRule lag;
     r.lag = lag.update(v);                                   // the plugin replaces this with its own rule, which remembers

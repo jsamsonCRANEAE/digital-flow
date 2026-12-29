@@ -46,7 +46,7 @@ constexpr uint32_t kKnobParam[] = {pDrop, pSustain, pDrive, pTone, pOvertones, p
 constexpr int kKnobSwitch[] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, pLowpassOn, pWarmthOn, pRoomOn, pWowOn, pVinylOn, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
 static_assert(sizeof(kKnobSwitch) / sizeof(kKnobSwitch[0]) == sizeof(kKnobParam) / sizeof(kKnobParam[0]), "every knob needs a switch entry");
 constexpr bool isRockKnob(int k) { return k < 9 || k >= 16; }          // the rest belong to the lofi row
-enum Btn { bLowpass, bWarmth, bRoom, bWow, bVinyl, bPhone, bMode0, bMode1, bMode2, bPower, bPrev, bNext, bSync, bSwell, bBig, kBtnTotal };
+enum Btn { bLowpass, bWarmth, bRoom, bWow, bVinyl, bPhone, bMode0, bMode1, bMode2, bPower, bPrev, bNext, bSync, bSwell, bVibrato, bBig, kBtnTotal };
 static_assert(sizeof(kKnobParam) / sizeof(kKnobParam[0]) == layout::kKnobCount, "knob table out of step with art/layout.py");
 static_assert(bBig == layout::kButtonCount, "button table out of step with art/layout.py");
 
@@ -399,6 +399,7 @@ private:
             }
             case bSync:    flip(pEchoSync, "ECHO SYNC"); break;
             case bSwell:   flip(pSwell, "SWELL"); break;
+            case bVibrato: flip(pVibrato, "VIBRATO"); break;
             case bPrev: stepPreset(-1); return;
             case bNext: stepPreset(1); return;
         }
@@ -808,6 +809,7 @@ private:
             case bVinyl:   return on(pVinylOn);
             case bPhone:   return on(pPhoneOn);
             case bSwell:   return on(pSwell) && on(pRockOn);
+            case bVibrato: return on(pVibrato) && on(pRockOn);
             case bSync:    return on(pEchoSync) && on(pRockOn) && (values[pEcho] > 0.f || values[pGhost] > 0.f);
             case bMode0: case bMode1: case bMode2: return on(pRockOn) && int(values[pMode] + 0.5f) == b - bMode0;
             case bPower:   return true;

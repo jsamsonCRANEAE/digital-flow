@@ -42,7 +42,7 @@ struct RockmanParams {
     float touch = 0.5f;      // 0 evens the playing out, 0.5 leaves it, 1 exaggerates soft and hard
     float twice = 0.5f;      // second-take width: 0 mono, 0.5 as the voice has it, 1 wide
     float echo = 0.0f, echoSec = 0.375f, echoRepeats = 0.35f;
-    float burst = 0.0f, ghost = 0.0f, glue = 0.0f, swell = 0.0f;       // Pedals.hpp
+    float burst = 0.0f, ghost = 0.0f, glue = 0.0f, swell = 0.0f, vibrato = 0.0f;       // Pedals.hpp
     int voice = -1;          // index into kVoices; -1 keeps whatever `voice` was set to by hand
     float guitar[GuitarEar::kSlots] = {};   // correction for the player's guitar: level, then seven tone bands, dB
 };
@@ -60,7 +60,7 @@ public:
         os = sr * 8;
         buildLed();
         burst.prepare(sr); ghost.prepare(sr); glue.prepare(sr); fadeIn.prepare(sr); played.prepare(sr); heard.prepare(sr);
-        for (Smooth* s : {&sBurst, &sGhost, &sGlue, &sSwell}) s->prepare(sr, 40.f);
+        for (Smooth* s : {&sBurst, &sGhost, &sGlue, &sSwell, &sVib}) s->prepare(sr, 40.f);
         echo.prepare(sr); sTouch.prepare(sr, 40.f); sWide.prepare(sr, 40.f); sBar.prepare(sr / 32, 10.f);
         shape.prepare(sr);                                // before applyVoice(), which sets its fade
         ear.prepare(sr); spread.prepare(sr); finger.prepare(sr); restGate.prepare(sr);
@@ -142,6 +142,7 @@ public:
         for (auto& b : bowBand) b.reset();
         for (auto& b : form) b.reset();
         for (auto& b : match) b.reset();
+        lowGuitar.reset();
         for (auto& b : guitarEq) b.reset();
         eT = -90.f; shape.reset();
         for (auto& s : sym) { s.d.reset(); s.lp = 0; }
@@ -153,7 +154,7 @@ public:
         revFbLp.reset(); tiltL.reset(); tiltR.reset();
         dc1 = opamp(0.05f); dc2 = opamp(0.03f);           // start settled: no thump when switched on
         e1 = e2 = -90.f; swell = 0; onF = onS = 0; bowLev = 0; gate = gateEnv = 0; gateHold = 0; onHold = 0;
-        fLfo = 0; lfo1 = 0; lfo2 = 0.3; lfo3 = 0.1; lb1 = 0; lb2 = 0.33; lb3 = 0.66; lv = 0; rng = Noise();     // the same take every time playback starts
+        fLfo = 0; lfoV = 0; lfo1 = 0; lfo2 = 0.3; lfo3 = 0.1; lb1 = 0; lb2 = 0.33; lb3 = 0.66; lv = 0; rng = Noise();     // the same take every time playback starts
     }
 
     void setParams(const RockmanParams& np) { p = np; apply(false); }
@@ -161,7 +162,7 @@ public:
     void snap() {
         for (Smooth* s : {&sSustain, &sDrive, &sTone, &sOver, &sBow, &sChorus, &sSpace, &sMix, &sOn,
                           &m1, &m2, &m3, &m4, &m5, &mGain, &mBias, &mOpen, &sMake, &sGuitar}) s->snap();
-        spread.snap(); shape.start(); echo.snap(); sTouch.snap(); sWide.snap(); sBar.snap(); sBurst.snap(); sGhost.snap(); sGlue.snap(); sSwell.snap();
+        spread.snap(); shape.start(); echo.snap(); sTouch.snap(); sWide.snap(); sBar.snap(); sBurst.snap(); sGhost.snap(); sGlue.snap(); sSwell.snap(); sVib.snap(); setLow(clampf(1.f - p.drop / 3.f, 0.f, 1.f));
         updateEq(); updateStrings(true); tick = 0;
     }
 
@@ -251,6 +252,7 @@ public:
         const float chime = behind * cg * ov * ov * kChime * std::min(1.f, gPre);
         float amp = eqHigh.process(eqMid.process(eqLowMid.process(eqLow.process(hold.process(pluckFilter(clean, g, ov) + chime, voice.hold)))));
         for (auto& b : match) amp = b.process(amp);
+        if (lowNow > 0.f) amp = lowGuitar.process(amp);
         // The clipper evens out soft and hard notes; this puts the difference back.
         amp *= touch * dbToGain(voice.touch * clampf(eT + 18.f, -30.f, 10.f));
         amp = limit(amp * comp * 0.72f * sMake.next());
@@ -266,7 +268,9 @@ public:
         // ---- tape-ish instability, BBD chorus ----
         lfo1 = wrap(lfo1 + 0.62 / sr); lfo2 = wrap(lfo2 + 6.7 / sr); lfo3 = wrap(lfo3 + 0.33 / sr);
         wobble.push(amp * (1.f - 0.35f * bow));
-        amp = wobble.cubic(sr * (0.0016 + 0.00050 * sin1(lfo1) + 0.000035 * sin1(lfo2)));
+        const float vib = sVib.next();                    // 5 times a second, a sixth of a semitone either way at most [M]
+        lfoV = wrap(lfoV + 5.0 / sr);
+        amp = wobble.cubic(sr * (0.0016 + (0.00050 - 0.00050 * vib) * sin1(lfo1) + 0.000035 * sin1(lfo2) + 0.00030 * vib * sin1(lfoV)));
 
         const float side = spread.process(amp);           // width of the direct sound: side only, so the mono sum is untouched
         const float back = 1.f - voice.front, cb = ch * back;
@@ -339,7 +343,7 @@ private:
     Glue glue;
     Swell fadeIn;
     PlayMeter played, heard;
-    Smooth sBurst, sGhost, sGlue, sSwell;
+    Smooth sBurst, sGhost, sGlue, sSwell, sVib;
     Smooth sTouch, sWide, sBar;
     static constexpr float kTouchRef = -24.f;         // how loud an ordinary note is at the compressor
     float darkSpan = 1.f, eN = -60.f, tNote = 0, barNow = 0;
@@ -355,9 +359,10 @@ private:
     Delay fRev, fChor, chor, wobble, rev, bowL, bowR;
     Allpass difF[3], difL[3], difR[3];
     OnePole revFbLp, fFb;
+    Biquad lowGuitar; float lowNow = 0.f;            // the voices were fitted to a dropped guitar; a really low one needs its low mids back [M]
     Biquad fIn, fOut, fRevLp, fRevHp, fRevMid;
     KeyGate keyGate;
-    double fLfo = 0, lfoR = 0;
+    double fLfo = 0, lfoR = 0, lfoV = 0;
     float fEnv = 0, fPeak = 0, fPeakR = 0, fGate = 0;
     int fHold = 0;
     Tilt tiltL, tiltR;
@@ -438,7 +443,7 @@ private:
         drop.setSemitones(-p.drop);
         sBar.set(p.whammy); partials.setSemitones(barNow - p.drop, p.lag);
         sTouch.set(2.f * p.touch - 1.f); echo.set(p.echo, p.echoSec, p.echoRepeats);
-        sBurst.set(p.burst); sGhost.set(p.ghost); sGlue.set(p.glue); sSwell.set(p.swell);
+        sBurst.set(p.burst); sGhost.set(p.ghost); sGlue.set(p.glue); sSwell.set(p.swell); sVib.set(p.vibrato);
         const float w = 2.f * clampf(p.twice, 0.f, 1.f);
         spread.set(w <= 1.f ? voice.spread * w : lerp(voice.spread, 0.9f, w - 1.f), voice.spreadHz, voice.spreadMs);
         sWide.set(voice.width * (w <= 1.f ? w : 0.5f + 0.5f * w));
@@ -486,6 +491,12 @@ private:
         const float t = sTone.y;
         if (std::fabs(t - eqState[5]) > 1e-3f) { eqState[5] = t; bax2.highshelf(os, 10000, -4.0 + 8.0 * t); }
         tiltL.set(t); tiltR.set(t);
+        setLow(lowNow + 0.05f * (clampf(1.f - p.drop / 3.f, 0.f, 1.f) - lowNow));
+    }
+    void setLow(float k) {                               // all of it at Drop 0, none from 3 up
+        k = k < 1e-3f ? 0.f : k > 0.999f ? 1.f : k;
+        if (k == lowNow) return;
+        lowNow = k; lowGuitar.peak(sr, 380, 0.5, 2.2f * k);
     }
 
     // Six open strings of the instrument you hear after the drop, plus the short

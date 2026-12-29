@@ -2,7 +2,7 @@
 
 A lofi effect with a second, separate effect called **Rockman**: direct-recorded baritone guitar in the style of mk.gee. It comes as VST3, CLAP and VST2, 64-bit Windows.
 
-**Download the 1.4 beta:** [`dist/LofiFilter-Windows-VST3.zip`](dist/LofiFilter-Windows-VST3.zip). [`BETA.txt`](BETA.txt) says what to test and report. It passes Steinberg's validator and runs in Wine, but hasn't been tried in a real Windows DAW yet.
+**Download the 1.5 beta:** [`dist/LofiFilter-Windows-VST3.zip`](dist/LofiFilter-Windows-VST3.zip). [`BETA.txt`](BETA.txt) says what to test and report. It passes Steinberg's validator and runs in Wine, but hasn't been tried in a real Windows DAW yet.
 
 ![The plugin window](docs/screenshot.png)
 
@@ -52,6 +52,7 @@ The files are not code-signed. If Windows blocks them, open the zip's Properties
 | Overtones | String resonance, notes ringing behind the bridge, and added harmonics |
 | Bowed Pad | A bowed-string layer that follows your playing |
 | Chorus | Stereo bucket-brigade chorus |
+| Vibrato (button) | The chorus pedal's other setting: the whole guitar sways about a sixth of a semitone, five times a second |
 | Space | Gated multi-tap reverb |
 | Mix | Blend with the dry signal |
 
@@ -77,21 +78,10 @@ Four effects from his reported rig that earlier versions didn't have. They start
 | Glue | One compressor over guitar and reverb together, so the room swells up between hits. The volume stays the same |
 | Swell (button) | Takes the pick off each note and fades it in over a quarter of a second, like a volume pedal. Works best when notes are left to ring |
 
-Presets that use them: **Full Rig** (the three knobs, moderately), **Blown Room** (mostly Burst), **Backwards** (mostly Ghost) and **Slow Gear** (Swell, with Ghost and Glue).
+Presets that use them: **Full Rig** (Ghost, with Vibrato and a faint Bowed Pad; before 1.5 it also had Burst 50 and Glue 50), **Blown Room** (mostly Burst), **Backwards** (mostly Ghost) and **Slow Gear** (Swell, with Ghost and Glue).
 
 Where the ideas come from: [Gearnews](https://www.gearnews.com/the-mk-gee-guitar-tone-perfect-match/) lists a distorted reverb (Rainger Reverb-X) and a micro-looper (Chase Bliss Mood) on photos of his board. Andrew Aged, who plays guitar in his band, [told Guitar World](https://www.guitarworld.com/artists/guitarists/andrew-aged-mkgee-interview) that his own board on that tour had a Mood, a 424-style box used "as a super bright EQ/limiter" and a "Slow Gear-type pedal". They're built from descriptions of what such boxes do, not from their circuits.
-Measured with the stricter test below (lower is closer, average of two performances, without its separation step, so compare only within this table):
-
-| | Seven practice songs | Five unseen songs | Closer / further, of 12 |
-| --- | --- | --- | --- |
-| Rockman Standard | 1.47 | 1.58 | |
-| Ghost alone at 35 | 1.49 | 1.51 | 6 / 5 |
-| Glue alone at 50 | 1.50 | 1.58 | 4 / 7 |
-| **Full Rig** | **1.44** | **1.52** | **8 / 3** |
-| **Full Rig with the 1.4 Drop** | **1.41** | **1.51** | |
-| Blown Room | 1.50 | 1.74 | 5 / 7 |
-
-Full Rig's settings were chosen before measuring, and it got closer on both sets. The gain is small, and three songs got worse. Blown Room is further away: it's an effect, not a match. Backwards and Slow Gear weren't measured. Rockman Standard stays as it was, so older projects don't change.
+Measured against his records, Ghost brings the sound closer. Burst makes no difference in small amounts, and Glue takes it slightly further away. See "How close" below. Burst, Glue and Swell are there as effects, not as part of the match.
 
 Play, Echo and Pedals work while Rockman is on.
 
@@ -142,6 +132,24 @@ The separated guitar on the records still contains some cymbals and voice, and p
 Every retune tried against it got closer on the songs it was tuned on and no closer on the others: 24 settings at once (1.57), only the reverb's mids (1.60), and each song's preset tuned on half of its song and tested on the other half (1.41 before, 1.40 to 1.47 after). Added preamp noise moved the practice songs further away. None of it shipped.
 
 One difference shows on all twelve songs: between 700 and 1100 Hz the plugin fills the gaps between partials more than his records do. The reverb and Drop both add to it. Playing low with Drop at 0 roughly halves it, but the overall score on the unseen songs stays the same.
+
+**What changed in 1.5: a better judge, and a new Full Rig**
+
+The tests further up compare a handful of measurements. From 1.5 on the main judge is [OpenL3](https://github.com/marl/openl3), an open neural network trained on a large amount of music. Our guitar takes the place of his in the real mix, playing notes transcribed from the record, and the network says how far the record has moved. Only the guitar's own range counts, because most of what sits above 3.3 kHz in the separated guitar is leaked cymbals.
+
+| 100 = a raw guitar, average of two performances | All twelve songs | Closer / further than Standard |
+| --- | --- | --- |
+| Full Rig, 1.4 | 55.9 | 1 / 10 |
+| Rockman Standard | 52.4 | |
+| **Full Rig, 1.5** | **48.1** | **12 / 0** |
+| A perfect effect (our own sound, transcribed and replayed) | about 45.5 | |
+
+- **The 1.3 and 1.4 versions of this page said Full Rig was closer than Standard. By this judge it was further away.** The older test agrees that the new one is better than both (1.42, against 1.45 and 1.49; closer than Standard on 10 of 12).
+- What made the difference: Vibrato, more Chorus, a faint Bowed Pad, Ghost, and a little less Space. Each was also tried against a target that doesn't have it, where it made things worse or changed nothing, so none of it is just blurring over mistakes.
+- What made none: 45 other settings (well under 1 point on songs left out of the tuning), extra layers under the guitar, hiss, echo, slower-dying overtones.
+- A guitar that is really tuned low (Drop at 0) now gets its low mids back, up to 2 dB around 380 Hz. That took it from 54.1 to 52.7 in the same test, so a dropped guitar still measures closer than a low one. The test guitar's lowest notes are stretched samples, so treat this one with care.
+
+The network isn't a person, and the test guitar is sampled. Nobody has done a proper listening test yet.
 
 **What changed in 1.4**
 

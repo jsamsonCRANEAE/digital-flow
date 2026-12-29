@@ -1,4 +1,4 @@
-LOFI FILTER 1.4 BETA - what's new and what to test
+LOFI FILTER 1.5 BETA - what's new and what to test
 ==================================================
 
 Install it as described in INSTALL.txt, replacing any older LofiFilter.vst3.
@@ -8,6 +8,15 @@ ABLETON LIVE
  Plug-In System Folders" > Rescan. If you set a Track Delay of -11 ms for the
  1.1 beta, put it back to 0: Live now lines the track up by itself.
  Automation and mappings made with 1.1 need to be made again. Settings are kept.
+
+NEW IN 1.5
+ - Full Rig is new: vibrato, more chorus, a faint bowed pad and Ghost. It
+   measures closer to mk.gee's records than any earlier version, on all
+   twelve songs tested. (Its old settings: Burst 50, Ghost 35, Glue 50,
+   Space 34, Drive 62, Sustain 15, Chorus 34, Bowed Pad 0, Vibrato off.)
+ - VIBRATO button beside Chorus.
+ - Real baritone, Drop at 0: the low mids are corrected.
+ - Every other preset with Drop at 3 or more is unchanged.
 
 NEW IN 1.4
  - Drop is rebuilt: clearer chords, a sharper pick, and low notes that ring
