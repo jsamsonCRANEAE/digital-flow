@@ -490,13 +490,13 @@ up_ = lambda x, y, z=.7000: [port_(x, y), (.116 + x, -.475 + y, .6860), (.116 + 
 abs_ = [(.070, -.531, .690), (.182, -.425, .690), (.182, -.436, .682), (.182, -.447, .674)]      # where the four come round the unit
 bl = U([ln(*up_(x, 0), (.116 + x * 1.6, -.490, .735), (h, -.505, .772), (h, -.501, .785), (h, -.4794, .785)) for x, h in ((.012, .198), (-.012, .148))])
 bl += U(ln(*up_(-.012, -.024, .6900), (.096, -.520, .7000), abs_[0], (.050, -.545, .640), (.045, -.550, .600), (.036, -.556, .560), (.020, -.560, .535)), ln(*up_(-.012, .024, .6900), (.116, -.430, .7060), abs_[1], (.196, -.424, .640), (.230, -.415, .585), (.31, -.40, .56), (.315, 0, .60), (.31, .42, .60), (.10, .53, .54), (.020, .560, .535)),
-       ln(*up_(.012, .024, .6900), (.146, -.438, .7000), abs_[2], (.194, -.434, .630), (.240, -.410, .555), (.32, -.36, .52), (.50, -.30, .385), (1.4, -.29, .372), (2.4, -.29, .372), (2.55, -.40, .39), (2.75, -.60, .40), (2.86, -.700 - HO, .405)), ln(*up_(.012, -.024, .6900), (.146, -.470, .6980), abs_[3], (.192, -.445, .620), (.246, -.396, .548), (.32, -.345, .52), (.50, -.285, .385), (1.4, -.275, .372), (2.35, -.275, .372), (2.43, -.17, .374), (2.446, .02, .376), (2.52, .25, .388), (2.63, .40, .393), (2.75, .60, .40), (2.86, .700 + HO, .405)))
+       ln(*up_(.012, .024, .6900), (.146, -.438, .7000), abs_[2], (.194, -.434, .630), (.240, -.410, .575), (.318, -.33, .578), (.322, 0, .588), (.324, .30, .575), (.345, .335, .52), (.50, .30, .385), (1.4, .29, .372), (2.4, .29, .372), (2.55, .40, .39), (2.75, .60, .40), (2.86, .700 + HO, .405)), ln(*up_(.012, -.024, .6900), (.146, -.470, .6980), abs_[3], (.192, -.445, .620), (.246, -.396, .562), (.322, -.32, .566), (.327, 0, .576), (.329, .29, .563), (.350, .320, .51), (.50, .285, .385), (1.4, .275, .372), (2.35, .275, .372), (2.43, .17, .374), (2.446, -.02, .376), (2.52, -.25, .388), (2.63, -.40, .393), (2.75, -.60, .40), (2.86, -.700 - HO, .405)))
 bl += both(U(fnut((.020, .560, .535), (.894, -.447, 0)), fnut((2.86, .700 + HO, .405), (-.70, -.71, 0))))
 bl += U([fnut(port_(x, y), (0, 0, 1)) for x in (-.012, .012) for y in (-.024, 0, .024)] + [fnut((h, -.4805, .785), (0, -1, 0)) for h in (.198, .148)])
 hose = pipe([(.022, .561, .535), (-.010, .606, .540), hoseb - V(.0350, 0, .004), (-.070, .662, .520), (-.106, .676, .440), (-.108, .681 + HO, .392)], .0050, 6, 3)
-P('brake_lines', 'Brake lines', B_, [(bl, 'steel'), (U([rbox((x, -.2825, .3725), (.012, .024, .011), .003, 6) for x in (1.12, 1.40, 1.85, 2.12)]), 'black'), (both(hose), 'rubber')], ex=(0, 0, .22), fn='Steel tubing that carries hydraulic pressure to all four corners.', note='Routing is estimated.')
-cl_ = [((1.25, -.205, .372), (0, -1, 0), 0), ((.90, -.33, .378), (0, -1, 0), 0), ((2.20, -.14, .366), (0, -1, 0), 0), ((2.36, -.134, .363), (0, 1, 0), 0)] + [((2.6915, s * .6205, .2800), (.83, -s * .558, 0), .0085) for s in q2]      # cable, way to the bolt, height of the plate over the cable
-eq = V(1.700, -.0985, .3655)                                                                 # the equalizer: one pull from the pedal shared between two cables
+P('brake_lines', 'Brake lines', B_, [(bl, 'steel'), (U([rbox((x, .2825, .3725), (.012, .024, .011), .003, 6) for x in (1.12, 1.40, 1.85, 2.12)]), 'black'), (both(hose), 'rubber')], ex=(0, 0, .22), fn='Steel tubing that carries hydraulic pressure to all four corners.', note='Routing is estimated.')
+cl_ = [((1.42, .134, .3650), (0, 1, 0), 0), ((.80, -.358, .3765), (0, -1, 0), 0), ((2.20, .14, .366), (0, 1, 0), 0), ((2.36, .134, .363), (0, -1, 0), 0)] + [((2.6915, s * .6205, .2800), (.83, -s * .558, 0), .0085) for s in q2]      # cable, way to the bolt, height of the plate over the cable
+eq = V(1.700, .0985, .3655)                                                                 # the equalizer: one pull from the pedal shared between two cables
 
 
 def clip(p, u, h):
@@ -506,9 +506,9 @@ def clip(p, u, h):
     return U(cyl(p - t * .007, p + t * .007, .0080, n=8), ext(outline([(q @ (1, 0, 0), q @ (0, 1, 0)) for q in (p + u * a + t * b for a, b in ((0, -.007), (.025, -.007), (.025, .007), (0, .007)))]), p[2] + h - .0015, p[2] + h + .0015, 'xy') - cyl(p + u * .0165 - V(0, 0, .01), p + u * .0165 + V(0, 0, .02), .0036, n=8))
 
 
-# both cables stay left of the exhaust, dip under the beam behind the tank and are clipped under the trailing arms
-P('parking_cable', 'Parking brake cables', B_, [(U(pipe([(.402, -.655, .7212), (.402, -.655, .690), (.407, -.652, .620), (.436, -.638, .555), (.500, -.596, .468), (.55, -.55, .42), (.572, -.528, .4135), (.602, -.496, .3985), (.67, -.463, .387), (.78, -.400, .3775), (.9, -.33, .3775), (1.00, -.2935, .3615), (1.06, -.272, .3615), (1.25, -.205, .372), (1.6, -.10, .3665), (1.7, -.103, .3655), (2.2, -.14, .366), (2.34, -.152, .362), (2.45, -.24, .328), (2.56, -.38, .286), (2.6915, -.6205, .2800), (2.77, -.705 - HO * .6, .298), (2.808, -.7345 - HO, .322)], .005, 6, 3),
-                                                  pipe([(1.7, -.094, .3655), (2.2, -.1245, .366), (2.36, -.134, .363), (2.45, -.15, .328), (2.55, -.08, .286), (2.62, .25, .283), (2.6915, .6205, .2800), (2.77, .705 + HO * .6, .298), (2.808, .7345 + HO, .322)], .005, 6, 3)), 'rubber'),
+# the front cable crosses over the exhaust between converter and resonator; both back cables then run on the passenger side, dip under the beam behind the tank and are clipped under the trailing arms
+P('parking_cable', 'Parking brake cables', B_, [(U(pipe([(.402, -.655, .7212), (.402, -.655, .690), (.407, -.652, .620), (.436, -.638, .555), (.500, -.596, .468), (.55, -.55, .42), (.572, -.528, .4135), (.602, -.496, .3985), (.67, -.463, .387), (.78, -.380, .3775), (.87, -.265, .3700), (.94, -.170, .3600), (1.03, -.085, .3625), (1.13, .010, .3680), (1.25, .100, .3625), (1.36, .135, .3650), (1.55, .125, .3650), (1.7, .103, .3655), (2.2, .14, .366), (2.34, .152, .362), (2.45, .24, .328), (2.56, .38, .286), (2.6915, .6205, .2800), (2.77, .705 + HO * .6, .298), (2.808, .7345 + HO, .322)], .005, 6, 3),
+                                                  pipe([(1.7, .094, .3655), (2.2, .1245, .366), (2.36, .134, .363), (2.45, .15, .328), (2.55, .08, .286), (2.62, -.25, .283), (2.6915, -.6205, .2800), (2.77, -.705 - HO * .6, .298), (2.808, -.7345 - HO, .322)], .005, 6, 3)), 'rubber'),
                                                (U([clip(*c) for c in cl_], rbox(eq, (.040, .034, .011), .003, 6), cyl(eq - V(.050, 0, 0), eq, .0040, n=8), cyl(eq - V(.032, 0, 0), eq - V(.024, 0, 0), .0072, n=6)), 'steel')],
   ex=(0, 0, .16), fn='Pull the rear shoes on mechanically, independent of the hydraulics.', seats={0: [V(*p) + V(*u) * .0165 + V(0, 0, h - .0015) for p, u, h in cl_]})
 
@@ -684,7 +684,7 @@ X('fuel_filler', 'Fuel filler neck', [
     (U(turn([(0, 0), (.0290, 0), (.0290, .0110), (.0265, .0135), (0, .0135)], FM, fd, 18), place(rbox((0, 0, .0190), (.046, .010, .013), .003, 6), FM, frame(fd))), 'plastic')], (.10, .60, .10), fn='Runs from the filler door to the tank.',
   seats={0: [cp[i] + V(.004, .0280, .003) for i in (18, 22)], 1: mouth})
 FEED_ = eport('fuel_connector', (.0105, -.0004, .0942))[0]                 # open end of the connector on the engine's own fuel pipe (blender/lab/fuel.py)
-X('fuel_lines', 'Fuel lines', [(U(pipe([(1.785, .36, .372), (1.71, .21, .374), (1.60, .147, .373), (.62, .147, .381), (.533, .110, .383), (.492, .045, .410), (.455, -.08, .428), (.392, -.150, .462), (.336, -.20, .52), (.3292, -.19, .585), (.312, -.17, .6954), *[(x, y + SLIP * w, z) for x, y, z, w in ((.28, -.18, .7363, .2), (.21, -.19, .7578, .5), (.12, -.205, .76, .8), (.02, -.21, .765, 1), (-.03, -.195, .7665, 1))], FEED_ + (0, -.024, 0), FEED_], .0042, 7, 3), pipe([(1.795, .35, .372), (1.73, .195, .374), (1.60, .135, .373), (.63, .135, .381), (.562, .094, .383), (.508, .040, .416), (.470, -.08, .452), (.398, -.135, .497), (.337, -.180, .541), (.3285, -.177, .585), (.305, -.145, .72)], .0034, 6, 3)), 'steel')], (0, 0, .25), fn='Carry fuel forward to the injectors and vapor back.', note='Routing is estimated.')
+X('fuel_lines', 'Fuel lines', [(U(pipe([(1.785, -.36, .372), (1.71, -.21, .376), (1.60, -.147, .3775), (.62, -.147, .381), (.548, -.160, .384), (.500, -.175, .404), (.455, -.182, .428), (.392, -.190, .462), (.336, -.20, .52), (.3292, -.19, .585), (.312, -.17, .6954), *[(x, y + SLIP * w, z) for x, y, z, w in ((.28, -.18, .7363, .2), (.21, -.19, .7578, .5), (.12, -.205, .76, .8), (.02, -.21, .765, 1), (-.03, -.195, .7665, 1))], FEED_ + (0, -.024, 0), FEED_], .0042, 7, 3), pipe([(1.795, -.35, .372), (1.73, -.195, .376), (1.60, -.135, .3775), (.63, -.135, .381), (.562, -.142, .390), (.512, -.150, .418), (.470, -.155, .452), (.398, -.162, .497), (.337, -.180, .541), (.3285, -.177, .585), (.305, -.145, .72)], .0034, 6, 3)), 'steel')], (0, 0, .25), fn='Carry fuel forward to the injectors and vapor back.', note='Routing is estimated.')
 # canister after Toyota's drawing of 77740-08042: an upright black block with a rimmed foot, its valves and hose ports on top, and a plate with two holes on the driver's side that bolts to two tabs under the floor (body.py)
 KC = V(2.975, .060, .3000)
 kpl = outline([(-.092, -.010), (-.070, -.030), (-.036, -.046), (.036, -.046), (.070, -.030), (.092, -.010), (.092, .014), (.072, .030), (.044, .072), (-.044, .072), (-.072, .030), (-.092, .014)], .006)
@@ -704,6 +704,30 @@ X('canister', 'Charcoal canister', [
        [turn([(.0092, .0120), (.0108, .0120), (.0108, .0180), (.0092, .0180)], q, (1, 0, 0), 18) for q in kport]), 'steel')],
   (.0, .30, .20), fn='Traps fuel vapor and feeds it back to the engine later.', note='Shape after Toyota’s own drawing (77740-08042); it ships in a box of 20.7 x 10.2 x 9.9 inches. Where it hangs under the floor is estimated.', seats={0: [q - V(0, .0025, 0) for q in kbolt], 1: [q + V(.0150, 0, .0108) for q in kport]})
 PARTS['canister']['ways'] = [V(0, -1, 0), V(0, 0, 1)]
+
+# A large photo of the same model shows the fuel door on the driver's side and the tailpipe on the passenger's. Tank, filler, canister and muffler were drawn the other way round: they are turned over here.
+OVER = 2.200                                                                                 # the center pipe leaves the middle behind this point
+
+
+def turned(k, x0=None):
+    p, over = PARTS[k], lambda q: (q[0], -q[1], q[2]) if x0 is None or q[0] > x0 else tuple(q)
+    if x0 is None:
+        p['geo'] = [(mirror(m), t) for m, t in p['geo']]
+    else:
+        lo_, hi_ = box((x0 - 5, 0, 0), (10, 9, 9)), box((x0 + 5, 0, 0), (10, 9, 9))
+        p['geo'] = [((m ^ lo_) + (mirror(m) ^ hi_), t) for m, t in p['geo']]
+    p['ex'] = [p['ex'][0], -p['ex'][1], p['ex'][2]]
+    p['seats'] = {g: [tuple(map(float, over(q))) for q in L] for g, L in p['seats'].items()}
+    if p.get('ways'):
+        flip = lambda w: tuple(float(c) * (1, -1, 1)[i] for i, c in enumerate(w))
+        p['ways'] = {g: flip(w) for g, w in p['ways'].items()} if isinstance(p['ways'], dict) else [flip(w) for w in p['ways']]
+
+
+for k in ('fuel_tank', 'fuel_pump', 'fuel_filler', 'canister', 'muffler'):
+    turned(k)
+turned('center_pipe', OVER)
+PARTS['muffler']['note'] = 'Routing is estimated; that the pipe ends on the passenger side is seen in a photo of the same model.'
+PARTS['fuel_tank']['note'] = 'Shape and position are estimated. It stands on the driver side, where the fuel door is.'
 
 # the cuts above leave slivers: merge everything flatter than a fifth of a millimetre
 for q in PARTS.values():

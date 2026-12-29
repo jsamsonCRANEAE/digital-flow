@@ -4,7 +4,21 @@ import { B, Ba, makeMaterials, addPlace } from './world.js';
 
 const V3 = THREE.Vector3, Q = THREE.Quaternion;
 const AX = [null, new V3(0, 0, -1), new V3(0, 1, 0)];           // Blender Y and Z axes in three.js space
-export const SRC = { meas: 'Measured on a real van', pub: 'Published size', pho: 'Traced from your photo', der: 'Worked out from published numbers', est: 'Estimated by eye' };
+// The file stores surface directions in 8 bits, too coarse for paint and glass, where lamps would mirror as jagged lines. Those carry a finer copy, two numbers on an unfolded octahedron (blender/pack.py)
+function fine(g) {
+  const f = g.attributes._fine, n = f?.count ?? 0, a = new Float32Array(3 * n);
+  if (!f) return;
+  for (let i = 0; i < n; i++) {
+    let x = f.getX(i), y = f.getY(i);
+    const z = 1 - Math.abs(x) - Math.abs(y);
+    if (z < 0) [x, y] = [(1 - Math.abs(y)) * (x < 0 ? -1 : 1), (1 - Math.abs(x)) * (y < 0 ? -1 : 1)];
+    const l = Math.hypot(x, y, z);
+    a[3 * i] = x / l; a[3 * i + 1] = y / l; a[3 * i + 2] = z / l;
+  }
+  g.deleteAttribute('_fine');
+  g.setAttribute('normal', new THREE.BufferAttribute(a, 3));
+}
+export const SRC = { meas: 'Measured on a real van', pub: 'Published size', pho: 'Measured in photos', der: 'Worked out from published numbers', est: 'Estimated by eye' };
 export const SRC_COL = { meas: '#1f8f4d', pub: '#2563c9', pho: '#7a4fd0', der: '#2aa7b8', est: '#cdb891' };
 const RANK = { 'Glass & lights': 0, Body: 0, Wheels: .1, Interior: .35, Electrical: .55, Cooling: .55, Brakes: .3, 'Fuel & exhaust': .5, 'Suspension & steering': .4, Transmission: .75, Engine: .8 };
 const ease = t => t * t * (3 - 2 * t);
@@ -56,6 +70,7 @@ export class Van {
       for (const m of list) {
         const rel = inv.clone().multiply(m.matrixWorld);
         const base = this.mats[m.material.name];
+        fine(m.geometry);
         const q = new THREE.Mesh(m.geometry, base);
         q.matrixAutoUpdate = false;
         q.matrix.copy(rel);
@@ -292,7 +307,7 @@ export class Van {
   // Gas struts telescope: the tube stays aimed at the hatch end, the rod slides out of it
   struts(h) {
     const p = this.parts.get('hatch_struts');
-    const a = B(3.56, 0, 1.43), b0 = B(3.695, 0, .97), b1 = b0.clone().sub(h.p).applyQuaternion(h.q).add(h.p);
+    const [a, b0] = this.data.strut.map(q => B(...q)), b1 = b0.clone().sub(h.p).applyQuaternion(h.q).add(h.p);
     const q = new Q().setFromUnitVectors(b0.clone().sub(a).normalize(), b1.clone().sub(a).normalize());
     p.meshes.forEach(m => {
       m.userData.rest ??= m.matrix.clone();

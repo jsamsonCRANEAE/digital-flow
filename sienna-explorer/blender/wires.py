@@ -80,7 +80,7 @@ def others(ecu):
         ecu_power=(plug('fuse_box'), [], 'engine'),
         speed_sensor=(box('trans_case').mean(0) + np.array(P['trans_case']['size']) * (.36, .05, .22), [], 'engine'),      # behind, over the differential
         purge_valve=(np.array([air[1][0] - .02, air[1][1] - .02, air[0][2] + .10]), [], 'engine'),
-        canister=(np.array([can[1][0] - .03, can[1][1], can[1][2] - .01]), [(2.80, .40, .47), (2.66, .70, .56)], 'body'),
+        canister=(np.array([can[1][0] - .03, can[0][1], can[1][2] - .01]), [(2.80, -.40, .47), (2.66, -.70, .56)], 'body'),
         brake_switch=(np.array([box('pedals')[0][0] + .06, -.37, box('pedals')[1][2] - .05]), [], 'body'))
     return out, ['speed_sensor', 'purge_valve', 'canister', 'brake_switch']
 

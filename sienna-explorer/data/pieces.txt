@@ -21,7 +21,7 @@ quarter_trim_r
 0.1 | Front pillar cover | Hides the windshield pillar.
 0.3 | Center pillar cover | Hides the pillar the front door locks onto.
 1 | Wheel arch cover | Covers the steel housing over the rear wheel.
-0.0 | Side panel | Covers the body side behind the sliding door, with the rear speaker's grille in it.
+0.0,0.4 | Side panel | Covers the body side behind the sliding door, with the rear speaker's grille in it.
 
 dash
 2 | Air ducts | Lead air from the heater unit to the vents and the windshield.
@@ -286,6 +286,7 @@ grille
 0 | Front panel | The painted strip between the headlights.
 
 fender_r
+2 | Corner cover | Black triangle that carries on the line of the window in front of the mirror.
 1 | Lower tan panel | Goes on with the two-tone line of the van.
 0 | Fender | Thin steel, held with bolts so that it can be changed after a scrape.
 
@@ -294,8 +295,8 @@ liner_f_r
 0 | Wheel liner | Keeps stones, water and salt out of the engine bay and off the fender.
 
 door_f_r
-2 | Window seal | Rubber lip that wipes the glass as it goes down.
-3 | Mirror base | Closes the corner of the window. The mirror is bolted through it.
+3 | Key lock | Turns the lock inside the door through a rod.
+2 | Window frame | Black rubber that wipes the glass as it goes down. It also closes the corner where the mirror is bolted on.
 1 | Lower tan panel | Takes the stones that the tire throws up.
 0 | Door | Outer skin, inner panel and frame, welded into one hollow box. Glass, lock and speaker sit inside.
 
@@ -310,7 +311,7 @@ door_f_trim_r
 0 | Trim panel | Clipped round its edge. A sheet behind it keeps water inside the door.
 
 door_s_r
-3 | SIENNA letters | Stuck on, on the lower panel.
+3 | SIENNA letters | Molded into the lower panel; shown apart here.
 2 | Window seal | Closes the gap round the glass.
 1 | Lower tan panel | Goes on with the two-tone line.
 0 | Door | Hollow box like the front door, but it hangs on three rollers.
@@ -336,10 +337,10 @@ roof
 0 | Roof | Keeps the weather out and ties the two body sides together.
 
 side_r
-3 | Fuel door opening | The bowl behind the filler door catches spills and drains them.
-4 | Sliding door track | The rear roller of the sliding door runs in it.
-5 | Wheel arch and lower edge | Black trim where stones hit.
-2 | Glass frame | Holds the rear side glass.
+2 | Sliding door track | The rear roller of the sliding door runs in it. On the driver's side it sits higher, above the fuel door.
+4 | Lower edge | Black trim where stones hit.
+5 | Wheel arch lip | Closes the gap between the panel and the wheel housing.
+3 | Glass frame | Holds the rear side glass.
 1 | Lower tan panel | Goes on with the two-tone line.
 0 | Body side | One large pressing from the windshield pillar to the tail light, spot-welded to the frame behind it.
 
@@ -402,6 +403,7 @@ door_lamp_r
 
 hatch
 1 | License plate | Drawn blank.
+2 | Emblem and names | Chrome letters, glued on.
 0 | Hatch | Outer skin and inner frame. It is heavy with the glass in it, so two gas struts lift it.
 
 hatch_glass
@@ -444,11 +446,13 @@ license_lamp
 0 | Painted bar | Matches the hatch.
 
 hatch_lamp_r
-4,5 | Plug and wires | Tail light, stop light and back-up light each have a wire.
-3 | Studs | Hold the lamp to the hatch from inside.
+7 | Mirror behind the clear window | Throws the white light to the rear.
+5,6 | Plug and wires | Tail light, stop light and back-up light each have a wire.
+4 | Studs | Hold the lamp to the hatch from inside.
 1 | Clear window | The white back-up light shines through it.
 0 | Red lens | Tail and stop light.
-2 | Reflector and housing | Throws the light of the bulbs to the rear.
+2 | Seal | Black rubber round the lens, keeps water out of the hatch.
+3 | Reflector and housing | Throws the light of the bulbs to the rear.
 
 hatch_struts
 2 | Ball studs and clips | The strut turns on these as the hatch swings.
@@ -465,6 +469,7 @@ bumper_r_bar
 
 headlight_r
 = The lens is glued to the housing. Only the bulb is changed. It is shown apart so you can see inside.
+4 | Seal | Black rim that closes the gap to hood and fender.
 0 | Clear lens | Plain, because the shape of the reflector aims the light.
 3 | Bulb | High and low beam in one glass, 60 and 55 watts. Do not touch the glass with bare fingers.
 2 | Reflector | Its steps throw the light onto the road, more to the right than into oncoming eyes.
@@ -474,19 +479,22 @@ turn_signal_r
 = The lens is glued to the housing. Only the bulb is changed.
 0 | Clear lens | Follows the corner of the van.
 3 | Amber shell | Gives the light its color, so that a plain bulb can be used.
-4 | Bright rim | The clear edge round the amber.
+4 | Seal | Black rim that closes the gap to the fender.
 2 | Reflector | Throws the light forward and to the side.
 1 | Housing | One Phillips screw holds the lamp, says the owner's manual.
 
 fog_r
 1 | Lens | Clear front of the lamp.
+3 | Bulb | Sits in the middle of the reflector.
 2 | Reflector | Makes a low, wide beam that stays under the fog.
 0 | Bezel | Fills the opening in the bumper.
 
 taillight_r
+4 | Mirror behind the clear band | Throws the light of its bulb out to the rear.
 0 | Red lens | Tail light, stop light and side reflector.
 1 | Clear band | The window for the lighter part of the lamp.
-2 | Housing | Holds the bulbs and throws their light to the rear and the side.
+2 | Seal | Black rubber round the lens.
+3 | Housing | Holds the bulbs and throws their light to the rear and the side.
 
 stoplight
 0 | Red lens | High up, where the driver behind sees it through the car ahead.

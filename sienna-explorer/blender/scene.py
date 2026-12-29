@@ -6,15 +6,16 @@ import bpy
 import numpy as np
 from mathutils import Vector
 import materials
+from front import DOWN, HATCH_HINGE, STRUT
 
 ROOT = Path(__file__).resolve().parent.parent
 MODS = ['body', 'gearbox', 'engine_van', 'chassis', 'bay', 'interior', 'spare']
 HINGE = {  # pivot, axis, full travel (degrees) or slide vector
-    'hood': dict(p=(.19, 0, 1.03), axis=1, deg=48), 'hatch': dict(p=(3.49, 0, 1.585), axis=1, deg=-84),
+    'hood': dict(p=(.19, 0, 1.03), axis=1, deg=48), 'hatch': dict(p=HATCH_HINGE, axis=1, deg=-84),
     'door_r': dict(p=(.42, .90, .9), axis=2, deg=52), 'door_l': dict(p=(.42, -.90, .9), axis=2, deg=-52),
     'slide_r': dict(p=(0, 0, 0), slide=(1.02, .115, 0)), 'slide_l': dict(p=(0, 0, 0), slide=(1.02, -.115, 0))}
 CTRL = {'explode': (0, 1), 'hood': (0, 1), 'hatch': (0, 1), 'doors': (0, 1), 'slides': (0, 1), 'lift': (0, 1.85)}
-PROP_TIP, PROP_OPEN = Vector((-.715, -.220, .806)), Vector((-.467, .470, 1.500))
+PROP_TIP, PROP_OPEN = Vector((-.715, -.220, .806 - DOWN)), Vector((-.467, .470, 1.500))
 
 
 def load():

@@ -67,7 +67,7 @@ pil -= ext(off(outline(skin.WS_HALF + [(-y, z) for y, z in skin.WS_HALF[::-1]], 
 tower = lambda r, z: cyl((2.79, .545, .485), (2.79, .545, z), r, n=36) ^ box((2.79, .42, .55), (.2, .134, .3))      # the arch bulges over the rear spring's seat
 arch = arch - cyl((2.79, .545, .40), (2.79, .545, .5895), .0695, n=36) + (tower(.0790, .5990) - tower(.0695, .5895))
 neck = catmull([(3.300, .838, .865), (3.26, .80, .82), (3.05, .680, .60), (2.62, .60, .43), (2.40, .52, .33)], 6)      # path of the fuel filler in chassis.py, cap to tank
-hump = lambda r, d: U(pipe(neck[:14] + [-.003, .001, .005], r, 12, smooth=False), cyl((3.281, .8015 - d, .838), (3.281, .90, .838), r + .0235, n=28))      # room for it, right side only
+hump = lambda r, d: U(pipe(neck[:14] + [-.003, .001, .005], r, 12, smooth=False), cyl((3.281, .8015 - d, .838), (3.281, .90, .838), r + .0235, n=28))      # room for it, driver's side only
 loom = lambda r: cyl((3.12, .7446, .7880), (3.32, .7446, .8030), r, n=12)
 cover = ((hump(.0340, .0035) - hump(.0305, 0)) - cyl((2.9, .4, .334), (2.9, 1.0, .334), .424, n=48) - loom(.0125) + (loom(.0145) - loom(.0125) ^ hump(.0340, .0035))) ^ level(.058)        # with a groove for the harness
 SPR = (3.4400, .7450)                                                    # middle of the rear speaker, x and z
@@ -88,7 +88,7 @@ rbrk -= band(.010, .0403)
 rpl = plug((SPR[0] + .0390, gs - .0400, SPR[1] - .0100), (1, 0, 0), (0, 1, 0), .014, .010, .014, 2)
 LR('speaker_r', 'Rear speaker', 'Electrical', [(rbas, 'dark_steel'), (rcone, 'black'), (rmag, 'steel'), (rbrk, 'plastic'), (rpl[0], 'white'), (rpl[1], 'loom')], ex=(0, .30, 1.15), fn='Plays behind the grille in the rear side panel.', note='After Toyota’s own drawings of speaker 86160-08040 and its bracket 86161-08010. Where it sits in the panel is estimated.', seats={0: [V(*q) for q in r3], 1: [(SPR[0] + .0550, gs - .0400, SPR[1] - .0100)], 2: [V(*q) - V(0, .0027, 0) for q in rfoot]})
 for s, n in ((1, 'right'), (-1, 'left')):
-    qg = [U(qtrim, pil), arch] if s < 0 else [U(qtrim - hump(.0305, 0), pil, cover), arch - hump(.0303, 0)]      # a hair apart, so that they stay two pieces
+    qg = [U(qtrim, pil), arch] if s > 0 else [U(qtrim - hump(.0305, 0), pil, cover), arch - hump(.0303, 0)]      # a hair apart, so that they stay two pieces
     P('quarter_trim_' + n[0], 'Rear side trim and pillar covers, ' + n, I, [(m if s > 0 else mirror(m), 'trim_tan') for m in qg], ex=(0, .52 * s, .85), fn='Panels that hide the pillars, wheel arch and wiring.')
 
 # ---- dashboard --------------------------------------------------------------------------------------------------
@@ -515,9 +515,10 @@ mir = join(sbox((.9470, 0, 1.445), (.034, .234, .061), .015), sbox((.932, 0, 1.4
 mir = lite(cast(mir, h=.0024, tol=.0003), 420) - rbox((.9655, 0, 1.445), (.010, .2225, .0505), .0035)
 wn = V(.4226, 0, -.9063)                                         # square to the windshield, pointing into the cabin
 wp = V(.9315, 0, 1.5190)
+wdz = wn * (.0122 + float(skin.value(wp[None])[0]))                    # from there to the inner face of the glass
 mnt = U(turn([(0, -.0044), (.0155, -.0044), (.0155, .0035), (.0125, .0070), (0, .0070)], wp, wn, 22), hull(rbox(wp + V(-.002, 0, -.0115), (.018, .022, .014), .003, 6), rbox(wp + V(-.004, 0, -.0205), (.013, .018, .006), .0025, 6)))
 stm = U(ball((.9235, 0, 1.4965), .0088, 16), cyl((.9235, 0, 1.4965), (.9150, 0, 1.4590), .0052, n=14), ball((.9130, 0, 1.4530), .0105, 16))
-N('rear_mirror', 'Rearview mirror', [(mir, 'black', 0), (U(mnt, stm), 'black'), (rbox((.9615, 0, 1.445), (.0030, .2215, .0495), .001), 'mirror'), (hull(rbox((.952, 0, 1.4145), (.007, .026, .006), .002, 6), rbox((.955, 0, 1.4065), (.004, .020, .008), .0018, 6)), 'plastic')], (-.10, 0, 2.3), fn='Interior mirror, bonded to the glass or roof.', seats={0: [(wp[0] + .007, 0, wp[2] - .0115)]})
+N('rear_mirror', 'Rearview mirror', [(q[0].translate(wdz), *q[1:]) for q in [(mir, 'black', 0), (U(mnt, stm), 'black'), (rbox((.9615, 0, 1.445), (.0030, .2215, .0495), .001), 'mirror'), (hull(rbox((.952, 0, 1.4145), (.007, .026, .006), .002, 6), rbox((.955, 0, 1.4065), (.004, .020, .008), .0018, 6)), 'plastic')]], (-.10, 0, 2.3), fn='Interior mirror, bonded to the glass or roof.', seats={0: [(wp[0] + .007, 0, wp[2] - .0115)]})
 Vr = rot('y', 14)
 vo = outline([(-.080, -.170), (.074, -.166), (.080, -.150), (.080, .150), (.070, .168), (-.050, .170), (-.054, .148), (-.078, .146), (-.078, -.128), (-.060, -.130), (-.060, -.150), (-.080, -.152)], .007)
 vis = U(ext(vo, -.0035, .0035, 'xy'), ext(off(vo, -.0035), -.0065, .0065, 'xy'), ext(off(vo, -.0075), -.0080, .0080, 'xy'))

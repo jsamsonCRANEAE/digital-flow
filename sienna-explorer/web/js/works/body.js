@@ -145,7 +145,7 @@ export const BODY = [
     solid: ['hatch', 'hatch_glass', 'hatch_trim', 'hatch_lock', 'hatch_lamp_r', 'hatch_lamp_l', 'rear_wiper', 'license_lamp', 'stoplight'], split: ['hatch_struts'], ghost: ['body_shell', 'side_r', 'side_l', 'roof', 'bumper_r'],
     inputs: [{ k: 'v', type: 'range', name: 'Open the hatch', min: 0, max: 1, auto: .25, say: v => v < .01 ? 'Shut' : v > .99 ? 'Open' : `${Math.round(v * 100)}%` }],
     pose(r, s) {
-      const h = s.van.data.hinges.hatch, a = h.deg * Math.PI / 180 * ease(s.v), ax = h.axis === 1 ? RIGHT : UP, lo = [3.56, 0, 1.43], hi = [3.695, 0, .97], hi1 = turned(hi, h.p, ax, a);
+      const h = s.van.data.hinges.hatch, a = h.deg * Math.PI / 180 * ease(s.v), ax = h.axis === 1 ? RIGHT : UP, [lo, hi] = s.van.data.strut, hi1 = turned(hi, h.p, ax, a);
       for (const k of ['hatch', 'hatch_glass', 'hatch_trim', 'hatch_lock', 'hatch_lamp_r', 'hatch_lamp_l', 'rear_wiper', 'license_lamp', 'stoplight']) r.p(k).turn(h.p, ax, a);
       for (const b of r.find('hatch_struts', () => true)) { const c = b.mat === 'chrome' ? [hi, hi1] : [lo, lo], q = [Math.atan2(hi[2] - lo[2], hi[0] - lo[0]), Math.atan2(hi1[2] - lo[2], hi1[0] - lo[0])]; b.grip.turn(c[0], [0, -1, 0], q[1] - q[0]).move(sub(c[1], c[0])); }
       s.len = D(lo, hi1);
@@ -278,15 +278,15 @@ export const BODY = [
     tell: s => s.id === 'visors' ? (s.a > .6 ? 'Down against low sun. Unclip one end and it swings to the side window.' : 'Folded up under the headliner.') : s.n ? 'Night: the glass is a slight wedge. Tilted, only the weak reflection of its front face reaches you, and headlights no longer blind.' : s.f > .1 ? 'It gives way when something hits it, in either direction.' : 'Set the side mirrors so that you only just see your own van. The blind spot gets smaller.'
   },
   {
-    for: ['glovebox', 'console', 'fuel_door', 'fuel_filler'], name: 'Flap and lock', dir: s => s.id.startsWith('fuel') ? [.5, 1, .3] : [1, .2, .35],
+    for: ['glovebox', 'console', 'fuel_door', 'fuel_filler'], name: 'Flap and lock', dir: s => s.id.startsWith('fuel') ? [.5, -1, .3] : [1, .2, .35],
     about: 'A door on a hinge, held by a small catch.',
-    split: s => s.id.startsWith('fuel') ? ['fuel_door', 'fuel_filler'] : [s.id], ghost: s => s.id.startsWith('fuel') ? ['side_r', 'fuel_tank'] : ['dash', 'dash_beam', 'hvac'],
+    split: s => s.id.startsWith('fuel') ? ['fuel_door', 'fuel_filler'] : [s.id], ghost: s => s.id.startsWith('fuel') ? ['side_l', 'fuel_tank'] : ['dash', 'dash_beam', 'hvac'],
     inputs: s => [{ k: 'v', type: 'range', name: s.id === 'console' ? 'Lift out the mat' : 'Open it', min: 0, max: 1, auto: .4, say: v => v < .01 ? 'Shut' : v > .99 ? 'Open' : `${Math.round(v * 100)}%` }, ...(s.id.startsWith('fuel') ? [{ k: 'cap', type: 'range', name: 'Unscrew the cap', min: 0, max: 1, auto: .4, go: false, say: v => v < .01 ? 'Tight' : v > .99 ? 'Off' : 'Turning' }] : [])],
     pose(r, s) {
       if (s.id === 'glovebox') { const B = r.box('glovebox'); r.p('glovebox').turn([B.hi[0] - .03, 0, B.lo[2] + .008], RIGHT, 1.05 * ease(s.v)); return; }
       if (s.id === 'console') { r.p('console', 'Rubber mats').move([.02 * s.v, 0, .14 * s.v]); return; }
       const d = r.box('fuel_door'), P = r.parts.get('fuel_filler').pieces.find(p => p.name === 'Cap').bodies[0], a = s.J.paths.fuel_filler[0], n = unitOf(sub(a[0], a[1])), door = Math.max(s.v, s.cap > .01 ? 1 : 0);
-      r.p('fuel_door').turn([d.lo[0] + .006, d.lo[1] + .008, 0], UP, -1.75 * ease(door));
+      r.p('fuel_door').turn([d.lo[0] + .006, d.hi[1] - .008, 0], UP, 1.75 * ease(door));
       r.p('fuel_filler', 'Cap').turn(P.c, n, 6 * s.cap).move(n.map(x => x * (.03 * Math.min(1, s.cap * 1.3) + .16 * ease(clamp(s.cap * 2 - 1)))));
     },
     tell: s => s.id === 'glovebox' ? 'Turn the lock, pull the catch, and the bin swings down with the door.' : s.id === 'console' ? 'The mats lift out for cleaning.' : s.cap > .5 ? 'Off. If it hisses, wait until it stops: that is vapor pressure from the tank.' : s.cap > .01 ? 'A short turn is enough. When you close it, turn until it clicks, or the check engine light may come on.' : s.v > .5 ? 'A lever by the driver’s seat releases the door. A spring pushes it out a little.' : 'Flush with the side.'

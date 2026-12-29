@@ -143,7 +143,7 @@ export function reel(app) {
   const crank = Ba(care.data.wires.crank_sensor[0]), ecu = Ba(care.data.wires.crank_sensor.at(-1)), wire = new THREE.CatmullRomCurve3(care.data.wires.crank_sensor.map(Ba), false, 'centripetal');
   const shots = [
     { d: 5.4, stop: 2.8, cam: { path: rail([[-1.75, -1.15, .52], [-.45, -.45, .66], 50], [[-1.95, -.62, .60], [-.55, -.30, .66], 46]) }, title: { t: '2003 Toyota Sienna', s: 'A reference model, part by part', at: 1.1 } },
-    { d: 5.2, stop: 4, clear: true, cam: { path: rail([[-4.3, -3.0, .85], [1.0, 0, .78], 32], [[-3.2, -3.9, 1.05], [1.2, 0, .78], 30]) }, cap: { t: 'Shape and color from the real van', s: 'Traced from the owner’s photo, held to the published outside sizes.' } },
+    { d: 5.2, stop: 4, clear: true, cam: { path: rail([[-4.3, -3.0, .85], [1.0, 0, .78], 32], [[-3.2, -3.9, 1.05], [1.2, 0, .78], 30]) }, cap: { t: 'Shape and color from the real van', s: 'Measured in photos of the same model, held to the published length.' } },
     {
       d: 6, clear: true, style: 'cad', cam: { path: rail([[1.62, -17, .52], [1.62, 0, .52], 80], [[1.62, -17, .52], [1.62, 0, .52], 86]) }, cap: { t: 'Outside sizes as published', s: 'Length, wheelbase and height, in millimeters.' },
       dims: [{ a: B(long.min.x, 0, .42), b: B(long.max.x, 0, .42), o: new V3(0, -.86, 0), t: '4,930', at: .5 }, { a: B(0, -.8, .334), b: B(2.9, -.8, .334), o: new V3(0, -.50, 0), t: '2,900', at: 1.1 }, { a: B(3.7, -.56, 0), b: B(3.7, -.56, van.box(['roof_rail_l']).max.y), o: B(.62, 0, 0), t: '1,710', at: 1.7 }]

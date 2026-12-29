@@ -16,3 +16,7 @@ winch = U(box((3.360, wy, .3958), (.150, .104, .0026)), [M.batch_hull([box((3.35
 wound = U([cyl((wx, wy + y, .3726), (wx, wy + y + .0062, .3726), .0168, n=14) for y in (-.0225, -.0095, .0035, .0165)], cyl((wx, wy - .0260, .3726), (wx, wy + .0260, .3726), .0150, n=12))
 P('spare_carrier', 'Spare wheel carrier', 'Wheels', [(U(up(winch), dish), 'dark_steel'), (U(up(wound), cyl((3.364, wy, .3746 + UPZ), (3.360, wy, .3060), .0022, n=6), cyl((3.36, wy, .3080), (3.36, wy, .3260), .0062, n=10), up(cyl((3.384, wy + .0110, .3776), (3.432, wy + .0110, .3776), .0085, n=12) - cyl((3.40, wy + .0110, .3776), (3.44, wy + .0110, .3776), .0060, n=6))), 'steel')], ex=(.55, .35, .16), fn='Winch, cable and hook that hold the spare up.',
   seats={0: [(3.300, wy + s * .036, .3945 + UPZ) for s in (-1, 1)]})
+for k in ('spare', 'spare_carrier'):                          # with the fuel tank and the muffler (chassis.py)
+    p_ = PARTS[k]
+    p_['geo'], p_['ex'] = [(mirror(m), t) for m, t in p_['geo']], [p_['ex'][0], -p_['ex'][1], p_['ex'][2]]
+    p_['seats'] = {g: [(x, -y, z) for x, y, z in L] for g, L in p_['seats'].items()}

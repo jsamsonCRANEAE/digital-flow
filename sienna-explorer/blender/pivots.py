@@ -49,12 +49,14 @@ def main():
     import front
     bo, it, gb, ev, ch, ba, sp = m.values()
     van = lambda x, z, d: gb.van(gb.Q(x, z, d))
+    up, over = lambda q: np.asarray(q, float) + [0, 0, ba.WUP], lambda q: np.asarray(q, float) * [1, -1, 1]      # the wiper linkage was lifted, the back wiper is drawn as its mirror image
+    lo_ = front.DOWN
     J = dict(
-        wiper=dict(crank=[ba.GX, ba.GY, 1.0328], a=ba.PA, b=ba.PB, ja=ba.ja, jb=ba.jb, jc=ba.jc, tips=[ba.wl[1], ba.wr[1]]),
-        rear_wiper=dict(shaft=bo.wq, axis=bo.wF[:, 2], motor=bo.in_(0, 0, .09), motor_axis=bo.wmF[:, 2], crank=bo.crankp, lever=bo.leverp, nozzle=bo.nq, nozzle_out=bo.nF[:, 2], glass=[bo.on_hatch(y, 1.25)[0] for y in (-.3, 0, .3)]),
+        wiper=dict(crank=up([ba.GX, ba.GY, 1.0328]), a=up(ba.PA), b=up(ba.PB), ja=up(ba.ja), jb=up(ba.jb), jc=up(ba.jc), tips=[ba.wl[1], ba.wr[1]]),
+        rear_wiper=dict(shaft=over(bo.wq), axis=-over(bo.wF[:, 2]), motor=over(bo.in_(0, 0, .09)), motor_axis=-over(bo.wmF[:, 2]), crank=over(bo.crankp), lever=over(bo.leverp), nozzle=bo.nq, nozzle_out=bo.nF[:, 2], glass=[bo.on_hatch(y, 1.25)[0] for y in (-.3, 0, .3)]),
         window=dict(pivot=bo.dp(*bo.RP, .04), mid=bo.dp(*bo.MID, .03), top1=bo.dp(*bo.TOP1, .0165), top2=bo.dp(*bo.TOP2, .0165), low=bo.dp(*bo.LOW, .04), motor=bo.dp(*bo.RM_, .04)),
         lock=dict(claw=bo.dp(1.5560, bo.LOCK[1] - .0040, .0255), loop=bo.dp(1.5560, bo.LOCK[1], .0410), handle=bo.dp(.7350, .925, .0746)),
-        hatch=dict(pivot=[3.49, 0, 1.585]), hood=dict(claw=[bo.LX - .0045, .0165, .7315], pawl=[bo.LX - .0045, -.0205, .7270], catch=[bo.LX - .0045, .0345, .7330]),
+        hatch=dict(pivot=front.HATCH_HINGE), hood=dict(claw=[bo.LX - .0045, .0165, .7315 - lo_], pawl=[bo.LX - .0045, -.0205, .7270 - lo_], catch=[bo.LX - .0045, .0345, .7330 - lo_]),
         pedal=dict(brake=it.BP, gas=it.GP, rod=[.499, it.BP[1], .795], park=[it.QP[0], it.QY, it.QP[2]], pawl=[.4300, it.QY, .8390], sweep=it.V(.541, -.388, .553), gas_pad=[.555, -.245, .545]),
         column=dict(wheel=it.SC, axis=it.sd, joint=front.COL, shaft=front.SHAFT, low=front.LOWJ, pinion=front.T0, tower=front.TOWER),
         shifter=dict(a=it.arc_((.031, .012, -.232)), b=it.arc_((.031, .012, -.146)), end=it.swv),
@@ -63,7 +65,9 @@ def main():
         wheel={k: [x, y, ch.WZ] for k, (x, y, s) in ch.CORNERS.items()}, hub=ch.HO,
         gears=dict(top=van(*gb.CK, 200), counter=van(*gb.KS, 200), diff=van(*gb.DF, 99), axis=gb.WAY @ gb.V(0, 1, 0), teeth=dict(front=[39, 71], rear=[37, 85], over=[27, 75], counter=[gb.ND, gb.NV], final=[gb.NR, gb.NG])),
         jack=dict(mid=[it.JX, it.JY, it.JZ], links=[[list(p), list(q)] for p, q, *_ in it.LK]),
-        fan=[[ba.FX_, s * .1755, float(ba.fz_)] for s in (-1, 1)], abs=ba.ab(0, 0, 0), booster=ba.bv(0), master=[ba.mv(.0), ba.mv(.137)])
+        fan=[[ba.FX_, s * .1755, float(ba.fz_) - lo_] for s in (-1, 1)], abs=ba.ab(0, 0, 0), booster=ba.bv(0), master=[ba.mv(.0), ba.mv(.137)])
+    # parts that were moved after they were drawn: their center lines go with them
+    after = {'fuel_filler': over, 'muffler': over, 'center_pipe': lambda p: np.where((p[:, :1] > ch.OVER), p * [1, -1, 1], p), **{k: front.droop for k in ('hose_upper', 'hose_lower', 'cooler_lines', 'ac_lines')}}
     paths, solids = {}, {}
     for pid in PIPED:
         V = np.vstack([np.asarray(q.to_mesh().vert_properties)[:, :3] for q, _ in PARTS[pid]['geo']])
@@ -73,6 +77,7 @@ def main():
         for mod, p, r, smooth in swept:
             if mod not in (PARTS[pid]['mod'], 'geo') and not (pid in ('brake_lines',) and mod == 'chassis') or len(p) < 2:
                 continue
+            p = after.get(pid, lambda v: v)(p)
             if (p.min(0) < lo).any() or (p.max(0) > hi).any() or np.linalg.norm(np.diff(p, axis=0), axis=1).sum() < .06:
                 continue
             q = geo.catmull(p, 6) if smooth and len(p) > 2 else p

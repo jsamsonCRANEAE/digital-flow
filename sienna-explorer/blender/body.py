@@ -1,10 +1,10 @@
 from registry import *
 from hardware import *
 from cast import *
-from front import FB, RB_, SHAFT, TOE
+from front import FB, HATCH_HINGE, RB_, SHAFT, STRUT, TOE, lower
 from interior import hull, lite, neck
 import skin
-from skin import band, level, R_ARCH, WHEELBASE
+from skin import band, level, WHEELBASE
 
 G = .0024          # half a shut line
 SIDE_Y = (.30, 1.10)
@@ -31,43 +31,58 @@ frontv = lambda pts, a, b, r=.01, d=0.: ext(off(outline(pts, r), d) if d else ou
 topv = lambda pts, a, b, r=.02, d=0.: ext(off(outline(pts, r), d) if d else outline(pts, r), a, b, 'xy')
 sym = lambda half: half + [(-y, z) for y, z in half[::-1]]
 symx = lambda half: half + [(x, -y) for x, y in half[::-1]]
+once = lambda half: half + [(x, -y) for x, y in half[::-1] if y > 0]           # the same, for outlines that are rounded afterwards: no point twice
 
-# ---- shut lines, traced from the owner's reference photo (see data/reference_trace.json) ------------------------
-B_CUT = [(1.480, 1.600), (1.504, 1.437), (1.548, 1.207), (1.598, .977), (1.629, .797), (1.622, .619), (1.569, .370), (1.556, .326)]
-DOOR_F = [(.488, .326), (.436, .42), (.397, .56), (.390, .70), (.397, .82), (.418, .94), (.442, 1.048), (.520, 1.225), (.640, 1.335),
-          (.780, 1.430), (.98, 1.540), (1.16, 1.588)] + B_CUT
-DLO_F = [(.476, 1.092), (.571, 1.236), (.680, 1.316), (.788, 1.389), (1.016, 1.512), (1.211, 1.546), (1.418, 1.560), (1.453, 1.438), (1.495, 1.208), (1.480, 1.108), (.905, 1.084)]
-WIN_F = soft([(.690, 1.090), (.690, 1.322), (.80, 1.394), (1.016, 1.512), (1.211, 1.548), (1.418, 1.560), (1.453, 1.438), (1.495, 1.208), (1.480, 1.108), (.905, 1.086)], .035)
-SAIL_F = [(.476, 1.092), (.571, 1.236), (.678, 1.312), (.678, 1.090)]
-DOOR_S = [(x + .0070, z) for x, z in B_CUT[::-1]] + [(1.94, 1.616), (2.537, 1.608), (2.597, 1.413), (2.658, 1.259), (2.692, 1.120), (2.712, .96), (2.706, .80), (2.668, .70), (2.600, .615), (2.530, .50), (2.480, .40), (2.455, .326)]
-WIN_S = [(1.617, 1.582), (1.673, 1.384), (1.740, 1.169), (1.845, 1.108), (2.228, 1.121), (2.678, 1.149), (2.648, 1.259), (2.587, 1.413), (2.522, 1.584), (1.941, 1.594)]
-WIN_S = soft(WIN_S, .05)
-WIN_Q = [(2.543, 1.584), (2.608, 1.413), (2.669, 1.259), (2.699, 1.150), (3.104, 1.171), (3.404, 1.197), (3.442, 1.231), (3.369, 1.362), (3.242, 1.521), (3.145, 1.557)]
-WIN_Q = soft(WIN_Q, .05)
-TAN_LINE = [(-1.3, .588), (-.88, .592), (-.65, .614), (-.31, .628), (.37, .594), (1.06, .598), (1.57, .612), (2.11, .620), (2.61, .630), (3.19, .670), (3.65, .662), (4.4, .662)]
-SILL_Z = .324
-HOOD = symx([(-1.0, 0), (-.985, .30), (-.94, .43), (-.835, .480), (-.66, .600), (-.48, .688), (-.07, .730), (.10, .738), (.222, .706), (.180, .60), (.142, .35), (.126, 0)])
-HOOD_Z = .779
-COWL = symx([(.129, 0), (.145, .35), (.183, .60), (.224, .704), (.345, .715), (.300, .60), (.245, .35), (.215, 0)])
+# ---- shut lines, windows and lamps, traced in large photos of 2001 to 2003 vans and laid on the skin (data/body_shape.json, see skin.py)
+LN = skin.LINES
+every = lambda k, n=2: LN[k][::n]
+xz_ = lambda k, n=2: [(x, z) for x, _, z in LN[k][::n]]
+mid = lambda k, x: float(np.interp(x, *np.array(LN[k]).T))              # height of a line that runs along the van
+B_CUT = [q for q in every('cut_middle') if q[1] > .326]
+REAR_CUT = [q for q in every('cut_rear') if q[1] < 1.60]
+SILL = [q for q in every('sill', 6) if .56 < q[0] < 2.40]
+A_SIDE = [(x - .030, z + .040) for x, _, z in LN['windshield_side'][::6] if z > 1.235][::-1]        # beyond the pillar: the door reaches to the windshield
+DOOR_F = [q for q in every('cut_front') if .326 < q[1] < 1.235] + A_SIDE + [(.93, 1.58)] + [q for q in every('door_top') if .99 < q[0] < 1.50] + B_CUT[::-1] + [q for q in SILL[::-1] if q[0] < 1.54]
+WIN_F = every('window_front')                                            # outer edge of the black frame round glass and mirror triangle
+SAIL = (.518, .534)                                                      # upright bar between the glass and the triangle that carries the mirror
+ROOF_Z = [q for q in every('door_top') if q[0] > 1.55]
+DOOR_S = [(x + .0070, z) for x, z in B_CUT] + ROOF_Z + [(2.545, 1.645)] + REAR_CUT[::-1] + [q for q in SILL[::-1] if q[0] > 1.60]
+BAND = every('window_rear')                                              # one dark band of glass over the sliding door and the rear quarter
+TAN_LINE = [(-1.3, .600)] + [q for q in every('two_tone', 3) if -.86 < q[0] < 3.62] + [(4.4, .662)]
+SILL_Z = .322
+HOOD = symx([(-.7955, 0), (-.7945, .07), (-.7905, .14), (-.7850, .201), (-.7770, .263), (-.7665, .322), (-.7580, .373), (-.7530, .424), (-.7370, .472), (-.7050, .512), (-.6790, .540), (-.6520, .580), (-.6250, .622), (-.6070, .662), (-.6000, .694),
+             (-.55, .694), (-.456, .7050), (-.38, .7120), (-.30, .7110), (-.15, .7120), (-.02, .730), (.06, .736), (.115, .729), (.1450, .708), (.1500, .665), (.1470, .614), (.1405, .523), (.1375, .427), (.1345, .328), (.1325, .15), (.1320, 0)])
+HOOD_Z = .735
+COWL = symx([(.1350, 0), (.1355, .15), (.1375, .33), (.1405, .43), (.1435, .525), (.1500, .62), (.1560, .685), (.215, .735), (.345, .735), (.300, .60), (.245, .35), (.215, 0)])
 WSHIELD = sym(skin.WS_HALF)
-HATCH = sym([(0, .692), (.636, .692), (.650, .80), (.645, 1.05), (.622, 1.25), (.585, 1.45), (.545, 1.560), (.30, 1.598), (0, 1.604)])
-WIN_H = sym([(0, 1.112), (.572, 1.124), (.555, 1.28), (.518, 1.42), (.478, 1.490), (0, 1.512)])
-HEADL = [(.497, .655), (.548, .786), (.62, .808), (.711, .825), (.86, .836), (.99, .842), (.99, .690), (.80, .672)]
-TAILL = [(.657, .915), (.660, 1.105), (.80, 1.112), (.95, 1.095), (.95, .925)]
-GRILLE = sym([(0, .624), (.372, .624), (.430, .770), (0, .770)])
-INTAKE = sym([(0, .300), (.530, .306), (.556, .345), (.548, .386), (0, .382)])
-FOG = [(.592, .322), (.606, .392), (.735, .400), (.760, .372), (.735, .330)]
+_side = [(y, z) for _, y, z in LN['hatch_side'][::4]]
+HATCH = sym([(0, .5905), (.50, .5905), (.585, .5960), (.632, .620), (.655, .655), (.667, .70), (.674, .76), (.680, .84), (.684, .91), (.682, 1.0), (.678, 1.06), (.6725, 1.120), (.677, 1.150), (.692, 1.178), (.6995, 1.205)] + [q for q in _side if 1.22 < q[1] < 1.53] + [(.592, 1.545), (.578, 1.590), (.572, 1.72), (0, 1.72)])
+HATCH_TOP = [(x, y) for y, x in LN['hatch_top'][::4]]                       # its seam across the roof
+WIN_H = [(y, z) for y, z in every('rear_glass')]
+HEADL, HEAD_N = LN['headlight'], (-.757, .654)                          # the lamp wraps round the corner: its outline is cut straight in from there
+TAILL, TAIL_N = LN['tail_side'], (.835, .550)
+GRILLE = sym([(0, .624), (.330, .624), (.400, .770), (0, .770)])
+INTAKE = sym([(0, .322), (.300, .320), (.440, .326), (.497, .331), (.503, .341), (.470, .376), (.442, .393), (.405, .401), (.340, .400), (.250, .399), (0, .404)])
+FOG = every('fog')
 FX, RX = (-1.3, .0), (3.30, 4.2)
 
-wheel_cut = U([cyl((x, -1.2, .334), (x, -.55, .334), R_ARCH, n=72) for x in (0, WHEELBASE)] +
-              [cyl((x, .55, .334), (x, 1.2, .334), R_ARCH, n=72) for x in (0, WHEELBASE)])
+
+def corner(pts, n, a=-.30, b=.12, d=0.):
+    """Block cut through a corner of the van along n (x, y): pts lie on the skin; a and b are measured along n from their middle; d widens the outline."""
+    n, p = np.array([*n, 0.]) / np.hypot(*n), np.array(pts, float)
+    s, o = np.array([n[1], -n[0], 0.]), np.array([*p[:, :2].mean(0), 0.])
+    c = outline([(float((v - o) @ s), float(v[2])) for v in p])
+    return place(ext(off(c, d) if d else c, a, b, 'xz'), o, np.column_stack([s, n, (0, 0, 1)]))
+
+
+wheel_cut = U([cyl((x, s * .55, z), (x, s * 1.2, z), r, n=96) for x, z, r in skin.ARCH for s in (-1, 1)])
 right = box((1.5, 1.0, .9), (7, 2, 3))
 wide = lambda pts: ext(pts, -1.3, 1.3, 'xz')
 below = wide(TAN_LINE + [(4.4, 0), (-1.3, 0)])                                 # everything under the two-tone line
 above = wide(TAN_LINE + [(4.4, 2.2), (-1.3, 2.2)])
 sill = box((1.5, 0, SILL_Z - .2), (7, 3, .4))
-bumper_f_zone = (below ^ box((-.86, 0, .4), (1.10, 3, 1))) - wheel_cut
-bumper_r_zone = (below ^ box((3.66, 0, .4), (.90, 3, 1))) - wheel_cut
+shelf_f, shelf_r = skin.bumper('f'), skin.bumper('r')
+bumper_f_zone = (U(below, shelf_f) ^ box((-.86, 0, .4), (1.10, 3, 1))) - wheel_cut
 
 paint = band(0, .016)
 both = lambda m: U(m, mirror(m))
@@ -79,17 +94,20 @@ def stamp(c, s, e, k=0):
     a = np.arange(3) == k
     return hull(box(c, np.array(s) - 2 * e * a), box(c, np.array(s) - 2 * e * ~a))
 door_zone = both(U(side(DOOR_F, .03, G * 2), side(DOOR_S, .03, G * 2)))
-hood_zone = topv(HOOD, HOOD_Z - G, 1.3, .02, G * 2) - frontv(sym([(0, 1.3), (1.2, 1.3), (1.2, HOOD_Z), (0, HOOD_Z)]), .4, 1.0)
-cowl_zone = topv(COWL, .95, 1.4, .01, 0)
-ws_zone = frontv(WSHIELD, .10, 1.45, .03, .004)
-hatch_zone = frontv(HATCH, *RX, .03, G * 2)
-grille_zone, head_zone = frontv(GRILLE, *FX, .010), frontv(HEADL, -1.3, -.42, .018) ^ ext([(-1.3, .5), (-1.3, 1), (-.452, 1), (-.462, .842), (-.478, .782), (-.518, .728), (-.590, .692), (-.70, .672), (-.80, .5)], .2, 1.2, 'xz', .02)
-tail_zone = frontv(TAILL, 3.30, 4.2, .014) ^ ext([(3.400, .85), (3.445, .945), (3.545, 1.075), (3.62, 1.2), (4.3, 1.2), (4.3, .85)], .2, 1.2, 'xz', .010)
+hood_zone = topv(HOOD, HOOD_Z - G, 1.3, .006, G * 2) - frontv(sym([(0, 1.3), (1.2, 1.3), (1.2, HOOD_Z), (0, HOOD_Z)]), .4, 1.0)
+cowl_zone = topv(COWL, .95, 1.4, .004, 0)
+ws_zone = frontv(WSHIELD, .10, 1.45, .012, .004)
+cap = lambda e=0.: topv(symx([(x + e, y) for x, y in HATCH_TOP] + [(3.32 + e, 1.2), (4.3, 1.2)]), .3, 1.8, 0)
+hatch_zone = (frontv(HATCH, *RX, .01, G * 2) ^ cap(-G * 2)) - skin.bumper('r', .003)
+bumper_r_zone = (U(below, shelf_r) ^ box((3.66, 0, .4), (.90, 3, 1))) - wheel_cut - hatch_zone
+head_zone = corner(HEADL, HEAD_N)
+tail_zone = corner(TAILL, TAIL_N) - hatch_zone
 
 # ---- hinged and bolted panels -----------------------------------------------------------------------------------
-hood = paint ^ topv(HOOD, HOOD_Z, 1.3, .02)
+hood = (paint ^ topv(HOOD, HOOD_Z, 1.3, .006)) - (band(.0042, .02) ^ (topv(HOOD, HOOD_Z - .01, 1.3) - ext(off(outline(HOOD), -.030), HOOD_Z - .02, 1.4, 'xy')) ^ box((-.78, 0, .8), (.42, 1.44, .3))) - both(corner(HEADL, HEAD_N, d=.0022))      # its front edge is folded thin
 hood_in = (band(.019, .034) ^ topv(HOOD, HOOD_Z + .01, 1.3, .02, -.05)) - U([topv([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], .7, 1.3, .03)
           for x0, x1 in ((-.70, -.42), (-.36, -.06)) for y0, y1 in ((-.56, -.22), (-.17, .17), (.22, .56))])
+hood_in -= U(both(corner(HEADL, HEAD_N, d=.0040)), box((-.80, 0, .8), (.21, 2, .3)), cyl((-.632, .195, .7), (-.632, .195, .9), .052, n=40))      # clear of the lamps, of the support rod and of the radiator's cap
 P('hood', 'Hood', 'Body', [(hood, 'paint'), (hood_in, 'paint_in')], ex=(-.55, 0, 1.75), hinge='hood', pivot=(.19, 0, 1.03),
   src='der', note='Sized to the published length, width and height, then fitted to the owner’s reference photo.', fn='Covers the engine bay. Hinged at the windshield end; the inner frame stops it from fluttering.')
 hf = ext(outline([(.128, .701), (.240, .701), (.240, .727), (.232, .734), (.136, .734), (.128, .727)], .003), .967, .970, 'xy') + ext(outline([(.150, .967), (.226, .967), (.222, .975), (.206, .994), (.194, 1.000), (.182, .997), (.172, .984)], .003), .6985, .7015, 'xz') - U([cyl((x, .7195, .95), (x, .7195, .98), .0036, n=12) for x in (.1475, .2265)])
@@ -117,11 +135,15 @@ clip = rbox((-.7165, -.120, .8015), (.0170, .018, .0175), .003, 6) - box((-.7165
 P('hood_prop', 'Hood support rod', 'Body', [(slim(rod, 460), 'steel'), (slim(U(grom, clip), 220), 'black')],
   ex=(-1.0, 0, .95), pivot=(-.600, .470, .812), tag='prop', src='pho', fn='Holds the hood open during service.', note='The photo shows the rod rising from this corner. Where it clips when stowed is assumed.', seats={0: [(-.7165, -.120, .8102)]})
 
-cover_f = ((band(-.006, .012) ^ bumper_f_zone) - ext(off(skin.level(0).slice(.30), -.10), 0, .32, 'xy') - frontv(INTAKE, *FX, .015) - both(frontv(FOG, *FX, .015)))
-grid = U([box((-.9, 0, z), (1, 2, .008)) for z in (.322, .345, .366)], [box((-.9, y, .345), (1, .010, .2)) for y in np.linspace(-.48, .48, 9)])
-plate_f = rbox((-.9506, 0, .458), (.012, .320, .092), .003)                            # flat pad for the plate; its face ends the van's published length of 4,930
-P('bumper_f', 'Front bumper cover', 'Body', [(cover_f, 'tan'), (band(.014, .024) ^ frontv(INTAKE, *FX, .015, .01) ^ grid, 'black'), (plate_f, 'tan')],
-  ex=(-1.35, 0, 0), src='der', fn='Flexible outer skin. It shapes the airflow; the metal bar behind it takes the load.', note='Overall length matches the published figure; shape and color follow the owner’s reference photo.')
+slit = lambda pts, h=.0036: ext([(x, z + h / 2) for x, z in pts] + [(x, z - h / 2) for x, z in pts[::-1]], -1.2, 1.2, 'xz') ^ band(-.02, .0022)      # shallow groove along a line
+sleeve = lambda pts, a, b, w=.0032, z=FX: band(a, b) ^ (frontv(pts, *z, 0, .0002) - frontv(pts, *z, 0, -w))                                   # wall that makes an opening look as thick as it is
+pad_f = rbox((-.9225, 0, .471), (.035, .330, .102), .004)                              # flat pad for the plate; its face ends the van's published length of 4,930
+cover_f = ((band(0, .013) ^ bumper_f_zone) - ext(off(skin.level(0).slice(.30), -.10), 0, .305, 'xy') - frontv(INTAKE, *FX, 0) - both(frontv(FOG, *FX, 0)))
+cover_f -= (slit([(-1.0, .518)] + [q for q in every('groove_front', 4) if -.90 < q[0] < -.375]) - box((-.92, 0, .52), (.12, .338, .1)))
+cover_f += U(sleeve(INTAKE, .004, .034), both(sleeve(FOG, .004, .030)), both(band(.0060, .0095) ^ frontv(FOG, *FX, 0, .001) ^ box((-.8, .550, .37), (.4, .100, .2))))      # the inner end of the fog lamp's recess runs out flat
+ribs_f = U([band(.0100, .0300) ^ frontv(INTAKE, *FX, 0, .001) ^ box((-.9, y, .36), (.3, .0065, .2)) for y in (-.30, -.15, 0, .15, .30)])                                    # five upright ribs, counted in the photos
+P('bumper_f', 'Front bumper cover', 'Body', [(cover_f, 'tan'), (U(band(.0300, .0335) ^ frontv(INTAKE, *FX, 0, .004), ribs_f) - U([box((-.9, 0, z), (.3, .80, .0050)) for z in (.342, .354, .366, .378)]) + ribs_f + (band(.0350, .0365) ^ frontv(INTAKE, *FX, 0, .003)), 'black'), (pad_f - level(.011), 'tan')],
+  ex=(-1.35, 0, 0), src='pho', fn='Flexible outer skin. It shapes the airflow; the metal bar behind it takes the load.', note='Shape, groove, openings and the pad for the plate are measured in large photos of the same model; the overall length is the published one.')
 def beam(front, back, z0, z1, wall=.0026):
     """Rolled bumper beam: two closed cells with a groove along the face, open ends, height drawn in where it meets the body. front and back are (x, y) lines, y rising."""
     e = math.copysign(1, front[2][0] - back[2][0])
@@ -145,8 +167,12 @@ fft, fsp = foot_(-.7740, -1, .505, .505, .072, .104)
 fft += U([ext([(-.773, y - .0015), (-.773, y + .0015), (x, y + .0015), (x, y - .0015)], .480, .530, 'xy') for y, x in ((.474, -.789), (.500, -.784))])
 P('bumper_f_bar', 'Front bumper reinforcement', 'Body', [(slim(fbar + both(fft), 1000), 'steel')],
   ex=(-1.12, 0, 0), fn='Steel beam that spreads a front impact into the two frame rails.', note='Section and brackets are estimated.', seats={0: fsp + [(x, -y, z) for x, y, z in fsp]})
-slots = U([frontv(sym([(0, z - t), (w, z - t), (w + .012, z + t), (0, z + t)]), *FX, .006) for z, w, t in ((.643, .352, .0125), (.699, .378, .013), (.7545, .404, .009))])
-surround = (paint ^ ext([(-1.2, .55), (-1.2, HOOD_Z - .001), (-.60, HOOD_Z - .001), (-.72, .55)], -1, 1, 'xz') ^ above) - both(head_zone) - slots - hood_zone
+SLOTS = [sym([(0, .7585), (.200, .7580), (.345, .7575), (.362, .7600), (.3700, .7700), (.3720, .800), (0, .800)]), sym([(0, .7025), (.180, .7035), (.300, .7055), (.345, .7085), (.362, .7200), (.3740, .7330), (.367, .7375), (.300, .7305), (.120, .7265), (0, .7250)]),
+         sym([(0, .6405), (.120, .6425), (.240, .6465), (.290, .6510), (.322, .6640), (.3400, .6760), (.334, .6795), (.240, .6735), (.120, .6700), (0, .6695)])]      # three slots, measured in the photo
+slots = U([frontv(q, *FX, .0015) for q in SLOTS])
+surround = (paint ^ ext([(-1.2, .55), (-1.2, .845), (-.573, .845), (-.573, .55)], -1, 1, 'xz') ^ above) - both(head_zone) - slots - hood_zone - skin.bumper('f', .0025)
+surround += U([band(.004, .019) ^ (frontv(q, *FX, .0015, .0002) - frontv(q, *FX, .0015, -.0028)) for q in SLOTS]) - hood_zone - both(head_zone)
+grid_g = (band(.0060, .0190) ^ slots ^ U([box((-.8, y, .72), (.3, .0042, .3)) for y in np.arange(-.365, .37, .073)])) - hood_zone
 surround = U([c for c in surround.decompose() if c.volume() > 2e-5])
 
 
@@ -155,20 +181,25 @@ def oval(cy, cz, a, b_, t, n=48):
     return e(0) - e(t)
 
 
-EZ = .704
-emb = oval(0, EZ, .058, .038, .0085) + oval(0, EZ + .0085, .040, .0165, .0065) + oval(0, EZ - .001, .0165, .033, .0065)
+EZ = .7095
+emb = oval(0, EZ, .0610, .0365, .0085) + oval(0, EZ + .0080, .042, .0160, .0065) + oval(0, EZ - .001, .0175, .0315, .0065)
 ex0 = skin.front_x(0, EZ)
 emblem = ext(emb, ex0 - .004, ex0 + .006, 'yz')
-P('grille', 'Grille and front panel', 'Body', [(surround, 'paint'), (band(.018, .030) ^ frontv(GRILLE, *FX, .012), 'black'), (emblem, 'chrome')],
-  ex=(-1.62, 0, .12), src='pho', fn='Lets air reach the radiator.', note='Three slots and the emblem position are read from the owner’s reference photo.')
+P('grille', 'Grille and front panel', 'Body', [(surround, 'paint'), (U((band(.0190, .0300) ^ frontv(GRILLE, *FX, .012)) - hood_zone, grid_g), 'black'), (emblem, 'chrome')],
+  ex=(-1.62, 0, .12), src='pho', fn='Lets air reach the radiator.', note='The three slots, their upright ribs and the emblem are measured in a large photo of the same model.')
 
-fz = side([(-1.0, .55), (-1.0, .80), (-.80, 1.3), (.60, 1.3), (.515, 1.225), (.437, 1.048), (.413, .94), (.392, .82), (.385, .70), (.392, .56), (.431, .42), (.483, SILL_Z), (.20, SILL_Z), (.20, .55)], .0)
-fender = (paint ^ fz) - hood_zone - cowl_zone - ws_zone - wheel_cut - head_zone - bumper_f_zone
-fender -= U(surround, frontv(sym([(0, .55), (.60, .55), (.60, HOOD_Z), (0, HOOD_Z)]), -1.3, -.6))
-fclad = (band(-.004, .012) ^ fz ^ below ^ box((.40, .9, .45), (.40, 1, .5))) - wheel_cut
-LR('fender', 'Front fender', 'Body', [(fender ^ above, 'paint'), (fclad, 'tan')], ex=(-.35, 1.15, .1), src='pho', fn='Bolted outer panel over the front wheel. Replaceable without cutting.')
+CUT_LOW = [q for q in every('cut_front') if SILL_Z < q[1] < 1.262]
+fz = side([(-1.0, .55), (-1.0, .80), (-.80, 1.3), (.3960, 1.306)] + [(x - .0050, z) for x, z in CUT_LOW[::-1]] + [(.20, SILL_Z), (.20, .55)], .0)
+fender = (paint ^ fz) - skin.bumper('f', .0025) - hood_zone - cowl_zone - ws_zone - wheel_cut - head_zone - bumper_f_zone - box((-.873, 0, .7), (.60 + G, 3, .29))
+sail_f = side(WIN_F, 0) ^ fz                                              # the black triangle at the mirror begins on the fender
+fender -= side(WIN_F, 0, .0010)
+fclad = (band(-.0015, .012) ^ fz ^ below ^ box((.40, .9, .45), (.40, 1, .5))) - wheel_cut
+STEP = [(x, z) for x, z in every('step_line', 5)]
+STEP = [(STEP[0][0] - .10, STEP[0][1] - .003)] + STEP + [(STEP[-1][0] + .02, STEP[-1][1] + .001)]
+fclad -= slit(STEP)
+LR('fender', 'Front fender', 'Body', [(fender ^ above, 'paint'), (fclad, 'tan'), (band(-.0010, .010) ^ sail_f, 'black')], ex=(-.35, 1.15, .1), src='pho', fn='Bolted outer panel over the front wheel. Replaceable without cutting.', note='Outline and wheel opening are measured in large photos of the same model.')
 liner = (cyl((0, .60, .334), (0, .885, .334), .402, n=64) - cyl((0, .5, .334), (0, 1.0, .334), .394, n=64)) ^ box((0, .75, .72), (1, .5, .92))
-ring = lambda x: (cyl((x, .6, .334), (x, 1.2, .334), R_ARCH + .030, n=72) - cyl((x, .5, .334), (x, 1.3, .334), R_ARCH + .0005, n=72)) ^ band(.0162, .060) ^ box((x, .9, .75), (1, 1, .86))
+ring = lambda i: (lambda x, z, e: (cyl((x, .6, z), (x, 1.2, z), e + .017, n=96) - cyl((x, .5, z), (x, 1.3, z), e + .0005, n=96)))(*skin.ARCH[i]) ^ band(.0162, .0450) ^ box((skin.ARCH[i][0], .9, .75), (1.1, 1, .86))
 inner = (cyl((0, .600, .334), (0, .604, .334), .402, n=96) - cyl((0, .5, .334), (0, .7, .334), .300, n=96)) ^ box((0, .75, .72), (1, .5, .92))
 liner += inner
 for x0, x1, z0, y in ((-.345, -.222, .5400, .6240), (-.1480, .1000, .6680, .6340)):      # two pockets, for a corner of the battery and for the case of the air cleaner; the tire does not reach that high
@@ -178,16 +209,25 @@ liner -= cyl((.054, .655, .3), (.054, .655, 1.), .100, n=48)                    
 liner ^= skin.level(.0162)                                    # the bumper and sill curve in ahead of and behind the wheel
 LR('liner_f', 'Front wheel liner', 'Body', [(liner + ring(0), 'black')], ex=(-.12, .85, .45), fn='Plastic splash guard between the tire and the engine bay.')
 
-win_f, win_s, win_q = side(WIN_F, .025), side(WIN_S, .04), side(WIN_Q, .035)
-glass = lambda z: band(.005, .0095) ^ z
+gap_line = lambda d: ext([(x + d, z) for x, z in REAR_CUT] + [(REAR_CUT[-1][0] + d - .012, 1.70)] + [(5, 1.70), (5, .3)], *SIDE_Y, 'xz')      # everything behind the seam between the two dark windows
+ahead = box((SAIL[1] - 2, .7, 1), (4, 1.2, 2))                           # everything in front of the glass of the front door
+win_f = side(WIN_F, 0, -.0240) - ahead                                   # glass inside its black frame
+win_s, win_q = side(BAND, 0, -.0010) - gap_line(-.0050), side(BAND, 0, -.0010) ^ gap_line(.0050)
+glass = lambda z, a=.005: band(a, a + .0045) ^ z
 
 
 def cup(x, z):
-    """Round finger recess with a body-color pull across it."""
-    y = float(skin.half_width(np.array(x), np.array(z)))
-    dish = ball((x, y + .100, z), .1185, 72)
-    bar = M.batch_hull([rbox((x - .060, y - .004, z + .005), (.03, .018, .024), .008, 10), rbox((x + .060, y - .004, z + .005), (.03, .018, .024), .008, 10), rbox((x, y + .008, z + .005), (.07, .014, .023), .0065, 10)])
-    return dish, bar
+    """Door handle: a long grip on a plate, with a round hollow behind it for the fingers. x, z: middle of the hollow."""
+    hw = lambda b: float(skin.half_width(np.array(x), np.array(b)))
+    y, lean = hw(z), math.atan2(hw(z - .02) - hw(z + .02), .04)
+    dish = ball((x, y + .103 * math.cos(lean), z + .103 * math.sin(lean)), .1190, 72)
+    R = rot('x', math.degrees(lean))
+    at = lambda u, d, w: V(x, y, z) + R @ V(u, d, w)
+    grip = cut(join(sbox(at(.0080, .0035, .0010), (.2400, .0150, .0470), .0070, R), sbox(at(.0060, .0060, .0010), (.1180, .0190, .0380), .0085, R), k=.008), k=.0015)
+    grip = lite(cast(grip, h=.0025, tol=.0003), 1100)
+    for u in (-.0545, .0665):                                             # the lines where the grip leaves the plate
+        grip -= rbox(at(u, .0150, .0010), (.0013, .0060, .0390), .0004, 3, R=R)
+    return dish, grip, U(cyl(at(.0980, .0060, 0), at(.0980, .0118, 0), .0062, n=24), rbox(at(.0980, .0118, 0), (.0016, .0012, .0075), .0003, 3, R=R))
 
 
 GLY = {'S': [[(.8, .85), (.5, 1), (.15, .85), (.2, .6), (.75, .4), (.8, .15), (.5, 0), (.1, .15)]], 'I': [[(.5, 0), (.5, 1)]], 'E': [[(.85, 0), (.15, 0), (.15, 1), (.85, 1)], [(.15, .5), (.7, .5)]],
@@ -195,16 +235,17 @@ GLY = {'S': [[(.8, .85), (.5, 1), (.15, .85), (.2, .6), (.75, .4), (.8, .15), (.
 
 
 def script(sgn):
+    """The name, pressed into the cladding of the sliding door."""
     out = []
     for i, ch in enumerate('SIENNA'):
         cx = [0, 1.22, 1.62, 2.82, 4.10, 5.38][i]
         for st in GLY[ch]:
             p = []
             for u, v in st:
-                w = (cx + (u if ch != 'I' else .1) + v * .18) * .0405
-                x, z = (2.098 + w if sgn < 0 else 2.405 - w), .519 + v * .034
-                p.append((x, sgn * (float(skin.half_width(np.array(x), np.array(z))) + .0045), z))
-            out.append(pipe(p, .0030, 6, 3, smooth=ch == 'S'))
+                w = (cx + (u if ch != 'I' else .1) + v * .30) * .0612
+                x, z = (2.050 + w if sgn < 0 else 2.446 - w), .5165 + v * .040 + (.004 if sgn < 0 else -.004) * (w - .2)
+                p.append((x, sgn * (float(skin.half_width(np.array(x), np.array(z))) - .0002), z))
+            out.append(pipe(p, .0036, 8, 3, smooth=ch == 'S'))
     return U(out)
 
 
@@ -214,39 +255,37 @@ dp = lambda x, z, d: V(x, float(skin.half_width(np.array(x), np.array(z))) - d, 
 slab = lambda pts, d0, d1, e=.004: band(d0, d1) ^ side(pts, e)                               # sheet that follows the skin, between two depths
 rec = lambda x0, x1, z0, z1: [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
 LIFT = rec(.780, 1.440, 1.028, 1.100)                                  # the glass goes on below the window's edge, down to the lift rail
-LOCK = (1.5480, .8950)
+LOCK = (1.5420, .8950)
 SILL_TOP = .4050                                                       # the inner half of a door ends above the sill and the edge of the floor
 toe_ = [(.30, .30), (.74, .30), (.74, SILL_TOP), (.655, SILL_TOP), (.430, .5200), (.30, .5200)]                                     # and clears the corner of the toe board
-door_in = lambda line, e=0.: side(line, .03, -.0400 - e) - box((1.5, .85, (SILL_TOP + e) / 2), (4, 1, SILL_TOP + e)) - ext(off(outline(toe_), e) if e else outline(toe_), *SIDE_Y, 'xz')      # the inner half steps in from the outer skin, so that it goes into the frame of the body
+roof_in = box((1.6, 0, 1.75), (4, 1.150, .560))                          # the roof between the doors' upper seams
+door_in = lambda line, e=0.: side(line, .03, -.0400 - e) - box((1.6, 0, 1.75), (4, 1.200, .560)) - box((1.5, .85, (SILL_TOP + e) / 2), (4, 1, SILL_TOP + e)) - ext(off(outline(toe_), e) if e else outline(toe_), *SIDE_Y, 'xz')      # the inner half steps in from the outer skin, so that it goes into the frame of the body
 cavity = (slab(DOOR_F, .0040, .0475, .03) ^ door_in(DOOR_F, .0045) ^ box((1, .85, .5), (4, 1, 1.104))) + (band(.0040, .0180) ^ side(DOOR_F, .03, -.040) ^ box((1, .85, .5), (4, 1, 1.104)))
-cavity = cavity - (cyl((1.462, .7, .958), (1.462, 1.1, .958), .088, n=40) ^ band(-.02, .0235)) + slab(LIFT, .0032, .0475)
-cavity += slab(rec(1.5200, 1.5665, .8430, .9470), .0235, .0475) + slab(rec(1.5440, 1.6300, .8870, .9030), .0270, .0520, .002)      # pocket and mouth of the lock
+cavity = cavity - (ext(outline([(1.300, .900), (1.300, .990), (1.350, 1.015), (1.490, 1.015), (1.556, .985), (1.556, .910), (1.490, .880), (1.350, .880)], .02), .7, 1.1, 'xz') ^ band(-.02, .0235)) + slab(LIFT, .0032, .0475)
+cavity += slab(rec(1.5200, 1.5665, .8430, .9470), .0235, .0475) + slab(rec(1.5440, 1.6300, .8870, .9030), .0270, .0520, .002) + slab(rec(1.5300, 1.5665, .8050, .8500), .0235, .0475)      # pocket and mouth of the lock
 cavity += slab(rec(.955, 1.400, .560, .765), .0400, .0520, .04) + slab(rec(.742, .852, .690, .800), .0400, .0520, .02)             # openings in the inner panel, for the hands and for the motor
 for pid, nm, line, win, rr, hx, exx, hg, pv, a, b in (
-        ('door_f', 'Front door', DOOR_F, win_f, .025, (1.462, .958), .55, 'door', (.42, .90, .9), .50, 1.50),
-        ('door_s', 'Sliding door', DOOR_S, win_s, .04, (1.807, .970), 1.15, 'slide', (2.6, .92, .9), 1.70, 2.40)):
-    pts = WIN_F if pid == 'door_f' else WIN_S
-    dish, pull = cup(*hx)
-    zone = side(line, .02, -G) - frontv(WSHIELD, .10, 1.45, .03, .006)
+        ('door_f', 'Front door', DOOR_F, win_f, .025, (1.4180, .9460), .55, 'door', (.42, .90, .9), .50, 1.50),
+        ('door_s', 'Sliding door', DOOR_S, win_s, .04, (1.7620, .9580), 1.15, 'slide', (2.6, .92, .9), 1.70, 2.40)):
+    dish, pull, key = cup(*hx)
+    zone = side(line, .02, -G) - roof_in - frontv(WSHIELD, .10, 1.45, .012, .006)
     shell = (((paint - dish) ^ above) + (band(.014, .0225) ^ side(line, .02, -.012)) + (band(.0220, .05) ^ door_in(line))) ^ zone
-    clad = band(-.004, .012) ^ zone ^ below
-    hole = side(pts, rr, .008)
-    if pid == 'door_f':
-        hole += side(SAIL_F, .008, .004)
-    shell -= hole
+    clad = (band(-.0015, .012) ^ zone ^ below) - slit(STEP)
+    shell -= side(WIN_F, 0, .0010) if pid == 'door_f' else side(BAND, 0, .0012)
     if pid == 'door_f':
         shell -= cavity
         shell -= cyl((SPF[0], .60, SPF[1]), (SPF[0], float(skin.half_width(np.array(SPF[0]), np.array(SPF[1]))) - .0150, SPF[1]), .0700, n=40) + cyl((SPF[0], .60, SPF[1]), (SPF[0], float(skin.half_width(np.array(SPF[0]), np.array(SPF[1]))) - .0440, SPF[1]), .0920, n=40)      # room for the speaker in the door's frame, its rim let in
     pocket = (band(.013, .020) ^ zone ^ cyl((hx[0], .7, hx[1]), (hx[0], 1.1, hx[1]),   .070, n=32))
-    geo = [(U(shell, pocket, pull), 'paint'), (clad, 'tan'), ((band(.0018, .012) ^ zone ^ (side(pts, rr, .0082) - side(pts, rr, -.005))) - (slab(LIFT, .0032, .0475) if pid == 'door_f' else M()), 'black')]
+    frame_ = (band(-.0010, .0120) ^ zone ^ side(WIN_F, 0)) - win_f - (slab(LIFT, .0032, .0475)) if pid == 'door_f' else (band(.0040, .0120) ^ zone ^ (side(BAND, 0) - win_s)) + (band(.0068, .0120) ^ (win_s - side(BAND, 0, -.030)))
+    geo = [(U(shell, pocket, pull), 'paint'), (clad, 'tan'), (frame_, 'black')]
     if pid == 'door_f':
-        geo.append((band(.001, .012) ^ side(SAIL_F, .008, .003), 'black'))
+        geo.append((key, 'steel'))
     fnt = 'Swings on two hinges at the A-pillar.' if pid == 'door_f' else 'Rides on three rollers: top, bottom and the track under the rear side glass.'
-    nt = 'Shut lines, glass and two-tone line traced from the owner’s reference photo.'
+    nt = 'Shut lines, glass, handle and the line between the two colors are measured in two large photos of the same model, one from each side; they agree within a few millimeters.'
     ex_ = (0, exx, 0)
-    P(pid + '_r', nm + ', right', 'Body', geo + ([(script(1), 'chrome')] if pid == 'door_s' else []), src='pho', ex=ex_, hinge=hg + '_r', pivot=pv, fn=fnt, note=nt)
-    P(pid + '_l', nm + ', left', 'Body', [(mirror(m), t) for m, t in geo] + ([(script(-1), 'chrome')] if pid == 'door_s' else []), src='pho', ex=(0, -exx, 0), hinge=hg + '_l', pivot=(pv[0], -pv[1], pv[2]), fn=fnt, note=nt)
-    LR(pid + '_glass', nm + ' glass', 'Glass & lights', [(glass(win + side(rec(.800, 1.420, 1.031, 1.120), .012)) if pid == 'door_f' else glass(win), 'glass' if pid == 'door_f' else 'privacy')], src='pho', ex=(0, exx + .28, .12), hinge=hg, pivot=pv, seats={0: [dp(x, 1.0400, .0128) for x in (.905, 1.265)]} if pid == 'door_f' else None,
+    P(pid + '_r', nm + ', right', 'Body', geo + ([(script(1), 'tan')] if pid == 'door_s' else []), src='pho', ex=ex_, hinge=hg + '_r', pivot=pv, fn=fnt, note=nt)
+    P(pid + '_l', nm + ', left', 'Body', [(mirror(m), t) for m, t in geo] + ([(script(-1), 'tan')] if pid == 'door_s' else []), src='pho', ex=(0, -exx, 0), hinge=hg + '_l', pivot=(pv[0], -pv[1], pv[2]), fn=fnt, note=nt)
+    LR(pid + '_glass', nm + ' glass', 'Glass & lights', [(glass(win + side(rec(.800, 1.420, 1.031, 1.120), .012)) if pid == 'door_f' else glass(win, .0016), 'glass' if pid == 'door_f' else 'privacy')], src='pho', ex=(0, exx + .28, .12), hinge=hg, pivot=pv, seats={0: [dp(x, 1.0400, .0128) for x in (.905, 1.265)]} if pid == 'door_f' else None,
        fn='Tempered side glass.' if pid == 'door_f' else 'Tempered privacy glass in the sliding door.')
     trim = (band(.052, .072) ^ side([(x, min(z, 1.070)) for x, z in line], .02, -.045)) - box((1.5, .85, (SILL_TOP + .004) / 2), (4, 1, SILL_TOP + .004)) - ext(off(outline(toe_), .004), *SIDE_Y, 'xz')
     yi = lambda x, z: float(skin.half_width(np.array(x), np.array(z))) - .0746          # cabin face of the panel
@@ -264,6 +303,7 @@ for pid, nm, line, win, rr, hx, exx, hg, pv, a, b in (
     px, pz, pw = (1.115, .515, .60) if fr else (2.140, .505, .46)
     py = yi(px, pz)
     pkt = (rbox((px, py - .010, pz), (pw, .050, .180), .016, 8) ^ ext(outline([(px - pw / 2, .39), (px + pw / 2, .39), (px + pw / 2, pz + .089), (px + pw * .2, pz + .089), (px - pw * .2, pz + .071), (px - pw / 2, pz + .071)], .012), .7, .9, 'xz')) - rbox((px, py - .010, pz + .040), (pw - .010, .040, .255), .012, 8)
+    pkt ^= level(.0526)                                         # its foot leans in with the door
     ins = band(.070, .0752) ^ side([(m_ - .22, .862), (b - .03, .862), (b - .055, .992), (m_ - .22, .992)] if fr else [(1.90, .862), (2.52, .862), (2.52, .992), (1.90, .992)], .020)
     scr_ = [(x, yi(x, z) - .0030, z) for x, z in (((.535, .800), (1.475, .560), (.880, .705)) if fr else ((1.700, .800), (2.480, .600)))]
     cup_ = U([turn([(0, 0), (.0115, 0), (.0100, .0045), (0, .0045)][::-1], (q[0], q[1] + .0045, q[2]), (0, -1, 0), 18) for q in scr_])
@@ -276,56 +316,77 @@ for pid, nm, line, win, rr, hx, exx, hg, pv, a, b in (
        fn='Padded inner panel with armrest and speaker opening.', note='Layout is estimated.' + (' Both front doors are drawn with the driver’s switches.' if fr else ''), seats={0: scr_, 1: [(x, yi(x, z) - .0005, z) for x, z in (((.505, .640), (.530, .980), (.960, 1.009), (1.400, 1.009), (1.500, .790), (1.460, .460), (.780, .435)) if fr else ((1.690, .620), (1.690, .985), (2.050, 1.009), (2.420, 1.009), (2.610, .840), (2.400, .435), (1.800, .435)))]})
 
 MX, MZ = 0., 0.
-mirror_g = rhull([(.665, .880, 1.066), (.665, 1.005, 1.072), (.665, .880, 1.158), (.665, 1.000, 1.160), (.635, 1.022, 1.095), (.635, 1.020, 1.140), (.580, .900, 1.088), (.590, .985, 1.092), (.585, .900, 1.140), (.595, .983, 1.138), (.555, .862, 1.085), (.555, .862, 1.128)], .026, 12) - box((.73, 1.0, 1.1), (.093, .5, .4)) - rbox((.680, .945, 1.114), (.040, .152, .110), .006)      # hollow behind the glass, so that it can tilt
-stalk = rhull([(.630, .835, 1.052), (.630, .890, 1.060), (.560, .845, 1.052), (.575, .890, 1.075), (.61, .84, 1.10)], .016, 8)
-mglass = rbox((.6800, .945, 1.114), (.004, .146, .104), .002)
-mhold = cyl((.655, .945, 1.114), (.6735, .945, 1.114), .022, n=36)
-up = lambda m: m.translate([0, 0, .042])
-LR('mirror', 'Door mirror', 'Body', [(up(mirror_g), 'paint'), (up(stalk), 'black'), (up(mglass), 'mirror'), (up(mhold), 'plastic')], ex=(0, .92, .20), hinge='door', pivot=(.42, .90, .9), src='pho', fn='Outside mirror, mounted on the door sail panel.')
+shell_m = join(sbox((.6050, .9950, 1.1395), (.1160, .2180, .1400), .0480), sbox((.6000, 1.0050, 1.1400), (.0900, .1900, .1540), .0430), sbox((.6330, .9900, 1.1390), (.0600, .2260, .1500), .0290), k=.030)      # width, height and the round outer end are measured in three photos
+shell_m = join(shell_m, stube([(.5700, .8700, 1.0990), (.5850, .9200, 1.1060), (.6000, .9700, 1.1200)], [.0330, .0370, .0400], 5), k=.030)
+mirror_g = lite(cast(shell_m, h=.0035, tol=.0004), 2600) - rbox((.7000, .9920, 1.1395), (.1000, .2060, .1300), .0300, 12) - box((.7600, 1.0, 1.1), (.1960 - .0000, .6, .5))      # hollow behind the glass, so that it can tilt
+stalk = lite(cast(join(stube([(.5050, .8300, 1.0860), (.5400, .8620, 1.0900), (.5660, .8780, 1.0960)], [.0360, .0340, .0320], 5), sbox((.4820, .8420, 1.0900), (.1040, .0120, .0700), .0055), k=.022), h=.0030, tol=.0004), 900)
+stalk -= level(.0005)
+mglass = rbox((.6560, .9920, 1.1395), (.0040, .1980, .1220), .0018, 3) ^ ext(outline([(.8950, 1.0800), (1.0890, 1.0800), (1.0890, 1.1990), (.8950, 1.1990)], .028), .6, .7, 'yz')
+mhold = cyl((.6460, .9920, 1.1395), (.6535, .9920, 1.1395), .0300, n=36)
+up = lambda m: m
+LR('mirror', 'Door mirror', 'Body', [(up(mirror_g), 'paint'), (up(stalk), 'black'), (up(mglass), 'mirror'), (up(mhold), 'plastic')], ex=(0, .92, .20), hinge='door', pivot=(.42, .90, .9), src='pho', fn='Outside mirror, mounted on the door sail panel.', note='Width, height and outline are measured in three photos of the same model.')
 
 # ---- fixed outer shell ------------------------------------------------------------------------------------------
-outer = paint - door_zone - hood_zone - cowl_zone - ws_zone - hatch_zone - wheel_cut - bumper_f_zone - bumper_r_zone - both(tail_zone) - both(side(WIN_Q, .035, .008))
+outer = paint - door_zone - hood_zone - cowl_zone - ws_zone - hatch_zone - wheel_cut - bumper_f_zone - bumper_r_zone - skin.bumper('r', .0025) - both(tail_zone) - both(side(BAND, 0, .0012)) - frontv(WIN_H, *RX, 0, .0015)
 outer = outer ^ (box((2.4, 0, 1.0), (4.04, 3, 2.2)))
-roof_zone = topv(symx([(.96, 0), (1.00, .30), (1.09, .545), (2.0, .580), (3.0, .570), (3.62, .520), (3.70, 0)]), 1.46, 2.0, .02)
+roof_zone = topv(symx([(.90, 0), (.95, .50), (.985, .634), (1.06, .630), (1.26, .614), (1.54, .596), (1.92, .582), (2.40, .576), (3.10, .580), (3.32, .586), (3.45, .586), (3.45, 0)]), 1.46, 2.0, .01)
 roof = outer ^ roof_zone
-uni = outer - roof_zone - ext(DOOR_F[:7] + [(.30, 1.05), (.30, .2)], -1.3, 1.3, 'xz') - box((1.5, 0, .10), (6, 3, .23))
+uni = outer - roof_zone - ext(CUT_LOW + [(.447, 1.32), (.05, 1.32), (.05, .2), (.51, .2)], -1.3, 1.3, 'xz') - box((1.5, 0, .10), (6, 3, .23))
 clean = lambda m, v=2e-5: U([c for c in m.decompose() if c.volume() > v])
 uni_r = clean(uni ^ right)
 P('roof', 'Roof panel', 'Body', [(roof, 'paint')], ex=(0, 0, 1.75), src='der', fn='Outer roof skin, welded along both side rails.', note='Bare roof sits near 1,665 mm. The published 1,710 mm height matches the photo only with the roof rack included.')
-trk = [(2.716, .956), (2.716, .970), (3.462, 1.021), (3.462, 1.007)]
-track = band(-.0015, .010) ^ side(trk, .003)
-FD = side([(3.24, .80), (3.24, .94), (3.37, .94), (3.37, .80)], .02)
-fuel_door = band(-.001, .003) ^ FD
-fpock = side([(3.24, .80), (3.24, .94), (3.37, .94), (3.37, .80)], .02, -.006)      # opening behind the door, hidden while it is shut
-qclad = clean((band(-.004, .012) ^ below ^ right ^ box((2.62, 1, .5), (.60, 2, .6))) - door_zone - wheel_cut - sill, 1e-6)
-sillp = (band(.004, .018) ^ box((1.47, 1.18, .262), (2.05, .80, SILL_Z * 2 - .524 - .002))) - wheel_cut
-q_geo = [(uni_r ^ above, 'paint'), (qclad, 'tan'), (band(.0018, .012) ^ (side(WIN_Q, .035, .0082) - side(WIN_Q, .035, -.005)), 'black'), (track, 'black'), (sillp, 'black'), (ring(WHEELBASE), 'black')]
+def track_(k):
+    """The slot that carries the sliding door, the seam above it, and the seam from its end to the tail light. The two sides differ: on the driver's side the slot runs 70 mm higher, over the fuel door."""
+    lo, hi, cov = (np.array(LN[f'{n}_{k}']) for n in ('track_low', 'track_top', 'cover'))
+    at = lambda L, x: float(np.interp(x, L[:, 0], L[:, 1])) if x > L[0, 0] else float(L[0, 1])
+    slot = [(x, at(hi, x)) for x in (2.66, 2.9, 3.1, 3.25, 3.366)] + [(x, at(lo, x)) for x in (3.366, 3.25, 3.1, 2.9, 2.66)]
+    seam = [(x, at(cov, x)) for x in np.linspace(2.66, float(cov[-1, 0]) - .02, 14)] + [(3.60, at(cov, 9.))]
+    return slot, seam, [(3.36, at(lo, 3.36) + .0018), (3.55, at(lo, 3.36) + .0030)]
+
+
+FD_ = every('fuel_door')
+FD = side(FD_, 0)
+fuel_door = band(0, .0035) ^ side(FD_, 0, -.0012)
+fpock = U(FD ^ band(-.01, .0050), side(FD_, 0, -.006))                     # opening behind the door, with a narrow ledge round it
+qclad = clean((band(-.0015, .012) ^ below ^ right ^ box((2.62, 1, .5), (.60, 2, .6))) - door_zone - wheel_cut - sill - slit(STEP), 1e-6)
+sillp = (band(.004, .018) ^ box((1.47, 1.18, .262), (2.05, .80, SILL_Z * 2 - .524 - .002))) - wheel_cut - door_zone
+q_geo = {}
+for k in ('right', 'left'):
+    slot, seam, seam2 = track_(k)
+    shell_q = (uni_r ^ above) - side(slot, .004) - slit(seam, .0030) - slit(seam2, .0026) - (fpock if k == 'left' else M())
+    chan = band(.0140, .0225) ^ side(slot, .004, .004)
+    lips = band(.0008, .0160) ^ (side(slot, .004, .0002) - side(slot, .003, -.0030))
+    q_geo[k] = [(shell_q, 'paint'), (qclad, 'tan'), (U(chan, lips) - door_zone, 'black'), (band(.0068, .0120) ^ (side(BAND, 0) - side(BAND, 0, -.030)) ^ gap_line(.0050), 'black'), (sillp, 'black'), (ring(1), 'black')]
 SN = 'One-piece outer side: pillars, roof rail, rocker and rear quarter. The slot below the glass carries the sliding door.'
-QN = 'Window line, sliding-door track and two-tone line traced from the owner’s reference photo.'
-P('side_r', 'Body side and rear quarter, right', 'Body', [(q_geo[0][0] - fpock, 'paint')] + q_geo[1:], src='pho', ex=(0, 1.0, .45), fn=SN, note=QN)
-P('side_l', 'Body side and rear quarter, left', 'Body', [(mirror(m), t) for m, t in q_geo], src='pho', ex=(0, -1.0, .45), fn=SN, note=QN)
+QN = 'Window line, door track, seams and wheel opening are measured in large photos of the same model, each side from its own photo.'
+P('side_r', 'Body side and rear quarter, right', 'Body', q_geo['right'], src='pho', ex=(0, 1.0, .45), fn=SN, note=QN)
+P('side_l', 'Body side and rear quarter, left', 'Body', [(mirror(m), t) for m, t in q_geo['left']], src='pho', ex=(0, -1.0, .45), fn=SN, note=QN)
 fy = lambda x, z, d=0.: float(skin.half_width(np.array(x), np.array(z))) - d
-fin = (band(.003, .0055) ^ side([(3.24, .80), (3.24, .94), (3.37, .94), (3.37, .80)], .02, -.010)) - side([(3.275, .835), (3.275, .905), (3.335, .905), (3.335, .835)], .010)
-fgn = [ext(outline([(3.252, -.0215), (3.258, -.0215), (3.260, -.0125), (3.268, -.0085), (3.290, -.0075), (3.290, -.0040), (3.262, -.0040), (3.252, -.0110)], .0008), z - .0045, z + .0045, 'xy').translate([0, fy(3.27, z), 0]) for z in (.846, .894)]
-fhg = U(fin, fgn, cyl((3.255, fy(3.27, .87, .0190), .838), (3.255, fy(3.27, .87, .0190), .902), .0030, n=12), rbox((3.352, fy(3.352, .870, .0085), .870), (.004, .012, .016), .001, 6) - rbox((3.352, fy(3.352, .870, .0100), .870), (.01, .004, .008), .001, 6))
-flap = coil((3.255, fy(3.27, .87, .0190), .858), (3.255, fy(3.27, .87, .0190), .882), .0036, .0009, 6, 4, 8)
-P('fuel_door', 'Fuel filler door', 'Body', [(fuel_door.simplify(.0001), 'paint'), (slim(fhg, 620), 'paint_in'), (flap, 'steel')], ex=(.1, 1.4, .45), fn='Small hinged flap over the fuel cap.', note='Placed on the passenger side because none is visible on the driver side of the reference photo. Please confirm on the van.')
-LR('quarter_glass', 'Rear quarter glass', 'Glass & lights', [(glass(win_q), 'privacy')], src='pho', ex=(0, 1.25, .42), fn='Fixed or pop-out rear side window, depending on trim.')
-RY = .565
-foot = lambda x0, x1, z0, z1: M.batch_hull([rbox((x0, RY, z0), (.10, .050, .024), .010, 10), rbox((x1, RY - .003, z1), (.06, .034, .026), .010, 10)])
-rail = U(pipe([(1.66, RY, 1.688), (1.80, RY, 1.6955), (2.35, RY, 1.6975), (2.80, RY, 1.690), (2.96, RY, 1.676)], .0125, 12), foot(1.545, 1.690, 1.652, 1.688), foot(3.06, 2.92, 1.640, 1.676), rbox((2.36, RY, 1.676), (.09, .030, .034), .010))
-LR('roof_rail', 'Roof rack rail', 'Body', [(rail, 'black')], src='pho', ex=(0, .12, 2.95), fn='Luggage rail. Its top is the highest point of the van.')
-P('roof_bars', 'Roof rack crossbars', 'Body', [(U([M.batch_hull([rbox((x + dx, 0, 1.694 - .002), (.02, 1.10, .012), .005, 8) for dx in (-.016, .016)]) for x in (1.86, 2.80)]), 'black')], ex=(0, 0, 3.05), fn='Slide along the rails to suit the load.', note='Crossbar positions are estimated.')
-slats = U([box((x0, y, 1.1), (.076, .0062, .4), rot('z', 12 * y)) for y in np.arange(-.672, .68, .0125) for x0 in [.156 + .100 * y * y]])
-tray_z = topv(sym2 := [(.045 - .042 * (y / .70) ** 2, y) for y in np.linspace(-.585, .690, 18)] + [(.226, .690), (.196, .60), (.160, .35), (.146, 0), (.160, -.35), (.180, -.500), (.110, -.585)], .9, 1.4, .004)
+HF, HB, HZ = -.0780, -.0110, -.0110                                       # hinge side, latch side and height, from where they were drawn first
+fin = (band(.0035, .0060) ^ side(FD_, 0, -.010)) - side([(3.215, .820), (3.215, .895), (3.305, .895), (3.305, .820)], .010)
+fgn = [ext(outline([(3.252 + HF, -.0215), (3.258 + HF, -.0215), (3.260 + HF, -.0125), (3.268 + HF, -.0085), (3.290 + HF, -.0070), (3.290 + HF, -.0035), (3.262 + HF, -.0035), (3.252 + HF, -.0110)], .0008), z - .0045, z + .0045, 'xy').translate([0, fy(3.27 + HF, z), 0]) for z in (.846 + HZ, .894 + HZ)]
+hq = lambda z: (3.255 + HF, fy(3.27 + HF, .87 + HZ, .0190), z + HZ)
+lq_ = lambda d: (3.352 + HB, fy(3.352 + HB, .870 + HZ, d), .870 + HZ)
+fhg = U(fin, fgn, cyl(hq(.838), hq(.902), .0030, n=12), rbox(lq_(.0085), (.004, .012, .016), .001, 6) - rbox(lq_(.0100), (.01, .004, .008), .001, 6))
+flap = coil(hq(.858), hq(.882), .0036, .0009, 6, 4, 8)
+P('fuel_door', 'Fuel filler door', 'Body', [(mirror(fuel_door.simplify(.0001)), 'paint'), (mirror(slim(fhg, 620)), 'paint_in'), (mirror(flap), 'steel')], ex=(.1, -1.4, .45), src='pho', fn='Small hinged flap over the fuel cap.', note='Place, size and outline are measured in a large photo of the same model: driver side, under the track of the sliding door. Hinge and latch are estimated.')
+LR('quarter_glass', 'Rear quarter glass', 'Glass & lights', [(glass(win_q, .0016), 'privacy')], src='pho', ex=(0, 1.25, .42), fn='Fixed or pop-out rear side window, depending on trim.')
+RY = .500                                                                  # both photos agree on this only 0.50 m from the middle
+rail = join(stube([(1.600, RY, 1.6480), (1.660, RY, 1.6680), (1.740, RY, 1.6845), (1.900, RY, 1.6930), (2.150, RY, 1.6980), (2.400, RY, 1.6990), (2.650, RY, 1.6975), (2.900, RY, 1.6920), (3.060, RY, 1.6830), (3.150, RY, 1.6690), (3.200, RY, 1.6480)], [.0130, .0135, .0125, .0110, .0108, .0108, .0108, .0112, .0135, .0160, .0150], 6),
+            sbox((1.6900, RY, 1.6600), (.2000, .0420, .0300), .0110), sbox((3.1300, RY, 1.6600), (.1700, .0440, .0320), .0120), k=.022)
+rail = lite(cast(rail, h=.0032, tol=.0004), 2600) - level(-.0005)
+LR('roof_rail', 'Roof rack rail', 'Body', [(rail, 'black')], src='pho', ex=(0, .12, 2.95), fn='Luggage rail. Its top is the highest point of the van.', note='Course, feet and distance from the middle are measured in two photos. They put its top some 25 mm above the published height of 1,710 mm; the model keeps the published figure.')
+P('roof_bars', 'Roof rack crossbars', 'Body', [(U([M.batch_hull([rbox((x + dx, 0, 1.694 - .002), (.02, 2 * RY - .030, .012), .005, 8) for dx in (-.016, .016)]) for x in (1.96, 2.80)]), 'black')], ex=(0, 0, 3.05), fn='Slide along the rails to suit the load.', note='Crossbar positions are estimated.')
+slats = U([box((x0, y, 1.1), (.076, .0062, .4), rot('z', 12 * y)) for y in np.arange(-.672, .68, .0125) for x0 in [.180 + .060 * y * y]])
+tray_z = topv(sym2 := [(.045 - .042 * (y / .70) ** 2, y) for y in np.linspace(-.585, .690, 18)] + [(.195, .690), (.168, .60), (.164, .35), (.154, 0), (.164, -.35), (.168, -.500), (.110, -.585)], .9, 1.4, .004)
 vents = U([topv([(.062, a), (.104, a + .01), (.104, b - .01), (.062, b)], .8, 1.4, .006) for a, b in ((-.330, -.085), (-.055, .430))])
 mesh = U([box((.079, y, 1.1), (.09, .0022, .4)) for y in np.arange(-.33, .435, .0115)] + [box((x, .05, 1.1), (.0022, .80, .4)) for x in np.arange(.064, .112, .0105)])
 tray = band(.040, .0445) ^ tray_z
-step = (band(.006, .0445) ^ cowl_zone) - topv(symx([(COWL[i][0] + .005, COWL[i][1]) for i in range(4)] + [(.6, .72), (.6, 0)]), .9, 1.4, .004)
+step = (band(.0088, .0445) ^ cowl_zone) - topv(symx([(COWL[i][0] + .005, COWL[i][1]) for i in range(7)] + [(.6, .72), (.6, 0)]), .9, 1.4, .004)
 step = step - box((.2, -.78, 1.0), (.4, .36, .5))
-pivots = U([cyl((.156 + .15 * y * y, y, .9), (.156 + .15 * y * y, y, 1.4), .0185, n=32) for y in (-.600, -.115)])      # the wiper arms pass through here (bay.py: wiper)
-P('cowl', 'Cowl panel', 'Body', [(U((band(.006, .016) ^ cowl_zone) - slats, band(.018, .021) ^ cowl_zone, tray - vents - slats, (tray ^ vents) ^ mesh, step - slats, band(.052, .055) ^ tray_z) - pivots, 'black')], ex=(-.35, 0, 1.6), src='pho', fn='Plastic panel that drains rain away from the cabin air intake.', note='Slats, mesh openings and the cut-out for the brake reservoir are traced from the engine bay photo. Slat count is approximate.')
-P('windshield', 'Windshield', 'Glass & lights', [(band(.002, .0075) ^ frontv(WSHIELD, .10, 1.45, .03), 'glass'), (band(.0005, .0085) ^ (frontv(WSHIELD, .1, 1.45, .03) - frontv(WSHIELD, .1, 1.45, .05, -.030)), 'black')],
+pivots = U([cyl((.158 + .033 * y * y, y, .9), (.158 + .033 * y * y, y, 1.4), .0185, n=32) for y in (-.600, -.115)])      # the wiper arms pass through here (bay.py: wiper)
+P('cowl', 'Cowl panel', 'Body', [(U((band(.0088, .0170) ^ cowl_zone) - slats, band(.018, .021) ^ cowl_zone, tray - vents - slats, (tray ^ vents) ^ mesh, step - slats, band(.052, .055) ^ tray_z) - pivots, 'black')], ex=(-.35, 0, 1.6), src='pho', fn='Plastic panel that drains rain away from the cabin air intake.', note='Slats, mesh openings and the cut-out for the brake reservoir are traced from the engine bay photo. Slat count is approximate.')
+P('windshield', 'Windshield', 'Glass & lights', [(band(.002, .0075) ^ frontv(WSHIELD, .10, 1.45, .012), 'glass'), (band(.0005, .0085) ^ (frontv(WSHIELD, .1, 1.45, .012) - frontv(WSHIELD, .1, 1.45, .012, -.034)), 'black')],
   ex=(-.70, 0, 2.15), src='pho', fn='Laminated glass bonded to the body. It also stiffens the roof.')
 
 RP, RM_ = (.8776, .7948), (.7900, .7350)                                # pivot of the lifting arm, and the motor's gear; x and z
@@ -376,9 +437,11 @@ LR('speaker_f', 'Front door speaker', 'Electrical', [(basket, 'dark_steel'), (co
 cy_ = float(skin.half_width(np.array(1.4480), np.array(.5080))) - .0746
 LR('door_lamp', 'Door courtesy lamp', 'Electrical', [(rbox((1.4480, cy_ + .0085, .5080), (.0560, .0160, .0230), .0015, 5) - rbox((1.4480, cy_ + .0040, .5080), (.0500, .0180, .0180), .0010, 5), 'white'), (rbox((1.4480, cy_ - .0026, .5080), (.0640, .0036, .0310), .0014, 5), 'lens'), (ball((1.4480, cy_ + .0090, .5080), .0045, 14), 'bulb')], ex=(0, .22, 0), hinge='door', pivot=(.42, .90, .9), fn='Lights the ground when the door opens.', note='After Toyota’s own drawing (81230-AC010): a small box with a lens that snaps in, 3.8 watts by the owner’s manual. Its place in the door panel is estimated.', seats={0: [(1.4480, cy_ - .0044, .5080)]})
 
-hatch_shell = ((paint + (band(.014, .045) ^ frontv(HATCH, *RX, .03, -.012))) ^ frontv(HATCH, *RX, .03, -G)) - frontv(WIN_H, *RX, .04, .003)
-plate_rec = rbox((3.905, 0, .865), (.075, .36, .19), .02)
-hatch_shell -= plate_rec
+hatch_in = (frontv(HATCH, *RX, .012, -.012) ^ cap(.030)) - box((3.7, 0, .30), (1, 2, .6100))
+REC = every('plate_recess')                                              # hollow for the plate, with the grip and the plate lamps along its upper edge
+rec_z = frontv(REC, *RX, 0)
+hatch_shell = (U(paint ^ frontv(HATCH, *RX, .010, -G) ^ cap(G), band(.014, .045) ^ hatch_in) - skin.bumper('r', .004)) - frontv(WIN_H, *RX, 0, .0012)
+hatch_shell = (hatch_shell - (band(-.01, .0215) ^ rec_z)) + (band(0, .0230) ^ (frontv(REC, *RX, 0, .0030) - rec_z)) + (band(.0215, .0230) ^ rec_z)
 
 
 def rear_x(y, z, d=0.):
@@ -398,28 +461,49 @@ def on_hatch(y, z, h=0.):
 
 
 # lamps on the hatch beside the plate, after Toyota's drawing of 81670-08020: red above, below it red with a clear window for the back-up light; the outer edge follows the shut line
-HLAMP = [(.3200, .9080), (.3200, 1.0640), (.5700, 1.0820), (.6240, 1.0700), (.6370, 1.0400), (.6370, .9640), (.6260, .9080)]
-hatch_shell -= both(frontv(HLAMP, *RX, .012, .0016) ^ box((3.8, .48, .95), (.6, .5, .4)))
-hatch_shell -= box((3.80, 0, .7350), (.20, .1000, .0900)) ^ band(.0170, .0600)              # pocket of the lock
-hatch_shell -= box((3.8450, 0, .7050), (.0140, .0200, .0420))                                 # and its mouth, open downward
+HLAMP = [(y, z) for _, y, z in LN['tail_hatch'][::2]]
+half_ = box((3.8, .48, .95), (.6, .5, .4))
+hatch_shell -= both(frontv(HLAMP, *RX, 0, .0012) ^ half_)
+LK = -.0980                                                              # the hatch reaches down to 0.59 m, and its lock with it
+hatch_shell -= box((3.80, 0, .7350 + LK), (.20, .1000, .0900)) ^ band(.0170, .0600)         # pocket of the lock
+hatch_shell -= box((3.8450, 0, .7050 + LK), (.0140, .0200, .0420))                                 # and its mouth, open downward
 # rear wiper (85241-08010, 85242-08010), its link (85170-08010) and motor (85080-45010). The link's shipping box is 29.4 in long, so motor and arm stand far apart
-WA, WM = (-.2300, 1.0400), (.3200, .9700)                                                     # where the arm's shaft comes out, and the motor; y and z
+WA, WM = (-.2280, 1.1400), (.3200, .9700)                                                     # where the arm's shaft comes out, and the motor; y and z. All of it is drawn as its mirror image and turned over at the end: on the van the arm stands on the passenger side
 wq, wF = on_hatch(*WA)
-hatch_shell -= cyl(wq - wF[:, 2] * .07, wq + wF[:, 2] * .03, .0110, n=28)
+hatch_shell -= mirror(cyl(wq - wF[:, 2] * .07, wq + wF[:, 2] * .03, .0110, n=28))
 hatch_shell -= U([cyl(q - F[:, 2] * .07, q + F[:, 2] * .03, .0036, n=14) for y, z in ((-.170, .9890), (0, .9890), (.170, .9890)) for q, F in (on_hatch(y, z),)])      # studs of the license lamp
-nq, nF = on_hatch(.0, 1.5480)                                                                 # washer nozzle, 85395-08010
+nq, nF = on_hatch(.2550, 1.6110)                                                                # washer nozzle, 85395-08010
 hatch_shell -= cyl(nq - nF[:, 2] * .07, nq + nF[:, 2] * .03, .0052, n=20)
-P('hatch', 'Rear hatch', 'Body', [(hatch_shell, 'paint'), (rbox((3.862, 0, .862), (.012, .31, .155), .004), 'white')],
-  ex=(1.15, 0, .15), hinge='hatch', pivot=(3.49, 0, 1.585), src='der', note='Sized to the published length, width and height, then fitted to the owner’s reference photo.', fn='One-piece lift gate, hinged at the roof and held by two gas struts.')
-P('hatch_glass', 'Rear glass', 'Glass & lights', [(band(.004, .0085) ^ frontv(WIN_H, *RX, .04), 'privacy'), (band(.0025, .010) ^ (frontv(WIN_H, *RX, .04, .010) - frontv(WIN_H, *RX, .04, -.012)), 'black')],
-  ex=(1.45, 0, .25), hinge='hatch', pivot=(3.49, 0, 1.585), fn='Tempered rear glass with defroster lines.')
-ht_zone = frontv(sym([(0, .70), (.60, .70), (.61, .8), (.60, 1.075), (0, 1.075)]), *RX, .03)
-bulge = lambda g: frontv([(-.320, .890), (.450, .890), (.450, 1.066), (-.320, 1.066)], *RX, .02, g)             # the panel stands out over the wiper motor and its link
+pq, pF = on_hatch(0, .8700, -.0140)
+plate_r = place(rbox((0, 0, 0), (.3048, .1524, .0014), .0006, 3), pq, pF)                           # 12 by 6 inches
+GLY |= {'T': [[(.05, 1), (.95, 1)], [(.5, 1), (.5, 0)]], 'O': [[(.5, 1), (.12, .8), (.12, .2), (.5, 0), (.88, .2), (.88, .8), (.5, 1)]], 'Y': [[(.05, 1), (.5, .5), (.95, 1)], [(.5, .5), (.5, 0)]]}
+
+
+def badge(word, y0, y1, z, h):
+    """Raised chrome letters on the hatch, read from left to right as you stand behind the van; y falls to the right... from the driver's side to the passenger's."""
+    n, out = len(word), []
+    w = (y1 - y0) / (n - .18)
+    for i, ch in enumerate(word):
+        for st in GLY[ch]:
+            out.append(pipe([tuple(on_hatch(y0 + w * (i + .82 * u + .10 * v), z + h * v, .0006)[0]) for u, v in st], .0021, 6, 3, smooth=ch in 'SO'))
+    return U(out)
+
+
+eq, eF = on_hatch(0, 1.0840)
+ring_ = lambda a, b, c_, t_: outline([(a * math.cos(q), c_ + b * math.sin(q)) for q in np.linspace(0, 2 * np.pi, 49)[:-1]]) - outline([((a - t_) * math.cos(q), c_ + (b - t_ * .8) * math.sin(q)) for q in np.linspace(0, 2 * np.pi, 49)[:-1]])
+badge_ = U(badge('TOYOTA', -.6350, -.5230, .7215, .0200), badge('SIENNA', .4000, .5700, .7215, .0210), place(ext(ring_(.0430, .0265, 0, .0058) + ring_(.0290, .0112, .0058, .0045) + ring_(.0120, .0225, -.0008, .0045), -.0030, .0045, 'xy'), eq, eF))
+P('hatch', 'Rear hatch', 'Body', [(hatch_shell, 'paint'), (plate_r, 'white'), (badge_, 'chrome')],
+  ex=(1.15, 0, .15), hinge='hatch', pivot=HATCH_HINGE, src='pho', note='Outline, glass, plate hollow, emblem and names are measured in a large photo of the same model. Which trim badge your van carries beside the name is not known here.', fn='One-piece lift gate, hinged at the roof and held by two gas struts.')
+P('hatch_glass', 'Rear glass', 'Glass & lights', [(band(.0010, .0055) ^ frontv(WIN_H, *RX, 0, -.0060), 'privacy'), (U(band(.0004, .0100) ^ (frontv(WIN_H, *RX, 0) - frontv(WIN_H, *RX, 0, -.0060)), band(.0058, .0100) ^ (frontv(WIN_H, *RX, 0, -.004) - frontv(WIN_H, *RX, 0, -.0420))), 'black')],
+  ex=(1.45, 0, .25), hinge='hatch', pivot=HATCH_HINGE, fn='Tempered rear glass with defroster lines.')
+ht_zone = frontv(sym([(0, .628), (.570, .628), (.577, .72), (.577, 1.10), (.565, 1.148), (0, 1.148)]), *RX, .02)
+bulge = lambda g: frontv([(-.450, .890), (.320, .890), (.320, 1.140), (-.450, 1.140)], *RX, .02, g)             # the panel stands out over the wiper motor and its link
 P('hatch_trim', 'Hatch inner trim', 'Interior', [(U((band(.066, .080) ^ ht_zone) - bulge(0), band(.066, .134) ^ (bulge(.004) - bulge(0)), band(.1220, .1340) ^ bulge(.004)), 'trim_tan')],
-  ex=(.9, 0, .10), hinge='hatch', pivot=(3.49, 0, 1.585), fn='Covers the latch, wiper motor and wiring.', note='The bulge over the wiper motor is estimated.')
-HG = dict(hinge='hatch', pivot=(3.49, 0, 1.585))
-# ---- rear wiper: the arm rises 22 degrees from its shaft to the blade's middle, the blade rests almost level on the lower edge of the glass
-wa_, wb_ = np.radians((22, 4))
+  ex=(.9, 0, .10), hinge='hatch', pivot=HATCH_HINGE, fn='Covers the latch, wiper motor and wiring.', note='The bulge over the wiper motor is estimated.')
+over = lambda q: tuple(np.asarray(q, float) * (1, -1, 1))                                     # the same point on the other side
+HG = dict(hinge='hatch', pivot=HATCH_HINGE)
+# ---- rear wiper: the arm rises 10 degrees from its shaft to the blade's middle, the blade rests almost level on the lower edge of the glass, as in the photo
+wa_, wb_ = np.radians((10.5, -2))
 WARM = .345                                                             # shaft to the blade's middle: the arm ships in a box of 15.8 inches
 WB_ = V(*WA) + WARM * V(math.cos(wa_), math.sin(wa_))
 wat = lambda s, h: on_hatch(WA[0] + math.cos(wa_) * s, WA[1] + math.sin(wa_) * s, h) if s <= WARM else on_hatch(*(WB_ + (s - WARM) * V(math.cos(wb_), math.sin(wb_))), h)
@@ -432,7 +516,7 @@ warm_ -= cyl(capq - capF[:, 2] * .01, capq + capF[:, 2] * .0235, .0047, n=18)
 yoke = U(rbox(bat(0, .0180)[0], (.0300, .0110, .0080), .002, 6, R=bat(0, 0)[1]), [bbar(a, b, h0, h1, .0070, .0060, .0050) for a, b, h0, h1 in ((0, .088, .0175, .0140), (0, -.088, .0175, .0140), (.088, .140, .0125, .0095), (.088, .036, .0125, .0095), (-.088, -.140, .0125, .0095), (-.088, -.036, .0125, .0095))],
          [rbox(bat(s, .0100)[0], (.0080, .0100, .0070), .0015, 4, R=bat(s, 0)[1]) for s in (-.140, -.036, .036, .140)])
 strip_ = U([M.batch_hull([rbox(bat(s, h)[0], (.001, w, k), .0004, 3, R=bat(s, 0)[1]) for s in (a, b)]) for a, b in zip(np.linspace(-.1775, .1775, 13)[:-1], np.linspace(-.1775, .1775, 13)[1:]) for h, w, k in ((.0072, .0080, .0022), (.0036, .0018, .0070))])
-P('rear_wiper', 'Rear wiper', 'Electrical', [(U(warm_, yoke), 'black'), (strip_, 'rubber')], ex=(1.75, 0, .10), **HG, fn='Wipes the back window. The knob on the wiper stalk turns it on, and its washer.', note='After Toyota’s own drawings: arm 85241-08010, blade 85242-08010, which ship in boxes of 15.8 and 14.8 inches. Where its shaft comes out, and which way it rests, are estimated.', seats={0: [capq + capF[:, 2] * .0258]})
+P('rear_wiper', 'Rear wiper', 'Electrical', [(mirror(U(warm_, yoke)), 'black'), (mirror(strip_), 'rubber')], ex=(1.75, 0, .10), **HG, fn='Wipes the back window. The knob on the wiper stalk turns it on, and its washer.', note='After Toyota’s own drawings: arm 85241-08010, blade 85242-08010, which ship in boxes of 15.8 and 14.8 inches. Where its shaft comes out, on the passenger side, and how it rests are measured in a photo.', seats={0: [over(capq + capF[:, 2] * .0258)]})
 in_ = lambda u, v, d: wmq + wmF @ V(u, v, -d)                                               # from the motor: along the van's width, up, in from the skin
 wmq, wmF = on_hatch(*WM)
 wax = wmF[:, 2]
@@ -447,16 +531,16 @@ llever = M.batch_hull([cyl(lq(.0900), lq(.0930), .0105, n=20), cyl(leverp + wF[:
 lbase = U(M.batch_hull([cyl(lq(.0490) + wF @ V(x, y, 0), lq(.0520) + wF @ V(x, y, 0), .0110, n=18) for x, y in ((-.030, 0), (.030, 0), (0, .026))]), turn([(0, -.0500), (.0135, -.0500), (.0135, -.0456), (.0092, -.0446), (.0092, .0010), (0, .0010)], wq, wF[:, 2], 24), turn([(0, -.0880), (.0100, -.0880), (.0100, -.0480), (0, -.0480)], wq, wF[:, 2], 24))
 lrod = U(cyl(crankp, leverp, .0062, n=14), [ball(q, .0125, 14) for q in (crankp, leverp)])
 mpl = plug(in_(.050, -.0300, .0700), -wmF[:, 1], wmF[:, 0], .018, .014, .018, 4)
-P('rear_wiper_motor', 'Rear wiper motor and link', 'Electrical', [(mplate, 'dark_steel'), (mcrank, 'dark_steel'), (llever, 'dark_steel'), (lrod, 'dark_steel'), (U(mgear, lbase), 'alu_rough'), (mcan, 'steel'), (U([turn([(.0045, .0535), (.0130, .0535), (.0130, .0625), (.0045, .0625)], in_(*f, 0), -wax, 20) for f in mfeet]), 'rubber'), (mpl[0], 'black'), (mpl[1], 'loom'),
-    (cyl(lq(.0900), wq + wF[:, 2] * .0230, .0046, n=18), 'steel')], ex=(.95, 0, -.25), **HG, fn='A small motor swings the arm through a rod nearly two feet long.', note='After Toyota’s own drawings: motor 85080-45010 on three rubber feet, link 85170-08010. The link ships in a box 29.4 inches long, so motor and arm stand far apart. Where they sit is estimated.',
-  seats={0: [in_(*f, .0625) for f in mfeet], 1: [lq(.0520) + wF @ V(x, y, 0) for x, y in ((-.030, 0), (.030, 0))], 2: [in_(.050, -.0480, .0700)]})
+P('rear_wiper_motor', 'Rear wiper motor and link', 'Electrical', [(mirror(m), k) for m, k in [(mplate, 'dark_steel'), (mcrank, 'dark_steel'), (llever, 'dark_steel'), (lrod, 'dark_steel'), (U(mgear, lbase), 'alu_rough'), (mcan, 'steel'), (U([turn([(.0045, .0535), (.0130, .0535), (.0130, .0625), (.0045, .0625)], in_(*f, 0), -wax, 20) for f in mfeet]), 'rubber'), (mpl[0], 'black'), (mpl[1], 'loom'),
+    (cyl(lq(.0900), wq + wF[:, 2] * .0230, .0046, n=18), 'steel')]], ex=(.95, 0, -.25), **HG, fn='A small motor swings the arm through a rod nearly two feet long.', note='After Toyota’s own drawings: motor 85080-45010 on three rubber feet, link 85170-08010. The link ships in a box 29.4 inches long, so motor and arm stand far apart. Where they sit is estimated.',
+  seats={0: [over(in_(*f, .0625)) for f in mfeet], 1: [over(lq(.0520) + wF @ V(x, y, 0)) for x, y in ((-.030, 0), (.030, 0))], 2: [over(in_(.050, -.0480, .0700))]})
 nz = lambda d: nq - nF[:, 2] * d
 P('rear_nozzle', 'Rear washer nozzle and hose', 'Electrical', [(U(turn([(0, -.0420), (.0024, -.0420), (.0032, -.0380), (.0024, -.0340), (.0032, -.0300), (.0036, -.0240), (.0048, -.0220), (.0048, 0), (.0072, 0), (.0072, .0030), (.0056, .0075), (.0030, .0090), (0, .0090)], nq, nF[:, 2], 24)), 'black'),
-    (pipe([nz(.0290), nz(.0520), nz(.0620) + V(0, .020, .002), nz(.0600) + V(-.002, .090, .004), nz(.0600) + V(-.016, .200, .004)], .0036, 10, 4) - cyl(nz(.02), nz(.043), .0024, n=12), 'rubber')], ex=(1.45, 0, .55), **HG, fn='Sprays washer fluid on the back window.', note='After Toyota’s own drawing (85395-08010). The first hose is 260 mm long; the rest of the way to the pump on the washer tank, some 4.7 meters by Toyota’s list, is not drawn.', seats={0: [nq + nF[:, 2] * .0090]})
+    (pipe([nz(.0290), nz(.0520), nz(.0620) + V(0, .020, .002), nz(.0640) + V(-.002, .080, -.006), nz(.0660) + V(-.014, .180, -.022)], .0036, 10, 4) - cyl(nz(.02), nz(.043), .0024, n=12), 'rubber')], ex=(1.45, 0, .55), **HG, fn='Sprays washer fluid on the back window.', note='After Toyota’s own drawing (85395-08010). The first hose is 260 mm long; the rest of the way to the pump on the washer tank, some 4.7 meters by Toyota’s list, is not drawn.', seats={0: [nq + nF[:, 2] * .0090]})
 # ---- hatch lock, 69301-08010, with the rod to its key cylinder
-hk = lambda y, z, d: V(rear_x(y, z, d), y, z)
-hslab = lambda pts, d0, d1, e=.004: band(d0, d1) ^ frontv(pts, *RX, e)
-hbody = hslab([(-.0320, .7020), (.0320, .7020), (.0320, .7500), (.0200, .7640), (-.0200, .7640), (-.0320, .7500)], .0180, .0400) - box((3.8450, 0, .7050), (.0140, .0200, .0420))
+hk = lambda y, z, d: V(rear_x(y, z + LK, d), y, z + LK)
+hslab = lambda pts, d0, d1, e=.004: band(d0, d1) ^ frontv([(y, z + LK) for y, z in pts], *RX, e)
+hbody = hslab([(-.0320, .7020), (.0320, .7020), (.0320, .7500), (.0200, .7640), (-.0200, .7640), (-.0320, .7500)], .0180, .0400) - box((3.8450, 0, .7050 + LK), (.0140, .0200, .0420))
 hplate = hslab([(-.0420, .7060), (.0420, .7060), (.0420, .7300), (.0220, .7720), (-.0300, .7720), (-.0420, .7300)], .0402, .0424)
 hlev = hslab([(-.0420, .7560), (-.0360, .7680), (.0120, .7480), (.0060, .7340)], .0426, .0446, .003)
 hs3 = [(-.0350, .7140), (.0350, .7140), (0, .7640)]
@@ -464,97 +548,108 @@ hrod = pipe([hk(-.0380, .7620, .0480), hk(-.0440, .7700, .0560), hk(-.1300, .910
 hpk = plug(hk(.0320, .7420, .0290), (0, 1, 0), (1, 0, 0), .018, .014, .014, 3)
 P('hatch_lock', 'Hatch lock', 'Body', [(hbody, 'black'), (U(hplate, hlev), 'steel'), (hrod, 'dark_steel'), (hpk[0], 'white'), (hpk[1], 'loom')], ex=(.75, 0, -.55), **HG, fn='Holds the hatch shut on a loop in the rear sill.', note='After Toyota’s own drawing (69301-08010): a small lock with one long rod that leads up and to the driver’s side. Its place, in the middle of the lower edge, is estimated.', seats={0: [hk(y, z, .0424) for y, z in hs3], 1: [hk(.0480, .7420, .0290)]})
 # ---- license plate lamp, 81270-08010: a painted bar with two small lenses underneath
-lbar = ext(outline([(-.2560, .9880), (-.2350, .9990), (-.1500, 1.0070), (.1500, 1.0070), (.2350, .9990), (.2560, .9880), (.2350, .9760), (.1500, .9715), (-.1500, .9715), (-.2350, .9760)], .008), 3.800, 3.880, 'yz') ^ level(-.0260)
-lbar = (lbar - level(0)) - U([rbox((rear_x(s * .110, .972) + .0130, s * .110, .9720), (.0190, .0760, .0100), .002, 6) for s in (-1, 1)])
-llens = U([rbox((rear_x(s * .110, .972) + .0130, s * .110, .9735), (.0180, .0750, .0050), .0015, 6) - rbox((rear_x(s * .110, .972) + .0130, s * .110, .9770), (.0140, .0660, .0060), .0010, 6) for s in (-1, 1)])
+lbar = (ext(outline([(-.2435, .9600), (-.2420, .9900), (-.2330, 1.0080), (-.2150, 1.0170), (.2150, 1.0170), (.2330, 1.0080), (.2420, .9900), (.2435, .9600)], .003), 3.780, 3.880, 'yz') ^ band(-.0070, .0210)) - (band(.0020, .03) ^ ext([(-.2380, .95), (-.2380, 1.0090), (.2380, 1.0090), (.2380, .95)], 3.7, 3.9, 'yz'))      # a hollow bar, open underneath
+lbar -= cyl(on_hatch(.1650, .9870, .0050)[0], on_hatch(.1650, .9870, .0100)[0], .0070, n=24)        # key cylinder
+lbar += cyl(on_hatch(.1650, .9870, -.0010)[0], on_hatch(.1650, .9870, .0062)[0], .0062, n=24) - rbox(on_hatch(.1650, .9870, .0060)[0], (.0040, .0014, .0080), .0003, 3)
+PARTS['hatch']['geo'][0] = (PARTS['hatch']['geo'][0][0] - (ext(outline([(-.2441, .9594), (-.2426, .9900), (-.2334, 1.0086), (-.2152, 1.0177), (.2152, 1.0177), (.2334, 1.0086), (.2426, .9900), (.2441, .9594)]), 3.77, 3.89, 'yz') ^ band(-.01, .0214)), 'paint')
+LX_ = -.0040                                                             # the lenses stand under the bar, just inside its face
+llens = U([rbox((rear_x(s * .110, .972) + LX_, s * .110, .9735), (.0180, .0750, .0050), .0015, 6) - rbox((rear_x(s * .110, .972) + LX_, s * .110, .9770), (.0140, .0660, .0060), .0010, 6) for s in (-1, 1)])
 lstud = [on_hatch(y, .9890) for y in (-.170, 0, .170)]
-P('license_lamp', 'License plate lamp', 'Glass & lights', [(lbar, 'paint'), (llens, 'lens'), (U([ball((rear_x(s * .110, .972) + .0130, s * .110, .9820), .0045, 12) for s in (-1, 1)]), 'bulb'), (U([cyl(q - F[:, 2] * .0560, q + F[:, 2] * .004, .0030, n=12) for q, F in lstud], [cyl((rear_x(s * .110, .972) + .0130, s * .110 + k * .0335, .9702), (rear_x(s * .110, .972) + .0130, s * .110 + k * .0335, .9760), .0026, n=12) for s in (-1, 1) for k in (-1, 1)]), 'steel')], ex=(1.55, 0, .02), **HG, fn='Two small lamps under a painted bar light the plate.', note='After Toyota’s own drawing (81270-08010): a bar with tapered ends on three studs, two lenses held by four Phillips screws. Its length is estimated.',
+P('license_lamp', 'License plate lamp', 'Glass & lights', [(lbar, 'paint'), (llens, 'lens'), (U([ball((rear_x(s * .110, .972) + LX_, s * .110, .9820), .0045, 12) for s in (-1, 1)]), 'bulb'), (U([cyl(q - F[:, 2] * .0560, q + F[:, 2] * .004, .0030, n=12) for q, F in lstud], [cyl((rear_x(s * .110, .972) + LX_, s * .110 + k * .0335, .9702), (rear_x(s * .110, .972) + LX_, s * .110 + k * .0335, .9760), .0026, n=12) for s in (-1, 1) for k in (-1, 1)]), 'steel')], ex=(1.55, 0, .02), **HG, fn='Two small lamps under a painted bar light the plate.', note='After Toyota’s own drawing (81270-08010): a bar on three studs, two lenses held by four Phillips screws. Its size, and the key cylinder at its passenger end, are measured in a photo.',
   seats={0: [q - F[:, 2] * .0455 for q, F in lstud]})
 # ---- hatch lamps
-hz = frontv(HLAMP, *RX, .012) ^ box((3.8, .48, .95), (.6, .5, .4))
-hwin, hlow = frontv([(.4650, .9230), (.4650, .9680), (.5950, .9680), (.5950, .9230)], *RX, .004), box((3.8, .48, .88), (.6, .5, .2160))      # the line between the halves lies at half the height
-hstud = [on_hatch(y, z) for y, z in ((.3850, 1.0450), (.5900, 1.0450), (.4000, .9250))]
-hpl = plug(on_hatch(.5100, 1.0000, -.0500)[0], -on_hatch(.5100, 1.0000)[1][:, 0], on_hatch(.5100, 1.0000)[1][:, 2], .020, .014, .018, 4)
-LR('hatch_lamp', 'Hatch lamp with back-up light', 'Glass & lights', [(U((band(.0005, .0040) ^ hz) - hlow, (band(.0011, .0040) ^ hz ^ hlow) - hwin) - (band(-.001, .0022) ^ box((3.8, .48, .9880), (.6, .5, .0030))) - (band(-.001, .0014) ^ hz ^ U([box((3.8, .48, z), (.6, .5, .0011)) for z in np.arange(.9960, 1.0800, .0080)])), 'red'), (band(.0005, .0044) ^ hwin, 'lens'), (U(band(.0360, .0400) ^ hz, band(.0040, .0400) ^ (hz - frontv(HLAMP, *RX, .010, -.0022)), band(.0040, .0400) ^ hz ^ box((3.8, .6110, .95), (.6, .0022, .4))) ^ box((3.8, .3610, .95), (.6, .5020, .4)), 'reflector'),
-    (U([cyl(q - F[:, 2] * .0560, q - F[:, 2] * .0380, .0030, n=12) for q, F in hstud]), 'steel'), (hpl[0], 'black'), (hpl[1], 'loom')], ex=(1.60, .30, .05), **HG, fn='Tail and stop light on the hatch, with the white back-up light in its lower half.', note='After Toyota’s own drawing (81670-08020). The owner’s manual shows both lights in this lamp. The lamp beside it gives the height, the hatch the outline; both are estimated.',
-   seats={0: [q - F[:, 2] * .0455 for q, F in hstud], 1: [on_hatch(.4920, 1.0000, -.0580)[0]]})
-s0, s1 = V(3.560, .570, 1.430), V(3.695, .570, .970)
+hz_ = frontv(HLAMP, *RX, 0) ^ half_
+hz = frontv(HLAMP, *RX, 0, -.0042) ^ half_
+HWIN = [(y, z) for _, y, z in LN['clear_hatch'][::2]]
+hwin = frontv([(y + (.004 if y > .66 else 0), z) for y, z in HWIN], *RX, 0) ^ hz
+hstud = [on_hatch(y, z) for y, z in ((.4600, 1.0450), (.6200, 1.0500), (.4500, .9250))]
+hpl = plug(on_hatch(.6100, 1.0100, -.0500)[0], -on_hatch(.6100, 1.0100)[1][:, 0], on_hatch(.6100, 1.0100)[1][:, 2], .020, .014, .018, 4)
+flute = lambda z, a, b: band(-.001, .0014) ^ z ^ U([box((3.7, .6, q), (1.2, 1.2, .0011)) for q in np.arange(a, b, .0080)])
+LR('hatch_lamp', 'Hatch lamp with back-up light', 'Glass & lights', [((band(.0003, .0042) ^ hz) - hwin - flute(hz, 1.0000, 1.0760), 'red'), (band(.0003, .0044) ^ hwin, 'lens'), (band(.0002, .0180) ^ (hz_ - hz), 'black'), (U((band(.0360, .0400) ^ hz) - hwin, band(.0060, .0400) ^ (hz - (frontv(HLAMP, *RX, 0, -.0064) ^ half_))), 'reflector'),
+    (U([cyl(q - F[:, 2] * .0560, q - F[:, 2] * .0380, .0030, n=12) for q, F in hstud]), 'steel'), (hpl[0], 'black'), (hpl[1], 'loom'), (band(.0260, .0300) ^ hwin, 'reflector')], ex=(1.60, .30, .05), **HG, src='pho', fn='Tail and stop light on the hatch, with the white back-up light in its lower half.', note='Outline and the clear window are measured in a large photo of the same model. Studs and plug are after Toyota’s own drawing (81670-08020).',
+   seats={0: [q - F[:, 2] * .0455 for q, F in hstud], 1: [on_hatch(.5920, 1.0100, -.0580)[0]]})
+s0, s1 = (V(x, .592, z) for x, z in STRUT)
 sa = (s1 - s0) / np.linalg.norm(s1 - s0)
 SF = np.column_stack([np.cross((0, 1, 0), sa), (0, 1, 0), sa])
 strut = turn([(0, .024), (.0070, .024), (.0100, .029), (.0100, .292), (.0088, .294), (.0088, .297), (.0100, .299), (.0100, .312), (.0085, .316), (0, .316)], s0, sa, 24)
-sr_ = cyl(s0 + sa * .310, s1 - sa * .020, .0042, n=16)
+sr_ = cyl(s0 + sa * .070, s1 - sa * .020, .0042, n=16)                  # most of it stands inside the tube while the hatch is shut
 sk = lambda p, e: place(U(hull(cyl((0, -.0060, 0), (0, .0060, 0), .0078, n=18), rbox((0, 0, e * .018), (.0150, .0120, .016), .002, 6)), cyl((0, 0, e * .020), (0, 0, e * .032), .0058, n=16)) - ball((0, .0045, 0), .0052, 12), p, SF)
 stud = lambda p: U(ball(p + V(0, .0045, 0), .0048, 14), cyl(p + V(0, .0045, 0), p + V(0, .0095, 0), .0030, n=12), cyl(p + V(0, .0085, 0), p + V(0, .0125, 0), .0070, n=6))
 sclip = lambda p, e: place(U([box((0, y, e * .0045), (.0168, .0012, .0030)) for y in (-.0062, .0062)], [box((x, 0, e * .0045), (.0012, .0135, .0030)) for x in (-.0080, .0080)]), p, SF)
 P('hatch_struts', 'Hatch gas struts', 'Body', [(both(slim(U(strut, sk(s0, 1), sk(s1, -1)), 430)), 'black'), (both(sr_), 'chrome'), (both(slim(U(stud(s0), stud(s1), sclip(s0, 1), sclip(s1, -1)), 380)), 'steel')], ex=(.75, 0, .35), tag='struts', fn='Pressurised gas springs that carry the weight of the hatch.', note='End fittings are estimated.',
   seats={0: [tuple(q + V(0, s * .570 - .570 + .0060, 0)) for s in (-1, 1) for q in (s0 + sa * .0185, s1 - sa * .0185)]})
 belly = ext(off(skin.level(0).slice(.445), -.040), 0, .445, 'xy') ^ box((3.465, 0, .2), (.93, 1.60, .6))     # open underneath: only a return lip stays at the sides and back
-cover_r = (band(-.004, .012) ^ bumper_r_zone) - belly
-P('bumper_r', 'Rear bumper cover', 'Body', [(cover_r - box((3.6, 0, .16), (.9, 3, .20)), 'tan'), (band(-.007, .002) ^ box((3.955, 0, .640), (.10, 1.30, .010)), 'black')], ex=(1.35, 0, 0), src='der', note='Sized to the published length, width and height, then fitted to the owner’s reference photo.', fn='Flexible outer skin over the rear impact beam, with a step pad on top.')
+PAD = soft(once([(3.8640, 0), (3.8600, .20), (3.8480, .34), (3.8290, .46), (3.8080, .555), (3.8160, .588), (3.8420, .6000), (3.8700, .592), (3.9020, .555), (3.9270, .44), (3.9420, .26), (3.9480, 0)]), .05)
+cover_r = (band(0, .0130) ^ bumper_r_zone) - belly - (slit(every('groove_rear', 4)) ^ U(box((3.5, 1.16, .6), (1, 1, 1)), box((3.5, -1.16, .6), (1, 1, 1))))
+pad_r = band(-.0022, .0012) ^ topv(PAD, .555, .630, 0)
+pad_r -= band(-.01, -.0010) ^ U([ext(off(outline(PAD), -e) - off(outline(PAD), -e - .0030), .5, .7, 'xy') for e in (.0080, .0160, .0240, .0320)])
+P('bumper_r', 'Rear bumper cover', 'Body', [(cover_r - box((3.6, 0, .16), (.9, 3, .20)), 'tan'), (pad_r, 'black')], ex=(1.35, 0, 0), src='pho', note='Shape, groove and step pad are measured in a large photo of the same model; the overall length is the published one.', fn='Flexible outer skin over the rear impact beam, with a step pad on top.')
 rbar = beam([(3.80, -.60), (3.86, -.35), (3.875, 0), (3.86, .35), (3.80, .60)], [(3.76, -.60), (3.82, -.35), (3.835, 0), (3.82, .35), (3.76, .60)], .43, .53)
 rft, rsp = foot_(3.8045, 1, .540, .480, .072, .104)
 rbar -= both(U(box((3.70, .575, .48), (.201, .14, .2)), box((3.80, .640, .48), (.3, .128, .2))))
 P('bumper_r_bar', 'Rear bumper reinforcement', 'Body', [(slim(rbar + both(rft), 1000), 'steel')], ex=(1.05, 0, 0), fn='Steel beam that spreads a rear impact into the frame rails.', note='Section and brackets are estimated.', seats={0: rsp + [(x, -y, z) for x, y, z in rsp]})
 
 # ---- lights -----------------------------------------------------------------------------------------------------
-hl = U(head_zone)
-amb = ext([(-.630, .87), (-.655, .815), (-.765, .665), (-.80, .60), (-.30, .60), (-.30, .87)], .2, 1.2, 'xz')
-bowl = lambda y, z, x, r: rev([(r * .25, .0), (r * .62, .018), (r * .9, .05), (r, .085), (r * 1.06, .085), (r * .95, .045), (r * .66, .010), (r * .3, -.012), (0, -.012), (0, 0)], (x, y, z), (-1, .16, 0), 36)
-housing = (band(.055, .064) ^ hl) + (band(.004, .060) ^ (hl - (hl ^ hl.translate([0, .004, .004]) ^ hl.translate([0, -.004, -.004]))))
-HX = skin.front_x(.640, .738)                                    # the lens face, straight ahead of the bulb
-shift = lambda m, d: U([m]) ^ m.translate([0, d, 0]) ^ m.translate([0, -d, 0]) ^ m.translate([0, 0, d]) ^ m.translate([0, 0, -d])           # the same outline, d further in
-hl6, amb6 = shift(hl, .006), amb.translate([.007, 0, 0]) ^ box((.0, .5, .7), (1.30, 1.4, .9))
-beam_ = cyl((HX - .20, .672, .738), (HX + .20, .608, .738), .0635, n=40)                                                  # the round low beam bowl stands in front of the wide reflector
-strips = lambda w, k: U([place(box((0, 0, .7), (.9, w / 2, .9)), (HX, .60 + i * w, 0), rot('z', 0)) for i in range(-24, 25)] if k == 'y' else [box((HX + i * w, .5, .7), (w / 2, 1.4, .9)) for i in range(-6, 40)])
-wall_ = hl - amb - beam_                                                                                                    # stepped mirror behind the clear glass
-mirror_ = (band(.030, .036) ^ wall_ ^ strips(.024, 'y')) + (band(.033, .039) ^ (wall_ - strips(.024, 'y')))
-back_ = band(.034, .038) ^ hl ^ amb6
-ribs = band(.0098, .0122) ^ hl6 ^ amb6 ^ strips(.0070, 'x')
-_apt = [(-.5985, .8920), (-.6310, .8320), (-.7190, .6690), (-.7595, .5940)]                    # the seam to the headlight on the skin, traced from the photo with its recovered camera; from there it runs straight in, square to the skin
-def _on(x, z):
-    y = np.linspace(.40, 1.05, 1300)
-    return V(x, float(y[np.argmin(np.abs(np.array([skin.front_x(a, z) for a in y[::20]]).repeat(20)[:1300] - x))]), z)
-SEAM = V(-.719, .695, 0)                                                                       # straight out of the seam, level
-_edge = [_on(*q) for q in _apt]
-amb = U([M.hull_points(np.array([q + SEAM * s + V(e, e * .9, 0) for q in (a, b) for s in (-.22, .06) for e in (0, .60)])) for a, b in zip(_edge, _edge[1:])])
-amb6 = amb.translate([.007, 0, 0])
-back_ = band(.034, .038) ^ hl ^ amb6
-ribs = band(.0098, .0122) ^ hl6 ^ amb6 ^ strips(.0070, 'x')
-sigz, headz = hl ^ amb, hl - U(amb, amb.translate([-.0016, 0, 0]))                                                         # Toyota lists the turn signal as a lamp of its own, 81510-08020
-side_wall = lambda a, b: band(.0040, .0560) ^ hl ^ (amb.translate([a, 0, 0]) - amb.translate([b, 0, 0]))
-step_ = ((mirror_ - amb.translate([-.0050, 0, 0])) ^ level(.005)) - box((-.70, .665, .835), (.40, .130, .110))              # the stepped mirror without the tongue it would leave over the bowl
-step_ = max(step_.decompose(), key=lambda q: q.volume())                                                                  # and without the crumbs beside it
-LR('headlight', 'Headlight', 'Glass & lights', [(band(.0005, .004) ^ headz, 'lens'), (U(housing - U(amb, amb.translate([-.0016, 0, 0])), side_wall(-.0046, -.0016)) ^ level(.004), 'reflector'), (U((bowl(.640, .738, HX + .050, .060) ^ level(.007) ^ headz), step_), 'chrome'),
-   (U(ball((HX + .034, .637, .738), .012, 16) + cyl((HX + .034, .637, .738), (HX + .056, .640, .738), .008, n=20)), 'bulb')],
-   src='pho', ex=(-1.5, .30, .25), fn='High and low beam in one lamp.', note='Outline and the split to the turn signal are traced from the owner’s reference photo. Steps of the mirror are by eye.')
-LR('turn_signal', 'Front turn signal', 'Glass & lights', [(band(.0005, .004) ^ sigz, 'lens'), (U(housing ^ sigz, side_wall(.0030, 0) ^ hl) ^ level(.004), 'reflector'), (back_ ^ level(.005), 'chrome'), (U(band(.0080, .0102) ^ hl6 ^ amb6, ribs), 'amber'), ((band(.0052, .034) ^ hl ^ (amb.translate([.0030, 0, 0]) - amb.translate([.0090, 0, 0]))).translate([-.0004, 0, 0]), 'chrome')],
-   src='pho', ex=(-1.35, .55, .25), fn='Amber turn signal, parking light and side marker in one lamp.', note='Outline, amber and the clear rim round it are traced from the owner’s reference photo. A lamp of its own: Toyota lists it as 81510-08020, and the owner’s manual takes it off with one Phillips screw to change the bulb.')
-fogz = frontv(FOG, *FX, .015)
-FOG_Y, FOG_Z = .672, .361
-fx = skin.front_x(FOG_Y, FOG_Z, .023)
-LR('fog', 'Fog light', 'Glass & lights', [(band(.040, .050) ^ frontv(FOG, *FX, .015, .012), 'black'), (rev([(0, .004), (.029, .004), (.029, .012), (.022, .016), (0, .018)], (fx, FOG_Y, FOG_Z), (-1, .42, 0), 32), 'lens'),
-   (rev([(0, 0), (.032, 0), (.034, .012), (.030, .013), (.026, .004), (0, -.002)], (fx, FOG_Y, FOG_Z), (-1, .42, 0), 32), 'reflector')],
-   src='pho', ex=(-1.55, .2, -.05), fn='Low, wide beam for poor visibility.', note='Position read from the reference photo.')
-tz = tail_zone
-low = box((3.7, .9, .930), (1.2, 1, .070))
-LR('taillight', 'Tail light', 'Glass & lights', [((band(.0005, .005) ^ tz) - low, 'red'), (band(.0005, .005) ^ tz ^ low, 'lens'), (band(.030, .038) ^ tz, 'reflector')],
-   src='pho', ex=(1.45, .35, .2), fn='Brake, tail, turn and reverse lamps.', note='Side view traced from the reference photo. How far it extends across the back is estimated.')
-slz = 1.4600                                                           # it stands inside, against the top of the back window
-sl_l, sl_h = band(.0095, .0170) ^ box((3.55, 0, slz), (.3, .300, .0420)), band(.0170, .0420) ^ box((3.55, 0, slz), (.3, .308, .0480))
-sl_x = float(sl_h.bounding_box()[0])
-sl_h += hull(box((sl_x + .0120, 0, slz + .0220), (.0200, .200, .004)), box((sl_x + .0080, 0, slz + .0420), (.0120, .070, .003))) - box((sl_x + .01, 0, slz + .0330), (.04, .046, .0100))
-sl_s = [(float((sl_h ^ box((3.5, s * .085, slz - .008), (.4, .012, .012))).bounding_box()[0]), s * .085, slz - .008) for s in (-1, 1)]
-P('stoplight', 'High center stop light', 'Glass & lights', [(sl_l, 'red'), (sl_h - U([cyl((q[0] - .01, *q[1:]), (q[0] + .012, *q[1:]), .0024, n=12) for q in sl_s]), 'black')], ex=(1.45, 0, .55), hinge='hatch', pivot=(3.49, 0, 1.585), fn='Third brake light, seen through the top of the back window.', note='After Toyota’s own drawing (81570-08010): a wide lens on a housing with a triangular foot and two screws. Its place and size are estimated.',
-  seats={0: sl_s, 1: [(sl_x, .030, slz + .004)]})
+hl = corner(HEADL, HEAD_N)                                                # the whole opening
+hl_ = lambda d: corner(HEADL, HEAD_N, d=d)
+_sp = np.array(LN['headlight_split'])                                      # seam between headlight and turn signal, on the skin
+_sp = np.vstack([_sp[0] + (0, 0, .06), _sp, _sp[-1] - (0, 0, .06)])
+_back = np.array([.654, .757, 0]) * .60
+SIG_ = np.vstack([_sp, _sp[::-1] + _back])
+amb_ = lambda e=0.: corner(SIG_ + np.array([.654, .757, 0]) * e, HEAD_N)   # the turn signal's side of the seam, moved outward by e
+lamp_in = hl_(-.0055)
+sigz, headz = lamp_in ^ amb_(.0004), lamp_in - amb_(-.0008)                # Toyota lists the turn signal as a lamp of its own, 81510-08020
+BY, BZ = .588, .7360                                                       # middle of the round reflector
+HX = skin.front_x(BY, BZ)
+bowl = lambda y, z, x, r: rev([(r * .25, .0), (r * .62, .018), (r * .9, .05), (r, .085), (r * 1.06, .085), (r * .95, .045), (r * .66, .010), (r * .3, -.012), (0, -.012), (0, 0)], (x, y, z), (-1, .10, 0), 48)
+rim = lambda a, b, e, w: band(a, b) ^ (hl_(-e) - hl_(-e - w))
+tip_ = box((-.75, .3, .7), (.6, .425, .4))                                  # toward the grille the lamp gets shallow: the frame passes close behind it
+housing = U((band(.055, .064) ^ hl_(-.0010)) - tip_, band(.0300, .0335) ^ hl_(-.0010) ^ tip_, rim(.0060, .0640, .0010, .0030) - (tip_ ^ level(.0335)))
+strips = lambda w, k: U([box((HX, .60 + i * w, .7), (.9, w / 2, .9)) for i in range(-24, 25)] if k == 'y' else [box((HX + i * w, .5, .7), (w / 2, 1.4, .9)) for i in range(-6, 60)])
+beam_ = cyl((HX - .20, BY + .020, BZ), (HX + .20, BY - .020, BZ), .0660, n=48)                                             # the round bowl stands in front of the wide reflector
+wall_ = hl_(-.0050) - amb_(-.0040) - beam_                                                                                # stepped mirror behind the clear glass
+step_ = ((band(.030, .036) ^ wall_ ^ strips(.024, 'y')) + (band(.033, .039) ^ (wall_ - strips(.024, 'y')))) ^ level(.005)
+step_ = U(step_ - tip_, (band(.0220, .0270) ^ wall_ ^ tip_ ^ strips(.024, 'y')) + (band(.0245, .0295) ^ ((wall_ ^ tip_) - strips(.024, 'y'))))
+step_ = U([c for c in step_.decompose() if c.volume() > 2e-6])
+part_ = lambda a, b: band(.0060, .0560) ^ hl_(-.0045) ^ (amb_(a) - amb_(b))                                               # upright wall on either side of the seam
+LR('headlight', 'Headlight', 'Glass & lights', [(band(.0004, .0040) ^ headz, 'lens'), (U(housing - amb_(-.0012), part_(-.0040, -.0012)) ^ level(.004), 'reflector'), (U(bowl(BY, BZ, HX + .050, .062) ^ level(.007) ^ headz, step_), 'chrome'),
+   (U(ball((HX + .034, BY - .003, BZ), .012, 16) + cyl((HX + .034, BY - .003, BZ), (HX + .056, BY, BZ), .008, n=20)), 'bulb'), (band(.0002, .0120) ^ (hl_(-.0012) - lamp_in) - amb_(-.0006), 'black')],
+   src='pho', ex=(-1.5, .30, .25), fn='High and low beam in one lamp.', note='Outline and the seam to the turn signal are measured in a large photo of the same model. Steps of the mirror are by eye.')
+LR('turn_signal', 'Front turn signal', 'Glass & lights', [(band(.0004, .0040) ^ sigz, 'lens'), (U(housing ^ amb_(.0008), part_(.0008, .0036)) ^ level(.004), 'reflector'), (band(.0340, .0380) ^ hl_(-.0050) ^ amb_(.0050), 'chrome'), (U(band(.0080, .0102) ^ hl_(-.0130) ^ amb_(.0080), band(.0100, .0124) ^ hl_(-.0130) ^ amb_(.0080) ^ strips(.0070, 'x')), 'amber'), (band(.0002, .0120) ^ (hl_(-.0012) - lamp_in) ^ amb_(.0006), 'black')],
+   src='pho', ex=(-1.35, .55, .25), fn='Amber turn signal, parking light and side marker in one lamp.', note='Outline measured in a large photo of the same model, amber and the clear rim round it read from the owner’s photo. A lamp of its own: Toyota lists it as 81510-08020, and the owner’s manual takes it off with one Phillips screw to change the bulb.')
+FOG_IN = [(max(y, .5980), z) for y, z in FOG]                               # the lamp fills the outer part of its recess
+fogz = frontv(FOG_IN, *FX, 0, -.0035) ^ box((-.8, .690, .37), (.6, .176, .2))
+FOG_Y, FOG_Z = .668, .3710
+fx = skin.front_x(FOG_Y, FOG_Z, .020)
+LR('fog', 'Fog light', 'Glass & lights', [(band(.0360, .0440) ^ fogz, 'black'), (band(.0120, .0160) ^ fogz, 'lens'), (U(band(.0300, .0340) ^ fogz, band(.0160, .0340) ^ (fogz - (frontv(FOG_IN, *FX, 0, -.0065) ^ box((-.8, .690, .37), (.6, .170, .2))))), 'reflector'), (U(ball((fx + .012, FOG_Y, FOG_Z), .0070, 14)), 'bulb')],
+   src='pho', ex=(-1.55, .2, -.05), fn='Low, wide beam for poor visibility.', note='Its place and the shape of its recess are measured in photos of the same model.')
+tl_ = lambda d: corner(TAILL, TAIL_N, d=d) - (hatch_zone if d >= 0 else frontv(HATCH, *RX, .01, G * 2 - d))
+tz = tl_(-.0042)
+tw = corner([(x, y, z) for x, y, z in LN['clear_side'][::2]], TAIL_N) ^ tz
+LR('taillight', 'Tail light', 'Glass & lights', [((band(.0003, .0046) ^ tz) - tw - flute(tz, 1.0000, 1.0760), 'red'), (band(.0003, .0048) ^ tw, 'lens'), (band(.0002, .0180) ^ (tl_(-.0004) - tz), 'black'), (U((band(.0320, .0360) ^ tz) - tw, band(.0060, .0360) ^ (tz - tl_(-.0064))), 'reflector'), (band(.0240, .0280) ^ tw, 'reflector')],
+   src='pho', ex=(1.45, .35, .2), fn='Brake, tail and turn signal lamp at the corner of the body.', note='Outline and the clear window are measured in a large photo of the same model.')
+slo = [(-.1720, 1.5920), (-.1650, 1.6270), (-.1000, 1.6315), (.1000, 1.6315), (.1650, 1.6270), (.1720, 1.5920), (.1620, 1.5860), (.1000, 1.5855), (-.1000, 1.5855), (-.1620, 1.5860)]
+slo = [(p[0], p[1]) for p in soft(slo, .012)]
+PARTS['hatch']['geo'][0] = (PARTS['hatch']['geo'][0][0] - (band(-.01, .0148) ^ frontv(slo, *RX, 0, -.0070) ^ box((3.45, 0, 1.6), (.4, 1, .2))), 'paint')
+sl_l = band(-.0075, -.0003) ^ frontv(slo, *RX, 0) ^ box((3.45, 0, 1.6), (.4, 1, .2))                                       # it stands outside, on the hatch above the glass
+sl_l -= band(-.0050, .0009) ^ frontv(slo, *RX, 0, -.0025)
+sl_h = band(.0010, .0140) ^ frontv(slo, *RX, 0, -.0080) ^ box((3.45, 0, 1.6), (.4, 1, .2))
+sl_s = [tuple(on_hatch(s * .1000, 1.6090, .0080)[0]) for s in (-1, 1)]
+sl_F = on_hatch(.1000, 1.6090)[1]
+sl_l -= U([cyl(np.array(q) - sl_F[:, 2] * .02, np.array(q) + sl_F[:, 2] * .01, .0030, n=14) for q in sl_s])
+P('stoplight', 'High center stop light', 'Glass & lights', [(sl_l, 'red'), (sl_h, 'black')], ex=(1.45, 0, .55), hinge='hatch', pivot=HATCH_HINGE, src='pho', fn='Third brake light, on the hatch above the back window.', note='Place, width and height are measured in a photo, where its two screws show through the lens. Toyota draws it as 81570-08010.',
+  seats={0: sl_s})
 
 # ---- welded inner structure -------------------------------------------------------------------------------------
-arch = lambda x: U([cyl((x, .55, .334), (x, 1.2, .334), R_ARCH + .030, n=72)])
-sh = band(.024, .040) - both(U(arch(0), arch(WHEELBASE), side(DOOR_F, .05, -.035), side(DOOR_S, .05, -.035), side(WIN_Q, .04, -.004))) - frontv(WSHIELD, .10, 1.45, .03, -.02) - frontv(HATCH, *RX, .04, -.03) - wheel_cut
+arch = lambda i: (lambda x, z, e: cyl((x, .55, z), (x, 1.2, z), e + .022, n=96))(*skin.ARCH[i])
+sh = band(.024, .040) - both(U(arch(0), arch(1), side(DOOR_F, .05, -.035), side(DOOR_S, .05, -.035), side(BAND, 0, -.004))) - frontv(WSHIELD, .10, 1.45, .03, -.02) - frontv(HATCH, *RX, .04, -.03) - wheel_cut
+sh -= both(box((1.564, .882, .895), (.013, .080, .110)))                     # room for the end of the lock
+sh -= both(U(frontv(HLAMP, *RX, 0, .004) ^ half_ ^ band(0, .046), tl_(.0030) ^ band(0, .046), box((3.650, .7350, .9400), (.110, .040, .040))))
 sh = sh ^ box((2.12, 0, 1.10), (3.60, 3, 1.62)) - box((.33, 0, 1.0), (.20, 1.45, .3))
 sh = U([c for c in sh.decompose() if c.volume() > 5e-5])
-posts = both(U(ext([(x - .032, z) for x, z in B_CUT] + [(x + .040, z) for x, z in B_CUT[::-1]], .55, 1.0, 'xz') ^ band(.040, .085)))
+posts = both(U(ext([(x - .0250, z) for x, z in B_CUT] + [(x + .040, z) for x, z in B_CUT[::-1]], .55, 1.0, 'xz') ^ band(.040, .085)))
 bows = band(.028, .052) ^ U([box((x, 0, 1.65), (.06, 1.2, .3)) for x in (1.20, 1.68, 2.16, 2.64, 3.12)])
-sh = sh - topv(symx([(1.24, 0), (1.30, .47), (3.30, .46), (3.36, 0)]), 1.50, 1.9, .06) - (belly ^ box((3.4, 0, .2), (2, 3, .463))) - fpock
+sh = sh - topv(symx([(1.24, 0), (1.30, .47), (3.30, .46), (3.36, 0)]), 1.50, 1.9, .06) - (belly ^ box((3.4, 0, .2), (2, 3, .463))) - mirror(fpock)
 sh -= both(cyl((3.4400, .60, .7450), (3.4400, .95, .7450), .0860, n=40))                     # openings for the rear speakers (interior.py)
 P('body_shell', 'Unibody shell', 'Body', [(U(sh, posts, bows), 'primer'), (both(U(pipe([dp(1.5790, .8950, .0340), dp(1.5590, .8950, .0340), dp(1.5555, .8950, .0370), dp(1.5555, .8950, .0450), dp(1.5590, .8950, .0480), dp(1.5790, .8950, .0480)], .0034, 10, 4), slab(rec(1.5735, 1.5765, .8700, .9200), .0400, .0700, .0005))), 'steel')], ex=(0, 0, 2.15), fn='The welded cage that carries every load. This van has no separate frame.')
 SPR = (2.79, .545)                                              # rear spring axis
@@ -622,7 +717,7 @@ def rail_(e):
     # what the front frame's four corners bolt to: a doubler under the rail in front, a shelf reaching in behind, with two webs (corners: chassis.py, FB and RB_)
     r += box((FB[0], FB[1] + .005, .4135), (.070, .0600, .0040)) + box((RB_[0], RB_[1] + .065, .4135), (.0860, .1680, .0040)) + U([ext([(.476, .4135), (.476, .4720), (RB_[1] + .005, .4135)], RB_[0] + q * .031 - .0015, RB_[0] + q * .031 + .0015, 'yz') for q in (-1, 1)])
     r -= U([cyl((*q[:2], .40), (*q[:2], .43), .0065, n=12) for q in (FB, RB_)])
-    pad = U(box((2.419, .6900, .38025), (.138, .217, .0135)), box((2.420, .681, .37255), (.138, .042, .0038))) - box((2.419, .6195, .3790), (.132, .070, .0111)) - box((2.419, .752, .3790), (.132, .090, .0111)) - U([cyl((2.42 + q, .683, .36), (2.42 + q, .683, .39), .0045, n=10) for q in (-.054, .054)])
+    pad = U(box((2.419, .6640, .38025), (.138, .165, .0135)), box((2.420, .681, .37255), (.138, .042, .0038))) - box((2.419, .6195, .3790), (.132, .070, .0111)) - box((2.419, .752, .3790), (.132, .090, .0111)) - U([cyl((2.42 + q, .683, .36), (2.42 + q, .683, .39), .0045, n=10) for q in (-.054, .054)])
     r += U(pad, box((2.3583, .5370, .38025), (.0165, .089, .0135)))
     # spring seat: a pressed tower standing on the rail, with a cup that locates the coil
     c = lambda z0, z1, q: cyl((*SPR, z0), (*SPR, z1), q, n=36)
@@ -648,12 +743,13 @@ cross = cross - U([cyl((3.300, .235 + s * .036, .40), (3.300, .235 + s * .036, .
 cross -= both(core_r)
 ctab = U([box((x, -.0486, .3610), (.024, .0038, .1500)) for x in (2.902, 3.048)], [box((x, -.0400, .4350), (.024, .0210, .0030)) for x in (2.902, 3.048)]) - U([cyl((x, -.06, .300), (x, -.03, .300), .0036, n=12) for x in (2.902, 3.048)])      # two tabs under the floor for the charcoal canister
 rails = U(rail_r, mirror(rail_l - pbslot), strapb, arch_, cross, ctab, box((-.115, .5068, .518), (.085, .0348, .002))) - ribs
+rails = (rails ^ box((-4.15, 0, 0), (10, 9, 9))) + (mirror(rails) ^ box((5.85, 0, 0), (10, 9, 9)))                 # behind x .85 the two sides change places: the fuel tank hangs on the driver's side (chassis.py)
 P('rails', 'Frame rails and cross members', 'Body', [(rails, 'undercoat')], ex=(0, 0, .30), fn='Pressed hat sections welded up to the floor. Subframe, rear axle, springs, fuel tank and both bumper bars mount to them.', note='Section sizes and routing are estimated around the parts they carry. The left rail steps out by 41 mm beside the gearbox: Toyota’s section of the A541E (40-1, D07436) puts the gearbox’s end 438 mm from the engine, good to 8 mm, and with the engine where it stands here a straight rail would leave no room.')
 wbead = lambda y: rev([(.408, y - .012), (.412, y - .012), (.4155, y - .007), (.4155, y + .007), (.412, y + .012), (.408, y + .012)], (WHEELBASE, 0, .334), (0, 1, 0), 48)
 wh = U(wellr(WHEELBASE), [wbead(y) ^ box((WHEELBASE, .7, .80), (1, .6, .50)) for y in (.58, .67, .76)], U([hull(*[cyl((WHEELBASE + r * math.cos(t), y, .334 + r * math.sin(t)), (WHEELBASE + r * math.cos(t), .505, .334 + r * math.sin(t)), w, n=8) for r in (.20, .355) for y, w in ((.4935, .0085), (.4990, .0150))]) for t in np.radians((28, 59, 90, 152))]) ^ box((WHEELBASE, .7, .87), (1, .6, .80)))
 wh = wh.simplify(.0003) - spring_hole(.0668)
 wh_r = wh - pipe(neck[3:], .0245, 12, smooth=False) - pipe(neck[3:14] + [-.010, .004, .0215], .0085, 8, smooth=False)
-P('wheelhouses', 'Rear wheel housings', 'Body', [(U(wh_r, mirror(wh)), 'undercoat')], ex=(0, 0, .68), fn='Inner arches over the rear tires.')
+P('wheelhouses', 'Rear wheel housings', 'Body', [(U(wh, mirror(wh_r)), 'undercoat')], ex=(0, 0, .68), fn='Inner arches over the rear tires.')
 fw = ext([(.335, .56), (.335, 1.075), (.343, 1.075), (.343, .565), (.447, .505), (.44, .498)], -.80, .80, 'xz') ^ level(.035)
 OY, OZ = -.450, .795                                            # brake pushrod
 bead = lambda y, z, L, h=.026: stamp((.3345, y, z), (.0130, L, h), .0055)
@@ -670,10 +766,11 @@ grom_ = U([turn([(.0095, -.002), (.0135, -.002), (.0185, .000), (.0185, .002), (
           
           [turn([(0, 0), (.0190, 0), (.0190, -.0020), (.0120, -.0035), (0, -.0035)][::-1], (.3350, y, .605), (1, 0, 0), 20) + cyl((.334, y, .605), (.343, y, .605), .0140, n=20) for y in (.10, .46)])
 P('firewall', 'Firewall', 'Body', [(slim(U(fw, fw_r) - gaps + (ledge ^ level(.03)) + both(shelf), 1720), 'primer'), (slim(grom_, 1300), 'rubber')], ex=(0, 0, .55), fn='Separates engine from cabin and carries the pedals, brake booster and heater pipes.', note='Openings are placed to match what passes through them. The pressed ribs are estimated.')
+PARTS['firewall']['geo'][0] = (PARTS['firewall']['geo'][0][0] - box((.245, .076, 1.065), (.060, .170, .060)), 'primer')                      # the wiper gearbox reaches in here
 tower = rev([(.0370, 0), (.100, 0), (.105, -.010), (.112, -.26), (.140, -.34), (.140, -.35), (.106, -.26), (.099, -.014), (.097, -.0078), (.0370, -.0078)], (.054, .655, .858), (0, 0, 1), 48)
 tower -= U([cyl((.054 + .0500 * math.sin(a), .655 + .0500 * math.cos(a), .84), (.054 + .0500 * math.sin(a), .655 + .0500 * math.cos(a), .87), .0052, n=14) for a in np.radians((30, 150, 270))])        # the strut mount's hub and its three studs come up through here
 apron = U(rbox((-.215, .714, .660), (.93, .010, .30), .004), rbox((-.215, .625, .513), (.93, .180, .008), .003), tower, rbox((-.22, .728, .800), (1.02, .030, .05), .010)) - cyl((.054, .655, .56), (.054, .655, .8500), .0965, n=48)
-behind_lamp = both(hl) - level(.068)                           # room for the headlights: the frame passes behind them
+behind_lamp = both(hl_(.002)) - U(level(.068) - both(tip_), level(.0375) ^ both(tip_))                           # room for the headlights: the frame passes behind them
 apron = (apron ^ level(.02) - cyl((0, .54, .334), (0, 1.1, .334), .404, n=96)) - behind_lamp
 apron = max(apron.decompose(), key=lambda c: c.volume())
 LR('apron', 'Strut tower and inner fender', 'Body', [(apron, 'primer')], ex=(-.15, .55, .5), fn='Takes the full load of the front suspension strut into the body.')
@@ -689,11 +786,20 @@ rs = U((ext(outline(TOP_, .003), -.400, .400, 'xz') - ext(outline([(-.7282, .75)
        rbox((-.765, 0, .55), (.02, .03, .44), .006) - rbox((-.760, 0, .55), (.02, .022, .42), .003), hull(box((-.7741, 0, .735), (.0044, .104, .066)), box((-.7741, 0, .665), (.0044, .030, .02))) - U([gap_(-.7735, s * .027, .722, .020, .034) for s in (-1, 1)]), hull(rbox((-.7735, 0, .345), (.003, .09, .02), .001, 6), rbox((-.7735, 0, .405), (.003, .030, .02), .001, 6)),
        *[rbox((-.695, s * .478, .776), (.030, .180, .026), .005) for s in (-1, 1)])
 P('rad_support', 'Radiator support', 'Body', [(slim((rs ^ level(.012)) - behind_lamp, 3300), 'primer')], ex=(-.95, 0, .1), fn='Front frame that locates the radiator, headlights and hood latch.', note='The row of holes on top and both edges of the slanted ends are read from the photo. The rest is estimated.')
+for k in ('hood_latch', 'hood_prop'):
+    lower(PARTS[k], True)
+lower(PARTS['rad_support'], fine=.022)
+PARTS['rad_support']['geo'] = [((m ^ level(.0350)) - behind_lamp, k) for m, k in PARTS['rad_support']['geo']]
 P('headliner', 'Headliner', 'Interior', [(band(.055, .068) ^ topv(symx([(1.10, 0), (1.16, .53), (3.34, .51), (3.40, 0)]), 1.45, 1.8, .04), 'cloth_light')], ex=(0, 0, 2.42), fn='Fabric-covered roof lining.')
 SX = (.51, 2.53)
 sec_ = outline([(.7985, .384), (.8045, .390), (.8665, .390), (.8725, .384), (.8725, .340), (.8640, .322), (.8420, .3185), (.8420, .300), (.8375, .300), (.8375, .3185), (.8070, .322), (.7985, .334)])
 sill_ = ext(sec_, *SX, 'yz') - U([ext(off(sec_, -.0022), *q, 'yz') for q in ((SX[0] - .01, SX[0] + .05), (SX[1] - .05, SX[1] + .01))])
 sill_ -= U([cyl((x, .79, .356), (x, .803, .356), .016, n=20) for x in np.arange(.72, 2.45, .29)], [cyl((x, .820, .31), (x, .820, .3275), .0060, n=12) for x in (.62, 1.10, 1.58, 2.06, 2.42)], [cyl((x + d, .82, .300), (x + d, .86, .300), .0050, n=12) for x in (.80, 2.28) for d in (-.030, .030)])
 sill_ += U([rbox((x, .8398, .3095), (.052, .0085, .016), .002, 6) for x in (.80, 2.28)])
-sills = both(slim(sill_ ^ level(.005), 520))
+sills = both(slim(sill_.translate([0, -.0500, 0]) ^ level(.005), 520))                     # behind the doors, whose lower edge tucks in
 P('rockers', 'Inner rocker beams', 'Body', [(sills, 'undercoat')], ex=(0, 0, .12), fn='Closed beams under the doors. The factory jacking points are along their pinch weld.')
+
+# the measured outlines are dense: merge everything flatter than an eighth of a millimeter
+for q in PARTS.values():
+    if q['mod'] == __name__:
+        q['geo'] = [(m.simplify(.00012).refine_to_length(.055) if t_ in ('paint', 'tan', 'glass', 'privacy') and q['id'] != 'body_shell' else m.simplify(.00012), t_) for m, t_ in q['geo']]      # glossy skins keep short edges: lamps mirror cleanly in them

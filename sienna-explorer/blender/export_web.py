@@ -41,7 +41,7 @@ tm = lambda q: bpy.data.materials[q] if q in names else lm(q)
 objs = [garage.mesh_obj('tool_' + k, [(m, g) for g, m in t['geo']], tm, c) for k, t in tools.T.items()] + [garage.mesh_obj(k, [(m, g) for g, m in f], tm, c) for k, f in tools.FX.items()] + [garage.mesh_obj('tables', tools.tables(), tm, c)]
 export(CACHE / 'tools.raw.glb', objs)
 keep = ('id', 'name', 'system', 'src', 'fn', 'note', 'ex', 'en', 'hinge', 'tag', 'origin', 'size')
-data = dict(units='metres; x rearward from front axle, y toward passenger side, z up', hinges=scene.HINGE, prop=[list(scene.PROP_TIP), list(scene.PROP_OPEN)],
+data = dict(units='metres; x rearward from front axle, y toward passenger side, z up', hinges=scene.HINGE, prop=[list(scene.PROP_TIP), list(scene.PROP_OPEN)], strut=[[x, 0, z] for x, z in scene.STRUT],
             materials={k: dict(c=c, m=m, r=r, **x) for k, (c, m, r, x) in materials.MATS.items()} | {k: dict(c=c, m=m, r=r) for k, (c, m, r) in garage.LM.items()},
             parts=[{k: p[k] for k in keep if p[k] not in (None, '')} for p in parts])
 (OUT / 'parts.json').write_text(json.dumps(data, separators=(',', ':'), ensure_ascii=False).replace('{"id"', '\n{"id"'))

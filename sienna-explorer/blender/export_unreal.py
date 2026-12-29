@@ -198,7 +198,7 @@ def follow():
     d = json.loads((WEB / 'parts.json').read_text())
     P = {p['id']: np.array(p['origin'], float) for p in d['parts']}
     tip, up = (np.array(x, float) - P['hood_prop'] for x in d['prop'])
-    h, a, b0 = d['hinges']['hatch'], np.array([3.56, 0, 1.43]), np.array([3.695, 0, .97])            # foot and head of the struts, the same as in web/js/van.js
+    h, a, b0 = d['hinges']['hatch'], *(np.array(q, float) for q in d['strut'])            # foot and head of the struts
     t = np.radians(h['deg'])
     r = b0 - h['p']
     b1 = np.array(h['p']) + [r[0] * np.cos(t) + r[2] * np.sin(t), r[1], -r[0] * np.sin(t) + r[2] * np.cos(t)]

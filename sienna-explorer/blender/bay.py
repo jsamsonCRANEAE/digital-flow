@@ -12,6 +12,7 @@ from hardware import bellows, bolt, knurl, nut, screw, turn
 from engine_van import loose, port as eport, socket
 from gearbox import SLIP, u1 as UN1, u2 as UN2, vanq
 from skin import value
+from front import lower
 
 PHO = 'Traced from the engine bay photo.'
 C_, B_, F_, L_, S_ = 'Cooling', 'Brakes', 'Fuel & exhaust', 'Electrical', 'Suspension & steering'
@@ -960,7 +961,7 @@ Q('harness_engine', 'Engine wiring harness', [(U(run), 'loom'), (U(lm), 'loom'),
 fl, fm, ft, fp, fs_ = [], [], [], [], []
 body_runs = []                                                         # the same ways as bare lines, for wires.py
 for s in (-1, 1):
-    q = [(.405, s * .700, .660), (.425, s * .745, .600), (.455, s * .785, .540), (.500, s * .792, .490), (.575, s * .7915, .456), (.67, s * .791, .446), (1.5, s * .791, .445), (2.2, s * .788, .445), (2.26, s * .780, .495), (2.34, s * .745, .545), (2.46, s * .745, .552), (2.645, s * .745, .722), (2.79, s * .745, .784), (3.2, s * .745, .790), (3.35, s * .745, .815), (3.705, s * .740, .820)]
+    q = [(.405, s * .700, .660), (.425, s * .745, .600), (.455, s * .785, .540), (.500, s * .792, .490), (.575, s * .7915, .456), (.67, s * .791, .446), (1.5, s * .791, .445), (2.2, s * .788, .445), (2.26, s * .780, .495), (2.34, s * .745, .545), (2.46, s * .745, .552), (2.645, s * .745, .722), (2.79, s * .745, .784), (3.2, s * .745, .790), (3.35, s * .745, .815), (3.50, s * .742, .870), (3.60, s * .735, .930), (3.650, s * .728, .945)]
     fl.append(line(q, .009, 7, .001))
     body_runs.append(q)
     fm += [loom(q, .009, .010, .045, 4), loom(q, .009, .945, .980, 4)]
@@ -1010,7 +1011,7 @@ def top_z(x, y):
 
 
 SX = lambda y: .023 - .042 * (y / .70) ** 2              # line of the weatherstrip
-sl = [V(SX(y), y, top_z(SX(y), y) - .0436) for y in np.linspace(-.690, .690, 29)]
+sl = [V(SX(y), y, top_z(SX(y), y) - .0450) for y in np.linspace(-.690, .690, 29)]
 foot = thin(catmull([p + V(.0100, 0, -.0095) for p in sl], 3))
 put('hood_seal', 'Hood weatherstrip', 'Body', [(U(line(sl, .0085, 12), ribbon(foot, (1, 0, 0), .0200, .0036), ribbon(foot + V(.0085, 0, .0040), (1, 0, 0), .0030, .0080), [cyl(p + V(.0090, 0, -.0165), p + V(.0090, 0, -.0095), .0022, .0040, 7) for p in sl[2::4]]), 'rubber')], ex=(-.40, 0, 1.36), src='pho', fn='Seals the hood against the cowl so engine heat and fumes stay out of the cabin air intake.', note=PHO)
 gp = [(.655, .875), (.246, .908), (.0, .934), (-.150, .985), (-.150, .990), (.0, .996), (.30, .990), (.655, .955)]
@@ -1023,7 +1024,7 @@ put('cowl_shield', 'Panel under the cowl', 'Body', [(sheet_ - U([cyl(p - V(.01, 
 
 def nozzle(y):
     """Tall tapered cap that stands on the cowl and sprays from its upper end at the glass; snap-in stem and hose elbow below (Toyota's drawing of 85381-08010, and the photo)."""
-    c = V(.1640, y, top_z(.1640, y) - .0005)
+    c = V(.1520, y, top_z(.1520, y) - .0005)
     lean = lambda h: .10 * h
     cap = M.batch_hull([rbox(c + V(0, 0, .0020), (.0190, .0150, .0040), .0018, 6), rbox(c + V(lean(.026), 0, .0260), (.0150, .0120, .0040), .0018, 6)]) + M.batch_hull([rbox(c + V(lean(.026), 0, .0260), (.0150, .0120, .0040), .0018, 6), rbox(c + V(lean(.036) - .0015, 0, .0355), (.0090, .0095, .0040), .0018, 6)])
     return U(cap - cyl(c + V(.0085, 0, .0300), c + V(.0140, 0, .0325), .0016, n=12), rbox(c + V(0, 0, -.0005), (.0230, .0180, .0022), .0009, 4), cyl(c - [0, 0, .0120], c, .0050, n=12), pipe([c - V(0, 0, .0100), c - V(0, 0, .0150), c - V(-.0060, 0, .0180), c - V(-.0170, 0, .0180)], .0030, 8, 3))
@@ -1034,7 +1035,8 @@ GX, GY = .232, .035                                                    # output 
 gear_ = cast(join(scyl((GX, GY, .9975), (GX, GY, 1.0220), .0310, e=.004), sbox((GX, GY + .034, 1.0140), (.044, .036, .026), .006), scyl((GX + .006, GY + .020, 1.0165), (GX + .006, GY + .050, 1.0165), .0225, e=.003), scyl((GX, GY, 1.018), (GX, GY, 1.0300), .0125), *[srod((GX - .010, GY, 1.0005), (GX + .029 * math.cos(a) - .006, GY + .029 * math.sin(a), 1.0005), .0035) for a in (2.4, 3.4, 4.4)], k=.006), .002, .0010)
 mcan = turn([(0, 0), (.0215, 0), (.0215, .0030), (.0250, .0040), (.0250, .0560), (.0235, .0600), (.0110, .0615), (.0100, .0665), (0, .0665)], (GX + .006, GY + .0465, 1.0165), (0, 1, 0), 36)
 mcan -= U([rbox((GX + .006 + s * .0250, GY + .078, 1.0165), (.0035, .040, .012), .001, 6) for s in (-1, 1)])
-PA, PB = V(.210, -.600, 1.0490), V(.158, -.115, 1.0135)                # spindles under the two wiper arms
+WPX = lambda y: .158 + .033 * y * y                                    # the wiper arms stand just behind the hood's edge
+PA, PB = V(WPX(.600), -.600, 1.0490), V(WPX(.115), -.115, 1.0135)                # spindles under the two wiper arms
 
 
 def spindle(p, d, up=.0160):
@@ -1066,9 +1068,18 @@ Q('wiper_motor', 'Wiper motor and linkage', [(mcan, 'dark_steel'), (link(PA + V(
   (joint(jc + [0, 0, .001]), 'black'), (U(joint(jb + [0, 0, .001]), joint(jb + [0, 0, -.002], -1)), 'black'), (joint(ja + [0, 0, -.002], -1), 'black'), (wp[0], 'black'), (wp[1], 'loom')], (-.10, 0, 1.40), src='est', fn='Turns motor rotation into a sweep for both arms.', note='Hidden under the cowl. Position is estimated.', seats={0: wseat, 1: [(GX + .004, GY + .034, 1.0400)]})
 
 
+WUP = .0180                                                            # the whole linkage stands this much higher than it was first drawn, under the measured cowl
+PARTS['wiper_motor']['geo'] = [(m.translate([0, 0, WUP]), k) for m, k in PARTS['wiper_motor']['geo']]
+PARTS['wiper_motor']['seats'] = {k: [tuple(V(*q) + V(0, 0, WUP)) for q in v] for k, v in PARTS['wiper_motor']['seats'].items()}
+
+
+_gx = np.arange(-.05, 1.30, .0015)
+
+
 def glass_pt(y, z):
-    """Point on the windshield at height z (centre line of the fitted skin, swept back toward the sides)."""
-    return V(np.interp(z, [1.133, 1.240, 1.372], [.200, .392, .630]) + .205 * y * y, y, z - .010 * y * y)
+    """Point on the windshield at height z."""
+    v = value(np.column_stack([_gx, np.full_like(_gx, y), np.full_like(_gx, z)]))
+    return V(float(_gx[np.argmax(v < 0)]), y, z)
 
 
 GN = V(-.485, 0, .874)                                                 # straight out from the glass
@@ -1076,9 +1087,9 @@ GN = V(-.485, 0, .874)                                                 # straigh
 
 def wiper(y0, y1):
     """Arm with its pivot head and spring channel, and a blade: rubber, backing strip, bridge and claws."""
-    a = V(.156 + .15 * y0 * y0, y0, 0)
+    a = V(WPX(y0), y0, 0)
     a[2] = top_z(a[0], y0) + .004
-    bl = np.array([glass_pt(y1 - .29 + .58 * t, 1.136 + .014 * t) + V(-.010, 0, .012) for t in np.linspace(0, 1, 9)])
+    bl = np.array([glass_pt(y1 - .29 + .58 * t, 1.148 + .012 * t) + V(-.010, 0, .012) for t in np.linspace(0, 1, 9)])
     top, mid = a + [0, 0, .014], bl[4] + GN * .0125
     d = (mid - top) / np.linalg.norm(mid - top)
     side = np.cross(d, GN)
@@ -1092,6 +1103,14 @@ def wiper(y0, y1):
 
 wl, wr = wiper(-.600, -.250), wiper(-.115, .250)
 Q('wipers', 'Windshield wipers', [(wl[0], 'black'), (wr[0], 'black')], (-.52, 0, 2.02), fn='Sweep the windshield. The rubber edges are a wear item.', note='Pivots at the center and the driver side, as in the photo.', seats={0: [wl[1], wr[1]]})
+
+for k in 'radiator radiator_mounts condenser fan_shroud fan_shroud_2 fan_l fan_r'.split():
+    lower(PARTS[k], True)
+for k in 'hose_upper hose_lower hose_clamps cooler_lines ac_lines harness_engine'.split():
+    lower(PARTS[k], fine=.05)
+duck = lambda v: v - np.column_stack([0 * v[:, 0], 0 * v[:, 0], .052 * _ease(np.abs(v[:, 1]), .350, .410) * _ease(-v[:, 0], .590, .630)])      # the harness dips under the headlights
+_ease = lambda x, a, b: (lambda u: u * u * (3 - 2 * u))(np.clip((x - a) / (b - a), 0, 1))
+PARTS['harness_engine']['geo'] = [(m.refine_to_length(.05).warp_batch(duck).simplify(.0002), k) for m, k in PARTS['harness_engine']['geo']]
 
 # the way the wrench goes on where the bolts do not stand upright (service.py: *)
 for i, w in dict(ac_lines={1: sd_, 2: dd_}, ps_hoses={1: HD}, throttle_cables={0: AD_, 1: ZD_}).items():

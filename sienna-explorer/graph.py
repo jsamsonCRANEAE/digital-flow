@@ -63,18 +63,18 @@ def step(name, cmd, reads=(), gives=(), py=None, words=False, cores=1, check=Fal
 
 
 py = lambda f, *a: [PY, '-B', f, *a]
-step('skin', py('blender/skin.py'), gives=['blender/cache/skin/*'], py='blender/skin.py', cores=2)
+step('skin', py('blender/skin.py'), ['data/body_shape.json'], gives=['blender/cache/skin/*'], py='blender/skin.py', cores=2)
 step('bench', py('blender/engine_van.py'), ['blender/lab/*.py', 'data/engine/in_van.json'], ['blender/cache/engine_van.thin', 'blender/cache/engine_pieces/*'], 'blender/engine_van.py', cores=4)
 for m in MODS:
     step(f'part {m}', py('blender/mesh_parts.py', m), [*pulls(f'blender/{m}.py'), 'data/measurements.json', *(['blender/cache/skin/*'] if m in ('body', 'interior') else []), *(['blender/cache/engine_van.thin'] if any('engine_van.py' in f for f in pulls(f'blender/{m}.py')) else [])],
          [f'blender/cache/{m}.pkl'], 'blender/mesh_parts.py')
 PKL = [f'blender/cache/{m}.pkl' for m in MODS]
 step('fit', py('blender/meets.py'), PKL, py='blender/meets.py', words=True, check=True)
-step('van', py('blender/export_web.py'), PKL, [*(f'blender/cache/{n}.raw.glb' for n in ('van', 'lift', 'tools')), 'web/assets/parts.json'], 'blender/export_web.py')
+step('van', py('blender/export_web.py'), [*PKL, 'blender/front.py'], [*(f'blender/cache/{n}.raw.glb' for n in ('van', 'lift', 'tools')), 'web/assets/parts.json'], 'blender/export_web.py')
 step('service', py('blender/service.py'), ['blender/views.json', *PKL], ['web/assets/service.json'], 'blender/service.py', True, cores=4)
 step('wires', py('blender/wires.py'), ['data/codes.json', 'web/assets/parts.json', 'web/assets/service.json'], ['web/assets/codes.json'], 'blender/wires.py', True)
 step('specs', py('blender/specs.py'), [*PKL, 'data/engine/in_van.json', 'web/assets/service.json', 'blender/cache/engine_pieces/*'], ['web/assets/specs.json'], 'blender/specs.py')
-step('pack', py('blender/pack.py', 'van', 'lift', 'tools'), [f'blender/cache/{n}.raw.glb' for n in ('van', 'lift', 'tools')], [f'web/assets/{n}.json' for n in ('van', 'lift', 'tools')], 'blender/pack.py')
+step('pack', py('blender/pack.py', 'van', 'lift', 'tools'), [f'blender/cache/{n}.raw.glb' for n in ('van', 'lift', 'tools')] + ['data/body_shape.json', 'blender/cache/skin/*'], [f'web/assets/{n}.json' for n in ('van', 'lift', 'tools')], 'blender/pack.py')
 step('pieces', py('blender/pieces.py'), [*PKL, 'data/pieces.txt', 'data/engine/in_van.json', 'web/assets/lab.json'], ['web/assets/pieces.json'], 'blender/pieces.py', cores=4)
 step('joints', py('blender/pivots.py'), [*{f for m in MODS for f in pulls(f'blender/{m}.py')}, 'blender/front.py', 'blender/cache/engine_van.thin'], ['web/assets/joints.json'], 'blender/pivots.py', cores=2)
 SHOWN = ['van.json', 'parts.json', 'lift.json', 'room.json', 'room.jpg', 'env.png', 'tools.json', 'service.json']
