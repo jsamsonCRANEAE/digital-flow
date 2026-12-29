@@ -14,17 +14,20 @@ export const real = {
 };
 export const THIN = { tank: .62, reservoir: .55, aged: .42, red: .55, amber: .6 };        // share of the light that comes through from behind
 
-// How much of the ceiling a point can see: twelve looks at the shadow map of the lamp overhead, spread over a disk held in front of the surface
+// How much of the ceiling a point can see: twelve looks (LOOKS, more on paint, where the pattern of too few would show) at the shadow map of the lamp overhead, spread over a disk held in front of the surface
 export const ROOF = `
+#ifndef LOOKS
+#define LOOKS 12
+#endif
 uniform float uShade,uLift;
 #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0 && defined(SHADOWMAP_TYPE_PCF)
 uniform mat4 directionalShadowMatrix[NUM_DIR_LIGHT_SHADOWS];
 float roof(vec3 w,vec3 n,float R){
   vec4 c=directionalShadowMatrix[0]*vec4(w+n*R,1.);vec3 X=directionalShadowMatrix[0][0].xyz*R,Z=directionalShadowMatrix[0][2].xyz*R;
   float t=interleavedGradientNoise(gl_FragCoord.xy)*6.2832,s=0.;
-  for(int i=0;i<12;i++){float a=float(i)*2.39996+t,r=sqrt((float(i)+.5)/12.);vec3 q=c.xyz+X*cos(a)*r+Z*sin(a)*r;
+  for(int i=0;i<LOOKS;i++){float a=float(i)*2.39996+t,r=sqrt((float(i)+.5)/float(LOOKS));vec3 q=c.xyz+X*cos(a)*r+Z*sin(a)*r;
     s+=q.x<0.||q.x>1.||q.y<0.||q.y>1.||q.z>1.?1.:texture(directionalShadowMap[0],vec3(q.xy,q.z-.002));}
-  return s/12.;}
+  return s/float(LOOKS);}
 #else
 float roof(vec3 w,vec3 n,float R){return 1.;}
 #endif`;

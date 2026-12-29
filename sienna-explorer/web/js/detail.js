@@ -99,7 +99,7 @@ vec3 surfaceSlope(float k,vec3 p,float px){
   if(k<.5)return vec3(0.);
   p=mat3(.36,.48,-.8,-.8,.6,0.,.48,.64,.6)*p;                       // turn the grain so it never lines up with flat faces
   vec2 a;float f;                       // strength of two grain sizes
-  if(k<1.5){f=130.;a=vec2(.0035,0.);}
+  if(k<1.5){f=130.;a=vec2(.0008,0.);}          // orange peel: just enough to feel like sprayed paint. More than this frays the edge of every reflection
   else if(k<2.5){f=900.;a=vec2(.10,.07);}          // the sandy skin of a casting: grains of about one millimeter and finer
   else if(k<3.5){f=620.;a=vec2(.07,.05);}
   else if(k<4.5){f=420.;a=vec2(.10,.06);}

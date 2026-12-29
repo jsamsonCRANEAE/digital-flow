@@ -67,6 +67,11 @@ _edge = lambda y: float(np.interp(y, (0, .10, .20, .345, .356, .366, .374, .381,
 _side_y = UnivariateSpline((-.613, -.55, -.456, -.38, -.30, -.15, -.02, .06, .115), (.6930, .6960, .7050, .7105, .7115, .7150, .7290, .7345, .7290), k=3, s=1.2e-5)          # seam between hood and fender
 HOOD = symx([*[(float(skin.front_x(y, _edge(y))), y) for y in (*np.arange(0, .345, .030), .345, .356, .366, .374, .381, .388, .396, .405, .424, .448, .470)], (-.7190, .512), (-.6930, .540), (-.6660, .580), (-.6390, .622), (-.6210, .662), (-.6130, .6930),
              *[(float(x), float(_side_y(x))) for x in np.arange(-.600, .1001, .020)], (.115, .7290), (.1450, .708), (.1500, .665), (.1470, .614), (.1405, .523), (.1375, .427), (.1345, .328), (.1325, .15), (.1320, 0)])
+# the hood's surface, and with it where in the plan its front edge lies
+_top = np.array(calm_top(LN['headlight']))
+FORM = hood_form.Form(np.array(HOOD[:len(HOOD) // 2], float), _top[(_top[:, 2] > .745) & (_top[:, 1] < .70)])
+HOOD_AT = HOOD                                                               # what lies next to the hood keeps to the line on the smooth body
+HOOD = [(FORM.front(abs(y), _edge(abs(y))) if x < -.70 and abs(y) < .4706 else x, y) for x, y in HOOD]
 HOOD_Z = .735
 COWL = symx([(.1350, 0), (.1355, .15), (.1375, .33), (.1405, .43), (.1435, .525), (.1500, .62), (.1560, .685), (.215, .735), (.345, .735), (.300, .60), (.245, .35), (.215, 0)])
 WSHIELD = sym(skin.WS_HALF)
@@ -109,7 +114,7 @@ def stamp(c, s, e, k=0):
     a = np.arange(3) == k
     return hull(box(c, np.array(s) - 2 * e * a), box(c, np.array(s) - 2 * e * ~a))
 door_zone = both(U(side(DOOR_F, .03, G * 2), side(DOOR_S, .03, G * 2)))
-hood_zone = topv(HOOD, HOOD_Z - G, 1.3, .006, G * 2) - frontv(sym([(0, 1.3), (1.2, 1.3), (1.2, HOOD_Z), (0, HOOD_Z)]), .4, 1.0)
+hood_zone = topv(HOOD_AT, HOOD_Z - G, 1.3, .006, G * 2) - frontv(sym([(0, 1.3), (1.2, 1.3), (1.2, HOOD_Z), (0, HOOD_Z)]), .4, 1.0)
 cowl_zone = topv(COWL, .95, 1.4, .004, 0)
 ws_zone = frontv(WSHIELD, .10, 1.45, .012, .004)
 cap = lambda e=0.: topv(symx([(x + e, y) for x, y in HATCH_TOP] + [(3.32 + e, 1.2), (4.3, 1.2)]), .3, 1.8, 0)
@@ -143,59 +148,31 @@ edge_ = lambda p: _lt(np.column_stack([np.zeros(len(p)), lu(p), p[:, 2]]))      
 tail_zone = corner(TAILL, TAIL_N) - hatch_zone
 
 # ---- hinged and bolted panels -----------------------------------------------------------------------------------
-def in_hood(x, y, q=np.array(HOOD, float)):
-    """Which points of the plan lie within the outline of the hood"""
-    x, y = np.broadcast_arrays(np.asarray(x, float), np.asarray(y, float))
-    on = np.zeros(x.shape, bool)
-    for a, b in zip(q, np.roll(q, -1, 0)):
-        if a[1] != b[1]:
-            on ^= ((a[1] > y) != (b[1] > y)) & (x < a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1]))
-    return on
+def hood_skin(p, t=.0034, tab=FORM.z):
+    """The outer sheet of the hood (hood_form.py)"""
+    s = FORM.distance(p)
+    return np.maximum(np.maximum(np.maximum(s, -(s + t)), np.maximum(np.maximum(-.825 - p[:, 0], p[:, 0] - .170), np.abs(p[:, 1]) - .765)), .690 - p[:, 2])
 
 
-rise, _slope, _tab = hood_form.form(in_hood, (float(skin.front_x(.372, .7706)), .372, .7706))
-
-
-def hood_skin(hull, t=.0034, tab=_tab, key=skin._KEY):
-    """The outer sheet, with the creases that the smooth body does not have"""
-    def f(p):
-        g = lambda q: hull(q - np.column_stack([np.zeros((len(q), 2)), rise(q[:, 0], q[:, 1])]))
-        s = g(p)
-        m = np.abs(s) < .030
-        k = np.full(len(p), t)
-        if m.any():                                                               # on a slope a step straight down is shorter than it looks: measured across the sheet
-            k[m] = t * np.sqrt(sum(((g(p[m] + e) - s[m]) / .0006)**2 for e in np.eye(3) * .0006))
-        return np.maximum(np.maximum(np.maximum(s, -(s + k)), np.maximum(np.maximum(-.815 - p[:, 0], p[:, 0] - .170), np.abs(p[:, 1]) - .765)), .700 - p[:, 2])
-    return SD(f, (-.825, -.775, .690), (.180, .775, 1.170))
-
-
-_hb = lambda p, key=skin._KEY: skin.FIELD['b'](*p.T)
-_gy = np.linspace(0, .70, 29)
-_gx = np.linspace(-.72, .10, 34)
-_gb = np.array([skin.calm(np.column_stack([_gx, np.full(34, y), hood_form.above(_gx, np.full(34, y))])) for y in _gy])
-_hc = lambda p, s=RectBivariateSpline(_gy, _gx, _gb, s=2e-4): skin.calm(p) - s.ev(np.clip(np.abs(p[:, 1]), 0, .70), np.clip(p[:, 0], -.72, .10))          # without ripples, for the directions in which lamps are mirrored
-_ry = hood_form.lines((float(skin.front_x(.372, .7706)), .372, .7706))[0]
+def under_front(p, tab=FORM.z):
+    """What lies more than 1.8 mm below the front edge of the hood: there the sheet is folded thin"""
+    return np.maximum(FORM.distance(p) + .0018, np.maximum(np.maximum(-.825 - p[:, 0], p[:, 0] + .728), np.maximum(np.abs(p[:, 1]) - .520, .695 - p[:, 2])))
 
 
 def hood_mesh(p):
-    """Longest edge at each point: short on the narrow band beside the crease, longer in front of the bend at the grille, long on the calm middle"""
-    d = np.abs(np.abs(p[:, 1]) - _ry(np.clip(p[:, 0], -.756, .10)) - .010)
-    seen = _hb(p - np.column_stack([np.zeros((len(p), 2)), rise(p[:, 0], p[:, 1])])) > -.0009                # only the side that shows
-    return np.where(seen, np.minimum(np.where(d < .020, .0055, np.where(d < .045, .0110, .0260)), np.where(p[:, 0] < -.66, .0130, 1.)), 1.)
+    """Longest edge at each point of the side that shows: short on the narrow band beside the crease and where the hood rolls down in front, long on the calm middle"""
+    d = np.abs(np.abs(p[:, 1]) - FORM.middle.c.y(np.clip(p[:, 0], FORM.middle.c.x0, .14)) - .010)
+    fine = np.minimum(np.where(d < .020, .0055, np.where(d < .045, .0110, .0240)), np.where(p[:, 0] < -.64, .0120, 1.))
+    return np.where(FORM.distance(p) > -.0009, fine, 1.)
 
 
-def under_front(p, key=skin._KEY, tab=_tab):
-    """What lies more than 1.8 mm below the front edge of the hood: there the sheet is folded thin"""
-    s = _hb(p - np.column_stack([np.zeros((len(p), 2)), rise(p[:, 0], p[:, 1])]))
-    return np.maximum(s + .0020 * (1 + _slope(p[:, 0], p[:, 1])), np.maximum(np.maximum(-.815 - p[:, 0], p[:, 0] + .728), np.maximum(np.abs(p[:, 1]) - .520, .705 - p[:, 2])))
-
-
-hood = ((lite(cast(hood_skin(_hb), .0026, .00006), 90000) - cast(SD(under_front, (-.825, -.530, .695), (-.720, .530, .880)), .0026, .00008)) ^ topv(HOOD, HOOD_Z, 1.3, .006)) - both(corner(HEADL, HEAD_N, d=.0022))
+_hs = SD(hood_skin, (-.835, -.775, .680), (.180, .775, 1.170))
+hood = ((lite(cast(_hs, .0026, .00006), 90000) - cast(SD(under_front, (-.835, -.530, .685), (-.720, .530, .890)), .0026, .00008)) ^ topv(HOOD, HOOD_Z, 1.3, .006)) - both(corner(HEADL, HEAD_N, d=.0022))
 hood_in = (band(.019, .034) ^ topv(HOOD, HOOD_Z + .01, 1.3, .02, -.05)) - U([topv([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], .7, 1.3, .03)
           for x0, x1 in ((-.70, -.42), (-.36, -.06)) for y0, y1 in ((-.56, -.22), (-.17, .17), (.22, .56))])
 hood_in -= U(both(corner(HEADL, HEAD_N, d=.0040)), box((-.80, 0, .8), (.21, 2, .3)), cyl((-.632, .195, .7), (-.632, .195, .9), .052, n=40))      # clear of the lamps, of the support rod and of the radiator's cap
-P('hood', 'Hood', 'Body', [(hood, 'paint'), (hood_in, 'paint_in')], true={0: (hood_skin(_hc), hood_mesh)}, ex=(-.55, 0, 1.75), hinge='hood', pivot=(.19, 0, 1.03),
-  src='der', note='Outline and both creases are measured in a large photo of the same model; the creases agree with Toyota’s drawing of the hood. How much the middle bulges near the front is carried on from farther back.', fn='Covers the engine bay. Hinged at the windshield end; the inner frame stops it from fluttering.')
+P('hood', 'Hood', 'Body', [(hood, 'paint'), (hood_in, 'paint_in')], true={0: (_hs, hood_mesh)}, ex=(-.55, 0, 1.75), hinge='hood', pivot=(.19, 0, 1.03),
+  src='der', note='Outline and both creases are measured in a large photo of the same model; the creases agree with Toyota’s drawing of the hood. The middle between them is spanned evenly; how much it bulges near the front is carried on from farther back.', fn='Covers the engine bay. Hinged at the windshield end; the inner frame stops it from fluttering.')
 hf = ext(outline([(.128, .701), (.240, .701), (.240, .727), (.232, .734), (.136, .734), (.128, .727)], .003), .967, .970, 'xy') + ext(outline([(.150, .967), (.226, .967), (.222, .975), (.206, .994), (.194, 1.000), (.182, .997), (.172, .984)], .003), .6985, .7015, 'xz') - U([cyl((x, .7195, .95), (x, .7195, .98), .0036, n=12) for x in (.1475, .2265)])
 ha = ext(outline([(.082, .9965), (.146, .9965), (.170, .979), (.185, .9755), (.197, .978), (.201, .987), (.195, .9955), (.182, .998), (.160, 1.000), (.146, 1.001), (.082, 1.001)], .002), .6945, .6970, 'xz') - cyl((.163, .6, .9893), (.163, .8, .9893), .0036, n=14)
 ha += ext(outline([(.082, .6945), (.146, .6945), (.146, .706), (.139, .7125), (.089, .7125), (.082, .706)], .003), .9985, 1.001, 'xy') - U([cyl((x, .7045, .98), (x, .7045, 1.02), .0036, n=12) for x in (.096, .132)])
@@ -309,7 +286,7 @@ finsert = slim(void_(FOGV, .0330, .0365, -.0006) ^ box((-.7, .66, .37), (.5, .4,
 arc_ = lambda d: [(skin.front_x(abs(y), .345, d), y) for y in np.linspace(-.545, .545, 45)]
 dark_f = ext(arc_(.0850) + arc_(.0890)[::-1], .28, .46, 'xy') ^ frontv(INTAKE, *FX, 0, .006)          # back wall of the intake
 P('bumper_f', 'Front bumper cover', 'Body', [(cover_f, 'tan'), (dark_f + both(finsert), 'black')],
-  true={0: front_(0.)}, ex=(-1.35, 0, 0), src='pho', fn='Flexible outer skin. It shapes the airflow; the metal bar behind it takes the load.', note='Shape, groove, openings and the pad for the plate are measured in large photos of the same model; the five ribs, their depth too. The overall length is the published one.')
+  true={0: (front_(0.), lambda p: np.where((np.abs(p[:, 1]) < .185) & (np.abs(p[:, 2] - .4715) < .064) & (p[:, 0] < -.905), .0080, 1.))}, ex=(-1.35, 0, 0), src='pho', fn='Flexible outer skin. It shapes the airflow; the metal bar behind it takes the load.', note='Shape, groove, openings and the pad for the plate are measured in large photos of the same model; the five ribs, their depth too. The overall length is the published one.')
 def beam(front, back, z0, z1, wall=.0026):
     """Rolled bumper beam: two closed cells with a groove along the face, open ends, height drawn in where it meets the body. front and back are (x, y) lines, y rising."""
     e = math.copysign(1, front[2][0] - back[2][0])

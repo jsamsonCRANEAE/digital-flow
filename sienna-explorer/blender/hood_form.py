@@ -1,128 +1,253 @@
-"""The hood's own shape: a raised middle between two creases, which run from the corners at the windshield to the steps beside the grille. The smooth body of skin.py does not have them.
+"""The hood's outer surface, drawn on its own and not as a correction of the smooth body of skin.py.
 
-rise(x, y) says how far the hood stands above that body. It is nothing along the hood's edge, so fenders, lamps and grille keep their places. Given are the lines in data/body_shape.json
-('hood'): the crease, measured on both sides of the van, and the outer edge of the narrow band that falls away from it. Between them the sheet is bent as little as possible."""
+A pressed hood is calm. The middle is spanned between two profile lines, the one down the center and the crease, with an even arch across: built like that it can bulge, but it cannot have a dent.
+The shoulder between crease and fender is the sheet that bends least between its edges and leaves the fender without a break. The creases and the narrow band beside each are measured
+(data/body_shape.json, 'hood'); what was seen and what was not is said there. tests/test_hood.py looks for dents."""
 import numpy as np
-from scipy.interpolate import PchipInterpolator, RectBivariateSpline, UnivariateSpline
-from scipy.ndimage import distance_transform_edt, gaussian_filter
+from scipy.interpolate import PchipInterpolator, RectBivariateSpline
+from scipy.ndimage import gaussian_filter
 from scipy.sparse import coo_matrix, vstack
 from scipy.sparse.linalg import spsolve
+from scipy.optimize import lsq_linear
 import skin
 
 STEP = .004
-CROWN = .008                                                    # the middle stands this much above the creases: so it comes out where both are measured, x -.4 to -.3, and so it is carried on to the front
+FALL = np.tan(np.radians(38))                                    # the band beside the crease
+SEAM = .7613                                                     # height of the seam above the grille panel
+CORNER = (.1470, .6900)                                          # the creases run out into the corners at the windshield, as in Toyota's drawing of the hood
+CROWN = .0085                                                    # the center stands this much above the crease at the same x, where both were measured (x -.45 to -.30)
+Poly = np.polynomial.Polynomial
 
 
 def above(x, y):
     """Height of the smooth body over a point of the plan"""
-    lo, hi = np.full(x.shape, .70), np.full(x.shape, 1.25)
-    for _ in range(24):
+    x, y = np.broadcast_arrays(np.asarray(x, float), np.asarray(y, float))
+    shape = x.shape
+    x, y = np.atleast_1d(x), np.atleast_1d(y)
+    lo, hi = np.full(x.shape, .55), np.full(x.shape, 1.25)
+    for _ in range(25):
         m = (lo + hi) / 2
         k = skin.FIELD['b'](x, y, m) < 0
         lo, hi = np.where(k, m, lo), np.where(k, hi, m)
-    return (lo + hi) / 2
+    m = (lo + hi) / 2
+    return m if shape else float(m[0])
 
 
-def lines(notch):
-    """Crease and outer edge as functions of x: y and height. notch: where the crease meets the front edge"""
-    r, o = np.array(skin.SHAPE['hood']['ridge']), np.array(sorted(skin.SHAPE['hood']['outer']))
-    back = np.array([(x, y, above(np.array([x]), np.array([y]))[0] + up) for x, y, up in ((-.10, .584, .0090), (0, .586, .0055), (.10, .588, .0015))])
-    r = np.vstack([[notch], r[r[:, 0] > notch[0] + .003], back])
-    w = np.r_[20., np.ones(len(r) - 1)]
-    ry, rz = [UnivariateSpline(r[:, 0], r[:, k], w=w, k=3, s=len(r) * .0009**2) for k in (1, 2)]          # freed of a tremble of less than a millimeter
-    w = np.array([(notch[0], .020), (-.745, .029), (-.735, .035), *[(x, y - float(ry(x))) for x, y, _ in o if x > -.70], (-.10, .0090), (.0, .0085), (.10, .0080)])
-    d = np.array([(notch[0], .0), (-.745, .013), (-.735, .0205), *[(x, float(rz(x)) - z) for x, _, z in o if x > -.70], (-.10, .0060), (.0, .0040), (.10, .0010)])
-    wy, dz = PchipInterpolator(*w[np.argsort(w[:, 0])].T), PchipInterpolator(*d[np.argsort(d[:, 0])].T)
-    return ry, rz, lambda x: ry(x) + wy(x), lambda x: rz(x) - dz(x)
+def inside(x, y, q):
+    """Which points lie within a closed outline"""
+    x, y = np.broadcast_arrays(np.asarray(x, float), np.asarray(y, float))
+    on = np.zeros(x.shape, bool)
+    for a, b in zip(q, np.roll(q, -1, 0)):
+        if a[1] != b[1]:
+            on ^= ((a[1] > y) != (b[1] > y)) & (x < a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1]))
+    return on
 
 
-def table(inside, notch):
-    """inside(x, y): is a point of the plan within the hood's outline"""
-    gx, gy = np.arange(-.812, .172, STEP), np.arange(0, .800, STEP)
+def bulging(x, z, w, least=.03, n=7):
+    """The best fit to heights z at x among curves that bend downward everywhere, by at least this much (1/m). Their bend is a sum of Bernstein polynomials, none of which may be negative"""
+    a, b = float(np.min(x)), float(np.max(x))
+    B = []
+    for i in range(n + 1):
+        p = Poly([1.])
+        for k in range(i):
+            p = p * Poly([0, 1.]) * ((n - k) / (k + 1))
+        for k in range(n - i):
+            p = p * Poly([1., -1.])
+        B.append(p.integ(2) * (b - a)**2)
+    u = (np.asarray(x) - a) / (b - a)
+    M = np.column_stack([np.ones(len(u)), u, *[-q(u) for q in B]])
+    s = lsq_linear(M * w[:, None], (np.asarray(z) + least * (np.asarray(x) - a)**2 / 2) * w, bounds=(np.r_[-np.inf, -np.inf, np.zeros(n + 1)], np.inf)).x
+    q = Poly([s[0], s[1]]) - sum((c * p for c, p in zip(s[2:], B)), Poly([0.]))
+    f = lambda x: q((np.asarray(x, float) - a) / (b - a)) - least * (np.asarray(x, float) - a)**2 / 2
+    f.start = a
+    f.slope = lambda x: q.deriv()((x - a) / (b - a)) / (b - a) - least * (x - a)
+    f.off = float(np.abs(f(x) - z)[w > .2].max())
+    return f
+
+
+class Crease:
+    """y and z of the crease as functions of x, one curve from the windshield corner to the seam above the grille"""
+    def __init__(f):
+        c = np.array(skin.SHAPE['hood']['crease'])[::-1]
+        f.x0, f.x1 = c[0, 0], CORNER[0]
+        m = c[c[:, 0] > -.69]
+        zc = above(*CORNER)
+        r = np.array([-.10, 0., .08])                                               # behind the measured part it settles into the body
+        f.rear = Poly.fit(np.r_[m[:, 0], CORNER[0]], np.r_[m[:, 1], CORNER[1]], 4, w=np.r_[np.ones(len(m)), 4.])
+        f.rearz = bulging(np.r_[m[:, 0], r, CORNER[0]], np.r_[m[:, 2], above(r, f.rear(r)) + (.0055, .0025, .0008), zc], np.r_[np.ones(len(m)), .05, .05, .05, 4.])
+        h = c[c[:, 0] < -.62]
+        f.tip, f.tipz = PchipInterpolator(h[:, 0], h[:, 1]), PchipInterpolator(h[:, 0], h[:, 2])
+        f.off = max(np.abs(f.rear(m[:, 0]) - m[:, 1]).max(), np.abs(f.rearz(m[:, 0]) - m[:, 2]).max())
+
+    def mix(f, x, a, b):
+        x = np.asarray(x, float)
+        k = skin._step(x, -.685, -.630)
+        return np.where(x < -.63, a(np.clip(x, f.x0, -.622)), 0) * (1 - k) + b(np.maximum(x, -.70)) * k
+
+    y = lambda f, x: f.mix(x, f.tip, f.rear)
+    z = lambda f, x: f.mix(x, f.tipz, f.rearz)
+
+
+class Middle:
+    """The middle between the creases: for a point of the plan, u says how far across it lies (0 center, 1 crease) and v how far back (0 front edge, 1 windshield)"""
+    def __init__(f, edge, rear):
+        f.c = Crease()
+        front = edge[0, 0]
+        # down the center: as measured behind x -.36, before that CROWN above the crease, then rolling down to the front edge
+        # (close to the windshield the smooth body already bends up to the glass; a hood does not, so only its end counts there)
+        a, b = np.arange(-.36, -.10, .02), np.arange(-.64, -.44, .02)
+        f.mid = bulging(np.r_[front, b, a, rear], np.r_[above(front, 0.), f.c.z(b) + CROWN, above(a, 0 * a), above(rear, 0.)], np.r_[10., np.ones(len(b) + len(a)), 4.])
+        f.x0, f.r0 = front, rear
+        f.half = float(f.c.y(f.c.x0))
+        # the front edge in the plan and its height, from the center to the end of the crease
+        e = edge[(edge[:, 1] < .372) & (edge[:, 0] < -.60)]
+        u, x = np.r_[e[:, 1] / f.half, 1.], np.r_[e[:, 0], f.c.x0]
+        w = np.r_[4., np.ones(len(e) - 1), 4.]
+        q = np.linalg.lstsq(np.column_stack([u**0, u**2, u**4]) * w[:, None], x * w, rcond=None)[0]
+        f.fx = lambda u: q[0] + q[1] * u**2 + q[2] * u**4
+        k = np.array([0, .25, .50, .70, .85])
+        z = above(np.interp(k * f.half, e[:, 1], e[:, 0]), k * f.half)
+        f.fz = PchipInterpolator(np.r_[-1, -.955, -k[:0:-1], k, .955, 1], np.r_[f.c.z(f.c.x0), .7725, z[:0:-1], z, .7725, f.c.z(f.c.x0)])
+
+    def uv(f, x, y):
+        x, y = np.asarray(x, float), np.abs(np.asarray(y, float))
+        v = np.clip((x - f.x0) / (f.r0 - f.x0), -.05, 1.1)
+        for _ in range(80):
+            u = np.minimum(y / f.c.y(np.clip(f.c.x0 + v * (f.c.x1 - f.c.x0), f.c.x0, f.c.x1)), 1.15)
+            k = u * u
+            a, b = f.fx(np.minimum(u, 1.)), f.r0 * (1 - k) + f.c.x1 * k
+            v = .5 * v + .5 * np.clip((x - a) / (b - a), -.05, 1.1)
+        return u, v
+
+    def height(f, x, y):
+        u, v = f.uv(x, y)
+        k = u * u
+        xa, xb = f.x0 + v * (f.r0 - f.x0), f.c.x0 + v * (f.c.x1 - f.c.x0)
+        za = f.mid(np.maximum(xa, f.x0)) + np.minimum(xa - f.x0, 0) * f.mid.slope(f.x0)
+        zb = f.c.z(np.clip(xb, f.c.x0, f.c.x1)) + np.minimum(xb - f.c.x0, 0) * 2.
+        w = np.minimum(u, 1.)
+        rest = f.fz(w) - (f.mid(f.x0) * (1 - w * w) + f.c.z(f.c.x0) * w * w)                   # a few millimeters, let out over the first 20 cm
+        return za * (1 - k) + zb * k + rest * np.clip(1 - np.maximum(v, 0) / .22, 0, 1)**3
+
+
+def band(c):
+    """The narrow band beside the crease: its inner and outer edge in the plan and how far it drops"""
+    h = skin.SHAPE['hood']
+    x = np.concatenate([c.x0 + np.linspace(0, 1, 60)**1.6 * (-.64 - c.x0), np.arange(-.637, CORNER[0], .003)])
+    p = np.column_stack([x, c.y(x)])
+    q = np.array(h['crease'])
+    along = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]
+    w = np.array(h['width'])
+    w = w[w[:, 0] < along[-1] - .12]                                                # nearer to the seam the band widens and loses itself
+    wide = Poly.fit(np.interp(w[:, 0], along, q[:, 0]), w[:, 1], 2)
+    width = np.where(x < -.23, wide(np.clip(x, -.70, -.23)), wide(-.23) + (.0080 - wide(-.23)) * skin._step(x, -.23, .10))
+    t = np.column_stack([np.gradient(p[:, 0]), np.gradient(p[:, 1])])
+    n = np.column_stack([-t[:, 1], t[:, 0]]) / np.linalg.norm(t, axis=1)[:, None]
+    n *= np.sign(n[:, 1:])
+    k = np.exp(-(np.arange(-40, 41) / 16.)**2 / 2)
+    n = np.column_stack([np.convolve(np.pad(v, 40, 'edge'), k / k.sum(), 'valid') for v in n.T])
+    n /= np.linalg.norm(n, axis=1)[:, None]
+    return p, p + n * width[:, None], width * FALL * (1 - skin._step(x, -.16, .12)), x
+
+
+def table(edge, lamp):
+    """Heights on a grid. edge: outline of the hood in the plan, passenger half, from the middle of the front edge round to the middle of the rear edge; lamp: upper edge of the headlight (x, y, z)"""
+    gx, gy = np.arange(-.840, .200, STEP), np.arange(0, .820, STEP)
     X, Y = np.meshgrid(gx, gy, indexing='ij')
     n = X.size
-    free = inside(X, Y)
-    Z = np.where(free, above(X, Y), 0)
-    ry, rz, oy, oz = lines(notch)
-    sx = np.clip(gx, notch[0], .10)
-    D1, D2 = Y - ry(sx)[:, None], Y - oy(sx)[:, None]                             # distance to the two edges across the van
-    side = (D1 > 0).astype(int) + (D2 > 0)                                         # 0 the middle, 1 the band, 2 the shoulder
-    live = (gx > notch[0]) & (gx < .10)
+    e = np.array(edge, float)
+    f = Middle(e, e[-1, 0])
+    p, o, drop, px = band(f.c)
+    far = lambda q: np.vstack([q, [[.30, q[-1, 1]], [.30, -.1], [-.90, -.1], [-.90, q[0, 1]]]])
+    s = np.where(inside(X, Y, far(p)), 0, np.where(inside(X, Y, far(o)), 1, 2))
     I = np.arange(n).reshape(X.shape)
     A, b = [], []
+    melt = np.clip((X + .10) / .20, 0, 1)**2                                         # toward the windshield the folds melt into the surface
+    nose = np.clip((-.60 - X) / .06, 0, 1)                                           # and toward the seam the outer one does
+    crossing = np.where(s == 2, 1, 0)
 
-    def row(idx, c, w):
-        k = np.arange(len(idx[0]))
-        A.append(coo_matrix((np.concatenate([np.full(len(k), q) * w for q in c]), (np.tile(k, len(idx)), np.concatenate(idx))), shape=(len(k), n)))
+    def row(cells, c, w=1.):
+        """Sum of c times height over neighboring cells, wanted zero. Rows across an edge count little, for there the sheet may fold"""
+        nx, ny = X.shape
+        mx, my = max(a[0] for a in cells), max(a[1] for a in cells)
+        r = [I[a[0]: nx - mx + a[0], a[1]: ny - my + a[1]].ravel() for a in cells]
+        g = np.array([s.ravel()[q] for q in r])
+        lo, hi = g.min(0), g.max(0)
+        soft = np.where(lo == 0, melt.ravel()[r[0]], np.maximum(melt, nose).ravel()[r[0]])
+        wt = w * np.where(lo == hi, 1., .01 + .99 * soft)
+        k = np.arange(len(r[0]))
+        A.append(coo_matrix((np.concatenate([q * wt for q in c]), (np.tile(k, len(r)), np.concatenate(r))), shape=(len(k), n)))
         b.append(np.zeros(len(k)))
-    s = np.where(live[:, None], side, 0)
-    for i0, i1, i2, s0, s2 in ((I[:-2], I[1:-1], I[2:], s[:-2], s[2:]), (I[:, :-2], I[:, 1:-1], I[:, 2:], s[:, :-2], s[:, 2:])):
-        row([i0.ravel(), i1.ravel(), i2.ravel()], (1, -2, 1), np.where(s0 == s2, 1., .03).ravel())                    # the sheet may fold only along the two edges
-    c = [I[:-1, :-1], I[1:, :-1], I[:-1, 1:], I[1:, 1:]]
-    row([q.ravel() for q in c], (1, -1, -1, 1), np.where((s[:-1, :-1] == s[1:, 1:]) & (s[1:, :-1] == s[:-1, 1:]), 1., .03).ravel())
-    for i0, i1, s0, s1 in ((I[:-1], I[1:], s[:-1], s[1:]), (I[:, :-1], I[:, 1:], s[:, :-1], s[:, 1:])):
-        row([i0.ravel(), i1.ravel()], (1, -1), np.where(s0 == s1, STEP / .08, .002).ravel())                              # and it does not bulge by itself
-    row([I[:, 0], I[:, 1]], (1, -1), np.full(len(gx), 3.))                             # level across the middle
+    row([(0, 0), (1, 0), (2, 0)], (1, -2, 1))
+    row([(0, 0), (0, 1), (0, 2)], (1, -2, 1))
+    row([(0, 0), (1, 0), (0, 1), (1, 1)], (1, -1, -1, 1), 2**.5)
+    row([(0, 0), (1, 0), (2, 0), (3, 0)], (-1, 3, -3, 1), 3.)
+    row([(0, 0), (0, 1), (0, 2), (0, 3)], (-1, 3, -3, 1), 3.)
 
-    def point(x, y, v, w):
-        i, j = (x - gx[0]) / STEP, (y - gy[0]) / STEP
+    def weights(x, y):
+        i, j = (np.asarray(x) - gx[0]) / STEP, (np.asarray(y) - gy[0]) / STEP
         i0, j0 = np.floor(i).astype(int), np.floor(j).astype(int)
         u, t = i - i0, j - j0
+        return np.array([(1 - u) * (1 - t), u * (1 - t), (1 - u) * t, u * t]), np.array([I[i0, j0], I[i0 + 1, j0], I[i0, j0 + 1], I[i0 + 1, j0 + 1]])
+
+    def point(x, y, v, w):
+        c, i = weights(x, y)
         k = np.arange(len(x))
-        A.append(coo_matrix((np.concatenate([(1 - u) * (1 - t), u * (1 - t), (1 - u) * t, u * t]) * w, (np.tile(k, 4), np.concatenate([I[i0, j0], I[i0 + 1, j0], I[i0, j0 + 1], I[i0 + 1, j0 + 1]]))), shape=(len(k), n)))
-        b.append(v * w)
-    x = np.arange(notch[0] + .003, .10, .002)
-    for f, h in ((ry, rz), (oy, oz)):
-        ok = inside(x, f(x) + .006)
-        point(x[ok], f(x[ok]), (h(x) - above(x, f(x)))[ok], 4.)
-    # the middle: an even crown from crease to crease. Along the van it rises softly from the front edge and joins the smooth body behind x -.4
-    c = np.arange(-.66, -.40, .02)
-    want = (rz(c) + CROWN - above(c, 0 * c)) * (1 - skin._step(c, -.50, -.40))
-    front = gx[np.flatnonzero(free[:, 0])[0]] - STEP / 2
-    a = np.linspace(front, -.68, 9)
-    up = UnivariateSpline(np.r_[a, c, np.linspace(-.38, .14, 14)], np.r_[want[0] * np.sin(np.pi / 2 * (a - front) / (-.66 - front)), want, np.zeros(14)], k=4, s=36 * .0005**2)
-    # where it ends at the side: at the crease, and ahead of that at the hood's own edge
-    ys = np.where(gx > notch[0], ry(sx), np.where(free, gy, 0).max(1) + STEP / 2)
-    zs = np.where(gx > notch[0], rz(sx), above(gx, ys))
-    m = free & (s == 0) & (X < .10) & (Y < ys[:, None] - .004)
-    x, y, i = X[m], Y[m], np.nonzero(m)[0]
-    top = above(x, np.zeros(len(x))) + up(x)
-    point(x, y, top - (top - zs[i]) * np.clip(y / ys[i], 0, 1)**2.3 - above(x, y), .25)
+        A.append(coo_matrix(((c * w).ravel(), (np.tile(k, 4), i.ravel())), shape=(len(k), n)))
+        b.append(v * w * np.ones(len(k)))
+    # the middle is known
+    m = (s == 0) & (X > -.835) & (X < .160)
+    point(X[m], Y[m], f.height(X[m], Y[m]), 1.)
+    x = p[:, 0]
+    zc = f.c.z(x)
+    point(p[:, 0], p[:, 1], zc, 2.)
+    # outer edge of the band, as far as it was seen apart from the shoulder
+    ok = (x > -.655) & (x < .10)
+    point(o[ok, 0], o[ok, 1], (zc - drop)[ok], (.6 * skin._step(x, -.655, -.600))[ok])
+    # seams: to the fender (level with it as well), to the lamp, and the short one above the grille
+    B = gaussian_filter(above(X, Y), 3., mode='nearest')                              # the body without its tremble
+    at = RectBivariateSpline(gx, gy, B, kx=3, ky=3)
+    L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(e, axis=0), axis=1))]
+    t = np.arange(0, L[-1], .003)
+    ex, ey = np.interp(t, L, e[:, 0]), np.interp(t, L, e[:, 1])
+    side = (ex > -.585) & (ey > .60)
+    for k in np.arange(0, .030, .004):
+        point(ex[side], ey[side] + k, at.ev(ex[side], ey[side] + k), .35)
+    back = (ex > .12) & (ey < .66)
+    point(ex[back], ey[back], above(ex[back], ey[back]), .5)
+    q = np.array(lamp, float)
+    q = q[np.argsort(q[:, 1])]
+    q = q[q[:, 2] > SEAM + .001]
+    y = np.linspace(f.half + .006, q[0, 1], 30)                                      # the seam above the grille panel, from the end of the crease to the lamp
+    k = PchipInterpolator((f.half, .425, .455, q[0, 1]), (float(f.c.z(f.c.x0)), SEAM + .0015, SEAM, q[0, 2]))
+    point([skin.front_x(a, k(a)) for a in y], y, k(y), .5)
+    k = Poly.fit(q[:, 1], q[:, 2], 4)
+    point(q[:, 0], q[:, 1], k(q[:, 1]), .5)
     M, v = vstack(A).tocsr(), np.concatenate(b)
-    q = np.flatnonzero(free.ravel())
-    M = M[:, q]                                                                       # everything outside stays where it is
-    d = np.zeros(n)
-    d[q] = spsolve((M.T @ M).tocsc(), M.T @ v)
-    d = d.reshape(X.shape)
-    # away from the creases every tremble goes: a tenth of a millimeter shows when a lamp mirrors in it
-    fold = np.zeros(X.shape, bool)
-    fold[:-1] |= s[:-1] != s[1:]
-    fold[:, :-1] |= s[:, :-1] != s[:, 1:]
-    far = np.minimum(distance_transform_edt(~fold), distance_transform_edt(free) * 1.6) * STEP
-    e = np.concatenate([d[:, :0:-1], d], 1)                                         # both halves, so that it stays level across the middle
-    n1 = d.shape[1] - 1
-    for size in (2.0, 5.0):
-        q = gaussian_filter(e, size, mode='nearest')[:, n1:]
-        k = skin._step(far, size * STEP * 1.2, size * STEP * 3.0)
-        d = d * (1 - k) + q * k
-        e = np.concatenate([d[:, :0:-1], d], 1)
-    d = gaussian_filter(e, .75, mode='nearest')[:, n1:]
-    # along the creases too: smoothed in the direction they run, so that they stay as sharp as they are
-    f = RectBivariateSpline(gx, gy, d, kx=1, ky=1)
-    q = np.arange(-.070, .0901, .002)
-    k = gx[(gx > notch[0]) & (gx < .12)]
-    line = ry(np.clip(k, notch[0], .10))
-    b = gaussian_filter(f.ev(k[:, None], np.clip(line[:, None] + q, 0, gy[-1])), (4.5, 0), mode='nearest')
-    f = RectBivariateSpline(k, q, b, kx=1, ky=1)
-    i = (gx > notch[0]) & (gx < .12)
-    off = Y[i] - line[:, None]
-    w = (1 - skin._step(np.abs(off - .010), .030, .055)) * skin._step(X[i], notch[0] + .004, notch[0] + .030) * skin._step(distance_transform_edt(free)[i] * STEP, .003, .014)
-    d[i] = d[i] * (1 - w) + f.ev(X[i], np.clip(off, q[0], q[-1])) * w
-    return gx, gy, d
+    z = spsolve((M.T @ M).tocsc(), M.T @ v).reshape(X.shape)
+    full = np.concatenate([z[:, :0:-1], z], 1)
+    # a pressed edge is round, by 4 mm; the last 4 cm before the seam lose it, as the photo shows
+    k = skin._step(-gx, .700, .745)[:, None]
+    full = gaussian_filter(full, 1.1, mode='nearest') * (1 - k) + gaussian_filter(full, 3.2, mode='nearest') * k
+    return gx, gy, full[:, len(gy) - 1:], s, f
 
 
-def form(inside, notch):
-    gx, gy, d = table(inside, notch)
-    f = RectBivariateSpline(gx, gy, d, kx=3, ky=3)
-    at = lambda x, y: (np.clip(x, gx[0], gx[-1]), np.clip(np.abs(y), 0, gy[-1]))
-    return lambda x, y: f.ev(*at(x, y)), lambda x, y: np.hypot(f.ev(*at(x, y), dx=1), f.ev(*at(x, y), dy=1)), (gx, gy, d)
+class Form:
+    """The surface as a function of the plan, and distances to it"""
+    def __init__(f, edge, lamp):
+        f.gx, f.gy, f.z, f.side, f.middle = table(edge, lamp)
+        g = np.r_[-f.gy[:0:-1], f.gy]
+        f.s = RectBivariateSpline(f.gx, g, np.concatenate([f.z[:, :0:-1], f.z], 1), kx=3, ky=3)
+
+    def height(f, x, y):
+        return f.s.ev(x, y)
+
+    def front(f, y, z):
+        """Where in the plan the sheet passes the height z on its way down to the front edge"""
+        x = np.linspace(-.815, -.69, 1251)
+        return float(x[np.argmax(f.s.ev(x, np.full(1251, y)) > z)])
+
+    def distance(f, p):
+        """How far a point lies above the sheet, measured straight across it"""
+        a, b = f.s.ev(p[:, 0], p[:, 1], dx=1), f.s.ev(p[:, 0], p[:, 1], dy=1)
+        return (p[:, 2] - f.s.ev(p[:, 0], p[:, 1])) / np.sqrt(1 + a * a + b * b)

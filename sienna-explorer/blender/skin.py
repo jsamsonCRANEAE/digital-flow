@@ -279,6 +279,14 @@ def exact_normals(v, t, nrm, f, h=.0012):
     c = np.einsum('ij,ikj->ik', nrm.mean(1) if nrm.ndim == 3 else fn, g[t])
     ok = c > .80
     nrm[ok] = g[t][ok]
+    # a face that is truly flat keeps one direction, also where it ends at an edge: the field is already turning there, and a reflection would fray along it
+    w = q[t]
+    m = np.stack([w.mean(1), *((w[:, i] + w[:, i - 1]) / 2 for i in range(3))])
+    long = np.linalg.norm(w - np.roll(w, 1, 1), axis=2).max(1)
+    flat = np.nonzero((long > .004) & (long < .020))[0]
+    flat = flat[np.max([np.abs(f(k[flat])) for k in m], axis=0) < .00005]
+    turn = np.einsum('ij,ikj->ik', fn[flat], g[t[flat]]) < np.cos(np.radians(4))
+    nrm[flat] = np.where(turn[:, :, None], fn[flat][:, None], nrm[flat])
     return nrm
 
 

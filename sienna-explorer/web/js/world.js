@@ -116,7 +116,7 @@ function weathered(m, k, floor) {
     Object.assign(s.uniforms, real);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${floor ? '' : 'attribute vec3 vp;\n'}varying vec3 vP;\nvarying vec3 vW;\nvarying vec3 vO;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${floor ? 'vec4 vq=modelMatrix*vec4(position,1.);vP=vec3(vq.x,-vq.z,vq.y);' : 'vP=vp;'}\nvW=mat3(modelMatrix)*normal;\nvO=(modelMatrix*vec4(position,1.)).xyz;`);
-    let f = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;\nvarying vec3 vW;\nvarying vec3 vO;\nuniform float uWear;\n' + (quality.low ? '#define LOW\n' : '') + DETAIL)
+    let f = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;\nvarying vec3 vW;\nvarying vec3 vO;\nuniform float uWear;\n' + (quality.low ? '#define LOW\n' : '') + (k === 1 ? '#define LOOKS 24\n' : '') + DETAIL)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nfloat wC=1.;')
       .replace('#include <metalnessmap_fragment>', clear
         ? `#include <metalnessmap_fragment>
