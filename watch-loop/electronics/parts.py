@@ -119,10 +119,15 @@ RIBBON = dict(x0=-7.1, x1=7.1, y0=-17.6, y1=-10.15)   # where the ribbon runs un
 TAIL = dict(length=14.30, tol=.30, stiff=6.0, stiff_tol=.5, wide=13.9, wide_len=4.9, narrow=12.5, contact=3.7, thick=.30, film=.10, glass=(-18.42, 1.85), wall=-19.25)
 # The board: 32 wide, from 18.7 down to -18.95, with a notch at the bottom for the ribbon
 BOARD = dict(left=-16.0, right=16.0, top=18.7, bottom=-18.95, r=.8, notch_x=7.7, notch_y=-17.6)
-# The panel the factory gets: two boards side by side in a frame, held by tabs with rows of small holes. Sizes from JLCPCB's page of limits, "Mouse bites Panel", read 2026-12-28:
+# The panel the factory gets: two boards side by side in a frame with a rail between them, held by tabs with rows of small holes. clear = room for the cutters from those holes to the nearest part the factory fits.
+# Sizes from JLCPCB's page of limits, "Mouse bites Panel", read 2026-12-28:
 # 1.6 or 2 between boards, tabs 5 or wider, holes 0.5 to 0.8 across and 0.2 to 0.3 apart, 5 mm rails with 2 mm holes, 1 mm marks 3.85 from the panel's edges. Their assembly page: 70 x 70 at least
-PANEL = dict(size=(80.0, 72.0), gap=2.0, step=34.0, bite=.6, pitch=.87, inset=.2, add=200, y_mid=(18.7 - 18.95) / 2, tool=2.0, mark=1.0, mark_at=3.85)
-TABS = [('top', .5, 7.6), ('left', -14.65, 5.0), ('right', -14.65, 5.0)]      # side, middle along that side, width at its narrowest. No copper is near these three places
+PANEL = dict(size=(87.0, 72.0), gap=2.0, step=41.0, clear=2.0, bite=.6, pitch=.87, inset=.2, add=200, y_mid=(18.7 - 18.95) / 2, tool=2.0, mark=1.0, mark_at=3.85)
+TABS = [('top', .55, 8.4, 1.0), ('left', -15.15, 5.0, .5)]      # side, middle along that side, width at its narrowest, radius of the slot ends. No copper is near these places
+# There is none on the 3 o'clock side: no stretch of it is long enough for a tab and 2 mm from every part. D1 is in the way below, L1 and C11 in the middle, U5 above.
+# The largest each part may be, legs included, in its footprint's own x and y. From the makers' sheets where they were read (TI, Vishay, Hirose, Murata, Epson, ST, MDD); chip resistors and capacitors at a generous 0.2 over
+MOST = {'C_0402': (1.2, .7), 'R_0402': (1.2, .7), 'C_0603': (1.8, 1.0), 'R_0603': (1.8, 1.0), 'C_0805': (2.2, 1.45), 'C_1206': (3.5, 1.9), 'D_SOD-323': (2.8, 1.45), 'SOT-23-6': (3.0, 3.05), 'SOT-323': (2.4, 2.2), 'VSSOP-10': (5.05, 3.1), 'UFQFPN-32': (5.1, 5.1), 'Kionix_LGA-12': (2.1, 2.1), 'Crystal': (2.1, 1.25),
+        'L_Taiyo-Yuden': (3.2, 3.2), 'TEMT6000X01': (4.15, 2.15), 'FH34SRJ': (14.15, 3.95), 'Keystone_112': (10.05, 4.2), 'Keystone_110': (3.64, 5.4), 'VG0832013D': (8.1, 8.1)}
 PLANE_EDGE = .5                    # copper areas stop this far from the edge
 THICK = 0.8
 OX, OY = 100.0, 100.0              # KiCad page position of 0, 0

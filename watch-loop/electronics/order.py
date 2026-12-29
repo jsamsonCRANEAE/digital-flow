@@ -106,8 +106,19 @@ def margins(b):
 def panel_rules():
     """Their rules for a panel that the customer draws, and ours: what, ours, least, most, where it says so."""
     t = panel.tabs(); page, line = 'limits page, "Mouse bites Panel"', 'assembly page'; o = (PANEL['pitch'] - PANEL['bite'])
-    return [('Panel, short side', min(PANEL['size']), 70, 250, line), ('Panel, long side', max(PANEL['size']), 70, 250, line), ('Between boards', PANEL['gap'], 1.6, 2.0, page), ('Rails', min(panel.RAIL.values()), 5, 99, page), ('Tab at its narrowest', min(w for _, _, w in TABS), 5, 99, page), ('Small holes, across', PANEL['bite'], .5, .8, page), ('Small holes, between', o, .2, .3, page),
+    return [('Panel, short side', min(PANEL['size']), 70, 250, line), ('Panel, long side', max(PANEL['size']), 70, 250, line), ('Between boards', PANEL['gap'], 1.6, 2.0, page), ('Rails, the one between the boards too', min(panel.RAIL.values()), 5, 99, page), ('Tab at its narrowest', min(t[2] for t in TABS), 5, 99, page), ('Small holes, across', PANEL['bite'], .5, .8, page), ('Small holes, between', o, .2, .3, page),
             ('Tooling holes, across', PANEL['tool'], 2, 2, page), ('Round marks, across', PANEL['mark'], 1, 1, page), ('Round marks, from the panel edge', PANEL['mark_at'], 3.85, 3.85, page), ('Different designs in the panel', 1, 1, 10, 'ordering instructions, 14')]
+
+
+def cutters(b):
+    """For each tab, the part that comes nearest to its row of holes: that is where the cutters go. Parts at the largest their makers allow, legs included. Not the ones you solder later."""
+    out = []
+    for t in panel.tabs():
+        if t['board']: continue
+        d = lambda r, h: 0 if inside(r, h) else min(board.pd(h, (r[i - 1], r[i])) for i in range(4))
+        def inside(r, h): s = [(r[i][0] - r[i - 1][0]) * (h[1] - r[i - 1][1]) - (r[i][1] - r[i - 1][1]) * (h[0] - r[i - 1][0]) > 0 for i in range(4)]; return all(s) or not any(s)
+        out.append((t['side'], *min((min(d(board.most(q), h) for h in t['holes']) - PANEL['bite'] / 2, q.GetReference()) for q in b.GetFootprints() if P[q.GetReference()]['height'] > 0 and q.GetReference() not in BY_HAND)))
+    return out
 
 
 def joints(refs): return sum(len({k for k, v in P[r]['pins'].items()}) for r in refs)
@@ -254,7 +265,7 @@ I could not open the order page itself, so its words may differ a little.
 | Size | **{W:g} x {H:g} mm**. That is the panel |
 | Quantity | **5** |
 | Different designs | 1 |
-| Delivery format | **Panel by Customer**, 2 columns, 1 row. Not "Panel by JLCPCB" |
+| Delivery format | **Panel by Customer**, 2 columns, 1 row, no V-cut. Not "Panel by JLCPCB" |
 | **Thickness** | **{THICK} mm** |
 | Colour | Green |
 | Surface finish | ENIG (gold) |
@@ -265,6 +276,7 @@ I could not open the order page itself, so its words may differ a little.
 | Mark on the board | Order number at a specified place. The panel has JLCJLCJLCJLC on its frame for it |
 | Assembly | On. Type **Standard**. Side **bottom**. Quantity **2** |
 | Edge rails, fiducials, tooling holes | Ours: "added by customer" |
+| Remark | "The top side has no parts. Please support the whole panel from below when printing paste." Each board hangs by two tabs, so one corner is free |
 | Confirm parts placement | **Yes, and do not confirm automatically**. Otherwise it goes ahead by itself after 72 hours |
 | How to pay | "Review Before Payment" if they offer it: they check the files and fix the price first |
 
@@ -284,7 +296,7 @@ They e-mail you when the **parts placement file** is ready. That file is what ge
     t += ["| J1 display socket | Mouth towards 6 o'clock, down. The row of 24 legs on the upper side |"] + [f'| {k} diode | Stripe at the {side(k)} |' for k in ('D1', 'D2', 'D3')] + [f'| {k} transistor | Leg 1 at the {side(k)} |' for k in ('Q1', 'Q2', 'Q3')]
     t += ['| BT2 flat spring | Its long way from left to right |', '| Everything else | Either way round is right |', '| BT1, M1, BT201, M201 and the round pads | Not there. BT1 and M1 are yours to solder |', '', 'Left and right are as you see the underside. If one is wrong, answer "No, modification needed", name the part and say how it must face.', '', f"""## When the panels arrive
 
-Cut each board out with **flush cutters, one tab at a time: one at 12 o'clock, one on each side near 6 o'clock**. Never bend or snap them: a bent board cracks the small capacitors, and D1 sits right beside a tab. Then trim the stubs. The rows of small holes lie {PANEL['inset']} mm inside the board's edge, so what is left stays inside the outline. No tab is at the 6 o'clock edge or the ribbon notch. If a stub still sticks out, file it along the edge, not across. Wear a dust mask: the dust is glass.
+Two tabs hold each board: **one at 12 o'clock, and one at the lower right as you see the underside**, where the motor will sit. Support the board and cut each tab with **flush cutters**, along its row of small holes. Never bend or snap them: a bent board cracks the small capacitors. No part is within {min(c[1] for c in cutters(b)):.1f} mm of a row of holes, so the cutters have room; the nearest is {min(cutters(b), key=lambda c: c[1])[2]}. Cut before you solder the motor on. Then trim the stubs. The holes lie {PANEL['inset']} mm inside the board's edge, so what is left stays inside the outline. No tab is at the 6 o'clock edge or the ribbon notch. If a stub still sticks out, file it along the edge, not across. Wear a dust mask: the dust is glass.
 
 ## What it costs
 

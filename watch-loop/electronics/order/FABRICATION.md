@@ -27,10 +27,10 @@ I could not open the order page itself, so its words may differ a little.
 | Setting | Choose |
 |---|---|
 | Material, layers | FR-4, **4** |
-| Size | **80 x 72 mm**. That is the panel |
+| Size | **87 x 72 mm**. That is the panel |
 | Quantity | **5** |
 | Different designs | 1 |
-| Delivery format | **Panel by Customer**, 2 columns, 1 row. Not "Panel by JLCPCB" |
+| Delivery format | **Panel by Customer**, 2 columns, 1 row, no V-cut. Not "Panel by JLCPCB" |
 | **Thickness** | **0.8 mm** |
 | Colour | Green |
 | Surface finish | ENIG (gold) |
@@ -41,6 +41,7 @@ I could not open the order page itself, so its words may differ a little.
 | Mark on the board | Order number at a specified place. The panel has JLCJLCJLCJLC on its frame for it |
 | Assembly | On. Type **Standard**. Side **bottom**. Quantity **2** |
 | Edge rails, fiducials, tooling holes | Ours: "added by customer" |
+| Remark | "The top side has no parts. Please support the whole panel from below when printing paste." Each board hangs by two tabs, so one corner is free |
 | Confirm parts placement | **Yes, and do not confirm automatically**. Otherwise it goes ahead by itself after 72 hours |
 | How to pay | "Review Before Payment" if they offer it: they check the files and fix the price first |
 
@@ -74,7 +75,7 @@ Left and right are as you see the underside. If one is wrong, answer "No, modifi
 
 ## When the panels arrive
 
-Cut each board out with **flush cutters, one tab at a time: one at 12 o'clock, one on each side near 6 o'clock**. Never bend or snap them: a bent board cracks the small capacitors, and D1 sits right beside a tab. Then trim the stubs. The rows of small holes lie 0.2 mm inside the board's edge, so what is left stays inside the outline. No tab is at the 6 o'clock edge or the ribbon notch. If a stub still sticks out, file it along the edge, not across. Wear a dust mask: the dust is glass.
+Two tabs hold each board: **one at 12 o'clock, and one at the lower right as you see the underside**, where the motor will sit. Support the board and cut each tab with **flush cutters**, along its row of small holes. Never bend or snap them: a bent board cracks the small capacitors. No part is within 2.1 mm of a row of holes, so the cutters have room; the nearest is C2. Cut before you solder the motor on. Then trim the stubs. The holes lie 0.2 mm inside the board's edge, so what is left stays inside the outline. No tab is at the 6 o'clock edge or the ribbon notch. If a stub still sticks out, file it along the edge, not across. Wear a dust mask: the dust is glass.
 
 ## What it costs
 
@@ -113,9 +114,9 @@ Lengths in mm. The panel is ours, not theirs, so nothing is left to a default. N
 | What | Ours | Their rule | Where |
 |---|---|---|---|
 | Panel, short side | 72 | 70 or more | assembly page |
-| Panel, long side | 80 | 70 or more | assembly page |
+| Panel, long side | 87 | 70 or more | assembly page |
 | Between boards | 2 | 1.6 to 2 | limits page, "Mouse bites Panel" |
-| Rails | 5 | 5 or more | limits page, "Mouse bites Panel" |
+| Rails, the one between the boards too | 5 | 5 or more | limits page, "Mouse bites Panel" |
 | Tab at its narrowest | 5 | 5 or more | limits page, "Mouse bites Panel" |
 | Small holes, across | 0.6 | 0.5 to 0.8 | limits page, "Mouse bites Panel" |
 | Small holes, between | 0.27 | 0.2 to 0.3 | limits page, "Mouse bites Panel" |

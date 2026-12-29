@@ -9,7 +9,7 @@ from parts import BOARD, PANEL, TABS, THICK, OX, OY
 FILE = lib.HERE / 'panel.kicad_pcb'
 MID = (PANEL['step'] / 2, PANEL['y_mid'])                                         # the panel's middle, in the first board's own x and y
 W, H = PANEL['size']; LEFT, RIGHT, LOW, TOP = MID[0] - W / 2, MID[0] + W / 2, MID[1] - H / 2, MID[1] + H / 2
-RAIL = dict(side=(W - 3 * PANEL['gap'] - 2 * 32) / 2, long=(H - 2 * PANEL['gap'] - (BOARD['top'] - BOARD['bottom'])) / 2)
+RAIL = dict(side=(W - 4 * PANEL['gap'] - 2 * 32) / 3, long=(H - 2 * PANEL['gap'] - (BOARD['top'] - BOARD['bottom'])) / 2)
 MARKS = [(LEFT + 12, LOW + PANEL['mark_at']), (RIGHT - 12, LOW + PANEL['mark_at']), (LEFT + 12, TOP - PANEL['mark_at'])]      # three, so it cannot go in the wrong way round
 TOOLS = [(x, y) for x in (LEFT + 5, RIGHT - 5) for y in (LOW + PANEL['mark_at'], TOP - PANEL['mark_at'])]
 
@@ -18,26 +18,30 @@ def second(ref): m = re.fullmatch(r'([A-Z]+)(\d+)', ref); return f"{m[1]}{int(m[
 
 
 def tabs():
-    """Every tab: a tall box or a wide box across a gap, and its two or one rows of holes. The middle tab joins the two boards."""
+    """Every tab: a tall box or a wide box across a gap, and the row of holes where it is cut off."""
     out = []
     for n, dx in enumerate((0, PANEL['step'])):
-        for side, mid, wide in TABS:
-            o, i, h = BOARD, PANEL['inset'], wide / 2 + 1; k = int((2 * h - .1 - PANEL['bite']) / PANEL['pitch']) + 1; row = [mid + (j - (k - 1) / 2) * PANEL['pitch'] for j in range(k)]
+        for side, mid, wide, r in TABS:
+            o, i, h = BOARD, PANEL['inset'], wide / 2 + r; k = int((2 * h - .1 - PANEL['bite']) / PANEL['pitch']) + 1; row = [mid + (j - (k - 1) / 2) * PANEL['pitch'] for j in range(k)]
             holes = [(u + dx, o['top'] - i) for u in row] if side == 'top' else [((o['left'] + i if side == 'left' else o['right'] - i) + dx, u) for u in row]
-            out.append(dict(board=n, side=side, box=[v + (dx if q % 2 == 0 else 0) for q, v in enumerate(tab_box(side, mid, wide, PANEL['gap'], 0))], holes=holes))
+            out.append(dict(board=n, side=side, r=r, box=[v + (dx if q % 2 == 0 else 0) for q, v in enumerate(tab_box(side, mid, wide, r, PANEL['gap'], 0))], holes=holes))
     return out
 
 
 def cutouts(b):
-    """What the router removes round the boards: the 2 mm gaps, less the tabs, with round ends."""
-    g = PANEL['gap']; one = outline_poly(b); two = pcbnew.SHAPE_POLY_SET(one); two.Move(pcbnew.VECTOR2I(mm(PANEL['step']), 0)); o = BOARD
-    p = poly_box(o['left'] - g + 1, o['bottom'] - g + 1, o['right'] + PANEL['step'] + g - 1, o['top'] + g - 1); p.Inflate(mm(1), 32); fast = pcbnew.SHAPE_POLY_SET.PM_FAST
-    p.BooleanSubtract(one, fast); p.BooleanSubtract(two, fast)
+    """What the router removes: a 2 mm gap round each board, less its tabs, with rounded ends."""
+    g = PANEL['gap']; o = BOARD; fast = pcbnew.SHAPE_POLY_SET.PM_FAST; p = pcbnew.SHAPE_POLY_SET()
+    for dx in (0, PANEL['step']):
+        one = outline_poly(b); one.Move(pcbnew.VECTOR2I(mm(dx), 0)); q = poly_box(o['left'] - g + 1 + dx, o['bottom'] - g + 1, o['right'] + g - 1 + dx, o['top'] + g - 1); q.Inflate(mm(1), 32); q.BooleanSubtract(one, fast); p.BooleanAdd(q, fast)
     for t in tabs(): x0, y0, x1, y1 = t['box']; p.BooleanSubtract(poly_box(x0 - .001, y0 - .001, x1 + .001, y1 + .001), fast)
-    for t in tabs():
-        x0, y0, x1, y1 = t['box']; ends = [((x0, (y0 + y1) / 2), (1, 0)), ((x1, (y0 + y1) / 2), (-1, 0))] if t['side'] == 'top' else [(((x0 + x1) / 2, y0), (0, 1)), (((x0 + x1) / 2, y1), (0, -1))]
-        for (x, y), _ in ends:
-            c = pcbnew.SHAPE_POLY_SET(); c.NewOutline(); [c.Append(at(x + g / 2 * math.cos(a * math.pi / 32), y + g / 2 * math.sin(a * math.pi / 32))) for a in range(64)]; p.BooleanAdd(c, fast)
+    for t in tabs():                                                   # round the ends off again: a bar with rounded edges across the gap at each side of the tab
+        x0, y0, x1, y1 = t['box']; r = t['r']; flat = t['side'] == 'top'; long = (y1 - y0) if flat else (x1 - x0)
+        for s, e in (((x0, y0), 1), ((x1, y0), -1)) if flat else (((x0, y0), 1), ((x0, y1), -1)):
+            half = long / 2; c = pcbnew.SHAPE_POLY_SET(); c.NewOutline(); mx, my = (s[0], y0 + half) if flat else (x0 + half, s[1]); n = 16
+            pts = [(r * math.sin(a * math.pi / 2 / n), half - r + r * math.cos(a * math.pi / 2 / n)) for a in range(n + 1)] + [(r * math.cos(a * math.pi / 2 / n), -(half - r) - r * math.sin(a * math.pi / 2 / n)) for a in range(n + 1)]
+            pts = [(-.3, half)] + pts + [(-.3, -half)]                 # (how far into the tab, along the gap)
+            for u, v in pts: c.Append(at(mx + e * u, my + v) if flat else at(mx + v, my + e * u))
+            p.BooleanAdd(c, fast)
     p.Simplify(fast); return p
 
 

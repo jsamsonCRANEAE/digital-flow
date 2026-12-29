@@ -35,10 +35,11 @@ pass  the single-board files agree too  (56 parts)
 pass  LCSC has stock for 4 boards and a few spare  (on 2026-12-28)
 pass  nothing on the board is finer than JLCPCB's limits  (16 limits)
 pass  copper areas stop 0.5 from the edge, and nothing else is nearer than 0.25  (areas 0.51; nearest track on F.Cu (VBUZZ) 0.25, 20 things nearer than 0.5)
-pass  the panel keeps JLCPCB's rules for one that the customer draws  (80 x 72, 11 rules)
+pass  the panel keeps JLCPCB's rules for one that the customer draws  (87 x 72, 11 rules)
 pass  KiCad's design-rule check of the panel  (no faults, both boards fully joined up)
-pass  the frame holds both boards by six tabs, and the rows of holes lie inside the board edge, clear of copper  (nearest copper 0.43 from a hole; 4 cut-outs)
+pass  the frame holds both boards by two tabs each, and the rows of holes lie inside the board edge, clear of copper  (nearest copper 1.22 from a hole; 4 cut-outs)
 pass  no tab at 6 o clock, where the steel is only 0.30 away and the ribbon passes
+pass  cutters have 2 mm along every tab, with each part at the largest its maker allows  (top tab 2.20 to C29, left tab 2.08 to C2)
 pass  both boards of the panel are the checked board, part for part
 pass  TP7 to TP14 are named on the board, each name nearest its own pad, at 1.0 mm or more
 pass  the map in print_check.pdf shows every pad and part by name  (72 names)
@@ -46,4 +47,4 @@ pass  a toothpick can roll the socket lever shut: nothing behind it stands as hi
 pass  KiCad's design-rule check  (no faults)
 note  nets not fully routed: none
 
-43 of 43 pass
+44 of 44 pass

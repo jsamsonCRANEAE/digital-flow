@@ -19,7 +19,7 @@ for key, name, qty, price, shop, link, seen, note in plastic: add(2, name, note,
 N, FEES, BARE, POST = 4, 120.25, 45, 60                                                              # electronics/order/FABRICATION.md: two fitted panels of two boards
 add(3, 'Four boards: assembly fees', 'JLCPCB Standard assembly, bottom side, 0.8 mm, two panels fitted. Files in folder 3', 1, FEES, 'JLCPCB', 'https://jlcpcb.com/help/article/pcb-assembly-price', True, 'Do the paper check first')
 add(3, 'Four boards: parts they fit', 'From bom_jlc.csv, with the spares they add', 1, 117.30, 'JLCPCB / LCSC', '', True, 'Only 16 processors were left. The motion sensor is $59 of this')
-add(3, 'Five bare panels, gold finish', '80 x 72 mm, 4 layers, two boards in each', 1, BARE, 'JLCPCB', '', False, 'Could be $30 to $60. Their quote page could not be read')
+add(3, 'Five bare panels, gold finish', '87 x 72 mm, 4 layers, two boards in each', 1, BARE, 'JLCPCB', '', False, 'Could be $30 to $60. Their quote page could not be read')
 add(3, 'Post and duty on the boards', 'Depends on the day', 1, POST, 'JLCPCB')
 add(3, 'Vibration motor for the boards', 'Vybronics VG0832013D. You solder it', N, 3.62, 'DigiKey', 'https://www.digikey.com/en/products/detail/vybronics-inc/VG0832013D/9974290', True)
 add(3, 'Side spring for the cell', 'Keystone 110. You solder it', N, .27, 'DigiKey, 4499205', '', True)

@@ -5,7 +5,7 @@ KiCad x = 100 + x and y = 100 - y. F.Cu faces the display. Every part is on B.Cu
 import csv, json, math, os, subprocess, sys
 import pcbnew
 import boxes, lib
-from parts import P, NETS, OX, OY, THICK, BODY_OFF, BOARD, TABS, PLANE_EDGE
+from parts import P, NETS, OX, OY, THICK, BODY_OFF, BOARD, MOST, TABS, PLANE_EDGE
 
 HERE = lib.HERE
 PCB, ROUTES = HERE / 'watch.kicad_pcb', HERE / 'routes.json'
@@ -48,9 +48,9 @@ def outline(b):
 def outline_poly(b): p = pcbnew.SHAPE_POLY_SET(); b.GetBoardPolygonOutlines(p); return p
 
 
-def tab_box(side, mid, wide, out, deep):
-    """The strip of edge a tab uses, reaching out from the edge and deep into the board: x0, y0, x1, y1. The tab is 2 wider at the board than at its narrowest, for the round slot ends."""
-    h = wide / 2 + 1; o = BOARD; return {'top': (mid - h, o['top'] - deep, mid + h, o['top'] + out), 'left': (o['left'] - out, mid - h, o['left'] + deep, mid + h), 'right': (o['right'] - deep, mid - h, o['right'] + out, mid + h)}[side]
+def tab_box(side, mid, wide, r, out, deep):
+    """The strip of edge a tab uses, reaching out from the edge and deep into the board: x0, y0, x1, y1. The tab is wider at the board than at its narrowest, by the rounding of the slot ends."""
+    h = wide / 2 + r; o = BOARD; return {'top': (mid - h, o['top'] - deep, mid + h, o['top'] + out), 'left': (o['left'] - out, mid - h, o['left'] + deep, mid + h), 'right': (o['right'] - deep, mid - h, o['right'] + out, mid + h)}[side]
 
 
 def poly_box(x0, y0, x1, y1):
@@ -87,6 +87,11 @@ def place():
 def spin(f, u, v):
     """A point given in the footprint's own x and y, in contract coordinates. True for parts on the underside."""
     x, y = xy(f.GetPosition()); a = math.radians(f.GetOrientationDegrees()); return x + u * math.cos(a) - v * math.sin(a), y + u * math.sin(a) + v * math.cos(a)
+
+
+def most(f):
+    """The corners of the largest a part may be, legs included."""
+    r = f.GetReference(); w, l = next(v for k, v in MOST.items() if P[r]['fp'].split(':')[1].startswith(k)); dx, dy = BODY_OFF.get(r, (0, 0)); return [spin(f, dx + u, dy + v) for u, v in ((-w / 2, -l / 2), (w / 2, -l / 2), (w / 2, l / 2), (-w / 2, l / 2))]
 
 
 def body(f):

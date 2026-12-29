@@ -113,7 +113,7 @@ print('note  parts whose pin-out was only seen in a search extract: ' + (', '.jo
 
 # 7. the order folder
 import csv, zipfile, panel, stock
-from order import ORDER, SINGLE, BOARDS, factory, first, margins, edges, middle, panel_rules
+from order import ORDER, SINGLE, BOARDS, cutters, factory, first, margins, edges, middle, panel_rules
 from parts import BY_HAND, PANEL, PLANE_EDGE, TABS
 def faults(brd, path):
     """KiCad's design-rule check. Counts each kind that is not switched off in board.py."""
@@ -141,8 +141,9 @@ c, un = faults(pb, HERE / 'out' / 'drc_panel.txt'); say(not c, "KiCad's design-r
 q = pcbnew.SHAPE_POLY_SET(); pb.GetBoardPolygonOutlines(q); holes_ = [t for t in panel.tabs()]; pad_hole = [v for n, f in PF.items() if n.startswith('BITE') for v in f.Pads()]
 cop = [(xy(v.GetPosition()), v.GetWidth() / 2e6) for v in b.GetTracks() if v.GetClass() == 'PCB_VIA'] + [((x, y), 0) for _, _, _, x0, y0, x1, y1 in pads(b) for x in (x0, x1) for y in (y0, y1)] + [((xy(t.GetStart())[0] + (xy(t.GetEnd())[0] - xy(t.GetStart())[0]) * k / 20, xy(t.GetStart())[1] + (xy(t.GetEnd())[1] - xy(t.GetStart())[1]) * k / 20), t.GetWidth() / 2e6) for t in b.GetTracks() if t.GetClass() != 'PCB_VIA' for k in range(21)]
 near_hole = min(math.dist(p, h) - r - PANEL['bite'] / 2 for t in holes_ if t['board'] == 0 for h in t['holes'] for p, r in cop); inner = all(inside(*h) for t in holes_ if t['board'] == 0 for h in t['holes'])
-say(len(pad_hole) == sum(len(t['holes']) for t in holes_) == 54 and q.OutlineCount() == 1 and q.HoleCount(0) == 4 and near_hole >= .3 and inner, 'the frame holds both boards by six tabs, and the rows of holes lie inside the board edge, clear of copper', f'nearest copper {near_hole:.2f} from a hole; {q.HoleCount(0)} cut-outs')
-say(all(side != 'bottom' for side, _, _ in TABS), 'no tab at 6 o clock, where the steel is only 0.30 away and the ribbon passes')
+say(len(pad_hole) == sum(len(t['holes']) for t in holes_) > 30 and q.OutlineCount() == 1 and q.HoleCount(0) == 4 and near_hole >= .3 and inner, 'the frame holds both boards by two tabs each, and the rows of holes lie inside the board edge, clear of copper', f'nearest copper {near_hole:.2f} from a hole; {q.HoleCount(0)} cut-outs')
+say(all(t[0] != 'bottom' for t in TABS), 'no tab at 6 o clock, where the steel is only 0.30 away and the ribbon passes')
+cut = cutters(b); say(len(cut) == len(TABS) and all(d >= PANEL['clear'] for _, d, _ in cut), f"cutters have {PANEL['clear']:g} mm along every tab, with each part at the largest its maker allows", ', '.join(f'{s} tab {d:.2f} to {r}' for s, d, r in cut))
 slip = [r for r in P if math.dist((PF[r].GetPosition().x / 1e6 + PANEL['step'], PF[r].GetPosition().y / 1e6), (PF[panel.second(r)].GetPosition().x / 1e6, PF[panel.second(r)].GetPosition().y / 1e6)) > .001 or PF[r].GetPosition() != FP[r].GetPosition() or first(panel.second(r)) != r]; say(not slip, 'both boards of the panel are the checked board, part for part', ', '.join(slip))
 # names and faces
 silk = {d.GetText(): xy(d.GetPosition()) for d in b.GetDrawings() if d.GetClass() == 'PCB_TEXT' and d.GetLayer() == pcbnew.B_SilkS}; under = [f'TP{i}' for i in range(7, 15)]; bare = [r for r in under if r not in silk or min((math.dist(silk[r], xy(FP[o].GetPosition())), o) for o in FP if o.startswith('TP'))[1] != r]

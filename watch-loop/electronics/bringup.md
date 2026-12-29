@@ -74,11 +74,26 @@ A bench supply that has no limit is no safer than bare cells. Use the 100 ohm re
 
 ## Then, in this order
 
-1. **Solder BT1 and the motor.** Repeat steps 2 and 5, then run the motor test.
+1. **Solder BT1 and the motor**, with no power on the board. Then:
+   - Repeat step 2 only: ohms from TP1 to TP2 must climb above 10 k again.
+   - Do **not** go back to the 100 ohm resistor. The board now holds its program and fills its display supply at every start. Behind 100 ohm that looks like a fault, about 1 V across the resistor, when all is well.
+   - Power it through the **10 ohm resistor, or from the bench supply at 3.0 V with the limit at 30 mA**. At the start you may see up to 0.15 V across the 10 ohm for a moment (15 mA). Within a few seconds it must fall under 0.05 V (5 mA), and TP1 must read 2.8 V or more. If it stays above 0.2 V, or anything gets warm, switch off.
+   - Wire the programmer up again and run the motor test: hold **t** while you switch on, then type **4**. You should feel three short buzzes, and the line "motor" says PASS.
 2. **Try the display on the bench.** Power off and empty TP12. Slide the ribbon in, contacts and lever as on sheet 3, and roll the lever shut. Supply at 3.0 V with the limit at 30 mA, or the AA cells with the 10 ohm. Run the display test.
 3. While it is plugged in, draw a fine pen line on the ribbon along the socket's edge. Power off, **empty TP12 again**, then unplug it. The socket is rated for only 20 goes, so do not practise more than you need.
 4. **Into the case.** Follow sheet 17, "Putting the board in", from the folder `2-print-in-plastic`. The display goes in first, then the board with its parts up, and **the ribbon is plugged in last, with the board already lying in the case**. Empty TP12 just before. Nothing behind the socket is taller than the closed lever, so a toothpick can roll it over.
-5. Test it once more from the bench supply. The cell ring and the cell come after that.
+5. Test it once more, from the bench supply or through the 10 ohm.
+
+> ## STOP. Before the cell goes anywhere near the board
+>
+> **1. Disconnect the supply. 2. Unsolder every wire. 3. Wick TP1 to TP7 flat.**
+>
+> - **A supply left on TP1 and TP2 would charge the coin cell. A lithium coin cell must never be charged: it can burst or burn.**
+> - TP7 lies *under* the cell, with only about 0.7 mm of room. A lump of solder or a wire end there presses on the cell and can short it.
+>
+> Look along the board: nothing on TP1 to TP7 may stand higher than the pads round it. TP12 to TP14 lie under the cell too: if you soldered anything there, wick them as well.
+
+6. Only now the plastic ring round the cell, and then the cell, + towards you. From here on the cell is the only power. **Never connect a supply to a board with a cell in it.**
 
 - **Write every reading down**, also the good ones. The next board is judged by this one.
 - **Never plug or unplug the display with the power on**, or with TP12 above 0.1 V. The booster makes 20 V next to 3 V pins.

@@ -21,7 +21,7 @@ stage,kind,item,exactly what,how many,usd each,where,link,price,check first
 2 Plastic case,Part,"Strap, 22 mm, perforated tropical style",Ask for grey. It moves to the steel watch later,1,19.99,reach.dog,,Seen 2026-12-28,
 3 Your own board,Part,Four boards: assembly fees,"JLCPCB Standard assembly, bottom side, 0.8 mm, two panels fitted. Files in folder 3",1,120.25,JLCPCB,https://jlcpcb.com/help/article/pcb-assembly-price,Seen 2026-12-28,Do the paper check first
 3 Your own board,Part,Four boards: parts they fit,"From bom_jlc.csv, with the spares they add",1,117.3,JLCPCB / LCSC,,Seen 2026-12-28,Only 16 processors were left. The motion sensor is $59 of this
-3 Your own board,Part,"Five bare panels, gold finish","80 x 72 mm, 4 layers, two boards in each",1,45,JLCPCB,,Guess,Could be $30 to $60. Their quote page could not be read
+3 Your own board,Part,"Five bare panels, gold finish","87 x 72 mm, 4 layers, two boards in each",1,45,JLCPCB,,Guess,Could be $30 to $60. Their quote page could not be read
 3 Your own board,Part,Post and duty on the boards,Depends on the day,1,60,JLCPCB,,Guess,
 3 Your own board,Part,Vibration motor for the boards,Vybronics VG0832013D. You solder it,4,3.62,DigiKey,https://www.digikey.com/en/products/detail/vybronics-inc/VG0832013D/9974290,Seen 2026-12-28,
 3 Your own board,Part,Side spring for the cell,Keystone 110. You solder it,4,0.27,"DigiKey, 4499205",,Seen 2026-12-28,
