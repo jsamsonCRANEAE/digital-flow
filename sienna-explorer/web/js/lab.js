@@ -4,9 +4,10 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { fetchBytes, parseModel, addPlace } from './world.js';
 import { h, $ } from './ui.js';
+import { Rig } from './rig.js';
+import { builder } from './build.js';
 
 const V3 = THREE.Vector3, M4 = THREE.Matrix4, Q = THREE.Quaternion;
-const FILES = [['lab.json', 0], ['lab_model.json', 0]];
 const R0 = .62, ONE = new V3(1, 1, 1), NONE = new M4().makeScale(0, 0, 0), UP = new V3(0, 1, 0);
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = t => t * t * (3 - 2 * t);
 const vec = (a, i = 0) => new V3(a[i], a[i + 2], -a[i + 1]);                                                   // engine axes (z up) to three.js (y up)
@@ -35,7 +36,7 @@ function studio(renderer) {
 
 export class Lab {
   constructor(app) {
-    Object.assign(this, { app, on: false, state: 'off', got: 0, T: 0, goal: 0, back: false, playing: false, rev: 0, k: 1, c: new V3(), drop: .6, spin: false, view: { kind: 'engine' }, dirty: 2, q: '', films: {} });
+    Object.assign(this, { app, on: false, state: 'off', got: 0, T: 0, goal: 0, back: false, playing: false, rev: 0, k: 1, c: new V3(), drop: .6, spin: false, view: { kind: 'engine' }, dirty: 2, q: '', films: {}, asm: new Map(), piece: new Map(), order: [], part: null, vals: {}, hands: false });
     this.camera = new THREE.PerspectiveCamera(32, 1, .01, 60);
     const lab = this;
     this.face = {                                               // what the ray tracer and the drawing styles need to know, in the shape they know it from the van
@@ -56,15 +57,19 @@ export class Lab {
     if (this.state !== 'off') return;
     this.state = 'load';
     try {
-      const [info, model] = await fetchBytes(FILES, n => { this.got = n; const e = $('#labgot'); if (e) e.textContent = `${(n / 1e6).toFixed(1)} MB so far`; });
-      const gltf = await parseModel(model);
-      this.build(gltf, JSON.parse(new TextDecoder().decode(info)));
+      const [, [model]] = await Promise.all([this.info(), fetchBytes([['lab_model.json', 0]], n => { this.got = n; const e = $('#labgot'); if (e) e.textContent = `${(n / 1e6).toFixed(1)} MB so far`; })]);
+      this.dress(await parseModel(model), [...this.piece.values()].filter(p => !p.a.van), 'far');
+      this.wear();
       this.state = 'ready';
     } catch (e) { console.error(e); this.state = 'off'; this.failed = e.message; }
-    if (this.app.ui.tab === 'engine') { this.enter(); this.app.ui.draw(); }
+    if (this.app.ui.tab === 'engine') { this.enter(); this.show(this.view); this.camera.position.copy(this.home()); }
   }
+  // What the bench knows of the engine's pieces, without their shapes. A van part made of such pieces needs no more
+  info() { return this.known ??= fetchBytes([['lab.json', 0]], () => {}).then(([b]) => { this.stage(); this.fill(JSON.parse(new TextDecoder().decode(b))); }).catch(e => { this.known = null; throw e; }); }
 
-  build(gltf, data) {
+  // The studio itself: backdrop, light, camera
+  stage() {
+    if (this.scene) return;
     const { app } = this, scene = this.scene = this.face.scene = new THREE.Scene();
     scene.background = new THREE.Color(.16, .165, .17);
     scene.environment = studio(app.renderer);
@@ -91,9 +96,15 @@ export class Lab {
       vertexShader: 'varying vec3 n,v;void main(){mat4 m=modelViewMatrix;\n#ifdef USE_INSTANCING\nm=m*instanceMatrix;\n#endif\nvec4 p=m*vec4(position,1.);n=mat3(m)*normal;v=-p.xyz;gl_Position=projectionMatrix*p;}',
       fragmentShader: 'varying vec3 n,v;uniform vec3 c;void main(){float f=1.-abs(dot(normalize(n),normalize(v)));gl_FragColor=vec4(c,.02+.30*pow(f,2.2));}'
     });
-    this.asm = new Map(data.asm.map(a => [a.id, { ...a, places: a.places.map(pose), lean: a.lean?.map(pose), pieces: [], when: new Map() }]));
+    this.rig = new Rig(this);
+    this.orbit = new OrbitControls(this.camera, app.renderer.domElement);
+    Object.assign(this.orbit, { enableDamping: true, dampingFactor: .1, minDistance: .10, maxDistance: 6.5, enabled: false, zoomSpeed: .9, autoRotateSpeed: 1.6, enablePan: true });
+    this.resize();
+    this.camera.position.copy(this.home());
+  }
+  fill(data) {
+    for (const a of data.asm) this.asm.set(a.id, { ...a, places: a.places.map(pose), lean: a.lean?.map(pose), pieces: [], when: new Map() });
     this.order = data.order.filter(id => this.asm.has(id));
-    this.piece = new Map();
     for (const d of data.pieces) {
       const a = this.asm.get(d.asm);
       const p = { ...d, id: d.id, at: d.at.map(pose), out: d.at.map((_, i) => vec(d.out, i * 3)), via: (d.via ?? []).map(v => d.at.map((_, i) => vec(v, i * 3))), a, meshes: [], state: 'solid', asmId: d.asm };
@@ -101,23 +112,19 @@ export class Lab {
       this.piece.set(d.id, p);
       a.pieces.push(p);
     }
-    this.dress(gltf, this.piece.values(), 'far');
-    this.wear();
-    for (const a of this.asm.values()) {
-      a.steps.forEach((s, i) => {
-        const all = s.p.flatMap(([id, n]) => (n ?? this.piece.get(id).at.map((_, j) => j)).map(j => [id, j]));
-        all.forEach(([id, j], k) => a.when.set(id + '|' + j, [i, s.apart ? k : 0, s.apart ? all.length : 1]));
-        s.time = s.apart ? Math.min(3.4, 1 + .22 * all.length) : 1.25;
-        s.count = all.length;
-      });
-      a.count = a.pieces.reduce((n, p) => n + p.at.length, 0) * a.places.length;
-    }
-    this.total = [...this.asm.values()].reduce((n, a) => n + a.count, 0);
-    this.orbit = new OrbitControls(this.camera, app.renderer.domElement);
-    Object.assign(this.orbit, { enableDamping: true, dampingFactor: .1, minDistance: .10, maxDistance: 6.5, enabled: false, zoomSpeed: .9, autoRotateSpeed: 1.6, enablePan: true });
-    this.resize();
-    this.camera.position.copy(this.home());
-    this.frameUp(true);
+    this.engine = data.asm.map(a => this.asm.get(a.id));
+    for (const a of this.engine) this.plan(a);
+    this.total = this.engine.reduce((n, a) => n + a.count, 0);
+  }
+  // When every copy of every piece leaves
+  plan(a) {
+    a.steps.forEach((s, i) => {
+      const all = s.p.flatMap(([id, n]) => (n ?? this.piece.get(id).at.map((_, j) => j)).map(j => [id, j]));
+      all.forEach(([id, j], k) => a.when.set(id + '|' + j, [i, s.apart ? k : 0, s.apart ? all.length : 1]));
+      s.time = s.apart ? Math.min(3.4, 1 + .22 * all.length) : 1.25;
+      s.count = all.length;
+    });
+    a.count = a.pieces.reduce((n, p) => n + p.at.length, 0) * a.places.length;
   }
 
   // Give pieces their shape: one instanced mesh per piece and material, with a slot for every copy in every place.
@@ -165,7 +172,8 @@ export class Lab {
 
   // ---- entering and leaving ----------------------------------------------------------------------------------------
   enter() {
-    if (this.on || this.state !== 'ready') { if (this.state === 'off') this.load(); return; }
+    if (this.on) return;
+    if (!this.part && this.state !== 'ready') { if (this.state === 'off') this.load(); return; }
     const { app } = this;
     this.on = true;
     app.mover.off = true;
@@ -213,11 +221,12 @@ export class Lab {
     this.view = view;
     if (!keep) { this.T = this.goal = T; this.playing = false; }
     this.wear();
-    if (view.asm && !this.asm.get(view.asm).full) this.detail(view.asm);
+    if (view.kind !== 'work') this.quiet();
+    if (view.asm && !this.asm.get(view.asm).full && !this.asm.get(view.asm).van) this.detail(view.asm);
     this.face.van.selected = null;
     this.app.renderer.info.render.frame++;                      // else three.js thinks pieces that just stopped casting a shadow were already sent to the graphics card, and draws them once in their old place
     this.frameUp(false);
-    if (!same || view.kind === 'piece') this.fly = { a: this.camera.position.clone(), t0: this.orbit.target.clone(), b: this.home(), t: calm ? 1 : 0 };
+    if (!same || view.dir || view.kind === 'piece') this.fly = { a: this.camera.position.clone(), t0: this.orbit.target.clone(), b: this.home(view.dir && new V3(view.dir[0], view.dir[2], -view.dir[1])), t: calm ? 1 : 0 };
     this.app.ui.draw();
     $('#body').scrollTop = 0;
   }
@@ -225,11 +234,11 @@ export class Lab {
   wear() {
     const { view } = this;
     for (const p of this.piece.values()) {
-      const s = p.state = view.kind === 'engine' ? 'solid' : view.kind === 'asm' ? (p.asmId === view.asm ? 'solid' : 'hidden') : p.id === view.piece ? 'solid' : view.place && p.asmId === view.asm ? 'ghost' : 'hidden';
-      const on = view.kind !== 'engine' && p.near || p.far;
+      const s = p.state = view.kind === 'engine' ? (p.a.van ? 'hidden' : 'solid') : view.kind === 'work' ? 'hidden' : view.kind === 'asm' ? (p.asmId === view.asm ? 'solid' : 'hidden') : p.id === view.piece ? 'solid' : view.place && p.asmId === view.asm ? 'ghost' : 'hidden';
+      const on = (view.kind !== 'engine' && p.near || p.far) ?? [];
       if (on !== p.meshes) for (const m of p.meshes) m.visible = false;
       p.meshes = on;
-      for (const m of on) { m.visible = s !== 'hidden'; m.material = s === 'ghost' ? this.ghost : m.userData.base; m.castShadow = s === 'solid' && !(m.userData.base.transparent && m.userData.base.opacity < .6); m.userData.clear = s === 'ghost'; }
+      for (const m of on) { m.visible = s !== 'hidden'; m.material = s === 'ghost' ? this.ghost : this.lit?.has(p.id) ? this.app.van.hotMat(m.userData.base, true) : m.userData.base; m.castShadow = s === 'solid' && !(m.userData.base.transparent && m.userData.base.opacity < .6); m.userData.clear = s === 'ghost'; }
     }
   }
   steps() { return this.view.kind === 'engine' ? this.order.map(id => { const a = this.asm.get(id); return { ...a.off, asm: id, time: 1.1, count: a.count }; }) : this.view.kind === 'asm' ? this.asm.get(this.view.asm).steps : []; }
@@ -297,6 +306,7 @@ export class Lab {
   }
 
   box(T = this.T, all) {
+    if (this.view.kind === 'work') { const b = this.spot(this.s?.look) ?? this.rig.bounds(), k = this.s?.look ? 1 : this.work?.room; return k ? b.expandByVector(b.getSize(new V3()).multiplyScalar((k - 1) / 2)) : b; }
     const b = new THREE.Box3(), v = new V3();
     for (const p of this.piece.values()) if (p.state === 'solid' || (all && p.state === 'ghost')) this.each(p, T, m => {
       if (m) for (let i = 0; i < 8; i++) b.expandByPoint(v.set(p.box[i & 1 ? 3 : 0], p.box[i & 2 ? 5 : 2], -p.box[i & 4 ? 4 : 1]).applyMatrix4(m));
@@ -342,6 +352,7 @@ export class Lab {
       this.k *= (w.k / this.k) ** f; this.c.lerp(w.c, f); this.drop += (w.drop - this.drop) * f;
       moved = true;
     }
+    if (this.view.kind === 'work' && this.run(dt)) moved = true;
     if (moved || this.dirty > 0) this.settle();
     if (this.fly) {
       const y = this.fly;
@@ -366,6 +377,8 @@ export class Lab {
   settle() {
     this.root.matrix.makeScale(this.k, this.k, this.k).multiply(new M4().makeTranslation(-this.c.x, -this.c.y, -this.c.z));
     this.root.matrixWorldNeedsUpdate = true;
+    this.rig.root.matrix.copy(this.root.matrix);
+    this.rig.root.matrixWorldNeedsUpdate = true;
     this.cove.position.y = -this.drop;
     this.layout();
   }
@@ -387,13 +400,14 @@ export class Lab {
     if (!hit) return null;
     const p = this.piece.get(hit.object.userData.id);
     if (this.view.kind === 'engine') this.show({ kind: 'asm', asm: p.asmId });
-    else if (this.view.kind === 'asm') this.open(p.id);
+    else if (this.view.kind === 'asm') { if (this.hands) this.tryPiece(p); else this.open(p.id); }
     return p.id;
   }
   open(id) { const p = this.piece.get(id), from = this.view.kind === 'asm' ? { T: this.goal, back: this.back } : this.view.from; this.show({ kind: 'piece', asm: p.asmId, piece: id, place: false, from }); }
   up() {
     const v = this.view;
     if (v.kind === 'piece') this.show({ kind: 'asm', asm: v.asm }, { T: v.from?.T ?? 0 });
+    else if (this.part) this.close();
     else if (v.kind === 'asm') this.show({ kind: 'engine' });
     else return false;
     return true;
@@ -401,6 +415,7 @@ export class Lab {
 
   // ---- panel --------------------------------------------------------------------------------------------------------------
   panel() {
+    if (this.part) return this.partPanel();
     if (this.state !== 'ready') return [h('h2', {}, 'Engine bench'),
       this.failed ? h('p', { class: 'warn' }, `The engine did not load (${this.failed}). Check your connection.`) : h('p', {}, 'Loading every piece of the 3.0 V6.'),
       this.failed ? h('button', { type: 'button', class: 'btn', onclick: () => { this.failed = null; this.load(); this.app.ui.draw(); } }, 'Try again') : h('p', { id: 'labgot', class: 'sub', role: 'status' }, '')];
@@ -410,13 +425,13 @@ export class Lab {
     const list = h('div', { class: 'list', id: 'lablist' });
     const fill = () => {
       const s = this.q.trim().toLowerCase();
-      list.replaceChildren(...(s ? [...this.piece.values()].filter(p => (p.name + ' ' + (p.toyota ?? '') + ' ' + p.a.name).toLowerCase().includes(s)).map(p => this.row(p, p.a.name))
-        : [...this.asm.values()].map(a => h('button', { type: 'button', onclick: () => this.show({ kind: 'asm', asm: a.id }) }, h('span', {}, a.name), h('small', {}, a.count === 1 ? '1 piece' : `${a.count} pieces`)))));
+      list.replaceChildren(...(s ? [...this.piece.values()].filter(p => !p.a.van && (p.name + ' ' + (p.toyota ?? '') + ' ' + p.a.name).toLowerCase().includes(s)).map(p => this.row(p, p.a.name))
+        : this.engine.map(a => h('button', { type: 'button', onclick: () => this.show({ kind: 'asm', asm: a.id }) }, h('span', {}, a.name), h('small', {}, a.count === 1 ? '1 piece' : `${a.count} pieces`)))));
       if (!list.childElementCount) list.append(h('p', { class: 'sub' }, 'No piece has that name.'));
     };
     fill();
     return [
-      h('div', {}, h('h2', {}, '3.0 V6 engine (1MZ-FE)'), h('p', { class: 'sub' }, `${this.total.toLocaleString('en-US')} pieces in ${this.asm.size} assemblies. Choose one to open it up, or click it on the engine.`)),
+      h('div', {}, h('h2', {}, '3.0 V6 engine (1MZ-FE)'), h('p', { class: 'sub' }, `${this.total.toLocaleString('en-US')} pieces in ${this.engine.length} assemblies. Choose one to open it up, or click it on the engine.`)),
       ...(this.order.length ? this.player() : []),
       h('div', {}, h('label', { for: 'labq', class: 'vh' }, 'Find a piece'), h('input', { type: 'search', id: 'labq', placeholder: 'Find a piece, like keeper or rotor', value: this.q, oninput: e => { this.q = e.target.value; fill(); } })),
       list
@@ -463,6 +478,7 @@ export class Lab {
   card() { $('#labcard')?.replaceChildren(...[this.cardBody()].flat().filter(Boolean)); }
   cardBody() {
     const S = this.steps(), n = S.length, done = this.goal === this.T && this.T === (this.back ? 0 : n);
+    if (this.view.asm && this.asm.get(this.view.asm).van) return this.partCard(S, n, done);
     if (done) return [h('p', { class: 'sub' }, `${n} of ${n}`), h('p', {}, this.back ? 'It is back together.' : 'It is all apart. Choose a piece to look at it alone.')];
     const i = this.playing ? this.stepNow() : this.back ? clamp(Math.ceil(this.T) - 1, 0, n - 1) : clamp(Math.floor(this.T), 0, n - 1), s = S[i], q = s.torque;
     const text = this.back ? s.back || 'Fit it again in the same place.' : s.do;
@@ -507,3 +523,5 @@ export class Lab {
       c.eye.length || c.sizes.some(s => s[4] === 'eye') ? h('div', {}, h('h3', {}, 'Judged by eye'), h('p', { class: 'sub' }, [...c.eye, ...c.sizes.filter(s => s[4] === 'eye').map(s => s[0])].join('. ') + '.')) : null];
   }
 }
+
+Object.assign(Lab.prototype, builder);

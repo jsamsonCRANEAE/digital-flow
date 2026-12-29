@@ -88,7 +88,7 @@ rbrk -= band(.010, .0403)
 rpl = plug((SPR[0] + .0390, gs - .0400, SPR[1] - .0100), (1, 0, 0), (0, 1, 0), .014, .010, .014, 2)
 LR('speaker_r', 'Rear speaker', 'Electrical', [(rbas, 'dark_steel'), (rcone, 'black'), (rmag, 'steel'), (rbrk, 'plastic'), (rpl[0], 'white'), (rpl[1], 'loom')], ex=(0, .30, 1.15), fn='Plays behind the grille in the rear side panel.', note='After Toyota’s own drawings of speaker 86160-08040 and its bracket 86161-08010. Where it sits in the panel is estimated.', seats={0: [V(*q) for q in r3], 1: [(SPR[0] + .0550, gs - .0400, SPR[1] - .0100)], 2: [V(*q) - V(0, .0027, 0) for q in rfoot]})
 for s, n in ((1, 'right'), (-1, 'left')):
-    qg = [U(qtrim, pil), arch] if s < 0 else [U(qtrim - hump(.0305, 0), pil, cover), arch - hump(.0305, 0)]
+    qg = [U(qtrim, pil), arch] if s < 0 else [U(qtrim - hump(.0305, 0), pil, cover), arch - hump(.0303, 0)]      # a hair apart, so that they stay two pieces
     P('quarter_trim_' + n[0], 'Rear side trim and pillar covers, ' + n, I, [(m if s > 0 else mirror(m), 'trim_tan') for m in qg], ex=(0, .52 * s, .85), fn='Panels that hide the pillars, wheel arch and wiring.')
 
 # ---- dashboard --------------------------------------------------------------------------------------------------
@@ -276,7 +276,7 @@ brk = U([cheek.translate([0, YC + s * .034, 0]) + ear_(s) for s in (-1, 1)], rbo
 tilt = [(U(cyl((-.046, -.030, -.190), (-.030, -.030, -.190), .0085, n=18), pipe([(-.048, -.030, -.190), (-.052, -.044, -.178), (-.056, -.060, -.158), (-.060, -.074, -.138)], [.0042, .0042, .0036], 8, 3)), 'steel'), (hull(ball((-.0575, -.0645, -.152), .0055, 10), rbox((-.0615, -.079, -.131), (.011, .008, .016), .0036, 6)), 'black')]
 cn = [plug((x, -.046, -.305), (0, -.5462, .8376), (1, 0, 0), .018, .012, .015, 3) for x in (-.015, .015)]
 lug = hull(rbox((0, -.0420, -.303), (.056, .010, .0045), .002, 6), rbox((0, -.020, -.300), (.030, .010, .006), .002, 6))
-N('column', 'Steering column', tol=.0009, n=3200, geo=[(U(W(col), W(barrel)), 'steel'), (U(brk, W(U(lock, lug))), 'dark_steel'), (W(shr), 'trim_dark', 1250), (W(U(stk(-1, (-.185, .025, -.054)), stk(1, (.170, .0084, -.0645)), spool, bez)), 'black'), (W(tilt[0][0]), 'steel'), (W(tilt[1][0]), 'black'), (W(U(cn[0][0], cn[1][0])), 'white'), (W(U(cn[0][1], cn[1][1])), 'loom')], ex=(.08, -.05, 1.16),
+N('column', 'Steering column', tol=.0009, n=3200, geo=[(U(W(col), W(barrel)), 'steel'), (U(brk, W(U(lock, lug))), 'dark_steel'), (W(shr), 'trim_dark', 1250), (W(stk(-1, (-.185, .025, -.054))), 'black'), (W(stk(1, (.170, .0084, -.0645))), 'black'), (W(U(spool, bez)), 'black'), (W(tilt[0][0]), 'steel'), (W(tilt[1][0]), 'black'), (W(U(cn[0][0], cn[1][0])), 'white'), (W(U(cn[0][1], cn[1][1])), 'loom')], ex=(.08, -.05, 1.16),
   fn='Collapses in a crash. Carries the ignition, turn signal and wiper switches.', seats={0: [(.6365, YC + s * .063, z) for s in (-1, 1) for z in (.762, .806)], 1: [arc_((x, -.046 - .5462 * .0135, -.305 + .8376 * .0135)) for x in (-.008, .021)]})
 lev = pipe([(.026, .004, -.160), (.040, .027, -.142), (.060, .036, -.124), (.105, .024, -.104), (.150, -.018, -.092), (.200, -.058, -.066)], [.0085, .0080, .0070, .0065], 14, 5)
 kd_ = V(.0560, -.0260, .0275) / np.linalg.norm((.0560, -.0260, .0275))
@@ -294,7 +294,7 @@ swv = arc_((.036, -.075, -.226))                                      # the cabl
 flg = fold([(.7235, .7535), (.7350, .742), (.7350, .690)], .003, -.411, -.327, 'xz') - U([cyl((.72, y, z), (.75, y, z), .0022, n=12) for y, z in ((-.400, .731), (-.369, .731), (-.385, .700))]) - cyl((.72, swv[1], swv[2]), (.75, swv[1], swv[2]), .0070, n=20)
 blk = U(box(swv, (.012, .014, .014)), cyl(swv - V(.050, 0, 0), swv + V(.006, 0, 0), .0032, n=12), cyl(swv + V(-.006, .010, 0), swv + V(-.006, -.010, 0), .0040, n=12))
 cab = U(pipe([swv - V(.040, 0, 0), swv - V(.062, 0, .002), (.655, -.340, .702), (.600, -.330, .684)], .0048, 10, 5), cyl(swv - V(.052, 0, 0), swv - V(.018, 0, 0), .0085, n=20), cyl(swv - V(.0245, 0, 0), swv - V(.0165, 0, 0), .0115, n=6))
-N('shifter', 'Gear selector', tol=.0009, n=1900, geo=[(W(lev), 'chrome'), (W(U(knob, bellows((.053, .0340, -.1300), (.070, .0355, -.1190), .0135, .0085, 2, n=16))), 'black'), (W(kn2), 'plastic'), (U(W(U(piv, arm_)), blk), 'steel'), (U(W(strap_), flg), 'dark_steel'), (cab, 'black')], ex=(.18, .10, 1.24),
+N('shifter', 'Gear selector', tol=.0009, n=1900, geo=[(W(lev), 'chrome'), (W(U(knob, bellows((.053, .0340, -.1300), (.070, .0355, -.1190), .0135, .0085, 2, n=16))), 'black'), (W(kn2), 'plastic'), (W(U(piv, arm_)), 'steel'), (blk, 'steel'), (U(W(strap_), flg), 'dark_steel'), (cab, 'black')], ex=(.18, .10, 1.24),
   fn='Column-mounted lever: P, R, N, D and lower ranges.', note='The cable is shown as a short length.', seats={0: [(.7365, -.400, .731), (.7365, -.369, .731), (.7365, -.385, .700)], 1: [swv + V(.006, 0, 0)]})
 
 
@@ -351,7 +351,7 @@ gpad = U(rbox((.555, -.245, .545), (.008, .048, .112), .0035, 8, R=Rp), hull(rbo
 ys = BP[1] - .004
 stop_ = (U(cyl((.519, ys, .834), (.553, ys, .834), .0050, n=14), cyl((.533, ys, .834), (.538, ys, .834), .0095, n=6), cyl((.541, ys, .834), (.546, ys, .834), .0095, n=6)), U(cyl((.5005, ys, .834), (.520, ys, .834), .0030, n=10), cyl((.546, ys, .834), (.560, ys, .834), .0100, n=18)), plug((.559, ys, .834), (.3, 0, 1), (1, 0, 0), .012, .010, .016))      # stop lamp switch with its lock nuts
 cb = U(turn([(0, 0), (.0125, 0), (.0125, .003), (.0085, .004), (.0085, .013), (.0045, .016), (0, .016)], (.3440, -.3435, .847), (1, 0, 0), 20))
-N('pedals', 'Pedals', [(U(bk, ped, gb), 'dark_steel'), (U(rod_, spr, ga, cyl((.355, -.3435, .847), (.374, -.344, .849), .0014, n=8)), 'steel'), (U(stop_[0], rbox((.541, -.388, .553), (.004, .078, .046), .0018, 6, R=Rp)), 'dark_steel'), (U(stop_[1], stop_[2][0]), 'white'), (stop_[2][1], 'loom'), (U(tread((.541, -.388, .553), .095, .054, 5, Rp, .010), tread(V(.555, -.245, .545) + Rp @ V(.001, 0, 0), .050, .115, 9, Rp)), 'rubber'), (U(gpad, cb), 'black')],
+N('pedals', 'Pedals', [(U(bk, gb), 'dark_steel'), (U(ped, rbox((.541, -.388, .553), (.004, .078, .046), .0018, 6, R=Rp)), 'dark_steel'), (rod_, 'steel'), (spr, 'steel'), (U(ga, cyl((.355, -.3435, .847), (.374, -.344, .849), .0014, n=8)), 'steel'), (stop_[0], 'dark_steel'), (U(stop_[1], stop_[2][0]), 'white'), (stop_[2][1], 'loom'), (tread((.541, -.388, .553), .095, .054, 5, Rp, .010), 'rubber'), (U(tread(V(.555, -.245, .545) + Rp @ V(.001, 0, 0), .050, .115, 9, Rp)), 'rubber'), (gpad, 'black'), (cb, 'black')],
   (.02, -.05, .98), tol=.0009, n=3250, fn='Accelerator and brake. The parking brake has a pedal of its own, further left.', seats={0: [(.3465, BP[1] - .050, .897), (.3465, BP[1] + .050, .897), (.3465, -.351, .752), (.3465, -.243, .780)]})
 # parking brake pedal (Toyota 46200-08020): a pressed bracket on the firewall, the pedal's arm on its pivot, and a toothed sector that holds it. The cable hangs in front of the pivot, so pressing the pad pulls it up
 QP, QY = V(.4520, 0, .8000), -.6550
@@ -365,8 +365,8 @@ qarm = U([M.batch_hull([cyl((x, QY - .0030, z), (x, QY + .0030, z), r, n=20) for
 qsec = (ext(outline([(QP[0] + r * math.cos(math.radians(a)), QP[2] + r * math.sin(math.radians(a))) for a, r in [(20 + i * 3, .0480 - .0032 * (i % 2)) for i in range(31)]] + [(QP[0], QP[2])]), QY - .0110, QY - .0075, 'xz'))
 Rq = rot('y', -38)
 qpaw = M.batch_hull([cyl((.4760, QY - .0110, .8480), (.4760, QY - .0070, .8480), .0070, n=16), cyl((.4640, QY - .0110, .8490), (.4640, QY - .0070, .8490), .0035, n=12)]) + cyl((.4300, QY - .0220, .8390), (.4300, QY - .0070, .8390), .0030, n=12)
-N('parking_pedal', 'Parking brake pedal', [(U(qbr, qarm, qsec, rbox((.5810, QY, .6090), (.0040, .0420, .0580), .0018, 6, R=Rq)), 'dark_steel'),
-                                            (U(qdisc(.0070, QY - .0260, QY + .0080), qdisc(.0125, QY - .0285, QY - .0240, 6), qdisc(.0125, QY + .0035, QY + .0065), qpaw, cyl((.3980, QY - .0080, .8060), (.3980, QY + .0080, .8060), .0040, n=14), pipe([(.3980, QY + .0060, .8060), (.4000, QY + .0050, .7800), (.4020, QY, .7500), (.4020, QY, .7280)], .0016, 6, 3), cyl((.402, QY, .7215), (.402, QY, .7330), .0070, n=6), coil(QP + V(0, QY + .0070, 0), QP + V(0, QY + .0230, 0), .0105, .0012, 6, 4, 9)), 'steel'),
+N('parking_pedal', 'Parking brake pedal', [(qbr, 'dark_steel'), (U(qarm, qsec, rbox((.5810, QY, .6090), (.0040, .0420, .0580), .0018, 6, R=Rq)), 'dark_steel'), (qpaw, 'steel'),
+                                            (U(qdisc(.0070, QY - .0260, QY + .0080), qdisc(.0125, QY - .0285, QY - .0240, 6), qdisc(.0125, QY + .0035, QY + .0065), cyl((.3980, QY - .0080, .8060), (.3980, QY + .0080, .8060), .0040, n=14), pipe([(.3980, QY + .0060, .8060), (.4000, QY + .0050, .7800), (.4020, QY, .7500), (.4020, QY, .7280)], .0016, 6, 3), cyl((.402, QY, .7215), (.402, QY, .7330), .0070, n=6), coil(QP + V(0, QY + .0070, 0), QP + V(0, QY + .0230, 0), .0105, .0012, 6, 4, 9)), 'steel'),
                                             (tread((.5835, QY, .6090), .0480, .0640, 4, Rq), 'rubber')],
   (.02, -.05, .98), tol=.0009, n=2600, fn='Pressing it pulls the cable to the rear shoes. A toothed sector holds it down.', note='After Toyota’s own drawing (46200-08020), which has no scale. It ships in a box of 16.5 x 9.5 x 5.6 inches. Its place left of the brake pedal is estimated.', seats={0: qbolt})
 # ---- seats ------------------------------------------------------------------------------------------------------
@@ -421,9 +421,10 @@ def seat(x, y, z, w=.50, back=.62, arm=0, leg=.17, slide=True, pocket=False, shi
     lo, li = lo.translate([0, 0, s]), li.translate([0, 0, s])
     r = q - .100                                                        # tracks and legs run this far from the middle
     fr = [rbox((-.19, 0, s + .012), (.40, w - .13, .014), .005, 6), *[ext(outline([(-.415, s + .030), (-.415, s - .002), (-.10, s - .010), (.03, s - .006), (.075, s + .050), (.085, s + .130), (.050, s + .165), (.020, s + .130), (.010, s + .055)], .012), e * (q - .034) - .0016, e * (q - .034) + .0016, 'xz') for e in (-1, 1)],
-          cyl((.035, -q + .03, s + .12), (.035, q - .03, s + .12), .0095, n=14), cyl((-.375, -q + .035, s + .008), (-.375, q - .035, s + .008), .0100, n=12), *[L(rbox((.030, e * (q - .036), .075), (.040, .004, .150), .0018, 6)) for e in (-1, 1)]]
+          cyl((.035, -q + .03, s + .12), (.035, q - .03, s + .12), .0095, n=14), cyl((-.375, -q + .035, s + .008), (-.375, q - .035, s + .008), .0100, n=12)]
+    fb = [L(rbox((.030, e * (q - .036), .075), (.040, .004, .150), .0018, 6)) for e in (-1, 1)]                # what leans back with the backrest is kept apart: the page lets it recline
     post = [L(cyl((.012, e * .060, back - .03), (.012, e * .060, .66 * B), .0055, n=10)) for e in (-1, 1)]
-    pl = [L(turn([(0, 0), (.0125, 0), (.0125, .004), (.0095, .009), (0, .009)], (.012, e * .060, .608 * B), (0, 0, 1), 14)) for e in (-1, 1)]
+    pl, pb = [], [L(turn([(0, 0), (.0125, 0), (.0125, .004), (.0095, .009), (0, .009)], (.012, e * .060, .608 * B), (0, 0, 1), 14)) for e in (-1, 1)]
     if slide:
         cc = outline([(-.020, 0), (.020, 0), (.020, .022), (.011, .022), (.011, .019), (.0165, .019), (.0165, .003), (-.0165, .003), (-.0165, .019), (-.011, .019), (-.011, .022), (-.020, .022)])
         for e in (-1, 1):
@@ -448,12 +449,12 @@ def seat(x, y, z, w=.50, back=.62, arm=0, leg=.17, slide=True, pocket=False, shi
               knurl(turn([(0, 0), (.0205, 0), (.0205, .010), (.0180, .013), (0, .013)], (-.240, knob * (q + .006), s - .004), (0, knob, 0), 24), (-.240, knob * (q + .006), s - .004), (0, knob, 0), .0208, .014, 10, .0016)]
     for e in (() if not arm else (-1, 1) if arm == 2 else (arm,)):
         p, t = O + V(.000, e * (q + .006), .222), O + V(-.318, e * (q + .006), .214)
-        pl.append(hull(cyl(p - V(0, .0235, 0), p + V(0, .0235, 0), .0205, n=18), rbox(p + V(-.080, 0, .006), (.050, .047, .040), .012, 8)))
-        pl.append(hull(rbox(p + V(-.080, 0, .006), (.050, .047, .040), .012, 8), rbox(t + V(-.004, 0, .002), (.050, .046, .034), .014, 8)))
-        pl.append(L(cyl((-.010, e * (q - .070), .226), (-.010, e * (q - .010), .226), .013, n=14)))
+        pb.append(hull(cyl(p - V(0, .0235, 0), p + V(0, .0235, 0), .0205, n=18), rbox(p + V(-.080, 0, .006), (.050, .047, .040), .012, 8)))
+        pb.append(hull(rbox(p + V(-.080, 0, .006), (.050, .047, .040), .012, 8), rbox(t + V(-.004, 0, .002), (.050, .046, .034), .014, 8)))
+        pb.append(L(cyl((-.010, e * (q - .070), .226), (-.010, e * (q - .010), .226), .013, n=14)))
     mv = lambda m: (U(m) if isinstance(m, list) else m).translate([x, y, z])
-    soft = [(mv(lo), 'cloth', 0), (mv(L(up)), 'cloth', 0), (mv(L(hd)), 'cloth', 0), (mv(U(li, L(ui))), 'cloth_dark', 0)] + ([(mv(L(po)), 'cloth_dark', 0)] if pocket else [])
-    return soft + [(mv(U(fr)), 'dark_steel', 850), (mv(U(pl)), 'trim_dark', 330 + 130 * abs(arm) + 60 * len(shield)), (mv(post), 'steel')] + ([(mv(lv), 'black', 190)] if lv else []), {0: [(x + a, y + e * r, z + (.00625 if slide else .008)) for a in ((-.4335, .0635) if slide else (-.426, .061)) for e in (-1, 1)]}
+    soft = [(mv(lo), 'cloth', 0), (mv(L(up)), 'cloth', 0), (mv(L(hd)), 'cloth', 0), (mv(li), 'cloth_dark', 0), (mv(L(ui)), 'cloth_dark', 0)] + ([(mv(L(po)), 'cloth_dark', 0)] if pocket else [])
+    return soft + [(mv(U(fr)), 'dark_steel', 810), (mv(U(fb)), 'dark_steel', 40)] + ([(mv(U(pl)), 'trim_dark', 270 + 60 * len(shield))] if pl else []) + [(mv(U(pb)), 'trim_dark', 60 + 130 * abs(arm)), (mv(post), 'steel')] + ([(mv(lv), 'black', 190)] if lv else []), {0: [(x + a, y + e * r, z + (.00625 if slide else .008)) for a in ((-.4335, .0635) if slide else (-.426, .061)) for e in (-1, 1)]}
 
 
 SOFT = {}
@@ -549,11 +550,13 @@ LK = [((JX + e * .013, JZ + f * (.044 if f > 0 else .043)), (JX + e * .098, JZ),
 web_ = [hull(*[rbox((p[0] + (q[0] - p[0]) * t, JY, p[1] + (q[1] - p[1]) * t + f * .0100), (.004, w * 2, .0024), .001, 6) for t in (.10, .72)]) for p, q, w, e, f in LK]
 tray_ = U(fold([(3.424, .4865), (3.448, .4865), (3.462, .4990), (3.578, .4990), (3.592, .4865), (3.616, .4865)], .0026, JY - .0375, JY + .0375, 'xz'), [rbox((JX, JY + s * .0365, .5060), (.060, .0024, .016), .001, 6) for s in (-1, 1)],
           [cyl((x, JY, .4395), (x, JY, .4870), .0100, n=14) + bolt((x, JY, .4878), (0, 0, 1), .010, shank=.004) for x in (3.434, 3.606)])       # floor bracket the jack sits in
-jk = U(tray_, [m for p, q, w, *_ in LK for m in link(p, q, w)], web_, fold([(JX - .048, .512), (JX - .044, .5012), (JX + .044, .5012), (JX + .048, .512)], .0026, JY - .034, JY + .034, 'xz'), [ext(outline([(JX - .036, .501), (JX + .036, .501), (JX + .026, .527), (JX - .026, .527)], .004), JY + s * .0225 - .0013, JY + s * .0225 + .0013, 'xz') for s in (-1, 1)],
-       fold([(JX - .029, .588), (JX - .029, .6155), (JX + .029, .6155), (JX + .029, .588)], .0026, JY - .0185, JY + .0185, 'xz'), [rbox((JX + e * .022, JY, .6185), (.008, .036, .0060), .0018, 6) for e in (-1, 1)])
-pins = U([cyl((p[0], JY - .0255, p[1]), (p[0], JY + .0255, p[1]), .0048, n=12) for p, *_ in LK], [cyl((JX + e * .098, JY - .0225, JZ), (JX + e * .098, JY + .0225, JZ), .0088, n=18) for e in (-1, 1)])
+jarm = [U(link(p, q, w), m) for (p, q, w, *_), m in zip(LK, web_)]                                    # lower and upper arm at the front, then at the rear
+jfoot = U(fold([(JX - .048, .512), (JX - .044, .5012), (JX + .044, .5012), (JX + .048, .512)], .0026, JY - .034, JY + .034, 'xz'), [ext(outline([(JX - .036, .501), (JX + .036, .501), (JX + .026, .527), (JX - .026, .527)], .004), JY + s * .0225 - .0013, JY + s * .0225 + .0013, 'xz') for s in (-1, 1)])
+jhead = U(fold([(JX - .029, .588), (JX - .029, .6155), (JX + .029, .6155), (JX + .029, .588)], .0026, JY - .0185, JY + .0185, 'xz'), [rbox((JX + e * .022, JY, .6185), (.008, .036, .0060), .0018, 6) for e in (-1, 1)])
+jpin = [U([cyl((p[0], JY - .0255, p[1]), (p[0], JY + .0255, p[1]), .0048, n=12) for p, _, _, _, f in LK if f == g]) for g in (-1, 1)]
+pins = U([cyl((JX + e * .098, JY - .0225, JZ), (JX + e * .098, JY + .0225, JZ), .0088, n=18) for e in (-1, 1)])
 thr = [(0, 0), (.0052, 0)] + [p for i in range(16) for p in ((.0052, .012 + i * .0092), (.0064, .0145 + i * .0092), (.0064, .0165 + i * .0092), (.0052, .019 + i * .0092))] + [(.0052, .200), (0, .200)]
 scr = U(turn(thr, (JX - .100, JY, JZ), (1, 0, 0), 10), turn([(0, 0), (.0110, 0), (.0110, .006), (.0080, .010), (0, .010)], (JX + .1055, JY, JZ), (1, 0, 0), 18), rbox((JX + .1175, JY, JZ), (.012, .006, .022), .0025, 6) - cyl((JX + .118, JY - .01, JZ), (JX + .118, JY + .01, JZ), .0042, n=12))
 wr = U(pipe([(JX + .104, JY, .6275), (JX - .070, JY, .6275), (JX - .088, JY + .006, .6275), (JX - .092, JY + .020, .6275), (JX - .092, JY + .030, .6275)], .0062, 12, 3), turn([(0, 0), (.0080, 0), (.0135, .008), (.0135, .024), (.0115, .024), (.0115, .010), (0, .010)], (JX - .092, JY + .022, .6275), (0, 1, 0), 24), hull(cyl((JX + .098, JY, .6275), (JX + .106, JY, .6275), .0062, n=12), rbox((JX + .118, JY, .6275), (.004, .013, .0030), .0012, 6)))
 band_ = U(rbox((JX + .004, JY, .6340), (.016, .022, .0022), .001, 6), [rbox((JX + .004, JY + s * .0100, .6245), (.016, .0022, .0190), .001, 6) for s in (-1, 1)])
-N('jack', 'Jack and tools', [(jk, 'dark_steel'), (U(pins, scr, wr), 'steel'), (band_, 'rubber')], (.3, -.25, .75), n=2000, fn='Scissor jack and wheel wrench in the rear side trim.', note='Position and floor bracket are estimated.', seats={0: [(JX + .098, JY + .0225, JZ)]})
+N('jack', 'Jack and tools', [(tray_, 'dark_steel'), *[(m, 'dark_steel') for m in jarm], (jfoot, 'dark_steel'), (jhead, 'dark_steel'), (jpin[0], 'steel'), (jpin[1], 'steel'), (pins, 'steel'), (scr, 'steel'), (wr, 'steel'), (band_, 'rubber')], (.3, -.25, .75), n=2000, fn='Scissor jack and wheel wrench in the rear side trim.', note='Position and floor bracket are estimated.', seats={0: [(JX + .098, JY + .0225, JZ)]})

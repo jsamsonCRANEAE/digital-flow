@@ -75,6 +75,8 @@ step('service', py('blender/service.py'), ['blender/views.json', *PKL], ['web/as
 step('wires', py('blender/wires.py'), ['data/codes.json', 'web/assets/parts.json', 'web/assets/service.json'], ['web/assets/codes.json'], 'blender/wires.py', True)
 step('specs', py('blender/specs.py'), [*PKL, 'data/engine/in_van.json', 'web/assets/service.json', 'blender/cache/engine_pieces/*'], ['web/assets/specs.json'], 'blender/specs.py')
 step('pack', py('blender/pack.py', 'van', 'lift', 'tools'), [f'blender/cache/{n}.raw.glb' for n in ('van', 'lift', 'tools')], [f'web/assets/{n}.json' for n in ('van', 'lift', 'tools')], 'blender/pack.py')
+step('pieces', py('blender/pieces.py'), [*PKL, 'data/pieces.txt', 'data/engine/in_van.json', 'web/assets/lab.json'], ['web/assets/pieces.json'], 'blender/pieces.py', cores=4)
+step('joints', py('blender/pivots.py'), [*{f for m in MODS for f in pulls(f'blender/{m}.py')}, 'blender/front.py', 'blender/cache/engine_van.thin'], ['web/assets/joints.json'], 'blender/pivots.py', cores=2)
 SHOWN = ['van.json', 'parts.json', 'lift.json', 'room.json', 'room.jpg', 'env.png', 'tools.json', 'service.json']
 step('sizes', py('graph.py', 'sizes'), [f'web/assets/{f}' for f in SHOWN], ['web/js/sizes.js'])
 
@@ -88,8 +90,8 @@ step('paint shop', py('blender/paintshop/export.py', 'blender/cache/van.raw.glb'
 TWIN = [f'unreal/SiennaTwin/{f}' for f in ('BUILD_TWIN.bat', 'README.md', '*.uproject', 'Config/*', 'Preview/*', 'Content/Python/*.py')]
 step('zip', py('unreal/package.py'), [*TWIN, f'{IMPORT}/*', f'{IMPORT}/Sounds/*'], ['blender/cache/SiennaTwin.zip'], 'unreal/package.py')
 
-PAGE = ['web/index.html', 'web/style.css', 'web/js/*.js', 'web/assets/*', 'web/clips/*', 'tests/viewer.test.js']
-for g in 'desktop panels engine factory care film phone'.split():
+PAGE = ['web/index.html', 'web/style.css', 'web/js/*.js', 'web/js/works/*.js', 'web/assets/*', 'web/clips/*', 'tests/viewer.test.js']
+for g in 'desktop panels engine pieces works factory care film phone'.split():
     step(f'page {g}', ['node', 'tests/viewer.test.js', g], PAGE, check=True, cores=2, needs='node')
 SCRIPTS = ['unreal/SiennaTwin/Content/Python/*.py', f'{IMPORT}/*', 'tests/fake_unreal.py', 'tests/unreal_names.json']
 for t, args, n in (('test_unreal', 'import moves', 1), ('test_play', 'shop walk', 1), ('test_visit', 'clock level', 1)):

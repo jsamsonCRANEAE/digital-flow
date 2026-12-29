@@ -69,12 +69,13 @@ export class UI {
 
   open(k) {
     const same = k === this.tab;
+    if (this.app.lab?.part && k !== 'parts' && k !== 'look') this.app.lab.close(true);
     this.tab = k;
     if (!same && k !== 'care' && (this.app.care?.code || this.app.care?.lit)) { this.duty = null; this.app.care.show(null); }
     if (k === 'care' && this.app.story) this.app.stop(true);
     if ((k === 'wrench' || k === 'engine' || k === 'factory') && this.app.story) this.app.stop(true);
     if (k === 'factory') { this.app.lab.leave(); this.app.factory.enter(); } else this.app.factory.leave();
-    if (k === 'engine') this.app.lab.enter(); else if (k !== 'look') this.app.lab.leave();
+    if (k === 'engine') this.app.lab.enter(); else if (k !== 'look' && !this.app.lab.part) this.app.lab.leave();
     if (k === 'wrench' || k === 'van' || k === 'stories' || k === 'care') this.app.shop.enter(k === 'wrench');
     if (this.sheet === 'min') this.setSheet('half');
     document.querySelectorAll('#tabs button').forEach(b => { const on = b.dataset.k === k; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
@@ -456,6 +457,7 @@ export class UI {
 
   parts() {
     const { van } = this.app, sel = van.selected && van.get(van.selected);
+    if (this.app.lab.part) return this.app.lab.panel();
     if (sel) return this.part(sel);
     const all = [...van.parts.values()], sys = [...new Set(all.map(p => p.system))].sort();
     const list = h('div', { class: 'list' }), n = h('p', { class: 'sub', role: 'status' });
@@ -486,8 +488,9 @@ export class UI {
     const names = { door_f: ['front doors'], hood: ['hood'], hatch: ['hatch'], door_s: ['sliding doors'] }[p.id.replace(/_[lr]$/, '')];
     return [
       h('div', { class: 'stack' }, h('button', { type: 'button', class: 'btn', style: 'align-self:flex-start', onclick: () => this.app.select(null) }, 'All parts'), h('h2', { id: 'parttitle', tabindex: '-1' }, p.name), h('p', {}, p.fn ?? ''), p.note ? h('p', { class: 'sub' }, p.note) : null),
+      h('div', {}, h('button', { type: 'button', class: 'btn go wide', id: 'build', style: 'margin:0', onclick: () => this.app.lab.build(p.id) }, 'Open 3D build'), h('p', { class: 'sub', style: 'margin-top:6px' }, 'Its pieces, how it works, and how it sits on the van.')),
       h('div', { class: 'grid' },
-        h('button', { type: 'button', class: 'btn go', onclick: () => this.app.focus([p.id], { fit: 1.7 }) }, 'Go to it'),
+        h('button', { type: 'button', class: 'btn', onclick: () => this.app.focus([p.id], { fit: 1.7 }) }, 'Go to it'),
         h('button', { type: 'button', class: 'btn', 'aria-pressed': String(this.app.solo === p.id), onclick: () => this.app.isolate(p.id) }, this.app.solo === p.id ? 'Show the rest' : 'Show only this'),
         act ? h('button', { type: 'button', class: 'btn', 'data-t': act, 'data-n': names[0], onclick: () => this.app.toggle(act) }) : null),
       h('dl', {}, h('dt', {}, 'System'), h('dd', {}, p.system), h('dt', {}, 'Size'), h('dd', {}, `${size.map(mm).join(' × ')} mm`), h('dt', {}, 'Source'), h('dd', {}, h('span', { class: 'tag' }, h('i', { style: 'background:' + SRC_COL[s] }), SRC[s]))),

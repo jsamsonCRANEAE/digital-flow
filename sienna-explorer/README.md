@@ -6,6 +6,7 @@ A 2003 Toyota Sienna you can walk around, open, lift, repair and take apart, bui
 - **Mechanic simulator** (Wrench tab): 24 shop tools and 1,625 fasteners. Every part comes off with a tool, in an order worked out from the geometry, and goes back on. 17 jobs run from an oil filter to pulling the engine or stripping the whole van. Turn **Real shop rules** off and any tool takes off any part. Each job has two films, taking it off and putting it back, and a **job sheet** to print or save: tools to lay out, Toyota part numbers, every step off and on, and the torque of each size of bolt, or a blank line where no manual we have gives one. It also lists the gaskets to buy new with their numbers, Toyota's care notes for putting each part back, and what to measure on the way with its limits (`web/assets/notes.json`).
 - **Care** (Care tab): type a fault code, and the parts it can mean light up, with the wire from sensor to engine computer. 58 codes and 39 wires, from Toyota's chart for this V6 in the Camry (RM915E) and two sources for the parts only this van has. The service log keeps what was done, when and at how many miles; at its real age the van then looks old, except for the parts you replaced. The log stays in the browser and can be saved as a file. **What is due** compares the miles and dates in the log with Toyota's own maintenance schedule for 2003 (guide 00452-02003-SMG1, 22 steps, for normal and hard use), and shows for each step where it is, its films and its page. Cards of 265 of the 316 parts carry Toyota's part number, read from a dealer catalog for the 2003 Sienna 3.0L, with the number that replaced it.
 - **Engine bench** (Engine tab): the V6 as single pieces. Take each assembly apart and put it back step by step, turn any piece by itself, and read its inspection report. Assemblies are added as they pass inspection.
+- **3D build** (button on every part card, Parts tab): the part on a bench of its own. Take it apart piece by piece or do it by hand, move it to see how it works, and see what holds it on the van. All 342 parts have named pieces, and 50 mechanisms move them.
 - **Factory** (a sketch, hidden for now: run `./build.sh factory`, then add `#factory` to the address; the full one comes in Unreal): the same van as 6 cm blocks, built on a moving line of eleven stations, in a hall that is modeled in full and lit in Cycles. Glide down the hall, stand at a station or ride with one van.
 - **Ray tracing**: hold still and the picture is traced live on your graphics chip, bounce by bounce. Needs a strong graphics chip.
 - **Blender source** (`blender/`): Python that builds every part, the workshop and the rig, and renders in Cycles.
@@ -28,9 +29,9 @@ Every part carries a source, which you can see with **Look > Truth colors**.
 | Source | Parts | Meaning |
 |---|---|---|
 | Published | 49 | At least one key size comes from a repair manual, owner's manual or parts catalog. The rest of the shape can still be by eye |
-| Placed from a photo | 60 | Outline or position projected from one of the two photos |
+| Placed from a photo | 66 | Outline or position projected from one of the two photos |
 | Worked out | 34 | Calculated from published numbers |
-| Estimated | 171 | Right kind of part in a plausible place, sized by eye |
+| Estimated | 193 | Right kind of part in a plausible place, sized by eye |
 
 Height (1,710 mm), wheelbase (2,900 mm), track widths, tire size, bore and stroke match published figures. End to end the van is 4,930 mm long, and without mirrors it is 1,865 mm wide, both as published. **Most internal parts are not measured**, so do not use this model to order or make parts.
 
@@ -54,6 +55,13 @@ The engine bay photo is of another first-generation Sienna with the same V6. The
 - Engine sizes are from Toyota's RM917E. It describes the Camry version of the 1MZ-FE without variable valve timing, so anything specific to the VVT-i heads is drawn by eye.
 - Timing belt, brake and wheel bearing sizes are from parts catalogs, not Toyota.
 - The outside shapes of castings, the engine bay parts, the suspension arms, the cabin and the body are drawn from photos, from the look of Toyota's drawings, or by eye. They look like the real parts, but they were not measured on a Sienna.
+
+### How the 3D build is made
+
+- `data/pieces.txt` names the pieces of each part and says what each one does. `blender/pieces.py` finds them in the solid model and stops if a piece has no name or a name has no piece. 83 parts of the engine use the pieces of the engine bench.
+- `blender/pivots.py` reads hinges, ball joints, gear axles and pipe runs from the same files that draw the parts, so nothing turns about a point that was typed in twice.
+- `web/js/works/` holds the 50 mechanisms, `web/js/works.js` says how one is written. The motion follows from pivots and lengths: a rod never stretches, a ball never leaves its socket, and the gears give the known ratios. The test `works` measures that on the finished picture.
+- What is typical, assumed or only hinted at is said in a note under each mechanism.
 
 ### The engine bench and its inspection
 

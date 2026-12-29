@@ -1,0 +1,1132 @@
+# The piece book: what every van part is made of, in the order it comes apart. The last piece of a part is what stays on the bench.
+# part id            the right-hand or front one stands for its twins
+# = text             said once at the top, for parts that nobody takes apart
+# n,n | Name | what it does, one sentence.   n is the place in the part's list of solids (blender/*.py); n.0 is the largest loose body of that solid, n.1 the next, n.* the ones not named
+# Engine parts are not here: their pieces come from the engine bench (data/engine).
+
+carpet
+= One molded piece. It comes out whole, after the seats and the console.
+0 | Carpet | Pile on a backing that is molded to the shape of the floor. The pad under it keeps road noise and exhaust heat out.
+
+speaker_r_r
+4,5 | Plug | Brings the music in as a changing current on two wires.
+2 | Magnet | Gives the voice coil a strong steady field to push against.
+1 | Cone | Moves in and out with the voice coil and pushes the air.
+0 | Basket | Steel frame that holds magnet and cone in line.
+3 | Bracket | Holds the speaker behind the grille of the side panel.
+
+quarter_trim_r
+= Clipped to the body, not taken apart further.
+0.2 | Rear pillar cover | Hides the steel beside the rear glass.
+0.1 | Front pillar cover | Hides the windshield pillar.
+0.3 | Center pillar cover | Hides the pillar the front door locks onto.
+1 | Wheel arch cover | Covers the steel housing over the rear wheel.
+0.0 | Side panel | Covers the body side behind the sliding door, with the rear speaker's grille in it.
+
+dash
+2 | Air ducts | Lead air from the heater unit to the vents and the windshield.
+1 | Vents | Slats that aim the air at you, at the windshield and at the side windows.
+0 | Dashboard | Soft skin over a stiff shell. The instruments, the radio and the passenger airbag sit in it.
+
+dash_beam
+= One welded piece.
+0 | Cross beam | Steel tube between the two front pillars. Steering column, dashboard and airbag hang from it, and it stiffens the body.
+
+cluster
+1 | Clear cover | Keeps dust and fingers off the needles.
+3 | Needles | Each one is turned by a small motor on the circuit board behind the dial.
+2 | Dial markings | The scales for speed, engine speed, fuel and temperature. Our layout is a stand-in.
+4 | Lamps and buttons | Warning lamps, and the button for the trip meter.
+5 | White housing | Spreads the light of the bulbs evenly behind the dials.
+0 | Front frame | Shades the dials from the sun.
+
+radio
+2 | Buttons and knobs | Station, volume and sound.
+1 | Display | Shows station and time.
+0 | Radio unit | Receiver and amplifier in one steel box. It drives the speakers in the doors and side panels.
+
+climate
+2 | Markings | Tell what each knob does.
+1 | Knobs and buttons | Set temperature, fan speed and where the air goes.
+0 | Control unit | Turns the knobs into signals for the flaps and the fan of the heater unit.
+
+glovebox
+2 | Lock and screws | The cylinder takes the van's main key.
+1 | Bin and hinge | Holds what you put in, and swings down with the door.
+0 | Door | Flush with the dashboard when it is shut.
+
+hvac
+3,4 | Plugs | Power for the fan and the flap motors.
+1 | Flap motors and fan cover | Small motors that turn the flaps inside. The round cover hides the fan.
+2 | Pipes | Two carry hot coolant to the heater core, two carry refrigerant to the evaporator.
+5 | Drain tube | Lets the water that the cold evaporator pulls out of the air drip under the van. A puddle there in summer is normal.
+0 | Housing | Holds the fan, the evaporator that cools, the heater core that warms, and the flaps that mix and steer the air.
+
+airbag_p
+= An airbag is never taken apart. It is shown apart only so you can see what is inside.
+0 | Lid | Tears open along a thin line when the bag fills.
+5,6 | Yellow plug and wires | Yellow marks every airbag circuit. A bar in the plug shorts the igniter when it is unplugged, so it cannot fire by itself.
+1 | Folded bag | Nylon cloth, folded so that it opens toward the seat.
+3 | Inflator | Fills the bag with gas within a few hundredths of a second.
+4 | Lip and hooks | Lock the lid to the steel can.
+2 | Steel can and brackets | Takes the push of the bag and carries it into the cross beam.
+
+console
+2 | Catch | Holds the lid of the tray shut.
+1 | Rubber mats | Keep things from sliding and rattling.
+0 | Console | Tray and cup holder between the front seats, low on the floor.
+
+steering_wheel
+3,4 | Clock spring plug | Links the horn and the airbag to the van through a flat cable that winds and unwinds as you steer.
+2 | Cruise control switch | Sets, holds and cancels the speed.
+1 | Hub and spokes | Cast metal that sits on the splines of the column. One nut holds it.
+0 | Rim and cover | Foam and leather or plastic over a metal ring.
+
+airbag_d
+= An airbag is never taken apart. It is shown apart only so you can see what is inside.
+1 | Emblem | Toyota's mark, held to the cover.
+4,5 | Yellow plug and wires | The firing circuit. Yellow marks every airbag circuit.
+0 | Cover | Soft pad with a thin line where it tears open. Pressing it sounds the horn.
+3 | Inflator | Makes the gas that fills the bag.
+2 | Mounting plate | Holds bag and inflator, and is screwed to the steering wheel from behind.
+
+column
+6,7 | Tilt lever | Pull it, set the height of the wheel, push it back.
+8,9 | Plugs | Wires of the ignition switch and the two stalks.
+3 | Left stalk | Turn signals and lights.
+4 | Right stalk | Wipers and washer.
+5 | Ribbon cable and key ring | The coiled ribbon keeps horn and airbag connected while the wheel turns.
+2 | Covers | Two plastic shells round the column.
+0 | Shaft and tube | The shaft turns inside the tube. In a crash the two slide into each other.
+1 | Bracket and lock | Hangs from the cross beam. The key cylinder locks the shaft when the key is out.
+
+shifter
+2 | Overdrive button | In the edge of the grip. It keeps the gearbox out of fourth gear.
+1 | Knob and boot | What you hold, and the sleeve that hides the slot.
+0 | Lever | On the column, right of the wheel. Pull it toward you and move it up or down.
+6 | Shift cable | Carries the lever's motion to the gearbox.
+4 | Cable end | Hangs in the arm.
+3 | Pivot and arm | Turn the swing of the lever into a pull on the cable.
+5 | Bracket | Clamps it all to the steering column.
+
+inter_steer
+2 | Dust seal and coupling | Keeps water out where the shaft goes through the floor.
+1 | Universal joints | Let the shaft turn round a corner without binding.
+0 | Shaft halves | Slide into each other, so the shaft can shorten in a crash and as the body flexes.
+
+pedals
+8,9 | Rubber pads | Keep a wet shoe from slipping.
+6,7 | Plunger and plug of the switch | Feed the brake lights.
+5 | Stop light switch | The pedal lets go of its plunger as soon as you touch it, and the brake lights come on.
+10 | Accelerator pad | What your foot rests on.
+11 | Cable grommet | Seals the hole in the firewall.
+3 | Springs | Bring both pedals back.
+4 | Accelerator lever | Pulls the throttle cable.
+2 | Push rod | Pushes on the brake booster.
+1 | Brake pedal | The lever makes your foot several times stronger.
+0 | Brackets | Bolted to the firewall.
+
+parking_pedal
+4 | Rubber pad | Keeps the shoe from slipping.
+2 | Pawl | Drops into the teeth and holds the pedal down. Push again and it lets go.
+3 | Pivot, spring and cable end | The cable hangs in front of the pivot, so pressing the pad pulls it up.
+1 | Pedal and toothed plate | Pulls the cable to both rear brakes.
+0 | Bracket | Bolted to the firewall.
+
+seat_driver
+= The covers are sewn on and held by rings. A workshop changes them, but the frame stays one piece.
+2 | Head restraint | Keeps the head from snapping back in a crash from behind. Its height can be set.
+9 | Armrest and collars | The armrest folds up. The collars hold the posts of the head restraint.
+11 | Levers and knob | The lever lets the backrest lean, the knob sets the height.
+8 | Side covers | Hide the hinge and the rails.
+5 | Seat pocket | On the back of the backrest.
+1 | Backrest cushion | Foam on springs, with its cover.
+4 | Backrest sides | The firmer edges that hold you in a bend.
+0 | Seat cushion | Foam on springs, with its cover.
+3 | Cushion sides | The darker cloth at the edges.
+10 | Seat posts | Carry the head restraint in the backrest.
+7 | Backrest frame | Leans on two hinges.
+6 | Frame and slides | Steel tube and rails, bolted to the floor with four bolts.
+
+seat_pass
+= The covers are sewn on and held by rings. A workshop changes them, but the frame stays one piece.
+2 | Head restraint | Keeps the head from snapping back in a crash from behind. Its height can be set.
+9 | Armrest and collars | The armrest folds up. The collars hold the posts of the head restraint.
+11 | Levers and knob | The lever lets the backrest lean, the knob sets the height.
+8 | Side covers | Hide the hinge and the rails.
+5 | Seat pocket | On the back of the backrest.
+1 | Backrest cushion | Foam on springs, with its cover.
+4 | Backrest sides | The firmer edges that hold you in a bend.
+0 | Seat cushion | Foam on springs, with its cover.
+3 | Cushion sides | The darker cloth at the edges.
+10 | Seat posts | Carry the head restraint in the backrest.
+7 | Backrest frame | Leans on two hinges.
+6 | Frame and slides | Steel tube and rails, bolted to the floor with four bolts.
+
+seat_2l
+2 | Head restraint | Keeps the head from snapping back in a crash from behind.
+8 | Armrests and collars | The armrests fold up. The collars hold the posts of the head restraint.
+7 | Side covers | Hide the hinge and the latches.
+1 | Backrest cushion | Foam with its cover.
+4 | Backrest sides | The darker cloth at the edges.
+0 | Seat cushion | Foam with its cover.
+3 | Cushion sides | The darker cloth at the edges.
+9 | Seat posts | Carry the head restraint in the backrest.
+6 | Backrest frame | Folds forward on two hinges.
+5 | Frame | Steel tube. It latches onto bars in the floor, so the whole chair comes out.
+
+seat_2r
+2 | Head restraint | Keeps the head from snapping back in a crash from behind.
+8 | Armrests and collars | The armrests fold up. The collars hold the posts of the head restraint.
+7 | Side covers | Hide the hinge and the latches.
+1 | Backrest cushion | Foam with its cover.
+4 | Backrest sides | The darker cloth at the edges.
+0 | Seat cushion | Foam with its cover.
+3 | Cushion sides | The darker cloth at the edges.
+9 | Seat posts | Carry the head restraint in the backrest.
+6 | Backrest frame | Folds forward on two hinges.
+5 | Frame | Steel tube. It latches onto bars in the floor, so the whole chair comes out.
+
+seat_3l
+2 | Head restraint | Keeps the head from snapping back in a crash from behind.
+7 | Collars | Hold the posts of the head restraint.
+1 | Backrest cushion | Foam with its cover.
+4 | Backrest sides | The darker cloth at the edges.
+0 | Seat cushion | Foam with its cover.
+3 | Cushion sides | The darker cloth at the edges.
+8 | Seat posts | Carry the head restraint in the backrest.
+6 | Backrest frame | Folds forward on two hinges.
+5 | Frame | Steel tube with latches for the bars in the floor.
+
+seat_3r
+2 | Head restraint | Keeps the head from snapping back in a crash from behind.
+7 | Collars | Hold the posts of the head restraint.
+1 | Backrest cushion | Foam with its cover.
+4 | Backrest sides | The darker cloth at the edges.
+0 | Seat cushion | Foam with its cover.
+3 | Cushion sides | The darker cloth at the edges.
+8 | Seat posts | Carry the head restraint in the backrest.
+6 | Backrest frame | Folds forward on two hinges.
+5 | Frame | Steel tube with latches for the bars in the floor.
+
+seat_belts
+= Belts are replaced as a set, never repaired. After a crash they are changed even if they look fine.
+5 | Release buttons | Red, so that anyone finds them at once.
+6 | Buckle wires | Tell the warning lamp and the airbag computer whether the belt is fastened.
+2 | Tongues, buckles and upper loops | Tongue and buckle lock together. The loop on the pillar turns the belt toward your shoulder.
+4 | Tongue blades and stalks | The steel that really carries the load.
+0 | Belt | Woven polyester. It stretches a little and so slows you down gently.
+1 | Belt on the reel | The part that is wound up.
+3 | Reels and anchors | Lock when the van stops hard or the belt is pulled out fast.
+
+rear_mirror
+2 | Mirror glass | A slight wedge: tilt it, and only the weak reflection of the front face reaches your eye at night.
+3 | Night lever | Tilts the glass.
+0 | Housing | Holds the glass.
+1 | Mount and stem | Two ball joints on a foot that breaks away when it is hit.
+
+visors
+2 | Mirror covers | Flip up to show the mirror.
+3 | Vanity mirrors | One on each side.
+1 | Arms and clips | The arm turns, the clip holds the other end.
+0 | Visor boards | Shade low sun from the front, or from the side when you swing them round.
+
+dome
+2 | Switches | On, off, or on with the door.
+0 | Lenses | Spread the light.
+1 | Lamp housings and grab handles | Screwed into the roof frame.
+
+jack
+= Turning the screw pulls the arms together and lifts the pad.
+12 | Rubber band | Keeps the tools from rattling.
+11 | Wheel wrench | Fits the wheel nuts and turns the screw.
+0 | Floor bracket | The jack sits in it, behind the rear side trim.
+10 | Screw | Turns a small effort of the hand into a large force.
+9 | Side pins | The screw goes through these. One has a thread inside.
+8 | Upper pins | Hinge the head.
+6 | Head | Goes under the notched edge of the sill.
+2,4 | Upper arms | Fold up as the side pins come together.
+7 | Lower pins | Hinge the foot.
+1,3 | Lower arms | Fold up as the side pins come together.
+5 | Foot | Stands on the ground. The jack is made for changing a wheel, never for working under the van.
+
+hood
+= Two pressed sheets, folded together at the edge and glued.
+1 | Inner frame | Ribs that make the thin outer sheet stiff, and that fold in a crash.
+0 | Outer skin | The painted sheet you see.
+
+hood_hinges
+1 | Pins | The hood turns on these.
+0 | Hinge arms | One half is bolted to the hood, the other to the body.
+
+hood_latch
+5 | Release cable | Runs to the lever by the driver's left foot.
+3 | Safety catch | Stops the hood if the claw lets go while you drive. You lift it with a finger.
+4 | Rivets and spring | The spring pulls claw and pawl against each other.
+2 | Pawl | Holds the claw shut until the cable pulls it away.
+1 | Claw | Grips the loop on the hood.
+0 | Latch plate | Bolted to the radiator support with three bolts.
+
+hood_prop
+1 | Clip and grommet | Hold the rod down when it is not in use.
+0 | Rod | Its bent end goes into a hole in the hood.
+
+bumper_f
+2 | License plate base | Screwed on where a front plate is needed.
+1 | Lower grille | Lets air through to the radiator and the A/C condenser.
+0 | Bumper cover | Flexible plastic. It gives way and springs back in a slow bump.
+
+bumper_f_bar
+= One welded piece.
+0 | Steel beam | Behind the plastic cover. It hands the push of a crash to the two frame rails.
+
+grille
+2 | Emblem | Toyota's mark, clipped on.
+1 | Grille bars | Let air to the radiator and keep large things out.
+0 | Front panel | The painted strip between the headlights.
+
+fender_r
+1 | Lower tan panel | Goes on with the two-tone line of the van.
+0 | Fender | Thin steel, held with bolts so that it can be changed after a scrape.
+
+liner_f_r
+= One molded piece.
+0 | Wheel liner | Keeps stones, water and salt out of the engine bay and off the fender.
+
+door_f_r
+2 | Window seal | Rubber lip that wipes the glass as it goes down.
+3 | Mirror base | Closes the corner of the window. The mirror is bolted through it.
+1 | Lower tan panel | Takes the stones that the tire throws up.
+0 | Door | Outer skin, inner panel and frame, welded into one hollow box. Glass, lock and speaker sit inside.
+
+door_f_glass_r
+= One pane.
+0 | Glass | Tempered: if it breaks, it falls into small blunt crumbs. It goes on below the window edge, down to the rail that lifts it.
+
+door_f_trim_r
+3 | Switches, handle and speaker grille | The window switches, the inside handle and the slots in front of the speaker.
+2 | Armrest and handle frame | Screwed through to the door, since you pull the door shut by it.
+1 | Cloth panel | Soft where your elbow rests.
+0 | Trim panel | Clipped round its edge. A sheet behind it keeps water inside the door.
+
+door_s_r
+3 | SIENNA letters | Stuck on, on the lower panel.
+2 | Window seal | Closes the gap round the glass.
+1 | Lower tan panel | Goes on with the two-tone line.
+0 | Door | Hollow box like the front door, but it hangs on three rollers.
+
+door_s_glass_r
+= One pane.
+0 | Glass | Tempered and dark, so the sun and other people see less of the cabin.
+
+door_s_trim_r
+3 | Handle | Opens the door from inside, unless the child lock is on.
+2 | Armrest and handle frame | Screwed through to the door.
+1 | Cloth panel | Soft where your elbow rests.
+0 | Trim panel | Clipped round its edge.
+
+mirror_r
+2 | Mirror glass | On the passenger side it is curved, so things look farther away than they are.
+3 | Glass holder | A joint that lets the glass tilt. With power mirrors, two small motors sit here.
+0 | Housing | Painted shell. It folds back when it is hit.
+1 | Foot | Bolted to the door with three nuts.
+
+roof
+= One pressed sheet, welded to the body.
+0 | Roof | Keeps the weather out and ties the two body sides together.
+
+side_r
+3 | Fuel door opening | The bowl behind the filler door catches spills and drains them.
+4 | Sliding door track | The rear roller of the sliding door runs in it.
+5 | Wheel arch and lower edge | Black trim where stones hit.
+2 | Glass frame | Holds the rear side glass.
+1 | Lower tan panel | Goes on with the two-tone line.
+0 | Body side | One large pressing from the windshield pillar to the tail light, spot-welded to the frame behind it.
+
+fuel_door
+2 | Spring flap | Pushes the door open a little when you pull the release.
+1 | Hinge and inner sheet | Swing the door and keep it flush.
+0 | Outer skin | Painted with the body side.
+
+quarter_glass_r
+= One pane, glued into the body.
+0 | Glass | Dark tempered glass. The glue makes it part of the body.
+
+roof_rail_r
+= One piece.
+0 | Rail | Carries the cross bars, and through them the load on the roof.
+
+roof_bars
+0 | Cross bars | Slide along the rails and clamp where the load needs them.
+
+cowl
+0 | Cowl panel | Black panel with slots at the foot of the windshield. Rain runs off below it, and the cabin breathes in through it.
+
+windshield
+= Glued in. It is part of the body's strength.
+1 | Black border | Baked onto the glass. It hides the glue and keeps sunlight from breaking it down.
+0 | Laminated glass | Two panes with a tough film between them. It cracks but stays in one piece.
+
+window_lift_r
+9 | Spring | Balances the weight of the glass, so the motor has it easy.
+4,5,6,7,8 | Pins and rollers | The arms turn on these and slide along the rails.
+0 | Top rail | Holds the lower edge of the glass.
+3 | Second arm | Crosses the first and keeps the glass level.
+2 | Lifting arm | Toothed at its lower end, where the motor drives it.
+1 | Base plate and lower rail | Bolted to the inside of the door.
+
+window_motor_r
+3,4 | Plug and wires | The switch reverses the current, and with it the motor.
+2 | Pinion | Small gear that drives the toothed arm.
+1 | Motor | Turns fast and weakly.
+0 | Gear housing | A worm gear makes the turning slow and strong. It also holds the glass where it stops.
+
+door_lock_r
+4 | Plug and rod clips | The clips hold the rods at the inside handle.
+5 | Wires | For the electric lock and the switch that lights the cabin lamp.
+3 | Rods | Link the lock to the handles and the lock knob.
+1 | Lever plate | Turns a pull at either handle into the same motion.
+2 | Fork | Closes round the loop on the pillar as the door shuts.
+0 | Lock case | Holds the fork and the electric motor that locks it.
+
+speaker_f_r
+3,4 | Plug | Brings the music in as a changing current on two wires.
+2 | Magnet | Gives the voice coil a strong steady field to push against.
+1 | Cone | Moves in and out with the voice coil and pushes the air.
+0 | Basket | Steel frame with three ears, screwed to the door.
+
+door_lamp_r
+1 | Lens | Snaps off with a flat tool, to change the bulb.
+2 | Bulb | 3.8 watts, says the owner's manual.
+0 | Housing | Sits in the door panel.
+
+hatch
+1 | License plate | Drawn blank.
+0 | Hatch | Outer skin and inner frame. It is heavy with the glass in it, so two gas struts lift it.
+
+hatch_glass
+= Glued into the hatch.
+1 | Black border | Hides the glue.
+0 | Glass | Dark tempered glass with fine heating wires that clear mist and ice.
+
+hatch_trim
+= One molded piece.
+0 | Trim panel | Covers the lock, the wiper motor and the wiring. The bulge makes room for the motor.
+
+rear_wiper
+1 | Rubber blade | The only piece that wears. It has to flip over at each turn of the arm.
+0 | Arm and frame | A spring in the arm presses the blade on the glass. The frame spreads that push along the rubber.
+
+rear_wiper_motor
+7,8 | Plug and wires | Power, ground and the wire that tells the motor where to park.
+6 | Rubber feet | Keep the hum of the motor out of the hatch.
+5 | Motor | Turns the gears in its housing.
+3 | Link rod | Carries the swing of the motor's crank across to the arm's shaft.
+1,2 | Crank and lever | One on the motor, one on the arm's shaft. They swing side by side.
+9 | Arm shaft | Goes through the hatch and carries the wiper arm.
+0 | Mounting plate | Holds the motor on three rubber feet.
+4 | Gear housing and pivot | Slow the motor down and hold the shaft.
+
+rear_nozzle
+1 | Hose | Brings washer fluid through the roof edge and the hatch.
+0 | Nozzle | Aims the jet at the glass. A pin clears it when it clogs.
+
+hatch_lock
+3,4 | Plug and wires | For the electric lock and the lamp switch.
+2 | Rod | Links the lock with the key cylinder.
+1 | Plate and lever | Hold the lock to the hatch and pass on the pull of the handle.
+0 | Lock case | A fork inside closes round the loop in the rear sill.
+
+license_lamp
+3 | Studs and screws | The studs hold the bar, the small screws hold the lenses.
+1 | Lenses | Throw the light down onto the plate.
+2 | Bulbs | Two small ones.
+0 | Painted bar | Matches the hatch.
+
+hatch_lamp_r
+4,5 | Plug and wires | Tail light, stop light and back-up light each have a wire.
+3 | Studs | Hold the lamp to the hatch from inside.
+1 | Clear window | The white back-up light shines through it.
+0 | Red lens | Tail and stop light.
+2 | Reflector and housing | Throws the light of the bulbs to the rear.
+
+hatch_struts
+2 | Ball studs and clips | The strut turns on these as the hatch swings.
+1 | Rods | Slide out of the tubes as the gas pushes.
+0 | Gas tubes | Filled with nitrogen under high pressure. Never open or heat one.
+
+bumper_r
+1 | Step pad | Takes the scratches when you load.
+0 | Bumper cover | Flexible plastic over the steel beam.
+
+bumper_r_bar
+= One welded piece.
+0 | Steel beam | Spreads a push from behind into the frame rails.
+
+headlight_r
+= The lens is glued to the housing. Only the bulb is changed. It is shown apart so you can see inside.
+0 | Clear lens | Plain, because the shape of the reflector aims the light.
+3 | Bulb | High and low beam in one glass, 60 and 55 watts. Do not touch the glass with bare fingers.
+2 | Reflector | Its steps throw the light onto the road, more to the right than into oncoming eyes.
+1 | Housing | Holds everything in line. Its screws set the height of the beam.
+
+turn_signal_r
+= The lens is glued to the housing. Only the bulb is changed.
+0 | Clear lens | Follows the corner of the van.
+3 | Amber shell | Gives the light its color, so that a plain bulb can be used.
+4 | Bright rim | The clear edge round the amber.
+2 | Reflector | Throws the light forward and to the side.
+1 | Housing | One Phillips screw holds the lamp, says the owner's manual.
+
+fog_r
+1 | Lens | Clear front of the lamp.
+2 | Reflector | Makes a low, wide beam that stays under the fog.
+0 | Bezel | Fills the opening in the bumper.
+
+taillight_r
+0 | Red lens | Tail light, stop light and side reflector.
+1 | Clear band | The window for the lighter part of the lamp.
+2 | Housing | Holds the bulbs and throws their light to the rear and the side.
+
+stoplight
+0 | Red lens | High up, where the driver behind sees it through the car ahead.
+1 | Housing | Screwed to the hatch.
+
+body_shell
+= Welded from many pressed sheets. It never comes apart on this van.
+1 | Lock loops | The front door locks grip these.
+0 | Body cage | Pillars, roof frame and side frames. This van has no separate frame: this cage carries every load.
+
+floor
+= One welded floor of several sheets.
+1 | Rubber plugs | Close the holes that let the paint run out at the factory.
+0 | Floor pan | Ribbed sheet that carries the seats and ties the sills together. The tunnel makes room for the exhaust.
+
+rails
+= Welded to the floor.
+0 | Frame rails and cross members | Closed boxes under the floor. The front ones fold like an accordion in a crash and use up its energy.
+
+wheelhouses
+= Welded to the body.
+0 | Wheel housings | Steel arches over the rear wheels. The rear shocks are bolted to them.
+
+firewall
+1 | Grommets | Rubber rings that seal where cables and pipes go through.
+0 | Firewall | Wall between engine and cabin. It keeps heat, noise and fumes out.
+
+apron_r
+= Welded to the body.
+0 | Strut tower and inner fender | The strut pushes up into the tower. The battery and the boxes beside it stand on it.
+
+rad_support
+= On this van it is welded from several pressed pieces. Ours is still drawn as one.
+0 | Radiator support | Frame at the very front. It holds radiator, condenser, headlights and the hood latch in line.
+
+headliner
+= One molded piece.
+0 | Headliner | Cloth on a stiff board. It hides the roof ribs and wires and softens the sound.
+
+rockers
+= Welded to the floor and the sides.
+0 | Rocker beams | The strongest beams along the van. They are what you jack it up by.
+
+# ---- gearbox and mounts
+
+trans_case
+12,13 | Plug of the cooler side | For the wires that go through the case.
+11 | Wire outlet | Lets the wires of the shift solenoids out without letting fluid out.
+8,9 | Speed sensor plug | Carries the speed signal to the engine computer.
+5 | Speed sensor | Counts the turns of the overdrive's drum.
+6,7 | Neutral switch plug | Tells the computer which position the lever is in.
+3 | Neutral switch | Lets the starter run only in Park and Neutral.
+4 | Shift lever and cable stop | The cable from the gear selector pulls here.
+2 | Control shaft, nuts and snap ring | The shaft carries the lever's motion inside to the valve body.
+10 | Shaft cover | Closes the bearing of the counter shaft.
+1 | Oil line unions and servo cover | The two unions lead to the cooler. Under the cover sits the piston of the 2nd coast brake.
+0 | Case | One aluminum casting. Its outside ribs keep the shafts in line under load.
+
+bell_cover
+= One pressed sheet.
+0 | Under cover | Closes the bell housing from below and gives access to the bolts of the torque converter.
+
+trans_upper_cover
+1 | Gasket | Keeps the fluid in.
+0 | Cover | Closes the case above the clutches.
+
+trans_end_case
+= One casting.
+0 | End case | Holds the overdrive unit at the driver's end. The gearbox mount is bolted to it.
+
+diff_carrier
+3,4 | Speed sensor plug | Carries the signal to the speedometer.
+2 | Vehicle speed sensor | Counts the turns of the differential.
+1 | Plugs | Close the drain and test openings.
+0 | Carrier | Outer half of the housing round the differential.
+
+diff_retainer_r
+1 | Oil seal | Rubber lip that runs on the driveshaft.
+0 | Retainer | Holds the bearing of the differential and sets its preload.
+
+trans_pan
+2 | Drain plug | Take it out to let the old fluid run off.
+1 | Gasket | Cork or rubber between pan and case.
+3 | Magnets | Catch the fine steel dust that wears off the gears. Gray fuzz on them is normal, chips are not.
+0 | Pan | Holds the fluid that the pump draws from.
+
+valve_body
+4 | Wires | Lead from the solenoids to the plug in the case.
+3 | Plugs | One on each solenoid.
+2 | Solenoids | Small electric valves. The computer shifts gears by switching them.
+1 | Strainer and bore plugs | The strainer keeps dirt out of the fine bores.
+0 | Valve body halves | A maze of channels. Spool valves in it send fluid to one clutch or another.
+
+torque_converter
+= Welded shut at the factory.
+1 | Drive hub | Turns the oil pump of the gearbox.
+0 | Converter | Two bladed wheels face each other in fluid. The engine's wheel throws fluid at the gearbox's wheel. At a stop it can slip, so the engine does not stall.
+
+trans_pump
+2 | Seals | The front one runs on the converter's hub.
+1 | Fixed shaft and seal rings | The shaft holds the converter's stator still.
+0 | Pump body and cover | Two gears inside pump fluid as soon as the engine turns.
+
+clutches
+0 | Lined plates and brake band | Friction lining on steel, always wet with fluid.
+1 | Steel plates, pistons and snap rings | Fluid pushes a piston, the piston squeezes the stack, and two members turn as one.
+2 | Drums and hubs | The plates are keyed to these by teeth.
+
+planetary
+2 | Carriers | Hold the planet gears and turn with them.
+1 | Planet gears, rollers and brake piston | The planets roll between sun and ring. The rollers belong to the one-way clutches.
+0 | Sun gears, ring gears and shafts | Hold one member, drive another, and the third turns at a new speed.
+
+overdrive
+0 | Lined plates | Of the overdrive clutch and brake.
+2 | Drum and carrier | Hold the plates and the planet gears.
+1 | Planet gears, steel plates and pistons | The planets turn round the held sun gear.
+3 | Sun gear, ring gear and shaft | With the sun held still, the ring turns faster than the engine.
+
+countershaft
+2 | Bearings and nut | Tapered rollers that take the side push of the slanted teeth.
+1 | Counter gears | Carry the drive from the upper shaft down to the lower one.
+0 | Shaft with pinion and parking gear | The small pinion drives the differential. In Park a pawl drops into the notched wheel.
+
+differential
+3 | Bearings and ring gear bolts | Twelve bolts, 124 newton meters each.
+0 | Ring gear | Takes the drive from the pinion and slows it down once more.
+2 | Bevel gears and pin | Let one wheel turn faster than the other in a corner, and still push both.
+1 | Case | Turns with the ring gear and carries the bevel gears.
+
+mount_left
+4 | Bolts and nuts | Hold the mount to frame and gearbox.
+2 | Plate with two wings | Sits on the frame rail.
+3 | Rubber cone | Takes up the shake of the engine.
+1 | Cradle and cup | Pressed steel around the rubber.
+0 | Bracket | Cast arm on the gearbox.
+
+mount_front
+2 | Rubber | Soft for small shakes, stiff for large ones.
+1 | Can and feet | Steel shell on the front frame.
+0 | Bracket | Cast arm on the bell housing.
+
+mount_damper
+3 | Nuts and pivot | Hold both ends.
+1 | Boot and rubber pads | Keep the rod clean and the ends quiet.
+2 | Brackets | One on the engine, one on the frame.
+0 | Damper tube | Slows the engine's rocking when you step on the gas.
+
+mount_rear
+4 | Bolt | Goes through the middle of the rubber.
+2 | Inner sleeve | Steel tube inside the rubber.
+1 | Rubber bushing | Lets the engine tilt a little.
+3 | Base | Stands on the front frame.
+0 | Arm | Cast iron, bolted to the gearbox.
+
+control_rod
+3 | Bolts and sleeves | Go through the rubber eyes.
+2 | Rubber eyes | One at each end of the rod.
+0 | Rod | Stops the top of the engine from rocking back and forth.
+4 | Body bracket | On the strut tower side.
+1 | Engine stay | Cast arm on top of the engine.
+
+shaft_bracket
+1 | Snap ring | Keeps the bearing in its bore.
+0 | Bracket | Holds the middle bearing of the right driveshaft on the engine block.
+
+atf_tube
+2 | Orange grip | Pull it to check the fluid.
+1 | Dipstick | Has marks for cold and hot. Read it with the engine idling.
+0 | Tube | The gearbox is also filled through it.
+
+# ---- wheels, brakes, steering, suspension
+
+tire_fr
+1 | Size on the sidewall | 205/70R15: 205 millimeters wide, the sidewall 70 percent of that, on a 15-inch rim.
+0 | Tire | Rubber over steel belts. The air in it carries the van, not the rubber.
+
+cap_fr
+= One piece.
+0 | Center cap | Snaps over the wheel nuts and keeps dirt and water off them.
+
+wheel_fr
+= One casting.
+0 | Rim | Aluminum. The openings let air cool the brake.
+
+lugs_fr
+0 | Nuts | Their cone centers the wheel. The owner’s manual gives 104 newton meters, 77 foot-pounds, tightened in a star.
+
+hub_fr
+2 | Seals | Keep grease in and water out.
+1 | Bearing | Two rows of balls in one unit. It carries a quarter of the van.
+0 | Hub | Five studs for the wheel, and splines inside for the driveshaft.
+
+rotor_fr
+= One casting.
+0 | Rotor | Two discs with fins between them that pump air through, to get rid of the heat.
+
+caliper_fr
+2 | Boots | Keep water off the piston and the slide pins.
+3 | Piston, pins and bleeder | Fluid pushes the piston. The pins let the caliper slide, so both pads press alike.
+1 | Bracket | Bolted to the knuckle. It takes the drag of the pads.
+0 | Caliper body | Reaches over the rotor and pulls the outer pad in as the piston pushes the inner one.
+
+pads_fr
+2 | Shims and wear tabs | The shims stop squeal. The tab scrapes the rotor and squeals when the pad is worn out.
+0 | Friction blocks | Wear away instead of the rotor. Toyota's limit is 1.0 millimeter.
+1 | Steel backs | Spread the push of the piston.
+
+knuckle_fr
+1,2 | ABS sensor and wire | Reads how fast the wheel turns.
+0 | Knuckle | Joins strut, lower arm, tie rod, hub and caliper. It turns when you steer.
+
+dust_fr
+= One pressed sheet.
+0 | Shield | Keeps road spray off the inner face of the rotor.
+
+hub_rr
+1 | Bearing and spindle | Carries the rear wheel. Nothing drives it.
+0 | Hub | Five studs for drum and wheel.
+
+drum_rr
+= One casting.
+0 | Drum | The shoes press against its inside. The fins outside shed the heat.
+
+shoes_rr
+4 | Springs, pins and adjuster | The springs pull the shoes back. The star wheel takes up the wear.
+0 | Linings | Friction material on the shoes.
+3 | Cylinder boots | Keep dust out of the wheel cylinder.
+2 | Wheel cylinder | Fluid pushes two pistons outward, one on each shoe.
+1 | Shoes and backing plate | The plate is bolted to the axle and holds everything.
+
+strut_f_r
+2 | Dust boot and spring seat | Keep dirt off the rod.
+1 | Rod | Pushes a piston through oil inside the tube.
+0 | Damper tube | Holds the oil. It also guides the wheel, so it is bolted to the knuckle.
+
+spring_f_r
+= One coil.
+0 | Spring | Carries the front corner. It is squeezed even when the wheel hangs. Never open a strut without a spring compressor.
+
+mount_strut_r
+2 | Studs and nut | Three studs go up through the strut tower.
+1 | Rubber | Keeps road noise out of the body.
+0 | Cup and seat | A bearing in it lets the spring turn with the wheel as you steer.
+
+lca_r
+1 | Ball joint and bolts | The ball joint lets the knuckle turn and tilt.
+2 | Bushings | Rubber hinges at the frame.
+0 | Lower arm | Keeps the wheel from moving in or out, forward or back.
+
+stab_bar
+1 | Clamps | Hold the bar to the frame.
+2 | Rubber blocks | Let the bar twist in the clamps.
+0 | Bar | Spring steel. If one wheel goes up and the other does not, it twists and holds the body level.
+
+stab_link_r
+1 | Boots | Keep grease in the ball joints.
+0 | Link | Joins the end of the bar to the strut.
+
+steering_rack
+2 | Mounting rubbers | Hold the housing in the front frame.
+1 | Fluid tubes, input shaft and plugs | The tubes lead pressure to the left or right side of the piston inside.
+0 | Housing | A toothed bar slides in it, driven by the pinion on the steering shaft.
+
+tie_rod_r
+0 | Boots | The long one is pleated and seals the rack.
+1 | Tie rod and end | Pushes and pulls the knuckle. The thread on it sets the toe of the wheel.
+
+subframe
+2 | Cushions | Rubber between frame and body.
+1 | Sleeves | Steel tubes that the four big bolts go through.
+0 | Front frame | Carries engine mounts, steering rack and lower arms.
+
+axle_r
+1 | Boots | Hold the grease in the joints. A torn boot kills a joint.
+0 | Shaft and joints | The outer joint bends as you steer, the inner one also slides in and out as the wheel moves.
+
+inter_shaft
+1 | Dust ring | Keeps dirt off the bearing.
+0 | Shaft and bearing | Bridges the gap on the long side, so both driveshafts can be the same length and pull alike.
+
+torsion_beam
+2 | Sleeves | Steel tubes the bolts go through.
+1 | Bushings | Rubber hinges at the front of the arms.
+0 | Axle beam | Two trailing arms and a cross beam that can twist, so that one wheel may rise without lifting the other as much.
+
+spring_r_r
+= One coil.
+0 | Spring | Carries the rear corner and what you load.
+
+shock_r_r
+2 | Rubber eyes | One at each end.
+3 | Sleeves | The bolts go through these.
+1 | Rod | Pushes a piston through oil.
+0 | Tube and dust cover | Hold the oil and keep the rod clean.
+
+brake_lines
+2 | Front hoses | Flexible, since the wheels steer and move up and down.
+1 | Clips | Hold the lines to the floor.
+0 | Steel lines | Carry the pressure of the pedal to all four wheels.
+
+parking_cable
+1 | Clamps and ends | Hold the cables under the floor. A plate shares the pull between left and right.
+0 | Cables | Steel wire in a sleeve, from the pedal to both rear brakes.
+
+# ---- exhaust, fuel, air
+
+front_pipe
+2 | Gaskets | Ring seals at both manifolds.
+1 | Braided joint | Flexible, so the engine can rock without cracking the pipe.
+0 | Pipe | Joins the gas of both cylinder banks.
+
+catalyst
+1 | Heat tray | Shields what is below it.
+0 | Converter | A ceramic honeycomb with a thin coat of precious metal. The harmful gases react on it.
+
+o2_sensors
+1,2 | Wire and plug | Lead to the engine computer.
+0 | Sensor | Compares the oxygen in the exhaust with that in the air. This one checks the converter's work.
+
+center_pipe
+1 | Rubber hangers | Let the pipe swing.
+0 | Pipe and resonator | The can takes out one droning tone.
+
+muffler
+1 | Rubber hangers | Let the pipe swing.
+0 | Muffler and tailpipe | Chambers inside make the sound waves cancel each other.
+
+exhaust_shield
+= Pressed sheets.
+0 | Heat shields | Thin aluminum that throws the heat back.
+
+fuel_tank
+1 | Straps | Two steel bands hold the tank.
+0 | Tank | Holds 79 liters.
+
+fuel_pump
+0 | Pipes and flange | The flange seals the opening of the tank.
+1 | Float, plug and cover | The float rides on the fuel and moves the gauge.
+2 | Pump | Runs in the fuel, which cools it.
+
+fuel_filler
+1 | Rubber hose | Joins pipe and tank.
+2 | Clamps and bracket | Hold pipe and hose.
+3 | Cap | Seals the tank, so that no vapor gets out. If it is loose, the check engine light comes on.
+0 | Filler pipe | Leads from the filler door to the tank. A thin pipe beside it lets the air out.
+
+fuel_lines
+0 | Fuel lines | Steel tubes from the tank to the engine.
+
+canister
+1 | Bracket and valves | The valves let the engine draw the vapor off.
+0 | Canister | Charcoal inside soaks up fuel vapor while the van is parked.
+
+airbox
+2 | Clips | Four of them hold the lid.
+0 | Lid | The hose with the air flow meter leaves from it.
+1 | Lower case | Outside air comes in here, below the filter.
+
+air_filter
+1 | Rubber rim | Seals between lid and case.
+0 | Pleated paper | Folded so that a large sheet fits into a small box.
+
+intake_hose
+3,4 | Air flow meter | A hot wire in the air stream. The more air passes, the more current it takes to keep it hot.
+1 | Clamps | One at each end.
+2 | Meter housing | Sits in the lid of the air cleaner.
+0 | Hose | Ribbed rubber, so the engine can move.
+
+breather_hose
+1 | Clamps | One at each end.
+0 | Hose | Traced from the photo. Its lower end is hidden, so its job is not identified.
+
+resonator
+3 | Bracket | Two steel feet.
+2 | Label | Read from the photo.
+1 | Screws | Eight, holding the lid.
+0 | Box | Traced from the photo behind the throttle.
+
+air_inlet
+= One molded duct.
+0 | Duct | Takes in cool air beside the fender.
+
+# ---- cooling and A/C
+
+radiator
+4 | Drain plug | Lets the coolant out at the lowest point.
+7 | Oil cooler ports | The gearbox's fluid runs through a small cooler inside the lower tank.
+3 | Tanks | Plastic, crimped to the core. Coolant comes in at one and leaves at the other.
+5,2 | Frame | Ties the core together.
+1,6 | Fins | Paper-thin aluminum. They give the heat to the air.
+0 | Tubes | Flat, so that all of the coolant comes close to a wall.
+
+radiator_mounts
+1 | Brackets | One bolt each.
+0 | Rubber | Grips the pegs on top of the radiator.
+
+condenser
+4 | Brackets | Hold it in front of the radiator.
+3 | Side tanks | Lead the refrigerant back and forth.
+1,2 | Fins | Give the heat to the air.
+0 | Tubes | Hot gas enters, warm liquid leaves.
+
+fan_shroud
+1,2 | Motor plug and wires | The relays under the hood switch the motor on.
+3 | Screws | Hold the motor to the shroud.
+0 | Shroud | Makes the fan pull air through the whole radiator, not just the round part in front of it.
+
+fan_shroud_2
+1,2 | Motor plug and wires | The relays under the hood switch the motor on.
+3 | Screws | Hold the motor to the shroud.
+0 | Shroud | Makes the fan pull air through the whole radiator, not just the round part in front of it.
+
+fan_r
+0 | Fan | Pulls air through radiator and condenser.
+1 | Motor | Runs when the coolant is hot or the A/C is on.
+
+hose_upper
+= One hose.
+0 | Upper hose | Takes hot coolant from the engine to the radiator.
+
+hose_clamps
+0 | Clamps | Spring steel. They keep gripping as the rubber ages.
+
+hose_lower
+= One hose.
+0 | Lower hose | Brings the cooled coolant back to the thermostat and the pump.
+
+heater_hoses
+1 | Clamps | Spring steel.
+2 | Tee piece | Branches the line.
+0 | Hoses | One brings hot coolant to the heater, the other takes it back.
+
+throttle_hoses
+1 | Clamps | Spring steel.
+0 | Hoses | Two carry coolant that keeps the throttle from icing, one carries idle air.
+
+slim_hose
+1 | Clamps | Spring steel.
+0 | Hose | Traced from the photo. Where it ends is hidden, so its job is not identified.
+
+overflow_hose
+1 | Clamps | Spring steel.
+0 | Hose | Coolant that expands goes through it to the reservoir, and is drawn back as the engine cools.
+
+overflow_bottle
+= One molded bottle.
+0 | Bottle | Traced from the photo.
+
+overflow
+2 | Overflow nipple | Lets out what is too much.
+1 | Cap | Only a lid. The pressure cap is on the engine.
+0 | Reservoir | You can read the level from outside.
+
+washer
+2,3 | Front pump and plug | Sends the fluid to the windshield.
+1 | Cap | Snaps on.
+0 | Tank | Feeds the front and the rear washer.
+
+rear_washer_pump
+1 | Wires | Power from the wiper stalk.
+0 | Pump | A small motor with a paddle wheel. Its cone is pressed into the tank.
+
+ac_receiver
+1 | Head and fittings | One pipe in, one out.
+2 | Bracket | Clamps round the tank.
+0 | Tank | Holds a stock of liquid refrigerant. Beads inside take up water, and a filter catches dirt.
+
+cooler_lines
+2 | Clamps | One at each end of the hoses.
+1 | Hoses | Rubber, so the engine can move.
+0 | Steel tubes and nuts | Screwed into the gearbox.
+
+ac_lines
+4 | Service cap | The filling port is under it.
+3 | Fittings | Sealed with rubber rings.
+1,2 | Hoses | Rubber where the engine moves.
+5 | Foam sleeves | Keep the cold pipe from sweating.
+0 | Pipes | The thick one carries gas, the thin one liquid.
+
+# ---- fluids and brake power
+
+ps_reservoir
+2 | Cap | Has a dipstick for the level.
+0 | Bracket | On the fender wall, with three bolts.
+1 | Reservoir | Holds the fluid for the steering pump.
+
+ps_boot
+1 | Cap and clamp | Hold the boot.
+0 | Boot | Traced from the photo.
+
+ps_hoses
+1 | Clamps and fittings | The pressure side is screwed on, the return side is clamped.
+0 | Hoses | One feeds the pump, one takes high pressure to the steering rack.
+
+booster
+3 | Check valve | Lets air out toward the engine but not back in.
+2 | Seals and boot | Keep the chambers tight.
+1 | Studs and push rod | Hold the master cylinder and push its piston.
+0 | Can | A large rubber disc inside. The engine's suction on one side and air on the other push along with your foot.
+
+master_cyl
+4 | Wires | Of the fluid level switch.
+3 | Plug and cap | The cap seals the reservoir from damp air.
+5 | Level switch | Lights the brake lamp when the fluid is low.
+1 | Reservoir | You can see the level from outside.
+2 | Grommets | Seal reservoir and cylinder.
+0 | Cylinder | Two pistons in a row feed two separate circuits. If one leaks, the other still brakes.
+
+abs
+3 | Wires | From the four wheel sensors.
+2 | Computer | Compares the speeds of the four wheels.
+5 | Rubber feet | Keep the pump's buzz out of the body.
+4 | Bracket | On the inner fender.
+1 | Pump motor | Pumps the fluid back while the valves work.
+0 | Valve block | Small valves that can shut, hold or release the pressure to each wheel.
+
+# ---- electrical
+
+rear_box
+2,3 | Plugs and wires | Two of them.
+1 | Bracket | Steel strip.
+0 | Box | Traced from the photo. What is inside is not identified.
+
+battery
+1 | Label | Drawn blank.
+2 | Vent caps | The cells vent through these.
+3 | Posts | The thicker one is plus.
+0 | Case | Six cells of lead plates in acid, about two volts each.
+
+battery_clamp
+= One steel strap.
+0 | Hold-down | Keeps the battery from jumping. A loose battery dies early.
+
+battery_support
+= Welded steel.
+0 | Support | Carries the tray over the gearbox.
+
+battery_tray
+= One molded tray.
+0 | Tray | Keeps spilled acid off the steel.
+
+battery_cables
+2 | Plus cap | Flip it up to reach the clamp.
+0 | Plus clamp and stud | The starter's cable is bolted to the stud.
+1 | Stud | For the nut of the starter's cable.
+3 | Plus cable | To the fuse box.
+4 | Minus clamp and lugs | One to the body, one to the engine.
+5 | Minus cables | All current comes back through these. Take this one off first.
+
+starter_cable
+0 | Sleeve | Red, since it is always live.
+2 | Tape | Keeps the sleeve closed.
+1 | Lugs | One on the battery clamp, one on the starter.
+
+fuse_box
+2,3 | Plugs and wires | From below.
+0 | Strap | Holds it to the radiator support.
+1 | Box and lid | The map of the fuses is inside the lid.
+
+fuses
+4 | Relays | Small switches worked by a coil. A thin wire switches a thick one.
+0 | Green-blue fuses | The color tells the amps.
+1 | Blue fuses | The color tells the amps.
+2 | Yellow fuses | The color tells the amps.
+3 | Fuse board | Holds them all.
+
+fuse_box_2
+3 | Label | Drawn blank.
+1,2 | Plugs and wires | From below.
+0 | Box | The large fuses near the battery.
+
+cruise_actuator
+2,3 | Plug and wires | From the cruise control computer.
+4 | Cable grommets | Where the cables go in.
+0 | Cover | Over motor and gears.
+1 | Bracket and clamps | On the inner fender.
+
+ecu
+3 | Pins | More than a hundred, each for one signal.
+1,2 | Sockets | Five plugs in a row.
+0 | Case | Aluminum, to shed heat and keep radio noise out.
+
+throttle_cables
+1 | Ends and brackets | A ball at each end hangs in its lever.
+0 | Cables | One from the pedal, one from the cruise control.
+
+harness_engine
+2 | Plugs | One for every sensor and valve on the engine.
+4 | Clips and ducts | Keep the wires off hot and moving parts.
+3 | Orange connector | Seen in the photo.
+5 | Ground lugs | Screwed to the engine.
+1 | Tape and sleeves | Hold the bundle together.
+0 | Wires | Drawn as bundles.
+
+harness_body
+2 | Tape | Holds the bundles.
+3 | Clips and plugs | Snap into the body.
+1 | Branches | To the doors, the lamps and the tank.
+0 | Main bundles | Along both sills to the rear.
+
+horns
+4,5 | Plugs | One wire each. The body is the return.
+3 | Rims and nuts | Clamp the diaphragm.
+2 | Mouths | Let the sound out.
+1 | Horns | A steel diaphragm snaps back and forth hundreds of times a second. One is high, one is low.
+0 | Bracket | Behind the grille.
+
+hood_seal
+= One rubber strip.
+0 | Seal | Keeps engine fumes away from the air inlet of the cabin.
+
+cowl_shield
+= One molded sheet.
+0 | Panel | Keeps rain off the engine below the cowl.
+
+washer_nozzles
+0 | Nozzles | Two small jets aimed at the windshield.
+
+wiper_motor
+14,15 | Plug and wires | Slow, fast and park.
+8 | Long rod | Joins the two levers, so both arms swing together.
+7 | Drive rod | From the crank to the first lever.
+11,12,13 | Ball joints | Snap together and let the rods tilt.
+9 | Nut | Holds the crank.
+3 | Crank | Goes round and round.
+1,2 | Levers | Only swing back and forth.
+5,6 | Wiper shafts | Splined at the top, for the arms.
+0 | Motor | Its magnets are fixed, its coils turn.
+4 | Gear housing and pivots | A worm gear slows the motor down.
+10 | Frame bar | Keeps motor and pivots in line.
+
+wipers
+0 | Driver's wiper | A spring in the arm presses the blade on the glass.
+1 | Passenger's wiper | Swings with the other one, linked under the cowl.
+
+spare
+0 | Tire | Narrow, only to get you home. The owner's manual says no faster than 50 mph.
+1 | Rim | Yellow, so nobody forgets that it is not a full wheel.
+
+spare_carrier
+1 | Chain and hook | Hold the wheel up under the floor.
+0 | Winch | Turn it with the wheel wrench and the spare comes down.

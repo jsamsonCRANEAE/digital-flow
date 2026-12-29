@@ -1047,16 +1047,23 @@ ab_ = (PB - PA) / np.linalg.norm(PB - PA)
 bm = V(GX - .024, GY - .052, 1.0075)
 sa, sb = spindle(PA, ab_, .0225), spindle(PB, -ab_)
 link = lambda a, b, w=.013: U(M.batch_hull([cyl(p - [0, 0, .0013], p + [0, 0, .0013], w / 2, n=18) for p in (a, b)]))
-ja, jb, jc = PA + V(.041, .006, -.0190), PB + V(.040, .012, -.0190), V(GX - .034, GY - .024, 1.0335)      # ball joints on the levers and crank
+# The crank goes round and round, the levers only swing: at rest crank and rod stand in one line, and half a turn later they do again, WSW further on
+WSW, WLV = math.radians(95), .0490                                     # swing of the arms (estimated) and length of the levers
+wg_ = math.atan2(GY - PB[1], GX - PB[0]) + math.pi / 2 + WSW / 2
+wdr = V(math.cos(wg_), math.sin(wg_), 0) * WLV
+wd1, wd2 = (math.sqrt((wG := math.dist((GX, GY), PB[:2])) ** 2 + WLV ** 2 + s * 2 * wG * WLV * math.sin(WSW / 2)) for s in (1, -1))
+WCR = (wd1 - wd2) / 2                                                  # length of the crank
+ja, jb = PA + wdr - [0, 0, .0190], PB + wdr - [0, 0, .0190]            # ball joints on the levers, and on the crank
+jc = V(GX, GY, 0) + unit(V(jb[0] - GX, jb[1] - GY, 0)) * WCR + [0, 0, 1.0335]
 joint = lambda p, k=1: turn([(0, -.0035), (.0085, -.0035), (.0095, .0010), (.0085, .0050), (.0050, .0075), (0, .0080)], p, (0, 0, k), 18)
-rods = U(pipe([jc + [0, 0, .003], jb + [0, 0, .003]], .0048, 10, smooth=False), pipe([jb + [0, 0, -.004], ja + [0, 0, -.004]], .0048, 10, smooth=False), *[M.batch_hull([rbox(p, (.013, .013, .0040), .0015, 6), cyl(p + (q - p) / np.linalg.norm(q - p) * .020 - [0, 0, .002], p + (q - p) / np.linalg.norm(q - p) * .020 + [0, 0, .002], .005, n=10)]) for p, q in ((jc + [0, 0, .003], jb), (jb + [0, 0, .003], jc), (jb - [0, 0, .004], ja), (ja - [0, 0, .004], jb))])
+rods = [U(pipe([V(*p) + [0, 0, z], V(*q) + [0, 0, z]], .0048, 10, smooth=False), *[M.batch_hull([rbox(p, (.013, .013, .0040), .0015, 6), cyl(p + (q - p) / np.linalg.norm(q - p) * .020 - [0, 0, .002], p + (q - p) / np.linalg.norm(q - p) * .020 + [0, 0, .002], .005, n=10)]) for p, q in ((V(*p) + [0, 0, z], q), (V(*q) + [0, 0, z], p))]) for p, q, z in ((jc, jb, .003), (jb, ja, -.004))]
 wtab = lambda p, u, h=.0024: (lambda q: M.batch_hull([cyl(q - [0, 0, h], q, .0100, n=20), box(V(*p) - [0, 0, h / 2], (.014, .014, h))]) - cyl(q - [0, 0, .01], q + [0, 0, .01], .0034, n=12))(V(*p) + V(*u))
 wt = [(PA + V(-.006, 0, .0015), (-.026, .010, 0)), (PA + V(0, -.004, .0015), (.018, -.026, 0)), (PB + V(-.004, .004, .0015), (-.012, .028, 0)), (bm + V(0, 0, .0095), (-.030, .006, 0))]
 wseat = [V(*p) + V(*u) for p, u in wt]
 wp = conn((GX + .004, GY - .004 + .038, 1.0265), (0, 0, 1), (-1, 0, 0), .020, .013, .0135, pins=4, wire=.006)
-Q('wiper_motor', 'Wiper motor and linkage', [(U(mcan, link(PA + V(0, 0, -.0170), ja + [0, 0, .002], .015), link(PB + V(0, 0, -.0170), jb + [0, 0, .002], .015), link(V(GX, GY, 1.0315), jc - [0, 0, .002], .017)), 'dark_steel'), (U(gear_, sa[0], sb[0], [wtab(p, u) for p, u in wt[:3]]), 'alu_rough'), (U(sa[1], sb[1], rods, nut((GX, GY, 1.0328), (0, 0, 1), .012, .007, .003)), 'steel'),
+Q('wiper_motor', 'Wiper motor and linkage', [(mcan, 'dark_steel'), (link(PA + V(0, 0, -.0170), ja + [0, 0, .002], .015), 'dark_steel'), (link(PB + V(0, 0, -.0170), jb + [0, 0, .002], .015), 'dark_steel'), (link(V(GX, GY, 1.0315), jc - [0, 0, .002], .017), 'dark_steel'), (U(gear_, sa[0], sb[0], [wtab(p, u) for p, u in wt[:3]]), 'alu_rough'), (sa[1], 'steel'), (sb[1], 'steel'), (rods[0], 'steel'), (rods[1], 'steel'), (nut((GX, GY, 1.0328), (0, 0, 1), .012, .007, .003), 'steel'),
   (U(pipe([PA + ab_ * .030 - [0, 0, .004], PB - ab_ * .030 - [0, 0, .004]], .0080, 14, smooth=False), pipe([PB - ab_ * .034 - [0, 0, .004], PB - ab_ * .034 + V(.030, .060, -.004), bm, bm + V(.016, .034, -.002)], .0075, 12, 5), wtab(*wt[3]), box(bm + V(-.002, .002, .0060), (.020, .018, .0060))), 'dark_steel'),
-  (U([joint(jc + [0, 0, .001]), joint(jb + [0, 0, .001]), joint(ja + [0, 0, -.002], -1), joint(jb + [0, 0, -.002], -1)], wp[0]), 'black'), (wp[1], 'loom')], (-.10, 0, 1.40), src='est', fn='Turns motor rotation into a sweep for both arms.', note='Hidden under the cowl. Position is estimated.', seats={0: wseat, 1: [(GX + .004, GY + .034, 1.0400)]})
+  (joint(jc + [0, 0, .001]), 'black'), (U(joint(jb + [0, 0, .001]), joint(jb + [0, 0, -.002], -1)), 'black'), (joint(ja + [0, 0, -.002], -1), 'black'), (wp[0], 'black'), (wp[1], 'loom')], (-.10, 0, 1.40), src='est', fn='Turns motor rotation into a sweep for both arms.', note='Hidden under the cowl. Position is estimated.', seats={0: wseat, 1: [(GX + .004, GY + .034, 1.0400)]})
 
 
 def glass_pt(y, z):
@@ -1084,7 +1091,7 @@ def wiper(y0, y1):
 
 
 wl, wr = wiper(-.600, -.250), wiper(-.115, .250)
-Q('wipers', 'Windshield wipers', [(U(wl[0], wr[0]), 'black')], (-.52, 0, 2.02), fn='Sweep the windshield. The rubber edges are a wear item.', note='Pivots at the center and the driver side, as in the photo.', seats={0: [wl[1], wr[1]]})
+Q('wipers', 'Windshield wipers', [(wl[0], 'black'), (wr[0], 'black')], (-.52, 0, 2.02), fn='Sweep the windshield. The rubber edges are a wear item.', note='Pivots at the center and the driver side, as in the photo.', seats={0: [wl[1], wr[1]]})
 
 # the way the wrench goes on where the bolts do not stand upright (service.py: *)
 for i, w in dict(ac_lines={1: sd_, 2: dd_}, ps_hoses={1: HD}, throttle_cables={0: AD_, 1: ZD_}).items():

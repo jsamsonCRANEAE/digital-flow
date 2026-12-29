@@ -1,5 +1,5 @@
-// Drives the viewer the way a person would. Run: node tests/viewer.test.js [desktop | panels | engine | factory | care | film | phone]   (needs Playwright with Chromium)
-// With no name it runs all seven, one after the other. They do not depend on each other, so they can also run side by side.
+// Drives the viewer the way a person would. Run: node tests/viewer.test.js [desktop | panels | engine | pieces | works | factory | care | film | phone]   (needs Playwright with Chromium)
+// With no name it runs all nine, one after the other. They do not depend on each other, so they can also run side by side.
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', 'web');
@@ -586,6 +586,132 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     ok(await q.p.evaluate(() => { const f = sienna.film; return f.T.y > f.F.y + f.F.h && f.F.w === 390 && document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#film button')].every(b => { const r = b.getBoundingClientRect(); return r.height >= 44 && r.right <= innerWidth && r.left >= 0; }); }), 'on a phone the words stand under the picture and every button is in reach');
     if (process.env.SHOT) await q.p.screenshot({ path: process.env.SHOT + '_film_phone.png' });
     ok(!q.errs.length, 'no errors on the phone', q.errs.slice(0, 3).join(' | '));
+  }
+
+  // the 3D build of a part: its pieces, how it works, and how it sits on the van
+  if (!only || only === 'pieces') {
+    const { p, errs, run } = await open({ viewport: { width: 1200, height: 760 } }), got = [];
+    p.on('request', r => got.push(r.url()));
+    await p.evaluate(() => sienna.select('caliper_fl'));
+    ok(!got.some(u => u.includes('pieces.json')) && await p.isVisible('#build'), 'the card of a part offers its 3D build and loads nothing for it yet');
+    await p.click('#build');
+    await p.waitForFunction(() => sienna.lab.part && !sienna.lab.part.wait, null, { timeout: 30000 }); await run(2);
+    const s0 = await p.evaluate(() => { const L = sienna.lab; return { on: L.on, kind: L.view.kind, n: L.steps().length, head: document.querySelector('#parttitle').textContent, tabs: [...document.querySelectorAll('#buildtabs button')].map(b => b.textContent).join() }; });
+    ok(s0.on && s0.kind === 'asm' && s0.n > 1 && s0.head === 'Brake caliper, front left' && s0.tabs === 'Pieces,How it works,On the van', 'it opens on the bench with three views', JSON.stringify(s0));
+    await p.evaluate(() => { const L = sienna.lab; L.go(L.steps().length); }); await run(6);
+    const wide = await p.evaluate(() => { const L = sienna.lab; return [L.T === L.steps().length, L.box().getSize(new L.c.constructor()).length() / L.box(0).getSize(new L.c.constructor()).length()]; });
+    ok(wide[0] && wide[1] > 1.25, 'step by step it comes apart', String(wide));
+    const by = await p.evaluate(() => {
+      const L = sienna.lab, a = L.asm.get(L.view.asm), said = [], toast = sienna.ui.toast; sienna.ui.toast = t => said.push(t);
+      L.back = false; L.T = L.goal = 0; L.hands = true; L.miss = 0;
+      const id = k => a.steps[k].p[0][0], pick = k => { L.tryPiece(L.piece.get(id(k))); L.T = L.goal; };
+      pick(1); const wrong = L.goal; pick(0); const right = L.goal;
+      for (let k = 1; k < a.steps.length; k++) pick(k);
+      sienna.ui.toast = toast; L.hands = false;
+      return [wrong, right, L.goal === a.steps.length, said];
+    });
+    ok(by[0] === 0 && by[1] === 1 && by[2] && /not yet/.test(by[3][0]) && /1 wrong pick/.test(by[3].at(-1)), 'by hand it takes the right piece only', JSON.stringify(by));
+    await p.click('#buildtabs [data-k=fit]'); await run(1);
+    const fit = await p.evaluate(() => { const L = sienna.lab, s = L.s, at = () => s.bolts.map(b => b.g.o.matrix.elements.slice(12, 15)), a = at(), q = L.rig.p('caliper_fl').o.matrix.elements.slice(12, 15); L.set('out', 1); L.run(.05); const b = at(), w = L.rig.p('caliper_fl').o.matrix.elements.slice(12, 15), d = (x, y) => Math.hypot(...x.map((v, k) => v - y[k])); return [a.length, Math.min(...a.map((x, i) => d(x, b[i]))), d(q, w), document.querySelector('#body').innerText.includes('What holds it')]; });
+    ok(fit[0] > 0 && fit[1] > .03 && fit[2] > .05 && fit[3], 'on the van its fasteners come out, and then the part', String(fit));
+    await p.evaluate(() => { [...document.querySelectorAll('#body button')].find(b => b.textContent === 'Back to the van').click(); }); await run(.3);
+    ok(await p.evaluate(() => !sienna.lab.on && !sienna.lab.part && sienna.van.selected === 'caliper_fl' && !!document.querySelector('#build')), 'and back to the van, with the same part chosen');
+
+    // every part of the van, cut into the pieces of the book. In four goes, so that no single one runs long
+    const cut = { n: 0, pieces: 0, bad: [], names: 0 };
+    await p.evaluate(async () => { const L = sienna.lab; await L.library(); await L.info(); await Promise.all([...new Set(Object.values(L.book).filter(b => b.asm).map(b => b.asm))].map(a => L.detail(a))); });
+    for (let k = 0; k < 4; k++) {
+      const c = await p.evaluate(k => {
+        const L = sienna.lab, ids = [...sienna.van.parts.keys()], out = { n: 0, pieces: 0, bad: [], names: 0 };
+        ids.forEach((id, i) => {
+          if (i % 4 !== k) return;
+          const a = L.cut(id), b = L.book[id], part = sienna.van.get(id);
+          out.n++; out.pieces += a.pieces.length;
+          if (!a.pieces.length) out.bad.push(id + ' has no pieces');
+          if (a.lost) out.bad.push(`${id}: ${a.lost} bodies of the book not in the model`);
+          if (part.bodies) { const far = Math.max(...part.bodies.map(q => q.off)); if (far > .0035) out.bad.push(`${id}: a body ${(far * 1000).toFixed(1)} mm from its place in the book`); const tri = part.bodies.reduce((s, q) => s + q.idx.length, 0), was = part.meshes.reduce((s, m) => s + (m.geometry.index?.count ?? m.geometry.attributes.position.count), 0); if (tri !== was) out.bad.push(`${id}: ${was - tri} corners lost`); }
+          for (const q of a.pieces) { if (!q.name || !(q.fn || q.about)) out.bad.push(`${id}: ${q.id} says nothing`); if (q.out.some(v => !Number.isFinite(v.x + v.y + v.z))) out.bad.push(`${id}: ${q.id} goes nowhere`); }
+          const seen = new Set(a.steps.flatMap(s => s.p.map(x => x[0])));
+          if (a.steps.length && !b.asm && seen.size >= a.pieces.length) out.bad.push(`${id}: nothing is left on the bench`);
+          if (a.steps.some(s => !s.do)) out.bad.push(`${id}: a step without words`);
+        });
+        return out;
+      }, k);
+      cut.n += c.n; cut.pieces += c.pieces; cut.bad.push(...c.bad);
+    }
+    ok(cut.n === 342 && !cut.bad.length, `all ${cut.n} parts come apart into ${cut.pieces} named pieces, and no surface is lost`, cut.bad.slice(0, 8).join(' | '));
+    ok(!errs.length, 'no errors in the console', errs.join(' | '));
+    await p.context().close();
+  }
+
+  if (!only || only === 'works') {
+    const { p, errs, run } = await open({ viewport: { width: 1200, height: 760 } });
+    await p.evaluate(async () => { const L = sienna.lab; await L.library(); await L.info(); await Promise.all([...new Set(L.works.flatMap(w => w.pieces ?? []))].map(a => L.detail(a))); });
+    const who = await p.evaluate(() => { const L = sienna.lab, ids = [...sienna.van.parts.keys()], fits = (id, k) => id === k || id.replace(/_(r|l|f)$/, '') === k || id.replace(/_(fr|fl|rr|rl)$/, '') === k; return [ids.filter(id => !L.worksOf(id).length), L.works.flatMap(w => w.for.filter(k => !ids.some(id => fits(id, k))).map(k => `${w.name}: ${k}`)), L.works.length]; });
+    ok(!who[0].length && !who[1].length, `every part takes part in one of the ${who[2]} mechanisms`, JSON.stringify(who));
+    // every mechanism at both ends of every lever, switch and slider
+    const bad = await p.evaluate(() => {
+      const L = sienna.lab, bad = [], ids = [...sienna.van.parts.keys()];
+      for (const w of L.works) for (const id of [...new Set([ids.find(id => L.worksOf(id).includes(w)), ids.findLast(id => L.worksOf(id).includes(w))])]) {
+        const say = t => bad.push(`${w.name} (${id}): ${t}`);
+        try {
+          L.part = { id, tab: 'works', name: '' }; L.enter(); L.begin(w);
+          const s = L.s, look = t => {
+            for (let k = 0; k < 3; k++) L.run(.05);
+            if (L.rig.all.some(g => g.o.matrix.elements.some(x => !Number.isFinite(x) || Math.abs(x) > 40))) say(`${t}: a piece flies off`);
+            if (L.rig.flows.some(f => !Number.isFinite(f.at + f.L) || f.q.instanceMatrix.array.some(x => !Number.isFinite(x)))) say(`${t}: a flow is broken`);
+            const words = [w.tell?.(s), ...(w.meters?.(s) ?? []).flat(), ...L.inputs().filter(i => i.type === 'range').map(i => L.show1(i, s[i.k]))].join(' ');
+            if (/undefined|NaN|null|Infinity/.test(words)) say(`${t}: says "${words}"`);
+          };
+          look('at rest');
+          for (const i of L.inputs()) for (const v of i.type === 'range' ? [i.min, i.max] : i.type === 'pick' ? i.of.map(x => x[0]) : i.type === 'switch' ? [1, 0] : [1]) { L.set(i.k, v); look(`${i.name} ${v}`); }
+          for (const v of (typeof w.views === 'function' ? w.views(s) : w.views) ?? []) { const b = L.spot(v); if (!b || b.isEmpty() || !Number.isFinite(b.min.x + b.max.y)) say(`no place for the look "${v.name}"`); }
+          if (L.rig.bounds().isEmpty()) say('nothing on the bench');
+          if (!w.about || !w.tell) say('explains nothing');
+        } catch (e) { say(e.message); }
+      }
+      return bad;
+    });
+    ok(!bad.length, 'each one moves from end to end, and nothing flies off', bad.slice(0, 8).join(' | '));
+    // links keep their length: checked on the finished picture, not on the numbers that made it
+    const len = await p.evaluate(() => {
+      const L = sienna.lab, V = L.c.constructor, J = L.J, bad = [], P = a => new V(a[0], a[2], -a[1]);
+      const go = (id, name) => { L.part = { id, tab: 'works', name: '' }; L.enter(); L.begin(L.works.find(w => w.name === name)); return L.s; }, mir = (p, y) => [p[0], p[1] * y, p[2]];
+      const on = (g, p) => P(p).applyMatrix4(g.m), gap = (what, a, b, most) => { const d = a.distanceTo(b) * 1000; if (!(d < most)) bad.push(`${what} ${d.toFixed(1)} mm apart`); };
+      let s = go('strut_f_r', 'Front suspension'); L.set('one', 0);
+      for (const z of [-70, -30, 40, 70]) { L.set('z', z); L.run(.05); const S = J.strut; gap(`ball joint at ${z}`, on(L.rig.p('lca_r'), S.ball), on(L.rig.p('knuckle_fr'), S.ball), .2); gap(`strut rod at ${z}`, on(L.rig.p('strut_f_r', 'Rod'), S.top), P(S.top), .2); const u = on(L.rig.p('strut_f_r', 'Rod'), S.top).sub(on(L.rig.p('strut_f_r', 'Rod'), S.low)).normalize(), k = on(L.rig.p('knuckle_fr'), S.top).sub(on(L.rig.p('knuckle_fr'), S.low)).normalize(); if (u.angleTo(k) > .004) bad.push(`strut bent at ${z}`); }
+      s = go('steering_rack', 'Steering');
+      for (const a of [-540, -200, 300, 540]) { L.set('a', a); L.run(.05); for (const y of [1, -1]) { const t = mir(J.rack.tie, y), q = y > 0 ? 'r' : 'l'; gap(`tie rod ${q} at ${a}`, on(L.rig.p('tie_rod_' + q), t), on(L.rig.p('knuckle_f' + q), t), 1); } }
+      s = go('wiper_motor', 'Windshield wipers'); const W = J.wiper;
+      for (const th of [.5, 1.7, 3.1, 4.4, 5.9]) { s.th = th; L.pose(0); const m = n => L.rig.p('wiper_motor', n), q = (n, k) => L.rig.p('wiper_motor', n, k); gap(`wiper crank at ${th}`, on(m('Crank'), W.jc), on(m('Drive rod'), W.jc), .3); gap(`wiper lever at ${th}`, on(q('Levers', 1), W.jb), on(m('Drive rod'), W.jb), 1); gap(`long rod at ${th}`, on(q('Levers', 0), W.ja), on(m('Long rod'), W.ja), 1); }
+      s = go('trans_case', 'Automatic gearbox'); const w = L.work, g = x => (s.g = x, w.speeds(s)), out = x => 1 / g(x).ringO;
+      const r = [1, 2, 3, 4, 'R'].map(out); [2.810, 1.549, 1, .735, -2.296].forEach((x, i) => { if (Math.abs(r[i] / x - 1) > .012) bad.push(`gear ${i + 1} is ${r[i].toFixed(3)}, not ${x}`); });
+      return bad;
+    });
+    ok(!len.length, 'balls stay in their sockets, rods keep their length, and the gears give the known ratios', len.slice(0, 8).join(' | '));
+    // On the van: all parts, in and out
+    const fit = await p.evaluate(() => {
+      const L = sienna.lab, bad = [];
+      for (const [id, part] of sienna.van.parts) try {
+        L.part = { id, tab: 'fit', name: '' }; L.enter(); L.begin(L.fit(id));
+        const a = L.rig.p(id).o.matrix.elements.slice(12, 15); L.set('out', 1); L.run(.05); const b = L.rig.p(id).o.matrix.elements.slice(12, 15), d = Math.hypot(...a.map((x, k) => x - b[k]));
+        if (!(d > .05 && d < 1.4)) bad.push(`${id} moves ${d.toFixed(2)} m`);
+        if (L.s.bolts.length !== part.fx.length) bad.push(id + ' lost a fastener');
+        if (!L.fitTab(part).length || /undefined|NaN/.test(L.work.tell(L.s))) bad.push(id + ' says nothing');
+      } catch (e) { bad.push(`${id}: ${e.message}`); }
+      L.close(true); return bad;
+    });
+    ok(!fit.length, 'every part can be taken off and put back on the bench', fit.slice(0, 8).join(' | '));
+    // through the page itself: a slider, a switch, another part
+    await p.evaluate(() => sienna.lab.build('thermostat', 'works')); await run(1);
+    const T = await p.evaluate(() => { const L = sienna.lab; L.lookAt(null); return [L.work.name, L.s.look === null]; });
+    await p.fill('#w-T', '60'); await run(.4); const cold = await p.evaluate(() => [document.querySelector('#worktell').textContent, sienna.lab.s.short.on, sienna.lab.s.hot.on]);
+    await p.fill('#w-T', '95'); await run(.4); const warm = await p.evaluate(() => [document.querySelector('#worktell').textContent, sienna.lab.s.short.on, sienna.lab.s.hot.on]);
+    ok(T[0] === 'Cooling' && T[1] && /^Cold/.test(cold[0]) && cold[1] && !cold[2] && /^Warm/.test(warm[0]) && !warm[1] && warm[2], 'the thermostat opens the way to the radiator when it is warm', JSON.stringify([T, cold, warm]));
+    await p.click('#tab-van'); await run(.3);
+    ok(await p.evaluate(() => !sienna.lab.part && !sienna.lab.on && !sienna.lab.rig.root.visible), 'another tab closes the build');
+    ok(!errs.length, 'no errors in the console', errs.join(' | '));
+    await p.context().close();
   }
 
   if (!only || only === 'phone') {
