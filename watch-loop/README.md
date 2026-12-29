@@ -17,6 +17,7 @@ A steel watch with an e-ink face, a coin cell, alarms, and a phone link that wor
 | `mechanical` | Cutting files, printed parts, assembly guide, tolerances | see `mechanical/ASSEMBLY.md` |
 | `bom` | One parts list for everything, made from the engineers' files | `python3 bom/make.py` |
 | `book` | The build book: five stages with tick boxes | `node book/build.mjs` |
+| `order` | A phone page for ordering the desk kit, from the same list as the book | `node order/build.mjs` |
 | `pack` | One zip with every file a builder needs | `python3 pack/make.py` |
 | `page`, `proto` | The two web pages | `node build.mjs`, `node proto/build.mjs` |
 
