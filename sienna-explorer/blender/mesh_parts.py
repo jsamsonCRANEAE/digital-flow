@@ -38,9 +38,12 @@ def run(mod):
         for i, (m, mat) in [] if meshes else enumerate(p['geo']):
             v, f = arrays(m)
             assert len(f), f"{p['id']} has an empty piece ({mat})"
+            own = true.get(i)
+            if isinstance(own, tuple):                              # (its field, how long an edge may be at a point)
+                (v, f), own = skin.split_long(v, f, own[1]), own[0]
             n = corner_normals(v, f)
-            if i in true:
-                n = skin.exact_normals(v, f, n, true[i])
+            if own:
+                n = skin.exact_normals(v, f, n, own)
             elif mod in SKIN_MODULES:
                 n = skin.smooth_normals(v, f, n)
             meshes.append((v.astype('f4'), f.astype('i4'), n.astype('f4'), mat))

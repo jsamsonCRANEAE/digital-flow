@@ -470,14 +470,15 @@ headlight_r
 = The lens is glued to the housing. Only the bulb is changed. It is shown apart so you can see inside.
 4 | Seal | Black rim that closes the gap to hood and fender.
 0 | Clear lens | Plain, because the shape of the reflector aims the light.
+5 | Bulb shield | Catches the light that would go straight ahead and dazzle.
 3 | Bulb | High and low beam in one glass, 60 and 55 watts. Do not touch the glass with bare fingers.
-2 | Reflector | Its steps throw the light onto the road, more to the right than into oncoming eyes.
+2 | Reflector | The mirror bowl that throws the light onto the road, more to the right than into oncoming eyes.
 1 | Housing | Holds everything in line. Its screws set the height of the beam.
 
 turn_signal_r
 = The lens is glued to the housing. Only the bulb is changed.
-0 | Clear lens | Follows the corner of the van.
-3 | Amber shell | Gives the light its color, so that a plain bulb can be used.
+0 | Clear lens | Follows the corner of the van. Its ribs spread the light.
+3 | Amber reflector and bulb cover | One throws back the light of others to the side, the other gives the bulb its color.
 4 | Seal | Black rim that closes the gap to the fender.
 2 | Reflector | Throws the light forward and to the side.
 1 | Housing | One Phillips screw holds the lamp, says the owner's manual.

@@ -17,7 +17,7 @@ TOOL = shlex.split(os.environ.get('GLTF_TRANSFORM', 'npx --yes @gltf-transform/c
 
 
 GLOSSY = 'paint', 'tan', 'glass', 'privacy'
-OWN = dict(bumper_f='tan', bumper_r='tan', grille='paint')                                                # these bring exact directions of their own (body.py, true=)
+OWN = dict(bumper_f='tan', bumper_r='tan', grille='paint', hood='paint')                                                # these bring exact directions of their own (body.py, true=)
 
 
 def fine(raw):

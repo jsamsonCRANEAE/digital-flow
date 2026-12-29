@@ -241,6 +241,31 @@ def band(a, b):
     return level(a) - level(b)
 
 
+def split_long(v, t, longest):
+    """Halve every edge longer than longest(middle of the edge) until none is left. Neighbors split the same edge, so the mesh stays closed; its shape does not change, it only gets more corners to carry light directions"""
+    v, t = np.asarray(v, float), np.asarray(t, int)
+    for _ in range(12):
+        e = np.sort(np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]), 1)
+        u, back = np.unique(e, axis=0, return_inverse=True)
+        cut = np.linalg.norm(v[u[:, 0]] - v[u[:, 1]], axis=1) > longest((v[u[:, 0]] + v[u[:, 1]]) / 2)
+        if not cut.any():
+            break
+        new = np.where(cut, len(v) + np.cumsum(cut) - 1, -1)
+        v = np.vstack([v, (v[u[cut, 0]] + v[u[cut, 1]]) / 2])
+        m = new[back.reshape(-1)].reshape(3, -1).T                                 # the new corner on each side of each triangle, or -1
+        out = [t[(m < 0).all(1)]]
+        for k in range(3):                                                         # turned so that the cases below cover all
+            a, b, c, x, y, z = *(t[:, (k + i) % 3] for i in range(3)), *(m[:, (k + i) % 3] for i in range(3))
+            one = (x >= 0) & (y < 0) & (z < 0)
+            out += [np.column_stack([a, x, c])[one], np.column_stack([x, b, c])[one]]
+            two = (x >= 0) & (y >= 0) & (z < 0)
+            out += [np.column_stack([x, b, y])[two], np.column_stack([a, x, y])[two], np.column_stack([a, y, c])[two]]
+        a, b, c, x, y, z = *t.T, *m.T
+        q = (m >= 0).all(1)
+        t = np.vstack(out + [np.column_stack(w)[q] for w in ((a, x, z), (x, b, y), (z, y, c), (x, y, z))])
+    return v, t
+
+
 def exact_normals(v, t, nrm, f, h=.0012):
     """Directions of a part drawn as its own field f (one half, mirrored), taken from that field wherever a face lies on it"""
     q = np.array(v, float)
