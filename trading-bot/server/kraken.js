@@ -1,6 +1,6 @@
 // Kraken's public market data. No account and no key: this file cannot place an order.
 import { DAY } from '../engine/math.js';
-import { NOT_CANDIDATES, WATCHLIST } from '../engine/universe.js';
+import { NOT_CANDIDATES } from '../engine/universe.js';
 
 const RENAME = { XBT: 'BTC', XDG: 'DOGE' };
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -51,10 +51,9 @@ export class Kraken {
     return out;
   }
 
-  /** The watchlist plus the busiest other coins. */
-  candidates(tickers, count = 40) {
-    const busy = Object.entries(tickers).sort((a, b) => b[1].dollars - a[1].dollars).map(([s]) => s);
-    return [...new Set([...WATCHLIST.filter(s => tickers[s]), ...busy])].slice(0, Math.max(count, WATCHLIST.length));
+  /** The busiest coins of the last 24 hours. The bot then keeps the 30 that were busiest over a month, as in the tests. */
+  candidates(tickers, count = 45) {
+    return Object.entries(tickers).sort((a, b) => b[1].dollars - a[1].dollars).slice(0, count).map(([s]) => s);
   }
 
   /** What the market really did since `since`: the first, lowest and last price in every five minutes (hourly or daily if the gap is too long for Kraken's 720 rows). */

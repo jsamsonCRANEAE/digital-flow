@@ -21,6 +21,9 @@ export const LIMITS = {
   fee: 0.008,          // charged on every buy and every sell (Kraken Pro's entry-level taker rate, July 2026)
   minOrder: 10,
   maxPositions: 6,
+  riskSlots: 99,       // new bets share a budget of this many full-size bets (99 = no sharing)
+  late: false,         // stress test: fill every order a day later than decided
+  stopSlip: 0,         // stress test: fill stops this share of the way from the stop to the day's low
   stopRanges: 3,       // stop sits 3 normal daily moves under the highest close
   stopRangesTight: 2,  // ...2 when the whole market turns unfriendly
   badDay: 0.04,        // account down 4% in a day: cool off
@@ -80,11 +83,13 @@ export class Bot {
 
   /** One finished day: fill yesterday's orders at the open, honour stops, then think at the close. */
   step(t, bars, bar = t) {
-    this.fill(t, Object.fromEntries(Object.entries(bars).map(([k, b]) => [k, b.o])));
+    const price = side => Object.fromEntries(Object.entries(bars).map(([k, b]) => [k, b[side]]));
+    if (!this.rules.late) this.fill(t, price('o'));
     for (const p of Object.values(this.s.positions)) {
       const b = bars[p.sym];
-      if (b && b.l <= p.stop) this.#stopOut(t, p, Math.min(b.o, p.stop));
+      if (b && b.l <= p.stop) { const at = Math.min(b.o, p.stop); this.#stopOut(t, p, at - this.rules.stopSlip * (at - b.l)); }
     }
+    if (this.rules.late) this.fill(t, price('c'));
     this.close(t, bars, bar);
   }
 
@@ -213,7 +218,7 @@ export class Bot {
   }
 
   #buy(t, o, price) {
-    const s = this.s, cat = this.categoryOf(o.sym);
+    const s = this.s, cat = o.cat ?? this.categoryOf(o.sym);
     if (price > o.signal + o.range) return this.#note('skip', `${o.sym} jumped before I could buy. I don't chase.`, { sym: o.sym });
     const cost = Math.min(o.cost, s.cash);
     if (cost < this.rules.minOrder || s.positions[o.sym]) return;
@@ -309,19 +314,20 @@ export class Bot {
       const avg = sma(this.hist[p.sym] ?? [], 50);   // a coin taken off the exchange has no history to read
       if (!leaving.has(p.sym) && avg && s.prices[p.sym] < avg) { s.pending.push({ side: 'sell', sym: p.sym, why: 'uptrend ended' }); leaving.add(p.sym); }
     }
-    if (s.phase !== 'trading' || !this.mood.ok) return;
+    if (s.phase !== 'trading' || !this.mood.buy) return;
     const value = this.equity, held = Object.values(s.positions).filter(p => !leaving.has(p.sym));
     const group = {};
     for (const p of held) group[p.cat] = (group[p.cat] ?? 0) + p.qty * s.prices[p.sym];
     let slots = this.rules.maxPositions - held.length, cash = s.cash;
-    const risk = this.preset.risk * (this.drawdown >= this.preset.lossLimit / 2 ? 0.5 : 1);   // half size when things go badly
-    for (const r of this.research) {
-      if (!slots || !r.ok) break;
-      if (s.positions[r.sym] || (s.locks[r.sym] ?? 0) > t || this.rules.skip.includes(r.cat)) continue;
+    const able = this.research.filter(r => r.ok && !s.positions[r.sym] && !((s.locks[r.sym] ?? 0) > t) && !this.rules.skip.includes(r.cat));
+    const share = Math.min(1, this.rules.riskSlots / Math.max(1, held.length + Math.min(slots, able.length)));
+    const risk = this.preset.risk * share * (this.drawdown >= this.preset.lossLimit / 2 ? 0.5 : 1);   // half size when things go badly
+    for (const r of able) {
+      if (!slots) break;
       const c = CATEGORIES[r.cat], room = c.maxGroup * value - (group[r.cat] ?? 0);
       const cost = Math.min(value * risk / (this.rules.stopRanges * r.atr / r.price), c.maxEach * value, room, cash);
       if (cost < this.rules.minOrder) continue;
-      s.pending.push({ side: 'buy', sym: r.sym, cost, signal: r.price, range: r.atr, score: r.score });
+      s.pending.push({ side: 'buy', sym: r.sym, cat: r.cat, cost, signal: r.price, range: r.atr, score: r.score });
       group[r.cat] = (group[r.cat] ?? 0) + cost; cash -= cost; slots--;
     }
   }

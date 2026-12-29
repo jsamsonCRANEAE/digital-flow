@@ -22,9 +22,9 @@ export async function allCoins() {
   return pairs.filter(b => /^[A-Z0-9]+$/.test(b) && !NOT_CANDIDATES.has(b) && !['UP', 'DOWN', 'BULL', 'BEAR'].some(x => b.endsWith(x) && (have.has(b.slice(0, -x.length)) || b === x)));
 }
 
-export async function dailyBars(coin, { dir, now = Date.now() }) {
+export async function dailyBars(coin, { dir, now = Date.now(), frozen = false }) {
   const file = join(dir, `${coin}.json`), today = Math.floor(now / DAY) * DAY;
-  try { const c = JSON.parse(await readFile(file, 'utf8')); if (c.upTo === today) return c.bars; } catch { /* not cached yet */ }
+  try { const c = JSON.parse(await readFile(file, 'utf8')); if (frozen || c.upTo === today) return c.bars; } catch { /* not cached yet */ }
   const bars = [];
   for (let from = 0; ;) {
     const rows = await get(`klines?symbol=${coin}USDT&interval=1d&limit=1000&startTime=${from}`);
@@ -45,13 +45,14 @@ export function splitAtGaps(coin, bars) {
   return out;
 }
 
-export async function download({ dir, coins, log = () => {} }) {
+/** `frozen` uses the files already saved, whatever their date, so a test can be repeated exactly. */
+export async function download({ dir, coins, log = () => {}, frozen = false }) {
   coins ??= await allCoins();
   const hist = {}; let next = 0, done = 0;
   await Promise.all(Array.from({ length: 6 }, async () => {
     while (next < coins.length) {
       const coin = coins[next++];
-      Object.assign(hist, splitAtGaps(coin, await dailyBars(coin, { dir })));
+      Object.assign(hist, splitAtGaps(coin, await dailyBars(coin, { dir, frozen })));
       if (++done % 50 === 0) log(`${done} of ${coins.length} coins`);
     }
   }));

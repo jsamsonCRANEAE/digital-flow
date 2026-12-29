@@ -7,8 +7,9 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Bot, newState } from '../engine/bot.js';
-import { STUDENTS, gradeCalls, judge, logCalls, reportCard, reviewTrade } from '../engine/learn.js';
+import { HURDLES, STUDENTS, gradeCalls, judge, logCalls, reportCard, reviewTrade } from '../engine/learn.js';
 import { DAY } from '../engine/math.js';
+import { busiest } from '../engine/research.js';
 import { Kraken } from './kraken.js';
 
 export const STUDY_DAYS = 90;
@@ -16,7 +17,7 @@ const HOUR = 36e5, HOURLY = 700 * HOUR;   // Kraken's hourly record reaches back
 const nextMidnight = t => (Math.floor(t / DAY) + 1) * DAY;
 
 export class Practice {
-  constructor({ dir, feed, now = Date.now, log = () => {}, history = null, scan = 40, defaults = {} }) {
+  constructor({ dir, feed, now = Date.now, log = () => {}, history = null, scan = 45, defaults = {} }) {
     Object.assign(this, { dir, feed, now, log, history, scan, defaults });
   }
 
@@ -56,13 +57,14 @@ export class Practice {
     await this.feed.loadPairs();
     const tickers = await this.feed.tickers(), held = () => new Set(this.bots.flatMap(b => [...Object.keys(b.s.positions), ...b.s.pending.map(o => o.sym)]));
     // Today's busiest coins may only be used for a close that has just happened. An older one gets the list from the last wake: a coin is often busy because it already jumped.
-    const list = this.feed.candidates(tickers, this.scan), before = d.list ?? list, late = Math.floor((now - HOUR) / DAY) * DAY > from;
+    const found = this.feed.candidates(tickers, this.scan), late = Math.floor((now - HOUR) / DAY) * DAY > from;
     const must = new Set(['BTC', ...held()]), owed = d.calls.filter(c => c.ret === undefined).map(c => c.sym);
-    const tracked = [...new Set([...must, ...list, ...(late ? before : []), ...owed])], hist = {}, closes = {};
+    const tracked = [...new Set([...must, ...found, ...(late ? d.list ?? [] : []), ...owed])], hist = {}, closes = {};
     for (const sym of tracked) {
       try { hist[sym] = await this.feed.daily(sym, now); closes[sym] = Object.fromEntries(hist[sym].slice(-60).map(b => [b.t + DAY, b.c])); }
       catch (e) { if (must.has(sym) && this.feed.pairs.has(sym)) throw e; this.log(`skipped ${sym}: ${e.message}`); }   // never guess about a coin we hold
     }
+    const list = busiest(Object.fromEntries(found.concat('BTC').filter(sym => hist[sym]).map(sym => [sym, hist[sym]]))), before = d.list ?? list;   // the same 30-coin rule as the tests
     const dayOf = t => Object.fromEntries(Object.entries(hist).flatMap(([k, l]) => { const b = l.find(x => x.t === t); return b ? [[k, b]] : []; }));
     const lastBar = d.main.lastBar ?? Math.floor(now / DAY) * DAY - 2 * DAY;
     for (const b of this.bots) { b.hist = {}; b.warm(Object.fromEntries(Object.entries(hist).map(([k, l]) => [k, l.filter(x => x.t <= lastBar)]))); }
@@ -85,7 +87,7 @@ export class Practice {
       at = until;
     }
     this.#tick(now, Object.fromEntries(Object.entries(tickers).filter(([k]) => hist[k]).map(([k, v]) => [k, v.price])));
-    d.seen = now; d.list = list; d.scanned = list.filter(sym => hist[sym]).length;
+    d.seen = now; d.list = list; d.scanned = found.filter(sym => hist[sym]).length;
     this.#review();
   }
 
@@ -113,7 +115,8 @@ export class Practice {
     const d = this.d;
     for (const t of d.main.trades.slice(d.reviewed)) { const r = reviewTrade(t); this.note('trade', r.lesson[0].toUpperCase() + r.lesson.slice(1), r.text, t.out); }
     d.reviewed = d.main.trades.length;
-    const best = this.league().filter(s => s.cleared).sort((a, b) => b.ahead - a.ahead)[0];
+    // Looking every day would hand the prize to whoever was lucky that day, so the class is judged once, at the end.
+    const best = d.started && d.seen - d.started >= HURDLES.days * DAY && this.league().filter(s => s.cleared).sort((a, b) => b.ahead - a.ahead)[0];
     if (best && d.proposal?.id !== best.id) {
       d.proposal = { id: best.id, t: d.seen };
       this.note('proposal', `${best.name} has earned a hearing`, `It cleared every hurdle and is ${(best.ahead * 100).toFixed(1)} points ahead of my current rules. ${best.what}. I will only change if you say yes.`);

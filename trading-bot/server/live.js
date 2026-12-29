@@ -2,10 +2,11 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { Bot, newState } from '../engine/bot.js';
 import { DAY } from '../engine/math.js';
+import { busiest } from '../engine/research.js';
 
 /** Runs the bot on live prices with pretend money. */
 export class Live {
-  constructor({ feed, file, now = Date.now, log = console.log, scan = 40 }) {
+  constructor({ feed, file, now = Date.now, log = console.log, scan = 45 }) {
     Object.assign(this, { feed, file, now, log, scan, tracked: [], bot: null, ready: false, busy: null, lastOk: null, error: null, progress: 'Starting' });
   }
 
@@ -52,6 +53,7 @@ export class Live {
     const from = bot.s.lastBar ?? last - DAY;
     const seen = Object.fromEntries(Object.entries(hist).map(([k, b]) => [k, b.filter(x => x.t <= from)]));
     bot.hist = {}; bot.warm(seen);
+    bot.only = new Set([...busiest(hist), ...Object.keys(bot.s.positions)]);   // the same 30-coin rule as the tests
     for (let t = from + DAY; t <= last; t += DAY) {
       const bars = Object.fromEntries(Object.entries(hist).flatMap(([k, b]) => { const x = b.find(y => y.t === t); return x ? [[k, x]] : []; }));
       const missedWhileOff = last - from > DAY || !(this.now() - this.lastOk < 36e5);   // nobody was watching over midnight, so check the day's low
