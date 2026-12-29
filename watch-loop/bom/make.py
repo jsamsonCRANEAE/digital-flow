@@ -10,11 +10,11 @@ def rows(p):
 num = lambda s: float(re.search(r'[\d.]+', str(s)).group()) if re.search(r'\d', str(s or '')) else None
 STAGES = ['1 On your desk', '2 Plastic case', '3 Your own board', '4 Steel case', '5 Finished watch']
 buy = []                                                                                            # stage, item, exactly what, how many to buy, price each, seller, link, is the price seen, check this first
-def add(stage, item, spec, qty, price, seller, link='', seen=False, check='', kind='Part'): buy.append([STAGES[stage - 1], kind, item, spec, qty, price, seller, link, 'Seen 2026-12-28' if seen else 'Guess', check])
+def add(stage, item, spec, qty, price, seller, link='', seen=False, check='', kind='Part'): buy.append([STAGES[stage - 1], kind, item, spec, qty, price, seller, link, seen if isinstance(seen, str) else 'Seen 2026-12-28' if seen else 'Guess', check])
 
 carts, extra, plastic = json.loads(subprocess.run(['node', '--input-type=module', '-e', "import('./book/bench.mjs').then(m => console.log(JSON.stringify([m.CARTS, m.EXTRA, m.PLASTIC])))"], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
 for shop, items in carts:
-    for key, name, qty, price, link, note in items: add(1, name, note or 'As named', qty, price, shop, link, True)
+    for key, name, qty, price, link, note, seen in items: add(1, name, note or 'As named', qty, price, shop, link, seen)
 for key, name, qty, price, note in extra: add(1, name, note, qty, price, 'Any shop', '', False, 'Skip it if you own one', 'Tool' if key == 'meter' else 'Part')
 for key, name, qty, price, shop, link, seen, note in plastic: add(2, name, note, qty, price, shop, link, seen)
 N, FEES, BARE, POST = 4, 120.25, 45, 60                                                              # electronics/order/FABRICATION.md: two fitted panels of two boards
