@@ -1,4 +1,4 @@
-"""Cycles scenes for the watch. python render.py SHOT [width] [samples] [out.png]   SHOT: hero, front, macro, exploded, back, or 'blend' to save the scene"""
+"""Cycles scenes for the watch. python render.py SHOT [width] [samples] [out.png]   SHOT: hero, front, macro, exploded, back, 'film' for the self-building clip (see film.py), or 'blend' to save the scene"""
 import os, sys, math, pathlib, bpy, bmesh
 from mathutils import Vector, Matrix
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -137,7 +137,7 @@ PLACE = json.loads((HERE.parent / 'electronics' / 'out' / 'placement.json').read
 watch = bpy.data.objects.new('watch', None); col.objects.link(watch)
 for n, m in WHICH.items():
     if SHOT == 'pcb' and n != 'board' and not n.startswith('pcb_'): continue                            # the circuit board on its own
-    if (n == 'bonded_body') == (SHOT == 'exploded') and n in ('bonded_body',) or SHOT != 'exploded' and n in ('2_body_with_lugs', '3_body', '4_window_frame', '5_front'): continue
+    if SHOT != 'film' and ((n == 'bonded_body') == (SHOT == 'exploded') and n in ('bonded_body',) or SHOT != 'exploded' and n in ('2_body_with_lugs', '3_body', '4_window_frame', '5_front')): continue
     o = part(n, M[m], watch)
     if n == 'display_picture': planar_uv(o, 27, 27, 3.0)
     if n == 'mask': planar_uv(o, 34.7, 38.7, 0)
@@ -207,6 +207,7 @@ if SHOT == 'unreal':                                          # one real-size mo
             uv = me.uv_layers.new(name='UVMap'); nl = len(me.loops); co = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3); vi = np.empty(nl, int); me.loops.foreach_get('vertex_index', vi); pn = np.empty(len(me.polygons) * 3); me.polygons.foreach_get('normal', pn); ax = np.repeat(np.abs(pn.reshape(-1, 3)).argmax(1), 3); q = co[vi] / 3.0; out = np.where((ax == 2)[:, None], q[:, [0, 1]], np.where((ax == 0)[:, None], q[:, [1, 2]], q[:, [0, 2]])); uv.data.foreach_set('uv', out.ravel())
     watch.scale = (.01,) * 3; tris = sum(len(o.data.polygons) for o in col.all_objects if o.type == 'MESH')
     [x.select_set(True) for x in col.all_objects]; bpy.ops.export_scene.gltf(filepath=DEST, export_format='GLB', use_selection=True, export_image_format='JPEG', export_image_quality=90, export_tangents=False); print('triangles', tris, 'bytes', pathlib.Path(DEST).stat().st_size); sys.exit()
-AR = {'hero': (3, 2), 'front': (4, 5), 'sim': (4, 5), 'pcb': (1, 1), 'macro': (3, 2), 'exploded': (3, 4), 'back': (3, 2), 'blend': (3, 2)}[SHOT]; sc.render.resolution_x = WIDTH; sc.render.resolution_y = WIDTH * AR[1] // AR[0]; sc.render.resolution_percentage = 100; sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - High Contrast'; sc.view_settings.exposure = {'exploded': .25, 'front': .62, 'sim': .62}.get(SHOT, .42); sc.render.image_settings.file_format = 'PNG'; sc.render.threads_mode = 'AUTO'
-if SHOT == 'blend': bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=DEST, compress=True)
+AR = {'film': (9, 16), 'hero': (3, 2), 'front': (4, 5), 'sim': (4, 5), 'pcb': (1, 1), 'macro': (3, 2), 'exploded': (3, 4), 'back': (3, 2), 'blend': (3, 2)}[SHOT]; sc.render.resolution_x = WIDTH; sc.render.resolution_y = WIDTH * AR[1] // AR[0]; sc.render.resolution_percentage = 100; sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - High Contrast'; sc.view_settings.exposure = {'exploded': .25, 'front': .62, 'sim': .62}.get(SHOT, .42); sc.render.image_settings.file_format = 'PNG'; sc.render.threads_mode = 'AUTO'
+if SHOT == 'film': import film; film.run(globals())
+elif SHOT == 'blend': bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=DEST, compress=True)
 else: sc.render.filepath = DEST; bpy.ops.render.render(write_still=True)
