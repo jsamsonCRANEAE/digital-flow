@@ -5,7 +5,8 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.worksheet.datavalidation import DataValidation
 HERE = pathlib.Path(__file__).parent; ROOT = HERE.parent
-rows = lambda p: list(csv.DictReader(open(ROOT / p, newline='')))
+def rows(p):
+    r = list(csv.DictReader(open(ROOT / p, newline=''))); assert all(None not in x and None not in x.values() for x in r), p + ': a row has the wrong number of columns'; return r
 num = lambda s: float(re.search(r'[\d.]+', str(s)).group()) if re.search(r'\d', str(s or '')) else None
 STAGES = ['1 On your desk', '2 Plastic case', '3 Your own board', '4 Steel case', '5 Finished watch']
 buy = []                                                                                            # stage, item, exactly what, how many to buy, price each, seller, link, is the price seen, check this first

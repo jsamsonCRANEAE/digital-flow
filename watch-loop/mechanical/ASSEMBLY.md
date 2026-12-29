@@ -1,10 +1,10 @@
 # Building the case, from flat parts to a sealed watch
 
-For a first-time builder with a drill press, a rotary tool, hand tools and a 3D printer. **Nobody has built this yet.** Sizes come from the model, times are guesses, and glue times come from 3M's data sheet for DP420NS. Sheet numbers mean `cad/drawings/`.
+For a first-time builder with a drill press, a rotary tool, hand tools and a 3D printer. **Nobody has built this yet.** Sizes come from the model, times are guesses, and glue times come from 3M's data sheet for DP420NS. Sheet numbers mean the drawings in `00_all_sheets.pdf`. This guide sits in the folder `4-steel-case` of the build pack: the cutting files are in `cut`, the printed helpers in `print-helpers`, and the plastic case in `2-print-in-plastic`.
 
 ## Read this first
 
-- **Work from the changed model.** The first drawing could not be built: see `rules.csv` for each reason. The drawings, order files and prints here have the changes. They are all made from `cad/watch.py`.
+- **Use only the files in this pack.** The drawings, cutting files and prints all come from one model, so they agree.
 - **Two sizes are not proven.** The ring magnet was seen in one shop's listing (first4magnets.com 19263) but not opened, and a flat 1.5 mm glass has to be cut by you. Sort out the magnet before you make the knob. Start with the acrylic window.
 - **Allow about 27 hours of work over two to three weeks.** Most of the waiting is glue and paint.
 - **It will probably leak the first time.** That is why you test it empty.
@@ -18,7 +18,7 @@ For a first-time builder with a drill press, a rotary tool, hand tools and a 3D 
 
 ## Print it in plastic first
 
-`print/plastic_*.stl` is the whole case for a 3D printer: body in one piece (face down), back, window frame, panel, porthole and knob. Fit the real display, cell, knob and a paper copy of the board in it before you buy any steel. It costs a few dollars and finds the same mistakes. `print/make_plastic.py` writes the files from the model.
+The folder `2-print-in-plastic` holds the whole case for a 3D printer: body in one piece (face down, with supports under the lugs), back, window frame, panel, porthole, knob and sleeve. Fit the real display, cell, knob and a paper copy of the board in it before you buy any steel. It costs little and finds the same mistakes. The steps are in stage 2 of the build book.
 
 ## Practise on scrap first
 
@@ -31,10 +31,10 @@ For a first-time builder with a drill press, a rotary tool, hand tools and a 3D 
 ## Before the plates arrive
 
 1. **Buy one display and lay it on a print of sheet 11 and of the board.** Measure its outline, thickness and ribbon. The case assumes 31.8 x 37.32 x 1.0 and a ribbon 14.3 long, 14.0 to 14.6. If yours differs by more than 0.2 in outline, or the ribbon is outside that, stop and change the model.
-2. **Order the plates.** Use `order/order.csv`: file, material, thickness, how many, tapping. Units are millimetres. Choose no finish for all.
+2. **Order the plates.** Use `cut/order.csv`: file, material, thickness, how many, tapping. Units are millimetres. Choose no finish for all.
    - The lug plate is ordered **without** its six screw holes, two of them. The holes are 1.66 in 4.75 steel, and the cutter asks for at least half the thickness. You drill them in step 4 through the drill guide.
    - If you want to try, upload `2_body_with_lugs` and ask for M2 tapping. If the site accepts it, order one of those and one without holes.
-3. **Print** the eight files in `print/`. The knob in resin, the cell ring one line wide.
+3. **Print** the eight files in `print-helpers`. The knob in resin, the cell ring one line wide.
 
 ## Steel
 
