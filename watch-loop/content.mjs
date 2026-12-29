@@ -10,16 +10,15 @@ export const IDEAS = [
   ['Rugged e-ink panel for field equipment', [2, 3, 5, 3, 2, 3, 2, 4, 4, 5, 4], 'No', 'Too close to your day job'],
 ];
 export const DAYS = [
-  ['Day 1', 'Order the desk kit, the display first because it ships from China. Send your employer the question below.'],
-  ['Days 2 and 3', 'Print the case in plastic, or have it printed. Six small files.'],
-  ['Days 4 and 5', 'Sand it, paint it putty grey, photograph it in daylight on a wrist.'],
-  ['Day 6', 'Show five people who wear watches the case and the live watch on your phone. Ask what would stop them wearing it, then stay quiet.'],
-  ['Day 7', 'Post a photo and that same question in two groups, after reading their selling rules. First public test.', 1],
-  ['Days 8 to 10', 'As the parts land, wire the desk kit and run the self-test.'],
-  ['Day 11', 'Put the real display behind the printed window, wired to the desk kit. Film a phone setting its alarm by light.'],
-  ['Day 12', 'Post the film. Open ten numbered reservations at $NEED with a small refundable deposit, an honest ship date and the FCC notice. Say plainly that the steel case is not proven yet.', 1],
-  ['Day 13', 'Answer every reply. Ask ten people what would stop them buying.'],
-  ['Day 14', 'Count paid reservations and decide.', 1],
+  ['Day 1', 'Order the desk kit, the display first because it ships from China.'],
+  ['Days 2 and 3', 'Print the case in plastic, or have it printed. Seven small files.'],
+  ['Days 4 and 5', 'Sand it, paint it putty grey, put the strap on, weigh it down with coins.'],
+  ['Day 6', 'Wear it for a whole day. Write down every time it annoyed you.', 1],
+  ['Day 7', 'Hand it to three people who wear watches. Ask what would stop them wearing it, then stay quiet.'],
+  ['Days 8 to 11', 'As the parts land, wire the desk kit and run the self-test.'],
+  ['Day 12', 'Set its alarm by light from your phone, then from a friend’s.'],
+  ['Day 13', 'Put the real display behind the printed window and look at it in sun, in shade and at night.'],
+  ['Day 14', 'Do you still want it on your wrist? If yes, do the paper check and order your board.', 1],
 ];
 export const LADDER = [
   ['Watchy, bare e-ink kit', 59, 69], ['Pebble Round 2', 199, 199], ['Pebble Time 2, steel', 225, 225], ['This watch, at the loop pick', 295, 295, 1], ['This watch, at the price it needs', 'need', 'need', 1], ['Full-metal G-Shock, used', 271, 390], ['Full-metal G-Shock, new', 527, 600],

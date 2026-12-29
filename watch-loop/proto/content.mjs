@@ -2,7 +2,7 @@
 export const SCOPE = [
   ['Hardware', [
     ['Done, on paper', ['Parts chosen by the loop', 'Schematic, board layout and parts list', 'Case model with the new parts inside']],
-    ['First prototype', ['Bench rig on a ready-made board', 'Four of your own boards', 'One finished watch, worn for 30 days']],
+    ['First prototype', ['Bench rig on a ready-made board', 'Four of your own boards', 'A working watch in plastic, worn for 30 days', 'The same watch in steel, if you still want it']],
     ['Final product', ['Second board with the faults fixed', 'Battery door and emissions tests passed', 'A sheet with each watch: its own water, drop and battery results']]]],
   ['Software', [
     ['Done, in simulation', ['Clock, six alarms, snooze, timer, messages', 'Clock changes set years ahead', 'Phone link by light, and the page that sends it', 'Safe screens for cold, heat and a flat cell']],
@@ -24,7 +24,7 @@ export const RISKS = (lost, worst) => [
   ['Half strength does not wake you.', 'I found no trustworthy figure for how strong is enough. Wear the motor for a week before the board is ordered. Full strength is a software change, and costs about ' + lost + ' months of battery.'],
   ['The knob is hard to read through steel.', 'The field is strong enough on paper. A phone’s magnet can swamp it, so the software ignores readings that make no sense. Test through the real plate first.'],
   ['The glass breaks.', 'No maker gives a drop figure. The desk kit has a second display so you can drop one before you promise a watch to anyone.'],
-  ['Labs cost more than the watches earn.', 'That is the gate before stage six.'],
+  ['Labs cost more than the watches earn.', 'That is why nothing in the first six stages depends on selling one.'],
   ['The first board is wrong.', 'Most are. Before ordering, print the board on paper at full size and lay the real display, socket and battery springs on it. The plan still allows an even chance of a second try, and pays for a full second run.'],
 ];
 export const SOURCES = [

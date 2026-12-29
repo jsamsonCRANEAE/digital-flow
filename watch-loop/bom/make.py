@@ -32,7 +32,7 @@ CASE_SKIP = {'Ring magnet': 'bought in stage 1', 'Strap': 'bought in stage 2', '
 for r in rows('mechanical/parts.csv'):
     if not num(r['needed_for_one_watch']) or r['item'] in CASE_SKIP and CASE_SKIP[r['item']]: continue
     note = '; '.join(t.strip() for t in re.split(r'[;]', r['status']) if t.strip() and not re.match(r'(guess|price (seen|a guess)|size seen|check)$', t.strip(), re.I)); note = re.sub(r'^(guess|price seen)[.,]?\s*', '', note, flags=re.I)
-    add(4, r['item'], f"{r['spec']}. Sold as: {r['pack_you_must_buy']}", 1, num(r['pack_price_usd']), r['where_seen'] if r['where_seen'] != '-' else 'Any shop', '', 'price seen' in r['status'], note)
+    add(3 if r['item'].startswith('Very soft foam') else 4, r['item'], f"{r['spec']}. Sold as: {r['pack_you_must_buy']}", 1, num(r['pack_price_usd']), r['where_seen'] if r['where_seen'] != '-' else 'Any shop', '', 'price seen' in r['status'], note)
 for r in rows('mechanical/tools.csv'):
     if 'have' in r['buy_or_have'] and 'must' not in r['buy_or_have'] or '3D printer' in r['tool'] or 'optional, not needed' in r['buy_or_have']: continue                       # already owned, or paid for in stage 2
     if not num(r['price_usd_guess']): r['price_usd_guess'] = re.search(r'guess \$(\d+)', r['buy_or_have']).group(1)

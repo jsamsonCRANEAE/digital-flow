@@ -41,7 +41,7 @@ export const STAGES = [
       ['pl-wear', 'Wear it for a day, weighted', 'Pack it with coins or steel washers and tape more to the outside, about 90 g in all, because the steel one weighs about 110 g without its strap. It is 14.7 mm thick, 18 at the knob and 62 across the lugs, and the lugs do not curve down. Under a cuff, on a bike, at a desk.', '', 'it is too big for you. Changing plastic is cheap, and changing steel is not.'],
     ] },
   ] },
-  { id: 'board', name: 'Your own board', title: 'Stage 3. Your own circuit board', lead: 'Four boards, made and mostly assembled by a factory. About $300 before post and duty. Order them only after the desk watch works and the paper check passes.', blocks: [
+  { id: 'board', name: 'Your own board', title: 'Stage 3. Your own board, and a working watch', lead: 'Four boards, made and mostly assembled by a factory, about $300 before post and duty. One goes into the plastic case, and you wear it for 30 days.', blocks: [
     { k: 'note', t: '<p><b>Why paper first.</b> The ribbon has 1.5 mm to spare and nobody has folded a real one yet. A sheet of paper finds that out for nothing. A wrong board costs about $300 and three weeks.</p>' },
     { k: 'h', t: 'Before you order' }, { k: 'steps', a: [
       ['bo-desk', 'Finish stages 1 and 2', 'Every self-test passed, and the plastic case fits.', '', 'any test still fails. The board copies the same circuit, faults included.'],
@@ -53,7 +53,7 @@ export const STAGES = [
       ['Gerber file', '<code>gerbers.zip</code>'], ['Size', '87 x 72 mm, that is the panel'], ['Layers', '4'], ['Quantity', '5'], ['Delivery format', 'Panel by Customer, 2 columns, 1 row'], ['Thickness', '0.8 mm'], ['Surface finish', 'ENIG'], ['Assembly', 'On, Standard, bottom side, quantity 2'], ['BOM', '<code>bom_jlc.csv</code>'], ['CPL', '<code>cpl_jlc.csv</code>'], ['Confirm parts placement', 'Yes, and not automatically'],
     ] },
     { k: 'steps', a: [
-      ['bo-hand', 'Buy what you solder yourself, and three tools', 'Four VG0832013D motors and four Keystone 110 springs. The programmer STLINK-V3MINIE, because the board from stage 1 can only program itself. A microamp meter if you own none. Two AA cells in a holder with 100 ohm, 10 ohm and 1000 ohm resistors, or a bench supply with a current limit.'],
+      ['bo-hand', 'Buy the rest', 'Four VG0832013D motors and four Keystone 110 springs. The programmer STLINK-V3MINIE, because the board from stage 1 can only program itself. A microamp meter if you own none. Two AA cells in a holder with 100 ohm, 10 ohm and 1000 ohm resistors, or a bench supply with a current limit. And a sheet of very soft foam, 0.8 mm, about $20, for the pads.'],
       ['bo-pay', 'Read the total before you pay', 'I expect about $280 plus post and duty. I could not read their quote page.', '', 'it is over $400. Ask me first.'],
       ['bo-turn', 'Check which way each part faces', 'They e-mail you a placement file after you order. Hold sheet 4 next to it and check both boards. The picture on the order page does not count.', 'every red corner in the same place.', 'one is turned. Answer "No, modification needed" and say which.'],
     ] },
@@ -71,8 +71,25 @@ export const STAGES = [
       { id: 'bsleep', name: 'Current asleep', unit: 'µA', max: 7, how: 'Microamp meter in the plus wire. About 5 expected.' },
       { id: 'bpeak', name: 'Highest current while drawing', unit: 'mA', max: 15, how: 'Only if you have a scope: across the 10 ohm resistor, 0.15 V is 15 mA. Otherwise leave it empty.' },
     ] },
+    { k: 'h', t: 'Now wear it, in plastic' }, { k: 'p', t: 'Your board, display and coin cell go into the plastic case. That is a complete working watch for a fraction of the price of the steel one.' },
+    { k: 'note', t: '<p><b>Keep it away from children.</b> The plastic back has ordinary screws that can fall out, and a swallowed coin cell can kill within hours. If you ever suspect it, get emergency help at once. The plastic watch is not waterproof either.</p>' },
+    { k: 'steps', a: [
+      ['we-print', 'Print the cell ring and the motor spacers', 'They are in folder 2, with sheet 13 to show where they go. Cut the foam pads from sheet 13 too.'],
+      ['we-board', 'Board in, then the ribbon last', 'Follow sheet 17. Empty the display supply first, as above.', 'the watch face, powered from the bench.'],
+      ['we-wires', 'Take every wire off', 'Disconnect the supply, unsolder all wires, and wick pads 1 to 7 flat.', '', 'a supply is still connected. It would charge the coin cell, and a lithium coin cell must never be charged: it can burst.'],
+      ['we-close', 'Cell in, back on', 'Press putty on the motor and close the back once to find the right spacer. Then cell ring, cell with + towards you, two layers of soft foam on the back, six M2 x 6 screws.', 'it does not restart when you tap it.'],
+      ['we-light', 'Cover the small hole in the back with clear tape', 'The phone sets the watch by light, and a printed back is not clear. Hold the phone page over that hole.', 'the right time and your alarm.'],
+      ['we-wear', 'Wear it for 30 days', 'Use its alarm every morning, with a second alarm as backup for the first week. Write down every wrong time and every missed buzz.', 'none of either.'],
+    ] },
+    { k: 'h', t: 'After 30 days' }, { k: 'read', a: [
+      { id: 'missed', name: 'Missed alarms', unit: 'count', max: 0, how: 'One is too many.' }, { id: 'wrong', name: 'Wrong times seen', unit: 'count', max: 0, how: 'Look at your phone whenever you doubt it.' }, { id: 'drift', name: 'Seconds gained or lost in 30 days', unit: 'seconds', min: -10, max: 10, how: 'After it has been set by phone twice, a week or more apart, it learns its own error.' },
+    ] },
+    { k: 'h', t: 'Steel, or not?' }, { k: 'table', head: ['Ask', 'Steel makes sense if'], rows: [
+      ['Did you reach for it?', 'You wore it on most days without telling yourself to'], ['Did it do its job?', 'No missed alarm, no wrong time'], ['Did strangers want it?', 'Five people you do not know asked where to buy one. &ldquo;Nice watch&rdquo; does not count'],
+    ] },
+    { k: 'p', t: 'The first two are enough to build a steel one for yourself. The third is the start of a business. US rules let you build up to five for your own use with no radio test, as long as none is offered for sale: <a href="https://www.law.cornell.edu/cfr/text/47/15.23">47 CFR 15.23</a>.' },
   ] },
-  { id: 'steel', name: 'Steel case', title: 'Stage 4. The steel case, empty', lead: 'About 27 hours of work over two or three weeks, with long waits for glue and paint. You seal it with nothing inside first, because a first try will probably leak.', blocks: [
+  { id: 'steel', name: 'Steel case', title: 'Stage 4. The steel case, empty', lead: 'Only if you still want to wear it after 30 days. About 27 hours of work over two or three weeks, with long waits for glue and paint. You seal it with nothing inside first, because a first try will probably leak.', blocks: [
     { k: 'note', t: '<p><b>What it costs.</b> One watch uses about $125 of case parts, but glue, paint, screws and O-rings come in packs. Expect about $570 the first time and up to $470 of tools if you own none. Later watches need far less.</p>' },
     { cols: [[{ k: 'h', t: 'Cut parts' }, { k: 'csv', src: 'order' }], [{ k: 'h', t: 'Everything else' }, { k: 'csv', src: 'parts' }]] },
     { k: 'h', t: 'Tools' }, { k: 'csv', src: 'tools' },
@@ -94,20 +111,17 @@ export const STAGES = [
       ['st-leak3', 'Leak test, 3 bar', 'In a dry pressure tester, still empty.', 'dry again. Only now may the electronics go in.', 'you are tempted to go higher. The glass is near its limit at 3 bar.'],
     ] },
   ] },
-  { id: 'watch', name: 'Finished watch', title: 'Stage 5. Your watch', lead: 'Put the tested board and display in the tested case, then wear it for 30 days.', blocks: [
+  { id: 'watch', name: 'Finished watch', title: 'Stage 5. Your watch', lead: 'Move the board and display you have worn for a month into the tested case.', blocks: [
     { k: 'steps', a: [
       ['fw-display', 'Display in', 'Blow out the dust, thin tape on the painted border only, lower it from behind on two strips of card.'],
-      ['fw-bench', 'Learn the socket on the bench first', 'Empty the display supply first: power off, 1000 ohm from pad 12 to pad 2 for five seconds. Plug the display into the finished board, close the lever, run its test. Draw a fine pen line across the ribbon at the edge of the socket. Empty the supply again, then unplug it.', 'the watch face, and a line that shows you later when the ribbon is fully in.', 'you have opened that lever 20 times. That is all it is rated for.'],
+      ['fw-out', 'Take the watch out of the plastic case', 'Cell out first, always. Then empty the display supply, open the lever and slide the ribbon out.', '', 'you have opened that lever 20 times. That is all it is rated for.'],
       ['fw-board', 'Board in, then the ribbon last', 'Follow sheet 17. Empty the display supply once more. Foam, then the board parts up, with the ribbon coming up through the notch. Fold it over, slide it into the socket until the pen line meets the edge, and roll the lever down with a toothpick.', 'a loose loop of ribbon. Power it from the bench and check the picture before you go on.', 'you are tempted to plug it in first and swing the board down. There is almost no slack that way, and a tug tears it.'],
       ['fw-spacer', 'Choose the motor spacer', 'Press a ball of putty on the motor, close the back, open it and measure. Fit the printed spacer that is 0.35 mm less.'],
       ['fw-wires', 'Take every wire off', 'Disconnect the supply, unsolder all wires, and wick pads 1 to 7 flat.', 'bare, flat pads. Pad 7 lies right under the cell.', 'a supply is still connected. It would charge the coin cell, and a lithium coin cell must never be charged: it can burst.'],
       ['fw-cell', 'Cell in', 'Nylon ring first, open side to the spring. The + side faces you.', '3 V on test pads 1 and 2 with the back off.', 'it restarts when you tap it. The cell is not held firmly.'],
       ['fw-close', 'Close it', 'New O-ring, thin grease, look for hairs with a loupe, star pattern. Repeat both water tests.'],
       ['fw-drop', 'Before you promise one to anyone, drop one', 'One metre onto a wooden floor, on its face, its edge and its back, with the spare display inside. No maker gives a drop figure for this glass.', 'it still draws a clean face.'],
-      ['fw-wear', 'Wear it for 30 days', 'Use its alarm every morning, with a second alarm as backup for the first week. Write down every wrong time and every missed buzz.', 'none of either.'],
-    ] },
-    { k: 'h', t: 'After 30 days' }, { k: 'read', a: [
-      { id: 'missed', name: 'Missed alarms', unit: 'count', max: 0, how: 'One is too many.' }, { id: 'wrong', name: 'Wrong times seen', unit: 'count', max: 0, how: 'Look at your phone whenever you doubt it.' }, { id: 'drift', name: 'Seconds gained or lost in 30 days', unit: 'seconds', min: -10, max: 10, how: 'After it has been set by phone twice, a week or more apart, it learns its own error.' },
+      ['fw-wear', 'Wear it for a week before you trust it near water', 'Look through the clear back every evening.', 'no mist and no drops inside.'],
     ] },
   ] },
 ];
