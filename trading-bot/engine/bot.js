@@ -18,7 +18,7 @@ export const PRESETS = {
 };
 
 export const LIMITS = {
-  fee: 0.006,          // charged on every buy and every sell
+  fee: 0.008,          // charged on every buy and every sell (Kraken Pro's entry-level taker rate, July 2026)
   minOrder: 10,
   maxPositions: 6,
   stopRanges: 3,       // stop sits 3 normal daily moves under the highest close
@@ -54,6 +54,7 @@ export class Bot {
     this.categoryOf = categoryOf;
     this.hist = {};
     this.research = [];
+    this.only = null;    // optional Set: restrict research to these coins
     this.mood = { ok: false, known: false, gap: 0 };
   }
 
@@ -96,7 +97,7 @@ export class Bot {
       s.prices[sym] = b.c;
       delete s.missing[sym];
     }
-    this.mood = marketMood(this.hist.BTC);
+    this.look(t);
     for (const p of Object.values(s.positions)) {
       const b = bars[p.sym];
       if (!b) {   // a coin that stops trading is assumed to be half gone
@@ -107,11 +108,16 @@ export class Bot {
       const range = atr(this.hist[p.sym]);
       if (range) p.stop = Math.max(p.stop, p.high - range * (this.mood.ok ? LIMITS.stopRanges : LIMITS.stopRangesTight));
     }
-    this.research = rank(Object.fromEntries(Object.entries(this.hist).filter(([sym, h]) => bars[sym] || h.at(-1)?.t >= t - 2 * DAY)), this.categoryOf);
     this.#guard(t);
     s.dayNav = this.nav;
     this.#plan(t);
     this.#record(t);
+  }
+
+  /** Refresh the research. Reads only: it never creates an order. */
+  look(t) {
+    this.mood = marketMood(this.hist.BTC);
+    this.research = rank(Object.fromEntries(Object.entries(this.hist).filter(([sym, h]) => (!this.only || this.only.has(sym)) && h.at(-1)?.t >= t - 2 * DAY)), this.categoryOf);
   }
 
   /** Between closes (live only): fill waiting orders, honour stops, watch the limits. */
@@ -131,6 +137,7 @@ export class Bot {
   /** Fill waiting orders at the given prices. Sells go first so their cash can be used. */
   fill(t, prices) {
     const s = this.s, wait = [];
+    s.t = t;
     for (const o of s.pending.filter(o => o.side === 'sell')) {
       const p = s.positions[o.sym];
       if (!p) continue;
