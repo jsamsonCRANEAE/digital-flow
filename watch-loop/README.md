@@ -54,6 +54,17 @@ Python 3.13, about 30 minutes on four cores:
     node firmware/web/shot.mjs cad/face.pbm
     cd cad && python watch.py && python textures.py && python render.py hero 1920 56 out/renders/hero.png
 
+## Rebuilding the clips
+
+Two short films of the same model. Both are computer animations; no real watch exists. Run from `cad`, after the pictures above. Both need ffmpeg.
+
+| Clip | Look | How | Time on four cores |
+|---|---|---|---|
+| The watch builds itself | Realistic, fully ray traced | `python render.py film 2160 4 FRAMES`, `python film_check.py FRAMES`, `python film_sound.py s.wav`, `bash film_join.sh FRAMES s.wav OUT` | about 4 hours |
+| Three years on one coin cell | Pixel art, 270 dots wide | `python render.py pixel 270 10 PICS`, `python render.py pixel 270 1 MAPS --map`, `PY=python bash pixel_join.sh PICS MAPS OUT` | under an hour |
+
+The pixel clip takes its numbers from `engineer.mjs` and stops if the model no longer says about three years.
+
 `cad/unreal/` holds a true-size model and a scene script for Unreal Engine 5. The script has not been run yet.
 
 Inputs tagged S were read in search results or datasheets on 2026-12-28. Inputs tagged A are guesses. The first version of this business, a mechanical watch, is in this folder's git history.

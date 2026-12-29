@@ -40,6 +40,7 @@ def matrix(d, text, x, y, p, rad=None, ghost=False, fill=0):
 def face():                                                    # the real thing: the firmware's own screen, from ../firmware/web/shot.mjs.
     im = Image.open(T.parent.parent / 'face.pbm').convert('1')
     im.save(T / 'face_200x200.png'); paper(im, 'face_color.png'); paper(Image.new('1', (200, 200), 1), 'blank_color.png')      # the blank one sits behind the live simulator
+def face2(): paper(Image.open(T.parent.parent / 'face2.pbm').convert('1'), 'face2_color.png')      # the same screen a minute later, for pixel.py
 def paper(im, name):
     a = np.asarray(im, float); k = 10; b = zoom(a, k, order=0); g = rnd.standard_normal(b.shape); grain = blur(g, 1.6) * 3.2 + blur(g, .7) * 1.2; b = blur(b, 1.1)
     yy, xx = np.mgrid[0:200 * k, 0:200 * k]; gap = ((xx % k == 0) | (yy % k == 0)) * .035; lin = .032 + b * (.46 - .032); lin = lin * (1 + .03 * grain) - gap * b * .35; col = lin[..., None] * np.array([1.0, .99, .955]); y0, x0 = yy / k, xx / k; film = (x0 > 4) & (x0 < 43) & (y0 > 113) & (y0 < 195); col[film] = col[film] * np.array([1.0, .60, .075]) * 1.25      # an amber film under the glass, seen only through the slot
@@ -67,4 +68,4 @@ def plaster(n=2048):                                           # covers 120 x 12
 
 if __name__ == '__main__':
     import sys
-    for f in (sys.argv[1:] or ['steel', 'face', 'board', 'cell', 'plaster']): globals()[f]()
+    for f in (sys.argv[1:] or ['steel', 'face', 'face2', 'board', 'cell', 'plaster']): globals()[f]()

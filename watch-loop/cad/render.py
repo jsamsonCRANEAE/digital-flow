@@ -1,4 +1,4 @@
-"""Cycles scenes for the watch. python render.py SHOT [width] [samples] [out.png]   SHOT: hero, front, macro, exploded, back, 'film' for the self-building clip (see film.py), or 'blend' to save the scene"""
+"""Cycles scenes for the watch. python render.py SHOT [width] [samples] [out.png]   SHOT: hero, front, macro, exploded, back, 'film' for the self-building clip (see film.py), 'pixel' for the pixel-art clip (see pixel.py), or 'blend' to save the scene"""
 import os, sys, math, pathlib, bpy, bmesh
 from mathutils import Vector, Matrix
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -162,7 +162,7 @@ def world(rgb, power=1.0, top=None):
     g = t.nodes.new('ShaderNodeTexGradient'); m = t.nodes.new('ShaderNodeMapping'); c = t.nodes.new('ShaderNodeTexCoord'); r = t.nodes.new('ShaderNodeValToRGB'); m.inputs['Rotation'].default_value = (0, math.radians(90), 0); m.inputs['Location'].default_value = (.5, 0, 0); m.inputs['Scale'].default_value = (.5, .5, .5); t.links.new(c.outputs['Generated'], m.inputs[0]); t.links.new(m.outputs[0], g.inputs[0]); t.links.new(g.outputs[0], r.inputs[0]); t.links.new(r.outputs[0], b.inputs[0]); r.color_ramp.elements[0].color = (*top, 1); r.color_ramp.elements[1].color = (*rgb, 1)
 def bench():
     me = bpy.data.meshes.new('bench'); me.from_pydata([(-60, -60, 0), (60, -60, 0), (60, 60, 0), (-60, 60, 0)], [], [(0, 1, 2, 3)]); o = bpy.data.objects.new('bench', me); col.objects.link(o); me.materials.append(M['plaster'])
-if SHOT not in ('exploded', 'unreal'):
+if SHOT not in ('exploded', 'unreal', 'pixel'):
     bench(); world((.15, .153, .158), 1.0, (.33, .34, .355))
 if SHOT in ('hero', 'macro', 'front', 'sim', 'blend'): watch.location = (0, 0, .002); strap(watch, 1, 0); strap(watch, -1, 0)
 def flag(name, loc, look, w, h):                                # a black card: gives the steel dark edges to reflect
@@ -207,7 +207,8 @@ if SHOT == 'unreal':                                          # one real-size mo
             uv = me.uv_layers.new(name='UVMap'); nl = len(me.loops); co = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3); vi = np.empty(nl, int); me.loops.foreach_get('vertex_index', vi); pn = np.empty(len(me.polygons) * 3); me.polygons.foreach_get('normal', pn); ax = np.repeat(np.abs(pn.reshape(-1, 3)).argmax(1), 3); q = co[vi] / 3.0; out = np.where((ax == 2)[:, None], q[:, [0, 1]], np.where((ax == 0)[:, None], q[:, [1, 2]], q[:, [0, 2]])); uv.data.foreach_set('uv', out.ravel())
     watch.scale = (.01,) * 3; tris = sum(len(o.data.polygons) for o in col.all_objects if o.type == 'MESH')
     [x.select_set(True) for x in col.all_objects]; bpy.ops.export_scene.gltf(filepath=DEST, export_format='GLB', use_selection=True, export_image_format='JPEG', export_image_quality=90, export_tangents=False); print('triangles', tris, 'bytes', pathlib.Path(DEST).stat().st_size); sys.exit()
-AR = {'film': (9, 16), 'hero': (3, 2), 'front': (4, 5), 'sim': (4, 5), 'pcb': (1, 1), 'macro': (3, 2), 'exploded': (3, 4), 'back': (3, 2), 'blend': (3, 2)}[SHOT]; sc.render.resolution_x = WIDTH; sc.render.resolution_y = WIDTH * AR[1] // AR[0]; sc.render.resolution_percentage = 100; sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - High Contrast'; sc.view_settings.exposure = {'exploded': .25, 'front': .62, 'sim': .62}.get(SHOT, .42); sc.render.image_settings.file_format = 'PNG'; sc.render.threads_mode = 'AUTO'
+AR = {'film': (9, 16), 'pixel': (9, 16), 'hero': (3, 2), 'front': (4, 5), 'sim': (4, 5), 'pcb': (1, 1), 'macro': (3, 2), 'exploded': (3, 4), 'back': (3, 2), 'blend': (3, 2)}[SHOT]; sc.render.resolution_x = WIDTH; sc.render.resolution_y = WIDTH * AR[1] // AR[0]; sc.render.resolution_percentage = 100; sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - High Contrast'; sc.view_settings.exposure = {'exploded': .25, 'front': .62, 'sim': .62}.get(SHOT, .42); sc.render.image_settings.file_format = 'PNG'; sc.render.threads_mode = 'AUTO'
 if SHOT == 'film': import film; film.run(globals())
+elif SHOT == 'pixel': import pixel; pixel.run(globals())
 elif SHOT == 'blend': bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=DEST, compress=True)
 else: sc.render.filepath = DEST; bpy.ops.render.render(write_still=True)
