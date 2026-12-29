@@ -12,9 +12,9 @@ export const RULES = {
 /** Is the whole market friendly? Coins mostly rise and fall with bitcoin, so bitcoin decides. */
 export function marketMood(btc) {
   const avg = btc && sma(btc, RULES.moodDays);
-  if (!avg) return { ok: false, known: false, gap: 0 };
+  if (!avg) return { ok: false, known: false, gap: 0, avg: null, price: btc?.at(-1)?.c ?? null };
   const gap = btc.at(-1).c / avg - 1;
-  return { ok: gap > 0, known: true, gap };
+  return { ok: gap > 0, known: true, gap, avg, price: btc.at(-1).c };
 }
 
 /** Score one coin 0-100 and say, in one plain line, what it would need to be bought. */

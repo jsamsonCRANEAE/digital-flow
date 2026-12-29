@@ -31,8 +31,8 @@ export const LIMITS = {
   keepHistory: 260,
 };
 
-const money = x => (x < 0 ? '-$' : '$') + Math.abs(x).toLocaleString('en-US', { minimumFractionDigits: Math.abs(x) < 100 ? 2 : 0, maximumFractionDigits: Math.abs(x) < 100 ? 2 : 0 });
-const pct = x => `${x < 0 ? '-' : '+'}${Math.abs(x * 100).toFixed(1)}%`;
+const money = x => (x < 0 ? '−$' : '$') + Math.abs(x).toLocaleString('en-US', { minimumFractionDigits: Math.abs(x) < 100 ? 2 : 0, maximumFractionDigits: Math.abs(x) < 100 ? 2 : 0 });
+const pct = x => `${x < 0 ? '−' : '+'}${Math.abs(x * 100).toFixed(1)}%`;
 
 export function newState({ startCash = 1000, goalPct = 0.25, preset = 'balanced', maxTotal = startCash * 1.5 } = {}) {
   if (!(startCash >= 50)) throw new RangeError('Starting cash must be at least $50');
