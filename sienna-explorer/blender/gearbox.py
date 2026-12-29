@@ -640,34 +640,72 @@ E('mount_rear', 'Engine mount, rear', [(arm, 'iron'), (bush, 'rubber'), (flat_r(
   note='Toyota’s parts list for this van holds two rear mounts and does not say which one a van has: a round rubber in a cast housing, 12380-0A031, hung in the bracket 12322-20020 as drawn here, or a can on three legs, 12371-0A020, under a tall bracket, 12321-0A020. In both, Toyota’s drawing shows the seat of the driveshaft bearing in the same casting. A look from below settles it. Shape, place and size are by eye until then.',
   seats={0: [tuple(p + rn * .0100) for p in rl_], 1: plate_r})
 
-# link at the timing end: engine mounting stay No. 2 stands with one foot on the level tab of alternator bracket No. 2; the control rod's bracket is bolted on top of it, and the rod runs from its drum out to the body
+# link at the timing end: engine mounting bracket No. 2 stands on the two posts of the upper mount bracket (lab/casting_rh.py); the control rod's own bracket lies on top, two long bolts go through both into the posts, and the rod runs back to the body.
+# A strap (engine mounting stay No. 2) leads from the block down to the level tab of alternator bracket No. 2. Shapes from the dealer's photos of 12316-20020 and 12363-0A040.
 TAB = V(-.2880, .4407 + SLIP, .6650)                                                  # top of the tab, from the bench (lab/brackets.py)
-b_, STY = V(.030, .520, .826), .4422 + SLIP                                           # the eye at the body; middle of the stay, y
-s0, s1, ZS = V(-.1750, STY), V(-.0630, STY), .7700                                    # the two holes in the stay's top, and that face
-a_ = V(-.1190, STY, ZS + .0420)                                                       # middle of the drum
-sy = join(splate(big(CS.batch_hull([disc(.0130, s0, 20), disc(.0130, s1, 20)])), .6290, ZS, 'xy', .002), k=.002)
-sy = cut(sy, splate([(-.1560, .6700), (-.1060, .6460), (-.0790, .7080), (-.1430, .7120)], STY - .05, STY + .05, 'xz', .004, -.002), splate([(-.156, STY - .0065), (-.082, STY - .0065), (-.082, STY + .0065), (-.156, STY + .0065)], ZS - .030, ZS + .01, 'xy', .003), k=.002)
-sy = join(sy, srod((-.1300, STY, .6560), (-.0980, STY, .7160), .0060), k=.004)
-strap = [(-.1800, ZS - .012), (-.2230, ZS - .012), (-.2480, ZS - .020), (-.2660, TAB[2] + .010), (-.2760, TAB[2] + .0030), (-.3030, TAB[2] + .0030)]
-sy = join(sy, scyl((-.2020, STY, ZS - .022), (-.2020, STY, ZS - .003), .0125), [srod((p[0], STY + (TAB[1] - STY) * min(1, i / 3), p[1]), (q[0], STY + (TAB[1] - STY) * min(1, (i + 1) / 3), q[1]), .0062) for i, (p, q) in enumerate(zip(strap, strap[1:4]))], splate(big(CS.batch_hull([disc(.0125, TAB[:2], 20), disc(.0100, TAB[:2] + V(.022, 0), 16)])), TAB[2], TAB[2] + .0080, 'xy', .0015), srod((-.1840, STY, .690), (-.2160, STY, ZS - .020), .0050), k=.005)
-sy = thin(cast(sy, .0019, .0003), 3200) - U(box((0, 0, ZS + .05), (2, 2, .1)), box((TAB[0], TAB[1], TAB[2] - .05), (.09, .06, .1)), cyl(TAB - [0, 0, .02], TAB + [0, 0, .03], .0064, n=24), cyl(TAB + [0, 0, .0080], TAB + [0, 0, .06], .0125, n=28), [cyl((*p, ZS - .032), (*p, ZS + .01), .0052, n=20) for p in (s0, s1)])
-rod_d = (b_ - a_) / np.linalg.norm(b_ - a_)
-side_ = V(-rod_d[1], rod_d[0], 0) / math.hypot(*rod_d[:2])
-rod = join(scyl(a_ - [0, .0270, 0], a_ + [0, .0270, 0], .0340, e=.003), scyl(b_ - [0, 0, .0120], b_ + [0, 0, .0120], .0190), [srod(a_ + rod_d * .026 + side_ * s * .0150, b_ - rod_d * .015 + side_ * s * .0110, .0050) for s in (-1, 1)], srod(a_ + rod_d * .026, b_ - rod_d * .014, .0040), k=.006)
-rod = thin(cast(rod, .0018, .0003), 2400) - U(cyl(a_ - [0, .04, 0], a_ + [0, .04, 0], .0270, n=44), cyl(b_ - [0, 0, .03], b_ + [0, 0, .03], .0152, n=36))
-cheek = CS.batch_hull([disc(.0150, (a_[0], a_[2]), 24), CS.square((.050, .004), True).translate((a_[0], ZS + .0020))])
-br = plan(CS.batch_hull([disc(.0140, s0, 20), disc(.0140, s1, 20)]), ZS, ZS + .0050) + U([ext(cheek, a_[1] + s * .0335 - .0025, a_[1] + s * .0335 + .0025, 'xz') for s in (-1, 1)]) + plan([(a_[0] - .025, a_[1] - .0360), (a_[0] + .025, a_[1] - .0360), (a_[0] + .025, a_[1] + .0360), (a_[0] - .025, a_[1] + .0360)], ZS, ZS + .0050, .004) + cyl((*s1, ZS + .004), (*s1, ZS + .0300), .0120, n=28)
-br -= U([cyl((*p, ZS - .01), (*p, ZS + .05), .0064, n=20) for p in (s0, s1)])
-br = U(br, cyl(a_ - [0, .0400, 0], a_ + [0, .0400, 0], .0060, n=20), hexhead(a_ - [0, .0360, 0], (0, -1, 0), .017), hexhead(a_ + [0, .0360, 0], (0, 1, 0), .017, stud=.004))
-web = [(.0290, .5508), (.0380, .5480), (.0500, .5468), (.0640, .5468)]                  # inner wall of the wheel apron there
-arm_b = CS.batch_hull([disc(.0170, b_[:2], 36), outline([(.0290, .5445), (.0640, .5445), (.0640, .5466), (.0290, .5478)])])
-hang = plan(arm_b, .8078, .8113) + ext(outline(web + [(x, y - .0030) for x, y in web[::-1]]), .7750, .8113, 'xy') + rev([(0, .8100), (.0115, .8100), (.0100, .8113), (0, .8113)], (*b_[:2], 0), n=28)
-hang -= U(cyl((*b_[:2], .80), (*b_[:2], .83), .0052, n=20), [cyl((x, .53, .7900), (x, .56, .7900), .0045, n=16) for x in (.0430, .0570)])
-gums = U(cyl(a_ - [0, .0272, 0], a_ + [0, .0272, 0], .0272, n=44) - cyl(a_ - [0, .04, 0], a_ + [0, .04, 0], .0115, n=24), cyl(b_ - [0, 0, .0125], b_ + [0, 0, .0125], .0154, n=36) - cyl(b_ - [0, 0, .03], b_ + [0, 0, .03], .0085, n=24))
-bars = U(cyl(a_ - [0, .0310, 0], a_ + [0, .0310, 0], .0118, n=28) - cyl(a_ - [0, .05, 0], a_ + [0, .05, 0], .0062, n=18), cyl(b_ - [0, 0, .0148], b_ + [0, 0, .0148], .0088, n=28) - cyl(b_ - [0, 0, .03], b_ + [0, 0, .03], .0052, n=18))
-E('control_rod', 'Upper engine stay and link', [(rod, 'rust'), (sy, 'alu_rough'), (gums, 'rubber'), (bars, 'steel'), (U(br, hang), 'dark_steel')], (.16, .50, .62), src='pho',
-  fn='Limits how far the engine can rock.', note='Toyota calls it the engine moving control rod on engine mounting stay No. 2. Its pictures (RM915E 14-156, A52344; Australian Camry book 14-136, A62388) show the stay as a hollow block with a bent strap. The strap’s level foot goes on the tab of alternator bracket No. 2 with one bolt from above; two more bolts, one of them long, hold the rod’s bracket on the stay’s top, and one goes through the eye at the body. All four get 64 N·m. Sizes are scaled from those slanted pictures, good to 10 mm. They would put the eye at the body up to 60 mm further back; here it stays where the van’s photo shows a rusty bracket below the filler neck, which is judged from its place. A thin bolt (23 N·m) that holds a leg of the bracket and the radio’s condenser is left out: no picture shows what it goes into. The holder on the wheel apron is by eye.',
-  seats={0: [tuple(TAB + [0, 0, .0080])], 1: [(*s0, ZS + .0050), (*s1, ZS + .0300), tuple(b_ + [0, 0, .0148])], 2: [(x, float(np.interp(x, *zip(*web))) - .0030, .7900) for x in (.0430, .0570)]})
+STY, SEAT = .4520, .6391                                                               # middle of the block, y, and the level tops of the posts
+s0, s1, ZS = V(-.1959, STY), V(-.0839, STY), .7705                                    # its two holes, front and rear, and its top face
+a_, b_ = ROD_EYES = V(-.1399, STY, ZS + .0430), V(.0420, .4570, .8260)                           # middle of the big eye, and of the small one at the body: both from the engine bay photo
+cap_ = lambda r: big(CS.batch_hull([disc(r, s0, 32), disc(r, s1, 32)]))
+EARX = V(s0[0] - .0340, STY)                                                          # ear for the bolt of the strap
+sy = splate(cap_(.0125), SEAT, ZS, 'xy', .0012)
+sy = join(sy, meet(splate(big(CS.batch_hull([disc(.0110, EARX, 28), disc(.0110, s0, 28)])), .69, ZS - .0030, 'xy', .0015), splate([(EARX[0] - .0112, ZS), (EARX[0] - .0112, ZS - .0230), (s0[0] - .0100, ZS - .0760), (s0[0], ZS - .0760), (s0[0], ZS)], STY - .02, STY + .02, 'xz', .0030), k=.0015), k=.0050)
+win = lambda d: big(off(outline([(a_[0] - .0415 - d, .7167 + d), (a_[0] + .0415 + d, .7167 + d), (a_[0] + .0090 + d * .6, .6610 - d), (a_[0] - .0090 - d * .6, .6610 - d)]), -.0068).offset(.0068, m3.JoinType.Round, 2., 24))
+sy = cut(sy, splate(win(0), STY - .03, STY + .03, 'xz', .0002), k=.0022)
+sy = cut(sy, splate(big(CS.batch_hull([disc(.0064, (s0[0] + .0205, STY), 24), disc(.0064, (s1[0] - .0205, STY), 24)])), .7225, ZS + .01, 'xy', .0002), k=.0014)          # hollow between the holes, open at the top
+sy = join(sy, [scyl((x, STY + q * .0122, z), (x, STY + q * .0130, z), .0052, None, .0003) for q in (-1, 1) for x, z in ((s0[0] + .001, .7420), (s1[0] - .001, .7420))], k=.0003)          # marks of the ejector pins
+sy = thin(cast(sy, .0011, .00010), 9000) - U(box((0, STY, ZS + .05), (2, .2, .1)), box((0, STY, SEAT - .05), (2, .2, .1)), [cyl((*q, .6), (*q, .8), .0056, n=28) for q in (s0, s1)], box((EARX[0] - .0060, STY, ZS + .0470), (.0290, .06, .1)), cyl((*EARX, .74), (*EARX, .8), .0053, n=24))
+top_ = ZS - .0030                                                                     # the ear lies a little lower than the top face
+path = [(EARX[0] + .0125, STY, top_ + .0015), (EARX[0] - .0105, STY, top_ + .0015), (EARX[0] - .0170, STY - .0020, top_ - .0050), (TAB[0] + .0205, TAB[1] + .0060, TAB[2] + .0120), (TAB[0] + .0145, TAB[1] + .0010, TAB[2] + .0016), (TAB[0] - .0060, TAB[1], TAB[2] + .0016)]
+
+
+unit = lambda v: np.asarray(v, float) / np.linalg.norm(v)
+
+
+def ribbon(p, w, t, d=0.):
+    """A strip of sheet along a line that bends about y only; w its width at each point, t its thickness, d moves it off the line"""
+    p, w = np.asarray(p, float), np.broadcast_to(w, len(p))
+    g = np.diff(p[:, [0, 2]], axis=0)
+    g = np.column_stack([-g[:, 1], g[:, 0]]) / np.linalg.norm(g, axis=1)[:, None]          # square to each run
+    n = np.array([g[0], *[(a + b) / max(1 + a @ b, .6) for a, b in zip(g, g[1:])], g[-1]])          # and at each bend, long enough to keep the sheet's thickness
+    q = [np.array([(x + s * m[0], y + e * v / 2, z + s * m[1]) for s in (d - t / 2, d + t / 2) for e in (-1, 1)]) for (x, y, z), m, v in zip(p, n, w)]
+    return U([M.hull_points(np.vstack(o)) for o in zip(q, q[1:])])
+
+
+wide = V(.0225, .0225, .0260, .0260, .0230, .0230)
+strap_ = ribbon(path, wide, .0030) + cyl((*EARX, top_), (*EARX, top_ + .0030), .0112, n=36) + cyl(TAB, TAB + V(0, 0, .0031), .0115, n=36).translate([-.0060, 0, 0]) + cyl(TAB, TAB + V(0, 0, .0031), .0115, n=36)
+low_, hi_ = np.array(path[2]), np.array(path[3])
+strap_ += ribbon([(x, y + .0118, z) for x, y, z in (low_ + (hi_ - low_) * .03, low_ + (hi_ - low_) * .97)], .0024, .0100, .0050)          # its folded edge
+mid_, dir_ = (low_ + hi_) / 2, unit(hi_ - low_)
+strap_ -= U(cyl((*EARX, .7), (*EARX, .8), .0053, n=24), cyl(TAB - [0, 0, .02], TAB + [0, 0, .02], .0064, n=24), M.batch_hull([cyl(mid_ + dir_ * s * .0170 + np.cross(dir_, (0, 1, 0)) * -.01, mid_ + dir_ * s * .0170 + np.cross(dir_, (0, 1, 0)) * .01, .0036, n=20) for s in (-1, 1)]))
+screw_ = hexhead(V(*EARX, top_ + .0030), (0, 0, 1), .014) + cyl((*EARX, ZS - .0320), (*EARX, ZS - .0020), .0049, n=20)          # stays in the block when the strap is unscrewed below
+R1, H1, R2, H2 = .0360, .0200, .0260, .0180                                           # the two eyes: radius and half length
+eye = lambda c, d, r, h, w=.0030: turn([(r - w, -h), (r, -h), (r, h), (r - w, h)], c, d, 64)
+gum = lambda c, d, r, h, ri: turn([(ri, -h * .98), (ri + .0040, -h * .90), (ri + (r - ri) * .48, -h * .42), (r - .0030, -h * .30), (r - .0030, h * .30), (ri + (r - ri) * .48, h * .42), (ri + .0040, h * .90), (ri, h * .98)], c, d, 48)
+bush_ = lambda c, d, ro, ri, h: turn([(ri, -h), (ro, -h), (ro, h), (ri, h)], c, d, 32)
+Y, Zu = (0, 1, 0), (0, 0, 1)
+rod_d = unit(b_ - a_)
+bar_ = join(srod(a_ + rod_d * (R1 - .001), b_ - rod_d * (R2 - .001), .0072), scyl(a_ + rod_d * (R1 - .0012), a_ + rod_d * (R1 + .0060), .0120, .0074, .001), scyl(b_ - rod_d * (R2 - .0012), b_ - rod_d * (R2 + .0050), .0110, .0074, .001), k=.0025)          # round bar with its weld beads
+rod = thin(cast(bar_, .0010, .0001), 1800) + eye(a_, Y, R1, H1) + eye(b_, Zu, R2, H2)
+rod -= cyl(a_ - [0, .04, 0], a_ + [0, .04, 0], R1 - .0030, n=64) + cyl(b_ - [0, 0, .04], b_ + [0, 0, .04], R2 - .0030, n=64)
+gums = gum(a_, Y, R1, H1, .0118) + gum(b_, Zu, R2, H2, .0100)
+bars = bush_(a_, Y, .0118, .0062, .0222) + bush_(b_, Zu, .0100, .0052, .0200) + cyl(a_ - [0, .0330, 0], a_ + [0, .0330, 0], .0060, n=24) + hexhead(a_ - [0, .0252, 0], (0, -1, 0), .017) + hexhead(a_ + [0, .0252, 0], (0, 1, 0), .017, stud=.004)
+cheek = off(off(CS.batch_boolean([CS.batch_hull([disc(.0165, (a_[0], a_[2]), 36), outline([(a_[0] - .0310, ZS + .0010), (a_[0] + .0310, ZS + .0010), (a_[0] + .0290, ZS + .0140), (a_[0] - .0290, ZS + .0140)])])], m3.OpType.Add), -.003), .003)
+br = plan(CS.batch_hull([disc(.0135, s0, 32), disc(.0135, s1, 32)]) + CS.square((.0640, .0504), True).translate((float(a_[0]), STY)), ZS, ZS + .0040) + U([ext(cheek, STY + s * .0237 - .0015, STY + s * .0237 + .0015, 'xz') for s in (-1, 1)])          # pressed bracket on top of the block with a cheek on each side of the eye
+br += U([M.batch_hull([box((q[0] + k * .0040, STY, ZS + .0044), (.0120, .0200, .0008)), box((q[0] + k * .0190, STY, ZS + .0044), (.0010, .0460, .0008))]) for q, k in ((s0, 1), (s1, -1))])
+br -= U([cyl((*q, ZS - .01), (*q, ZS + .05), .0056, n=24) for q in (s0, s1)], cyl(a_ - [0, .04, 0], a_ + [0, .04, 0], .0063, n=24))
+web = [(.0200, .5530), (.0290, .5508), (.0380, .5480), (.0500, .5468), (.0640, .5468)]          # inner wall of the wheel apron there
+wy = lambda x: float(np.interp(x, *zip(*web)))
+nose = lambda: CS.batch_hull([disc(.0215, b_[:2], 40), outline([(b_[0] - .0215, .5200), (b_[0] + .0215, .5200), (b_[0] + .0215, wy(.0635) - .0002), (b_[0] - .0215, wy(.0205) - .0002)])]) ^ outline([(-.1, .3), (.1, .3), *[(x, y - .0002) for x, y in web[::-1]], (-.1, .5530)])
+hang = U([plan(nose(), z, z + .0030) for z in (b_[2] - .0232, b_[2] + .0202)]) + ext(outline(web + [(x, y - .0030) for x, y in web[::-1]]), b_[2] - .0560, b_[2] + .0232, 'xy') ^ box((.0420, .5, .80), (.0430, .3, .2))          # a U of thick sheet that reaches in from the wheel apron and holds the small eye between its two plates
+hang += U([M.batch_hull([box((b_[0] + s * .0200, .5380, b_[2] - .0217), (.0030, .0160, .0030)), box((b_[0] + s * .0200, .5440, b_[2] - .0540), (.0030, .0050, .0030)), box((b_[0] + s * .0200, .4900, b_[2] - .0217), (.0030, .0100, .0030))]) for s in (-1, 1)])
+hang -= U(cyl((*b_[:2], .78), (*b_[:2], .87), .0052, n=24), [cyl((x, .53, b_[2] - .0400), (x, .56, b_[2] - .0400), .0045, n=20) for x in (.0330, .0510)])
+lug_ = V(-.0260, .3950, .7610)                                                        # the radio's noise filter on an arm of the bracket, as in the engine bay photo
+arm_ = ribbon([(s1[0] - .0060, STY - .0190, ZS + .0030), (s1[0] + .0150, STY - .0260, ZS + .0030), (lug_[0] - .0140, lug_[1] + .0060, lug_[2] - .0110), (lug_[0] + .0100, lug_[1], lug_[2] - .0110)], .0140, .0020)
+filt = rbox(lug_ + [0, 0, .0010], (.0260, .0170, .0200), .0030, 8) + rbox(lug_ + [.0170, 0, .0030], (.0120, .0120, .0110), .0015, 6)
+E('control_rod', 'Upper engine stay and link', [(rod, 'dark_steel'), (sy, 'alu_rough'), (gums, 'rubber'), (bars + screw_, 'steel'), (br + arm_, 'rust'), (strap_, 'black'), (hang, 'rust'), (filt, 'white')], (.16, .50, .62), src='pho',
+  fn='Limits how far the engine can rock.', note='Toyota calls it the engine moving control rod with bracket, on engine mounting bracket No. 2 and its stay. Block, strap and rod are drawn after the dealer’s photos of 12316-20020 and 12363-0A040. The block stands on the two posts of the upper mount bracket. Where the big eye, its two cheeks, the small eye and the noise filter are comes from the engine bay photo, good to about 15 mm; the height of the block and the 112 mm between its holes from Toyota’s slanted pictures (RM915E 14-156), good to 10 mm. All four 14 mm bolts get 64 N·m, two of them go through bracket and block into the posts. The holder on the wheel apron is by eye; Toyota’s drawing of it, 12313-0A030, is too small to read.',
+  seats={0: [tuple(TAB + [0, 0, .0031])], 1: [(*s0, ZS + .0040), (*s1, ZS + .0040), tuple(b_ + [0, 0, .0232])], 2: [(x, wy(x) - .0030, b_[2] - .0400) for x in (.0330, .0510)]})
 
 # ---- bearing bracket of the right driveshaft ---------------------------------------------------------------------
 # Traced from RM915E 14-152. Three of the block's bosses (y .328 z -.047, y .212 z .035, y .184 z -.047 on its rear side) fit the three holes of the drawing; the plate is drawn as a view square on to that side: y, height along the engine

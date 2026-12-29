@@ -26,7 +26,7 @@ Known faults of the van model, with their cause and cure. Nothing here is hidden
      The return hose from the rack to the reservoir's second nipple is not drawn.
      Our lower arm is held like the Camry's; the bolts of the Sienna's own arm are not shown anywhere we have.
    gearbox mount: the frame drawing shows two holes in the pad on the driver's rail, as built.
-   upper engine mount bracket: 12315-0A010 is a compact casting with three holes and a tab; ours is a wide beam.
+   settled December 29, 2026: the upper engine mount bracket follows the dealer's photos of 12315; see data/drawings.md. Open: what the small ear at its side holds, and the holder of the control rod on the wheel apron (12313-0A030), whose drawing is too small to read.
 
 3. Engine on the bench
    settled by the dealer catalog on December 27, 2026: the starter is the 1.4 kW type 28100-03100, now 28100-74260; the alternator gives 100 A (27060-0A040), pulley 27411-0A020; no exhaust gas recirculation valve is listed.
@@ -34,7 +34,7 @@ Known faults of the van model, with their cause and cure. Nothing here is hidden
    alt_cover: 120 mm wide on a body of 134 mm.
    coolant_pipe: 27 mm from the place Toyota draws.
    inlet_pipe: ends about 20 mm too far back; the engine bay photo shows the clamp of the lower hose just ahead of the engine cover's edge, ours hides under it.
-   settled December 28, 2026: hood and lead of the starter, wire clamp of the alternator, magnet of the idle valve. The stay of the control rod stands on the tab of alternator bracket No. 2 with one bolt, as in Toyota's picture (RM915E 14-156), so the upper mount bracket needs no holes for it.
+   settled December 28, 2026: hood and lead of the starter, wire clamp of the alternator, magnet of the idle valve. The strap of the control rod's block stands on the tab of alternator bracket No. 2 with one bolt, as in Toyota's picture (RM915E 14-156); the block itself stands on the two posts of the upper mount bracket.
    water_outlet: seat of the front bolt.
    dipstick_guide: its clip.
    inlet housing: the thin pipe that nothing is plugged on.

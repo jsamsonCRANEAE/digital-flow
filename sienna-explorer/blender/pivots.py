@@ -64,6 +64,7 @@ def main():
         rear=dict(pivot=[2.60, 0, .330], shock0=ch.SH0, shock1=ch.SH1, spring0=[2.79, .545, .3622], spring1=[2.79, .545, .575]),
         wheel={k: [x, y, ch.WZ] for k, (x, y, s) in ch.CORNERS.items()}, hub=ch.HO,
         gears=dict(top=van(*gb.CK, 200), counter=van(*gb.KS, 200), diff=van(*gb.DF, 99), axis=gb.WAY @ gb.V(0, 1, 0), teeth=dict(front=[39, 71], rear=[37, 85], over=[27, 75], counter=[gb.ND, gb.NV], final=[gb.NR, gb.NG])),
+        rod=[list(p) for p in gb.ROD_EYES],
         jack=dict(mid=[it.JX, it.JY, it.JZ], links=[[list(p), list(q)] for p, q, *_ in it.LK]),
         fan=[[ba.FX_, s * .1755, float(ba.fz_) - lo_] for s in (-1, 1)], abs=ba.ab(0, 0, 0), booster=ba.bv(0), master=[ba.mv(.0), ba.mv(.137)])
     # parts that were moved after they were drawn: their center lines go with them

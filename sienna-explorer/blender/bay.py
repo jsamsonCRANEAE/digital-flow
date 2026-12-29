@@ -335,7 +335,7 @@ K('throttle_hoses', 'Throttle body hoses', [(clear(U([tubing(q, r, b, .023, 20) 
   note='Toyota’s page of the throttle body (ACRM033V2 10-9) shows the three hoses with their clamps, cut off. Where they go is not shown: here one water hose hangs on the heater feed, the other on the thin pipe of the water inlet housing that has its size, and the air goes into the end of the lower intake manifold. All three ways are estimated.',
   seats={0: [k[1][0] for k in wk] + [eport(i)[0] + V(0, 0, .0090) for i in ('water_clamp', 'water_clamp_2', 'air_clamp')]})
 PARTS['throttle_hoses']['ways'] = [unit((-.40, -.85, .35))]
-hb = [(-.1730, .4530, .7750), (-.1960, .4530, .7760), (-.2340, .4426, .7720), (-.2720, .4290, .7580), (-.2920, .4230, .7360), (-.3040, .4200, .7160), (-.3230, .4145, .7030), (-.3440, .4055, .7090), (-.3660, .3810, .7130), (-.3880, .3500, .7240)]
+hb = [(-.0900, .4120, .7210), (-.1180, .4120, .7370), (-.1690, .4125, .7738), (-.2060, .4170, .7930), (-.2300, .4205, .7985), (-.2510, .4235, .7950), (-.2720, .4240, .7820), (-.2870, .4235, .7600), (-.2960, .4220, .7370), (-.3060, .4195, .7160), (-.3230, .4145, .7030), (-.3440, .4055, .7090), (-.3660, .3810, .7130), (-.3880, .3500, .7240)]
 kb = endclamps(hb, .0082, .007)
 K('slim_hose', 'Slim hose beside the upper hose', [(U(tubing(hb, .0082, .0060, n=14), bands(hb, .0082, (.30, .62), 6, .010, 14, .0012)), 'rubber'), (U(kb[0]), 'steel')], (-.12, .30, .92), note='Traced from the photo. Where each end goes is hidden, so its job is not identified.', seats={0: kb[1]})
 O0, OD = eport('water_outlet', (-.01605, .0045, .1419), (0, 1, 0))           # small nipple under the cap

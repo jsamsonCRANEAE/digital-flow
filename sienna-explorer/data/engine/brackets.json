@@ -296,20 +296,20 @@
    "qty": 1,
    "sizes": [],
    "material": "cast aluminum",
-   "about": "Sits at the front of the engine over the timing belt area. Alternator bracket No. 2 is bolted to it with 28 N·m. Toyota’s torque table also names stay No. 2, which carries the control rod, as bolted to it with 64 N·m; its pictures show the bolt of that stay at alternator bracket No. 2 instead. The pump does not bolt to it: that joint is on the lower bracket. It must come off to change the timing belt.",
-   "look": "Sturdy casting across the front face between the two banks. No Toyota page we have draws it; needs an estimate label.",
-   "src": "RM917E 14-2, 14-29; RM915E 03-18, 14-141, 14-156"
+   "about": "Stands across the timing belt on two long studs of the block and one bolt into the tail of the water pump. Its two posts carry engine mounting bracket No. 2 and the bracket of the control rod, held by two long bolts with 64 N·m. Alternator bracket No. 2 shares its front stud, 28 N·m. It must come off to change the timing belt.",
+   "look": "Bare aluminum casting: a plate with a round dish that clears the pump's pulley, a wall with two screwed posts on top, two ribs, three sleeves behind it and a small ear at the side.",
+   "src": "Dealer photos of 12315-0A010 and 12315-20020; RM915E 03-18, 14-141, 14-151, 14-156; RM917E 14-2, 14-29"
   },
   {
    "id": "mount_bracket_upper_bolt",
    "name": "Upper mount bracket bolt",
    "toyota": "Bolt",
-   "qty": 2,
+   "qty": 1,
    "sizes": [],
    "material": "steel",
-   "about": "Hold the upper bracket.",
-   "look": "Flange bolts.",
-   "src": "via search: 1MZ-FE Camry and Highlander manual excerpts, \"2 bolts, nut and mounting bracket\""
+   "about": "Goes through the bracket into the tail of the water pump.",
+   "look": "Long flange bolt.",
+   "src": "RM915E 14-141 shows it below the stud beside the alternator"
   },
   {
    "id": "mount_bracket_upper_nut",
@@ -318,9 +318,9 @@
    "qty": 1,
    "sizes": [],
    "material": "steel",
-   "about": "Holds the upper bracket on a block stud.",
+   "about": "Holds the upper bracket on the rear one of the two long studs. The front one carries the nut of alternator bracket No. 2.",
    "look": "Flange nut.",
-   "src": "via search: 1MZ-FE Camry and Highlander manual excerpts, \"2 bolts, nut and mounting bracket\""
+   "src": "Two studs beside the water pump: RM915E 16-33. via search: 1MZ-FE Camry and Highlander manual excerpts, \"2 bolts, nut and mounting bracket\""
   },
   {
    "id": "mount_bracket_lower",
@@ -650,7 +650,7 @@
    "src": "RM915E 14-164"
   },
   {
-   "do": "With the timing covers off, undo 2 bolts and 1 nut and take off the upper mount bracket",
+   "do": "With the timing covers off, undo the bolt and the nut and pull off the upper mount bracket",
    "pieces": [
     "mount_bracket_upper_bolt",
     "mount_bracket_upper_nut",

@@ -68,7 +68,7 @@
   "exhaust_manifold_r": ["manifold_rh", "cone_rh", "gasket_rh", "manifold_nut", "catalyst_core"],
   "exhaust_manifold_f": ["manifold_lh", "cone_lh", "gasket_lh", "stay_lh", "stay_bolt_ex", "stay_nut"],
   "af_sensors": ["af_shell", "af_gasket", "af_cover_outer", "af_cover_inner", "af_element", "af_heater", "af_insulator", "af_sleeve", "af_grommet", "af_lead"],
-  "mount_upper": ["br_gen_2", "br_gen_2_nut", "br_mount_upper", "br_mount_upper_nut"],
+  "mount_upper": ["br_gen_2", "br_gen_2_nut", "br_mount_upper", "br_mount_upper_nut", "br_mount_upper_bolt"],
   "dipstick": ["dipstick", "dipstick_guide", "guide_oring", "guide_bolt"],
   "thermostat": ["thermostat", "thermostat_gasket", "water_inlet", "inlet_part", "water_inlet_nut", "inlet_pipe", "inlet_pipe_oring", "inlet_pipe_bolt"],
   "inlet_housing": ["inlet_housing", "inlet_housing_bolt", "inlet_housing_nut", "water_inlet_stud"],

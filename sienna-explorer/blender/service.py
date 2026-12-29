@@ -155,7 +155,7 @@ s('intake_lower', 'ratchet 12 x9 *; ratchet nut 12 x2 *', d='U', r=.16, apart=1,
 s('exhaust_manifold_f', 'ratchet nut 14 x6 *; ratchet nut 14 x1 *; ratchet 14 x1 *', d='* -x', r=.08, needs='front_pipe af_sensors')
 s('exhaust_manifold_r', 'ratchet nut 14 x6 *', first=('*', .022), d='E', r=.22, needs='front_pipe af_sensors ps_pump', note='Off its studs, then straight down between the engine and the steering rack.')
 s('af_sensors', 'hand bare x1 *; hand bare x1 *; o2 22 x1 *; o2 22 x1 *', d='U * *1 *2 *3', apart=1, r=.06, self=1)
-s('mount_upper', 'ratchet nut 12 x1 *; ratchet nut 12 x1 *', d='+y', r=.085, needs='control_rod belt_alt timing_cover_u', skip='alternator', note='The fork of the alternator’s bracket sits behind the head of the pivot bolt. Slacken that bolt a few turns, as for the belt, and the fork slides out.')
+s('mount_upper', 'ratchet nut 12 x1 *; ratchet nut 12 x1 *; ratchet 12 x1 *', d='+y', r=.085, needs='control_rod belt_alt timing_cover_u timing_cover_l', skip='alternator', note='The fork of the alternator’s bracket sits behind the head of the pivot bolt. Slacken that bolt a few turns, as for the belt, and the fork slides out.')
 s('mount_front', 'breaker 14 x2 *; breaker 17 x1 *; breaker 14 x2 *', d='W', r=.045, warn='Support the engine first.', note='The big bolt on top gets the 87 N·m. The two bolts into the frame take 52 N·m (38 ft·lbf).')
 s('mount_damper', 'ratchet 14 x2 *; ratchet 12 x2 *', d='-x +z', r=.10)
 s('mount_rear', 'breaker 14 x2 *; ratchet 14 x2 *', d='0,-.5,.87', r=.05, warn='Support the engine first.')

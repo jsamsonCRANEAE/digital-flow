@@ -101,7 +101,7 @@ if ONLY != 'walk':
     s = fresh()
     s.job = dict(next(j for j in s.jobs if j['id'] == 'alt'))
     n = len(s.job_left(dict(next(j for j in s.jobs if j['id'] == 'belt'))))
-    check('the battery comes off first, and the timing belt needs neither axle nor brakes', s.job_left(s.job)[0] == 'battery_cables' and n == 21, f'{n} parts for the belt job')
+    check('the battery comes off first, and the timing belt needs neither axle nor brakes', s.job_left(s.job)[0] == 'battery_cables' and n == 20, f'{n} parts for the belt job')
 
     s = fresh()
     s.now.update(hood=1., doors=1., slides=1., hatch=1., lift=1.)

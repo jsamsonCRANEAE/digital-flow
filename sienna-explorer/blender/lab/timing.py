@@ -3,6 +3,7 @@ Belt path and pulley places from RM917E 14-2, the rear cover traced from RM917E 
 Drawn with cylinder 1 at the top of its compression stroke, so the marks of the three sprockets stand straight up. Frame: the crank frame; seen from the front, +x is on the left."""
 from heads import *
 from fittings import spring_wire
+import casting_rh as C_
 
 asm('timing', 'Timing drive', 'A toothed belt turns both exhaust camshafts at half the speed of the crankshaft and runs the water pump. Two idlers guide it and an oil-filled tensioner keeps it tight.',
     note='Drawn with cylinder 1 at the top of its compression stroke and the marks of all three toothed wheels in line (RM917E 14-2, 14-27).')
@@ -236,8 +237,12 @@ c2 = pan(face2, WALLY, TOP + .0022, splate(poly(max((CS([p]) for p in off(face2,
 c2 -= U([fy([(0, .4), (.0530, .4), (.0530, TOP + .0030), (0, TOP + .0030)], *CAMC[b], 72) for b in (1, -1)])
 c2 += ext(ears2, .4343, .4371) + ext((off(face2, .0014) - off(face2, -.0010)) - add([circ(x, z, .0082, 28) for x, z in EAR2]), WALLY, WALLY + .0026)
 c2 -= U(slot(), TIP_, [cy(x, z, .42, .45, .0034, 18) for x, z in EAR2])
-L('timing_cover_2', 'Upper timing cover', 'timing', [(c2.simplify(3e-5).refine_to_length(.012), 'plastic'), (ext(face2 - off(face2, -.0022), WALLY - .0010, WALLY) - slot(), 'rubber')], ENG, out=(0, .2500, 0), book='timing/cover_2', src='der', fn='Keeps dirt and water off the belt and the camshaft pulleys.',
-  note='Follows the outline and the five screws that Toyota draws on the rear cover, and the two round bulges and dips of RM1088E 14-8. The space between it and the lower cover is filled by the engine mounting bracket. Depth and wall are by eye.')
+eng_ = lambda cs: C_.in_f(cs).mirror((1, 0))
+OPEN = U(ext(eng_(off(C_.RAISED, .0027)), .42, .52), ext(eng_(off(C_.LIP, .0016)), .4297, C_.LIP_Z + .0006), ext(eng_(CS.circle(.0160, 48).translate([float(q) for q in C_.H3])), .4297, .52))          # both covers end at the mounting bracket: they lie on its low rim and stop at the step to its face
+whole = lambda m: max(m.decompose(), key=lambda c: c.volume())
+c2 = whole(c2 - OPEN)
+L('timing_cover_2', 'Upper timing cover', 'timing', [(c2.simplify(3e-5).refine_to_length(.012), 'plastic'), (ext(face2 - off(face2, -.0022), WALLY - .0010, WALLY) - slot() - OPEN, 'rubber')], ENG, out=(0, .2500, 0), book='timing/cover_2', src='der', fn='Keeps dirt and water off the belt and the camshaft pulleys.',
+  note='Follows the outline and the five screws that Toyota draws on the rear cover, and the two round bulges and dips of RM1088E 14-8. The space between it and the lower cover is filled by the engine mounting bracket, and its edge there follows that casting. Depth and wall are by eye.')
 L('timing_cover_2_bolt', 'Upper cover bolt', 'timing', [(screwbolt(.006, .0120, threaded=.0105, n=12), 'dark_steel')], [to_front(x, z, .4371) for x, z in EAR2], out=.2900, thread=(.006, .001, .0090), book='timing/cover_2_bolt', src='est', fn='Five hold the upper cover.', note='The count is from the 3.3 liter engine, 8.5 N·m from the 3.0 liter one. Size by eye.')
 OUT1 = [(.0495 * math.cos(a), .0495 * math.sin(a)) for a in np.radians(np.linspace(140, 372, 40))] + [(.0797, .0470), (.1109, .0673), (.1089, .0920), (.1226, .1195), (.1095, .1300), (.0560, .1300), (.0200, .1240), (-.0480, .1240), (-.0540, .1100), (-.0532, .0924), (-.0400, .0646), (-.0372, .0525)]
 face1 = soft(smooth(OUT1), .0030)
@@ -248,6 +253,7 @@ c1 = pan(face1, .4303, TOP + .0022, disk(0, 0, .0345, TOP - .004, TOP + .0027), 
 c1 += U([box((r * math.sin(q), TOP + .0023, r * math.cos(q)), (.0008, .0010, .0060 if i % 2 == 0 else .0036), rot('y', math.degrees(q))) for r in (.0375,) for i, q in enumerate(np.radians([-15, -10, -5, 0, 5, 10, 15]))])
 c1 -= U(cy(0, 0, .4, .5, .0300, 72), box((-.0450, .4250, -.0205), (.0220, .0300, .0240)),       # hole for the crank, room for its sensor
          [cy(x, z, .42, .44, .0034, 18) for x, z in EAR1], put(cyl((0, 0, .05), (0, 0, .11), .0172, n=40), TC), ext(CS.square([.30, .05]).translate([-.15, .1190]), .42, TOP - .0001), slot())
+c1 = whole(c1 - OPEN)
 L('timing_cover_1', 'Lower timing cover', 'timing', [(c1.simplify(3e-5).refine_to_length(.012), 'plastic')], ENG, out=(0, .2500, 0), book='timing/cover_1', src='der', fn='Shallow pan round the crankshaft. Its scale shows the ignition timing.', note='Its edge follows the wall round the belt on the oil pump, traced from RM1088E 14-23. Depth, bolt count and the scale are by eye.')
 L('timing_cover_1_bolt', 'Lower cover bolt', 'timing', [(screwbolt(.006, .0200, threaded=.0120, n=12), 'dark_steel')], [to_front(x, z, .4333) for x, z in EAR1], out=.2900, thread=(.006, .001, .0085), book='timing/cover_1', src='est', fn='Holds the lower cover to the oil pump.', note='8.5 N·m is Toyota’s. The count is not in the book; two are shown.')
 bx, bz = COVER1[1]

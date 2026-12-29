@@ -527,8 +527,11 @@ apron_r
 0 | Strut tower and inner fender | The strut pushes up into the tower. The battery and the boxes beside it stand on it.
 
 rad_support
-= On this van it is welded from several pressed pieces. Ours is still drawn as one.
-0 | Radiator support | Frame at the very front. It holds radiator, condenser, headlights and the hood latch in line.
+= Pressed pieces, welded together and to the body.
+0 | Upper member | Its arms sweep back behind the headlights. The hood latch hangs in its middle.
+1 | Side panels | They stand beside the radiator. An arm reaches out below each headlight.
+2 | Rail plates | Tie the side panels to the frame rails.
+3 | Lower member | A trough. The radiator stands in two sockets in it.
 
 headliner
 = One molded piece.
@@ -651,11 +654,17 @@ mount_rear
 0 | Arm | Cast iron, bolted to the gearbox.
 
 control_rod
-3 | Bolts and sleeves | Go through the rubber eyes.
-2 | Rubber eyes | One at each end of the rod.
+3.0,3.1 | Cross bolt and sleeve | Go through the big eye and both cheeks.
+3.2 | Rear sleeve | The bolt of the body bracket goes through it.
+3.3,3.4 | Strap screw | Holds the strap on the block.
+2.0 | Big rubber eye | Soft enough to swallow the shake at idle.
+2.1 | Small rubber eye | Lets the rod tilt a little on the body.
 0 | Rod | Stops the top of the engine from rocking back and forth.
-4 | Body bracket | On the strut tower side.
-1 | Engine stay | Cast arm on top of the engine.
+6 | Body bracket | On the inner side of the wheel housing.
+7 | Noise filter | Keeps the crackle of the ignition out of the radio.
+4 | Rod bracket | Holds the big eye between two cheeks.
+5 | Strap | Ties the block to the bracket of the alternator.
+1 | Engine mounting bracket No. 2 | A hollow cast block. Two long bolts go through it into the posts below.
 
 shaft_bracket
 1 | Snap ring | Keeps the bearing in its bore.

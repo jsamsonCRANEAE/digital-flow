@@ -1534,21 +1534,98 @@
    "verdict": "unconfirmed",
    "sizes": [
     {
-     "what": "Room to the lower belt cover; to the water pump pulley; to the pump body",
+     "what": "Bolt below the stud beside the alternator: to the front; down, in the car",
+     "book": "-20.8; -44.5 (+/-2)",
+     "measured": "-21.7; -42.6",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-141, picture A62387, scale .32 mm for a dot of the print at 600 dots per inch"
+    },
+    {
+     "what": "Middle of the dish, from the water pump's shaft",
+     "book": "less than 1 (double circle in the view)",
+     "measured": "0, drawn on it",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-141, picture A62387"
+    },
+    {
+     "what": "Radius of the dish at its foot and of its flat top",
+     "book": "43; 27 (+/-2)",
+     "measured": "44; 27",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "RM915E 14-141, picture A62387"
+    },
+    {
+     "what": "Distance between the two posts, which carry bracket No. 2",
+     "book": "112 (+/-10)",
+     "measured": "112",
+     "unit": "mm",
+     "class": "drawing",
+     "ok": true,
+     "src": "Holes in the top of bracket No. 2, scaled from RM915E 14-156, a slanted view"
+    },
+    {
+     "what": "Room to the timing belt; to the water pump pulley",
      "book": "more than 0",
-     "measured": "0.6; 2.1; touches",
+     "measured": "1.0; 2.4",
+     "unit": "mm",
+     "class": "derived",
+     "ok": true,
+     "src": "Fit only: model part against model part, no outside scale"
+    },
+    {
+     "what": "Weight",
+     "book": "1.1 to 1.5 with its packing",
+     "measured": "0.7",
+     "unit": "kg",
+     "class": "listing",
+     "ok": null,
+     "src": "Shipping weights 2.4 lb (12315-20020) and 3.3 lb (12315-0A010) in the dealer's list"
+    }
+   ],
+   "shape": "Plate, dish, wall with two screwed posts, ribs, sleeves and the small ear follow two dealer photos of this part. In place it stands upright in the car within a degree. It weighs less than the listed weights suggest, so the real walls are likely thicker than ours.",
+   "eye": [
+    "Depth of the ribs and walls",
+    "The curved leg beside the bolt",
+    "What the small ear holds"
+   ],
+   "fix": "",
+   "sign": "2621517/8234918/-69959/95974/406008/108917/221275/534183"
+  },
+  {
+   "id": "br_mount_upper_bolt",
+   "verdict": "unconfirmed",
+   "sizes": [
+    {
+     "what": "Torque",
+     "book": "28",
+     "measured": "28",
+     "unit": "N·m",
+     "class": "toyota",
+     "ok": true,
+     "src": "RM915E 03-18 and 03-22"
+    },
+    {
+     "what": "Sits in its hole: off center; length of thread that holds",
+     "book": "centered; about 1.5 times the thread’s width",
+     "measured": "0; 10.5",
      "unit": "mm",
      "class": "derived",
      "ok": true,
      "src": "Fit only: model part against model part, no outside scale"
     }
    ],
-   "shape": "An estimate from end to end. No page on hand draws this bracket. Toyota’s tables name it: it is bolted to the block, and bracket No. 2 of the alternator is bolted to it. The table on 03-18 also bolts stay No. 2 to it, but three pictures show that stay at the alternator bracket, so there is no hole for it here.",
+   "shape": "One screw shows in Toyota's front view. Its hole is the tapped tail of the water pump body.",
    "eye": [
-    "Whole piece"
+    "Thread and length"
    ],
    "fix": "",
-   "sign": "592516/2193394/-42979/126191/406009/107528/159322/490503"
+   "sign": "39852/258377/-8950/-8950/-62000/8950/8950/7440"
   },
   {
    "id": "br_mount_upper_nut",

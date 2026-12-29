@@ -277,11 +277,15 @@ export const CHASSIS = [
   {
     for: ['mount_left', 'mount_front', 'mount_rear', 'mount_damper', 'control_rod', 'mount_upper', 'subframe'], name: 'What holds the engine', plain: true, dir: [-.9, -.8, .5],
     about: 'When the engine pushes the wheels one way, it wants to turn over the other way. Soft rubber lets it move a little, stiffer rubber and a rod stop it.',
-    role: { mount_left: 'carries the gearbox end.', mount_front: 'carries the front.', mount_rear: 'takes the push when you step on the gas.', mount_damper: 'is a small shock absorber for the engine.', control_rod: 'stops the top of the engine from rocking.', mount_upper: 'is the arm on the engine that the rod holds on to.' },
-    solid: ['mount_left', 'mount_front', 'mount_rear', 'mount_damper', 'control_rod', 'subframe', 'mount_upper'], ghost: ['block', 'head_r', 'head_f', 'oil_pan', 'plenum', 'trans_case', 'trans_end_case'],
+    role: { mount_left: 'carries the gearbox end.', mount_front: 'carries the front.', mount_rear: 'takes the push when you step on the gas.', mount_damper: 'is a small shock absorber for the engine.', control_rod: 'stops the top of the engine from rocking.', mount_upper: 'is the casting on the engine that the rod’s block stands on.' },
+    split: ['control_rod'], solid: ['mount_left', 'mount_front', 'mount_rear', 'mount_damper', 'subframe', 'mount_upper'], ghost: ['block', 'head_r', 'head_f', 'oil_pan', 'plenum', 'trans_case', 'trans_end_case'],
     inputs: [{ k: 'g', type: 'range', name: 'Gas pedal', min: -1, max: 1, v: 0, auto: .8, say: v => v > .05 ? `${Math.round(v * 100)}% gas` : v < -.05 ? 'Reverse, or braking with the engine' : 'Idle' }],
     live: true,
-    pose(r, s, J) { const T = J.gears.top, a = -.035 * s.g + .002 * Math.sin(s.t * 26); for (const q of r.parts.values()) if (q.how === 'ghost' || q.id === 'mount_upper') r.p(q.id).turn(T, RIGHT, a); for (const id of ['mount_left', 'mount_front', 'mount_rear', 'mount_damper', 'control_rod']) r.p(id).turn(T, RIGHT, a * .45); r.glow(r.p('mount_rear'), '#ff9a1f', Math.abs(s.g) * .6); r.glow(r.p('control_rod'), '#ff9a1f', Math.abs(s.g) * .5); },
+    pose(r, s, J) { const T = J.gears.top, a = -.035 * s.g + .002 * Math.sin(s.t * 26); for (const q of r.parts.values()) if (q.how === 'ghost' || q.id === 'mount_upper') r.p(q.id).turn(T, RIGHT, a); for (const id of ['mount_left', 'mount_front', 'mount_rear', 'mount_damper']) r.p(id).turn(T, RIGHT, a * .45);
+      const [E0, E1] = J.rod, E = turned(E0, T, RIGHT, a), R = n => r.p('control_rod', n);          // the engine takes the big eye along, the small one stays on the body
+      for (const n of ['Engine mounting bracket No. 2', 'Strap', 'Strap screw', 'Rod bracket', 'Noise filter', 'Cross bolt and sleeve']) R(n).turn(T, RIGHT, a);
+      for (const n of ['Rod', 'Big rubber eye']) R(n).aim(E0, E1, E, E1);
+      r.glow(r.p('mount_rear'), '#ff9a1f', Math.abs(s.g) * .6); r.glow(R('Rod'), '#ff9a1f', Math.abs(s.g) * .5); },
     tell: s => Math.abs(s.g) < .06 ? 'At idle the rubber only swallows the shake.' : s.g > 0 ? 'Gas: the engine leans back. The rear mount and the rod on top hold it.' : 'The other way round. If a mount is torn, you hear a clunk each time you go from D to R.',
     note: 'The lean is drawn about twice as large as it is.'
   },

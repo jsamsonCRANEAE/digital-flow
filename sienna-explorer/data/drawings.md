@@ -28,18 +28,22 @@ On December 28, 2026 every van part with a number was laid beside the line drawi
 - **Valve body**: the drawing shows the same thing taken apart.
 - **Numbers**: 12380-0A031 and 12371-0A020 are both rear mounts; 12316 is the bracket of the control rod's stay; 12315 is the upper mount bracket.
 
+## Corrected on December 29, 2026
+- **Upper engine mount bracket** (12315-0A010, now 12315-20020): was a wide beam. The dealer's photos of both numbers show a plate with a round dish, a wall with two screwed posts on top, two ribs, three sleeves behind it and a small ear. Its place is proven three ways, good to about 3 mm: Toyota's square front view (RM915E 14-141) draws a double circle round the water pump's shaft and a screw below the stud beside the alternator; that screw falls on the tail of the pump body, whose tapped hole had no known use before; and the photo, laid on this screw and on the two long studs of the block, stands upright in the car within a degree. The line drawing in the catalog looks different and was not followed.
+- **Engine mounting bracket No. 2** (12316-20020) and its strap: a hollow cast block with a triangular window, after four photos. It stands on the two posts. Ours used to hang in the air, held by one screw.
+- **Control rod** (12363-0A040): a round bar between two deep rubber eyes that stand square to each other, after three photos. Both eyes, the two cheeks round the big one and the radio's noise filter are placed by the engine bay photo, good to about 15 mm.
+- **Radiator support** (53201, 53202, 53205, 53281-08010): upper member with arms that sweep back, side panels with an arm below each headlight, rail plates, lower trough. Ours was one piece with a center post that no drawing shows. Forms after the drawings, lengths after what stands around it.
+
 ## Clearly different, to be redrawn
 | Part | What Toyota draws |
 |---|---|
 | Front frame (51100-07010) | platform with four holes for the rear mount on the passenger half; ours stands on the driver's half |
 | Rear engine mount and driveshaft bearing seat | one casting carries both |
-| Upper engine mount bracket (12315) | compact casting, three holes, tab on top |
 | Steering knuckle (43211) | tall arm up to the strut |
 | Exhaust (17410, 17420, 17430) | Not settled. The catalog has three pieces behind the manifolds, ours are four. The drawing of the front pipe cannot be this van's: it has one inlet where the V6 needs two, and it shows a pipe with converter and muffler where the real one ships in a box 31.6 inches long and weighs 6.8 pounds. Sellers of spare parts put a converter between the front pipe and the middle muffler. The three boxes together are too short to reach the rear bumper. Known from a [photo](https://upload.wikimedia.org/wikipedia/commons/f/ff/2001_Toyota_Sienna_LE_rear_3.30.19.jpg): the pipe ends under the bumper on the passenger side |
 | Heat shield (58327) | wide, ribbed across, with a step |
 | Fuel tank (77001) | deep pan with a flange, two round openings on top. It lies across the van: some 37 inches wide, 31 long and 9.5 to 11 deep (box, and the size of a replacement tank). Ours lies lengthwise, 49 by 24 by 7. A tank this wide pushes the exhaust to one side. The same photo shows the fuel door on the driver's side and the tailpipe on the passenger's, so tank and filler stand on the driver's side since December 29, 2026; before, all of it was the other way round |
 | Fuel pump and sender | pump and sender arm are separate pieces |
-| Radiator support (53201) | several pressed pieces |
 | Washer tank (85315) | wide low tank with a tall neck. The engine bay photo, of another Sienna, shows a broad white jar instead, and ours follows the photo |
 | Overflow hose, parking cables | other shapes than ours; the overflow hose is traced from the photo |
 
