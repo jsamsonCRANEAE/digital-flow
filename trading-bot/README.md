@@ -45,6 +45,20 @@ All three are measured against a plain mix: 25% bitcoin and 75% cash, evened out
 
 Since 2024 none of the three beat the plain mix. Risk rules change how bumpy the ride is; they do not create an edge. After 90 days one bot will be ahead, and that will mostly be luck and bet size, not skill.
 
+**The scout** (`engine/scout.js`) searches for new coins once a day. It checks every dollar coin on Kraken, then studies about 25 beyond the busiest: new listings first, then sudden surges, then whichever was studied longest ago, so every coin with some trading gets a turn within about a week. A coin joins the list by one rule, the same as in the tests: being among the 30 that traded the most dollars over the last month. How many coins to allow was checked, not guessed:
+
+| Coins on the list | 2018 to 2023, a year | Since 2024, a year |
+|---|---|---|
+| 20 | 17.1% | 2.5% |
+| **30** | **20.9%** | **2.6%** |
+| 45 | 23.7% | 2.1% |
+| 60 | 22.3% | -6.3% |
+| 100 | 19.5% | -3.8% |
+
+You can veto a coin with `block SOL` and lift it with `unblock SOL`. `profile SOL "..."` stores what it is and any red flags; a profile informs you and never steers the bots.
+
+**Stocks are not included.** Kraken's tokenized stocks were checked as a price source and turned down: at most 500 days of history, many days with fewer than five trades, and false dips that would trip the stops.
+
 It learns in three ways, and none of them can change a rule alone:
 
 1. **A challenger.** One other version, the review team's upgrade, trades its own practice money beside the Balanced bot.

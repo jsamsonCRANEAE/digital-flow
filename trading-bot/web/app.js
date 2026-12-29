@@ -79,7 +79,7 @@ function draw() {
   $('mode').textContent = snap ? Date.now() - snap.updated > 30 * 36e5 ? `Out of date: a daily check was missed. Prices are from ${new Date(snap.updated).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}.` : `Live Kraken prices up to ${new Date(snap.updated).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}. Practice money.` : live
     ? status.progress ?? (status.error ? `Prices delayed: ${status.error}. Last update ${status.lastOk ? new Date(status.lastOk).toLocaleTimeString() : 'none yet'}` : `Live Kraken prices, practice money. ${new Date(status.lastOk).toLocaleTimeString()}`)
     : `Replay of real past prices, practice money. ${date(v.t)}`;
-  drawControls(); drawAsk(v); drawChart(v); drawHolds(v); drawWatch(v); drawJournal(v); drawTrades(v); drawFleet(); drawLearn();
+  drawControls(); drawAsk(v); drawChart(v); drawHolds(v); drawWatch(v); drawJournal(v); drawTrades(v); drawFleet(); drawScout(); drawLearn();
 }
 
 function drawControls() {
@@ -209,7 +209,7 @@ function drawWatch(v) {
   const list = v.research.filter(r => cat === 'all' || r.cat === cat), ok = v.research.filter(r => r.ok).length;
   $('mood').textContent = !v.research.length ? 'Fetching price history.' : `${v.mood.ok ? 'Friendly market' : 'Unfriendly market, so no buying'}: bitcoin is ${Math.abs(v.mood.gap * 100).toFixed(0)}% ${v.mood.gap > 0 ? 'above' : 'below'} its 100-day average. ${ok} of ${plural(v.research.length, 'coin')} ${ok === 1 ? 'passes' : 'pass'} every check.`;
   $('cats').innerHTML = [['all', 'All'], ...Object.entries(CATEGORIES).map(([k, c]) => [k, c.label + (k === 'bitcoin' ? '' : 's')])].filter(([k]) => k === 'all' || v.research.some(r => r.cat === k)).map(([k, l]) => `<button type="button" data-cat="${k}" aria-pressed="${k === cat}">${l}</button>`).join('');
-  $('watch').innerHTML = list.slice(0, more ? 99 : 7).map(r => `<div class="coin${r.ok ? ' yes' : ''}"><span><strong>${esc(r.sym)}</strong><span class="tag">${price(r.price)}${r.month === null ? '' : `, ${pct(r.month, 0)} in 30 days`}</span></span><span class="meter" title="Score ${r.score} of 100"><i style="width:${r.score}%"></i></span><b>${r.score}</b><p>${esc(r.why)}</p></div>`).join('') + (list.length > 7 ? `<button type="button" data-more>${more ? 'Show fewer' : `Show all ${list.length}`}</button>` : '');
+  $('watch').innerHTML = list.slice(0, more ? 99 : 7).map(r => `<div class="coin${r.ok ? ' yes' : ''}"><span><strong>${esc(r.sym)}</strong><span class="tag">${price(r.price)}${r.month === null ? '' : `, ${pct(r.month, 0)} in 30 days`}</span></span><span class="meter" title="Score ${r.score} of 100"><i style="width:${r.score}%"></i></span><b>${r.score}</b><p>${esc(r.why)}</p>${snap?.profiles?.[r.sym] ? `<p class="about">${esc(snap.profiles[r.sym].text)}</p>` : ''}</div>`).join('') + (list.length > 7 ? `<button type="button" data-more>${more ? 'Show fewer' : `Show all ${list.length}`}</button>` : '');
 }
 
 const TRADES = ['buy', 'win', 'loss', 'skip'];
@@ -251,6 +251,20 @@ function drawProof(r, exam) {
     <div><h3>How it was tested</h3><p>Each run lasted up to a year, and the owner refused more cash every time. Coins were the 30 busiest on Binance at that moment, including ones that later died. Every order paid a ${(r.fee * 100).toFixed(1)}% fee and a slightly worse price. The buying and selling rules were written before the prices were seen and have not changed. An audit found no peeking at the future, and in 2018 to 2023 the bot beat random coin picks. Outside the 2020 to 2021 boom, there was no clear evidence of skill. The runs overlap, so they are far fewer than ${n} independent tests.</p>
       <p>The replay uses a hand-picked list of coins, which reached the goal in ${list.goal} of ${list.runs}. That flatters it: those coins were picked knowing they survived.</p></div></div>`;
   box.hidden = false;
+}
+
+/** What the daily search across the whole exchange turned up. */
+function drawScout() {
+  const s = snap?.scout;
+  $('scout').hidden = !s;
+  if (!s) return;
+  const big = x => x === null ? '–' : x >= 1e6 ? `$${(x / 1e6).toFixed(1)}M` : `$${Math.round(x / 1e3)}K`;
+  $('scoutLead').textContent = `Each day it checks every dollar coin on Kraken (${s.total} at the last look) and studies about 25 beyond the busiest. A coin joins the bots' list once it is among the 30 most traded of the month${s.bar ? `, now about ${big(s.bar)} a day` : ''}. Nobody can talk it onto the list. In tests since 2024, letting in 60 coins turned a small gain into a loss.`;
+  const row = (x, tag, text) => `<div class="near"><strong>${esc(x.sym)}</strong><b>${tag}</b><p>${text}</p></div>`;
+  $('roster').innerHTML = s.joined.map(x => row(x, 'Joined', `${big(x.dollars)} a day. ${esc(x.why)}.`)).join('') + s.left.map(x => row({ sym: x }, 'Left', 'No longer among the 30 most traded.')).join('')
+    + s.fresh.map(x => row(x, 'New on Kraken', `${esc(x.why)}.`)).join('') + s.surges.map(x => row(x, 'Sudden surge', `Trading at least three times its usual. ${esc(x.why)}.`)).join('')
+    + (snap.blocked?.length ? `<p class="fine">Blocked by you: ${esc(snap.blocked.join(', '))}.</p>` : '') || '<p>No changes today.</p>';
+  $('next').innerHTML = s.next.map(x => row(x, `${big(x.dollars)} a day`, `${x.month === null ? '' : `${pct(x.month, 0)} in 30 days. `}${esc(x.why)}.`)).join('') || '<p>Nobody is close.</p>';
 }
 
 /** The three practice bots side by side, with how each risk style did in the tests. */

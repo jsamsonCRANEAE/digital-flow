@@ -5,13 +5,16 @@
 // Three bots run side by side: careful, balanced and bold. Leave the name out and `halt` or `resume` covers all of them;
 // `answer` and `goal` go to the one that is waiting, if only one is.
 //   node server/practice.js note "Title" "What was learned"
+//   node server/practice.js profile SOL "What it is, and any red flags" | block SOL | unblock SOL
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Bot, PRESETS, newState } from '../engine/bot.js';
 import { HURDLES, STUDENTS, gradeCalls, judge, logCalls, reportCard, reviewTrade } from '../engine/learn.js';
 import { DAY } from '../engine/math.js';
-import { busiest } from '../engine/research.js';
+import { busiest, evaluate } from '../engine/research.js';
+import { newMemory, pickScouts, rosterChange } from '../engine/scout.js';
+import { categoryOf } from '../engine/universe.js';
 import { Kraken } from './kraken.js';
 
 export const STUDY_DAYS = 90;
@@ -44,6 +47,7 @@ export class Practice {
       this.#enrol();
     }
     this.d.fleet ??= Object.fromEntries(['careful', 'bold'].map(id => [id, { reviewed: 0, state: sibling(this.d.main, id) }]));
+    this.d.scout ??= { memory: newMemory(), today: null }; this.d.blocked ??= []; this.d.profiles ??= {};
     return this.#wake();
   }
 
@@ -68,14 +72,18 @@ export class Practice {
     await this.feed.loadPairs();
     const tickers = await this.feed.tickers(), held = () => new Set(this.bots.flatMap(b => [...Object.keys(b.s.positions), ...b.s.pending.map(o => o.sym)]));
     // Today's busiest coins may only be used for a close that has just happened. An older one gets the list from the last wake: a coin is often busy because it already jumped.
-    const found = this.feed.candidates(tickers, this.scan), late = Math.floor((now - HOUR) / DAY) * DAY > from;
+    const free = sym => !d.blocked.includes(sym), nearby = new Set(this.feed.candidates(tickers, 2 * this.scan));
+    const again = d.scout.today && Math.floor(d.scout.today.t / DAY) === Math.floor(now / DAY);   // already scouted today: keep today's list
+    const busy = again ? d.list.filter(free) : [...new Set([...this.feed.candidates(tickers, this.scan), ...(d.list ?? []).filter(s => nearby.has(s))])].filter(free);   // one quiet day does not drop a coin; fading away does
+    const scouts = again ? {} : pickScouts({ tickers: Object.fromEntries(Object.entries(tickers).filter(([s]) => free(s))), busy, memory: d.scout.memory, t: now });
+    const found = [...busy, ...Object.keys(scouts)], late = Math.floor((now - HOUR) / DAY) * DAY > from;
     const must = new Set(['BTC', ...held()]), owed = d.calls.filter(c => c.ret === undefined).map(c => c.sym);
     const tracked = [...new Set([...must, ...found, ...(late ? d.list ?? [] : []), ...owed])], hist = {}, closes = {};
     for (const sym of tracked) {
       try { hist[sym] = await this.feed.daily(sym, now); closes[sym] = Object.fromEntries(hist[sym].slice(-60).map(b => [b.t + DAY, b.c])); }
       catch (e) { if (must.has(sym) && this.feed.pairs.has(sym)) throw e; this.log(`skipped ${sym}: ${e.message}`); }   // never guess about a coin we hold
     }
-    const list = busiest(Object.fromEntries(found.concat('BTC').filter(sym => hist[sym]).map(sym => [sym, hist[sym]]))), before = d.list ?? list;   // the same 30-coin rule as the tests
+    const list = again ? busy.filter(sym => hist[sym]) : busiest(Object.fromEntries(found.concat('BTC').filter(sym => hist[sym]).map(sym => [sym, hist[sym]]))), before = (d.list ?? list).filter(free);   // the same 30-coin rule as the tests
     const dayOf = t => Object.fromEntries(Object.entries(hist).flatMap(([k, l]) => { const b = l.find(x => x.t === t); return b ? [[k, b]] : []; }));
     const lastBar = d.main.lastBar ?? Math.floor(now / DAY) * DAY - 2 * DAY;
     for (const b of this.bots) { b.hist = {}; b.warm(Object.fromEntries(Object.entries(hist).map(([k, l]) => [k, l.filter(x => x.t <= lastBar)]))); }
@@ -98,8 +106,19 @@ export class Practice {
       at = until;
     }
     this.#tick(now, Object.fromEntries(Object.entries(tickers).filter(([k]) => hist[k]).map(([k, v]) => [k, v.price])));
-    d.seen = now; d.list = list; d.scanned = found.filter(sym => hist[sym]).length;
+    if (!again) this.#scouted({ now, tickers, scouts, hist, list });
+    d.seen = now; d.list = list; if (!again) d.scanned = found.filter(sym => hist[sym]).length;
     this.#review();
+  }
+
+  /** Write down who joined the trading list, who left, and who is close. */
+  #scouted({ now, tickers, scouts, hist, list }) {
+    const d = this.d, facts = sym => { const r = evaluate(sym, categoryOf(sym), hist[sym] ?? []); return { sym, dollars: r.dollars ?? null, day: tickers[sym]?.dollars ?? null, month: r.month, why: r.why, ok: r.ok }; };
+    const { joined, left } = d.list ? rosterChange(d.list, list) : { joined: [], left: [] }, bar = Math.min(...list.map(s => facts(s).dollars ?? Infinity));
+    const next = Object.keys(hist).filter(s => !list.includes(s) && !d.blocked.includes(s)).map(facts).filter(x => x.dollars).sort((a, b) => b.dollars - a.dollars).slice(0, 6);
+    d.scout.today = { t: now, total: Object.keys(tickers).length, studied: Object.keys(scouts).filter(s => hist[s]).length, covered: Object.keys(d.scout.memory.looked).length, bar: Number.isFinite(bar) ? bar : null,
+      joined: joined.map(facts), left, next, surges: Object.keys(scouts).filter(s => scouts[s] === 'surge' && hist[s]).map(facts).slice(0, 5), fresh: Object.keys(scouts).filter(s => scouts[s] === 'new' && hist[s]).map(facts) };
+    if (joined.length) this.note('scout', `New on the list: ${joined.join(', ')}`, `Now among the 30 busiest coins of the month. ${joined.map(facts).map(x => `${x.sym}: ${x.why.toLowerCase()}`).join('. ')}.${left.length ? ` Off the list: ${left.join(', ')}.` : ''}`);
   }
 
   #tick(t, prices, spans) {
@@ -155,8 +174,22 @@ export class Practice {
 
   /** What the owner asks for happens now, not at the last wake: live up to this minute first, then do it. */
   async command(args) {
-    if (args[0] !== 'note') await this.run();
+    if (!['note', 'profile'].includes(args[0])) await this.run();
     if (args.length) this.act(args);
+  }
+
+  /** The owner's veto over a coin: sold by every bot that holds it, and not bought again. */
+  #block(sym, on) {
+    const d = this.d;
+    if (sym === 'BTC') throw new Error('Bitcoin cannot be blocked: it is how the bots read the market');
+    if (!on) { d.blocked = d.blocked.filter(s => s !== sym); return this.note('scout', `${sym} allowed again`, 'You lifted the block. It can earn its place like any other coin.'); }
+    if (!(sym in d.scout.memory.known)) throw new Error(`${sym || 'That'} is not a dollar coin on Kraken`);
+    if (!d.blocked.includes(sym)) d.blocked.push(sym);
+    for (const { s } of this.bots) {
+      s.pending = s.pending.filter(o => o.sym !== sym);
+      if (s.positions[sym]) s.pending.push({ side: 'sell', sym, why: 'you blocked it' });
+    }
+    this.note('scout', `${sym} blocked`, 'You blocked it. Any bot holding it sells at the next price, and none will buy it.');
   }
 
   /** Which bots an instruction is for. It never guesses between two that are both waiting. */
@@ -175,6 +208,8 @@ export class Practice {
     else if (cmd === 'goal') each(m => m.setGoal(Number(a) / 100));
     else if (cmd === 'halt') each(m => m.halt());
     else if (cmd === 'resume') each(m => m.resume());
+    else if (cmd === 'block' || cmd === 'unblock') this.#block(String(a ?? '').toUpperCase(), cmd === 'block');
+    else if (cmd === 'profile') { if (!a || !b) throw new Error('A profile needs a coin and some text'); this.d.profiles[a.toUpperCase()] = { t: this.now(), text: b }; }
     else if (cmd === 'adopt') this.adopt(a);
     else if (cmd === 'note') { if (!a || !b) throw new Error('A note needs a title and some text'); this.note('claude', a, b); }
     else throw new Error(`Unknown command "${cmd}"`);
@@ -184,7 +219,7 @@ export class Practice {
     const d = this.d;
     return { updated: d.seen, started: d.started, day: d.started ? Math.floor((d.seen - d.started) / DAY) + 1 : 0, days: STUDY_DAYS, scanned: d.scanned, view: this.main.view(),
       bots: this.fleet.map(({ id, name, what, bot }) => ({ id, name, what, view: { ...bot.view(), research: undefined } })),
-      league: this.league(), report: reportCard(d.calls), notes: d.notes.slice(-80), proposal: d.proposal ?? null, adopted: d.adopted };
+      league: this.league(), report: reportCard(d.calls), notes: d.notes.slice(-80), scout: d.scout.today, profiles: d.profiles, blocked: d.blocked, proposal: d.proposal ?? null, adopted: d.adopted };
   }
 
   async save() {
@@ -200,6 +235,7 @@ export class Practice {
     const s = this.snapshot(), day = t => new Date(t).toISOString().slice(0, 10), p = x => x === null ? '–' : `${x < 0 ? '−' : '+'}${Math.abs(x * 100).toFixed(1)}%`;
     return `# Coolhead's notebook\n\nDay ${s.day} of ${s.days}, practice money only. Last look: ${new Date(s.updated).toISOString().slice(0, 16).replace('T', ' ')} UTC.\n\n` +
       `## Three bots, three ways of handling risk\n\n| Bot | How it handles risk | Now | Put in | Simple mix | All bitcoin | Deepest dip | Trades | State |\n|---|---|---|---|---|---|---|---|---|\n${s.bots.map(({ name, what, view: v }) => `| ${name} | ${what} | $${v.equity.toFixed(2)} | $${v.deposits} | $${v.mix?.toFixed(2)} | $${v.bench?.toFixed(2)} | ${(v.worst * 100).toFixed(1)}% | ${v.wins + v.losses} | ${v.phase} |`).join('\n')}\n\nThe simple mix is 25% bitcoin and 75% cash, evened out monthly.\n\n` +
+      `## The scout\n\n${s.scout ? `${s.scout.total} coins checked, ${s.scout.studied} studied closely besides the busiest. On the list today: ${(this.d.list ?? []).join(', ')}.\n\nClosest to joining: ${s.scout.next.map(x => x.sym).join(', ') || 'none'}.` : 'First scouting run pending.'}${s.blocked.length ? ` Blocked by the owner: ${s.blocked.join(', ')}.` : ''}\n\n${Object.entries(s.profiles).map(([k, v]) => `- **${k}** (${day(v.t)}): ${v.text}`).join('\n')}\n\n` +
       `## The challenger\n\nIt runs beside the Balanced bot.\n\n| Version | What it does | Result | Trades | Hurdles cleared |\n|---|---|---|---|---|\n${s.league.map(x => `| ${x.name} | ${x.what} | ${p(x.ret)} | ${x.trades} | ${x.id === 'control' ? '–' : `${x.checks.filter(c => c.ok).length} of ${x.checks.length}`} |`).join('\n')}\n\n` +
       `## Were its verdicts right?\n\n| Verdict | Graded | Waiting | Move in 14 days | Against bitcoin |\n|---|---|---|---|---|\n${s.report.rows.map(r => `| ${r.label} | ${r.graded} | ${r.open} | ${p(r.move)} | ${p(r.edge)} |`).join('\n')}\n\n` +
       `## Notes\n\n${[...this.d.notes].reverse().map(n => `**${day(n.t)}, ${n.title}.** ${n.text}`).join('\n\n') || 'None yet.'}\n`;
@@ -213,9 +249,11 @@ export class Practice {
     }
     if (s.proposal) e.push(`NEEDS ANSWER: wants to adopt "${s.proposal.id}".`);
     if (s.day > STUDY_DAYS) e.push('STUDY OVER: time for the three-month review.');
+    if (s.scout?.joined.length) e.push(`JOINED: ${s.scout.joined.map(x => x.sym).join(', ')}${s.scout.left.length ? ` | LEFT: ${s.scout.left.join(', ')}` : ''}`);
     const since = Math.min(this.now() - 1.1 * DAY, this.woke ?? Infinity);
     return [`Day ${s.day} of ${s.days} | market ${v.mood.ok ? 'friendly' : 'unfriendly'} (${(v.mood.gap * 100).toFixed(1)}%) | ${s.scanned} coins, ${v.research.filter(r => r.ok).length} pass`,
       ...s.bots.map(({ name, view: w }) => `${name.padEnd(9)}$${w.equity.toFixed(2)} of $${w.deposits} | simple mix $${w.mix?.toFixed(2)} | all bitcoin $${w.bench?.toFixed(2)} | ${w.phase} | holding ${w.positions.map(p => `${p.sym} $${p.value.toFixed(0)} (${(p.pnl / p.cost * 100).toFixed(1)}%)`).join(', ') || 'nothing'}`),
+      `Scout: ${s.scout ? `${s.scout.total} coins checked, ${s.scout.studied} studied, ${s.scout.covered} covered so far; next in line ${s.scout.next.map(x => x.sym).join(', ')}; surges ${s.scout.surges.map(x => x.sym).join(', ') || 'none'}; new on Kraken ${s.scout.fresh.map(x => x.sym).join(', ') || 'none'}` : 'not run yet'}`,
       `Versions: ${s.league.map(x => `${x.name} ${(x.ret * 100).toFixed(1)}%/${x.trades}t`).join(', ')}`, `Calls: ${s.report.graded} graded, ${s.report.rows.reduce((a, r) => a + r.open, 0)} waiting`,
       ...s.bots.flatMap(({ name, view: w }) => w.journal.filter(j => j.t > since).map(j => `  ${new Date(j.t).toISOString().slice(5, 16)} ${name}: ${j.text}`)), ...e].join('\n');
   }
