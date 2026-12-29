@@ -16,7 +16,7 @@ enum ParamId : uint32_t {
     pHeard0, pHeard1, pHeard2, pHeard3, pHeard4, pHeard5, pHeard6, pHeard7, pLearned,  // outputs: the result, then progress
     pTouch, pDouble, pWhammy, pEcho, pEchoTime, pEchoRepeats, pEchoSync,   // saved with presets, see kPlay
     pTunerOn, pTunerHz,                     // tuner switch, and the pitch it hears (output)
-    pBurst, pGhost, pGlue, pSwell, pVibrato,   // saved with presets, see kPedal
+    pBurst, pGhost, pGlue, pSwell, pDrift,   // saved with presets, see kPedal
     kParamCount
 };
 constexpr uint32_t kGuitarSlots = 8;
@@ -89,7 +89,7 @@ constexpr ParamDef kParams[kParamCount] = {
     {"ghost", "Ghost", Kind::Percent, 0, 100, 0},
     {"glue", "Glue", Kind::Percent, 0, 100, 0},
     {"swell", "Swell", Kind::Toggle, 0, 1, 0},
-    {"vibrato", "Vibrato", Kind::Toggle, 0, 1, 0},
+    {"vibrato", "Drift", Kind::Toggle, 0, 1, 0},
 };
 
 struct Preset { const char* name; int voice; float v[kPresetParams]; float play[kPlayCount] = {50, 50, 0, 0, 62.5f, 35, 1}; float pedal[kPedalCount] = {}; };
@@ -125,14 +125,14 @@ constexpr Preset kPresets[] = {
     {"Vinyl",              0, {1, 5500,  0, 1, 30, 0, 18, 1, 14, 1, 45,   0,     0,   0, 1, 7,   8,  57,  55,  33,   0,  34,  44, 100}},
     {"Clean",              0, {0, 15000, 0, 0,  0, 0,  0, 0,  0, 0,  0,   0,     0,   0, 1, 7,   8,  57,  55,  33,   0,  34,  44, 100}},
     {"Rockman Standard",   0, {0, 6000,  0, 0, 15, 0, 20, 0, 12, 0, 10,   0,     0,   1, 1, 7,   8,  57,  55,  33,   0,  34,  44, 100}},
-    {"ROCKMAN Riff",       1, {0, 6000,  0, 0, 15, 0, 20, 0, 12, 0, 10,   0,     0,   1, 1, 5,  28,  54,  55,  57,   0,  17,  45, 100}},
-    {"Dream Police",       2, {0, 6000,  0, 0, 15, 0, 20, 0, 12, 0, 10,   0,     0,   1, 1, 7,  27,  63,  55,  23,   0,  31,  40, 100}},
-    {"Lonely Fight",       3, {0, 6000,  0, 0, 15, 0, 20, 0, 12, 0, 10,   0,     0,   1, 1, 7,  12,  57,  55,  25,   0,  55,  45, 100}},
-    {"You Got It",         4, {0, 6000,  0, 0, 15, 0, 20, 0, 12, 0, 10,   0,     0,   1, 1, 7,   4,  59,  55,  26,   0,  48,  44, 100}},
-    {"You Got It Bright",  5, {0, 6000,  0, 0, 15, 0, 20, 0, 12, 0, 10,   0,     0,   1, 1, 7,   4,  59,  55,  26,   0,  48,  44, 100}},
-    {"Little Bit More",    6, {0, 6000,  0, 0, 15, 0, 20, 0, 12, 0, 10,   0,     0,   1, 1, 7,  10,  54,  55,  31,   0,  18,  67, 100}},
-    {"How Many Miles",     7, {0, 6000,  0, 0, 15, 0, 20, 0, 12, 0, 10,   0,     0,   1, 1, 7,   8,  56,  55,  23,   0,  26,  39, 100}},
-    {"Are You Looking Up", 8, {0, 6000,  0, 0, 15, 0, 20, 0, 12, 0, 10,   0,     0,   1, 1, 4,   5,  59,  55,  18,   0,  35,  46, 100}},
+    {"ROCKMAN Riff",       1, {0, 6000,  0, 0, 15, 0, 20, 1, 10, 0, 10,   0,     0,   1, 1, 5,  28,  54,  55,  57,   8,  60,  33, 100}, {50, 50, 0, 0, 62.5f, 35, 1}, {0, 40, 0, 0, 1}},
+    {"Dream Police",       2, {0, 6000,  0, 0, 15, 0, 20, 1, 10, 0, 10,   0,     0,   1, 1, 7,  27,  63,  55,  23,   8,  60,  29, 100}, {50, 50, 0, 0, 62.5f, 35, 1}, {0, 40, 0, 0, 1}},
+    {"Lonely Fight",       3, {0, 6000,  0, 0, 15, 0, 20, 1, 10, 0, 10,   0,     0,   1, 1, 7,  12,  57,  55,  25,   8,  60,  33, 100}, {50, 50, 0, 0, 62.5f, 35, 1}, {0, 40, 0, 0, 1}},
+    {"You Got It",         4, {0, 6000,  0, 0, 15, 0, 20, 1, 10, 0, 10,   0,     0,   1, 1, 7,   4,  59,  55,  26,   8,  60,  32, 100}, {50, 50, 0, 0, 62.5f, 35, 1}, {0, 40, 0, 0, 1}},
+    {"You Got It Bright",  5, {0, 6000,  0, 0, 15, 0, 20, 1, 10, 0, 10,   0,     0,   1, 1, 7,   4,  59,  55,  26,   8,  60,  32, 100}, {50, 50, 0, 0, 62.5f, 35, 1}, {0, 40, 0, 0, 1}},
+    {"Little Bit More",    6, {0, 6000,  0, 0, 15, 0, 20, 1, 10, 0, 10,   0,     0,   1, 1, 7,  10,  54,  55,  31,   8,  60,  49, 100}, {50, 50, 0, 0, 62.5f, 35, 1}, {0, 40, 0, 0, 1}},
+    {"How Many Miles",     7, {0, 6000,  0, 0, 15, 0, 20, 1, 10, 0, 10,   0,     0,   1, 1, 7,   8,  56,  55,  23,   8,  60,  28, 100}, {50, 50, 0, 0, 62.5f, 35, 1}, {0, 40, 0, 0, 1}},
+    {"Are You Looking Up", 8, {0, 6000,  0, 0, 15, 0, 20, 1, 10, 0, 10,   0,     0,   1, 1, 4,   5,  59,  55,  18,   8,  60,  34, 100}, {50, 50, 0, 0, 62.5f, 35, 1}, {0, 40, 0, 0, 1}},
     {"Volume On 10",       0, {0, 6000,  0, 0, 15, 0, 20, 0, 12, 0, 10,   0,  0.2f,   1, 1, 7,  35,  88,  55,  33,   0,  34,  44, 100}},
     {"Tape Vibrato",       0, {0, 6000,  0, 1, 35, 0, 20, 1, 30, 0, 10,   0,     -2.1f,   1, 1, 3,  15,  55,  55,  20,   0,   0,  45, 100}},
     {"Blown Preamp",       0, {1, 5200,  0, 1, 25, 0, 20, 1, 16, 0, 10,   0,     -1.6f,   1, 1, 7,  55,  88,  50,  35,   0,  35,  35, 100}},
@@ -161,7 +161,7 @@ inline lofi::EngineParams toEngine(const float* v, double bpm = 120.0) {
     r.voice = int(v[pVoice] + 0.5f);
     for (uint32_t i = 0; i < kGuitarSlots; ++i) r.guitar[i] = v[pGuitar0 + i];
     r.touch = pc(pTouch); r.twice = pc(pDouble); r.whammy = v[pWhammy]; r.echo = pc(pEcho); r.echoRepeats = pc(pEchoRepeats);
-    r.burst = pc(pBurst); r.ghost = pc(pGhost); r.glue = pc(pGlue); r.swell = on(pSwell) ? 1.f : 0.f; r.vibrato = on(pVibrato) ? 1.f : 0.f;
+    r.burst = pc(pBurst); r.ghost = pc(pGhost); r.glue = pc(pGlue); r.swell = on(pSwell) ? 1.f : 0.f; r.drift = on(pDrift) ? 1.f : 0.f;
     r.echoSec = on(pEchoSync) ? kEchoSteps[echoStep(v[pEchoTime])].beats * float(60.0 / std::max(20.0, bpm)) : 0.001f * echoMs(v[pEchoTime]);
     LagRule lag;
     r.lag = lag.update(v);                                   // the plugin replaces this with its own rule, which remembers

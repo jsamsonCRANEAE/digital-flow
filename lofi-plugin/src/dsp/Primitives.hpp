@@ -19,6 +19,16 @@ inline float gainToDb(float g) { return 20.0f * std::log10(std::max(g, 1e-9f)); 
 inline float clampf(float v, float lo, float hi) { return v < lo ? lo : (v > hi ? hi : v); }
 inline float lerp(float a, float b, float t) { return a + (b - a) * t; }
 
+// Slow random movement around 0, about 1 on average, as fast as `hz`: two one-pole filters on noise.
+struct Drifter {
+    float a = 0, g = 0;
+    void set(double rate, double hz) {
+        const double r = 1.0 - std::exp(-2.0 * kPi * hz / rate);
+        a = float(r); g = float(std::sqrt(3.0 * (2 - r) * (2 - r) * (2 - r) / (r * (2 - 2 * r + r * r))));
+    }
+    float next(float& u, float& v, float noise) const { u += a * (noise * g - u); v += a * (u - v); return v < -2.5f ? -2.5f : v > 2.5f ? 2.5f : v; }     // noise: -1..1
+};
+
 // ---------------------------------------------------------------- smoothing
 
 struct Smooth {

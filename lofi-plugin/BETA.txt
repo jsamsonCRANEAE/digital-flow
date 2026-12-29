@@ -1,4 +1,4 @@
-LOFI FILTER 1.5 BETA - what's new and what to test
+LOFI FILTER 1.6 BETA - what's new and what to test
 ==================================================
 
 Install it as described in INSTALL.txt, replacing any older LofiFilter.vst3.
@@ -8,6 +8,14 @@ ABLETON LIVE
  Plug-In System Folders" > Rescan. If you set a Track Delay of -11 ms for the
  1.1 beta, put it back to 0: Live now lines the track up by itself.
  Automation and mappings made with 1.1 need to be made again. Settings are kept.
+
+NEW IN 1.6
+ - DRIFT replaces VIBRATO: every overtone wanders by itself, the way it was
+   measured on mk.gee's records, instead of the whole guitar swaying.
+ - Full Rig uses it, and so do all the song presets. Each song preset now
+   measures closer to its own song.
+ - Tip: with Drop at 7, play mostly on the D, G and B strings, frets 3 to 10.
+   That's where his notes are.
 
 NEW IN 1.5
  - Full Rig is new: vibrato, more chorus, a faint bowed pad and Ghost. It

@@ -42,7 +42,7 @@ struct RockmanParams {
     float touch = 0.5f;      // 0 evens the playing out, 0.5 leaves it, 1 exaggerates soft and hard
     float twice = 0.5f;      // second-take width: 0 mono, 0.5 as the voice has it, 1 wide
     float echo = 0.0f, echoSec = 0.375f, echoRepeats = 0.35f;
-    float burst = 0.0f, ghost = 0.0f, glue = 0.0f, swell = 0.0f, vibrato = 0.0f;       // Pedals.hpp
+    float burst = 0.0f, ghost = 0.0f, glue = 0.0f, swell = 0.0f, drift = 0.0f;       // Pedals.hpp
     int voice = -1;          // index into kVoices; -1 keeps whatever `voice` was set to by hand
     float guitar[GuitarEar::kSlots] = {};   // correction for the player's guitar: level, then seven tone bands, dB
 };
@@ -59,8 +59,8 @@ public:
         sr = sampleRate;
         os = sr * 8;
         buildLed();
-        burst.prepare(sr); ghost.prepare(sr); glue.prepare(sr); fadeIn.prepare(sr); played.prepare(sr); heard.prepare(sr);
-        for (Smooth* s : {&sBurst, &sGhost, &sGlue, &sSwell, &sVib}) s->prepare(sr, 40.f);
+        burst.prepare(sr); ghost.prepare(sr); glue.prepare(sr); fadeIn.prepare(sr); copies.prepare(sr); played.prepare(sr); heard.prepare(sr);
+        for (Smooth* s : {&sBurst, &sGhost, &sGlue, &sSwell, &sDrift}) s->prepare(sr, 40.f);
         echo.prepare(sr); sTouch.prepare(sr, 40.f); sWide.prepare(sr, 40.f); sBar.prepare(sr / 32, 10.f);
         shape.prepare(sr);                                // before applyVoice(), which sets its fade
         ear.prepare(sr); spread.prepare(sr); finger.prepare(sr); restGate.prepare(sr);
@@ -131,7 +131,7 @@ public:
     }
 
     void reset() {
-        echo.reset(); burst.reset(); ghost.reset(); glue.reset(); fadeIn.reset(); played.reset(); heard.reset(); eN = -60.f;
+        echo.reset(); burst.reset(); ghost.reset(); glue.reset(); fadeIn.reset(); copies.reset(); played.reset(); heard.reset(); eN = -60.f;
         drop.reset(); oct.reset(); over.reset(); spread.reset(); partials.reset(); hold.reset(); pluckPoint.reset(); finger.reset(); restGate.reset(); keyGate.reset(); lfoR = 0;
         for (Biquad* b : {&inHp, &flat1, &pickup, &body, &exBand, &exHp, &exLp, &preLs, &prePk, &preHs, &postLs, &postPk,
                           &postHp, &lp1, &lp2, &bax1, &bax2, &bowHp, &bowLp, &bowNoiseBp, &chIn, &chOut, &chHp,
@@ -154,7 +154,7 @@ public:
         revFbLp.reset(); tiltL.reset(); tiltR.reset();
         dc1 = opamp(0.05f); dc2 = opamp(0.03f);           // start settled: no thump when switched on
         e1 = e2 = -90.f; swell = 0; onF = onS = 0; bowLev = 0; gate = gateEnv = 0; gateHold = 0; onHold = 0;
-        fLfo = 0; lfoV = 0; lfo1 = 0; lfo2 = 0.3; lfo3 = 0.1; lb1 = 0; lb2 = 0.33; lb3 = 0.66; lv = 0; rng = Noise();     // the same take every time playback starts
+        fLfo = 0; lfo1 = 0; lfo2 = 0.3; lfo3 = 0.1; lb1 = 0; lb2 = 0.33; lb3 = 0.66; lv = 0; rng = Noise();     // the same take every time playback starts
     }
 
     void setParams(const RockmanParams& np) { p = np; apply(false); }
@@ -162,7 +162,7 @@ public:
     void snap() {
         for (Smooth* s : {&sSustain, &sDrive, &sTone, &sOver, &sBow, &sChorus, &sSpace, &sMix, &sOn,
                           &m1, &m2, &m3, &m4, &m5, &mGain, &mBias, &mOpen, &sMake, &sGuitar}) s->snap();
-        spread.snap(); shape.start(); echo.snap(); sTouch.snap(); sWide.snap(); sBar.snap(); sBurst.snap(); sGhost.snap(); sGlue.snap(); sSwell.snap(); sVib.snap(); setLow(clampf(1.f - p.drop / 3.f, 0.f, 1.f));
+        spread.snap(); shape.start(); echo.snap(); sTouch.snap(); sWide.snap(); sBar.snap(); sBurst.snap(); sGhost.snap(); sGlue.snap(); sSwell.snap(); sDrift.snap(); setLow(clampf(1.f - p.drop / 3.f, 0.f, 1.f));
         updateEq(); updateStrings(true); tick = 0;
     }
 
@@ -268,9 +268,10 @@ public:
         // ---- tape-ish instability, BBD chorus ----
         lfo1 = wrap(lfo1 + 0.62 / sr); lfo2 = wrap(lfo2 + 6.7 / sr); lfo3 = wrap(lfo3 + 0.33 / sr);
         wobble.push(amp * (1.f - 0.35f * bow));
-        const float vib = sVib.next();                    // 5 times a second, a sixth of a semitone either way at most [M]
-        lfoV = wrap(lfoV + 5.0 / sr);
-        amp = wobble.cubic(sr * (0.0016 + (0.00050 - 0.00050 * vib) * sin1(lfo1) + 0.000035 * sin1(lfo2) + 0.00030 * vib * sin1(lfoV)));
+        amp = wobble.cubic(sr * (0.0016 + 0.00050 * sin1(lfo1) + 0.000035 * sin1(lfo2)));
+        const float dr = sDrift.next();
+        partials.drift = 5.f * dr;                        // cents
+        amp = copies.process(amp, dr);
 
         const float side = spread.process(amp);           // width of the direct sound: side only, so the mono sum is untouched
         const float back = 1.f - voice.front, cb = ch * back;
@@ -342,8 +343,9 @@ private:
     Ghost ghost;
     Glue glue;
     Swell fadeIn;
+    Drift copies;
     PlayMeter played, heard;
-    Smooth sBurst, sGhost, sGlue, sSwell, sVib;
+    Smooth sBurst, sGhost, sGlue, sSwell, sDrift;
     Smooth sTouch, sWide, sBar;
     static constexpr float kTouchRef = -24.f;         // how loud an ordinary note is at the compressor
     float darkSpan = 1.f, eN = -60.f, tNote = 0, barNow = 0;
@@ -362,7 +364,7 @@ private:
     Biquad lowGuitar; float lowNow = 0.f;            // the voices were fitted to a dropped guitar; a really low one needs its low mids back [M]
     Biquad fIn, fOut, fRevLp, fRevHp, fRevMid;
     KeyGate keyGate;
-    double fLfo = 0, lfoR = 0, lfoV = 0;
+    double fLfo = 0, lfoR = 0;
     float fEnv = 0, fPeak = 0, fPeakR = 0, fGate = 0;
     int fHold = 0;
     Tilt tiltL, tiltR;
@@ -443,7 +445,7 @@ private:
         drop.setSemitones(-p.drop);
         sBar.set(p.whammy); partials.setSemitones(barNow - p.drop, p.lag);
         sTouch.set(2.f * p.touch - 1.f); echo.set(p.echo, p.echoSec, p.echoRepeats);
-        sBurst.set(p.burst); sGhost.set(p.ghost); sGlue.set(p.glue); sSwell.set(p.swell); sVib.set(p.vibrato);
+        sBurst.set(p.burst); sGhost.set(p.ghost); sGlue.set(p.glue); sSwell.set(p.swell); sDrift.set(p.drift);
         const float w = 2.f * clampf(p.twice, 0.f, 1.f);
         spread.set(w <= 1.f ? voice.spread * w : lerp(voice.spread, 0.9f, w - 1.f), voice.spreadHz, voice.spreadMs);
         sWide.set(voice.width * (w <= 1.f ? w : 0.5f + 0.5f * w));

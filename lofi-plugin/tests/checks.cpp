@@ -240,22 +240,30 @@ int main() {
         std::snprintf(t, sizeof t, "Drop: low E and G stay apart, %.0f Hz (dB)", sr); check(t, third < -25, third);
         std::snprintf(t, sizeof t, "Drop: a low chord stays clean, %.0f Hz (dB)", sr); check(t, chord < -28, chord);
     }
-    for (double sr : {44100.0, 48000.0, 96000.0}) {                    // Vibrato: how far a held note's pitch swings, in cents
-        const auto swing = [&](float on) {
-            const int n = int(3 * sr); LofiEngine e; std::vector<float> x(size_t(n), 0.f), a(x), b(x);
-            for (int i = 0; i < n; ++i) x[size_t(i)] = .1f * float(std::sin(2 * kPi * 440 * i / sr));
+    for (double sr : {44100.0, 48000.0, 96000.0}) {                    // Drift: every overtone's pitch wanders, and not together
+        const auto wander = [&](float on, double& cents, double& together) {
+            const int n = int(9 * sr); const double f[2] = {440, 1210}, down = std::exp2(-7.0 / 12); LofiEngine e; std::vector<float> x(size_t(n), 0.f), a(x), b(x);
+            for (int i = 0; i < n; ++i) x[size_t(i)] = .05f * float(std::sin(2 * kPi * f[0] * i / sr) + std::sin(2 * kPi * f[1] * i / sr));
             float v[kParamCount]; for (uint32_t i = 0; i < kParamCount; ++i) v[i] = kParams[i].def;
             for (uint32_t i = 0; i < kPresetParams; ++i) v[i] = kPresets[6].v[i];
-            v[pSpace] = v[pChorus] = v[pDrop] = v[pOvertones] = v[pDrive] = 0; v[pVibrato] = on;
+            v[pSpace] = v[pChorus] = v[pOvertones] = v[pDrive] = 0; v[pDrift] = on;
             e.setParams(toEngine(v)); e.prepare(sr); e.setParams(toEngine(v)); e.snap(); e.process(x.data(), x.data(), a.data(), b.data(), uint32_t(n));
-            std::vector<double> up; for (int i = int(.5 * sr); i < n; ++i) if (a[size_t(i - 1)] < 0 && a[size_t(i)] >= 0) up.push_back(i - 1 + double(a[size_t(i - 1)]) / (a[size_t(i - 1)] - a[size_t(i)]));
-            double lo = 1e9, hi = -1e9; for (size_t i = 8; i < up.size(); ++i) { const double c = 1200 * std::log2(8 * sr / (up[i] - up[i - 8]) / 440); lo = std::min(lo, c); hi = std::max(hi, c); }
-            return (hi - lo) / 2;
+            const int hop = int(.05 * sr); std::vector<double> c[2];
+            for (int q = 0; q < 2; ++q) {                              // phase of each partial every 50 ms
+                double last = 0; bool first = true;
+                for (int s0 = int(sr); s0 + 2 * hop < n; s0 += hop) {
+                    double re = 0, im = 0; for (int i = 0; i < 2 * hop; ++i) { const double w = .5 - .5 * std::cos(kPi * i / hop), p = 2 * kPi * f[q] * down * (s0 + i) / sr; re += w * a[size_t(s0 + i)] * std::cos(p); im -= w * a[size_t(s0 + i)] * std::sin(p); }
+                    const double ph = std::atan2(im, re); if (!first) { double d = ph - last; d -= 2 * kPi * std::round(d / (2 * kPi)); c[q].push_back(1200 * std::log2(1 + d / (2 * kPi * .05 * f[q] * down))); } last = ph; first = false;
+                }
+            }
+            double m[2] = {}, s[2] = {}, r = 0; const size_t k = c[0].size(); for (int q = 0; q < 2; ++q) { for (double u : c[q]) m[q] += u / double(k); for (double u : c[q]) s[q] += (u - m[q]) * (u - m[q]) / double(k); }
+            for (size_t i = 0; i < k; ++i) r += (c[0][i] - m[0]) * (c[1][i] - m[1]) / double(k);
+            cents = std::sqrt((s[0] + s[1]) / 2); together = r / std::sqrt(s[0] * s[1]);
         };
-        char t[96];
-        const double off = swing(0), on = swing(1);
-        std::snprintf(t, sizeof t, "Vibrato swings the pitch, %.0f Hz (cents)", sr); check(t, on > 12 && on < 22, on);
-        std::snprintf(t, sizeof t, "pitch stays put without it, %.0f Hz (cents)", sr); check(t, off < 7, off);
+        char t[96]; double off, on, tOff, tOn; wander(0, off, tOff); wander(1, on, tOn);
+        std::snprintf(t, sizeof t, "Drift moves the pitch, %.0f Hz (cents)", sr); check(t, on > off + 1.5 && on < 14, on);
+        std::snprintf(t, sizeof t, "Drift moves overtones apart, %.0f Hz (correlation)", sr); check(t, std::fabs(tOn) < 0.5, tOn);
+        std::snprintf(t, sizeof t, "pitch stays put without it, %.0f Hz (cents)", sr); check(t, off < 4, off);
     }
     {   // the fast maths against the real thing
         double e = 0, sn = 0, at = 0, cb = 0;

@@ -2,7 +2,7 @@
 
 A lofi effect with a second, separate effect called **Rockman**: direct-recorded baritone guitar in the style of mk.gee. It comes as VST3, CLAP and VST2, 64-bit Windows.
 
-**Download the 1.5 beta:** [`dist/LofiFilter-Windows-VST3.zip`](dist/LofiFilter-Windows-VST3.zip). [`BETA.txt`](BETA.txt) says what to test and report. It passes Steinberg's validator and runs in Wine, but hasn't been tried in a real Windows DAW yet.
+**Download the 1.6 beta:** [`dist/LofiFilter-Windows-VST3.zip`](dist/LofiFilter-Windows-VST3.zip). [`BETA.txt`](BETA.txt) says what to test and report. It passes Steinberg's validator and runs in Wine, but hasn't been tried in a real Windows DAW yet.
 
 ![The plugin window](docs/screenshot.png)
 
@@ -39,7 +39,7 @@ The files are not code-signed. If Windows blocks them, open the zip's Properties
 
 **Delay.** With Drop on, Rockman is 8.7 ms late in total (the 1.1 beta was about 12.7). The plugin reports this to the DAW, so recorded tracks stay in time. For live playing, use a small buffer. The reported delay only changes when Drop goes to or from 0 or Rockman is first used, so switching Rockman on and off during a song moves nothing.
 
-**Playing.** Use your fingers, near the neck, with big differences between soft and hard notes. Heavy flatwound strings help.
+**Playing.** Use your fingers, near the neck, with big differences between soft and hard notes. Heavy flatwound strings help. Play higher than you'd expect: with Drop at 7, most of his notes fall between F3 and A4 as you finger them, roughly frets 3 to 10 on the D, G and B strings. Only about a fifth of the time goes to the low strings. (From notes a computer transcribed, so a rough guide.)
 
 ### Rockman controls
 
@@ -52,7 +52,7 @@ The files are not code-signed. If Windows blocks them, open the zip's Properties
 | Overtones | String resonance, notes ringing behind the bridge, and added harmonics |
 | Bowed Pad | A bowed-string layer that follows your playing |
 | Chorus | Stereo bucket-brigade chorus |
-| Vibrato (button) | The chorus pedal's other setting: the whole guitar sways about a sixth of a semitone, five times a second |
+| Drift (button) | Every overtone's pitch wanders a little by itself, as it does on his records. It replaces 1.5's Vibrato, which swayed the whole guitar at once |
 | Space | Gated multi-tap reverb |
 | Mix | Blend with the dry signal |
 
@@ -78,7 +78,7 @@ Four effects from his reported rig that earlier versions didn't have. They start
 | Glue | One compressor over guitar and reverb together, so the room swells up between hits. The volume stays the same |
 | Swell (button) | Takes the pick off each note and fades it in over a quarter of a second, like a volume pedal. Works best when notes are left to ring |
 
-Presets that use them: **Full Rig** (Ghost, with Vibrato and a faint Bowed Pad; before 1.5 it also had Burst 50 and Glue 50), **Blown Room** (mostly Burst), **Backwards** (mostly Ghost) and **Slow Gear** (Swell, with Ghost and Glue).
+Presets that use them: **Full Rig** and the song presets (Ghost, with Drift and a faint Bowed Pad), **Blown Room** (mostly Burst), **Backwards** (mostly Ghost) and **Slow Gear** (Swell, with Ghost and Glue).
 
 Where the ideas come from: [Gearnews](https://www.gearnews.com/the-mk-gee-guitar-tone-perfect-match/) lists a distorted reverb (Rainger Reverb-X) and a micro-looper (Chase Bliss Mood) on photos of his board. Andrew Aged, who plays guitar in his band, [told Guitar World](https://www.guitarworld.com/artists/guitarists/andrew-aged-mkgee-interview) that his own board on that tour had a Mood, a 424-style box used "as a super bright EQ/limiter" and a "Slow Gear-type pedal". They're built from descriptions of what such boxes do, not from their circuits.
 Measured against his records, Ghost brings the sound closer. Burst makes no difference in small amounts, and Glue takes it slightly further away. See "How close" below. Burst, Glue and Swell are there as effects, not as part of the match.
@@ -133,6 +133,23 @@ Every retune tried against it got closer on the songs it was tuned on and no clo
 
 One difference shows on all twelve songs: between 700 and 1100 Hz the plugin fills the gaps between partials more than his records do. The reverb and Drop both add to it. Playing low with Drop at 0 roughly halves it, but the overall score on the unseen songs stays the same.
 
+**What changed in 1.6: Drift**
+
+1.5 found that his guitar moves in pitch, and guessed at a vibrato pedal. 1.6 measured it, by following single overtones through moments where little else plays:
+
+| Pitch movement in cents | Total | 1-2 Hz | 2-3.5 | 3.5-5 | 5-7 | 7-10 | Do overtones move together? |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **His records** | 7.3 | 3.6 | 4.2 | 4.6 | 3.8 | 3.2 | No (0.06) |
+| Rockman Standard | 4.3 | 2.2 | 2.1 | 2.4 | 2.6 | 2.1 | No (0.17) |
+| Vibrato, 1.5 | 10.6 | 3.1 | 4.5 | 8.9 | 9.1 | 4.4 | Often (0.57) |
+| **Drift, 1.6** | 7.1 | 3.1 | 4.0 | 4.0 | 3.9 | 3.5 | |
+
+- Drift was set from this table alone. The network below then put it level with the vibrato, a hair closer (48.2 against 48.5 on one performance; Standard is 52.9).
+- The song presets now use the same recipe. Each is closer to its own song, seven out of seven (54.0 to 49.0 on average). Full Rig is still closer on five of the seven.
+- **Correction:** 1.5 gave 45.5 as the best score a perfect effect could reach. That was too high, because its target had been through the separation step. Without that it's about 28, so there is more left to close than 1.5 said.
+- Most of the clean moments come from three songs, so the table is a good hint and not the last word.
+- Four recordings of real players gain much less than the test guitar does. What they play matters most, and Match My Guitar made no difference when it learned from one part and was judged on another.
+
 **What changed in 1.5: a better judge, and a new Full Rig**
 
 The tests further up compare a handful of measurements. From 1.5 on the main judge is [OpenL3](https://github.com/marl/openl3), an open neural network trained on a large amount of music. Our guitar takes the place of his in the real mix, playing notes transcribed from the record, and the network says how far the record has moved. Only the guitar's own range counts, because most of what sits above 3.3 kHz in the separated guitar is leaked cymbals.
@@ -142,7 +159,7 @@ The tests further up compare a handful of measurements. From 1.5 on the main jud
 | Full Rig, 1.4 | 55.9 | 1 / 10 |
 | Rockman Standard | 52.4 | |
 | **Full Rig, 1.5** | **48.1** | **12 / 0** |
-| A perfect effect (our own sound, transcribed and replayed) | about 45.5 | |
+| A perfect effect (our own sound, transcribed and replayed) | about 28 | |
 
 - **The 1.3 and 1.4 versions of this page said Full Rig was closer than Standard. By this judge it was further away.** The older test agrees that the new one is better than both (1.42, against 1.45 and 1.49; closer than Standard on 10 of 12).
 - What made the difference: Vibrato, more Chorus, a faint Bowed Pad, Ghost, and a little less Space. Each was also tried against a target that doesn't have it, where it made things worse or changed nothing, so none of it is just blurring over mistakes.

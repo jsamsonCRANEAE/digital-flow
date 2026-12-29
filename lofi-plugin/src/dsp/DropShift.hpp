@@ -112,6 +112,7 @@ class DropShifter {
 public:
     float winMs = 165.f, synMs = 6.67f;                     // longest look back, and the short window that sets the delay; set before prepare()
     float midMs = 60.f, shortMs = 25.f;                     // look back while a note is young, so that it never sees the note before
+    float drift = 0.f;                                      // cents each overtone wanders by itself; may change while playing
     float rest = 0.3f;                                      // how much of what fits no partial is kept while strings ring; a pick always passes whole
     float overlap = 3.f;                                    // windows sounding at once: 2, 3 or 4. Fewer cost less
     float pickHz = 0.f, pickQ = 1.4f;                       // the guitar's pickup resonance, 0 = leave it where the shift puts it
@@ -123,7 +124,7 @@ public:
         N = 256; while (N < L - L / 16) N <<= 1;
         const int V = std::max(2, std::min(4, int(overlap + 0.5f)));
         H = std::max(8, int(sr * synMs * 0.001 / V + 0.5)); H += (V * H) & 1; M = V * H; mc = N - M / 2;
-        fft.init(N); bins = N / 2 + 1;
+        fft.init(N); bins = N / 2 + 1; wander.set(sr / H, 6.0);
         ring.assign(size_t(N), 0.f); fr.assign(size_t(N), 0.f); ola.assign(size_t(M), 0.f);
         std::vector<float> wave(size_t(N), 0.f), re[2], im[2];
         for (auto* v : {&re[0], &re[1], &im[0], &im[1]}) v->assign(size_t(bins), 0.f);
@@ -170,7 +171,7 @@ public:
         coil.reset();
         for (auto* v : {&ring, &ola}) std::fill(v->begin(), v->end(), 0.f);
         w = 0; t = 0; nOld = 0; warm = 0; asleep = true; fresh = false; since = 1 << 28; hold = 0; fast = slow = l1 = l2 = 0;
-        restNow = 1.f; leftSlow = 0.f; struck = 0.f; quietFor = 1e9f;
+        rnd = Noise(); restNow = 1.f; leftSlow = 0.f; struck = 0.f; quietFor = 1e9f;
         engage.y = engage.target;
     }
     int latency() const { return M; }
@@ -202,7 +203,7 @@ public:
 private:
     static constexpr int kSpan = 96, kOver = 32, kRow = 2 * kSpan + 1, kMost = 64;
     static constexpr float kFloor = 2.512e-8f;                 // partials 76 dB under the loudest are noise
-    struct Partial { float f = 0, re = 0, im = 0, amp = 0, before = 0, turn = 0; int k = 0; bool set = false, on = false, drawn = false; };   // turn: output phase minus input phase
+    struct Partial { float f = 0, re = 0, im = 0, amp = 0, before = 0, turn = 0, w1 = 0, w2 = 0; int k = 0; bool set = false, on = false, drawn = false; };   // turn: output phase minus input phase
     double sr = 48000; float ratio = 1.f;
     int N = 4096, M = 512, H = 128, mc = 0, bins = 0, w = 0, t = 0, nOld = 0, since = 0, hold = 0, warm = 0;
     float fast = 0, slow = 0, l1 = 0, l2 = 0, fA = 0, fR = 0, sA = 0;
@@ -213,6 +214,8 @@ private:
     std::vector<float> ring, fr, ola, xr, xi, rr, ri, yr, yi, pw;
     std::vector<Partial> now, old;
     std::vector<int> order;
+    Drifter wander;
+    Noise rnd;
     Smooth engage;
     float restNow = 1.f, leftSlow = 0.f, struck = 0.f, quietFor = 1e9f; int lowBin = 0;    // ms left to let a pick through, ms since the last one
 
@@ -330,10 +333,11 @@ private:
             if (nOld > 0) {
                 const Partial& q = old[size_t(o)];
                 const float f = 0.5f * (p.f + q.f), was = fastAtan2(q.im, q.re), is = fastAtan2(p.im, p.re);
-                if (std::fabs(q.f - p.f) < 1.5f) { turn = q.turn + sh * (hop * f + wrapPi(is - was - hop * f)); born = false; p.before = q.before; p.set = q.set; }
+                if (std::fabs(q.f - p.f) < 1.5f) { turn = q.turn + sh * (hop * f + wrapPi(is - was - hop * f)); born = false; p.before = q.before; p.set = q.set; p.w1 = q.w1; p.w2 = q.w2; }
                 else turn = q.turn + sh * hop * p.f;
             }
             if (young && !p.set && (born || p.amp > 1.4f * p.before)) { turn = sh * (hop / float(H)) * p.f * age; p.set = true; }   // all partials of a pick start together
+            if (drift > 0.f) turn += hop * p.f * ratio * drift * 0.00057779f * wander.next(p.w1, p.w2, rnd.bi());      // a cent is that share of the pitch
             p.turn = wrapPi(turn);
             int hi = bins;
             if (i + 1 < n) {                                    // the louder neighbour owns more of the gap

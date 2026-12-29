@@ -1,7 +1,8 @@
-// Four effects his reported rig has and the first versions of this plugin did not. All are off at 0.
+// Effects his reported rig or his records have and the first versions of this plugin did not. All are off at 0.
 //   Burst: a short, dense reverb run into distortion, held open by the playing and shut when it stops
 //   Ghost: the last moments played back to front at a low clock rate, heard in the gaps
 //   Glue:  one compressor over guitar and reverb together, so the room comes up between hits
+//   Drift: detuned copies whose tuning wanders. On the records every overtone moves by itself, never all together [M]
 //   Swell: takes the pick away and fades each note in, like a volume pedal or a bow
 // Written from descriptions of what such boxes do, not from their circuits [E].
 #pragma once
@@ -140,6 +141,31 @@ private:
     static float tape(float x) { return x / std::sqrt(1.f + 0.35f * x * x); }   // rounds off what the attack lets through
     Biquad det;
     float ms = 0, gr = 0, before = 1e-9f, after = 1e-9f, top = -60.f, pw = 0, att = 0, rel = 0, fall = 0, slow = 0;
+};
+
+class Drift {
+public:
+    void prepare(double s) { sr = s; line.prepare(int(sr * 0.03)); slow.set(sr / kStep, 2.0); glide = 1.f - std::exp(-1.f / float(sr * 0.010)); reset(); }
+    void reset() { line.reset(); rng = Noise(); n = 0; for (int i = 0; i < kTaps; ++i) { u[i] = v[i] = 0; at[i] = want[i] = home(i); } }
+    float process(float x, float amount) {
+        line.push(x);
+        if (amount <= 1e-4f) return x;
+        if (n-- <= 0) { n = kStep - 1; for (int i = 0; i < kTaps; ++i) want[i] = home(i) + 0.0004 * sr * double(slow.next(u[i], v[i], rng.bi())); }
+        float y = 0.f;
+        for (int i = 0; i < kTaps; ++i) { at[i] += double(glide) * (want[i] - at[i]); y += line.cubic(std::max(2.0, at[i])); }
+        const float mix = amount * 0.404f;                                   // each copy 8 dB under the guitar
+        return (x + mix * y) / std::sqrt(1.f + float(kTaps) * mix * mix);    // and the sum no louder than before
+    }
+
+private:
+    static constexpr int kTaps = 3, kStep = 32;
+    double home(int i) const { static const double ms[kTaps] = {9.3, 13.1, 17.9}; return ms[i] * 0.001 * sr; }
+    double sr = 48000, at[kTaps] = {}, want[kTaps] = {};
+    float u[kTaps] = {}, v[kTaps] = {}, glide = 0;
+    int n = 0;
+    Drifter slow;
+    Delay line;
+    Noise rng;
 };
 
 class Swell {
