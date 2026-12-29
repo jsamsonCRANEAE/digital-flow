@@ -16,9 +16,14 @@ Open `build-book.html` in a browser first. It has the steps in order, with tick 
 
 `parts-list.xlsx` is every part and price in one place.
 
-**Three rules.** Order nothing for a stage until the one before it has passed. Never plug in the display with the power on. Never put the electronics in a steel case that has not passed its water test empty.
+**Four rules.**
+
+1. Order nothing for a stage until the one before it has passed.
+2. Never plug the display in or out with the power on, or before you have emptied its supply. `bringup.md` shows how.
+3. **Never connect a supply to a board with a coin cell in it.** A lithium coin cell must never be charged: it can burst.
+4. Never put the electronics in a steel case that has not passed its water test empty.
 """
-FILES = {'build-book.html': 'book/index.html', 'parts-list.xlsx': 'bom/watch_bom.xlsx',
+FILES = {'build-book.html': 'book/index.html', 'parts-list.xlsx': 'bom/watch_bom.xlsx', 'img': ['book/img/hero.jpg'],
   '1-on-your-desk': ['firmware/release/watch_bench.bin', 'firmware/release/watch_bench.hex', 'firmware/release/README.md', 'proto/set.html'],
   '2-print-in-plastic': ['mechanical/print/plastic_*.stl', 'electronics/order/print_check.pdf', 'cad/drawings/17_putting_the_board_in.pdf'],
   '3-circuit-board': ['electronics/order/*', 'electronics/bringup.md', 'electronics/out/schematic_pages.pdf', 'electronics/out/board.step', 'firmware/release/watch_board.bin', 'firmware/release/watch_board.hex'],
