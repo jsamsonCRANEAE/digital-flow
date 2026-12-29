@@ -60,7 +60,7 @@ test('saving and waking up again changes nothing; notes and report are written',
   assert.deepEqual(JSON.parse(JSON.stringify(p.d.main)), JSON.parse(JSON.stringify(steady.d.main)));
   const live = JSON.parse(await readFile(join(dir, 'live.json'), 'utf8')), book = await readFile(join(dir, 'NOTEBOOK.md'), 'utf8');
   assert.equal(live.day, 60); assert.equal(live.league.length, STUDENTS.length); assert.ok(live.report.graded > 0);
-  assert.equal(live.notes.filter(n => n.kind === 'trade').length, p.d.main.trades.length); assert.match(book, /Day 60 of 90/);
+  assert.equal(live.notes.filter(n => n.kind === 'trade').length, p.fleet.reduce((n, f) => n + f.bot.s.trades.length, 0)); assert.match(book, /Day 60 of 90/);
 });
 
 test('if a coin it holds cannot be read, it stops rather than guesses', async () => {
@@ -109,4 +109,38 @@ test('reads Kraken five-minute rows, and longer ones after a long gap', async ()
   k.pairs.set('SOL', { name: 'SOLUSD' });
   const rows = await k.tape('SOL', now - DAY, now); await k.tape('SOL', now - 10 * DAY, now); await k.tape('SOL', now - 60 * DAY, now);
   assert.deepEqual(asked, [5, 60, 1440]); assert.deepEqual(rows, [{ t: now - MIN5, o: 1, l: 1, c: 5 }, { t: now, o: 1, l: 1, c: 5 }], 'the unfinished five minutes are left out');
+});
+
+test('three bots start together, trade apart, and each keeps its own rules', async () => {
+  const { clock, open } = await setup(8), p = await open(); await p.run();
+  assert.deepEqual(p.fleet.map(f => f.id), ['careful', 'balanced', 'bold']);
+  for (let d = 0; d < 70; d++) { clock.now += DAY; await p.run(); }
+  const [careful, balanced, bold] = p.fleet.map(f => f.bot);
+  assert.ok(!careful.s.trades.some(t => t.cat === 'meme'));
+  const bet = b => Math.max(...b.s.trades.map(t => t.cost / b.s.startCash));
+  assert.ok(bet(careful) < bet(balanced) && bet(balanced) < bet(bold), `${bet(careful)} ${bet(balanced)} ${bet(bold)}`);
+  for (const b of [careful, balanced, bold]) assert.ok(Math.abs(b.s.series.at(-1).x - balanced.s.series.at(-1).x) < 1e-6, 'all are measured against the same mix');
+});
+
+test('an account opened before there were three bots gains the other two, from the same start', async () => {
+  const { clock, open } = await setup(5), p = await open(); await p.run();
+  p.d.fleet = undefined; await p.save();
+  const again = await open();
+  assert.deepEqual(again.fleet.map(f => [f.id, f.bot.equity, f.bot.s.lastBar === p.d.main.lastBar]), [['careful', 1000, true], ['balanced', p.main.equity, true], ['bold', 1000, true]]);
+  clock.now += DAY; await again.run();
+});
+
+test('answers reach the bot they were meant for', async () => {
+  const { open } = await setup(5), p = await open(); await p.run();
+  const [careful, balanced, bold] = p.fleet.map(f => f.bot), ask = b => { b.s.phase = 'asking'; b.s.request = { id: 1, t: 0 }; };
+  assert.throws(() => p.act(['answer', 'approve', '50']), /No bot is asking/);
+  ask(bold); p.act(['answer', 'approve', '50']);
+  assert.deepEqual([careful, balanced, bold].map(b => b.s.deposits), [1000, 1000, 1050]);
+  ask(careful); ask(bold);
+  assert.throws(() => p.act(['answer', 'approve', '50']), /careful or bold/);
+  p.act(['answer', 'approve', '50', 'careful']);
+  assert.deepEqual([careful, balanced, bold].map(b => b.s.deposits), [1050, 1000, 1050]); assert.ok(bold.s.request);
+  p.act(['halt', 'balanced']); assert.deepEqual([careful, balanced].map(b => b.s.phase), ['trading', 'researching']);
+  p.act(['halt']); assert.ok(p.fleet.every(f => f.bot.s.phase === 'researching'));
+  p.act(['resume']); assert.ok(p.fleet.every(f => f.bot.s.phase === 'trading'));
 });

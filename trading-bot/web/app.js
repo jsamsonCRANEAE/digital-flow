@@ -44,7 +44,7 @@ class Replay {
   view() { return this.bot.view(); }
 }
 
-let replay = null, view = null, status = null, playing = 0, speed = 10, showBtc = true, cat = 'all', kind = 'all', more = false, starts = [], asked = 0;
+let replay = null, view = null, status = null, playing = 0, speed = 10, showBtc = true, showMix = true, who = 'balanced', tests = null, cat = 'all', kind = 'all', more = false, starts = [], asked = 0;
 
 async function send(action) {
   if (snap) throw new Error('Answer in the chat with Claude.');
@@ -67,15 +67,19 @@ function headline(v) {
   return v.mood.ok ? `${move}. Nothing worth buying today` : `${move}. Sitting out a falling market`;
 }
 
+/** The bot on screen. The research is the same for all of them, so it is saved once. */
+const seen = () => { const b = snap.bots?.find(x => x.id === who); return b ? { ...b.view, research: snap.view.research } : snap.view; };
+const botName = () => snap?.bots?.find(x => x.id === who)?.name ?? 'Coolhead';
+
 function draw() {
-  view = live ? status.view : snap ? snap.view : replay.view();
+  view = live ? status.view : snap ? seen() : replay.view();
   const v = view;
   $('say').textContent = headline(v);
-  $('sub').textContent = `${usd(v.equity)} now, from ${usd(v.deposits, 0)} put in. The goal is ${usd(v.target, 0)}; at ${usd(v.floor, 0)} it stops and asks.`;
+  $('sub').textContent = `${snap?.bots ? `The ${botName()} bot has ${usd(v.equity)}` : `${usd(v.equity)} now`}, from ${usd(v.deposits, 0)} put in. The goal is ${usd(v.target, 0)}; at ${usd(v.floor, 0)} it stops and asks.`;
   $('mode').textContent = snap ? Date.now() - snap.updated > 30 * 36e5 ? `Out of date: a daily check was missed. Prices are from ${new Date(snap.updated).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}.` : `Live Kraken prices up to ${new Date(snap.updated).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}. Practice money.` : live
     ? status.progress ?? (status.error ? `Prices delayed: ${status.error}. Last update ${status.lastOk ? new Date(status.lastOk).toLocaleTimeString() : 'none yet'}` : `Live Kraken prices, practice money. ${new Date(status.lastOk).toLocaleTimeString()}`)
     : `Replay of real past prices, practice money. ${date(v.t)}`;
-  drawControls(); drawAsk(v); drawChart(v); drawHolds(v); drawWatch(v); drawJournal(v); drawTrades(v); drawLearn();
+  drawControls(); drawAsk(v); drawChart(v); drawHolds(v); drawWatch(v); drawJournal(v); drawTrades(v); drawFleet(); drawLearn();
 }
 
 function drawControls() {
@@ -94,11 +98,11 @@ function drawControls() {
 }
 
 function drawAsk(v) {
-  const box = $('ask'), r = v.request, key = r ? `${r.id}:${r.amount}:${r.sold}:${r.ready}` : v.phase === 'goal' ? `goal${v.goalsMet}:${v.positions.length}` : '';
+  const box = $('ask'), r = v.request, key = r ? `${who}:${r.id}:${r.amount}:${r.sold}:${r.ready}` : v.phase === 'goal' ? `${who}:goal${v.goalsMet}:${v.positions.length}` : '';
   box.hidden = !key;
   if (box.dataset.now === key) return;
   box.dataset.now = key; box.classList.toggle('banked', !r);
-  if (snap && key) queueMicrotask(() => { const row = box.querySelector('.row'); if (row) row.outerHTML = `<p><strong>Answer in your chat with Claude:</strong> ${r ? `${r.amount ? `“approve $${r.amount}”, ` : ''}“carry on with what is left” or “only research”.` : '“new goal 25%”, or any other number.'}</p>`; });
+  if (snap && key) queueMicrotask(() => { const row = box.querySelector('.row'); if (row) row.outerHTML = `<p><strong>Answer in your chat with Claude:</strong> ${r ? `${r.amount ? `“${botName()}: approve $${r.amount}”, ` : ''}“${botName()}: carry on with what is left” or “${botName()}: only research”.` : `“${botName()}: new goal 25%”, or any other number.`}</p>`; });
   if (r) box.innerHTML = `<div class="two"><div>
       <h2>${r.amount ? `May I use ${usd(r.amount, 0)} more?` : 'I have reached your spending ceiling'}</h2>
       <p>I am down ${usd(v.stake - v.equity, 0)} on the ${usd(v.stake, 0)} I was working with, which is my loss limit. ${r.sold ? 'Everything is sold, so nothing is at risk while you decide.' : 'I am selling everything at the next price.'} I keep researching either way.</p>
@@ -118,13 +122,13 @@ function drawChart(v) {
   if (!W) return;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const last = S.at(-1);
-  $('legend').innerHTML = `<span><i style="background:var(--sky)"></i>Coolhead <b>${usd(v.equity)}</b></span><label><input type="checkbox" id="btc"${showBtc ? ' checked' : ''}><span><i style="background:var(--btc)"></i>Same money left in bitcoin <b>${last?.b ? usd(last.b) : '–'}</b></span></label>`;
+  $('legend').innerHTML = `<span><i style="background:var(--sky)"></i>${esc(botName())} <b>${usd(v.equity)}</b></span><label><input type="checkbox" id="mix"${showMix ? ' checked' : ''}><span><i style="background:var(--mix)"></i>25% bitcoin, 75% cash <b>${last?.x ? usd(last.x) : '–'}</b></span></label><label><input type="checkbox" id="btc"${showBtc ? ' checked' : ''}><span><i style="background:var(--btc)"></i>All in bitcoin <b>${last?.b ? usd(last.b) : '–'}</b></span></label>`;
   $('phases').innerHTML = Object.entries(PHASE).map(([, [l, c]]) => `<span><i style="background:${c}"></i>${l}</span>`).join('');
   if (S.length < 2) { svg.innerHTML = `<text x="0" y="40">The line starts here after the first few prices.</text>`; geo = null; return; }
   const L = 58, R = 10, t0 = S[0].t, t1 = Math.max(last.t, live || snap ? last.t : t0 + 60 * DAY), x = t => L + (t - t0) / (t1 - t0) * (W - L - R);
   const ribbon = 16, axis = 24, mid = Math.round(H * 0.15), gap = 34, topH = H - ribbon - axis - mid - gap * 2 - 12;
   let lo = Math.min(v.floor, v.target), hi = Math.max(v.floor, v.target);
-  for (const p of S) { lo = Math.min(lo, p.v, showBtc && p.b || p.v); hi = Math.max(hi, p.v, showBtc && p.b || p.v); }
+  for (const p of S) { lo = Math.min(lo, p.v, showBtc && p.b || p.v, showMix && p.x || p.v); hi = Math.max(hi, p.v, showBtc && p.b || p.v, showMix && p.x || p.v); }
   const pad = (hi - lo) * 0.07; lo = Math.max(0, lo - pad); hi += pad;
   const y = n => 12 + (hi - n) / (hi - lo) * topH, y2 = 12 + topH + gap, y3 = y2 + mid + gap;
   const raw = (hi - lo) / 4, mag = 10 ** Math.floor(Math.log10(raw)), tick = [1, 2, 2.5, 5, 10].map(m => m * mag).find(m => m >= raw);
@@ -136,6 +140,7 @@ function drawChart(v) {
   const ref = n => `<line x1="${L}" x2="${W - R}" y1="${y(n)}" y2="${y(n)}" stroke="var(--soft)" stroke-width="1.5" stroke-dasharray="6 4"/>`;
   g += ref(v.target) + ref(v.floor);
   if (showBtc && last.b) g += `<path d="${line(p => y(p.b ?? p.d))}" fill="none" stroke="var(--btc)" stroke-width="2" stroke-linejoin="round"/>`;
+  if (showMix && last.x) g += `<path d="${line(p => y(p.x ?? p.d))}" fill="none" stroke="var(--mix)" stroke-width="2" stroke-linejoin="round"/>`;
   g += `<path d="${line(p => y(p.v))}" fill="none" stroke="var(--sky)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(last.t)}" cy="${y(last.v)}" r="5" fill="var(--sky)" stroke="var(--sea)" stroke-width="2"/>`;
   g += name(v.target, `Goal ${usd(v.target, 0)}`) + name(v.floor, `Stop and ask ${usd(v.floor, 0)}`, true);
   const share = p => y2 + mid * (1 - Math.min(1, p.in / Math.max(p.v, 1)));
@@ -154,7 +159,7 @@ function drawChart(v) {
 
 function drawMonths(v) {
   const by = new Map(); for (const p of v.series) by.set(date(p.t, live || snap ? { day: 'numeric', month: 'short', year: 'numeric' } : { month: 'short', year: 'numeric' }), p);
-  $('months').innerHTML = `<thead><tr><th>End of</th><th>Coolhead</th><th>Bitcoin</th><th>In the market</th></tr></thead><tbody>${[...by].reverse().map(([m, p]) => `<tr><td>${m}</td><td>${usd(p.v, 0)}</td><td>${p.b ? usd(p.b, 0) : '–'}</td><td>${(p.in / p.v * 100).toFixed(0)}%</td></tr>`).join('')}</tbody>`;
+  $('months').innerHTML = `<thead><tr><th>End of</th><th>${esc(botName())}</th><th>Simple mix</th><th>Bitcoin</th><th>In the market</th></tr></thead><tbody>${[...by].reverse().map(([m, p]) => `<tr><td>${m}</td><td>${usd(p.v, 0)}</td><td>${p.x ? usd(p.x, 0) : '–'}</td><td>${p.b ? usd(p.b, 0) : '–'}</td><td>${(p.in / p.v * 100).toFixed(0)}%</td></tr>`).join('')}</tbody>`;
 }
 
 let at = null;
@@ -163,7 +168,7 @@ function point(i) {
   at = Math.max(0, Math.min(geo.S.length - 1, i));
   const p = geo.S[at], x = geo.x(p.t), c = $('cross');
   c.setAttribute('x1', x); c.setAttribute('x2', x); c.setAttribute('visibility', 'visible');
-  $('tip').innerHTML = `<strong>${live || snap ? new Date(p.t).toLocaleString() : date(p.t)}</strong><div>Coolhead<b>${usd(p.v)}</b></div>${p.b ? `<div>Bitcoin<b>${usd(p.b)}</b></div>` : ''}<div>In the market<b>${(p.in / p.v * 100).toFixed(0)}%</b></div><div>${PHASE[phaseOf(p)][0]}</div>`;
+  $('tip').innerHTML = `<strong>${live || snap ? new Date(p.t).toLocaleString() : date(p.t)}</strong><div>${esc(botName())}<b>${usd(p.v)}</b></div>${p.x ? `<div>Simple mix<b>${usd(p.x)}</b></div>` : ''}${p.b ? `<div>Bitcoin<b>${usd(p.b)}</b></div>` : ''}<div>In the market<b>${(p.in / p.v * 100).toFixed(0)}%</b></div><div>${PHASE[phaseOf(p)][0]}</div>`;
   $('tip').hidden = false;
   $('tip').style.left = `${Math.max(0, x > geo.W / 2 ? x - 230 : x + 14)}px`;
 }
@@ -224,9 +229,9 @@ $('rules').innerHTML = [
   ['It checks the weather first', 'If bitcoin is below its 100-day average, it buys nothing. Most coins sink with it.'],
   ['It buys strength, never hope', 'A coin must be above its 50-day average, up over the month and near its recent high. It never buys more of a loser.'],
   ['It decides the exit before the entry', `Every coin has a selling price from the first minute, three normal days' movement below its high. That price only moves up.`],
-  ['It bets small', `One bad trade should cost about 1.5% of the account on Balanced. Meme coins are capped at ${CATEGORIES.meme.maxEach * 100}% each and ${CATEGORIES.meme.maxGroup * 100}% together.`],
-  ['It walks away', `After ${LIMITS.losingStreak} losses in a row, or a ${LIMITS.badDay * 100}% drop in a day, it stops buying for ${LIMITS.coolDays} days. After a bigger dip it halves its bets.`],
-  ['It asks before using your money', `At its loss limit (12% on Balanced) it sells everything and asks. It cannot add cash itself, or go past the ceiling you set.`],
+  ['It bets small', `One bad trade should cost about 0.75% of the account on Careful, 1.5% on Balanced and 2.5% on Bold. Meme coins are capped at ${CATEGORIES.meme.maxEach * 100}% each, and Careful buys none.`],
+  ['It walks away', `After two, three or four losses in a row (Careful, Balanced, Bold), or a bad day, it stops buying for 5 to 10 days. After a bigger dip it halves its bets.`],
+  ['It asks before using your money', `At its loss limit (8% on Careful, 12% on Balanced, 20% on Bold) it sells everything and asks. It cannot add cash itself, or go past the ceiling you set.`],
 ].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
 
 function drawProof(r, exam) {
@@ -241,14 +246,30 @@ function drawProof(r, exam) {
     <h2>An expert review built an upgrade. It failed the exam, so it was not installed</h2>
     <div class="years exam">${[['Years it was built on, 2018 to 2023', 0.06], ['Years it had never seen, 2024 to 2026', exam.lead.points]].map(([l, x]) => `<div class="year"><span>${l}</span><div class="zero"><i class="${x < 0 ? 'down' : 'up'}" style="width:${Math.abs(x) / 0.07 * 50}%"></i></div><b>${pct(x)}</b></div>`).join('')}</div>
     <p class="fine">Points a year ahead of the current rules, at equal risk. The pass mark was +5, fixed in advance.</p>
-    <div class="two"><div><h3>What this says</h3><p>Its strength is losing less when markets fall, not winning more when they rise. Run straight through from 2024, one account grew ${pct(exam.start.cagr)} a year with a deepest dip of ${(exam.start.dip * 100).toFixed(0)}%. Holding bitcoin grew +5.1% a year with a dip of 65%. If stops fill a little worse than planned, Coolhead lost 0.8% a year.</p>
+    <div class="two"><div><h3>What this says</h3><p>Its strength is losing less when markets fall, not winning more when they rise. Run straight through from 2024, one account grew ${pct(exam.start.cagr)} a year with a deepest dip of ${(exam.start.dip * 100).toFixed(0)}%. Holding bitcoin grew +5.1% a year with a dip of 65%, and a plain mix of 25% bitcoin and 75% cash grew +3.5% with the same dip as Coolhead. If stops fill a little worse than planned, Coolhead lost 0.8% a year.</p>
       <p>By caution level, it reached the goal in ${['careful', 'balanced', 'bold'].map(k => `${r.studies[`busiest30-${k}`].goal} (${PRESETS[k].label})`).join(', ')} of ${n} runs.</p></div>
     <div><h3>How it was tested</h3><p>Each run lasted up to a year, and the owner refused more cash every time. Coins were the 30 busiest on Binance at that moment, including ones that later died. Every order paid a ${(r.fee * 100).toFixed(1)}% fee and a slightly worse price. The buying and selling rules were written before the prices were seen and have not changed. An audit found no peeking at the future, and in 2018 to 2023 the bot beat random coin picks. Outside the 2020 to 2021 boom, there was no clear evidence of skill. The runs overlap, so they are far fewer than ${n} independent tests.</p>
       <p>The replay uses a hand-picked list of coins, which reached the goal in ${list.goal} of ${list.runs}. That flatters it: those coins were picked knowing they survived.</p></div></div>`;
   box.hidden = false;
 }
 
-/** Only the saved practice run has students and a notebook. */
+/** The three practice bots side by side, with how each risk style did in the tests. */
+function drawFleet() {
+  const bots = snap?.bots;
+  $('fleet').hidden = !bots;
+  if (!bots) return;
+  const v = bots[0].view, state = b => ({ asking: 'Needs your answer', goal: 'Goal reached', cooling: 'Taking a break', researching: 'Stopped' })[b.phase] ?? (b.positions.length ? `Holding ${plural(b.positions.length, 'coin')}` : b.mood.ok ? 'In cash, looking' : 'In cash, waiting');
+  $('fleetLead').textContent = 'Same prices and same buying signals. The bet size, the loss limit and the breaks differ, and Careful buys no meme coins. Tap one to see its account.';
+  $('bots').innerHTML = bots.map(({ id, name, what, view: b }) => {
+    const past = ['early', 'recent'].map((k, i) => { const r = tests?.spans[k][id]; return r ? `<span class="then"><span>${i ? 'Test since 2024' : 'Test 2018 to 2023'}</span><span>${pct(r.cagr)} a year, dip ${(r.dip * 100).toFixed(0)}%</span></span>` : ''; }).join('');
+    const urgent = b.request || b.phase === 'goal';
+    return `<button type="button" data-bot="${esc(id)}" aria-pressed="${id === who}"><strong>${esc(name)}</strong><big>${usd(b.equity, 0)}</big><span class="${urgent ? 'wait' : ''}">${state(b)}</span><span class="what">${esc(what)}. Stops and asks at ${usd(b.floor, 0)}.</span>${past}</button>`;
+  }).join('');
+  const m = tests?.spans.recent;
+  $('fleetNote').textContent = `The simple mix would have ${v.mix ? usd(v.mix) : 'the same'}.${m ? ` Since 2024 it grew ${pct(m.mix.cagr)} a year in the tests, and ${['careful', 'balanced', 'bold'].some(k => m[k].cagr > m.mix.cagr) ? 'not every bot beat it' : 'none of the three bots beat it'}. Risk rules change how bumpy the ride is. They do not create an edge.` : ''}`;
+}
+
+/** Only the saved practice run has a challenger and a notebook. */
 function drawLearn() {
   $('learn').hidden = !snap;
   if (!snap) return;
@@ -284,6 +305,7 @@ document.addEventListener('click', async e => {
   const d = b.dataset;
   if (d.cat) { cat = d.cat; more = false; drawWatch(view); $('cats').querySelector(`[data-cat=${cat}]`)?.focus(); }
   else if (d.view) show(d.view);
+  else if (d.bot) { who = d.bot; point(null); draw(); $('bots').querySelector(`[data-bot=${who}]`)?.focus({ preventScroll: true }); }
   else if (d.kind) { kind = d.kind; drawJournal(view); $('kinds').querySelector(`[data-kind=${kind}]`)?.focus(); }
   else if ('more' in d) { more = !more; drawWatch(view); $('watch').querySelector('[data-more]')?.focus(); }
   else if (d.answer) {
@@ -304,7 +326,7 @@ document.addEventListener('click', async e => {
   else if (b.id === 'setupNo') $('setup').close();
   else if (b.id === 'copy') { try { await navigator.clipboard.writeText($('cmd').textContent); b.textContent = 'Copied'; } catch { b.textContent = 'Select the text to copy'; } setTimeout(() => { b.textContent = 'Copy'; }, 2000); }
 });
-document.addEventListener('change', e => { if (e.target.id === 'btc') { showBtc = e.target.checked; drawChart(view); $('btc').focus(); } if (e.target.id === 'speed') speed = Number(e.target.value); });
+document.addEventListener('change', e => { if (e.target.id === 'btc') { showBtc = e.target.checked; drawChart(view); $('btc').focus(); } if (e.target.id === 'mix') { showMix = e.target.checked; drawChart(view); $('mix').focus(); } if (e.target.id === 'speed') speed = Number(e.target.value); });
 $('months').closest('details').addEventListener('toggle', () => drawMonths(view));
 
 $('preset').innerHTML = Object.entries(PRESETS).map(([k, p]) => `<option value="${k}">${p.label}: stops and asks after losing ${p.lossLimit * 100}%</option>`).join('');
@@ -368,7 +390,8 @@ async function boot(saved) {
     live = true; status = server; draw();
     setInterval(async () => { try { status = await (await fetch('api/state')).json(); if (!document.querySelector('[data-sure]')) draw(); } catch { $('mode').textContent = 'The bot is not running. Start it again with npm start.'; } }, 5000);
   } else {
-    account = await json('data/live/live.json');
+    [account, tests] = await Promise.all([json('data/live/live.json'), json('data/fleet.json')]);
+    who = account?.bots?.find(b => b.view.request || b.view.phase === 'goal')?.id ?? 'balanced';   // open on the bot that needs an answer
     $('views').hidden = !account;
     await show(account && saved?.at !== 'replay' ? 'account' : 'replay', saved);
     self.claude?.hot?.snapshot(() => replay ? { at: snap ? 'account' : 'replay', opts: replay.opts, start: replay.start, i: replay.i, log: replay.log } : { at: 'account' });

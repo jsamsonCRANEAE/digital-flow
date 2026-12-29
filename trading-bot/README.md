@@ -25,13 +25,33 @@ Behind a company proxy, start it with `NODE_USE_ENV_PROXY=1` (Node 22.21 or newe
 
 `npm run practice` wakes a separate account that also learns. It reads every five-minute price Kraken recorded since it last looked and lives through them in order, so waking it once a day gives exactly the account you would get by watching all day (a test proves this). Everything is saved in `data/live/`: `account.json`, `live.json` for the web page, and `NOTEBOOK.md` for people.
 
+Three bots run side by side, each with its own $1,000 of practice money, its own goal and its own questions:
+
+| Bot | Risk on one trade | Stops and asks after losing | Takes a break after | Meme coins |
+|---|---|---|---|---|
+| Careful | 0.75% | 8% | 2 losses or a 4% day, for 10 days | None |
+| Balanced | 1.5% | 12% | 3 losses or a 4% day, for 5 days | Up to 16% |
+| Bold | 2.5% | 20% | 4 losses or a 7% day, for 5 days | Up to 16% |
+
+All three are measured against a plain mix: 25% bitcoin and 75% cash, evened out monthly, paying the same fee. The styles were fixed before they were scored. Over long unbroken runs (`node server/lab.js --fleet`):
+
+| | 2018 to 2023, a year | Deepest dip | Since 2024, a year | Deepest dip |
+|---|---|---|---|---|
+| Careful | 8.7% | 9.1% | -0.8% | 20.0% |
+| Balanced | 20.9% | 17.5% | 2.6% | 20.6% |
+| Bold | 30.4% | 29.7% | 2.0% | 31.3% |
+| 25% bitcoin, 75% cash | 9.9% | 29.5% | 3.5% | 20.6% |
+| All bitcoin | 20.6% | 81.2% | 5.1% | 65.4% |
+
+Since 2024 none of the three beat the plain mix. Risk rules change how bumpy the ride is; they do not create an edge. After 90 days one bot will be ahead, and that will mostly be luck and bet size, not skill.
+
 It learns in three ways, and none of them can change a rule alone:
 
-1. **A challenger.** One other version, the review team's upgrade, trades its own practice money on the same prices.
+1. **A challenger.** One other version, the review team's upgrade, trades its own practice money beside the Balanced bot.
 2. **Graded verdicts.** Every "buy" or "rejected" is written down and graded 14 days later against bitcoin.
 3. **Trade reviews.** Every finished trade gets a note: winner, false start, or gave it back.
 
-The challenger is judged once, after a full year. It must be 5 points ahead, ahead in both halves, with 15 trades and no deeper dips. Then the bot waits for a yes: `node server/practice.js adopt team`. Other commands: `answer approve 100`, `answer continue`, `answer research`, `goal 25`, `halt`, `resume`, `note "Title" "Text"`. Each one first catches up to the current minute.
+The challenger is judged once, after a full year. It must be 5 points ahead, ahead in both halves, with 15 trades and no deeper dips. Then the bot waits for a yes: `node server/practice.js adopt team`. Other commands: `answer approve 100 bold`, `answer continue bold`, `answer research bold`, `goal 25 bold`, `halt bold`, `resume bold`, `note "Title" "Text"`. Without a name, `halt` and `resume` cover all three. Each one first catches up to the current minute.
 
 Ninety days cannot show which rule is better: an audit put that at 3 to 17 years for a 10-point edge. They can show whether live trades match the tests.
 

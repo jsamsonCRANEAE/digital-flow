@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Coolhead trading bot</title>
-<meta name="claude:search" content="A crypto paper-trading bot and its control room. It shows a live practice account and what the bot is learning, and replays real past prices. It picks among bitcoin, large, AI and meme coins and stops to ask before using more cash. Dark blue page with a large line chart. Also called a trading simulator or backtest.">
+<meta name="claude:search" content="A crypto paper-trading bot and its control room. It shows three live practice bots with different risk levels, compares them with a simple bitcoin and cash mix, and replays real past prices. It picks among bitcoin, large, AI and meme coins and stops to ask before using more cash. Dark blue page with a large line chart. Also called a trading simulator or backtest.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600&display=swap">
@@ -24,7 +24,14 @@
 
   <section class="band" id="ask" hidden aria-live="polite"></section>
 
-  <section class="band deep">
+  <section class="band deep" id="fleet" hidden>
+    <h2>Three bots, three ways of handling risk</h2>
+    <p id="fleetLead"></p>
+    <div class="fleet" id="bots" role="group" aria-label="Choose which bot to look at"></div>
+    <p id="fleetNote" class="fine"></p>
+  </section>
+
+  <section class="band">
     <div class="two">
       <div>
         <h2>What it holds</h2>
@@ -39,7 +46,7 @@
     </div>
   </section>
 
-  <section class="band">
+  <section class="band deep">
     <div class="two">
       <div>
         <h2>Its journal</h2>
@@ -54,7 +61,7 @@
     </div>
   </section>
 
-  <section class="band deep" id="learn" hidden>
+  <section class="band" id="learn" hidden>
     <h2 id="learnTitle">What it is learning</h2>
     <p id="learnLead"></p>
     <div class="two">
@@ -77,7 +84,7 @@
     <h2>How it keeps its cool</h2>
     <dl id="rules"></dl>
     <h2>How it learns without fooling itself</h2>
-    <p>One challenger, the review team's upgrade, trades its own practice money beside the current rules. It is judged once, after a full year, and only wins if it is 5 points ahead, ahead in both halves and no riskier. Then the bot asks you. An audit showed that 90 days cannot tell a better rule from a lucky one, so these three months test something simpler: whether live trades match the tests, and whether its verdicts on coins are any good.</p>
+    <p>One challenger, the review team's upgrade, trades its own practice money beside the Balanced bot. It is judged once, after a full year, and only wins if it is 5 points ahead, ahead in both halves and no riskier. Then the bot asks you. An audit showed that 90 days cannot tell a better rule from a lucky one, so these three months test something simpler: whether live trades match the tests, and whether its verdicts on coins are any good.</p>
     <h2>Run it on your own computer</h2>
     <p>With Node 20 or newer it can watch Kraken every 30 seconds instead. That starts a separate practice account, without the challenger.</p>
     <div class="code"><pre><code id="cmd">cd trading-bot

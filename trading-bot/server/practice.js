@@ -1,12 +1,14 @@
 // The three-month practice run. Wake it whenever you like:
 //   node server/practice.js                      catch up to this minute on Kraken's real prices
-//   node server/practice.js answer approve 100   (or: answer continue | answer research)
-//   node server/practice.js goal 25 | halt | resume | adopt <student>
+//   node server/practice.js answer approve 100 bold   (or: answer continue bold | answer research bold)
+//   node server/practice.js goal 25 bold | halt bold | resume bold | adopt <challenger>
+// Three bots run side by side: careful, balanced and bold. Leave the name out and `halt` or `resume` covers all of them;
+// `answer` and `goal` go to the one that is waiting, if only one is.
 //   node server/practice.js note "Title" "What was learned"
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Bot, newState } from '../engine/bot.js';
+import { Bot, PRESETS, newState } from '../engine/bot.js';
 import { HURDLES, STUDENTS, gradeCalls, judge, logCalls, reportCard, reviewTrade } from '../engine/learn.js';
 import { DAY } from '../engine/math.js';
 import { busiest } from '../engine/research.js';
@@ -15,6 +17,12 @@ import { Kraken } from './kraken.js';
 export const STUDY_DAYS = 90;
 const HOUR = 36e5, HOURLY = 700 * HOUR;   // Kraken's hourly record reaches back 720 hours
 const nextMidnight = t => (Math.floor(t / DAY) + 1) * DAY;
+
+/** The other two bots. Before anyone has traded they start as exact copies of the Balanced one, so all three begin at the same moment. */
+function sibling(main, preset) {
+  const untouched = !main.trades.length && !Object.keys(main.positions).length && !main.pending.length && main.deposits === main.startCash;
+  return untouched ? { ...structuredClone(main), preset, rules: undefined } : { ...newState({ startCash: main.startCash, preset, goalPct: main.goal.pct, maxTotal: main.maxTotal }), t: main.t, lastBar: main.lastBar };
+}
 
 export class Practice {
   constructor({ dir, feed, now = Date.now, log = () => {}, scan = 45, defaults = {} }) {
@@ -35,17 +43,20 @@ export class Practice {
       this.d = { v: 1, started: null, seen: null, main: newState({ startCash: 1000, goalPct: 0.25, maxTotal: 1500, ...this.defaults }), calls: [], notes: [], reviewed: 0, look: { research: [], mood: { ok: false, known: false, gap: 0 } }, adopted: [] };
       this.#enrol();
     }
+    this.d.fleet ??= Object.fromEntries(['careful', 'bold'].map(id => [id, { reviewed: 0, state: sibling(this.d.main, id) }]));
     return this.#wake();
   }
 
   #wake() {
     this.main = this.#bot(this.d.main, 2 * 36e5);
-    Object.assign(this.main, { research: this.d.look.research, mood: this.d.look.mood });
+    const others = Object.fromEntries(Object.entries(this.d.fleet).map(([id, f]) => [id, this.#bot(f.state, 2 * 36e5)]));
+    this.fleet = Object.keys(PRESETS).map(id => ({ id, name: PRESETS[id].label, what: PRESETS[id].what, bot: id === this.d.main.preset ? this.main : others[id] })).filter(f => f.bot);
+    for (const { bot } of this.fleet) Object.assign(bot, { research: this.d.look.research, mood: this.d.look.mood });
     this.students = Object.entries(this.d.students).map(([id, s]) => ({ id, s, bot: this.#bot(s.state, DAY) }));
     return this;
   }
 
-  get bots() { return [this.main, ...this.students.map(s => s.bot)]; }
+  get bots() { return [...this.fleet.map(f => f.bot), ...this.students.map(s => s.bot)]; }
 
   note(kind, title, text, t = this.now()) { this.d.notes.push({ t, kind, title, text }); }
 
@@ -113,8 +124,11 @@ export class Practice {
   /** Turn finished trades into notes, and speak up when a student has earned a hearing. */
   #review() {
     const d = this.d;
-    for (const t of d.main.trades.slice(d.reviewed)) { const r = reviewTrade(t); this.note('trade', r.lesson[0].toUpperCase() + r.lesson.slice(1), r.text, t.out); }
-    d.reviewed = d.main.trades.length;
+    for (const { id, name, bot } of this.fleet) {
+      const book = id === d.main.preset ? d : d.fleet[id];
+      for (const t of bot.s.trades.slice(book.reviewed)) { const r = reviewTrade(t); this.note('trade', `${name}: ${r.lesson}`, r.text, t.out); }
+      book.reviewed = bot.s.trades.length;
+    }
     // Looking every day would hand the prize to whoever was lucky that day, so the challenger is judged once, after a full year.
     const best = d.started && d.seen - d.started >= HURDLES.days * DAY && this.league().filter(s => s.cleared).sort((a, b) => b.ahead - a.ahead)[0];
     if (best && d.proposal?.id !== best.id) {
@@ -145,12 +159,22 @@ export class Practice {
     if (args.length) this.act(args);
   }
 
-  act([cmd, a, b]) {
-    const m = this.main;
-    if (cmd === 'answer') m.answer(a, b === undefined ? undefined : Number(b));
-    else if (cmd === 'goal') m.setGoal(Number(a) / 100);
-    else if (cmd === 'halt') m.halt();
-    else if (cmd === 'resume') m.resume();
+  /** Which bots an instruction is for. It never guesses between two that are both waiting. */
+  #whom(cmd, id) {
+    if (id) return this.fleet.filter(f => f.id === id);
+    if (cmd === 'halt') return this.fleet;
+    const ready = this.fleet.filter(({ bot }) => cmd === 'answer' ? bot.s.request : bot.s.phase === (cmd === 'goal' ? 'goal' : 'researching'));
+    if (!ready.length) throw new Error(cmd === 'answer' ? 'No bot is asking anything' : cmd === 'goal' ? 'Say which bot: careful, balanced or bold' : 'No bot is stopped');
+    if (cmd !== 'resume' && ready.length > 1) throw new Error(`Say which bot: ${ready.map(f => f.id).join(' or ')}`);
+    return ready;
+  }
+
+  act(args) {
+    const named = args[0] !== 'note' && args.length > 1 && this.fleet.some(f => f.id === args.at(-1)), [cmd, a, b] = named ? args.slice(0, -1) : args, each = run => this.#whom(cmd, named ? args.at(-1) : null).forEach(f => run(f.bot));
+    if (cmd === 'answer') each(m => m.answer(a, b === undefined ? undefined : Number(b)));
+    else if (cmd === 'goal') each(m => m.setGoal(Number(a) / 100));
+    else if (cmd === 'halt') each(m => m.halt());
+    else if (cmd === 'resume') each(m => m.resume());
     else if (cmd === 'adopt') this.adopt(a);
     else if (cmd === 'note') { if (!a || !b) throw new Error('A note needs a title and some text'); this.note('claude', a, b); }
     else throw new Error(`Unknown command "${cmd}"`);
@@ -159,6 +183,7 @@ export class Practice {
   snapshot() {
     const d = this.d;
     return { updated: d.seen, started: d.started, day: d.started ? Math.floor((d.seen - d.started) / DAY) + 1 : 0, days: STUDY_DAYS, scanned: d.scanned, view: this.main.view(),
+      bots: this.fleet.map(({ id, name, what, bot }) => ({ id, name, what, view: { ...bot.view(), research: undefined } })),
       league: this.league(), report: reportCard(d.calls), notes: d.notes.slice(-80), proposal: d.proposal ?? null, adopted: d.adopted };
   }
 
@@ -173,22 +198,26 @@ export class Practice {
 
   notebook() {
     const s = this.snapshot(), day = t => new Date(t).toISOString().slice(0, 10), p = x => x === null ? '–' : `${x < 0 ? '−' : '+'}${Math.abs(x * 100).toFixed(1)}%`;
-    return `# Coolhead's notebook\n\nDay ${s.day} of ${s.days}. Account: $${s.view.equity.toFixed(2)} from $${s.view.deposits} of practice money. Last look: ${new Date(s.updated).toISOString().slice(0, 16).replace('T', ' ')} UTC.\n\n` +
-      `## The challenger\n\n| Version | What it does | Result | Trades | Hurdles cleared |\n|---|---|---|---|---|\n${s.league.map(x => `| ${x.name} | ${x.what} | ${p(x.ret)} | ${x.trades} | ${x.id === 'control' ? '–' : `${x.checks.filter(c => c.ok).length} of ${x.checks.length}`} |`).join('\n')}\n\n` +
+    return `# Coolhead's notebook\n\nDay ${s.day} of ${s.days}, practice money only. Last look: ${new Date(s.updated).toISOString().slice(0, 16).replace('T', ' ')} UTC.\n\n` +
+      `## Three bots, three ways of handling risk\n\n| Bot | How it handles risk | Now | Put in | Simple mix | All bitcoin | Deepest dip | Trades | State |\n|---|---|---|---|---|---|---|---|---|\n${s.bots.map(({ name, what, view: v }) => `| ${name} | ${what} | $${v.equity.toFixed(2)} | $${v.deposits} | $${v.mix?.toFixed(2)} | $${v.bench?.toFixed(2)} | ${(v.worst * 100).toFixed(1)}% | ${v.wins + v.losses} | ${v.phase} |`).join('\n')}\n\nThe simple mix is 25% bitcoin and 75% cash, evened out monthly.\n\n` +
+      `## The challenger\n\nIt runs beside the Balanced bot.\n\n| Version | What it does | Result | Trades | Hurdles cleared |\n|---|---|---|---|---|\n${s.league.map(x => `| ${x.name} | ${x.what} | ${p(x.ret)} | ${x.trades} | ${x.id === 'control' ? '–' : `${x.checks.filter(c => c.ok).length} of ${x.checks.length}`} |`).join('\n')}\n\n` +
       `## Were its verdicts right?\n\n| Verdict | Graded | Waiting | Move in 14 days | Against bitcoin |\n|---|---|---|---|---|\n${s.report.rows.map(r => `| ${r.label} | ${r.graded} | ${r.open} | ${p(r.move)} | ${p(r.edge)} |`).join('\n')}\n\n` +
       `## Notes\n\n${[...this.d.notes].reverse().map(n => `**${day(n.t)}, ${n.title}.** ${n.text}`).join('\n\n') || 'None yet.'}\n`;
   }
 
   summary() {
     const s = this.snapshot(), v = s.view, e = [];
-    if (v.request) e.push(`NEEDS ANSWER: down to $${v.equity.toFixed(2)}, asks for $${v.request.amount}. Advice: ${v.request.advice}`);
-    if (v.phase === 'goal') e.push(`NEEDS ANSWER: goal reached with $${v.equity.toFixed(2)}. Wants a new goal.`);
+    for (const { name, view: w } of s.bots) {
+      if (w.request) e.push(`NEEDS ANSWER: ${name} is down to $${w.equity.toFixed(2)} and asks for $${w.request.amount}. Advice: ${w.request.advice}`);
+      if (w.phase === 'goal') e.push(`NEEDS ANSWER: ${name} reached its goal with $${w.equity.toFixed(2)}. It wants a new goal.`);
+    }
     if (s.proposal) e.push(`NEEDS ANSWER: wants to adopt "${s.proposal.id}".`);
     if (s.day > STUDY_DAYS) e.push('STUDY OVER: time for the three-month review.');
-    return [`Day ${s.day} of ${s.days} | $${v.equity.toFixed(2)} of $${v.deposits} | ${v.phase} | market ${v.mood.ok ? 'friendly' : 'unfriendly'} (${(v.mood.gap * 100).toFixed(1)}%) | ${s.scanned} coins, ${v.research.filter(r => r.ok).length} pass`,
-      `Holding: ${v.positions.map(p => `${p.sym} $${p.value.toFixed(0)} (${(p.pnl / p.cost * 100).toFixed(1)}%)`).join(', ') || 'nothing'}`,
+    const since = Math.min(this.now() - 1.1 * DAY, this.woke ?? Infinity);
+    return [`Day ${s.day} of ${s.days} | market ${v.mood.ok ? 'friendly' : 'unfriendly'} (${(v.mood.gap * 100).toFixed(1)}%) | ${s.scanned} coins, ${v.research.filter(r => r.ok).length} pass`,
+      ...s.bots.map(({ name, view: w }) => `${name.padEnd(9)}$${w.equity.toFixed(2)} of $${w.deposits} | simple mix $${w.mix?.toFixed(2)} | all bitcoin $${w.bench?.toFixed(2)} | ${w.phase} | holding ${w.positions.map(p => `${p.sym} $${p.value.toFixed(0)} (${(p.pnl / p.cost * 100).toFixed(1)}%)`).join(', ') || 'nothing'}`),
       `Versions: ${s.league.map(x => `${x.name} ${(x.ret * 100).toFixed(1)}%/${x.trades}t`).join(', ')}`, `Calls: ${s.report.graded} graded, ${s.report.rows.reduce((a, r) => a + r.open, 0)} waiting`,
-      ...v.journal.filter(j => j.t > Math.min(this.now() - 1.1 * DAY, this.woke ?? Infinity)).map(j => `  ${new Date(j.t).toISOString().slice(5, 16)} ${j.text}`), ...e].join('\n');
+      ...s.bots.flatMap(({ name, view: w }) => w.journal.filter(j => j.t > since).map(j => `  ${new Date(j.t).toISOString().slice(5, 16)} ${name}: ${j.text}`)), ...e].join('\n');
   }
 }
 

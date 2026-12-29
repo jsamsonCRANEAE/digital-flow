@@ -1,8 +1,20 @@
 # Coolhead's notebook
 
-Day 1 of 90. Account: $1000.00 from $1000 of practice money. Last look: 2026-12-29 07:52 UTC.
+Day 1 of 90, practice money only. Last look: 2026-12-29 10:20 UTC.
+
+## Three bots, three ways of handling risk
+
+| Bot | How it handles risk | Now | Put in | Simple mix | All bitcoin | Deepest dip | Trades | State |
+|---|---|---|---|---|---|---|---|---|
+| Careful | Small bets, no meme coins, and a long break after two losses | $1000.00 | $1000 | $995.87 | $991.40 | 0.0% | 0 | trading |
+| Balanced | Medium bets, a few meme coins, and a break after three losses | $1000.00 | $1000 | $995.87 | $991.40 | 0.0% | 0 | trading |
+| Bold | Large bets, meme coins, and more patience with losses | $1000.00 | $1000 | $995.87 | $991.40 | 0.0% | 0 | trading |
+
+The simple mix is 25% bitcoin and 75% cash, evened out monthly.
 
 ## The challenger
+
+It runs beside the Balanced bot.
 
 | Version | What it does | Result | Trades | Hurdles cleared |
 |---|---|---|---|---|
@@ -20,5 +32,7 @@ Day 1 of 90. Account: $1000.00 from $1000 of practice money. Last look: 2026-12-
 | Rejected: rising too fast | 0 | 0 | – | – |
 
 ## Notes
+
+**2026-12-29, Three bots, one market.** Careful, Balanced and Bold now run side by side, each with 1,000 dollars of practice money. All three wait in cash because bitcoin is 28% below its 100-day average. In tests since 2024 none of them beat a plain mix of 25% bitcoin and 75% cash. That mix is now on the chart as the one to beat.
 
 **2026-12-29, The review team's lesson.** Four experts tried about 380 changes to my rules. The best led by 6 points a year on the years it was built from, then fell 2.3 behind on years it had never seen. So I keep my rules, with 14 bugs fixed. Question for this week: will the coins that pass my checks beat bitcoin over 14 days?
