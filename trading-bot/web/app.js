@@ -60,7 +60,7 @@ function headline(v) {
   const n = v.positions.length, move = Math.abs(v.profit) < 0.5 ? 'Even' : `${v.profit > 0 ? 'Up' : 'Down'} ${usd(Math.abs(v.profit), 0)}`;
   if (live && status.progress && !v.series.length) return 'Reading the market';
   if (v.phase === 'asking') return `${move}, and asking before going on`;
-  if (v.phase === 'goal') return `Goal reached. ${move}, safely in cash`;
+  if (v.phase === 'goal') return `Goal reached. ${move}, ${n ? 'selling at the next price' : 'safely in cash'}`;
   if (v.phase === 'researching') return `Research only. ${usd(v.equity, 0)} ${n ? 'being moved to cash' : 'resting in cash'}`;
   if (v.phase === 'cooling') return `${move}, cooling off until ${date(v.coolUntil, { day: 'numeric', month: 'short' })}`;
   if (n) return `${move}, holding ${plural(n, 'coin')}`;
@@ -72,7 +72,7 @@ function draw() {
   const v = view;
   $('say').textContent = headline(v);
   $('sub').textContent = `${usd(v.equity)} now, from ${usd(v.deposits, 0)} put in. The goal is ${usd(v.target, 0)}; at ${usd(v.floor, 0)} it stops and asks.`;
-  $('mode').textContent = snap ? `Live Kraken prices up to ${new Date(snap.updated).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}. Practice money.` : live
+  $('mode').textContent = snap ? Date.now() - snap.updated > 30 * 36e5 ? `Out of date: a daily check was missed. Prices are from ${new Date(snap.updated).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}.` : `Live Kraken prices up to ${new Date(snap.updated).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}. Practice money.` : live
     ? status.progress ?? (status.error ? `Prices delayed: ${status.error}. Last update ${status.lastOk ? new Date(status.lastOk).toLocaleTimeString() : 'none yet'}` : `Live Kraken prices, practice money. ${new Date(status.lastOk).toLocaleTimeString()}`)
     : `Replay of real past prices, practice money. ${date(v.t)}`;
   drawControls(); drawAsk(v); drawChart(v); drawHolds(v); drawWatch(v); drawJournal(v); drawTrades(v); drawLearn();
@@ -94,7 +94,7 @@ function drawControls() {
 }
 
 function drawAsk(v) {
-  const box = $('ask'), r = v.request, key = r ? `${r.id}:${r.amount}:${r.sold}:${r.ready}` : v.phase === 'goal' ? `goal${v.goalsMet}` : '';
+  const box = $('ask'), r = v.request, key = r ? `${r.id}:${r.amount}:${r.sold}:${r.ready}` : v.phase === 'goal' ? `goal${v.goalsMet}:${v.positions.length}` : '';
   box.hidden = !key;
   if (box.dataset.now === key) return;
   box.dataset.now = key; box.classList.toggle('banked', !r);
@@ -107,7 +107,7 @@ function drawAsk(v) {
       <button data-answer="continue">Trade with what is left</button><button data-answer="research">No, only research</button></div><p class="err" role="alert"></p></div>
       <ul><li><span>My advice</span><b>${esc(r.advice)}</b></li><li><span>Left in cash</span><b>${usd(v.equity)}</b></li><li><span>Trades so far</span><b>${plural(r.wins, 'win')}, ${r.losses} ${r.losses === 1 ? 'loss' : 'losses'}</b></li>
       <li><span>Passing my checks now</span><b>${r.ready.length ? esc(r.ready.slice(0, 8).join(', ')) : 'No coins'}</b></li><li><span>Still allowed by your ceiling</span><b>${usd(v.capLeft, 0)}</b></li></ul></div>`;
-  else if (key) box.innerHTML = `<h2>${usd(v.equity, 0)} banked. What next?</h2><p>I sold everything and stopped, so the gain cannot slip away. Set a new goal and I will start again from here.</p>
+  else if (key) box.innerHTML = `<h2>${usd(v.equity, 0)} ${v.positions.length ? 'reached' : 'banked'}. What next?</h2><p>${v.positions.length ? 'I am selling everything at the next price, so the final figure will differ a little.' : 'I sold everything and stopped, so the gain cannot slip away.'} Set a new goal and I will start again from here.</p>
       <div class="row"><label>New goal, in percent <input id="next" type="number" inputmode="decimal" min="1" max="1000" step="any" value="${+(v.goal.pct * 100).toFixed(2)}"></label><button class="main" data-answer="goal">Keep going</button></div><p class="err" role="alert"></p>`;
 }
 
@@ -192,12 +192,12 @@ function drawHolds(v) {
 /** With nothing held, show how far the market is from the point where buying can start again. */
 function waiting(v) {
   const { price: now, avg, ok } = v.mood, last = v.trades.at(-1);
-  if (!avg) return '';
+  if (!avg || ['goal', 'asking', 'researching'].includes(v.phase)) return '';
   const top = Math.max(now, avg) * 1.08;
   return `<div class="hold"><div><strong>${ok ? 'The market is friendly' : 'What it is waiting for'}</strong><span class="tag">${ok ? '' : `Bitcoin must rise ${((avg / now - 1) * 100).toFixed(0)}%`}</span></div>
     <div class="track"><i style="left:0;width:${now / top * 100}%"></i><u style="left:${avg / top * 100}%"></u></div>
     <div class="ends"><span>Bitcoin now ${price(now)}</span><span>100-day average ${price(avg)}</span></div></div>
-    <p>${ok ? 'It is waiting for a coin to pass every check.' : 'Until bitcoin is back above that average, it keeps researching and buys nothing. The average falls a little each day while prices stay low.'}</p>${last ? `<p class="fine">Its last sale was ${esc(last.sym)} on ${date(last.out)}, for ${last.pnl < 0 ? 'a loss' : 'a gain'} of ${usd(Math.abs(last.pnl))}.</p>` : ''}`;
+    <p>${ok ? v.phase === 'cooling' ? `It is taking a break from buying until ${date(v.coolUntil)}.` : 'It is waiting for a coin to pass every check.' : 'Until bitcoin is back above that average, it keeps researching and buys nothing. The average falls a little each day while prices stay low.'}</p>${last ? `<p class="fine">Its last sale was ${esc(last.sym)} on ${date(last.out)}, for ${last.pnl < 0 ? 'a loss' : 'a gain'} of ${usd(Math.abs(last.pnl))}.</p>` : ''}`;
 }
 
 function drawWatch(v) {
@@ -253,7 +253,7 @@ function drawLearn() {
   const top = [...league].sort((a, b) => b.ret - a.ret), trades = league.reduce((n, s) => n + s.trades, 0);
   $('learnTitle').textContent = proposal ? `It wants to change a rule` : `Day ${Math.min(day, days)} of ${days} in school`;
   $('learnLead').textContent = proposal ? `“${league.find(s => s.id === proposal.id).name}” cleared every hurdle. Tell Claude in your chat whether to adopt it. Nothing changes until you do.`
-    : trades ? 'It writes down what happens, tests one change at a time, and asks you before it changes a rule.' : 'Nobody has traded yet: the market is unfriendly, and sitting still is also a decision being tested. Its verdicts on each coin are being graded meanwhile.';
+    : trades ? 'It writes down what happens, tests one change at a time, and asks you before it changes a rule.' : league.some(s => s.holding.length) ? 'The first trades are open and none has finished yet. Its verdicts on each coin are being graded meanwhile.' : `Nobody has traded yet: ${snap.view.mood.ok ? 'the market is friendly, but no coin has been bought' : 'the market is unfriendly'}, and sitting still is also a decision being tested. Its verdicts on each coin are being graded meanwhile.`;
   $('league').innerHTML = top.map(s => `<div class="league"><strong>${esc(s.name)}</strong><span class="zero" aria-hidden="true"><i class="${s.ret < 0 ? 'down' : 'up'}" style="width:${Math.abs(s.ret) / big * 50}%"></i></span><b>${Math.abs(s.ret) < 5e-4 ? '0.0%' : pct(s.ret)}</b><p>${esc(s.what)}. ${plural(s.trades, 'trade')}${s.id === 'control' ? '' : `, ${s.checks.filter(c => c.ok).length} of ${s.checks.length} hurdles cleared`}${s.holding.length ? `, holding ${esc(s.holding.slice(0, 6).join(', '))}` : ''}.</p></div>`).join('');
   $('report').innerHTML = report.rows.map(r => `<div class="verdict"><strong>${esc(r.label)}</strong><b>${r.edge === null ? '–' : pct(r.edge)}</b><p>${r.graded ? `${plural(r.graded, 'call')} graded. The coins moved ${pct(r.move)} in 14 days.` : 'Nothing graded yet.'} ${r.open} waiting.</p></div>`).join('')
     + `<p class="fine">${report.graded ? `The figure is how much the coins beat bitcoin by over 14 days. ${report.enough ? (report.gap > 0 ? 'So far its checks pick better coins than they reject.' : 'So far its checks are not picking better coins.') : 'Too few calls to trust yet.'}` : `Each verdict is graded against bitcoin after 14 days. The first grades arrive ${report.firstDue ? `on ${date(report.firstDue)}` : 'in two weeks'}.`}</p>`;

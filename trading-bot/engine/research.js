@@ -17,6 +17,12 @@ export function marketMood(btc, rules = RULES) {
   return { ok: gap > 0, known: true, gap, avg, price: btc.at(-1).c };
 }
 
+/** Pegged to a currency: a month within 3% of one dollar, or days that barely move. Catches new dollar coins before anyone lists them by name. */
+function pegged(bars) {
+  const month = bars.slice(-30);
+  return month.every(b => Math.abs(b.c - 1) < 0.03) || median(month.map(b => (b.h - b.l) / b.c)) < 0.005;
+}
+
 /** Score one coin 0-100 and say, in one plain line, what it would need to be bought. */
 export function evaluate(sym, cat, bars, rules = RULES) {
   const price = bars.at(-1)?.c ?? null;
@@ -45,7 +51,8 @@ export function evaluate(sym, cat, bars, rules = RULES) {
   out.score = Math.round(clamp(parts.momentum + parts.trend + parts.strength + parts.liquidity - 6 * Math.max(0, stretch - 3), 0, 100));
 
   const say = (code, why) => { out.code = code; out.why = why; };
-  if (dollars < rules.minDailyDollars) say('thin', 'Too thinly traded to get out safely');
+  if (pegged(bars)) say('peg', 'Tracks a currency, so there is no trend to follow');
+  else if (dollars < rules.minDailyDollars) say('thin', 'Too thinly traded to get out safely');
   else if (price <= s50) say('trend', 'Below its 50-day average, so no uptrend');
   else if (month <= 0) say('month', 'Down over the last month');
   else if (price < high * rules.nearHigh) say('high', `${((1 - price / high) * 100).toFixed(0)}% under its recent high; waiting for strength`);

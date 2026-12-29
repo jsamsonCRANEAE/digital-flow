@@ -105,5 +105,5 @@ test('reads Kraken five-minute rows, and longer ones after a long gap', async ()
   const asked = [], now = 100 * DAY, k = new Kraken({ gap: 0, fetch: async u => { const m = Number(new URL(u).searchParams.get('interval')); asked.push(m); return { ok: true, json: async () => ({ error: [], result: { SOLUSD: [2, 1, 0].map(i => [now / 1000 - i * m * 60, '1', '1', '1', '5', '1', '1', 1]), last: 0 } }) }; } });
   k.pairs.set('SOL', { name: 'SOLUSD' });
   const rows = await k.tape('SOL', now - DAY, now); await k.tape('SOL', now - 10 * DAY, now); await k.tape('SOL', now - 60 * DAY, now);
-  assert.deepEqual(asked, [5, 60, 1440]); assert.deepEqual(rows, [{ t: now - MIN5, c: 5 }, { t: now, c: 5 }], 'the unfinished five minutes are left out');
+  assert.deepEqual(asked, [5, 60, 1440]); assert.deepEqual(rows, [{ t: now - MIN5, o: 1, l: 1, c: 5 }, { t: now, o: 1, l: 1, c: 5 }], 'the unfinished five minutes are left out');
 });

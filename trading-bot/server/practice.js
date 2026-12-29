@@ -12,6 +12,7 @@ import { DAY } from '../engine/math.js';
 import { Kraken } from './kraken.js';
 
 export const STUDY_DAYS = 90;
+const HOUR = 36e5, HOURLY = 700 * HOUR;   // Kraken's hourly record reaches back 720 hours
 const nextMidnight = t => (Math.floor(t / DAY) + 1) * DAY;
 
 export class Practice {
@@ -51,10 +52,13 @@ export class Practice {
   async run() {
     const now = this.now(), d = this.d, first = d.seen === null, from = d.seen ?? now;
     if (now <= from && !first) return;
+    this.woke = from;
     await this.feed.loadPairs();
     const tickers = await this.feed.tickers(), held = () => new Set(this.bots.flatMap(b => [...Object.keys(b.s.positions), ...b.s.pending.map(o => o.sym)]));
+    // Today's busiest coins may only be used for a close that has just happened. An older one gets the list from the last wake: a coin is often busy because it already jumped.
+    const list = this.feed.candidates(tickers, this.scan), before = d.list ?? list, late = Math.floor((now - HOUR) / DAY) * DAY > from;
     const must = new Set(['BTC', ...held()]), owed = d.calls.filter(c => c.ret === undefined).map(c => c.sym);
-    const tracked = [...new Set([...must, ...this.feed.candidates(tickers, this.scan), ...owed])], hist = {}, closes = {};
+    const tracked = [...new Set([...must, ...list, ...(late ? before : []), ...owed])], hist = {}, closes = {};
     for (const sym of tracked) {
       try { hist[sym] = await this.feed.daily(sym, now); closes[sym] = Object.fromEntries(hist[sym].slice(-60).map(b => [b.t + DAY, b.c])); }
       catch (e) { if (must.has(sym) && this.feed.pairs.has(sym)) throw e; this.log(`skipped ${sym}: ${e.message}`); }   // never guess about a coin we hold
@@ -64,33 +68,41 @@ export class Practice {
     for (const b of this.bots) { b.hist = {}; b.warm(Object.fromEntries(Object.entries(hist).map(([k, l]) => [k, l.filter(x => x.t <= lastBar)]))); }
 
     const tapes = new Map(), tape = async sym => { if (!tapes.has(sym)) tapes.set(sym, await this.feed.tape(sym, from, now)); return tapes.get(sym); };
+    const shortlist = t => { const l = now - t < HOUR || first ? list : before; for (const b of this.bots) b.only = new Set([...l, ...Object.keys(b.s.positions)]); };   // coins read only to grade an old verdict are not candidates
+    const asleep = now - from >= HOURLY;
     let at = from;
-    if (first) { d.started = now; await this.#close(Math.floor(now / DAY) * DAY, dayOf(Math.floor(now / DAY) * DAY - DAY), closes); }
+    if (first) { d.started = now; shortlist(now); await this.#close(Math.floor(now / DAY) * DAY, dayOf(Math.floor(now / DAY) * DAY - DAY), closes); }
     while (at < now) {
       const until = Math.min(nextMidnight(at), now), feeds = {};
-      for (const sym of new Set(['BTC', ...held()])) feeds[sym] = (await tape(sym)).filter(x => x.t > at && x.t < until);   // the price at midnight belongs to the daily close
+      if (!asleep) for (const sym of new Set(['BTC', ...held()])) feeds[sym] = (await tape(sym)).filter(x => x.t > at && x.t < until);   // the price at midnight belongs to the daily close
       const times = [...new Set(Object.values(feeds).flatMap(l => l.map(x => x.t)))].sort((a, b) => a - b), place = {};
       for (const t of times) {
-        const prices = {};
-        for (const [sym, l] of Object.entries(feeds)) { let i = place[sym] ?? 0; while (i < l.length && l[i].t <= t) prices[sym] = l[i++].c; place[sym] = i; }
-        this.#tick(t, prices);
+        const prices = {}, spans = {};
+        for (const [sym, l] of Object.entries(feeds)) { let i = place[sym] ?? 0; while (i < l.length && l[i].t <= t) { spans[sym] = l[i]; prices[sym] = l[i++].c; } place[sym] = i; }
+        this.#tick(t, prices, spans);
       }
-      if (until % DAY === 0) await this.#close(until, dayOf(until - DAY), closes);
+      if (until % DAY === 0) { shortlist(until); await this.#close(until, dayOf(until - DAY), closes, asleep); }
       at = until;
     }
     this.#tick(now, Object.fromEntries(Object.entries(tickers).filter(([k]) => hist[k]).map(([k, v]) => [k, v.price])));
-    d.seen = now; d.scanned = tracked.length;
+    d.seen = now; d.list = list; d.scanned = list.filter(sym => hist[sym]).length;
     this.#review();
   }
 
-  #tick(t, prices) {
-    for (const b of this.bots) b.tick(t, prices);
+  #tick(t, prices, spans) {
+    for (const b of this.bots) b.tick(t, prices, spans);
+    this.#carryOn();
+  }
+
+  #carryOn() {
     for (const { bot } of this.students) if (bot.s.phase === 'asking' && !Object.keys(bot.s.positions).length) bot.answer('continue');   // students never get more cash
   }
 
-  async #close(t, bars, closes) {
+  /** `whole`: nobody saw this day's prices, so live it by the backtest's rules, from its open and low. */
+  async #close(t, bars, closes, whole = false) {
     if (!bars.BTC) throw new Error(`Kraken has no finished bitcoin price for ${new Date(t - DAY).toISOString().slice(0, 10)} yet. Try again in a few minutes.`);
-    for (const b of this.bots) b.close(t, bars, t - DAY);
+    for (const b of this.bots) if (whole) b.step(t, bars, t - DAY); else b.close(t, bars, t - DAY);
+    if (whole) this.#carryOn();
     for (const { s, bot } of this.students) { s.navs.push([t, bot.nav]); bot.s.journal = bot.s.journal.slice(-20); }
     gradeCalls(this.d.calls, closes, t);
     logCalls(this.d.calls, this.main.research, t, bars.BTC.c, this.main.mood.ok);
@@ -122,6 +134,12 @@ export class Practice {
     this.d.adopted.push({ id, t: this.now() }); this.d.proposal = null;
     this.note('rule', `New rule: ${s.name}`, `You agreed. ${s.what}. A new class of students starts from here.`);
     this.#enrol(); this.#wake();
+  }
+
+  /** What the owner asks for happens now, not at the last wake: live up to this minute first, then do it. */
+  async command(args) {
+    if (args[0] !== 'note') await this.run();
+    if (args.length) this.act(args);
   }
 
   act([cmd, a, b]) {
@@ -167,7 +185,7 @@ export class Practice {
     return [`Day ${s.day} of ${s.days} | $${v.equity.toFixed(2)} of $${v.deposits} | ${v.phase} | market ${v.mood.ok ? 'friendly' : 'unfriendly'} (${(v.mood.gap * 100).toFixed(1)}%) | ${s.scanned} coins, ${v.research.filter(r => r.ok).length} pass`,
       `Holding: ${v.positions.map(p => `${p.sym} $${p.value.toFixed(0)} (${(p.pnl / p.cost * 100).toFixed(1)}%)`).join(', ') || 'nothing'}`,
       `Students: ${s.league.map(x => `${x.name} ${(x.ret * 100).toFixed(1)}%/${x.trades}t`).join(', ')}`, `Calls: ${s.report.graded} graded, ${s.report.rows.reduce((a, r) => a + r.open, 0)} waiting`,
-      ...v.journal.filter(j => j.t > this.now() - 1.1 * DAY).map(j => `  ${new Date(j.t).toISOString().slice(5, 16)} ${j.text}`), ...e].join('\n');
+      ...v.journal.filter(j => j.t > Math.min(this.now() - 1.1 * DAY, this.woke ?? Infinity)).map(j => `  ${new Date(j.t).toISOString().slice(5, 16)} ${j.text}`), ...e].join('\n');
   }
 }
 
@@ -175,7 +193,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const at = p => fileURLToPath(new URL(p, import.meta.url));
   const history = JSON.parse(await readFile(at('../data/results.json'), 'utf8')).students;
   const practice = await new Practice({ dir: at('../data/live'), feed: new Kraken(), history, log: console.log }).load(), args = process.argv.slice(2);
-  if (args.length) practice.act(args); else await practice.run();
+  await practice.command(args);
   await practice.save();
   console.log(practice.summary());
 }

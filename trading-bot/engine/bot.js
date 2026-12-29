@@ -83,7 +83,7 @@ export class Bot {
     this.fill(t, Object.fromEntries(Object.entries(bars).map(([k, b]) => [k, b.o])));
     for (const p of Object.values(this.s.positions)) {
       const b = bars[p.sym];
-      if (b && b.l <= p.stop) this.#sell(t, p, Math.min(b.o, p.stop), p.stop > p.entry ? 'trailing stop kept the gain' : 'stop loss');
+      if (b && b.l <= p.stop) this.#stopOut(t, p, Math.min(b.o, p.stop));
     }
     this.close(t, bars, bar);
   }
@@ -123,15 +123,19 @@ export class Bot {
     this.research = rank(Object.fromEntries(Object.entries(this.hist).filter(([sym, h]) => (!this.only || this.only.has(sym)) && h.at(-1)?.t >= t - 2 * DAY)), this.categoryOf, this.rules);
   }
 
-  /** Between closes (live only): fill waiting orders, honour stops, watch the limits. */
-  tick(t, prices) {
+  /** Between closes (live only): honour stops, fill waiting orders, watch the limits. `spans` holds each coin's first and lowest price since the last tick, where known, so a stop goes off when it is touched, as in the backtest. */
+  tick(t, prices, spans = {}) {
     const s = this.s;
     s.t = t;
+    for (const p of Object.values(s.positions)) {
+      const x = spans[p.sym];
+      if (x?.l > 0 && x.l <= p.stop) this.#stopOut(t, p, Math.min(x.o, p.stop));
+    }
     for (const [sym, p] of Object.entries(prices)) if (p > 0) s.prices[sym] = p;
     this.fill(t, prices);
     for (const p of Object.values(s.positions)) {
       const now = prices[p.sym];
-      if (now && now <= p.stop) this.#sell(t, p, now, p.stop > p.entry ? 'trailing stop kept the gain' : 'stop loss');
+      if (now && now <= p.stop) this.#stopOut(t, p, now);
     }
     this.#guard(t);
     this.#record(t);
@@ -231,6 +235,12 @@ export class Bot {
     if (s.phase === 'trading' && s.streak >= this.rules.losingStreak) this.#cool(t, `${s.streak} losses in a row`);
   }
 
+  /** Name the exit by what is really left after costs: a stop above the entry can still lose money. */
+  #stopOut(t, p, price) {
+    const back = p.qty * price * (1 - CATEGORIES[p.cat].slip) * (1 - this.rules.fee);
+    this.#sell(t, p, price, back >= p.cost ? 'trailing stop kept the gain' : p.stop > p.entry ? 'trailing stop, but costs took the gain' : 'stop loss');
+  }
+
   #sellAll(why) {
     this.s.pending = Object.keys(this.s.positions).map(sym => ({ side: 'sell', sym, why }));
   }
@@ -296,7 +306,7 @@ export class Bot {
     const s = this.s;
     const leaving = new Set(s.pending.filter(o => o.side === 'sell').map(o => o.sym));
     for (const p of Object.values(s.positions)) {
-      const avg = sma(this.hist[p.sym], 50);
+      const avg = sma(this.hist[p.sym] ?? [], 50);   // a coin taken off the exchange has no history to read
       if (!leaving.has(p.sym) && avg && s.prices[p.sym] < avg) { s.pending.push({ side: 'sell', sym: p.sym, why: 'uptrend ended' }); leaving.add(p.sym); }
     }
     if (s.phase !== 'trading' || !this.mood.ok) return;

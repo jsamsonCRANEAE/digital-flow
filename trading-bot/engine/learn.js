@@ -43,7 +43,7 @@ export const VERDICTS = {
   trend: 'Rejected: no uptrend', stretch: 'Rejected: rising too fast',
 };
 
-/** Write down today's verdicts. A coin is logged again only when its verdict changes or the last one has been graded, so calls barely overlap. */
+/** Write down today's verdicts. A coin is logged again only when its verdict changes or the last one has been graded. Verdicts flip often, so many calls cover the same days: see `apart`. */
 export function logCalls(calls, research, t, btc, friendly) {
   for (const r of research) {
     if (!VERDICTS[r.code] || r.sym === 'BTC') continue;
@@ -66,6 +66,9 @@ export function gradeCalls(calls, closes, now) {
   return graded;
 }
 
+/** How many calls are really separate evidence: at most one per coin per fortnight. */
+const apart = l => new Set(l.map(c => `${c.sym} ${Math.floor(c.t / (GRADE_DAYS * DAY))}`)).size;
+
 /** The report card: did coins that passed really do better than coins that were turned away? */
 export function reportCard(calls) {
   const done = calls.filter(c => typeof c.ret === 'number'), edge = l => l.length ? mean(l.map(c => c.ret - c.btcRet)) : null;
@@ -73,14 +76,14 @@ export function reportCard(calls) {
     const l = done.filter(c => c.code === code);
     return { code, label, open: calls.filter(c => c.code === code && c.ret === undefined).length, graded: l.length, move: l.length ? mean(l.map(c => c.ret)) : null, edge: edge(l) };
   });
-  const yes = done.filter(c => c.code === 'pass'), no = done.filter(c => c.code !== 'pass'), enough = yes.length >= ENOUGH_CALLS && no.length >= ENOUGH_CALLS;
+  const yes = done.filter(c => c.code === 'pass'), no = done.filter(c => c.code !== 'pass'), enough = apart(yes) >= ENOUGH_CALLS && apart(no) >= ENOUGH_CALLS;
   return { rows, graded: done.length, enough, gap: yes.length && no.length ? edge(yes) - edge(no) : null, firstDue: calls.length ? calls[0].t + GRADE_DAYS * DAY : null };
 }
 
 /** A plain note about one finished trade. */
 export function reviewTrade(t) {
   const days = Math.max(1, Math.round((t.out - t.in) / DAY)), held = `Held ${days} day${days === 1 ? '' : 's'}, ${p1(t.pct)}.`;
-  if (t.pct > 0) return { lesson: 'winner', text: `${t.sym}: ${held} Its best close was ${p1(t.best)}, so ${((t.best - t.pct) * 100).toFixed(0)} points were given back before the exit.` };
+  if (t.pct > 0) return { lesson: 'winner', text: `${t.sym}: ${held} Its best close was ${p1(t.best)}, ${t.best > t.pct ? `so ${((t.best - t.pct) * 100).toFixed(0)} points were given back before the exit` : 'and it sold above that'}.` };
   if (t.best < 0.03) return { lesson: 'false start', text: `${t.sym}: ${held} It never got going after I bought: a false start.` };
   return { lesson: 'gave it back', text: `${t.sym}: ${held} It had been up ${p1(t.best)} and I gave it all back.` };
 }

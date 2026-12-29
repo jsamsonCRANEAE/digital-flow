@@ -57,14 +57,14 @@ export class Kraken {
     return [...new Set([...WATCHLIST.filter(s => tickers[s]), ...busy])].slice(0, Math.max(count, WATCHLIST.length));
   }
 
-  /** What the market really did since `since`: the last price in every five minutes (hourly or daily if the gap is too long for Kraken's 720 rows). */
+  /** What the market really did since `since`: the first, lowest and last price in every five minutes (hourly or daily if the gap is too long for Kraken's 720 rows). */
   async tape(sym, since, now = Date.now()) {
     const p = this.pairs.get(sym);
     if (!p) return [];
     const minutes = [5, 60, 1440].find(m => now - since < 700 * m * 6e4) ?? 1440;
     const result = await this.#get(`OHLC?pair=${encodeURIComponent(p.name)}&interval=${minutes}`);
     const rows = Object.entries(result).find(([k]) => k !== 'last')?.[1] ?? [];
-    return rows.map(r => ({ t: (r[0] + minutes * 60) * 1000, c: +r[4] })).filter(x => x.t > since && x.t <= now && x.c > 0);
+    return rows.map(r => ({ t: (r[0] + minutes * 60) * 1000, o: +r[1], l: +r[3], c: +r[4] })).filter(x => x.t > since && x.t <= now && x.c > 0);
   }
 
   /** Finished daily bars, oldest first. Kraken's last row is today's unfinished bar, so it is dropped. */

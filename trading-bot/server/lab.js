@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { Bot, LIMITS, newState } from '../engine/bot.js';
 import { DAY, mean, stdev } from '../engine/math.js';
 import { byDay } from '../engine/sim.js';
-import { categoryOf } from '../engine/universe.js';
+import { NOT_CANDIDATES, categoryOf } from '../engine/universe.js';
 import { busiestAt } from './backtest.js';
 import { download } from './history.js';
 
@@ -14,7 +14,7 @@ export const EXAM = Date.UTC(2024, 0, 1), DESIGN = Date.UTC(2018, 0, 1);
 const dir = fileURLToPath(new URL('../data/cache', import.meta.url));
 
 export async function loadMarket({ count = 30 } = {}) {
-  const hist = await download({ dir, coins: readdirSync(dir).map(f => f.slice(0, -5)) }), days = byDay(hist).filter(([, b]) => b.BTC), picks = new Map();
+  const hist = await download({ dir, coins: readdirSync(dir).map(f => f.slice(0, -5)).filter(c => !NOT_CANDIDATES.has(c)) }), days = byDay(hist).filter(([, b]) => b.BTC), picks = new Map();
   return { hist, days, choose: t => { const m = new Date(t); const k = Date.UTC(m.getUTCFullYear(), m.getUTCMonth(), 1); if (!picks.has(k)) picks.set(k, busiestAt(hist, k, count)); return picks.get(k); } };
 }
 

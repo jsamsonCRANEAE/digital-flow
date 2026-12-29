@@ -54,7 +54,7 @@ export class Live {
     bot.hist = {}; bot.warm(seen);
     for (let t = from + DAY; t <= last; t += DAY) {
       const bars = Object.fromEntries(Object.entries(hist).flatMap(([k, b]) => { const x = b.find(y => y.t === t); return x ? [[k, x]] : []; }));
-      const missedWhileOff = last - from > DAY;
+      const missedWhileOff = last - from > DAY || !(this.now() - this.lastOk < 36e5);   // nobody was watching over midnight, so check the day's low
       if (missedWhileOff) { bot.s.pending = bot.s.pending.filter(o => o.side === 'sell'); bot.step(t + DAY, bars, t); }   // stops still count; no buying in the past
       else bot.close(t + DAY, bars, t);   // stamped with the moment the day ended
     }
