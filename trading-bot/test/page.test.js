@@ -31,7 +31,7 @@ function saved({ phase = 'trading', holding = [], friendly = true, updated = Dat
   s.series = [0, 1, 2].map(i => ({ t: updated - (2 - i) * DAY, v: 1000, in: 0, d: 1000, b: 1000, p: phase, m: friendly }));
   const card = { navs: [[updated, 1]], trades: 0, worst: 0 };
   return { updated, started: updated - 5 * DAY, day: 6, days: 90, scanned: 40, view: bot.view(), report: reportCard([]), notes: [], proposal: null, adopted: [],
-    league: STUDENTS.map(x => ({ id: x.id, name: x.name, what: x.what, trades: 0, worst: 0, holding: pupils, ...judge({ id: x.id, ...card }, card, null) })) };
+    league: STUDENTS.map(x => ({ id: x.id, name: x.name, what: x.what, trades: 0, worst: 0, holding: pupils, ...judge({ id: x.id, ...card }, card) })) };
 }
 
 test('it does not say the goal is banked while coins are still held', async () => {

@@ -27,13 +27,13 @@ Behind a company proxy, start it with `NODE_USE_ENV_PROXY=1` (Node 22.21 or newe
 
 It learns in three ways, and none of them can change a rule alone:
 
-1. **Students.** Seven versions, six of them one rule apart from the current rules, trade their own practice money on the same prices.
+1. **A challenger.** One other version, the review team's upgrade, trades its own practice money on the same prices.
 2. **Graded verdicts.** Every "buy" or "rejected" is written down and graded 14 days later against bitcoin.
 3. **Trade reviews.** Every finished trade gets a note: winner, false start, or gave it back.
 
-A rule is proposed only after 60 days and 15 trades, if it is 3 points ahead, ahead in both halves, no riskier, and no worse from 2018 to 2025. Then it waits for a yes: `node server/practice.js adopt patient`. Other commands: `answer approve 100`, `answer continue`, `answer research`, `goal 25`, `halt`, `resume`, `note "Title" "Text"`.
+The challenger is judged once, after a full year. It must be 5 points ahead, ahead in both halves, with 15 trades and no deeper dips. Then the bot waits for a yes: `node server/practice.js adopt team`. Other commands: `answer approve 100`, `answer continue`, `answer research`, `goal 25`, `halt`, `resume`, `note "Title" "Text"`. Each one first catches up to the current minute.
 
-Three months may bring too few trades to prove anything. Then the right lesson is "not yet", and the hurdles should not be lowered.
+Ninety days cannot show which rule is better: an audit put that at 3 to 17 years for a 10-point edge. They can show whether live trades match the tests.
 
 ## What it does
 
@@ -56,21 +56,32 @@ Sometimes, and less lately. Tested from 96 starting months (January 2018 to Dece
 
 | Started in | Reached +25% | Neither | Hit the loss limit | Typical result | Bitcoin, full year |
 |---|---|---|---|---|---|
-| 2018 | 6 | 6 | 0 | 20.5% | 19.7% |
-| 2019 | 10 | 2 | 0 | 25.4% | 52.1% |
-| 2020 | 12 | 0 | 0 | 27.6% | 302.8% |
+| 2018 | 6 | 6 | 0 | 21.5% | 19.7% |
+| 2019 | 11 | 1 | 0 | 27.1% | 52.1% |
+| 2020 | 12 | 0 | 0 | 26.1% | 302.8% |
 | 2021 | 6 | 6 | 0 | 14.0% | -38.9% |
-| 2022 | 1 | 11 | 0 | -3.3% | 5.5% |
-| 2023 | 10 | 1 | 1 | 26.1% | 135.6% |
-| 2024 | 4 | 4 | 4 | -3.2% | 63.3% |
-| 2025 | 0 | 12 | 0 | -0.2% | -27.0% |
+| 2022 | 0 | 12 | 0 | -4.1% | 5.5% |
+| 2023 | 10 | 1 | 1 | 25.6% | 135.6% |
+| 2024 | 2 | 5 | 5 | -5.4% | 63.3% |
+| 2025 | 0 | 12 | 0 | 0.3% | -27.0% |
 
-- **The edge has faded.** Only 4 of the last 24 starting months reached the goal.
-- **Bitcoin alone touched +25% more often**, in 71 of 96. What Coolhead does better is lose less: its worst year was -13%, against -73% for bitcoin.
-- **It is sensitive to costs.** If fees and slippage doubled, the typical result falls from +24% to +1%.
+- **The edge has faded.** Only 2 of the last 24 starting months reached the goal. One account run straight through from 2024 grew 2.6% a year, with a deepest dip of 20.6%.
+- **Bitcoin alone touched +25% more often**, in 71 of 96. What Coolhead does better is lose less: its worst year was -12.6%, against -73.0% for bitcoin.
+- **It is sensitive to costs and to stop fills.** If stops fill a quarter of the way to the day's low, the result since 2024 is a small loss.
+- **It is right on about 3 to 4 trades in 10.** A few big winners pay for many small losses.
 - The runs overlap, so they are far fewer than 96 independent tests.
 
-The rules were committed before any real price was downloaded and have not been adjusted since. Please keep it that way: tuning rules until the past looks good is the usual way a trading bot fools its owner.
+The buying and selling rules were committed before any real price was downloaded and have not been changed since.
+
+## The expert review, December 2026
+
+Four reviewers worked separately: a strategist, a risk manager, an engineer and an auditor.
+
+- **Repaired:** 14 bugs, a coin-size list that used hindsight, dollar coins in the test data, and a live coin list that differed from the tested one.
+- **Tried:** about 380 rule changes on 2018 to 2023. The best three became one candidate, 6 points a year ahead.
+- **Exam:** on 2024 to 2026 the candidate finished 2.3 points a year *behind*. It was not installed. The terms, fixed in advance, are in [EXAM.md](EXAM.md).
+- **Fair to say:** no peeking at the future was found, dips were far shallower than bitcoin's, and in 2018 to 2023 it beat random coin picks.
+- **Not fair to say:** that it is accurate, that it beats bitcoin, that its 0 to 100 score finds the best coins, or that it gets smarter in 90 days.
 
 ## Why these rules
 

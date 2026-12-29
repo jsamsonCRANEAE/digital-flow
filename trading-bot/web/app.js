@@ -229,7 +229,7 @@ $('rules').innerHTML = [
   ['It asks before using your money', `At its loss limit (12% on Balanced) it sells everything and asks. It cannot add cash itself, or go past the ceiling you set.`],
 ].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
 
-function drawProof(r) {
+function drawProof(r, exam) {
   const s = r.studies['busiest30-balanced'], list = r.studies['watchlist-balanced'], dear = r.studies['busiest30-balanced-double-costs'], n = s.runs, box = $('proof');
   const parts = [['Reached +25%', 'goal', '#0a2540'], ['Neither within a year', 'neither', '#2f6a97'], ['Hit the loss limit', 'limit', '#c21a50']];
   const late = s.years.slice(-2), lateGoal = late[0].goal + late[1].goal, lateRuns = late[0].runs + late[1].runs;
@@ -238,10 +238,13 @@ function drawProof(r) {
     <div class="keys">${parts.map(([l, , bg]) => `<span><i style="background:${bg}"></i>${l}</span>`).join('')}</div>
     <div class="years"><div class="year head"><span>Year</span><span>How the 12 runs started that year ended</span><span>Typical result</span><span>Bitcoin</span></div>${bars}</div>
     <div class="pairs"><div><strong>${pct(s.worstRet, 0)}</strong>Coolhead's worst year</div><div><strong>${pct(s.worstBtc, 0)}</strong>Worst year just holding bitcoin</div><div><strong>${s.btcGoal} of ${n}</strong>Times bitcoin alone touched +25%, more often than Coolhead</div><div><strong>${pct(dear.medianRet)}</strong>Typical result if trading cost twice as much, down from ${pct(s.medianRet)}</div></div>
-    <div class="two"><div><h3>What this says</h3><p>Its strength is losing little when markets fall, not winning more when they rise. Its edge has shrunk: runs started in ${late[1].year} mostly ended about where they began. The recent years are a better guide than the boom years.</p>
+    <h2>An expert review built an upgrade. It failed the exam, so it was not installed</h2>
+    <div class="years exam">${[['Years it was built on, 2018 to 2023', 0.06], ['Years it had never seen, 2024 to 2026', exam.lead.points]].map(([l, x]) => `<div class="year"><span>${l}</span><div class="zero"><i class="${x < 0 ? 'down' : 'up'}" style="width:${Math.abs(x) / 0.07 * 50}%"></i></div><b>${pct(x)}</b></div>`).join('')}</div>
+    <p class="fine">Points a year ahead of the current rules, at equal risk. The pass mark was +5, fixed in advance.</p>
+    <div class="two"><div><h3>What this says</h3><p>Its strength is losing less when markets fall, not winning more when they rise. Run straight through from 2024, one account grew ${pct(exam.start.cagr)} a year with a deepest dip of ${(exam.start.dip * 100).toFixed(0)}%. Holding bitcoin grew +5.1% a year with a dip of 65%. If stops fill a little worse than planned, Coolhead lost 0.8% a year.</p>
       <p>By caution level, it reached the goal in ${['careful', 'balanced', 'bold'].map(k => `${r.studies[`busiest30-${k}`].goal} (${PRESETS[k].label})`).join(', ')} of ${n} runs.</p></div>
-    <div><h3>How it was tested</h3><p>Each run lasted up to a year, and the owner refused more cash every time. Coins were the 30 busiest on Binance at that moment, including ones that later died. Every order paid a ${(r.fee * 100).toFixed(1)}% fee and a slightly worse price. The rules were written before the prices were seen and not changed after. The runs overlap, so they are far fewer than ${n} independent tests.</p>
-      <p>The replay above uses today's hand-picked watchlist, which reached the goal in ${list.goal} of ${list.runs}. That flatters it: those coins were picked knowing they survived.</p></div></div>`;
+    <div><h3>How it was tested</h3><p>Each run lasted up to a year, and the owner refused more cash every time. Coins were the 30 busiest on Binance at that moment, including ones that later died. Every order paid a ${(r.fee * 100).toFixed(1)}% fee and a slightly worse price. The buying and selling rules were written before the prices were seen and have not changed. An audit found no peeking at the future, and in 2018 to 2023 the bot beat random coin picks. Outside the 2020 to 2021 boom, there was no clear evidence of skill. The runs overlap, so they are far fewer than ${n} independent tests.</p>
+      <p>The replay uses a hand-picked list of coins, which reached the goal in ${list.goal} of ${list.runs}. That flatters it: those coins were picked knowing they survived.</p></div></div>`;
   box.hidden = false;
 }
 
@@ -253,10 +256,10 @@ function drawLearn() {
   const top = [...league].sort((a, b) => b.ret - a.ret), trades = league.reduce((n, s) => n + s.trades, 0);
   $('learnTitle').textContent = proposal ? `It wants to change a rule` : `Day ${Math.min(day, days)} of ${days} in school`;
   $('learnLead').textContent = proposal ? `“${league.find(s => s.id === proposal.id).name}” cleared every hurdle. Tell Claude in your chat whether to adopt it. Nothing changes until you do.`
-    : trades ? 'It writes down what happens, tests one change at a time, and asks you before it changes a rule.' : league.some(s => s.holding.length) ? 'The first trades are open and none has finished yet. Its verdicts on each coin are being graded meanwhile.' : `Nobody has traded yet: ${snap.view.mood.ok ? 'the market is friendly, but no coin has been bought' : 'the market is unfriendly'}, and sitting still is also a decision being tested. Its verdicts on each coin are being graded meanwhile.`;
+    : trades ? 'It writes down what happens, tests one challenger, and asks you before it changes a rule.' : league.some(s => s.holding.length) ? 'The first trades are open and none has finished yet. Its verdicts on each coin are being graded meanwhile.' : `Nobody has traded yet: ${snap.view.mood.ok ? 'the market is friendly, but no coin has been bought' : 'the market is unfriendly'}, and sitting still is also a decision being tested. Its verdicts on each coin are being graded meanwhile.`;
   $('league').innerHTML = top.map(s => `<div class="league"><strong>${esc(s.name)}</strong><span class="zero" aria-hidden="true"><i class="${s.ret < 0 ? 'down' : 'up'}" style="width:${Math.abs(s.ret) / big * 50}%"></i></span><b>${Math.abs(s.ret) < 5e-4 ? '0.0%' : pct(s.ret)}</b><p>${esc(s.what)}. ${plural(s.trades, 'trade')}${s.id === 'control' ? '' : `, ${s.checks.filter(c => c.ok).length} of ${s.checks.length} hurdles cleared`}${s.holding.length ? `, holding ${esc(s.holding.slice(0, 6).join(', '))}` : ''}.</p></div>`).join('');
   $('report').innerHTML = report.rows.map(r => `<div class="verdict"><strong>${esc(r.label)}</strong><b>${r.edge === null ? '–' : pct(r.edge)}</b><p>${r.graded ? `${plural(r.graded, 'call')} graded. The coins moved ${pct(r.move)} in 14 days.` : 'Nothing graded yet.'} ${r.open} waiting.</p></div>`).join('')
-    + `<p class="fine">${report.graded ? `The figure is how much the coins beat bitcoin by over 14 days. ${report.enough ? (report.gap > 0 ? 'So far its checks pick better coins than they reject.' : 'So far its checks are not picking better coins.') : 'Too few calls to trust yet.'}` : `Each verdict is graded against bitcoin after 14 days. The first grades arrive ${report.firstDue ? `on ${date(report.firstDue)}` : 'in two weeks'}.`}</p>`;
+    + `<p class="fine">${report.graded ? `The figure is how much the coins beat bitcoin by over 14 days. ${report.enough ? (report.gap > 0 ? 'An early sign that its checks pick better coins than they reject.' : 'An early sign that its checks are not picking better coins.') : 'Too few calls to trust yet.'} Over 90 days this points the wrong way about one time in six.` : `Each verdict is graded against bitcoin after 14 days. The first grades arrive ${report.firstDue ? `on ${date(report.firstDue)}` : 'in two weeks'}.`}</p>`;
   $('notes').innerHTML = [...notes].reverse().slice(0, 24).map(n => `<li><strong>${esc(n.title)}</strong><time>${date(n.t)}</time><p>${esc(n.text)}</p></li>`).join('') || '<li>Nothing written yet.</li>';
 }
 
@@ -371,7 +374,7 @@ async function boot(saved) {
     self.claude?.hot?.snapshot(() => replay ? { at: snap ? 'account' : 'replay', opts: replay.opts, start: replay.start, i: replay.i, log: replay.log } : { at: 'account' });
   }
   const sized = new ResizeObserver(() => view && drawChart(view)); sized.observe(svg);
-  json('data/results.json').then(r => r && drawProof(r));
+  Promise.all([json('data/results.json'), json('data/exam.json')]).then(([r, exam]) => r && exam && drawProof(r, exam));
 }
 const hot = self.claude?.hot;
 if (hot?.ready) hot.ready(d => boot(d ?? null)); else boot(hot?.data ?? null);

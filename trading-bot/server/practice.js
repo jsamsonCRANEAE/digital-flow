@@ -17,8 +17,8 @@ const HOUR = 36e5, HOURLY = 700 * HOUR;   // Kraken's hourly record reaches back
 const nextMidnight = t => (Math.floor(t / DAY) + 1) * DAY;
 
 export class Practice {
-  constructor({ dir, feed, now = Date.now, log = () => {}, history = null, scan = 45, defaults = {} }) {
-    Object.assign(this, { dir, feed, now, log, history, scan, defaults });
+  constructor({ dir, feed, now = Date.now, log = () => {}, scan = 45, defaults = {} }) {
+    Object.assign(this, { dir, feed, now, log, scan, defaults });
   }
 
   #bot(state, every) { return new Bot(state, { every }); }
@@ -115,7 +115,7 @@ export class Practice {
     const d = this.d;
     for (const t of d.main.trades.slice(d.reviewed)) { const r = reviewTrade(t); this.note('trade', r.lesson[0].toUpperCase() + r.lesson.slice(1), r.text, t.out); }
     d.reviewed = d.main.trades.length;
-    // Looking every day would hand the prize to whoever was lucky that day, so the class is judged once, at the end.
+    // Looking every day would hand the prize to whoever was lucky that day, so the challenger is judged once, after a full year.
     const best = d.started && d.seen - d.started >= HURDLES.days * DAY && this.league().filter(s => s.cleared).sort((a, b) => b.ahead - a.ahead)[0];
     if (best && d.proposal?.id !== best.id) {
       d.proposal = { id: best.id, t: d.seen };
@@ -125,17 +125,17 @@ export class Practice {
 
   league() {
     const card = ({ s, bot }) => ({ id: null, navs: s.navs, trades: bot.s.trades.length, worst: bot.s.worst }), control = card(this.students.find(s => s.id === 'control'));
-    return this.students.map(x => { const { name, what } = STUDENTS.find(s => s.id === x.id), c = { ...card(x), id: x.id }; return { id: x.id, name, what, trades: c.trades, worst: c.worst, holding: Object.keys(x.bot.s.positions), ...judge(c, control, this.history) }; });
+    return this.students.map(x => { const { name, what } = STUDENTS.find(s => s.id === x.id), c = { ...card(x), id: x.id }; return { id: x.id, name, what, trades: c.trades, worst: c.worst, holding: Object.keys(x.bot.s.positions), ...judge(c, control) }; });
   }
 
   /** The owner agreed to a new rule: the main account takes it on, and a new class starts from there. */
   adopt(id) {
     const s = STUDENTS.find(x => x.id === id);
     if (!s || id === 'control') throw new RangeError(`No student called "${id}"`);
-    if (this.d.proposal?.id !== id) throw new Error(`${s.name} has not cleared every hurdle yet, so its rule stays a study`);
+    if (this.d.proposal?.id !== id) throw new Error(`${s.name} has not cleared every hurdle yet, so its rules stay a study`);
     this.d.main.rules = { ...this.d.main.rules, ...s.rules };
     this.d.adopted.push({ id, t: this.now() }); this.d.proposal = null;
-    this.note('rule', `New rule: ${s.name}`, `You agreed. ${s.what}. A new class of students starts from here.`);
+    this.note('rule', `New rule: ${s.name}`, `You agreed. ${s.what}. The comparison starts again from here.`);
     this.#enrol(); this.#wake();
   }
 
@@ -174,7 +174,7 @@ export class Practice {
   notebook() {
     const s = this.snapshot(), day = t => new Date(t).toISOString().slice(0, 10), p = x => x === null ? '–' : `${x < 0 ? '−' : '+'}${Math.abs(x * 100).toFixed(1)}%`;
     return `# Coolhead's notebook\n\nDay ${s.day} of ${s.days}. Account: $${s.view.equity.toFixed(2)} from $${s.view.deposits} of practice money. Last look: ${new Date(s.updated).toISOString().slice(0, 16).replace('T', ' ')} UTC.\n\n` +
-      `## Students\n\n| Student | One rule apart | Result | Trades | Hurdles cleared |\n|---|---|---|---|---|\n${s.league.map(x => `| ${x.name} | ${x.what} | ${p(x.ret)} | ${x.trades} | ${x.id === 'control' ? '–' : `${x.checks.filter(c => c.ok).length} of 6`} |`).join('\n')}\n\n` +
+      `## The challenger\n\n| Version | What it does | Result | Trades | Hurdles cleared |\n|---|---|---|---|---|\n${s.league.map(x => `| ${x.name} | ${x.what} | ${p(x.ret)} | ${x.trades} | ${x.id === 'control' ? '–' : `${x.checks.filter(c => c.ok).length} of ${x.checks.length}`} |`).join('\n')}\n\n` +
       `## Were its verdicts right?\n\n| Verdict | Graded | Waiting | Move in 14 days | Against bitcoin |\n|---|---|---|---|---|\n${s.report.rows.map(r => `| ${r.label} | ${r.graded} | ${r.open} | ${p(r.move)} | ${p(r.edge)} |`).join('\n')}\n\n` +
       `## Notes\n\n${[...this.d.notes].reverse().map(n => `**${day(n.t)}, ${n.title}.** ${n.text}`).join('\n\n') || 'None yet.'}\n`;
   }
@@ -187,15 +187,14 @@ export class Practice {
     if (s.day > STUDY_DAYS) e.push('STUDY OVER: time for the three-month review.');
     return [`Day ${s.day} of ${s.days} | $${v.equity.toFixed(2)} of $${v.deposits} | ${v.phase} | market ${v.mood.ok ? 'friendly' : 'unfriendly'} (${(v.mood.gap * 100).toFixed(1)}%) | ${s.scanned} coins, ${v.research.filter(r => r.ok).length} pass`,
       `Holding: ${v.positions.map(p => `${p.sym} $${p.value.toFixed(0)} (${(p.pnl / p.cost * 100).toFixed(1)}%)`).join(', ') || 'nothing'}`,
-      `Students: ${s.league.map(x => `${x.name} ${(x.ret * 100).toFixed(1)}%/${x.trades}t`).join(', ')}`, `Calls: ${s.report.graded} graded, ${s.report.rows.reduce((a, r) => a + r.open, 0)} waiting`,
+      `Versions: ${s.league.map(x => `${x.name} ${(x.ret * 100).toFixed(1)}%/${x.trades}t`).join(', ')}`, `Calls: ${s.report.graded} graded, ${s.report.rows.reduce((a, r) => a + r.open, 0)} waiting`,
       ...v.journal.filter(j => j.t > Math.min(this.now() - 1.1 * DAY, this.woke ?? Infinity)).map(j => `  ${new Date(j.t).toISOString().slice(5, 16)} ${j.text}`), ...e].join('\n');
   }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const at = p => fileURLToPath(new URL(p, import.meta.url));
-  const history = JSON.parse(await readFile(at('../data/results.json'), 'utf8')).students;
-  const practice = await new Practice({ dir: at('../data/live'), feed: new Kraken(), history, log: console.log }).load(), args = process.argv.slice(2);
+  const practice = await new Practice({ dir: at('../data/live'), feed: new Kraken(), log: console.log }).load(), args = process.argv.slice(2);
   await practice.command(args);
   await practice.save();
   console.log(practice.summary());

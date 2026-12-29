@@ -20,3 +20,15 @@ All three recommendations of the strategy and risk reviewers, together: `{ maxRo
 
 - On 2018-2023 it leads by 6.0 points a year at equal risk (block t 1.27), by 5.6 a day late and by 5.6 at 1.5 times the costs.
 - **It misses the auditor's entry bar.** The two reviewers tried about 380 settings, and luck alone would give the best of 50 worthless ones a lead of about 7.5 points. It sits the exam all the same, because the pass mark above holds however the candidate was found. This was written down before the exam was opened.
+
+## The result, 2026-12-29: failed
+
+| | Pass mark | Result |
+|---|---|---|
+| Lead at equal risk | +5 points a year | -2.3 |
+| Block t | 1.69 | -0.97 |
+| Deepest dip | 20.6% + 2 | 22.1% |
+| Lead, a day late | above 0 | -0.6 |
+| Lead, costs x1.5 | above 0 | +2.5 |
+
+The current rules stay. The candidate now trades beside them as the challenger, on prices nobody has seen.

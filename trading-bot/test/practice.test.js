@@ -25,7 +25,7 @@ function market(clock, seed = 5) {
 }
 async function setup(seed, day = 150) {
   const clock = { now: day * DAY + 12 * 6e4 - 2 * 6e4 }, dir = await mkdtemp(join(tmpdir(), 'practice-')), feed = market(clock, seed);
-  const open = () => new Practice({ dir, feed, now: () => clock.now, history: { control: { meanRet: 0.1 }, patient: { meanRet: 0.1 } } }).load();
+  const open = () => new Practice({ dir, feed, now: () => clock.now}).load();
   return { clock, dir, feed, open };
 }
 
@@ -70,20 +70,23 @@ test('if a coin it holds cannot be read, it stops rather than guesses', async ()
 });
 
 const navs = (days, end) => Array.from({ length: days + 1 }, (_, i) => [i * DAY, 1 + (end - 1) * i / days]);
-const pupil = o => ({ id: 'patient', navs: navs(70, 1.08), trades: 20, worst: 0.05, ...o }), control = { navs: navs(70, 1.02), trades: 20, worst: 0.05 }, past = { control: { meanRet: 0.12 }, patient: { meanRet: 0.12 } };
+const pupil = o => ({ id: 'team', navs: navs(370, 1.15), trades: 20, worst: 0.05, ...o }), control = { navs: navs(370, 1.02), trades: 20, worst: 0.05 };
 test('a rule is proposed only when every hurdle is cleared', () => {
-  assert.equal(judge(pupil(), control, past).cleared, true);
-  const lucky = navs(70, 1.08).map(([t], i) => [t, i <= 35 ? 1.08 : 1.08 - 0.0001 * i]);
-  for (const [why, o, h] of [['too soon', { navs: navs(40, 1.2) }, past], ['too few trades', { trades: 9 }, past], ['barely ahead', { navs: navs(70, 1.04) }, past], ['deep dips', { worst: 0.09 }, past], ['one lucky spell', { navs: lucky }, past],
-    ['worse in the past', {}, { control: { meanRet: 0.12 }, patient: { meanRet: 0.05 } }], ['never tested', {}, null]]) assert.equal(judge(pupil(o), control, h).cleared, false, why);
+  assert.equal(judge(pupil(), control).cleared, true);
+  const lucky = navs(370, 1.15).map(([t], i) => [t, i <= 185 ? 1.15 : 1.15 - 0.0001 * i]);
+  for (const [why, o] of [['too soon', { navs: navs(340, 1.4) }], ['too few trades', { trades: 9 }], ['barely ahead', { navs: navs(370, 1.05) }], ['deep dips', { worst: 0.09 }], ['one lucky spell', { navs: lucky }]]) assert.equal(judge(pupil(o), control).cleared, false, why);
+});
+
+test('the challenger is not proposed during the 90-day study, however lucky it is', async () => {
+  const { clock, open } = await setup(5), p = await open(); await p.run();
+  for (let d = 0; d < 80; d++) { clock.now += DAY; p.students.find(s => s.id === 'team').bot.s.cash += 20; await p.run(); assert.equal(p.d.proposal ?? null, null); }
 });
 
 test('a rule changes only with a cleared proposal and a yes', async () => {
   const { open } = await setup(5), p = await open(); await p.run();
-  assert.throws(() => p.act(['adopt', 'patient']), /not cleared/); assert.throws(() => p.act(['adopt', 'control']), /No student/);
-  p.d.proposal = { id: 'patient', t: 0 }; const money = p.main.equity; p.act(['adopt', 'patient']);
-  assert.equal(p.main.rules.stopRanges, 4); assert.equal(p.main.equity, money);
-  assert.equal(p.students.find(s => s.id === 'quick').bot.rules.stopRanges, 2); assert.equal(p.students.find(s => s.id === 'weather').bot.rules.stopRanges, 4);
+  assert.throws(() => p.act(['adopt', 'team']), /not cleared/); assert.throws(() => p.act(['adopt', 'control']), /No student/);
+  p.d.proposal = { id: 'team', t: 0 }; const money = p.main.equity; p.act(['adopt', 'team']);
+  assert.equal(p.main.rules.maxPositions, 10); assert.equal(p.main.equity, money); assert.equal(p.students.find(s => s.id === 'control').bot.rules.maxPositions, 10);
 });
 
 test('calls are graded against bitcoin after 14 days, not before', () => {

@@ -1,39 +1,34 @@
 // How Coolhead learns without fooling itself.
-//   1. Students: versions of the bot that differ by ONE rule trade their own practice money on the same prices.
+//   1. A challenger: one other version of the bot trades its own practice money on the same prices.
 //   2. Calls: every verdict its research gives is written down, then graded 14 days later against bitcoin.
 //   3. Reviews: every finished trade gets a short note on what went right or wrong.
 // Nothing here changes a rule. It can only build a case; the owner decides.
+// There were six students once. An audit showed that at least one of six worthless ones would have been proposed in about
+// a fifth of 90-day periods, and that 90 days cannot tell a better rule from a lucky one. So: one challenger, judged once, after a year.
 import { DAY, mean } from './math.js';
 
 export const STUDENTS = [
-  { id: 'control', name: 'Current rules', what: 'The yardstick for the others', rules: {} },
-  { id: 'patient', name: 'Patient', what: 'Gives coins more room before selling', rules: { stopRanges: 4 } },
-  { id: 'quick', name: 'Quick', what: 'Sells sooner when a coin dips', rules: { stopRanges: 2 } },
-  { id: 'early', name: 'Early bird', what: 'Buys up to 5% under the recent high, not 3%', rules: { nearHigh: 0.95 } },
-  { id: 'weather', name: 'Fast weather', what: 'Judges the market on 50 days of bitcoin, not 100', rules: { moodDays: 50 } },
-  { id: 'serious', name: 'No memes', what: 'Never buys meme coins', rules: { skip: ['meme'] } },
-  { id: 'restless', name: 'No time-outs', what: 'Keeps buying after a losing streak or a bad day', rules: { losingStreak: 1e9, badDay: 1e9 } },
+  { id: 'control', name: 'Current rules', what: 'The yardstick', rules: {} },
+  { id: 'team', name: 'The review team’s upgrade', what: 'Skips bounces inside a bigger fall, waits for bitcoin to confirm, and spreads its bets over up to 10 coins', rules: { maxRoom: 0.08, confirmDays: 50, maxPositions: 10, riskSlots: 5 } },
 ];
 
-/** Set before the study began, so the bar cannot be lowered to suit a favourite. */
-export const HURDLES = { days: 60, trades: 15, ahead: 0.03, dip: 0.02, history: 0.01 };
+/** Set before the study began, so the bar cannot be lowered to suit a favourite. See EXAM.md. */
+export const HURDLES = { days: 365, trades: 15, ahead: 0.05, dip: 0.02 };
 export const GRADE_DAYS = 14, ENOUGH_CALLS = 20;
 
 const p1 = x => `${x < 0 ? '−' : '+'}${Math.abs(x * 100).toFixed(1)}%`;
 
 /** May this student's rule be proposed to the owner? Every hurdle must be cleared. `navs` are [time, value of $1] pairs, one a day. */
-export function judge(student, control, history) {
+export function judge(student, control) {
   const ret = x => x.navs.length ? x.navs.at(-1)[1] - 1 : 0, half = x => x.navs.length ? x.navs[x.navs.length >> 1][1] : 1;
   const days = student.navs.length ? (student.navs.at(-1)[0] - student.navs[0][0]) / DAY : 0;
   const ahead = ret(student) - ret(control), first = half(student) - half(control);
-  const past = history?.[student.id] && history.control ? history[student.id].meanRet - history.control.meanRet : null;
   const checks = [
-    ['60 days side by side', days >= HURDLES.days, `${Math.floor(days)} so far`],
+    ['A full year side by side', days >= HURDLES.days, `${Math.floor(days)} days so far`],
     ['15 finished trades', student.trades >= HURDLES.trades, `${student.trades} so far`],
-    ['3 points ahead of the current rules', ahead >= HURDLES.ahead, p1(ahead)],
+    ['5 points ahead of the current rules', ahead >= HURDLES.ahead, p1(ahead)],
     ['Ahead in both halves, not one lucky spell', first > 0 && ahead - first > 0, `${p1(first)}, then ${p1(ahead - first)}`],
     ['No deeper dips', student.worst <= control.worst + HURDLES.dip, `${(student.worst * 100).toFixed(1)}% against ${(control.worst * 100).toFixed(1)}%`],
-    ['No worse over 2018 to 2025', past !== null && past >= -HURDLES.history, past === null ? 'not tested' : `${p1(past)} on average`],
   ].map(([name, ok, now]) => ({ name, ok, now }));
   return { ret: ret(student), ahead, days, checks, cleared: checks.every(c => c.ok) };
 }

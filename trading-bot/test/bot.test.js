@@ -4,7 +4,7 @@ import { Bot, LIMITS, PRESETS, newState } from '../engine/bot.js';
 import { DAY } from '../engine/math.js';
 import { byDay, simulate } from '../engine/sim.js';
 import { CATEGORIES, WATCHLIST } from '../engine/universe.js';
-import { evaluate, marketMood } from '../engine/research.js';
+import { busiest, evaluate, marketMood, rank } from '../engine/research.js';
 
 const near = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) <= e * Math.max(1, Math.abs(b)), `${a} is not close to ${b}`);
 const path = (closes, start = 0) => closes.map((c, i) => ({ t: start + i * DAY, o: i ? closes[i - 1] : c, h: c * 1.01, l: c * 0.99, c, v: 1e9 / c }));
@@ -175,4 +175,16 @@ test('saving and reloading the state changes nothing', () => {
 test('bad settings are refused', () => {
   for (const o of [{ startCash: 1 }, { goalPct: 0 }, { preset: 'yolo' }, { preset: 'constructor' }, { startCash: 100, maxTotal: 50 }]) assert.throws(() => newState(o), RangeError);
   assert.deepEqual(Object.keys(PRESETS), ['careful', 'balanced', 'bold']);
+});
+
+test('a coin counts as large only while it is among the ten busiest', () => {
+  const hist = Object.fromEntries(Array.from({ length: 14 }, (_, i) => [`C${i}`, path(climb(150)).map(b => ({ ...b, v: (i + 1) * 1e8 / b.c }))]));
+  const large = rank(hist, () => 'other').filter(r => r.cat === 'major').map(r => r.sym).sort();
+  assert.deepEqual(large, ['C10', 'C11', 'C12', 'C13', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9']);
+  assert.deepEqual(busiest(hist, 2), ['BTC', 'C13', 'C12']);
+});
+
+test('the untested upgrade stays switched off', () => {
+  const b = new Bot(newState());
+  assert.deepEqual([b.rules.maxRoom, b.rules.confirmDays, b.rules.maxPositions, b.rules.late, b.rules.stopSlip], [0, 0, 6, false, 0]); assert.ok(b.rules.riskSlots > b.rules.maxPositions);
 });
