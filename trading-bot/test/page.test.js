@@ -10,7 +10,7 @@ import { STUDENTS, judge, reportCard } from '../engine/learn.js';
 import { DAY } from '../engine/math.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url)), dir = await mkdtemp(join(tmpdir(), 'page-'));
-await cp(join(root, 'engine'), join(dir, 'engine'), { recursive: true }); await writeFile(join(dir, 'package.json'), '{"type":"module"}');
+await cp(join(root, 'engine'), join(dir, 'engine'), { recursive: true }); await cp(join(root, 'web/machine.js'), join(dir, 'machine.js')); await writeFile(join(dir, 'package.json'), '{"type":"module"}');
 let copy = 0;
 
 /** Open the page on a saved account and return the words in each part. */

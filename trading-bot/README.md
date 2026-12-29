@@ -131,7 +131,7 @@ Not built, on purpose. Reasonable conditions first: three months or more of live
 
 - `engine/` the brain: no network, no clock, no randomness. The live bot, the backtest and the web page all run these same files.
 - `server/` live prices, the local web server, history download and backtest.
-- `web/` the console.
+- `web/` the console. `machine.js` draws the bot as a pixel-art machine; it only acts out real journal lines and real research, and its tubes are tested to match the account.
 - `data/` `candles.csv` (watchlist prices from Binance's public archive) and `results.json` (the backtest).
 
 This is an experiment, not financial advice.

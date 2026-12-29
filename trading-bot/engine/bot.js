@@ -231,7 +231,7 @@ export class Bot {
     s.cash -= cost; s.fees += fee;
     s.prices[o.sym] = price;
     const p = s.positions[o.sym] = { sym: o.sym, cat, qty: (cost - fee) / entry, entry, cost, high: price, stop: price - o.range * this.rules.stopRanges, at: t, score: o.score };
-    this.#note('buy', `Bought ${money(cost)} of ${o.sym}. Will sell if it falls ${pct(p.stop / entry - 1).slice(1)}.`, { sym: o.sym });
+    this.#note('buy', `Bought ${money(cost)} of ${o.sym}. Will sell if it falls ${pct(p.stop / entry - 1).slice(1)}.`, { sym: o.sym, cat });
   }
 
   #sell(t, p, price, why) {
@@ -240,7 +240,7 @@ export class Bot {
     s.cash += back; s.fees += fee; s.locks[p.sym] = t + this.rules.coinLockDays * DAY;
     s.t = t;
     s.trades.push({ sym: p.sym, cat: p.cat, in: p.at, out: t, entry: p.entry, exit, cost: p.cost, pnl, pct: pnl / p.cost, why, best: p.high / p.entry - 1, score: p.score });
-    this.#note(pnl >= 0 ? 'win' : 'loss', `Sold ${p.sym} for ${pnl >= 0 ? 'a gain' : 'a loss'} of ${money(Math.abs(pnl))} (${pct(pnl / p.cost)}): ${why}.`, { sym: p.sym });
+    this.#note(pnl >= 0 ? 'win' : 'loss', `Sold ${p.sym} for ${pnl >= 0 ? 'a gain' : 'a loss'} of ${money(Math.abs(pnl))} (${pct(pnl / p.cost)}): ${why}.`, { sym: p.sym, cat: p.cat, pnl, pct: pnl / p.cost });
     s.streak = pnl >= 0 ? 0 : s.streak + 1;
     if (s.phase === 'trading' && s.streak >= this.rules.losingStreak) this.#cool(t, `${s.streak} losses in a row`);
   }

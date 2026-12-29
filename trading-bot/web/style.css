@@ -31,6 +31,10 @@ select{background:var(--sea);padding-right:8px}
 .legend label{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
 .legend input{min-height:0;width:20px;height:20px;accent-color:var(--sky);padding:0}
 #phases{margin:4px 0 14px}
+#stage{margin:20px 0 0;border-radius:8px;overflow:hidden;background:#030706;border:1px solid #1d4a3d}
+#machine{display:block;width:100%;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated}
+#talk{display:flex;justify-content:space-between;align-items:center;gap:12px 24px;flex-wrap:wrap;margin:12px 0 26px}
+#reel{margin:0;flex:1 1 320px;min-height:1.55em;font-size:17px}
 #plot{position:relative}
 #chart{display:block;width:100%;height:clamp(350px,56vh,500px);touch-action:pan-y;border-radius:4px}
 #chart text{fill:var(--soft);font:13px "Hanken Grotesk",system-ui,sans-serif}

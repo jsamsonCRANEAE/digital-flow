@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Coolhead trading bot</title>
-<meta name="claude:search" content="A crypto paper-trading bot and its control room. It shows three live practice bots with different risk levels, compares them with a simple bitcoin and cash mix, and replays real past prices. It picks among bitcoin, large, AI and meme coins and stops to ask before using more cash. Dark blue page with a large line chart. Also called a trading simulator or backtest.">
+<meta name="claude:search" content="A crypto paper-trading bot and its control room. It shows three live practice bots with different risk levels, compares them with a simple bitcoin and cash mix, and replays real past prices. It picks among bitcoin, large, AI and meme coins and stops to ask before using more cash. Dark blue page with an animated pixel-art trading machine and a large line chart. Also called a trading simulator or backtest.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600&display=swap">
@@ -16,6 +16,8 @@
     <h1 id="say">Loading prices</h1>
     <p id="sub" class="lead">&nbsp;</p>
     <div id="controls" class="row"></div>
+    <div id="stage"><canvas id="machine" role="img" aria-label="A pixel-art machine showing the bot at work. Coins leave a hopper, pass five check lamps and a gate set by bitcoin's trend, and drop into tubes while they are held. The words below say what it is doing."></canvas></div>
+    <div id="talk"><p id="reel"></p><div class="row"><button type="button" data-do="recall" id="recall" hidden>Act out its last trades</button><button type="button" data-do="pause" id="pause">Pause the machine</button></div></div>
     <div id="legend" class="legend"></div>
     <div id="plot"><svg id="chart" tabindex="0" role="img" aria-label="Account value, money in the market and what the bot was doing, over time. Use the left and right arrow keys to read each day."></svg><div id="tip" hidden></div></div>
     <div id="phases" class="legend small"></div>

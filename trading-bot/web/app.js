@@ -1,6 +1,7 @@
 import { Bot, LIMITS, PRESETS, newState } from './engine/bot.js';
 import { DAY } from './engine/math.js';
 import { CATEGORIES } from './engine/universe.js';
+import { createMachine } from './machine.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -21,12 +22,12 @@ const phaseOf = p => p.p === 'trading' || p.p === 'cooling' && p.in > 0 ? (p.in 
 
 /** Past prices, run through the real engine inside this page. */
 class Replay {
-  constructor(days) { this.days = days; this.log = []; }
+  constructor(days) { this.days = days; this.log = []; this.runs = 0; }
   begin(opts, start) {
     const bot = new Bot(newState(opts)), hist = {};
     for (let i = Math.max(0, start - LIMITS.keepHistory); i < start; i++) for (const [s, b] of Object.entries(this.days[i][1])) (hist[s] ??= []).push(b);
     bot.warm(hist); bot.s.t = this.days[start - 1][0]; bot.look(bot.s.t);
-    Object.assign(this, { bot, opts, start, i: start });
+    Object.assign(this, { bot, opts, start, i: start, runs: this.runs + 1 });
   }
   get done() { return this.i >= this.days.length; }
   get waiting() { return ['asking', 'goal'].includes(this.bot.s.phase) && !Object.keys(this.bot.s.positions).length; }
@@ -44,7 +45,7 @@ class Replay {
   view() { return this.bot.view(); }
 }
 
-let replay = null, view = null, status = null, playing = 0, speed = 10, showBtc = true, showMix = true, who = 'balanced', tests = null, cat = 'all', kind = 'all', more = false, starts = [], asked = 0;
+let replay = null, view = null, status = null, playing = 0, speed = 0, scene = '', showBtc = true, showMix = true, who = 'balanced', tests = null, cat = 'all', kind = 'all', more = false, starts = [], asked = 0;
 
 async function send(action) {
   if (snap) throw new Error('Answer in the chat with Claude.');
@@ -53,6 +54,9 @@ async function send(action) {
   if (!r.ok) throw new Error(j.error);
   status = j;
 }
+
+const machine = createMachine($('machine'), $('reel'));
+if (!machine.running) $('pause').textContent = 'Start the machine';
 
 // ---- drawing ---------------------------------------------------------------
 
@@ -79,6 +83,9 @@ function draw() {
   $('mode').textContent = snap ? Date.now() - snap.updated > 30 * 36e5 ? `Out of date: a daily check was missed. Prices are from ${new Date(snap.updated).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}.` : `Live Kraken prices up to ${new Date(snap.updated).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}. Practice money.` : live
     ? status.progress ?? (status.error ? `Prices delayed: ${status.error}. Last update ${status.lastOk ? new Date(status.lastOk).toLocaleTimeString() : 'none yet'}` : `Live Kraken prices, practice money. ${new Date(status.lastOk).toLocaleTimeString()}`)
     : `Replay of real past prices, practice money. ${date(v.t)}`;
+  const now = live ? 'live' : snap ? `${who}:${snap.updated}` : `replay${replay.runs}`;   // a different account or run starts the machine afresh
+  if (now === scene) machine.sync(v); else { scene = now; machine.reset(v, !live && !snap); }
+  $('recall').hidden = !snap || !v.journal.some(j => j.sym);
   drawControls(); drawAsk(v); drawChart(v); drawHolds(v); drawWatch(v); drawJournal(v); drawTrades(v); drawFleet(); drawScout(); drawLearn();
 }
 
@@ -92,7 +99,7 @@ function drawControls() {
     : `${needs}<button${needs ? '' : ' class="main"'} data-do="play"${replay.waiting ? ' disabled' : ''}>${playing ? 'Pause' : replay.done ? 'Play from the start' : 'Play'}</button>
        <button data-do="day"${replay.waiting || replay.done ? ' disabled' : ''}>Next day</button>
        <button data-do="end"${replay.waiting || replay.done ? ' disabled' : ''}>Skip ahead</button>
-       <select id="speed" aria-label="Playing speed">${[[3, 'Slow'], [10, 'Steady'], [40, 'Fast']].map(([n, l]) => `<option value="${n}"${n === speed ? ' selected' : ''}>${l}</option>`).join('')}</select>
+       <select id="speed" aria-label="Playing speed">${[[0, 'Watch every trade'], [10, 'Steady'], [40, 'Fast']].map(([n, l]) => `<option value="${n}"${n === speed ? ' selected' : ''}>${l}</option>`).join('')}</select>
        <button data-do="setup">Change setup</button>${replay.log.length ? '<button data-do="undo">Undo my last answer</button>' : ''}${view.request || !asked ? '' : '<button data-do="ask">See it ask for cash</button>'}`;
   if ($('controls').dataset.now !== html) { const f = document.activeElement?.dataset?.do; $('controls').innerHTML = html; $('controls').dataset.now = html; if (f) $('controls').querySelector(`[data-do=${f}]`)?.focus(); }
 }
@@ -302,12 +309,14 @@ function drawLearn() {
 
 function stop() { cancelAnimationFrame(playing); playing = 0; }
 function play() {
+  machine.pace({ 0: 1.2, 10: 2, 40: 4 }[speed] ?? 1);
   if (replay.done) replay.begin(replay.opts, replay.start), replay.log = [];
   let owed = 0, before = performance.now();
   const frame = now => {
-    owed += Math.min(0.25, (now - before) / 1000) * speed; before = now;
+    if (!speed && machine.busy()) { before = now; playing = requestAnimationFrame(frame); return; }   // let each trade finish
+    owed += Math.min(0.25, (now - before) / 1000) * (speed || 9); before = now;
     let moved = false;
-    while (owed >= 1) { owed--; if (!replay.step()) { stop(); draw(); if (replay.waiting) $('ask').scrollIntoView({ block: 'nearest' }); return; } moved = true; }
+    while (owed >= 1) { owed--; if (!replay.step()) { stop(); draw(); if (replay.waiting) $('ask').scrollIntoView({ block: 'nearest' }); return; } moved = true; if (!speed && replay.bot.s.journal.at(-1)?.t === replay.bot.s.t) { owed = 0; break; } }
     if (moved) draw();
     playing = requestAnimationFrame(frame);
   };
@@ -330,6 +339,8 @@ document.addEventListener('click', async e => {
     } catch (x) { err.textContent = x.message; }
   } else if (d.do === 'play') { if (playing) stop(); else play(); draw(); }
   else if (d.do === 'reply') { $('ask').scrollIntoView({ block: 'center' }); $('ask').querySelector('input,button')?.focus({ preventScroll: true }); }
+  else if (d.do === 'pause') b.textContent = machine.toggle() ? 'Pause the machine' : 'Start the machine';
+  else if (d.do === 'recall') { machine.recall(view); $('pause').textContent = 'Pause the machine'; }
   else if (d.do === 'day') { stop(); replay.step(); draw(); }
   else if (d.do === 'end') { stop(); replay.run(); draw(); }
   else if (d.do === 'ask') { stop(); replay.log = []; replay.begin({ startCash: 1000, goalPct: 0.25, maxTotal: 1500, preset: 'balanced' }, asked); replay.run(); draw(); $('ask').scrollIntoView({ block: 'center' }); $('ask').querySelector('button')?.focus({ preventScroll: true }); }
@@ -340,7 +351,7 @@ document.addEventListener('click', async e => {
   else if (b.id === 'setupNo') $('setup').close();
   else if (b.id === 'copy') { try { await navigator.clipboard.writeText($('cmd').textContent); b.textContent = 'Copied'; } catch { b.textContent = 'Select the text to copy'; } setTimeout(() => { b.textContent = 'Copy'; }, 2000); }
 });
-document.addEventListener('change', e => { if (e.target.id === 'btc') { showBtc = e.target.checked; drawChart(view); $('btc').focus(); } if (e.target.id === 'mix') { showMix = e.target.checked; drawChart(view); $('mix').focus(); } if (e.target.id === 'speed') speed = Number(e.target.value); });
+document.addEventListener('change', e => { if (e.target.id === 'btc') { showBtc = e.target.checked; drawChart(view); $('btc').focus(); } if (e.target.id === 'mix') { showMix = e.target.checked; drawChart(view); $('mix').focus(); } if (e.target.id === 'speed') { speed = Number(e.target.value); machine.pace({ 0: 1.2, 10: 2, 40: 4 }[speed]); } });
 $('months').closest('details').addEventListener('toggle', () => drawMonths(view));
 
 $('preset').innerHTML = Object.entries(PRESETS).map(([k, p]) => `<option value="${k}">${p.label}: stops and asks after losing ${p.lossLimit * 100}%</option>`).join('');
