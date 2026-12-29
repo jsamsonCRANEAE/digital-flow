@@ -12,9 +12,10 @@ import { RULES, marketMood, rank } from './research.js';
 import { CATEGORIES, categoryOf as defaultCategory } from './universe.js';
 
 export const PRESETS = {
-  careful:  { label: 'Careful',  risk: 0.0075, lossLimit: 0.08 },
-  balanced: { label: 'Balanced', risk: 0.0150, lossLimit: 0.12 },
-  bold:     { label: 'Bold',     risk: 0.0250, lossLimit: 0.20 },
+  careful:  { label: 'Careful',  risk: 0.0075, lossLimit: 0.08, what: 'Small bets, no meme coins, and a long break after two losses', rules: { skip: ['meme'], losingStreak: 2, coolDays: 10 } },
+  balanced: { label: 'Balanced', risk: 0.0150, lossLimit: 0.12, what: 'Medium bets, a few meme coins, and a break after three losses', rules: {} },
+  // Bigger bets swing more, so what counts as a bad day is wider too; otherwise it would rest on ordinary days.
+  bold:     { label: 'Bold',     risk: 0.0250, lossLimit: 0.20, what: 'Large bets, meme coins, and more patience with losses', rules: { losingStreak: 4, badDay: 0.07 } },
 };
 
 export const LIMITS = {
@@ -34,6 +35,9 @@ export const LIMITS = {
   keepHistory: 260,
   skip: [],            // kinds of coin never to buy
 };
+
+/** The yardstick: this share in bitcoin, the rest in cash, evened out monthly. Chosen because it had the Balanced bot's own deepest dip from 2024 to 2026. */
+export const MIX = 0.25;
 
 const money = x => (x < 0 ? '−$' : '$') + Math.abs(x).toLocaleString('en-US', { minimumFractionDigits: Math.abs(x) < 100 ? 2 : 0, maximumFractionDigits: Math.abs(x) < 100 ? 2 : 0 });
 const pct = x => `${x < 0 ? '−' : '+'}${Math.abs(x * 100).toFixed(1)}%`;
@@ -55,7 +59,7 @@ export function newState({ startCash = 1000, goalPct = 0.25, preset = 'balanced'
 export class Bot {
   constructor(state, { categoryOf = defaultCategory, every = 0 } = {}) {
     this.s = state;
-    this.rules = { ...RULES, ...LIMITS, ...state.rules };   // an account may carry its own lessons
+    this.rules = { ...RULES, ...LIMITS, ...PRESETS[state.preset].rules, ...state.rules };   // an account may carry its own lessons
     this.every = every;                                     // least time between points kept for the chart
     this.categoryOf = categoryOf;
     this.hist = {};
@@ -172,6 +176,7 @@ export class Bot {
       s.units += add / this.nav;
       s.cash += add; s.deposits += add; s.goal.from += add;
       if (s.bench && s.prices.BTC) s.bench.btc += add / s.prices.BTC;
+      if (s.mix && s.prices.BTC) { s.mix.cash += add * (1 - MIX); s.mix.btc += add * MIX * (1 - this.rules.fee) / s.prices.BTC; }
       r.added = add;
       this.#note('cash', `You approved ${money(add)}. Total put in: ${money(s.deposits)}.`);
     } else if (choice === 'continue') this.#note('cash', `You said to carry on with the ${money(this.equity)} that is left.`);
@@ -332,10 +337,29 @@ export class Bot {
     }
   }
 
+  /** What the same money would be worth in the plain mix, paying the same fee when it is evened out on the first of the month. */
+  #mixValue(t) {
+    const s = this.s, now = s.prices.BTC, fee = this.rules.fee, month = new Date(t).toISOString().slice(0, 7);
+    if (!s.bench || !now) return null;
+    if (!s.mix) {   // starts where the bitcoin comparison started, also for an account opened before this existed
+      s.mix = { cash: s.deposits * (1 - MIX), btc: s.bench.btc * MIX * (1 - fee), month: new Date(s.series[0]?.t ?? t).toISOString().slice(0, 7) };
+      for (const p of s.series) p.x = p.b === null ? null : s.mix.cash + s.mix.btc * p.b / s.bench.btc;
+    }
+    const m = s.mix;
+    if (m.month !== month) {
+      const gap = MIX * (m.cash + m.btc * now) - m.btc * now;   // above zero: buy bitcoin; below: sell some
+      m.btc += (gap > 0 ? gap * (1 - fee) : gap) / now;
+      m.cash -= gap > 0 ? gap : gap * (1 - fee);
+      m.month = month;
+    }
+    return m.cash + m.btc * now;
+  }
+
   #record(t) {
     const s = this.s;
     if (!s.bench && s.prices.BTC) s.bench = { btc: s.deposits / s.prices.BTC };
-    const point = { t, v: this.equity, in: this.invested, d: s.deposits, b: s.bench ? s.bench.btc * s.prices.BTC : null, p: s.phase, m: this.mood.ok };
+    const mix = this.#mixValue(t);
+    const point = { t, v: this.equity, in: this.invested, d: s.deposits, b: s.bench ? s.bench.btc * s.prices.BTC : null, x: mix, p: s.phase, m: this.mood.ok };
     if (s.series.at(-1)?.t === t || s.series.length > 1 && t - s.series.at(-2).t < this.every) s.series[s.series.length - 1] = point; else s.series.push(point);
     if (s.series.length > 6000) s.series = s.series.filter((x, i) => i > 3000 || i % 2 === 0);
   }
@@ -348,7 +372,7 @@ export class Bot {
       profit: this.profit, target: this.target, goal: s.goal, floor: this.floor, stake: s.stake, maxTotal: s.maxTotal, capLeft: this.capLeft,
       drawdown: this.drawdown, worst: s.worst, fees: s.fees, coolUntil: s.coolUntil, goalsMet: s.goalsMet, mood: this.mood, request: this.request,
       wins, losses: s.trades.length - wins, trades: s.trades.slice(-60), journal: s.journal.slice(-120), series: s.series,
-      bench: s.series.at(-1)?.b ?? null, pending: s.pending, research: this.research,
+      bench: s.series.at(-1)?.b ?? null, mix: s.series.at(-1)?.x ?? null, pending: s.pending, research: this.research,
       positions: Object.values(s.positions).map(p => ({ ...p, price: s.prices[p.sym], value: p.qty * s.prices[p.sym], pnl: p.qty * s.prices[p.sym] - p.cost })),
     };
   }
