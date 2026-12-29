@@ -21,6 +21,23 @@ export function h(tag, at = {}, ...kids) {
   e.append(...kids.flat().filter(x => x != null && x !== false));
   return e;
 }
+// The page's own small drawings: 24 by 24, one line weight
+const ICONS = {
+  van: '<path d="M4.6 17H3.4a1 1 0 0 1-1-1v-2.6l2.3-1.2 3-4.1A2.4 2.4 0 0 1 9.600 7.100H18.700a2.200 2.200 0 0 1 2.200 1.800l.8 4.300V16a1 1 0 0 1-1 1h-1.300M9.200 17h5.800M4.900 12.200h16.600M12.600 7.200v5"/><circle cx="6.900" cy="17" r="2.100"/><circle cx="17.200" cy="17" r="2.100"/>',
+  wrench: '<path d="M20.300 7.200l-3 3-2.900-.6-.6-2.900 3-3a5 5 0 0 0-6.500 6.300L4 16.300a2.500 2.500 0 0 0 3.600 3.600l6.400-6.300a5 5 0 0 0 6.300-6.400z"/>',
+  engine: '<path d="M6.800 3.300h10.400v7.400H6.800zM6.800 5.900h10.400M6.800 8.200h10.400M10.900 10.700v3.100M13.100 10.700v3.100"/><circle cx="12" cy="17.200" r="3.500"/><circle cx="12" cy="17.200" r=".9"/>',
+  care: '<path d="M8.700 4.700H6.500A1.700 1.700 0 0 0 4.800 6.400v12.900A1.700 1.700 0 0 0 6.500 21h11a1.700 1.700 0 0 0 1.700-1.700V6.400a1.700 1.700 0 0 0-1.700-1.700h-2.200M8.700 3h6.600v3.400H8.700zM8.600 13.600l2.500 2.500 4.400-5"/>',
+  stories: '<rect x="3" y="4.800" width="18" height="14.400" rx="2"/><path d="M10.200 8.900v6.200l5-3.100z"/>',
+  look: '<path d="M2.300 12S5.700 5.600 12 5.600 21.700 12 21.700 12 18.300 18.400 12 18.400 2.300 12 2.300 12z"/><circle cx="12" cy="12" r="2.900"/>',
+  parts: '<path d="M12 2.900l7.900 4.550v9.100L12 21.100l-7.900-4.550v-9.100z"/><circle cx="12" cy="12" r="3.700"/>',
+  factory: '<path d="M3.500 20V10.500l5 3v-3l5 3V6h7v14z"/>',
+  build: '<path d="M12 9.700l6.300 3.400v5.300L12 21.800l-6.300-3.400v-5.300zM5.700 13.100l6.300 3.400 6.300-3.400M12 16.500v5.300M12 2.200v4.600M9.900 4.900L12 6.900l2.100-2"/>',
+  back: '<path d="M14.700 5.500L8.200 12l6.500 6.500"/>',
+  play: '<path fill="currentColor" d="M8.200 5.800v12.400l9.800-6.200z"/>',
+  pause: '<path fill="currentColor" d="M7.400 6h2.900v12H7.400zM13.700 6h2.900v12h-2.900z"/>'
+};
+export function icon(name) { const e = document.createElement('span'); e.className = 'ic'; e.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`; return e; }
+export const backTo = (text, go) => h('button', { type: 'button', class: 'back', onclick: go }, icon('back'), text);
 const TQ = { om: 'the 2003 Sienna owner’s manual', eng: 'Toyota’s repair manual for this engine, RM917E', cam: 'Toyota’s repair manual for this engine in the Camry, RM915E', aus: 'Toyota’s repair manual for the Australian Camry with this engine and gearbox, ACRM033V2', sis: 'Toyota’s repair manual for the 3.3 liter sister of this engine, RM1088E', box: 'Toyota’s repair manual for the gearbox A541E, August 2002' };
 const torque = (shop, id) => {
   const L = shop.tight(id), s = shop.svc(id), src = [...new Set([s.tq, ...s.fx.map(g => g.tq)].filter(Boolean).map(q => TQ[q[0]]))].join(' and ');
@@ -40,7 +57,7 @@ export class UI {
     try { this.meas = JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { this.meas = {}; }
     app.van.measured = this.meas;
     const tabs = [['van', 'Van'], ['wrench', 'Wrench'], ['engine', 'Engine'], ...(location.hash === '#factory' ? [['factory', 'Factory']] : []), ['care', 'Care'], ['stories', 'Stories'], ['look', 'Look'], ['parts', 'Parts']];
-    $('#tabs').append(...tabs.map(([k, t]) => h('button', { type: 'button', role: 'tab', id: 'tab-' + k, 'data-k': k, 'aria-controls': 'body', onclick: () => this.open(k) }, t)));
+    $('#tabs').append(...tabs.map(([k, t]) => h('button', { type: 'button', role: 'tab', id: 'tab-' + k, 'data-k': k, 'aria-controls': 'body', onclick: () => this.open(k) }, icon(k), h('span', {}, t))));
     $('#tabs').addEventListener('keydown', e => {
       const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
       if (!d) return;
@@ -214,7 +231,7 @@ export class UI {
 
   jobCard(j, name) {
     const { shop, van } = this.app, left = shop.jobLeft(j), nxt = left[0];
-    const leave = h('button', { type: 'button', class: 'btn', style: 'align-self:flex-start', onclick: () => { shop.job = null; this.draw(); } }, 'All jobs');
+    const leave = backTo('All jobs', () => { shop.job = null; this.draw(); });
     if (!nxt) return [h('div', { class: 'stack' }, leave, h('h2', {}, j.name), h('p', {}, j.id === 'engine' ? 'Engine, gearbox and front frame stand on the jack. Keep going if you like: every part on them still comes off.' : 'It is off. Put everything back on when you have had a look.')), this.both(j)];
     return [h('div', { class: 'stack' }, leave, h('h2', {}, j.name), h('p', { class: 'sub' }, `${left.length} step${left.length > 1 ? 's' : ''} left`)),
       h('ol', { class: 'steps' }, left.slice(0, 7).map((id, i) => h('li', { class: i ? '' : 'on' }, h('button', { type: 'button', onclick: () => id === '@engine' ? shop.goSee(id) : this.app.select(id, true) }, name(id), id === '@engine' ? null : h('small', {}, this.holds(id)))))),
@@ -235,7 +252,7 @@ export class UI {
     const rows = s.fx.map((g, gi) => { const L = p.fx.filter(f => f.gi === gi), n = L.filter(f => f.u < 1).length, w = kind[g.k];
       return h('li', { class: off || !n ? 'done' : '' }, h('b', {}, w ? `${L.length} ${w}${L.length > 1 ? 's' : ''}` : s.self ? 'Unscrews' : 'Lifts off'), h('span', {}, shop.toolName(g)), h('small', {}, off || !n ? 'Undone' : n < L.length ? `${n} left` : '')); });
     return [
-      h('div', { class: 'stack' }, h('button', { type: 'button', class: 'btn', style: 'align-self:flex-start', onclick: () => this.app.select(null) }, shop.job ? 'Back to the job' : 'Back'), h('h2', { id: 'parttitle', tabindex: '-1' }, p.name),
+      h('div', { class: 'stack' }, backTo(shop.job ? 'Back to the job' : 'Back', () => this.app.select(null)), h('h2', { id: 'parttitle', tabindex: '-1' }, p.name),
         h('p', {}, off ? 'It is off the van.' : p.fn ?? ''), s.warn ? h('p', { class: 'warn' }, s.warn) : null, s.note ? h('p', { class: 'sub' }, s.note) : null),
       h('div', {}, h('h3', {}, 'What holds it'), h('ul', { class: 'fx' }, rows), shop.tight(p.id).length > 1 ? h('h3', { style: 'margin-top:14px' }, 'Torque') : null, torque(shop, p.id),
         fluid ? h('p', { class: 'sub', style: 'margin-top:8px' }, `${fluid[1]} first. ${fluid[2]}`) : null),
@@ -303,7 +320,7 @@ export class UI {
     if (!d) { this.duty = null; return this.care(); }
     const what = { replace: 'Replace it', inspect: 'Inspect it', rotate: 'Rotate them', tighten: 'Tighten them' }[x.do];
     return [
-      h('div', { class: 'stack' }, h('button', { type: 'button', class: 'btn', style: 'align-self:flex-start', onclick: () => { this.duty = null; care.show(null); this.draw(); } }, 'All that is due'),
+      h('div', { class: 'stack' }, backTo('All that is due', () => { this.duty = null; care.show(null); this.draw(); }),
         h('h2', { id: 'dutytitle', tabindex: '-1' }, x.name), h('p', {}, x.say)),
       h('dl', {}, h('dt', {}, 'What to do'), h('dd', {}, what), h('dt', {}, 'How often'), h('dd', {}, `Every ${n(d.every[0])} miles or ${d.every[1]} months, whichever comes first${x.first && !(care.hard && x.hard) ? `. The first time at ${n(x.first[0])}` : ''}`),
         h('dt', {}, 'Last time'), h('dd', {}, d.last ? `${day(d.last.date)}${d.last.miles != null ? `, at ${n(d.last.miles)} miles` : ''}` : d.was ? `Nothing in your log. By the schedule it was wanted at ${n(d.was)} miles` : 'Nothing in your log'),
@@ -327,7 +344,7 @@ export class UI {
   codeCard(c) {
     const { care, van } = this.app, s = care.data.sources[c.src];
     return [
-      h('div', { class: 'stack' }, h('button', { type: 'button', class: 'btn', style: 'align-self:flex-start', onclick: () => { care.show(null); this.draw(); } }, 'All codes'),
+      h('div', { class: 'stack' }, backTo('All codes', () => { care.show(null); this.draw(); }),
         h('p', { class: 'sub' }, c.code), h('h2', { id: 'codetitle', tabindex: '-1' }, c.title), h('p', {}, c.says), this.watch('code', c)),
       h('div', {}, h('h3', {}, 'What to check, easy things first'), h('ol', { class: 'steps' }, c.check.map(([t, id], i) => h('li', { class: i ? '' : 'on' }, h('button', { type: 'button', onclick: () => this.app.focus([id], { fit: 2.2 }) }, t, h('small', {}, van.get(id).name)))))),
       h('p', { class: 'sub' }, c.wire.some(w => care.data.guess.includes(w)) ? 'The yellow line is the wire from the part to the engine computer. Both the place of its plug and its way are our estimate until your wiring manual is in.' : 'The yellow line is the wire from the part to the engine computer. Its plug stands where it belongs. The way in between is our estimate until your wiring manual is in.'),
@@ -364,7 +381,7 @@ export class UI {
       this.toast(care.saved ? 'Written down.' : 'Kept for now. This browser will not store it, so save a copy.');
     };
     return [h('form', { class: 'stack', onsubmit: send },
-      h('button', { type: 'button', class: 'btn', style: 'align-self:flex-start', onclick: () => { this.logging = null; this.draw(); } }, 'Back'), h('h2', {}, 'What was done?'),
+      backTo('Back', () => { this.logging = null; this.draw(); }), h('h2', {}, 'What was done?'),
       h('label', {}, 'Job or part', at('pick', h('select', { id: 'l-pick' }, h('option', { value: '' }, 'Something else'), h('optgroup', { label: 'Toyota’s schedule' }, care.plan.items.filter(x => care.every(x)).map(x => h('option', { value: 'due:' + x.id, selected: f.pick === 'due:' + x.id }, x.name))), h('optgroup', { label: 'Jobs' }, jobs.map(j => h('option', { value: 'job:' + j.id, selected: f.pick === 'job:' + j.id }, j.name))), h('optgroup', { label: 'Parts' }, all.map(p => h('option', { value: p.id, selected: f.pick === p.id }, p.name)))))),
       h('label', {}, 'In your words', at('what', h('input', { type: 'text', id: 'l-what', maxlength: '120', value: f.what, placeholder: 'Oil change, 5W-30' }))),
       h('div', { class: 'seg in', role: 'group', 'aria-label': 'What happened to the part' }, [['new', 'Replaced'], ['checked', 'Checked or cleaned']].map(([k, t]) => h('button', { type: 'button', 'aria-pressed': String((f.kind ?? 'new') === k), onclick: e => { f.kind = k; e.currentTarget.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); } }, t))),
@@ -439,7 +456,7 @@ export class UI {
       h('div', {},
         !lab.on && sw(van.xray, 'See through the body', 'Panels and glass turn to outlines', v => { van.xray = v; van.look(); }),
         !lab.on && sw(van.truth, 'Truth colors', 'Shows where each size came from', v => { van.truth = v; van.look(); this.draw(); }),
-        look.style === 'photo' && Trace.able(this.app.renderer) ? sw(this.app.trace.on, 'Ray tracing', 'Real light, bounce by bounce. Hold still and it sharpens. Needs a strong graphics chip', v => this.rays(v)) : null,
+        look.style === 'photo' && Trace.able(this.app.renderer) && !document.body.classList.contains('moving') ? sw(this.app.trace.on, 'Ray tracing', 'Real light, bounce by bounce. Hold still and it sharpens. Needs a strong graphics chip', v => this.rays(v)) : null,
         this.app.trace.on ? sw(this.app.trace.blur, 'Camera blur', 'Keeps the middle sharp, like a photo lens', v => { this.app.trace.blur = v; this.app.trace.state = 'wait'; }) : null,
         look.style === 'photo' ? sw(look.ao, 'Soft corner shadows', 'Looks better, runs slower', v => { look.ao = v; this.app.touch(); }) : null,
         look.style === 'photo' && !lab.on && !quality.low ? sw(look.shine, 'Floor reflections', 'The sealed floor mirrors the van. Draws everything twice', v => { look.shine = v; this.app.touch(); }) : null,
@@ -487,8 +504,8 @@ export class UI {
     const spec = (this.specs?.rows ?? []).filter(r => r.ids.includes(p.id));
     const names = { door_f: ['front doors'], hood: ['hood'], hatch: ['hatch'], door_s: ['sliding doors'] }[p.id.replace(/_[lr]$/, '')];
     return [
-      h('div', { class: 'stack' }, h('button', { type: 'button', class: 'btn', style: 'align-self:flex-start', onclick: () => this.app.select(null) }, 'All parts'), h('h2', { id: 'parttitle', tabindex: '-1' }, p.name), h('p', {}, p.fn ?? ''), p.note ? h('p', { class: 'sub' }, p.note) : null),
-      h('div', {}, h('button', { type: 'button', class: 'btn go wide', id: 'build', style: 'margin:0', onclick: () => this.app.lab.build(p.id) }, 'Open 3D build'), h('p', { class: 'sub', style: 'margin-top:6px' }, 'Its pieces, how it works, and how it sits on the van.')),
+      h('div', { class: 'stack' }, backTo('All parts', () => this.app.select(null)), h('h2', { id: 'parttitle', tabindex: '-1' }, p.name), h('p', {}, p.fn ?? ''), p.note ? h('p', { class: 'sub' }, p.note) : null),
+      h('div', {}, h('button', { type: 'button', class: 'btn go wide', id: 'build', style: 'margin:0', onclick: () => this.app.lab.build(p.id) }, icon('build'), 'Open 3D build'), h('p', { class: 'sub', style: 'margin-top:6px' }, 'Its pieces, how it works, and how it sits on the van.')),
       h('div', { class: 'grid' },
         h('button', { type: 'button', class: 'btn', onclick: () => this.app.focus([p.id], { fit: 1.7 }) }, 'Go to it'),
         h('button', { type: 'button', class: 'btn', 'aria-pressed': String(this.app.solo === p.id), onclick: () => this.app.isolate(p.id) }, this.app.solo === p.id ? 'Show the rest' : 'Show only this'),

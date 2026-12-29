@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { fetchBytes, parseModel, addPlace } from './world.js';
-import { h, $ } from './ui.js';
+import { h, $, backTo } from './ui.js';
 import { Rig } from './rig.js';
 import { builder } from './build.js';
 
@@ -16,7 +16,7 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cite = s => String(s ?? '').replace(/\bRM(\d+E),? (?:page )?(\d+-\d+)/g, 'Toyota manual RM$1, page $2');
 const ftlb = n => n < 14 ? `${Math.round(n * 8.851)} in·lbf` : `${Math.round(n * .7376)} ft·lbf`;
 
-// What bare metal mirrors on the bench: a gray room with a large soft light overhead, one on each side and a dim one behind the camera
+// What bare metal mirrors on the bench: a gray room with a row of long soft lights overhead, one on each side and a dim one behind the camera
 function studio(renderer) {
   const s = new THREE.Scene(), box = new THREE.BoxGeometry(), put = (v, x, y, z, w, h, d) => {
     const m = new THREE.Mesh(box, new THREE.MeshBasicMaterial({ color: new THREE.Color(v, v, v * 1.02), side: THREE.DoubleSide }));
@@ -24,7 +24,7 @@ function studio(renderer) {
   };
   put(.30, 0, 0, 0, 20, 12, 20);
   put(.16, 0, -5.9, 0, 19, .1, 19);
-  put(5.2, -1, 5.7, 0, 9, .1, 6);
+  for (const [x, v] of [[-4.6, 7], [-1.2, 9], [2.2, 8], [5.4, 5]]) put(v, x, 5.7, 0, 1.5, .1, 7);                       // strips with dark between them, so that polished metal shows clear bands instead of one white patch
   put(3.2, -9.7, 1.5, 2, .1, 6, 5);
   put(2.0, 9.7, 1, -3, .1, 7, 3);
   put(1.6, 2, 1.5, 9.7, 5, 5, .1);
@@ -80,6 +80,14 @@ export class Lab {
     for (let a = 1; a <= 14; a++) pts.push([2.4 + 2.6 * Math.sin(a / 14 * Math.PI / 2), 2.6 * (1 - Math.cos(a / 14 * Math.PI / 2))]);
     pts.push([5, 7]);
     const cove = this.cove = new THREE.Mesh(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), 72), new THREE.MeshStandardMaterial({ name: 'cove', color: new THREE.Color(.155, .16, .165), roughness: .96, metalness: 0, side: THREE.BackSide, envMap: scene.environment, envMapIntensity: .42 }));
+    // A pool of light in the middle that falls off to the edges, as on a photographer's table. A trace of grain keeps the fall-off free of rings
+    cove.material.onBeforeCompile = s => {
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPool;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPool=(modelMatrix*vec4(position,1.)).xyz;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPool;').replace('#include <tonemapping_fragment>', `float pr=length(vPool.xz*vec2(.92,1.)),pool=exp(-pr*pr*.30);
+gl_FragColor.rgb*=mix(vec3(.20,.225,.25),vec3(1.34,1.32,1.28),pool);
+gl_FragColor.rgb*=1.+.030*(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5);
+#include <tonemapping_fragment>`);
+    };
     cove.receiveShadow = true;
     cove.userData.stage = true;
     const sun = this.sun = new THREE.DirectionalLight(0xfff6ea, 1.5);
@@ -92,10 +100,11 @@ export class Lab {
     sun.shadow.normalBias = .006;
     scene.add(this.root, cove, sun, sun.target);
     this.ghost = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, uniforms: { c: { value: new THREE.Color(.55, .78, .95) } },
+      transparent: true, depthWrite: false, uniforms: { c: { value: new THREE.Color(.62, .80, .94) } },
       vertexShader: 'varying vec3 n,v;void main(){mat4 m=modelViewMatrix;\n#ifdef USE_INSTANCING\nm=m*instanceMatrix;\n#endif\nvec4 p=m*vec4(position,1.);n=mat3(m)*normal;v=-p.xyz;gl_Position=projectionMatrix*p;}',
-      fragmentShader: 'varying vec3 n,v;uniform vec3 c;void main(){float f=1.-abs(dot(normalize(n),normalize(v)));gl_FragColor=vec4(c,.02+.30*pow(f,2.2));}'
+      fragmentShader: 'varying vec3 n,v;uniform vec3 c;void main(){float f=1.-abs(dot(normalize(n),normalize(v)));gl_FragColor=vec4(c,.05+.50*pow(f,2.6));}'
     });
+    this.shell = new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 });
     this.rig = new Rig(this);
     this.orbit = new OrbitControls(this.camera, app.renderer.domElement);
     Object.assign(this.orbit, { enableDamping: true, dampingFactor: .1, minDistance: .10, maxDistance: 6.5, enabled: false, zoomSpeed: .9, autoRotateSpeed: 1.6, enablePan: true });
@@ -194,7 +203,7 @@ export class Lab {
     this.orbit.enabled = false;
     app.look.aim({ scene: app.scene, camera: app.camera, van: app.van, stage: app.stage });
     this.swap(app);
-    document.body.classList.remove('lab');
+    document.body.classList.remove('lab', 'moving');
     app.renderer.shadowMap.needsUpdate = true;
     app.touch();
   }
@@ -219,6 +228,8 @@ export class Lab {
   show(view, { T = 0, keep = false } = {}) {
     const same = view.kind === this.view.kind && view.asm === this.view.asm;
     this.view = view;
+    document.body.classList.toggle('moving', view.kind === 'work');
+    if (view.kind === 'work' && this.app.trace.on) this.app.ui.rays(false);
     if (!keep) { this.T = this.goal = T; this.playing = false; }
     this.wear();
     if (view.kind !== 'work') this.quiet();
@@ -440,8 +451,7 @@ export class Lab {
   asmPanel() {
     const a = this.asm.get(this.view.asm), film = this.films[a.id];
     return [
-      h('button', { type: 'button', class: 'btn', onclick: () => this.up() }, 'All assemblies'),
-      h('div', {}, h('h2', {}, a.name), h('p', { class: 'sub' }, a.about)),
+      h('div', { class: 'top' }, backTo('All assemblies', () => this.up()), h('h2', {}, a.name), h('p', { class: 'sub' }, a.about)),
       h('p', { class: 'sub' }, this.score(a.pieces)),
       this.waiting(a),
       ...this.player(),
@@ -467,7 +477,7 @@ export class Lab {
     const way = (b, t) => h('button', { type: 'button', 'aria-pressed': String(this.back === b), onclick: () => { this.back = b; const end = b ? n : 0; if (this.goal === (b ? 0 : n)) { this.T = this.goal = end; } this.go(this.goal); } }, t);
     return [
       h('div', { class: 'in seg', role: 'group', 'aria-label': 'Direction' }, way(false, 'Take apart'), way(true, 'Put together')),
-      h('div', { id: 'labcard', class: 'stack', 'aria-live': 'polite' }, this.cardBody()),
+      h('div', { id: 'labcard', class: 'live', 'aria-live': 'polite' }, this.cardBody()),
       h('div', { class: 'slide' }, h('label', { for: 'labT', class: 'vh' }, 'How far apart'), h('input', { type: 'range', id: 'labT', min: '0', max: String(n), step: '0.01', value: String(this.T), style: `--v:${100 * this.T / n}%`,
         oninput: e => { this.playing = false; this.T = this.goal = +e.target.value; e.target.style.setProperty('--v', 100 * this.T / n + '%'); this.frameUp(false); this.layout(); this.card(); }, onchange: e => { const v = Math.round(e.target.value); if (Math.abs(v - this.T) < .5) this.go(v); } })),
       h('div', { class: 'row go' }, h('button', { type: 'button', class: 'btn', disabled: this.goal === (this.back ? n : 0), onclick: () => this.prev() }, 'Back'),
@@ -496,8 +506,7 @@ export class Lab {
     const p = this.piece.get(this.view.piece), a = p.a, L = a.pieces, i = L.indexOf(p), n = p.at.length * a.places.length, sz = p.size;
     const step = d => this.open(L[(i + d + L.length) % L.length].id), num = v => v < 10 ? v.toFixed(1) : Math.round(v);
     return [
-      h('button', { type: 'button', class: 'btn', onclick: () => this.up() }, `Back to ${a.name}`),
-      h('div', {}, h('h2', { id: 'parttitle', tabindex: '-1' }, p.name), h('p', { class: 'sub' }, [p.toyota && p.toyota.toLowerCase() !== p.name.toLowerCase() && `Toyota calls it ${p.toyota}.`, n > 1 && `This engine has ${n}.`].filter(Boolean).join(' '))),
+      h('div', { class: 'top' }, backTo(`Back to ${a.name}`, () => this.up()), h('h2', { id: 'parttitle', tabindex: '-1' }, p.name), h('p', { class: 'sub' }, [p.toyota && p.toyota.toLowerCase() !== p.name.toLowerCase() && `Toyota calls it ${p.toyota}.`, n > 1 && `This engine has ${n}.`].filter(Boolean).join(' '))),
       (p.fn || p.about) && h('p', {}, p.fn || p.about),
       this.waiting(a),
       h('div', { class: 'grid' },

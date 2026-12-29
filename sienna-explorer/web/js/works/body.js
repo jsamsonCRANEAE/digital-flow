@@ -298,7 +298,7 @@ export const BODY = [
     solid: ['bumper_f_bar', 'rails', 'rockers', 'bumper_r_bar'], glass: ['floor', 'firewall', 'apron_r', 'apron_l', 'rad_support', 'body_shell', 'wheelhouses'], ghost: ['bumper_f', 'grille', 'fender_r', 'fender_l', 'roof', 'subframe', 'side_r', 'side_l', 'bumper_r'],
     init(r, s) {
       if (!['solid'].includes(r.parts.get(s.id)?.how)) r.look(s.id, 'solid');
-      const F = (n, p, o) => [1, -1].map(y => r.flow(n + y, p.map(q => [q[0], q[1] * y, q[2]]), { arrow: true, size: .016, gap: .16, color: '#ff7a2f', ...o }));
+      const F = (n, p, o) => [1, -1].map(y => r.flow(n + y, p.map(q => [q[0], q[1] * y, q[2]]), { size: .016, gap: .16, color: '#ff7a2f', ...o }));
       s.front = [...F('low', [[-.92, .46, .51], [-.55, .46, .50], [-.1, .45, .48], [.35, .43, .42], [.9, .60, .36], [1.4, .84, .37], [2.4, .84, .37]]), ...F('tun', [[.35, .43, .42], [.8, .40, .34], [1.6, .40, .33], [2.5, .45, .36]]), ...F('top', [[-.60, .64, .78], [-.1, .66, .86], [.35, .74, .98], [.62, .72, 1.25], [1.1, .58, 1.56], [2.2, .56, 1.62]])];
       s.rear = [...F('rlow', [[3.86, .45, .52], [3.4, .45, .50], [2.9, .47, .46], [2.4, .55, .38], [1.6, .84, .37], [.9, .84, .37]])];
     },

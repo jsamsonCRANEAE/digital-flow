@@ -71,7 +71,37 @@ export class Grip {
 }
 
 const shown = o => { for (; o; o = o.parent) { if (o.userData.top) return true; if (!o.visible) return false; } return true; };
-const DOT = new THREE.SphereGeometry(1, 10, 8), HEAD = new THREE.ConeGeometry(1, 2.4, 10);
+
+// A stream in a pipe: a thin tube along the path in which comets run with what flows there. What a solid part hides shines through faintly
+const STREAM = {
+  vertexShader: `varying float s;uniform float L,at,gap,dir,even,r;
+float wave(float s){float p=fract((at-s)*dir/gap);return even>.5?smoothstep(.0,.16,p)*smoothstep(.52,.36,p):smoothstep(.0,.07,p)*exp(-3.6*p);}
+void main(){s=uv.x*L;gl_Position=projectionMatrix*modelViewMatrix*vec4(position+normal*r*(.34+.66*wave(s)),1.);}`,
+  fragmentShader: `varying float s;uniform float L,at,gap,dir,even,fade,k;uniform vec3 c;
+float wave(float s){float p=fract((at-s)*dir/gap);return even>.5?smoothstep(.0,.16,p)*smoothstep(.52,.36,p):smoothstep(.0,.07,p)*exp(-3.6*p);}
+void main(){float w=wave(s),e=clamp(min(s,L-s)/fade,0.,1.);gl_FragColor=vec4(mix(c*1.25,vec3(1.),.35*w*w),k*e*(.20+.80*w));}`
+};
+// The way of a stream, with its corners rounded off
+class Way extends THREE.Curve {
+  constructor(P) {
+    super();
+    const Q = [P[0].clone()], n = P.length, v = new V3();
+    for (let i = 1; i < n - 1; i++) {
+      const a = P[i - 1], b = P[i], c = P[i + 1], u = a.distanceTo(b), w = b.distanceTo(c), r = Math.min(.45 * u, .45 * w, .05), bend = u * w > 0 ? v.copy(b).sub(a).normalize().dot(c.clone().sub(b).normalize()) : 1;
+      if (bend > .995 || r <= 0) { Q.push(b.clone()); continue; }
+      const p = b.clone().lerp(a, r / u), q = b.clone().lerp(c, r / w);
+      for (let k = 0; k <= 5; k++) { const t = k / 5, x = 1 - t; Q.push(new V3().addScaledVector(p, x * x).addScaledVector(b, 2 * x * t).addScaledVector(q, t * t)); }
+    }
+    if (n > 1) Q.push(P[n - 1].clone());
+    this.Q = Q;
+    this.at = [0];
+    for (let i = 1; i < Q.length; i++) this.at.push(this.at[i - 1] + Q[i].distanceTo(Q[i - 1]));
+    this.long = this.at.at(-1);
+  }
+  getPoint(t, to = new V3()) { const { Q, at } = this, s = t * this.long; let i = 1; while (i < at.length - 1 && at[i] < s) i++; return to.copy(Q[i - 1]).lerp(Q[i], Math.min(1, Math.max(0, (s - at[i - 1]) / (at[i] - at[i - 1] || 1)))); }
+  getPointAt(t, to) { return this.getPoint(t, to); }
+  getTangentAt(t, to = new V3()) { const e = 1e-3; return to.copy(this.getPoint(Math.min(1, t + e))).sub(this.getPoint(Math.max(0, t - e))).normalize(); }
+}
 
 export class Rig {
   constructor(lab) {
@@ -85,7 +115,6 @@ export class Rig {
   }
   clear() {
     for (const o of [...this.root.children]) this.root.remove(o);
-    for (const f of this.flows ?? []) f.q.dispose();
     for (const o of this.own ?? []) o.dispose();
     Object.assign(this, { parts: new Map(), all: [], flows: [], own: [], bent: [], mats: new Map(), names: {} });
   }
@@ -188,23 +217,39 @@ export class Rig {
     const { lab } = this, van = lab.app.van;
     for (const m of r.meshes) {
       const b = m.userData.base, clear = b.transparent && b.opacity < .6;
-      m.material = r.how === 'ghost' ? lab.ghost : r.how === 'glass' ? this.glass(b) : r.hot && !clear ? van.hotMat(b, true) : b;
+      m.material = r.how === 'ghost' ? lab.ghost : r.how === 'glass' ? this.glass(b) : r.hot && !clear ? this.rim(b) : b;
       m.castShadow = m.receiveShadow = r.how === 'solid' && !clear;
+      m.userData.how = r.how;                                          // the drawing styles leave out what is only outlined
       m.userData.clear = r.how !== 'solid' || m.material.transparent;
-      m.renderOrder = r.how === 'ghost' ? 5 : r.how === 'glass' ? 4 : 0;
+      m.renderOrder = r.how === 'ghost' ? 5 : r.how === 'glass' ? 4.5 : 0;
+      // An outlined or see-through part is a clean shell: its depth goes down first, so that only the surface nearest to you is drawn and not everything behind it
+      if (r.how !== 'solid' && !m.userData.shell) { const s = m.userData.shell = new THREE.Mesh(m.geometry, lab.shell); s.matrixAutoUpdate = false; s.frustumCulled = false; s.userData.clear = s.userData.stage = true; m.add(s); }
+      if (m.userData.shell) { m.userData.shell.visible = r.how !== 'solid'; m.userData.shell.renderOrder = r.how === 'glass' ? 4 : 4.7; }
     }
   }
   glass(b) {
     const k = 'glass' + b.uuid;
-    if (!this.mats.has(k)) { const m = new THREE.MeshStandardMaterial({ color: b.color, roughness: .35, metalness: 0, transparent: true, opacity: .24, depthWrite: false }); this.mats.set(k, m); this.own.push(m); }
+    if (!this.mats.has(k)) { const m = new THREE.MeshStandardMaterial({ color: b.color, roughness: .35, metalness: 0, transparent: true, opacity: .30, depthWrite: false }); this.mats.set(k, m); this.own.push(m); }
+    return this.mats.get(k);
+  }
+  // The part you came from: it keeps its own color and gets an edge of amber light
+  rim(b) {
+    const k = 'rim' + b.uuid;
+    if (!this.mats.has(k)) {
+      const m = b.clone();
+      m.onBeforeCompile = (s, r) => { b.onBeforeCompile(s, r); s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_fragment>', 'float rimF=1.-abs(dot(normalize(normal),normalize(vViewPosition)));totalEmissiveRadiance+=vec3(1.,.42,.06)*(.025+1.25*pow(rimF,3.2));\n#include <lights_physical_fragment>'); };
+      m.customProgramCacheKey = () => 'bench-rim' + b.customProgramCacheKey();
+      this.mats.set(k, m);
+      this.own.push(m);
+    }
     return this.mats.get(k);
   }
   look(id, how) { const r = this.parts.get(id); if (r && r.how !== how) { r.how = how; this.dress(r); } }
   mark(ids) { for (const r of this.parts.values()) { const h = ids.includes(r.id); if (!!r.hot !== h) { r.hot = h; this.dress(r); } } }
-  // Let a thing glow: hot metal, a lamp, a pressed line. k from 0 to 1
-  glow(g, color, k) {
+  // Let a thing glow: hot metal, a lamp, a pressed line. k from 0 to 1. through: it also shows faintly through what covers it
+  glow(g, color, k, through) {
     g.o.traverse(m => {
-      if (!m.isMesh) return;
+      if (!m.isMesh || !m.userData.base) return;
       let e = m.userData.glow;
       if (!e) {
         if (k <= 0) return;
@@ -215,23 +260,28 @@ export class Rig {
         this.own.push(e);
       }
       e.emissive.set(color).multiplyScalar(k);
+      if (through && !m.userData.halo) {
+        const w = m.userData.halo = new THREE.Mesh(m.geometry, new THREE.MeshBasicMaterial({ color, transparent: true, depthWrite: false, depthFunc: THREE.GreaterDepth }));
+        w.matrixAutoUpdate = w.frustumCulled = false; w.renderOrder = 3; w.userData.clear = w.userData.stage = true; m.add(w); this.own.push(w.material);
+      }
+      if (m.userData.halo) { m.userData.halo.visible = k > .002; m.userData.halo.material.opacity = .34 * k; }
       const r = this.parts.get(m.userData.id);
-      m.material = k > .002 ? e : r?.how === 'glass' ? this.glass(m.userData.base) : m.userData.base;
+      m.material = k > .002 ? e : r?.how === 'glass' ? this.glass(m.userData.base) : r?.hot ? this.rim(m.userData.base) : m.userData.base;
     });
   }
-  // Points along a path that move with what flows there. color and speed can change at any time
-  flow(name, path, { color = '#4db3ff', size = .006, gap = .055, arrow = false, fade = .06 } = {}) {
+  // A stream along a path. size: half its width at a comet's head, gap: from one comet to the next, even: evenly spaced dashes for what is carried along, not flowing.
+  // color, speed (meters per second, below zero backward) and at can change at any time
+  flow(name, path, { color = '#4db3ff', size = .006, gap = .055, even = false, fade = .06 } = {}) {
     if (this.names[name]) return this.names[name];
-    const P = path.map(at), len = [0];
-    for (let i = 1; i < P.length; i++) len.push(len[i - 1] + P[i].distanceTo(P[i - 1]));
-    const L = len.at(-1), n = Math.max(2, Math.ceil(L / gap)), q = new THREE.InstancedMesh(arrow ? HEAD : DOT, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .95, depthTest: false, depthWrite: false, toneMapped: false }), n);
-    q.frustumCulled = false;
-    q.renderOrder = 12;
-    q.userData.clear = q.userData.stage = true;
-    this.root.add(q);
-    const f = { q, P, len, L, n, size, arrow, fade, at: 0, speed: 0, on: true, color: c => q.material.color.set(c) };
+    const way = new Way(path.map(at)), L = way.long, n = Math.min(420, Math.max(12, Math.ceil(L / Math.min(gap / 7, .02)))), geo = new THREE.TubeGeometry(way, n, 1e-5, 8), g = new THREE.Group();
+    gap = L / Math.max(1, Math.round(L / (gap * (even ? 1 : 1.9))));
+    const u = { L: { value: L }, at: { value: 0 }, gap: { value: gap }, dir: { value: 1 }, even: { value: +even }, r: { value: size }, fade: { value: fade }, c: { value: new THREE.Color(color) } };
+    const mat = [[THREE.LessEqualDepth, 1], [THREE.GreaterDepth, .42]].map(([depthFunc, k]) => new THREE.ShaderMaterial({ ...STREAM, uniforms: { ...u, k: { value: k } }, transparent: true, depthWrite: false, depthFunc }));
+    for (const m of mat) { const e = new THREE.Mesh(geo, m); e.frustumCulled = false; e.renderOrder = 3; e.userData.clear = e.userData.stage = true; g.add(e); }
+    this.root.add(g);
+    const f = { q: g, L, u, at: 0, speed: 0, on: true, color: c => u.c.value.set(c) };
     this.flows.push(f);
-    this.own.push(q.material);
+    this.own.push(geo, ...mat);
     return this.names[name] = f;
   }
   // Something of your own: a beam, a spark, a bag
@@ -272,6 +322,7 @@ export class Rig {
         for (let i = 0; i < N.count; i++) v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize().toArray(b, i * 3);
         g.setAttribute('normal', new THREE.BufferAttribute(b, 3));
         m.geometry = g;
+        if (m.userData.shell) m.userData.shell.geometry = g;
         m.matrix.identity();
         m.userData.rest = a;
         this.own.push(g);
@@ -286,22 +337,12 @@ export class Rig {
   start() { for (const g of this.all) g.reset(); }
   end(dt) {
     for (const g of this.all) g.put();
-    const M = new M4(), v = new V3(), d = new V3(), q = new Q(), s = new V3(), Y = new V3(0, 1, 0);
     for (const f of this.flows) {
       f.q.visible = f.on;
       if (!f.on) continue;
       f.at = ((f.at + f.speed * dt) % f.L + f.L) % f.L;
-      const step = f.L / f.n;
-      for (let i = 0; i < f.n; i++) {
-        const x = (f.at + i * step) % f.L;
-        let j = 1;
-        while (j < f.len.length - 1 && f.len[j] < x) j++;
-        const u = (x - f.len[j - 1]) / (f.len[j] - f.len[j - 1] || 1), k = Math.min(1, x / f.fade, (f.L - x) / f.fade) * f.size;
-        v.copy(f.P[j - 1]).lerp(f.P[j], u);
-        if (f.arrow) q.setFromUnitVectors(Y, d.copy(f.P[j]).sub(f.P[j - 1]).normalize().multiplyScalar(f.speed < 0 ? -1 : 1));
-        f.q.setMatrixAt(i, M.compose(v, q, s.setScalar(Math.max(1e-6, k))));
-      }
-      f.q.instanceMatrix.needsUpdate = true;
+      f.u.at.value = f.at;
+      if (f.speed) f.u.dir.value = Math.sign(f.speed);
     }
     this.root.updateMatrixWorld(true);
   }

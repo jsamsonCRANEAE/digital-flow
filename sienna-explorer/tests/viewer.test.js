@@ -659,7 +659,7 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
           const s = L.s, look = t => {
             for (let k = 0; k < 3; k++) L.run(.05);
             if (L.rig.all.some(g => g.o.matrix.elements.some(x => !Number.isFinite(x) || Math.abs(x) > 40))) say(`${t}: a piece flies off`);
-            if (L.rig.flows.some(f => !Number.isFinite(f.at + f.L) || f.q.instanceMatrix.array.some(x => !Number.isFinite(x)))) say(`${t}: a flow is broken`);
+            if (L.rig.flows.some(f => !Number.isFinite(f.at + f.L) || f.q.children[0].geometry.attributes.position.array.some(x => !Number.isFinite(x)))) say(`${t}: a flow is broken`);
             const words = [w.tell?.(s), ...(w.meters?.(s) ?? []).flat(), ...L.inputs().filter(i => i.type === 'range').map(i => L.show1(i, s[i.k]))].join(' ');
             if (/undefined|NaN|null|Infinity/.test(words)) say(`${t}: says "${words}"`);
           };
@@ -709,6 +709,18 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     await p.fill('#w-T', '60'); await run(.4); const cold = await p.evaluate(() => [document.querySelector('#worktell').textContent, sienna.lab.s.short.on, sienna.lab.s.hot.on]);
     await p.fill('#w-T', '95'); await run(.4); const warm = await p.evaluate(() => [document.querySelector('#worktell').textContent, sienna.lab.s.short.on, sienna.lab.s.hot.on]);
     ok(T[0] === 'Cooling' && T[1] && /^Cold/.test(cold[0]) && cold[1] && !cold[2] && /^Warm/.test(warm[0]) && !warm[1] && warm[2], 'the thermostat opens the way to the radiator when it is warm', JSON.stringify([T, cold, warm]));
+    // the words catch up with the picture even when things change quickly and then stand still
+    await p.evaluate(() => sienna.lab.build('rotor_fr', 'works')); await p.fill('#w-p', '0.6'); await run(5); await p.waitForTimeout(300); await run(.3);
+    const stop = await p.evaluate(() => [document.querySelector('#worktell').textContent, document.querySelector('#workmeters dd').textContent]);
+    ok(/^Standing/.test(stop[0]) && stop[1] === '0 mph', 'braked to a stop, the words say so too', JSON.stringify(stop));
+    // the drawing styles leave out what is only outlined, and the closer look you are at is the one marked
+    const looks = await p.evaluate(async () => {
+      const a = sienna, L = a.lab, out = [];
+      await L.build('pads_fr', 'works'); out.push(document.querySelector('#looks [aria-pressed=true]')?.textContent);
+      for (const s of ['cad', 'ink', 'blueprint', 'photo']) { a.look.style = s; L.dirty = 2; a.look.render(); out.push([...L.rig.parts.values()].every(r => r.meshes.every(m => m.visible))); }
+      return out;
+    });
+    ok(looks[0] === 'Front brake' && looks.slice(1).every(Boolean), 'it opens close to the part, and every drawing style can show it', JSON.stringify(looks));
     await p.click('#tab-van'); await run(.3);
     ok(await p.evaluate(() => !sienna.lab.part && !sienna.lab.on && !sienna.lab.rig.root.visible), 'another tab closes the build');
     ok(!errs.length, 'no errors in the console', errs.join(' | '));

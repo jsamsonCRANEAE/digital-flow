@@ -122,7 +122,7 @@ export class Look {
 
   // The CAD view paints every part in its own plain color: no dirt, no grain, no shadows. Near-black parts are lifted so their edges can be seen
   colors(off) {
-    const r = this.renderer, was = [], glass = off.filter(o => o.isMesh && o.userData.base?.transparent && this.van.get(o.userData.id)?.state !== 'ghost' && this.van.get(o.userData.id)?.state !== 'hidden');
+    const r = this.renderer, was = [], glass = off.filter(o => o.isMesh && o.userData.base?.transparent && this.van.get(o.userData.id)?.state !== 'ghost' && this.van.get(o.userData.id)?.state !== 'hidden' && o.userData.how !== 'ghost' || o.userData.how === 'glass');
     glass.forEach(o => { o.visible = true; });
     this.scene.traverse(o => {
       if (!o.isMesh || !o.visible || !o.material?.color) return;
@@ -156,7 +156,7 @@ export class Look {
     }
     const off = [];
     this.scene.traverse(o => {
-      if (o.isMesh && o.visible && (o.userData.gas || o.userData.stage || (o.userData.id && (this.van.get(o.userData.id).state === 'ghost' || (o.userData.base.transparent && o.userData.base.opacity < .5))))) { o.visible = false; off.push(o); }
+      if (o.isMesh && o.visible && (o.userData.gas || o.userData.stage || o.userData.how === 'ghost' || o.userData.how === 'glass' || (o.userData.id && (this.van.get(o.userData.id)?.state === 'ghost' || (o.userData.base.transparent && o.userData.base.opacity < .5))))) { o.visible = false; off.push(o); }
     });
     for (const g of this.stage) if (g.visible) { g.visible = false; off.push(g); }
     const bg = this.scene.background, auto = r.shadowMap.autoUpdate;

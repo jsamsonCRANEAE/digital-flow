@@ -2,7 +2,7 @@
 // What the pieces are called stands in assets/pieces.json (from data/pieces.txt), where things turn in assets/joints.json, and the mechanisms in works.js.
 import * as THREE from 'three';
 import { fetchBytes } from './world.js';
-import { h, $ } from './ui.js';
+import { h, $, icon, backTo } from './ui.js';
 import { at, bodies, some, sort } from './rig.js';
 import { nm } from './shop.js';
 
@@ -234,10 +234,10 @@ export const builder = {
     return true;
   },
   show1(i, v) { return i.say ? i.say(v, this.s) : `${Math.round(v * 10) / 10}${i.unit ?? ''}`; },
-  set(k, v) { this.s[k] = v; delete this.s.play[k]; this.fresh = 3; this.work.changed?.(this.s, k); },
+  set(k, v) { this.s[k] = v; delete this.s.play[k]; this.playMark(k); this.fresh = 3; this.work.changed?.(this.s, k); },
   speak() {
     const { work: w, s } = this, t = w.tell?.(s) ?? '', e = $('#worktell'), m = $('#workmeters');
-    if (e && t !== this.said && !(performance.now() - (this.saidAt ?? 0) < 260)) { this.said = t; this.saidAt = performance.now(); e.textContent = t; }
+    if (e && t !== this.said) { if (performance.now() - (this.saidAt ?? 0) < 260) this.fresh = Math.max(this.fresh, 1); else { this.said = t; this.saidAt = performance.now(); e.textContent = t; } }      // not faster than one can read, but never left behind
     if (m) (w.meters?.(s) ?? []).forEach(([, v], i) => { const d = m.querySelectorAll('dd')[i]; if (d && d.textContent !== String(v)) d.textContent = v; });
   },
 
@@ -282,11 +282,11 @@ export const builder = {
   // ---- the panel -------------------------------------------------------------------------------------------------------
   partPanel() {
     const { part: q, app } = this, part = app.van.get(q.id);
-    const head = [h('button', { type: 'button', class: 'btn', style: 'align-self:flex-start', onclick: () => this.view.kind === 'piece' ? this.up() : this.close() }, this.view.kind === 'piece' && !q.wait ? `Back to ${part.name}` : 'Back to the van')];
-    if (q.wait) return [...head, h('h2', { id: 'parttitle', tabindex: '-1' }, part.name), q.failed ? h('p', { class: 'warn' }, `The 3D build did not load (${q.failed}). Check your connection.`) : h('p', { class: 'sub', role: 'status' }, 'Bringing it to the bench.'), q.failed && h('button', { type: 'button', class: 'btn', onclick: () => this.build(q.id, q.tab) }, 'Try again')];
-    if (this.view.kind === 'piece') return [...head, ...this.onePiece()];
-    return [...head,
-      h('div', {}, h('h2', { id: 'parttitle', tabindex: '-1' }, part.name), q.tab === 'pieces' && h('p', { class: 'sub' }, part.fn ?? '')),
+    const head = backTo(this.view.kind === 'piece' && !q.wait ? `Back to ${part.name}` : 'Back to the van', () => this.view.kind === 'piece' ? this.up() : this.close());
+    if (q.wait) return [h('div', { class: 'top' }, head, h('h2', { id: 'parttitle', tabindex: '-1' }, part.name)), q.failed ? h('p', { class: 'warn' }, `The 3D build did not load (${q.failed}). Check your connection.`) : h('p', { class: 'sub', role: 'status' }, 'Bringing it to the bench.'), q.failed && h('button', { type: 'button', class: 'btn', onclick: () => this.build(q.id, q.tab) }, 'Try again')];
+    if (this.view.kind === 'piece') return this.onePiece(head);
+    return [
+      h('div', { class: 'top' }, head, h('h2', { id: 'parttitle', tabindex: '-1' }, part.name), q.tab === 'pieces' && h('p', { class: 'sub' }, part.fn ?? '')),
       h('div', { class: 'in seg', role: 'group', 'aria-label': 'What to look at', id: 'buildtabs' }, TABS.map(([k, t]) => h('button', { type: 'button', 'data-k': k, 'aria-pressed': String(q.tab === k), onclick: () => { this.turnTo(k); $(`#buildtabs [data-k=${k}]`)?.focus({ preventScroll: true }); } }, t))),
       ...this[q.tab + 'Tab'](part)];
   },
@@ -300,10 +300,10 @@ export const builder = {
       part.note && h('p', { class: 'sub' }, part.note)
     ].filter(Boolean);
   },
-  onePiece() {
+  onePiece(head) {
     const p = this.piece.get(this.view.piece), a = p.a, L = a.pieces.filter(q => !q.twin), i = L.indexOf(L.find(q => q.name === p.name)), step = d => this.open(L[(i + d + L.length) % L.length].id), num = v => v < 10 ? v.toFixed(1) : Math.round(v), n = p.many ?? p.at.length;
     return [
-      h('div', {}, h('h2', { id: 'parttitle', tabindex: '-1' }, p.name), n > 1 && h('p', { class: 'sub' }, `${n} of them.`)),
+      h('div', { class: 'top' }, head, h('h2', { id: 'parttitle', tabindex: '-1' }, p.name), n > 1 && h('p', { class: 'sub' }, `${n} of them.`)),
       (p.fn || p.about) && h('p', {}, p.fn || p.about),
       h('div', { class: 'grid' },
         h('button', { type: 'button', class: 'btn', 'aria-pressed': String(!!this.view.place), onclick: () => { this.show({ ...this.view, place: !this.view.place }, { keep: true }); } }, 'Show in place'),
@@ -314,15 +314,17 @@ export const builder = {
       L.length > 1 && h('div', { class: 'nav' }, h('button', { type: 'button', class: 'btn', onclick: () => step(-1) }, 'Previous piece'), h('button', { type: 'button', class: 'btn go', onclick: () => step(1) }, 'Next piece'))
     ].filter(Boolean);
   },
+  // The round button beside a slider lets it run by itself
+  playMark(k) { const b = $('#wp-' + k), on = !!this.s.play[k]; if (b && b.getAttribute('aria-pressed') !== String(on)) { b.setAttribute('aria-pressed', String(on)); b.replaceChildren(icon(on ? 'pause' : 'play')); } },
   control(i) {
     const { s } = this;
-    if (i.type === 'pick') return h('div', {}, h('h3', { id: 'wl-' + i.k }, i.name), h('div', { class: 'in seg wrap', role: 'group', 'aria-labelledby': 'wl-' + i.k }, i.of.map(([v, t]) => h('button', { type: 'button', 'aria-pressed': String(s[i.k] === v), onclick: e => { this.set(i.k, v); e.currentTarget.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === e.currentTarget)); if (typeof this.work.inputs === 'function') this.app.ui.draw(); } }, t))));
+    if (i.type === 'pick') return h('div', {}, h('h3', { id: 'wl-' + i.k }, i.name), h('div', { class: i.of.map(x => x[1]).join('').length + 3 * i.of.length > 36 ? 'chips' : 'in seg', role: 'group', 'aria-labelledby': 'wl-' + i.k }, i.of.map(([v, t]) => h('button', { type: 'button', 'aria-pressed': String(s[i.k] === v), onclick: e => { this.set(i.k, v); e.currentTarget.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === e.currentTarget)); if (typeof this.work.inputs === 'function') this.app.ui.draw(); } }, t))));
     if (i.type === 'switch') return h('button', { type: 'button', class: 'switch', role: 'switch', 'aria-checked': String(!!s[i.k]), onclick: e => { this.set(i.k, s[i.k] ? 0 : 1); e.currentTarget.setAttribute('aria-checked', String(!!s[i.k])); } }, h('span', {}, i.name, i.sub && h('small', {}, i.sub)));
     if (i.type === 'push') return h('button', { type: 'button', class: 'btn go', onclick: () => { this.set(i.k, (s[i.k] || 0) + 1); } }, i.name);
     return h('div', { class: 'slide' }, h('label', { for: 'w-' + i.k }, i.name, h('output', { for: 'w-' + i.k }, this.show1(i, s[i.k]))),
       h('div', { class: 'run' }, h('input', { type: 'range', id: 'w-' + i.k, min: String(i.min), max: String(i.max), step: String(i.step ?? (i.max - i.min) / 200), value: String(s[i.k]), style: `--v:${100 * (s[i.k] - i.min) / (i.max - i.min)}%`,
-        oninput: e => { this.set(i.k, +e.target.value); e.target.style.setProperty('--v', 100 * (e.target.value - i.min) / (i.max - i.min) + '%'); $(`output[for=w-${i.k}]`).textContent = this.show1(i, s[i.k]); const b = $('#wp-' + i.k); if (b) { b.textContent = 'Run'; b.setAttribute('aria-pressed', 'false'); } } }),
-      i.auto && h('button', { type: 'button', class: 'btn', id: 'wp-' + i.k, 'aria-label': `Run: ${i.name}`, 'aria-pressed': String(!!s.play[i.k]), onclick: e => { if (s.play[i.k]) delete s.play[i.k]; else s.play[i.k] = s[i.k] >= i.max ? -1 : 1; this.fresh = 3; e.currentTarget.textContent = s.play[i.k] ? 'Stop' : 'Run'; e.currentTarget.setAttribute('aria-pressed', String(!!s.play[i.k])); } }, s.play[i.k] ? 'Stop' : 'Run')));
+        oninput: e => { this.set(i.k, +e.target.value); e.target.style.setProperty('--v', 100 * (e.target.value - i.min) / (i.max - i.min) + '%'); $(`output[for=w-${i.k}]`).textContent = this.show1(i, s[i.k]); this.playMark(i.k); } }),
+      i.auto && h('button', { type: 'button', class: 'round', id: 'wp-' + i.k, 'aria-label': `Run: ${i.name}`, 'aria-pressed': String(!!s.play[i.k]), onclick: e => { if (s.play[i.k]) delete s.play[i.k]; else s.play[i.k] = s[i.k] >= i.max ? -1 : 1; this.fresh = 3; this.playMark(i.k); } }, icon(s.play[i.k] ? 'pause' : 'play'))));
   },
   worksTab(part) {
     const { app, work: w, s } = this, L = this.worksOf(part.id);
@@ -330,24 +332,26 @@ export const builder = {
     if (this.fetching) return [h('h3', {}, w.name), this.fetching === 'failed' ? h('p', { class: 'warn' }, 'The pieces for this did not load. Check your connection.') : h('p', { class: 'sub', role: 'status' }, 'Loading the pieces.'), this.fetching === 'failed' && h('button', { type: 'button', class: 'btn', onclick: () => this.begin(w) }, 'Try again')];
     const V = (typeof w.views === 'function' ? w.views(s) : w.views) ?? [], role = w.role?.[part.id] ?? w.role?.[part.id.replace(/_(r|l|f|fr|fl|rr|rl)$/, '')], others = [...this.rig.parts.values()].filter(r => r.part && r.how !== 'ghost' && r.id !== part.id).map(r => r.part).sort((a, b) => a.name.localeCompare(b.name));
     return [
-      L.length > 1 && h('div', {}, h('h3', { id: 'wl-which' }, 'It takes part in'), h('div', { class: 'in seg wrap', role: 'group', 'aria-labelledby': 'wl-which' }, L.map(q => h('button', { type: 'button', 'aria-pressed': String(q === w), onclick: () => this.begin(q) }, q.name)))),
-      h('div', {}, L.length < 2 && h('h3', {}, w.name), h('p', {}, w.about)),
-      role && h('p', {}, h('b', {}, 'This part: '), role),
-      ...this.inputs().map(i => this.control(i)),
-      V.length > 0 && h('div', {}, h('h3', { id: 'wl-look' }, 'Look at'), h('div', { class: 'in seg wrap', role: 'group', 'aria-labelledby': 'wl-look', id: 'looks' }, [null, ...V].map((v, i) => h('button', { type: 'button', 'aria-pressed': String(v === s.look), onclick: () => { this.lookAt(v); $(`#looks button:nth-child(${i + 1})`)?.focus({ preventScroll: true }); } }, v?.name ?? 'All of it')))),
-      h('p', { class: 'say', id: 'worktell', 'aria-live': 'polite' }, this.said = w.tell?.(s) ?? ''),
-      w.meters && h('dl', { id: 'workmeters' }, w.meters(s).flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, String(v))])),
-      this.rig.parts.has(part.id) && others.length > 0 && h('button', { type: 'button', class: 'switch', role: 'switch', 'aria-checked': String(!!s.marked), onclick: e => { s.marked = !s.marked; this.rig.mark(s.marked ? [part.id] : []); this.fresh = 3; e.currentTarget.setAttribute('aria-checked', String(s.marked)); } }, h('span', {}, 'Mark this part', h('small', {}, part.name))),
-      w.note && h('p', { class: 'sub' }, w.note),
+      L.length > 1 && h('div', {}, h('h3', { id: 'wl-which' }, 'It takes part in'), h('div', { class: 'chips', role: 'group', 'aria-labelledby': 'wl-which' }, L.map(q => h('button', { type: 'button', 'aria-pressed': String(q === w), onclick: () => this.begin(q) }, q.name)))),
+      h('div', { class: 'ctl' }, L.length < 2 && w.name !== part.name && h('h3', { style: 'margin:0' }, w.name), this.inputs().map(i => this.control(i)), this.rig.parts.has(part.id) && others.length > 0 && h('button', { type: 'button', class: 'switch', role: 'switch', 'aria-checked': String(!!s.marked), onclick: e => { s.marked = !s.marked; this.rig.mark(s.marked ? [part.id] : []); this.fresh = 3; e.currentTarget.setAttribute('aria-checked', String(s.marked)); } }, h('span', {}, 'Mark this part', h('small', {}, part.name)))),
+      this.live(),
+      V.length > 0 && h('div', {}, h('h3', { id: 'wl-look' }, 'Look at'), h('div', { class: 'chips', role: 'group', 'aria-labelledby': 'wl-look', id: 'looks' }, [null, ...V].map((v, i) => h('button', { type: 'button', 'aria-pressed': String(v?.name === s.look?.name), onclick: () => { this.lookAt(v); $(`#looks button:nth-child(${i + 1})`)?.focus({ preventScroll: true }); } }, v?.name ?? 'All of it')))),
+      h('div', { class: 'text' }, h('p', {}, w.about), role && h('p', {}, h('b', {}, 'This part: '), role), w.note && h('p', { class: 'sub' }, w.note)),
       others.length > 0 && h('details', {}, h('summary', {}, `Works together with ${others.length} part${others.length > 1 ? 's' : ''}`), h('div', { class: 'list' }, others.map(p => h('button', { type: 'button', onclick: () => { app.van.selected = p.id; this.build(p.id, 'works'); } }, p.name))))
     ].filter(Boolean);
+  },
+  // What happens at this moment, in words and figures
+  live() {
+    const { work: w, s } = this;
+    return h('div', { class: 'live' }, h('p', { class: 'say', id: 'worktell', 'aria-live': 'polite' }, this.said = w.tell?.(s) ?? ''),
+      w.meters && h('dl', { class: 'fig', id: 'workmeters' }, w.meters(s).map(([k, v]) => h('div', {}, h('dt', {}, k), h('dd', {}, String(v))))));
   },
   fitTab(part) {
     const { app, s } = this, { shop, van } = app, sv = shop.svc(part.id), fx = sv.fx.filter(g => g.p.length), host = van.host[part.id];
     const tool = g => { const t = shop.tools[g.t]; return `${t?.name ?? g.t}${g.s ? `, ${/^T/.test(g.s) ? g.s : g.s + ' mm'}` : ''}`; };
     return [
-      ...this.inputs().map(i => this.control(i)),
-      h('p', { class: 'say', id: 'worktell', 'aria-live': 'polite' }, this.said = this.work.tell(s)),
+      h('div', { class: 'ctl' }, this.inputs().map(i => this.control(i))),
+      this.live(),
       fx.length > 0 && h('div', {}, h('h3', {}, 'What holds it'), h('ul', { class: 'fx hold' }, fx.map(g => h('li', {}, h('b', {}, `${g.p.length} ×`), h('span', {}, tool(g)), h('small', {}, g.tq ? nm(g.tq) : ''))))),
       host && van.get(host) && h('p', { class: 'sub' }, `It sits on this part and comes off with it: ${low(van.get(host).name)}.`),
       sv.needs.length > 0 && h('div', {}, h('h3', {}, 'What comes off first'), h('div', { class: 'list' }, sv.needs.map(k => h('button', { type: 'button', onclick: () => { van.selected = k; this.build(k, 'fit'); } }, van.get(k).name)))),

@@ -522,7 +522,9 @@ back_ = band(.034, .038) ^ hl ^ amb6
 ribs = band(.0098, .0122) ^ hl6 ^ amb6 ^ strips(.0070, 'x')
 sigz, headz = hl ^ amb, hl - U(amb, amb.translate([-.0016, 0, 0]))                                                         # Toyota lists the turn signal as a lamp of its own, 81510-08020
 side_wall = lambda a, b: band(.0040, .0560) ^ hl ^ (amb.translate([a, 0, 0]) - amb.translate([b, 0, 0]))
-LR('headlight', 'Headlight', 'Glass & lights', [(band(.0005, .004) ^ headz, 'lens'), (U(housing - U(amb, amb.translate([-.0016, 0, 0])), side_wall(-.0046, -.0016)) ^ level(.004), 'reflector'), (U((bowl(.640, .738, HX + .050, .060) ^ level(.007) ^ headz), (mirror_ - amb.translate([-.0050, 0, 0])) ^ level(.005)), 'chrome'),
+step_ = ((mirror_ - amb.translate([-.0050, 0, 0])) ^ level(.005)) - box((-.70, .665, .835), (.40, .130, .110))              # the stepped mirror without the tongue it would leave over the bowl
+step_ = max(step_.decompose(), key=lambda q: q.volume())                                                                  # and without the crumbs beside it
+LR('headlight', 'Headlight', 'Glass & lights', [(band(.0005, .004) ^ headz, 'lens'), (U(housing - U(amb, amb.translate([-.0016, 0, 0])), side_wall(-.0046, -.0016)) ^ level(.004), 'reflector'), (U((bowl(.640, .738, HX + .050, .060) ^ level(.007) ^ headz), step_), 'chrome'),
    (U(ball((HX + .034, .637, .738), .012, 16) + cyl((HX + .034, .637, .738), (HX + .056, .640, .738), .008, n=20)), 'bulb')],
    src='pho', ex=(-1.5, .30, .25), fn='High and low beam in one lamp.', note='Outline and the split to the turn signal are traced from the owner’s reference photo. Steps of the mirror are by eye.')
 LR('turn_signal', 'Front turn signal', 'Glass & lights', [(band(.0005, .004) ^ sigz, 'lens'), (U(housing ^ sigz, side_wall(.0030, 0) ^ hl) ^ level(.004), 'reflector'), (back_ ^ level(.005), 'chrome'), (U(band(.0080, .0102) ^ hl6 ^ amb6, ribs), 'amber'), ((band(.0052, .034) ^ hl ^ (amb.translate([.0030, 0, 0]) - amb.translate([.0090, 0, 0]))).translate([-.0004, 0, 0]), 'chrome')],

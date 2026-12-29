@@ -62,6 +62,7 @@ The engine bay photo is of another first-generation Sienna with the same V6. The
 - `blender/pivots.py` reads hinges, ball joints, gear axles and pipe runs from the same files that draw the parts, so nothing turns about a point that was typed in twice.
 - `web/js/works/` holds the 50 mechanisms, `web/js/works.js` says how one is written. The motion follows from pivots and lengths: a rod never stretches, a ball never leaves its socket, and the gears give the known ratios. The test `works` measures that on the finished picture.
 - What is typical, assumed or only hinted at is said in a note under each mechanism.
+- Flowing things are drawn as streams inside their pipes (`Rig.flow`), parts around the mechanism as clean shells (`Rig.dress`), and the part you came from keeps its own color with an amber edge.
 
 ### The engine bench and its inspection
 
