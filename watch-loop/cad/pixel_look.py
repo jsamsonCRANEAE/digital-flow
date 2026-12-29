@@ -77,8 +77,7 @@ def frame(f, pics, maps):
     else: focus = np.zeros_like(on); blink = False
     d = P.pose(t)[0][P.KEYS.index('display')]
     if d > .7 and t > P.CHIP - .95: behind = np.isin(part, [ids['display'], ids['display_picture']]); rgb = np.where(behind[..., None], rgb * max(.26, 1 - .74 * P.smooth((t - P.CHIP + .95) / .7)), rgb)
-    d = P.pose(t)[0][P.KEYS.index('board')]
-    if d < -.05 and t < P.CHIP: under = pcb | chips | np.isin(part, [ids['flex']]); k = .5 if t >= P.INK - .3 else 1; rgb = np.where(under[..., None], rgb * k, rgb)
+    if P.INK - .7 < t < P.CHIP: under = pcb | chips | np.isin(part, [ids['flex']]); k = 1 - .5 * P.smooth((t - P.INK + .7) / .7) * (1 - P.smooth((t - P.CHIP + .85) / .6)); rgb = np.where(under[..., None], rgb * k, rgb)
     # ---- lines: dark where one part passes in front of another, pale along top edges ----
     edge = np.zeros((H, W), bool); lift = np.zeros((H, W), bool)
     for ax, s in ((0, 1), (0, -1), (1, 1), (1, -1)):

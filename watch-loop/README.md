@@ -61,7 +61,7 @@ Two short films of the same model. Both are computer animations; no real watch e
 | Clip | Look | How | Time on four cores |
 |---|---|---|---|
 | The watch builds itself | Realistic, fully ray traced | `python render.py film 2160 4 FRAMES`, `python film_check.py FRAMES`, `python film_sound.py s.wav`, `bash film_join.sh FRAMES s.wav OUT` | about 4 hours |
-| Three years on one coin cell | Pixel art, 270 dots wide | `python render.py pixel 270 10 PICS`, `python render.py pixel 270 1 MAPS --map`, `PY=python bash pixel_join.sh PICS MAPS OUT` | under an hour |
+| Three years on one coin cell | Pixel art, 270 dots wide | `python render.py pixel 270 10 PICS`, `python render.py pixel 270 1 MAPS --map`, `PY=python bash pixel_join.sh PICS MAPS OUT` | about 15 minutes |
 
 The pixel clip takes its numbers from `engineer.mjs` and stops if the model no longer says about three years.
 
