@@ -28,7 +28,7 @@
   O-ring, 3 mm back, four corner screws: 0 m 16 to 23%, middle in -0.04; 1 m 17 to 23%, middle in -0.02; 30 m 20 to 23%, middle in 0.27
   O-ring, 2 mm back, six screws: 0 m 18 to 23%, middle in 0.00; 1 m 18 to 23%, middle in 0.02; 30 m 16 to 23%, middle in 0.54
   O-ring, 3 mm back, six screws, as now: 0 m 21 to 23%, middle in 0.00; 1 m 21 to 23%, middle in 0.01; 30 m 21 to 23%, middle in 0.16
-  captive screws, cut to 6.3 under the head: 2.3 of thread in the steel; tip 0.46 short of the glued joint, 0.09 with the thinnest 4.75 plate and frames sanded to 0.74. At 6.7 and 1.65 deep it was 0.16 and -0.21
+  captive screws, cut to 6.0 under the head: 2.0 of thread in the steel; tip 0.76 short of the glued joint, 0.39 with the thinnest 4.75 plate and frames sanded to 0.74. At 6.7 and 1.65 deep it was 0.16 and -0.21
   plastic left under a screw head: 1.25. Pulled with 200 N it sees 13 N/mm2 of shear; polycarbonate gives near 40 (m). It still holds 3.1 turns of thread, which is what keeps the screw captive
 
 4. Bow of the back under water, checked by hand

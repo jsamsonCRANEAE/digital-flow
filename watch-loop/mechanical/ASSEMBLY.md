@@ -61,6 +61,8 @@ For a first-time builder with a drill press, a rotary tool, hand tools and a 3D 
    3. **Plug all seven screw holes with greased headless set screws**, or glue runs into the threads.
       - Lug plate: six M2 x 4, turned in from the back until they are level with the face that gets glued.
       - Knob hole: one M2 x 2, level with the outside, so the front lies flat. Its other end stands 0.5 out inside. The printed plug has a hollow for it.
+      - **Socket outwards on the knob screw**, and pack that socket with wax now. You need the key in it again in step 13, after the paint. If it faces inwards, it ends up sealed behind the window.
+      - The ends are bevelled, and glue would fill the bevel. Pack each end with wax and wipe it level.
       - Grease on the thread only. Wipe the faces with acetone again. Wrap the plug in release tape or cling film.
    4. Mix the epoxy. You have 20 minutes. Spread a thin, unbroken film on one face of each joint, with no island left dry. A few grains of 0.08 mm wire keep the film from squeezing out to nothing.
    5. Stack in the same order, check the front's opening is centred on the plug, six clamps, moderate force. Wipe the pocket and the knob hole.
@@ -68,7 +70,7 @@ For a first-time builder with a drill press, a rotary tool, hand tools and a 3D 
    7. After step 6, take the plug and the six long set screws out, and hold the case to a lamp. Leave the short one in the knob hole. Any light through a joint is a leak. Pull it apart now or live with it.
 
 **Step 6. Glue the seal frames** to the back face, sheets 8 and 9. This is the seal, so go slowly. The front must still be flat and square: do this **before** you round it.
-   1. **Measure first.** Mark eight spots on the front, two on each side, 3 mm in from the edge, clear of the screw holes. Measure the whole stack there with the micrometer and write the eight numbers down.
+   1. **Measure first.** Mark eight spots on the front, two on each side, **2 mm** in from the edge (any further in and the micrometer lands on the plug), clear of the screw holes. Measure the whole stack there with the micrometer and write the eight numbers down.
    2. Lay both frames in place, dry. The inner one sits in line with the pocket walls, on the plug, which stands 0.5 out. It must not stand into the pocket: the glass and the board come in through it. The outer one sits 0.15 in from the edge. Put a 1.3 mm drill shank between them all round. Draw along their edges with a fine marker, then lift them off.
    3. **Never roughen the groove floor.** The O-ring seals on it. Cover the 1.35 mm track with 1.6 mm fine-line tape. Scuff only where the frames will sit, with 180 grit on a small flat stick. Take the tape off. Wipe with acetone.
    4. A thin film of epoxy under each frame. Set them back: the wipe took your marks off, but the plug places the inner frame and the drill shank the outer one. Cling film, a flat steel plate, clamps. **No glue in the groove:** clean it with a swab and acetone before it sets.
@@ -90,7 +92,7 @@ For a first-time builder with a drill press, a rotary tool, hand tools and a 3D 
    1. Clamp the blank to the drill guide, inside face against it. Drill 1.6, slowly, no oil. Lift often: it melts.
    2. Turn it over. Open each hole with a 4.2 drill to about 1.4 deep, then with a 4.2 drill ground flat to 1.75. Set the drill press stop. The heads may be 1.72 high and must not stand out. That leaves 1.25 of plastic: enough.
    3. Tap M2 by hand, dry.
-   4. Cut the captive screws to 6.3 under the head, so they stop clear of the glued joint: run a nut on first, cut, dress the end, run the nut off.
+   4. Cut the captive screws to 6.0 under the head, so they stop clear of the glued joint: run a nut on first, cut, dress the end, run the nut off.
    5. Turn each screw through the plastic from the head side until its thread comes out and it hangs loose on its thin neck. **It now cannot fall out.** Undone, the screw stays with the back, as the battery rule wants. The plastic holds it by three turns of thread, so treat it gently.
    6. Screw it to the case without the O-ring. All six should start by finger. Sand its edge flush with the steel.
 
@@ -113,7 +115,7 @@ For a first-time builder with a drill press, a rotary tool, hand tools and a 3D 
    3. Roughen with 320. Acetone, then alcohol, on the steel only. New gloves.
    4. **Outdoors, no wind, over 15 degrees, no flame near.** Goggles, gloves, and a mask made for paint spray: organic vapour cartridges with P95 or P100 filters in front.
    5. Primer: two thin coats, as the can says. Then two or three thin coats of colour. RAL 7044 is my nearest match to the pictures. Gloss or matt does not matter, the clear decides. Spray the panel and the ring at the same time, lying on tape, backs masked. Thin coats: a wet one runs, and holds solvent against the glue lines.
-   6. After a day, the marks and the number: waterslide decal, or have a laser engraver cut them through the paint and rub in black enamel.
+   6. **Wait 48 hours**, or whatever the colour can says. Many one-part paints take another coat within an hour or after two days, and wrinkle in between. Then the marks and the number: waterslide decal, or have a laser engraver cut them through the paint and rub in black enamel.
    7. Clear: two mist coats first, or it lifts the decal. Then two thin coats. **Leave it a week** before you handle it hard.
 
 ## Window
@@ -129,15 +131,15 @@ For a first-time builder with a drill press, a rotary tool, hand tools and a 3D 
 **Step 13. Glue the glass in from behind.**
    1. Case face down on two blocks, so you can see the opening from below. Phone camera underneath.
    2. Turn the set screw in the knob hole out until its inner end is level with the inside face, or the glass will rock on it.
-   3. Clean the steel with alcohol. Clean the front rim of the window: alcohol for glass, soapy water for acrylic. Fingerprints here leak.
+   3. Clean the bare steel with alcohol on a swab, and keep it off the fresh paint: it can dull it. Clean the front rim of the window: alcohol for glass, soapy water for acrylic. Fingerprints here leak.
    4. Epoxy on the glass, a thin line 1 mm outside the opening, all round, closed. Extra behind the knob hole.
-   5. Lower it on a suction cup. Press until the line joins up all round, seen from the front. Wipe the opening within 15 minutes: a swab with alcohol on glass, with soapy water on acrylic.
+   5. Lower it on a suction cup. Press until the line joins up all round, seen from the front. Wipe the opening within 15 minutes: a dry swab first, then soapy water. Alcohol only on glass and only where it cannot touch paint.
    6. Run a second line of glue into the gap round its edge, from behind. That is your spare seal.
    7. 24 hours. Then take the set screw out of the knob hole.
 
 **Step 14. Panel and ring.** The printed jig holds both places. It is 0.6 thick, thinner than the parts, so it can come out again.
    1. Rub candle wax or paste wax on the jig, all over. Put it in the opening with a tab of tape on it to lift it by.
-   2. Backs of the parts sanded with 220 and bare. Clean them with alcohol. Clean the window: alcohol for glass, soapy water for acrylic.
+   2. Backs of the parts sanded with 220 and bare. Clean the backs with alcohol, not the painted faces. Clean the window: alcohol for glass, soapy water for acrylic.
    3. A thin smear of the black epoxy, put on with a toothpick, 0.5 mm in from every edge. Less than you think: what squeezes out shows for ever.
    4. Drop them in and press each one flat with a fingertip. **Lift the jig straight out.** Wipe round them with a dry swab.
    5. A small rubber pad on each part, then a weight of 50 to 100 g on each pad. The pads must touch only the parts. 24 hours, case level.
@@ -178,6 +180,9 @@ For a first-time builder with a drill press, a rotary tool, hand tools and a 3D 
 **Step 18. Foam and board**, sheet 17. The display's ribbon is only 14.3 mm long, so the order matters. **Plug it in last, with the board already lying in the case.**
 
 *On the bench, before step 17:*
+
+> **Every time before you plug the display in or out:** power off, then hold a 1 kohm resistor from TP12 to TP2 for 5 seconds. The meter between them must read under 0.1 V. That supply stays charged for minutes and can kill the display.
+
    1. Solder the motor and the side spring to the board. Plug the display in, lever closed, and run its test.
    2. With it plugged in, draw a fine pen line across the ribbon along the edge of the socket. That line tells you later when it is fully in.
    3. Learn the lever here. It is 0.75 mm high and rolls away from the ribbon. Push at its middle, never at one end, never past upright. The socket is rated for 20 goes.
@@ -197,7 +202,11 @@ For a first-time builder with a drill press, a rotary tool, hand tools and a 3D 
 
 **Step 19. Motor spacer.** The motor is at the lower left, seen from the front. From the back it is on your lower right. Keep the spacer off the lump where its wires leave. The gap is 2.9 on paper but can be anything from 1.9 to 4.2, because the plates vary. Put a ball of putty on the motor, screw the back on, open it and measure the putty. Fit the printed spacer that is 0.35 less, with a disc of 0.5 silicone on it, taped to the back.
 
-**Step 20. Cell.** Stick the cell ring on the board now, not earlier: it covers the ribbon's socket. Its gap goes over the side spring. Seen from the back, that is at the lower left, 38 degrees below 9 o'clock. Cell in with + towards you: slide it against the spring first, then press it down. Two layers of foam ring on the clear back. With the back off and a finger on the cell, a meter on test pads 1 and 2 should read 3 V. Then close the back, shake the watch and tap it: it must not restart. Try the smallest cell you can buy: makers allow 0.2 thinner, the standard 0.4 thinner and 0.3 narrower.
+**Step 20. Cell.**
+
+> **First disconnect the supply and unsolder every wire. Wick TP1 to TP7 flat.** A supply left connected would charge the cell, and a lithium coin cell must never be charged: it can burst. TP7 also lies under the cell, with only 0.7 of room.
+
+Stick the cell ring on the board now, not earlier: it covers the ribbon's socket. Its gap goes over the side spring. Seen from the back, that is at the lower left, 38 degrees below 9 o'clock. Cell in with + towards you: slide it against the spring first, then press it down. Two layers of foam ring on the clear back. With the back off and a finger on the cell, a meter on test pads 1 and 2 should read 3 V. Then close the back, shake the watch and tap it: it must not restart. Try the smallest cell you can buy: makers allow 0.2 thinner, the standard 0.4 thinner and 0.3 narrower.
 
 **Step 21. Close.** New O-ring, film of grease, loupe, star pattern. Repeat the bowl of warm water. Then the night under water.
 

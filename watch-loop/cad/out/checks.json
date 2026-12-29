@@ -1,7 +1,7 @@
 {
  "bad_solids": [],
  "overlaps": [],
- "mass_g": 108.8,
+ "mass_g": 108.7,
  "clearance_mm": {
   "display to steel": 0.35,
   "window to frame": 0.3,
@@ -46,8 +46,8 @@
   "flat_gap_under_thickest": 0.73,
   "flat_and_pad_pressed_by_thinnest": 0.9
  },
- "thread_in_steel_mm": 2.3,
- "screw_tip_to_plate_b_mm": 0.46,
+ "thread_in_steel_mm": 2.0,
+ "screw_tip_to_plate_b_mm": 0.76,
  "plastic_under_screw_head_mm": 1.25,
  "oring": {
   "stretch_percent": 3.2,

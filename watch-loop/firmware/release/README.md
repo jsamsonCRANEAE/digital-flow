@@ -7,7 +7,7 @@ These files have never run on real parts. If something fails, the file may be wr
 | `watch_bench.bin` | The NUCLEO-U083RC board with separate sensor boards |
 | `watch_board.bin` | The watch's own circuit board |
 
-The `.hex` files hold the same thing, for other programming tools. `BUILD.txt` says what they were built from.
+The `.hex` files hold the same thing, for other programming tools.
 
 ## 1. Load it
 
@@ -24,7 +24,7 @@ The watch's own board has no USB. Load `watch_board.bin` at address 0x08000000 t
 2. Set Baudrate **115200**, Data bits 8, Parity none, Stop bits 1. Leave flow control and echo off.
 3. Click Connect and pick the one with **STLink** or **ST-Link** in its name.
 
-PuTTY works too: type Serial, the COM number, speed 115200. On the watch's own board, use a 3.3 V USB serial adapter on the TX, RX and GND pads.
+PuTTY works too: type Serial, the COM number, speed 115200. On the watch's own board the text comes through the programmer: see `bringup.md`.
 
 ## 3. Run the self-test
 

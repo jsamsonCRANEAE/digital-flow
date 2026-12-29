@@ -14,6 +14,10 @@ A steel watch with an e-ink face, a coin cell, alarms, and a phone link that wor
 | `electronics/INTERFACE.md` | Pins, positions and limits that hardware, firmware and case share | |
 | `cad` | Solid model, laser-cutter files, renders, Unreal model | `python cad/watch.py` |
 | `mill` | The case on your own mill, later | `node --test test/mill.test.mjs` |
+| `mechanical` | Cutting files, printed parts, assembly guide, tolerances | see `mechanical/ASSEMBLY.md` |
+| `bom` | One parts list for everything, made from the engineers' files | `python3 bom/make.py` |
+| `book` | The build book: five stages with tick boxes | `node book/build.mjs` |
+| `pack` | One zip with every file a builder needs | `python3 pack/make.py` |
 | `page`, `proto` | The two web pages | `node build.mjs`, `node proto/build.mjs` |
 
 All page numbers come from the models when the page is built. `node --test test/*.test.mjs` checks the models.
@@ -33,10 +37,13 @@ All page numbers come from the models when the page is built. `node --test test/
 
 ## Before you send the plates out
 
-- The four 1.6 mm tapping holes in the 4.75 mm plate are probably too small to laser. Ask the cutter, or drill them.
-- The clear back needs the same four holes tapped M2, so an undone screw stays with it. The screws need a thin neck.
-- The front plate needs one M1.6 hole tapped for the knob.
-- `1_back` is clear polycarbonate. The other four are stainless.
+- Print the case in plastic and wear it for a day. Changing steel is not cheap.
+- Order the lug plate without holes, two of them, and drill it through the guide. The holes are too small for the laser by the cutter's own advice.
+- Use only the files in `mechanical/order`. `cad/out/plates` holds the bare shapes the model writes.
+
+## Reviews
+
+Four reviews by people who did not design it, all on paper: firmware, electronics, the desk kit and board order, and the case. What they found is fixed and, where it can be, kept fixed by a check. **No real board, case or watch has been built.**
 
 ## Rebuilding the pictures
 
