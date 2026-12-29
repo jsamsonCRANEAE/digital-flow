@@ -15,7 +15,7 @@ export class Live {
       if (e.code !== 'ENOENT') throw new Error(`Could not read ${this.file}: ${e.message}. Move it aside to start fresh.`);
       state = newState(defaults);
     }
-    this.bot = new Bot(state);
+    this.bot = new Bot(state, { every: 6e5 });
   }
 
   /** Write to a side file, then swap, so a crash can never leave half a state. */
@@ -55,8 +55,8 @@ export class Live {
     for (let t = from + DAY; t <= last; t += DAY) {
       const bars = Object.fromEntries(Object.entries(hist).flatMap(([k, b]) => { const x = b.find(y => y.t === t); return x ? [[k, x]] : []; }));
       const missedWhileOff = last - from > DAY;
-      if (missedWhileOff) { bot.s.pending = bot.s.pending.filter(o => o.side === 'sell'); bot.step(t, bars); }   // stops still count; no buying in the past
-      else bot.close(t, bars);
+      if (missedWhileOff) { bot.s.pending = bot.s.pending.filter(o => o.side === 'sell'); bot.step(t + DAY, bars, t); }   // stops still count; no buying in the past
+      else bot.close(t + DAY, bars, t);   // stamped with the moment the day ended
     }
     if (!bot.research.length) bot.look(last);   // restarted mid-day: nothing new to decide, just show the research
     this.ready = true;
@@ -84,7 +84,7 @@ export class Live {
     else if (type === 'halt') bot.halt();
     else if (type === 'resume') bot.resume();
     else if (type === 'new') {
-      const fresh = new Bot(newState(a));
+      const fresh = new Bot(newState(a), { every: 6e5 });
       await this.busy;
       await rename(this.file, this.file.replace(/\.json$/, `-${this.now()}.json`)).catch(e => { if (e.code !== 'ENOENT') throw e; });
       this.bot = fresh; this.ready = false;

@@ -10,20 +10,20 @@ export const RULES = {
 };
 
 /** Is the whole market friendly? Coins mostly rise and fall with bitcoin, so bitcoin decides. */
-export function marketMood(btc) {
-  const avg = btc && sma(btc, RULES.moodDays);
+export function marketMood(btc, rules = RULES) {
+  const avg = btc && sma(btc, rules.moodDays);
   if (!avg) return { ok: false, known: false, gap: 0, avg: null, price: btc?.at(-1)?.c ?? null };
   const gap = btc.at(-1).c / avg - 1;
   return { ok: gap > 0, known: true, gap, avg, price: btc.at(-1).c };
 }
 
 /** Score one coin 0-100 and say, in one plain line, what it would need to be bought. */
-export function evaluate(sym, cat, bars) {
+export function evaluate(sym, cat, bars, rules = RULES) {
   const price = bars.at(-1)?.c ?? null;
-  const out = { sym, cat, price, score: 0, ok: false, why: '', month: change(bars, 30), dayMove: null,
+  const out = { sym, cat, price, score: 0, ok: false, code: '', why: '', month: change(bars, 30), dayMove: null,
     spark: bars.slice(-40).map(b => b.c) };
-  if (bars.length < RULES.minBars) {
-    out.why = `Too new: ${bars.length} of ${RULES.minBars} days of history`;
+  if (bars.length < rules.minBars) {
+    out.code = 'new'; out.why = `Too new: ${bars.length} of ${rules.minBars} days of history`;
     return out;
   }
   const s20 = sma(bars, 20), s50 = sma(bars, 50), range = atr(bars), vol = volatility(bars);
@@ -44,17 +44,18 @@ export function evaluate(sym, cat, bars) {
   out.parts = parts;
   out.score = Math.round(clamp(parts.momentum + parts.trend + parts.strength + parts.liquidity - 6 * Math.max(0, stretch - 3), 0, 100));
 
-  if (dollars < RULES.minDailyDollars) out.why = 'Too thinly traded to get out safely';
-  else if (price <= s50) out.why = 'Below its 50-day average, so no uptrend';
-  else if (month <= 0) out.why = 'Down over the last month';
-  else if (price < high * RULES.nearHigh) out.why = `${((1 - price / high) * 100).toFixed(0)}% under its recent high; waiting for strength`;
-  else if (stretch > RULES.maxStretch) out.why = 'Rising too fast to buy without chasing';
-  else { out.ok = true; out.why = 'Rising steadily and near its high'; }
+  const say = (code, why) => { out.code = code; out.why = why; };
+  if (dollars < rules.minDailyDollars) say('thin', 'Too thinly traded to get out safely');
+  else if (price <= s50) say('trend', 'Below its 50-day average, so no uptrend');
+  else if (month <= 0) say('month', 'Down over the last month');
+  else if (price < high * rules.nearHigh) say('high', `${((1 - price / high) * 100).toFixed(0)}% under its recent high; waiting for strength`);
+  else if (stretch > rules.maxStretch) say('stretch', 'Rising too fast to buy without chasing');
+  else { out.ok = true; say('pass', 'Rising steadily and near its high'); }
   return out;
 }
 
-export function rank(hist, categoryOf) {
+export function rank(hist, categoryOf, rules = RULES) {
   return Object.entries(hist).filter(([, b]) => b.length)
-    .map(([sym, bars]) => evaluate(sym, categoryOf(sym), bars))
+    .map(([sym, bars]) => evaluate(sym, categoryOf(sym), bars, rules))
     .sort((a, b) => b.ok - a.ok || b.score - a.score || (a.sym < b.sym ? -1 : 1));
 }

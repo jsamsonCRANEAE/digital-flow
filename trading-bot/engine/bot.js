@@ -8,7 +8,7 @@
 //   researching  the owner said no (or pressed stop): research only
 //   goal         profit goal reached: everything sold, waiting for a new goal
 import { DAY, atr, sma } from './math.js';
-import { marketMood, rank } from './research.js';
+import { RULES, marketMood, rank } from './research.js';
 import { CATEGORIES, categoryOf as defaultCategory } from './universe.js';
 
 export const PRESETS = {
@@ -29,6 +29,7 @@ export const LIMITS = {
   coinLockDays: 5,     // leave a coin alone after selling it
   askAgainDays: 14,    // after a "no", the soonest it may raise its hand again
   keepHistory: 260,
+  skip: [],            // kinds of coin never to buy
 };
 
 const money = x => (x < 0 ? '−$' : '$') + Math.abs(x).toLocaleString('en-US', { minimumFractionDigits: Math.abs(x) < 100 ? 2 : 0, maximumFractionDigits: Math.abs(x) < 100 ? 2 : 0 });
@@ -49,8 +50,10 @@ export function newState({ startCash = 1000, goalPct = 0.25, preset = 'balanced'
 }
 
 export class Bot {
-  constructor(state, { categoryOf = defaultCategory } = {}) {
+  constructor(state, { categoryOf = defaultCategory, every = 0 } = {}) {
     this.s = state;
+    this.rules = { ...RULES, ...LIMITS, ...state.rules };   // an account may carry its own lessons
+    this.every = every;                                     // least time between points kept for the chart
     this.categoryOf = categoryOf;
     this.hist = {};
     this.research = [];
@@ -72,32 +75,32 @@ export class Bot {
 
   /** Load history without trading on it. */
   warm(hist) {
-    for (const [sym, bars] of Object.entries(hist)) this.hist[sym] = bars.slice(-LIMITS.keepHistory);
+    for (const [sym, bars] of Object.entries(hist)) this.hist[sym] = bars.slice(-this.rules.keepHistory);
   }
 
   /** One finished day: fill yesterday's orders at the open, honour stops, then think at the close. */
-  step(t, bars) {
+  step(t, bars, bar = t) {
     this.fill(t, Object.fromEntries(Object.entries(bars).map(([k, b]) => [k, b.o])));
     for (const p of Object.values(this.s.positions)) {
       const b = bars[p.sym];
       if (b && b.l <= p.stop) this.#sell(t, p, Math.min(b.o, p.stop), p.stop > p.entry ? 'trailing stop kept the gain' : 'stop loss');
     }
-    this.close(t, bars);
+    this.close(t, bars, bar);
   }
 
-  /** The daily close: update history, stops, research and tomorrow's orders. */
-  close(t, bars) {
+  /** The daily close: update history, stops, research and tomorrow's orders. `bar` is the day's label when `t` is the moment it closed. */
+  close(t, bars, bar = t) {
     const s = this.s;
-    s.t = s.lastBar = t;
+    s.t = t; s.lastBar = bar;
     for (const [sym, b] of Object.entries(bars)) {
       const h = this.hist[sym] ??= [];
       if (h.length && h.at(-1).t >= b.t) continue;
       h.push(b);
-      if (h.length > LIMITS.keepHistory) h.shift();
+      if (h.length > this.rules.keepHistory) h.shift();
       s.prices[sym] = b.c;
       delete s.missing[sym];
     }
-    this.look(t);
+    this.look(bar);
     for (const p of Object.values(s.positions)) {
       const b = bars[p.sym];
       if (!b) {   // a coin that stops trading is assumed to be half gone
@@ -106,7 +109,7 @@ export class Bot {
       }
       p.high = Math.max(p.high, b.c);
       const range = atr(this.hist[p.sym]);
-      if (range) p.stop = Math.max(p.stop, p.high - range * (this.mood.ok ? LIMITS.stopRanges : LIMITS.stopRangesTight));
+      if (range) p.stop = Math.max(p.stop, p.high - range * (this.mood.ok ? this.rules.stopRanges : this.rules.stopRangesTight));
     }
     this.#guard(t);
     s.dayNav = this.nav;
@@ -116,8 +119,8 @@ export class Bot {
 
   /** Refresh the research. Reads only: it never creates an order. */
   look(t) {
-    this.mood = marketMood(this.hist.BTC);
-    this.research = rank(Object.fromEntries(Object.entries(this.hist).filter(([sym, h]) => (!this.only || this.only.has(sym)) && h.at(-1)?.t >= t - 2 * DAY)), this.categoryOf);
+    this.mood = marketMood(this.hist.BTC, this.rules);
+    this.research = rank(Object.fromEntries(Object.entries(this.hist).filter(([sym, h]) => (!this.only || this.only.has(sym)) && h.at(-1)?.t >= t - 2 * DAY)), this.categoryOf, this.rules);
   }
 
   /** Between closes (live only): fill waiting orders, honour stops, watch the limits. */
@@ -209,23 +212,23 @@ export class Bot {
     const s = this.s, cat = this.categoryOf(o.sym);
     if (price > o.signal + o.range) return this.#note('skip', `${o.sym} jumped before I could buy. I don't chase.`, { sym: o.sym });
     const cost = Math.min(o.cost, s.cash);
-    if (cost < LIMITS.minOrder || s.positions[o.sym]) return;
-    const entry = price * (1 + CATEGORIES[cat].slip), fee = cost * LIMITS.fee;
+    if (cost < this.rules.minOrder || s.positions[o.sym]) return;
+    const entry = price * (1 + CATEGORIES[cat].slip), fee = cost * this.rules.fee;
     s.cash -= cost; s.fees += fee;
     s.prices[o.sym] = price;
-    const p = s.positions[o.sym] = { sym: o.sym, cat, qty: (cost - fee) / entry, entry, cost, high: price, stop: price - o.range * LIMITS.stopRanges, at: t, score: o.score };
+    const p = s.positions[o.sym] = { sym: o.sym, cat, qty: (cost - fee) / entry, entry, cost, high: price, stop: price - o.range * this.rules.stopRanges, at: t, score: o.score };
     this.#note('buy', `Bought ${money(cost)} of ${o.sym}. Will sell if it falls ${pct(p.stop / entry - 1).slice(1)}.`, { sym: o.sym });
   }
 
   #sell(t, p, price, why) {
-    const s = this.s, exit = price * (1 - CATEGORIES[p.cat].slip), gross = p.qty * exit, fee = gross * LIMITS.fee, back = gross - fee, pnl = back - p.cost;
+    const s = this.s, exit = price * (1 - CATEGORIES[p.cat].slip), gross = p.qty * exit, fee = gross * this.rules.fee, back = gross - fee, pnl = back - p.cost;
     delete s.positions[p.sym]; delete s.missing[p.sym];
-    s.cash += back; s.fees += fee; s.locks[p.sym] = t + LIMITS.coinLockDays * DAY;
+    s.cash += back; s.fees += fee; s.locks[p.sym] = t + this.rules.coinLockDays * DAY;
     s.t = t;
-    s.trades.push({ sym: p.sym, cat: p.cat, in: p.at, out: t, entry: p.entry, exit, cost: p.cost, pnl, pct: pnl / p.cost, why });
+    s.trades.push({ sym: p.sym, cat: p.cat, in: p.at, out: t, entry: p.entry, exit, cost: p.cost, pnl, pct: pnl / p.cost, why, best: p.high / p.entry - 1, score: p.score });
     this.#note(pnl >= 0 ? 'win' : 'loss', `Sold ${p.sym} for ${pnl >= 0 ? 'a gain' : 'a loss'} of ${money(Math.abs(pnl))} (${pct(pnl / p.cost)}): ${why}.`, { sym: p.sym });
     s.streak = pnl >= 0 ? 0 : s.streak + 1;
-    if (s.phase === 'trading' && s.streak >= LIMITS.losingStreak) this.#cool(t, `${s.streak} losses in a row`);
+    if (s.phase === 'trading' && s.streak >= this.rules.losingStreak) this.#cool(t, `${s.streak} losses in a row`);
   }
 
   #sellAll(why) {
@@ -234,9 +237,9 @@ export class Bot {
 
   #cool(t, reason) {
     const s = this.s;
-    s.phase = 'cooling'; s.coolUntil = t + LIMITS.coolDays * DAY; s.streak = 0;
+    s.phase = 'cooling'; s.coolUntil = t + this.rules.coolDays * DAY; s.streak = 0;
     s.pending = s.pending.filter(o => o.side === 'sell');
-    this.#note('cool', `${reason[0].toUpperCase()}${reason.slice(1)}. Taking ${LIMITS.coolDays} days off buying; still researching.`);
+    this.#note('cool', `${reason[0].toUpperCase()}${reason.slice(1)}. Taking ${this.rules.coolDays} days off buying; still researching.`);
   }
 
   #guard(t) {
@@ -260,9 +263,9 @@ export class Bot {
         this.#note('ask', `Down to ${money(value)}, my loss limit. Selling everything and asking before I go on.`);
         return this.#ask(t);
       }
-      if (s.phase === 'trading' && s.dayNav && this.nav / s.dayNav - 1 <= -LIMITS.badDay) this.#cool(t, `account fell ${pct(this.nav / s.dayNav - 1).slice(1)} in a day`);
+      if (s.phase === 'trading' && s.dayNav && this.nav / s.dayNav - 1 <= -this.rules.badDay) this.#cool(t, `account fell ${pct(this.nav / s.dayNav - 1).slice(1)} in a day`);
     }
-    if (s.phase === 'researching' && s.saidNoAt !== null && t - s.saidNoAt >= LIMITS.askAgainDays * DAY) {
+    if (s.phase === 'researching' && s.saidNoAt !== null && t - s.saidNoAt >= this.rules.askAgainDays * DAY) {
       const ready = this.research.filter(r => r.ok);
       if (this.mood.ok && ready.length >= 2) {
         s.phase = 'asking';
@@ -281,7 +284,7 @@ export class Bot {
     const amount = Math.floor(Math.min(Math.max(0, s.stake - this.equity), this.capLeft));
     const ready = this.research.filter(r => r.ok).map(r => r.sym), wins = s.trades.filter(x => x.pnl > 0).length;
     return {
-      ...s.request, amount: amount >= LIMITS.minOrder ? amount : 0, wins, losses: s.trades.length - wins, friendly: this.mood.ok, ready,
+      ...s.request, amount: amount >= this.rules.minOrder ? amount : 0, wins, losses: s.trades.length - wins, friendly: this.mood.ok, ready,
       sold: !Object.keys(s.positions).length, go: this.mood.ok && ready.length >= 2,
       advice: !this.mood.ok ? 'Wait. Bitcoin is below its 100-day average, and most coins fall with it.'
         : ready.length < 2 ? 'Wait. The market is friendly, but fewer than two coins pass my checks.'
@@ -300,14 +303,14 @@ export class Bot {
     const value = this.equity, held = Object.values(s.positions).filter(p => !leaving.has(p.sym));
     const group = {};
     for (const p of held) group[p.cat] = (group[p.cat] ?? 0) + p.qty * s.prices[p.sym];
-    let slots = LIMITS.maxPositions - held.length, cash = s.cash;
+    let slots = this.rules.maxPositions - held.length, cash = s.cash;
     const risk = this.preset.risk * (this.drawdown >= this.preset.lossLimit / 2 ? 0.5 : 1);   // half size when things go badly
     for (const r of this.research) {
       if (!slots || !r.ok) break;
-      if (s.positions[r.sym] || (s.locks[r.sym] ?? 0) > t) continue;
+      if (s.positions[r.sym] || (s.locks[r.sym] ?? 0) > t || this.rules.skip.includes(r.cat)) continue;
       const c = CATEGORIES[r.cat], room = c.maxGroup * value - (group[r.cat] ?? 0);
-      const cost = Math.min(value * risk / (LIMITS.stopRanges * r.atr / r.price), c.maxEach * value, room, cash);
-      if (cost < LIMITS.minOrder) continue;
+      const cost = Math.min(value * risk / (this.rules.stopRanges * r.atr / r.price), c.maxEach * value, room, cash);
+      if (cost < this.rules.minOrder) continue;
       s.pending.push({ side: 'buy', sym: r.sym, cost, signal: r.price, range: r.atr, score: r.score });
       group[r.cat] = (group[r.cat] ?? 0) + cost; cash -= cost; slots--;
     }
@@ -317,7 +320,7 @@ export class Bot {
     const s = this.s;
     if (!s.bench && s.prices.BTC) s.bench = { btc: s.deposits / s.prices.BTC };
     const point = { t, v: this.equity, in: this.invested, d: s.deposits, b: s.bench ? s.bench.btc * s.prices.BTC : null, p: s.phase, m: this.mood.ok };
-    if (s.series.at(-1)?.t === t) s.series[s.series.length - 1] = point; else s.series.push(point);
+    if (s.series.at(-1)?.t === t || s.series.length > 1 && t - s.series.at(-2).t < this.every) s.series[s.series.length - 1] = point; else s.series.push(point);
     if (s.series.length > 6000) s.series = s.series.filter((x, i) => i > 3000 || i % 2 === 0);
   }
 

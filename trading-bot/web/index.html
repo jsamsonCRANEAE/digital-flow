@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Coolhead trading bot</title>
-<meta name="claude:search" content="A crypto paper-trading bot and its control room. It replays real past prices with practice money, picks among bitcoin, large, AI and meme coins, and stops to ask before using more cash. People press play, approve or refuse its requests, change the goal and caution level, and read its journal. Dark blue page with a large line chart. Also called a trading simulator or backtest.">
+<meta name="claude:search" content="A crypto paper-trading bot and its control room. It shows a live practice account and what the bot is learning, and replays real past prices. It picks among bitcoin, large, AI and meme coins and stops to ask before using more cash. Dark blue page with a large line chart. Also called a trading simulator or backtest.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600&display=swap">
@@ -12,7 +12,7 @@
 <body>
 <main>
   <section class="band" id="top">
-    <div class="bar"><strong>Coolhead</strong><span id="mode">Practice money</span></div>
+    <div class="bar"><strong>Coolhead</strong><div class="chips" id="views" role="group" aria-label="Choose a view" hidden><button type="button" data-view="account" aria-pressed="true">Live practice account</button><button type="button" data-view="replay" aria-pressed="false">Replay the past</button></div><span id="mode">Practice money</span></div>
     <h1 id="say">Loading prices</h1>
     <p id="sub" class="lead">&nbsp;</p>
     <div id="controls" class="row"></div>
@@ -54,13 +54,32 @@
     </div>
   </section>
 
+  <section class="band deep" id="learn" hidden>
+    <h2 id="learnTitle">What it is learning</h2>
+    <p id="learnLead"></p>
+    <div class="two">
+      <div>
+        <h3>Students, each one rule apart</h3>
+        <div id="league"></div>
+      </div>
+      <div>
+        <h3>Were its verdicts right?</h3>
+        <div id="report"></div>
+      </div>
+    </div>
+    <h3 id="notesTitle">Notebook</h3>
+    <ol id="notes"></ol>
+  </section>
+
   <section class="band sky" id="proof" hidden></section>
 
   <section class="band white">
     <h2>How it keeps its cool</h2>
     <dl id="rules"></dl>
-    <h2>Run it on live prices</h2>
-    <p>This needs a computer with Node 20 or newer. It reads Kraken's public prices, needs no account, and still trades practice money only.</p>
+    <h2>How it learns without fooling itself</h2>
+    <p>Six students each change one rule and trade their own practice money on the same prices. A new rule is only proposed after 60 days and 15 trades, if it is 3 points ahead, ahead in both halves, no riskier, and no worse over 2018 to 2025. Then it asks. With six students, one may look good by luck, which is why the bar is high.</p>
+    <h2>Run it on your own computer</h2>
+    <p>With Node 20 or newer it can watch Kraken every 30 seconds instead. That starts a separate practice account, without the students.</p>
     <div class="code"><pre><code id="cmd">cd trading-bot
 npm start</code></pre><button id="copy" type="button">Copy</button></div>
     <p class="fine">Coolhead is an experiment, not financial advice. It has no connection to any exchange account and cannot place a real order.</p>

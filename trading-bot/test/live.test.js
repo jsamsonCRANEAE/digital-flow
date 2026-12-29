@@ -47,6 +47,7 @@ test('reads Kraken: renames XBT and XDG, drops euros, stablecoins, closed market
 test('runs day after day, trades, and survives a restart', async () => {
   const { clock, live, file, make } = await setup(120);
   for (let i = 0; i < 150; i++) { await live.beat(); assert.equal(live.error, null); clock.now += DAY; }
+  assert.ok(live.bot.s.series.every((x, i, l) => !i || x.t > l[i - 1].t), 'the chart never runs backwards');
   assert.ok(live.bot.s.trades.length > 3, `only ${live.bot.s.trades.length} trades`);
   const again = make(); await again.load({});
   assert.deepEqual(again.bot.s, JSON.parse(await readFile(file, 'utf8')));

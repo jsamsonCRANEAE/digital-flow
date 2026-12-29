@@ -14,11 +14,26 @@ npm start          # live Kraken prices, practice money: http://localhost:8787
 npm run demo       # replay real past prices
 npm test           # engine, live feed, server and backtest checks
 npm run backtest   # download history and rebuild the evidence
+npm run practice   # wake the three-month practice account and catch it up to this minute
 ```
 
 The bot runs only while `npm start` is running. If it was off for a few days, it catches up on stops it would have hit, but never pretends to have bought anything while it was off. Your practice account is saved in `data/state.json`.
 
 Behind a company proxy, start it with `NODE_USE_ENV_PROXY=1` (Node 22.21 or newer).
+
+## The three-month practice account
+
+`npm run practice` wakes a separate account that also learns. It reads every five-minute price Kraken recorded since it last looked and lives through them in order, so waking it once a day gives exactly the account you would get by watching all day (a test proves this). Everything is saved in `data/live/`: `account.json`, `live.json` for the web page, and `NOTEBOOK.md` for people.
+
+It learns in three ways, and none of them can change a rule alone:
+
+1. **Students.** Seven versions, six of them one rule apart from the current rules, trade their own practice money on the same prices.
+2. **Graded verdicts.** Every "buy" or "rejected" is written down and graded 14 days later against bitcoin.
+3. **Trade reviews.** Every finished trade gets a note: winner, false start, or gave it back.
+
+A rule is proposed only after 60 days and 15 trades, if it is 3 points ahead, ahead in both halves, no riskier, and no worse from 2018 to 2025. Then it waits for a yes: `node server/practice.js adopt patient`. Other commands: `answer approve 100`, `answer continue`, `answer research`, `goal 25`, `halt`, `resume`, `note "Title" "Text"`.
+
+Three months may bring too few trades to prove anything. Then the right lesson is "not yet", and the hurdles should not be lowered.
 
 ## What it does
 

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { Bot, LIMITS, PRESETS, newState } from '../engine/bot.js';
 import { DAY, median } from '../engine/math.js';
+import { STUDENTS } from '../engine/learn.js';
 import { byDay } from '../engine/sim.js';
 import { CATEGORIES, WATCHLIST, categoryOf } from '../engine/universe.js';
 import { allCoins, download } from './history.js';
@@ -24,8 +25,8 @@ export function busiestAt(hist, t, count) {
 }
 
 /** One owner, one starting day: run until the goal, the loss limit, or `days` are up. The owner always says no to more cash. */
-export function trial(days, startIndex, { length = 365, preset = 'balanced', goalPct = 0.25, choose }) {
-  const bot = new Bot(newState({ preset, goalPct }), { categoryOf: category }), warmFrom = Math.max(0, startIndex - LIMITS.keepHistory);
+export function trial(days, startIndex, { length = 365, preset = 'balanced', goalPct = 0.25, choose, rules }) {
+  const bot = new Bot({ ...newState({ preset, goalPct }), rules }, { categoryOf: category }), warmFrom = Math.max(0, startIndex - LIMITS.keepHistory);
   const hist = {};
   for (let i = warmFrom; i < startIndex; i++) for (const [sym, b] of Object.entries(days[i][1])) (hist[sym] ??= []).push(b);
   bot.warm(hist);
@@ -84,9 +85,15 @@ if (isMainThread && process.argv[1] === fileURLToPath(import.meta.url)) {
   const inWorker = data => new Promise((ok, no) => new Worker(new URL(import.meta.url), { workerData: { study: data } }).once('message', ok).once('error', no));
   const plan = [...Object.keys(PRESETS).map(preset => [`busiest30-${preset}`, { coins, opts: { count: 30, preset } }]), ['busiest30-balanced-double-costs', { coins, opts: { count: 30, preset: 'balanced', costs: 2 } }],
     ['watchlist-balanced', { coins: WATCHLIST, watchlist: true, opts: { preset: 'balanced' } }]];
+  // How each student's rules would have done from the same starting months: one of the hurdles before a rule may change.
+  const pupils = STUDENTS.filter(s => s.id !== 'control');
+  plan.push(...pupils.map(s => [`student-${s.id}`, { coins, opts: { count: 30, preset: 'balanced', rules: s.rules } }]));
   const p = x => `${(x * 100).toFixed(1)}%`, results = { made: new Date().toISOString().slice(0, 10), fee: LIMITS.fee, coins: Object.keys(hist).length, studies: {} };
-  const answers = await Promise.all(plan.map(([, d]) => inWorker(d)));
+  const answers = []; let next = 0;
+  await Promise.all(Array.from({ length: 4 }, async () => { while (next < plan.length) { const i = next++; answers[i] = await inWorker(plan[i][1]); } }));
+  const brief = ({ runs, goal, neither, limit, medianRet, meanRet, worstRet }) => ({ runs, goal, neither, limit, medianRet, meanRet, worstRet });
   plan.forEach(([name], i) => {
+    if (name.startsWith('student-')) { (results.students ??= { control: brief(answers[1]) })[name.slice(8)] = brief(answers[i]); return console.log(name, brief(answers[i])); }
     const r = results.studies[name] = answers[i];
     console.log(`\n${name}: ${r.runs} starting months\n  goal ${r.goal}, neither ${r.neither}, loss limit ${r.limit} | profitable ${r.profitable}, beat bitcoin ${r.beatBtc}\n  return: median ${p(r.medianRet)}, mean ${p(r.meanRet)}, worst ${p(r.worstRet)}, best ${p(r.bestRet)} | bitcoin median ${p(r.medianBtc)}, worst ${p(r.worstBtc)}\n  ${r.trades} trades, ${p(r.wins / r.trades)} winners, median fees ${p(r.medianFees)} of the starting cash\n  bitcoin alone touched the goal in ${r.btcGoal}, and in ${r.btcGoalFirst} did so before falling to the loss limit`);
     if (name === 'busiest30-balanced') for (const y of r.years) console.log(`    started ${y.year}: goal ${y.goal}, neither ${y.neither}, limit ${y.limit}, median ${p(y.medianRet)}, bitcoin median ${p(y.medianBtc)}`);

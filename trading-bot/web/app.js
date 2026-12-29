@@ -7,8 +7,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const usd = (x, d = Math.abs(x) < 100 ? 2 : 0) => (x < -0.004 ? '−$' : '$') + Math.abs(x).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 const pct = (x, d = 1) => `${x < 0 ? '−' : '+'}${Math.abs(x * 100).toFixed(d)}%`;
 const price = x => '$' + (x >= 100 ? x.toLocaleString('en-US', { maximumFractionDigits: 0 }) : Number(x.toPrecision(4)).toString().includes('e') ? x.toFixed(10).replace(/0+$/, '') : Number(x.toPrecision(4)));
-let live = false;
-const date = (t, o = { day: 'numeric', month: 'short', year: 'numeric' }) => new Date(t).toLocaleDateString('en-US', live ? o : { ...o, timeZone: 'UTC' });
+let live = false, snap = null, account = null;   // `live`: this computer's own server. `account`: the saved cloud practice run. `snap`: it, when on screen.
+const date = (t, o = { day: 'numeric', month: 'short', year: 'numeric' }) => new Date(t).toLocaleDateString('en-US', live || snap ? o : { ...o, timeZone: 'UTC' });
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
 const PHASE = {
@@ -47,6 +47,7 @@ class Replay {
 let replay = null, view = null, status = null, playing = 0, speed = 10, showBtc = true, cat = 'all', kind = 'all', more = false, starts = [], asked = 0;
 
 async function send(action) {
+  if (snap) throw new Error('Answer in the chat with Claude.');
   if (!live) { replay.act(action); return; }
   const r = await fetch('api/action', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(action) }), j = await r.json();
   if (!r.ok) throw new Error(j.error);
@@ -67,20 +68,22 @@ function headline(v) {
 }
 
 function draw() {
-  view = live ? status.view : replay.view();
+  view = live ? status.view : snap ? snap.view : replay.view();
   const v = view;
   $('say').textContent = headline(v);
   $('sub').textContent = `${usd(v.equity)} now, from ${usd(v.deposits, 0)} put in. The goal is ${usd(v.target, 0)}; at ${usd(v.floor, 0)} it stops and asks.`;
-  $('mode').textContent = live
+  $('mode').textContent = snap ? `Live Kraken prices up to ${new Date(snap.updated).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}. Practice money.` : live
     ? status.progress ?? (status.error ? `Prices delayed: ${status.error}. Last update ${status.lastOk ? new Date(status.lastOk).toLocaleTimeString() : 'none yet'}` : `Live Kraken prices, practice money. ${new Date(status.lastOk).toLocaleTimeString()}`)
     : `Replay of real past prices, practice money. ${date(v.t)}`;
-  drawControls(); drawAsk(v); drawChart(v); drawHolds(v); drawWatch(v); drawJournal(v); drawTrades(v);
+  drawControls(); drawAsk(v); drawChart(v); drawHolds(v); drawWatch(v); drawJournal(v); drawTrades(v); drawLearn();
 }
 
 function drawControls() {
   const needs = view.request || view.phase === 'goal' ? `<button class="main" data-do="reply">${view.request ? 'Answer its question' : 'Set the next goal'}</button>` : '';
   document.title = `${live && needs ? 'Needs you: ' : ''}Coolhead trading bot`;
-  const html = live
+  const html = snap
+    ? `${needs}<span class="small">Checked once a day on every five-minute price. To check now, stop it or change it, tell Claude in your chat.</span>`
+    : live
     ? `${needs}${view.phase === 'researching' ? '<button class="main" data-do="resume">Switch trading on</button>' : '<button data-do="halt">Stop and sell everything</button>'}<button data-do="setup">New account</button>`
     : `${needs}<button${needs ? '' : ' class="main"'} data-do="play"${replay.waiting ? ' disabled' : ''}>${playing ? 'Pause' : replay.done ? 'Play from the start' : 'Play'}</button>
        <button data-do="day"${replay.waiting || replay.done ? ' disabled' : ''}>Next day</button>
@@ -95,6 +98,7 @@ function drawAsk(v) {
   box.hidden = !key;
   if (box.dataset.now === key) return;
   box.dataset.now = key; box.classList.toggle('banked', !r);
+  if (snap && key) queueMicrotask(() => { const row = box.querySelector('.row'); if (row) row.outerHTML = `<p><strong>Answer in your chat with Claude:</strong> ${r ? `${r.amount ? `“approve $${r.amount}”, ` : ''}“carry on with what is left” or “only research”.` : '“new goal 25%”, or any other number.'}</p>`; });
   if (r) box.innerHTML = `<div class="two"><div>
       <h2>${r.amount ? `May I use ${usd(r.amount, 0)} more?` : 'I have reached your spending ceiling'}</h2>
       <p>I am down ${usd(v.stake - v.equity, 0)} on the ${usd(v.stake, 0)} I was working with, which is my loss limit. ${r.sold ? 'Everything is sold, so nothing is at risk while you decide.' : 'I am selling everything at the next price.'} I keep researching either way.</p>
@@ -117,7 +121,7 @@ function drawChart(v) {
   $('legend').innerHTML = `<span><i style="background:var(--sky)"></i>Coolhead <b>${usd(v.equity)}</b></span><label><input type="checkbox" id="btc"${showBtc ? ' checked' : ''}><span><i style="background:var(--btc)"></i>Same money left in bitcoin <b>${last?.b ? usd(last.b) : '–'}</b></span></label>`;
   $('phases').innerHTML = Object.entries(PHASE).map(([, [l, c]]) => `<span><i style="background:${c}"></i>${l}</span>`).join('');
   if (S.length < 2) { svg.innerHTML = `<text x="0" y="40">The line starts here after the first few prices.</text>`; geo = null; return; }
-  const L = 58, R = 10, t0 = S[0].t, t1 = Math.max(last.t, live ? last.t : t0 + 60 * DAY), x = t => L + (t - t0) / (t1 - t0) * (W - L - R);
+  const L = 58, R = 10, t0 = S[0].t, t1 = Math.max(last.t, live || snap ? last.t : t0 + 60 * DAY), x = t => L + (t - t0) / (t1 - t0) * (W - L - R);
   const ribbon = 16, axis = 24, mid = Math.round(H * 0.15), gap = 34, topH = H - ribbon - axis - mid - gap * 2 - 12;
   let lo = Math.min(v.floor, v.target), hi = Math.max(v.floor, v.target);
   for (const p of S) { lo = Math.min(lo, p.v, showBtc && p.b || p.v); hi = Math.max(hi, p.v, showBtc && p.b || p.v); }
@@ -149,7 +153,7 @@ function drawChart(v) {
 }
 
 function drawMonths(v) {
-  const by = new Map(); for (const p of v.series) by.set(date(p.t, live ? { day: 'numeric', month: 'short', year: 'numeric' } : { month: 'short', year: 'numeric' }), p);
+  const by = new Map(); for (const p of v.series) by.set(date(p.t, live || snap ? { day: 'numeric', month: 'short', year: 'numeric' } : { month: 'short', year: 'numeric' }), p);
   $('months').innerHTML = `<thead><tr><th>End of</th><th>Coolhead</th><th>Bitcoin</th><th>In the market</th></tr></thead><tbody>${[...by].reverse().map(([m, p]) => `<tr><td>${m}</td><td>${usd(p.v, 0)}</td><td>${p.b ? usd(p.b, 0) : '–'}</td><td>${(p.in / p.v * 100).toFixed(0)}%</td></tr>`).join('')}</tbody>`;
 }
 
@@ -159,7 +163,7 @@ function point(i) {
   at = Math.max(0, Math.min(geo.S.length - 1, i));
   const p = geo.S[at], x = geo.x(p.t), c = $('cross');
   c.setAttribute('x1', x); c.setAttribute('x2', x); c.setAttribute('visibility', 'visible');
-  $('tip').innerHTML = `<strong>${live ? new Date(p.t).toLocaleString() : date(p.t)}</strong><div>Coolhead<b>${usd(p.v)}</b></div>${p.b ? `<div>Bitcoin<b>${usd(p.b)}</b></div>` : ''}<div>In the market<b>${(p.in / p.v * 100).toFixed(0)}%</b></div><div>${PHASE[phaseOf(p)][0]}</div>`;
+  $('tip').innerHTML = `<strong>${live || snap ? new Date(p.t).toLocaleString() : date(p.t)}</strong><div>Coolhead<b>${usd(p.v)}</b></div>${p.b ? `<div>Bitcoin<b>${usd(p.b)}</b></div>` : ''}<div>In the market<b>${(p.in / p.v * 100).toFixed(0)}%</b></div><div>${PHASE[phaseOf(p)][0]}</div>`;
   $('tip').hidden = false;
   $('tip').style.left = `${Math.max(0, x > geo.W / 2 ? x - 230 : x + 14)}px`;
 }
@@ -207,7 +211,7 @@ const TRADES = ['buy', 'win', 'loss', 'skip'];
 function drawJournal(v) {
   $('kinds').innerHTML = [['all', 'Everything'], ['trades', 'Trades'], ['big', 'Big decisions']].map(([k, l]) => `<button type="button" data-kind="${k}" aria-pressed="${k === kind}">${l}</button>`).join('');
   const list = v.journal.filter(j => kind === 'all' || (kind === 'trades') === TRADES.includes(j.kind)).slice(-60).reverse();
-  $('journal').innerHTML = list.map(j => `<li><time>${date(j.t)}</time><span class="${TRADES.includes(j.kind) ? '' : 'big'}">${esc(j.text)}</span></li>`).join('') || '<li><span>Nothing to report yet.</span></li>';
+  $('journal').innerHTML = list.map(j => `<li><time>${date(j.t)}</time><span class="${TRADES.includes(j.kind) ? '' : 'big'}">${esc(j.text)}</span></li>`).join('') || '<li><span style="grid-column:1/-1">Nothing to report yet.</span></li>';
 }
 
 function drawTrades(v) {
@@ -241,6 +245,21 @@ function drawProof(r) {
   box.hidden = false;
 }
 
+/** Only the saved practice run has students and a notebook. */
+function drawLearn() {
+  $('learn').hidden = !snap;
+  if (!snap) return;
+  const { league, report, notes, day, days, proposal } = snap, big = Math.max(0.02, ...league.map(s => Math.abs(s.ret)));
+  const top = [...league].sort((a, b) => b.ret - a.ret), trades = league.reduce((n, s) => n + s.trades, 0);
+  $('learnTitle').textContent = proposal ? `It wants to change a rule` : `Day ${Math.min(day, days)} of ${days} in school`;
+  $('learnLead').textContent = proposal ? `“${league.find(s => s.id === proposal.id).name}” cleared every hurdle. Tell Claude in your chat whether to adopt it. Nothing changes until you do.`
+    : trades ? 'It writes down what happens, tests one change at a time, and asks you before it changes a rule.' : 'Nobody has traded yet: the market is unfriendly, and sitting still is also a decision being tested. Its verdicts on each coin are being graded meanwhile.';
+  $('league').innerHTML = top.map(s => `<div class="league"><strong>${esc(s.name)}</strong><span class="zero" aria-hidden="true"><i class="${s.ret < 0 ? 'down' : 'up'}" style="width:${Math.abs(s.ret) / big * 50}%"></i></span><b>${Math.abs(s.ret) < 5e-4 ? '0.0%' : pct(s.ret)}</b><p>${esc(s.what)}. ${plural(s.trades, 'trade')}${s.id === 'control' ? '' : `, ${s.checks.filter(c => c.ok).length} of ${s.checks.length} hurdles cleared`}${s.holding.length ? `, holding ${esc(s.holding.slice(0, 6).join(', '))}` : ''}.</p></div>`).join('');
+  $('report').innerHTML = report.rows.map(r => `<div class="verdict"><strong>${esc(r.label)}</strong><b>${r.edge === null ? '–' : pct(r.edge)}</b><p>${r.graded ? `${plural(r.graded, 'call')} graded. The coins moved ${pct(r.move)} in 14 days.` : 'Nothing graded yet.'} ${r.open} waiting.</p></div>`).join('')
+    + `<p class="fine">${report.graded ? `The figure is how much the coins beat bitcoin by over 14 days. ${report.enough ? (report.gap > 0 ? 'So far its checks pick better coins than they reject.' : 'So far its checks are not picking better coins.') : 'Too few calls to trust yet.'}` : `Each verdict is graded against bitcoin after 14 days. The first grades arrive ${report.firstDue ? `on ${date(report.firstDue)}` : 'in two weeks'}.`}</p>`;
+  $('notes').innerHTML = [...notes].reverse().slice(0, 24).map(n => `<li><strong>${esc(n.title)}</strong><time>${date(n.t)}</time><p>${esc(n.text)}</p></li>`).join('') || '<li>Nothing written yet.</li>';
+}
+
 // ---- buttons ---------------------------------------------------------------
 
 function stop() { cancelAnimationFrame(playing); playing = 0; }
@@ -261,6 +280,7 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
   if (d.cat) { cat = d.cat; more = false; drawWatch(view); $('cats').querySelector(`[data-cat=${cat}]`)?.focus(); }
+  else if (d.view) show(d.view);
   else if (d.kind) { kind = d.kind; drawJournal(view); $('kinds').querySelector(`[data-kind=${kind}]`)?.focus(); }
   else if ('more' in d) { more = !more; drawWatch(view); $('watch').querySelector('[data-more]')?.focus(); }
   else if (d.answer) {
@@ -314,27 +334,44 @@ async function prices() {
   return [...days].sort((a, b) => a[0] - b[0]);
 }
 
+async function openReplay(saved) {
+  if (replay) return;
+  const days = await prices(), idx = t => days.findIndex(d => d[0] >= t), end = days.at(-1)[0];
+  starts = [[Math.max(121, idx(end - 364 * DAY)), 'The last 12 months']];
+  for (let y = new Date(end).getUTCFullYear(); y >= 2020; y--) for (const [m, name] of [[6, 'July'], [0, 'January']]) { const i = idx(Date.UTC(y, m, 1)); if (i > 120 && i < days.length - 60) starts.push([i, `${name} ${y}`]); }
+  asked = Math.max(0, idx(Date.UTC(2024, 2, 1)));   // a real stretch, kept because it goes wrong: the loss limit is hit within six months
+  if (asked) starts.push([asked, 'March 2024 (it hits its loss limit)']);
+  replay = new Replay(days);
+  replay.begin(saved?.opts ?? { startCash: 1000, goalPct: 0.25, maxTotal: 1500, preset: 'balanced' }, saved?.start < days.length ? saved.start : starts[0][0]);
+  if (saved?.log) replay.rebuild(saved.log, saved.i); else replay.run();
+}
+
+async function show(name, saved) {
+  stop();
+  if (name === 'replay') {
+    try { await openReplay(saved); } catch (e) { $('say').textContent = 'The price history did not load'; $('sub').textContent = `${e.message}. Reload the page to try again.`; return; }
+    snap = null;
+  } else snap = account;
+  for (const b of $('views').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.view === name);
+  point(null); cat = 'all'; more = false; $('ask').dataset.now = ''; $('controls').dataset.now = '';
+  draw();
+}
+
+async function json(path) { try { const r = await fetch(path, { cache: 'no-cache' }); return r.ok && !/html/.test(r.headers.get('content-type')) ? await r.json() : null; } catch { return null; } }
+
 async function boot(saved) {
-  try { const r = await fetch('api/state'); const j = /json/.test(r.headers.get('content-type')) ? await r.json() : null; if (j?.mode === 'live') { live = true; status = j; } } catch { /* no local server: replay */ }
-  if (live) {
-    draw();
+  const server = await json('api/state');
+  if (server?.mode === 'live') {
+    live = true; status = server; draw();
     setInterval(async () => { try { status = await (await fetch('api/state')).json(); if (!document.querySelector('[data-sure]')) draw(); } catch { $('mode').textContent = 'The bot is not running. Start it again with npm start.'; } }, 5000);
   } else {
-    try {
-      const days = await prices(), idx = t => days.findIndex(d => d[0] >= t), end = days.at(-1)[0];
-      starts = [[Math.max(121, idx(end - 364 * DAY)), 'The last 12 months']];
-      for (let y = new Date(end).getUTCFullYear(); y >= 2020; y--) for (const [m, name] of [[6, 'July'], [0, 'January']]) { const i = idx(Date.UTC(y, m, 1)); if (i > 120 && i < days.length - 60) starts.push([i, `${name} ${y}`]); }
-      asked = Math.max(0, idx(Date.UTC(2024, 2, 1)));   // a real stretch, kept because it goes wrong: the loss limit is hit within six months
-      if (asked) { starts.push([asked, 'March 2024 (it hits its loss limit)']); }
-      replay = new Replay(days);
-      replay.begin(saved?.opts ?? { startCash: 1000, goalPct: 0.25, maxTotal: 1500, preset: 'balanced' }, saved?.start < days.length ? saved.start : starts[0][0]);
-      if (saved?.log) replay.rebuild(saved.log, saved.i); else replay.run();
-      draw();
-      self.claude?.hot?.snapshot(() => ({ opts: replay.opts, start: replay.start, i: replay.i, log: replay.log }));
-    } catch (e) { $('say').textContent = 'The price history did not load'; $('sub').textContent = `${e.message}. Reload the page to try again.`; return; }
+    account = await json('data/live/live.json');
+    $('views').hidden = !account;
+    await show(account && saved?.at !== 'replay' ? 'account' : 'replay', saved);
+    self.claude?.hot?.snapshot(() => replay ? { at: snap ? 'account' : 'replay', opts: replay.opts, start: replay.start, i: replay.i, log: replay.log } : { at: 'account' });
   }
   const sized = new ResizeObserver(() => view && drawChart(view)); sized.observe(svg);
-  fetch('data/results.json').then(r => r.ok ? r.json() : null).then(r => r && drawProof(r)).catch(() => {});
+  json('data/results.json').then(r => r && drawProof(r));
 }
 const hot = self.claude?.hot;
-if (hot?.ready) hot.ready(d => boot(d?.opts ? d : null)); else boot(hot?.data?.opts ? hot.data : null);
+if (hot?.ready) hot.ready(d => boot(d ?? null)); else boot(hot?.data ?? null);
