@@ -1,5 +1,6 @@
 #!/bin/bash
 # Joins the frames and the sound: bash film_join.sh FRAMES_DIR SOUND.wav OUT_DIR   Needs ffmpeg. Frames 6 to 278 are drawn; the still start and end are held.
+# Run film_check.py FRAMES_DIR first: it finds missing, odd and blacked-out frames. Delete a bad one and run render.py film again to redraw it.
 set -e; F=$1; W=$2; O=$3; mkdir -p "$O"; L=$(mktemp -d)
 for i in $(seq 0 312); do k=$i; [ $k -lt 6 ] && k=6; [ $k -gt 278 ] && k=278; ln -s "$(realpath "$F")/$(printf %04d $k).png" "$L/$(printf %04d $i).png"; done
 C="-c:a aac -b:a 256k -shortest -movflags +faststart -color_primaries bt709 -color_trc bt709 -colorspace bt709"; V="scale=in_range=full:out_range=tv:out_color_matrix=bt709"
