@@ -59,7 +59,7 @@ void main(){
 export const SEALED = .13;                                          // roughness of the sealed shop floor
 
 export class Look {
-  constructor(renderer, scene, camera, van, { lamps, windows, floors }) {
+  constructor(renderer, scene, camera, van, { lamps, power, windows, floors }) {
     Object.assign(this, { renderer, scene, camera, van, style: 'photo', ao: true, shine: true, glow: true, home: scene, floors, stage: [] });
     this.mirror = new Mirror(renderer);
     this.composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
@@ -73,8 +73,8 @@ export class Look {
       self.scene.traverse(o => { if (o.isMesh && o.visible && o.userData.clear) { o.visible = false; this._visibilityCache.push(o); } });
     };
     this.composer.addPass(this.gtao);
-    this.composer.addPass(this.haze = new Haze(this.gtao.depthTexture, lamps, windows));
-    this.composer.addPass(this.bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .055, .45, 2.4));
+    this.composer.addPass(this.haze = new Haze(this.gtao.depthTexture, lamps, power, windows));
+    this.composer.addPass(this.bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .040, .40, 2.4));
     this.composer.addPass(new OutputPass());
     this.haze.camera = camera;
     this.idMat = new THREE.ShaderMaterial({
@@ -148,7 +148,7 @@ export class Look {
     if (!home) real.uMirror.value = 0;
     if (this.style === 'photo') {
       if (home && this.shine && !quality.low) this.mirror.render(this.scene, this.camera, this.floors); else real.uMirror.value = 0;
-      for (const f of this.floors) if (f.material.name === 'g_floor') f.material.roughness = real.uMirror.value ? SEALED : .30;      // without the mirror the room is only a coarse picture, so the floor hides it behind a softer sheen
+      for (const f of this.floors) if (f.material.name === 'g_floor' || f.material.name === 'g_line') f.material.roughness = real.uMirror.value ? SEALED : .30;      // without the mirror the room is only a coarse picture, so the floor hides it behind a softer sheen
       this.haze.enabled = this.bloom.enabled = home && this.glow;
       if (this.ao) this.composer.render();
       else r.render(this.scene, this.camera);

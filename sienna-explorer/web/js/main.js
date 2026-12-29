@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { B, Ba, fetchBytes, environment, parseModel, buildRoom, wear, quality } from './world.js';
+import { B, Ba, fetchBytes, environment, parseModel, buildRoom, wear, quality, LIGHT } from './world.js';
 import { Van } from './van.js';
 import { Mover } from './move.js';
 import { Look } from './look.js';
@@ -72,11 +72,11 @@ async function boot() {
   lamp.position.set(.25, -.2, 0);
   scene.add(camera);
   const mover = new Mover(camera, canvas, van);
-  const LAMPS = [-2.4, .3, 3, 5.7].flatMap(x => [-2.55, 0, 2.55].map(y => [x, y, 4.665]));
+  const LAMPS = [-2.4, .3, 3, 5.7].flatMap((x, i) => [-2.55, 0, 2.55].map(y => [x, y, 4.665, i % 3 ? 1 : LIGHT.dim / LIGHT.lamp]));      // place, and how bright against the brightest
   const WINDOWS = [...[-4.4, -1.6, 1.2, 4].map(x => [[x + .95, 5.15, 4], 1.9, 1.3, [0, -1, 0]]), ...[1.5, 2.1].map(z => [[-5.56, 0, z], 4.5, .52, [1, 0, 0]])];
   const slab = [];                                                 // the shop floor itself. It mirrors, so it must not be in its own mirror picture
-  room.traverse(o => { if (o.isMesh && o.material.name === 'g_floor') { o.receiveShadow = true; slab.push(o); } });
-  const look = new Look(renderer, scene, camera, van, { lamps: LAMPS.map(Ba), windows: WINDOWS.map(w => Ba(w[0])), floors: [...slab, floor] });
+  room.traverse(o => { if (o.isMesh && (o.material.name === 'g_floor' || o.material.name === 'g_line')) { o.receiveShadow = true; slab.push(o); } });
+  const look = new Look(renderer, scene, camera, van, { lamps: LAMPS.map(Ba), power: LAMPS.map(l => l[3]), windows: WINDOWS.map(w => Ba(w[0])), floors: [...slab, floor] });
   look.stage = [room, floor];
   look.ao = look.shine = look.glow = !phone.matches && !touch;
   if (!quality.low) floor.material.opacity = .30;                  // the rest of the shadow is the soft one the floor works out by itself

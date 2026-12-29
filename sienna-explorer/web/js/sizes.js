@@ -1,2 +1,2 @@
 // Written by graph.py, for the loading bar
-export default [['van.json', 18373245], ['parts.json', 144051], ['lift.json', 52937], ['room.json', 330873], ['room.jpg', 484189], ['env.png', 246896], ['tools.json', 421869], ['service.json', 125137]];
+export default [['van.json', 18367405], ['parts.json', 144056], ['lift.json', 52957], ['room.json', 876813], ['room.jpg', 394037], ['env.png', 264260], ['tools.json', 422185], ['service.json', 125137]];

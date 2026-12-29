@@ -4,9 +4,9 @@ import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { DETAIL, KIND } from './detail.js';
 import { SEALED } from './look.js';
+import { LIGHT } from './world.js';
 import { wear } from './world.js';
 
-const LAMP = 11, SKY = 5.5;                                    // same light strengths as the Cycles workshop
 const GOAL = 600, PIXELS = 2.2e6;
 
 export class Trace {
@@ -75,15 +75,17 @@ export class Trace {
     const { scene, van, shop } = this.app, list = [];
     scene.updateMatrixWorld(true);
     const seen = o => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
+    let slab = null;                                              // the bare floor, not the lines painted on it
+    scene.traverse(o => { if (o.isMesh && o.material.name === 'g_floor') slab = o; });
     const mats = [], index = new Map();
     const swap = (o, m, ghost) => {                              // live materials to physical ones
       const key = m.uuid + (ghost ? 'g' : '');
       if (index.has(key)) return index.get(key);
       let k = 0, r;
       if (ghost) r = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(.93, .955, .97), roughness: .02, transmission: 1, ior: 1.2 });
-      else if (m.name === 'g_lamp') { r = new THREE.MeshStandardMaterial({ color: 0, emissive: new THREE.Color(1, .98, .94), emissiveIntensity: LAMP }); k = 100; }
-      else if (m.name === 'g_sky') { r = new THREE.MeshStandardMaterial({ color: 0, emissive: new THREE.Color(.70, .84, 1), emissiveIntensity: SKY }); k = 100; }
-      else if (m.name === 'g_floor') { r = new THREE.MeshStandardMaterial({ map: m.emissiveMap, color: new THREE.Color().setScalar(this.floorGain ??= this.paintOf(o, m.emissiveMap.image)), roughness: SEALED }); k = KIND.g_floor; }
+      else if (m.name === 'g_lamp' || m.name === 'g_dim') { r = new THREE.MeshStandardMaterial({ color: 0, emissive: new THREE.Color(...LIGHT.warm), emissiveIntensity: m.name === 'g_dim' ? LIGHT.dim : LIGHT.lamp }); k = 100; }
+      else if (m.name === 'g_sky') { r = new THREE.MeshStandardMaterial({ color: 0, emissive: new THREE.Color(...LIGHT.cool), emissiveIntensity: LIGHT.sky }); k = 100; }
+      else if (m.name === 'g_floor' || m.name === 'g_line') { r = new THREE.MeshStandardMaterial({ map: m.emissiveMap, color: new THREE.Color().setScalar(this.floorGain ??= this.paintOf(slab, m.emissiveMap.image)), roughness: SEALED }); k = KIND.g_floor; }
       else if (['glass', 'privacy', 'lens'].includes(m.name)) r = new THREE.MeshPhysicalMaterial({ color: m.name === 'privacy' ? new THREE.Color(.30, .32, .33) : m.name === 'lens' ? new THREE.Color(.985, .985, .985) : new THREE.Color(.90, .94, .925), roughness: 0, transmission: 1, ior: 1.5 });
       else { r = m.clone(); r.onBeforeCompile = () => {}; k = m.userData.kind ?? 0; }
       if (m.name === 'chrome' || m.name === 'mirror') r.roughness = .03;
@@ -97,7 +99,7 @@ export class Trace {
       const part = o.userData.id && van.get(o.userData.id), ghost = part && part.state === 'ghost';
       if (o.userData.tool && o.userData.tool === shop.held) return;     // it follows the camera, so it would never hold still
       const m = ghost ? o.userData.base : o.material;
-      if (!m.isMeshStandardMaterial && m.name !== 'g_lamp' && m.name !== 'g_sky') return;
+      if (!m.isMeshStandardMaterial && !['g_lamp', 'g_dim', 'g_sky'].includes(m.name)) return;
       if (o.isInstancedMesh) {
         const a = new THREE.Matrix4();
         for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, a); if (Math.abs(a.determinant()) > 1e-30) list.push({ o, m, ghost, M: a.clone().premultiply(o.matrixWorld) }); }
@@ -133,7 +135,7 @@ export class Trace {
     return { geometry: G, materials: mats, tris: ni / 3 };
   }
 
-  // The workshop picture holds light times paint. Find the gain that turns the floor back into paint of the right shade (31% gray).
+  // The workshop picture holds light times paint. Find the gain that turns the floor back into paint of the right shade (14% gray).
   paintOf(o, image) {
     const c = Object.assign(document.createElement('canvas'), { width: 512, height: 512 }), g = c.getContext('2d', { willReadFrequently: true });
     g.drawImage(image, 0, 0, 512, 512);
@@ -151,7 +153,7 @@ export class Trace {
         sum += area * ((d[k + 1] / 255 + .055) / 1.055) ** 2.4; w += area;
       }
     }
-    return .31 / (sum / w);
+    return .143 / (sum / w);
   }
 
   // Focus on the chosen part, or on whatever is in the middle of the view
@@ -175,8 +177,8 @@ export class Trace {
     stage.environment = null;
     const light = (c, power, w, h, at, to) => { const l = new THREE.RectAreaLight(new THREE.Color(...c), power, w, h); l.position.copy(at); l.lookAt(to); stage.add(l); return l; };
     for (const [c, power, w, h, at] of studio ?? []) light(c, power, w, h, new THREE.Vector3(...at), new THREE.Vector3());
-    for (const [x, y, z] of studio ? [] : lamps) light([1, .98, .94], LAMP, 1.75, .16, new THREE.Vector3(x, z - .02, -y), new THREE.Vector3(x, 0, -y));
-    for (const [c, w, h, n] of studio ? [] : windows) { const at = new THREE.Vector3(c[0], c[2], -c[1]); light([.70, .84, 1], SKY, w, h, at, at.clone().add(new THREE.Vector3(n[0], n[2], -n[1]))); }
+    for (const [x, y, z, k] of studio ? [] : lamps) light(LIGHT.warm, LIGHT.lamp * k, LIGHT.long, LIGHT.wide, new THREE.Vector3(x, z - .02, -y), new THREE.Vector3(x, 0, -y));
+    for (const [c, w, h, n] of studio ? [] : windows) { const at = new THREE.Vector3(c[0], c[2], -c[1]); light(LIGHT.cool, LIGHT.sky, w, h, at, at.clone().add(new THREE.Vector3(n[0], n[2], -n[1]))); }
     this.fill = light([1, .97, .92], 10, 1, 1, new THREE.Vector3(0, 3, 0), new THREE.Vector3());      // a soft box that follows the camera, as a photographer would carry
     this.stage = stage;
     stage.updateMatrixWorld(true);

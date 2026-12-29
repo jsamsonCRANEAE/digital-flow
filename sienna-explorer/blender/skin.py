@@ -79,11 +79,13 @@ _gx, _gy, _gz = np.arange(-1.02, 4.06, H), np.arange(-1.0075, 1.0076, H), np.ara
 _vol = f(*np.meshgrid(_gx, _gy, _gz, indexing='ij'))
 _volg = np.gradient(_vol, H)
 _gi = [RegularGridInterpolator((_gx, _gy, _gz), g, bounds_error=False, fill_value=0) for g in _volg]
+# the same for reflections: the traced outline has ripples of a tenth of a millimeter that nobody can see, until a lamp mirrors in them
+_gs = [RegularGridInterpolator((_gx, _gy, _gz), g, bounds_error=False, fill_value=0) for g in np.gradient(gaussian_filter(_vol, 1.5), H)]
 _fi = RegularGridInterpolator((_gx, _gy, _gz), _vol, bounds_error=False, fill_value=9)
 
 
-def grad(p):
-    g = np.column_stack([i(p) for i in _gi])
+def grad(p, calm=False):
+    g = np.column_stack([i(p) for i in (_gs if calm else _gi)])
     return g / np.maximum(np.linalg.norm(g, axis=1), 1e-9)[:, None]
 
 
@@ -146,7 +148,7 @@ def band(a, b):
 
 def smooth_normals(v, t, nrm, tol=.0016):
     """Replace normals on faces parallel to the skin with the analytic ones, so paint reflects cleanly."""
-    g = grad(v)
+    g = grad(v, calm=True)
     d = value(v)
     fn = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]])
     fn /= np.maximum(np.linalg.norm(fn, axis=1), 1e-20)[:, None]

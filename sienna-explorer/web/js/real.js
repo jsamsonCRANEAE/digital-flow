@@ -40,6 +40,7 @@ export class Mirror {
   }
   resize(w, h) { this.rt.setSize(Math.max(4, Math.round(w / 2)), Math.max(4, Math.round(h / 2))); }
   render(scene, camera, hide) {
+    camera.updateMatrixWorld();                                    // the camera may have moved since the last picture
     const r = this.renderer, c = this.cam, e = camera.matrixWorld.elements;
     if (e[13] < .02) { real.uMirror.value = 0; return; }
     // turn the camera over at the floor. Its picture comes out swapped left to right, so the sideways shift of the lens swaps too
@@ -62,16 +63,17 @@ export class Mirror {
 
 // Haze: light scattered toward the eye by the air around every lamp and window. For a small lamp in even air the sum along the line of sight has an exact answer (two arctangents)
 export class Haze extends Pass {
-  constructor(depth, lamps, windows) {
+  constructor(depth, lamps, power, windows) {
     super();
     this.quad = new FullScreenQuad(this.material = new THREE.ShaderMaterial({
-      uniforms: { tDiffuse: { value: null }, tD: { value: depth }, iP: { value: new THREE.Matrix4() }, W: { value: new THREE.Matrix4() }, L: { value: lamps }, V: { value: windows }, k: { value: .0006 } },
+      uniforms: { tDiffuse: { value: null }, tD: { value: depth }, iP: { value: new THREE.Matrix4() }, W: { value: new THREE.Matrix4() }, L: { value: lamps }, P: { value: power }, V: { value: windows }, k: { value: .00007 } },
       vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
-      fragmentShader: `varying vec2 u;uniform sampler2D tDiffuse,tD;uniform mat4 iP,W;uniform vec3 L[${lamps.length}],V[${windows.length}];uniform float k;
+      fragmentShader: `varying vec2 u;uniform sampler2D tDiffuse,tD;uniform mat4 iP,W;uniform vec3 L[${lamps.length}],V[${windows.length}];uniform float P[${lamps.length}],k;
         float air(vec3 q,vec3 d,float T){float b=dot(d,q),s=inversesqrt(max(dot(q,q)-b*b,.04));return s*(atan((T+b)*s)-atan(b*s));}
-        void main(){vec4 c=texture2D(tDiffuse,u);vec4 p=iP*vec4(u*2.-1.,texture2D(tD,u).x*2.-1.,1.);p.xyz/=p.w;float T=min(length(p.xyz),14.);
+        void main(){vec4 c=texture2D(tDiffuse,u);if(!(c.r+c.g+c.b<1e5))c.rgb=vec3(0.);      // a pixel without a number would spread through the glow and black out the picture
+          vec4 p=iP*vec4(u*2.-1.,texture2D(tD,u).x*2.-1.,1.);p.xyz/=p.w;float T=min(length(p.xyz),14.);
           vec3 o=W[3].xyz,d=normalize(mat3(W)*p.xyz);float a=0.,b=0.;
-          for(int i=0;i<${lamps.length};i++)a+=air(o-L[i],d,T);for(int i=0;i<${windows.length};i++)b+=air(o-V[i],d,T);
+          for(int i=0;i<${lamps.length};i++)a+=P[i]*air(o-L[i],d,T);for(int i=0;i<${windows.length};i++)b+=air(o-V[i],d,T);
           gl_FragColor=vec4(c.rgb*exp(-T*k*.35)+k*(a*vec3(1.,.97,.91)+b*.9*vec3(.78,.89,1.)),c.a);}`
     }));
   }

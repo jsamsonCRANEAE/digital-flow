@@ -94,7 +94,10 @@ const FLOOR = `
 uniform float uMirror;uniform sampler2D tMirror,tMirrorD;uniform mat4 mMirror;uniform vec4 uMirrorK;`;
 const FLOOR_BAKE = `
   {float R=.20+.42*uLift,s=roof(vO+vec3(0.,.01,0.),vec3(0.,1.,0.),R);totalEmissiveRadiance*=mix(1.,mix(.34,1.,s),uShade);
-  float a=fb(vP*.7+5.),b=fb(vP*9.);totalEmissiveRadiance*=(.90+.20*a)*(.965+.07*b);}`;
+  float a=fb(vP*.7+5.),b=fb(vP*9.),c=vn(vP*vec3(210.,210.,1.))*smoothstep(.006,.001,length(fwidth(vP.xy)));totalEmissiveRadiance*=(.80+.40*a)*(.95+.10*b)*(1.-.10*c);
+  // saw cuts: the slab was poured in one go and cut into fields of 2.8 by 2.6 meters, so that it cracks where nobody minds
+  vec2 F=vec2(2.8,2.6),q=(fract((vP.xy-vec2(.15,1.3))/F+.5)-.5)*F,w=max(fwidth(vP.xy),vec2(1e-4)),j=(1.-smoothstep(vec2(.0022),.0022+w*1.1,abs(q)))*min(vec2(1.),.0062/w);
+  totalEmissiveRadiance*=1.-.62*max(j.x,j.y);}`;
 const FLOOR_SHINE = `
   if(uMirror>.5){vec4 q=mMirror*vec4(vO,1.);vec2 c=q.xy/q.w,A=vec2(float(textureSize(tMirror,0).y)/float(textureSize(tMirror,0).x),1.);
     float t=interleavedGradientNoise(gl_FragCoord.xy)*6.2832,ro=material.roughness*material.roughness*.9,far=0.;
@@ -153,7 +156,7 @@ export function makeMaterials(defs, clean) {
 }
 
 // Walls, benches, cabinets and the hoist: the baked picture has their light, this adds what a hand would feel. grain per meter, depth of the grain, blotches, how much the shine varies, bare metal
-const ROOM = { g_wall: [420, .10, .08, .1, 0], g_dado: [420, .08, .12, .3, 0], g_door: [60, .05, .10, .3, 0], g_ceil: [150, .2, .1, .1, 0], g_steel: [420, .05, .16, .5, .8], g_white: [420, .03, .10, .5, 0], g_blue: [160, .035, .14, .6, 0], g_red: [160, .03, .12, .6, 0], g_wood: [90, .14, .30, .4, 0], g_box: [240, .10, .16, .1, 0], g_rubber: [300, .16, .16, .2, 0], g_dark: [420, .08, .16, .4, 0], g_truss: [200, .06, .16, .3, 0], g_yellow: [160, .06, .20, .4, 0] };
+const ROOM = { g_wall: [420, .05, .06, .1, 0], g_dado: [420, .05, .10, .3, 0], g_door: [60, .05, .10, .3, 0], g_ceil: [150, .06, .06, .1, 0], g_steel: [420, .05, .16, .5, .8], g_white: [420, .03, .10, .5, 0], g_blue: [160, .035, .14, .6, 0], g_red: [160, .03, .12, .6, 0], g_wood: [90, .14, .30, .4, 0], g_box: [240, .10, .16, .1, 0], g_rubber: [300, .16, .16, .2, 0], g_dark: [420, .08, .16, .4, 0], g_truss: [200, .06, .16, .3, 0], g_yellow: [160, .06, .20, .4, 0], g_slate: [300, .035, .10, .5, 0], g_tan: [240, .05, .10, .3, 0] };
 function surface(m, f, deep, blot, shine, metal) {
   if (metal) { m.metalness = 1; m.color.setScalar(.5 * metal); m.emissiveIntensity *= 1 - .55 * metal; }
   m.onBeforeCompile = s => {
@@ -172,6 +175,9 @@ function surface(m, f, deep, blot, shine, metal) {
   m.customProgramCacheKey = () => 'room' + [f, deep, blot, shine];
 }
 
+// The workshop's light, as garage.py bakes it: strength of the lamps over the bay, of those toward the walls and of the sky, size of a lamp, colors
+export const LIGHT = { lamp: 42, dim: 13, sky: 3.0, long: 2.34, wide: .13, warm: [1, .965, .91], cool: [.58, .75, 1] };
+
 // ---- workshop --------------------------------------------------------------------------------------------------
 export async function buildRoom(gltf, jpg) {
   const im = await image(jpg, 'image/jpeg');
@@ -184,12 +190,12 @@ export async function buildRoom(gltf, jpg) {
   g.traverse(o => {
     if (!o.isMesh) return;
     const n = o.material.name;
-    if (n === 'g_lamp') o.material = new THREE.MeshBasicMaterial({ name: n, color: new THREE.Color(1, .98, .94).multiplyScalar(7) });
-    else if (n === 'g_sky') o.material = new THREE.MeshBasicMaterial({ name: n, color: new THREE.Color(.70, .84, 1).multiplyScalar(4) });
+    if (n === 'g_lamp' || n === 'g_dim') o.material = new THREE.MeshBasicMaterial({ name: n, color: new THREE.Color(...LIGHT.warm).multiplyScalar(n === 'g_dim' ? 3.6 : 5.5) });
+    else if (n === 'g_sky') o.material = new THREE.MeshBasicMaterial({ name: n, color: new THREE.Color(...LIGHT.cool).multiplyScalar(2.6) });
     else {
-      const r = { g_floor: .30, g_dado: .55, g_red: .35, g_blue: .4, g_steel: .45 }[n] ?? .8;
-      o.material = new THREE.MeshStandardMaterial({ name: n, color: 0, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 1.5, roughness: r, metalness: 0, envMapIntensity: n === 'g_floor' ? .55 : .35 });
-      if (n === 'g_floor') weathered(o.material, KIND.g_floor, true);
+      const r = { g_floor: .30, g_line: .30, g_dado: .5, g_red: .32, g_blue: .42, g_slate: .42, g_steel: .42, g_door: .5, g_truss: .55 }[n] ?? .8, ground = n === 'g_floor' || n === 'g_line';
+      o.material = new THREE.MeshStandardMaterial({ name: n, color: 0, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 1.5, roughness: r, metalness: 0, envMapIntensity: ground ? .55 : n === 'g_ceil' || n === 'g_wall' ? .12 : .35 });
+      if (ground) weathered(o.material, KIND.g_floor, true);
       else if (ROOM[n] && !quality.low) surface(o.material, ...ROOM[n]);
     }
   });

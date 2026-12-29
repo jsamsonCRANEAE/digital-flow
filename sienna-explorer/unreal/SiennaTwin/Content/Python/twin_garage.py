@@ -150,8 +150,8 @@ def camera(E, look):
 
 def lights(E, g):
     look = g['light']
-    for i, at in enumerate(g['lamps']['at']):
-        rect(E, f'Garage lamp {i + 1}', at, unreal.Rotator(roll=0, pitch=-90, yaw=0), g['lamps']['wide'], g['lamps']['long'], look['lamp'])
+    for i, (at, level) in enumerate(zip(g['lamps']['at'], g['lamps']['level'])):                 # full light over the van, less toward the walls
+        rect(E, f'Garage lamp {i + 1}', at, unreal.Rotator(roll=0, pitch=-90, yaw=0), g['lamps']['wide'], g['lamps']['long'], dict(look['lamp'], nits=look['lamp']['nits'] * level))
     for i, w in enumerate(g['windows']):
         rect(E, f'Garage window {i + 1}', w['at'], unreal.Rotator(roll=0, pitch=0, yaw=w['yaw']), w['wide'], w['high'], look['window'])
     for s in g['strips']:                                                                                        # the bar under the hood and the strips on the hoist's posts, in their housings

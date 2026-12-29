@@ -36,6 +36,22 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     const ht = await p.evaluate(() => sienna.van.box(['roof_rail_l']).max.y);
     ok(Math.abs(ht - 1.71) < .01, 'overall height with rack is the published 1,710 mm', String(ht));
 
+    // a single pixel without a number spreads through the glow and blacks out the picture, so there must be none, wherever you stand
+    const holes = await p.evaluate(async () => {
+      const a = sienna, T = await import('three'), r = a.renderer, V = T.Vector3, B = (x, y, z) => new V(x, z, -y), out = [], cam = a.camera, was = [cam.position.clone(), cam.quaternion.clone()];
+      const { width: w, height: h } = a.look.composer.renderTarget1, buf = new Float32Array(w * h * 4), rt = new T.WebGLRenderTarget(w, h, { type: T.FloatType, samples: 4 });
+      for (const [f, t] of [[[-4.6, 3.6, 1.7], [7.6, -3.2, 1]], [[-4.95, -2.75, 1.75], [1.1, 0, .7]], [[7.4, -2.6, 1.6], [-5, 2.2, .4]], [[1.4, 4.2, 1.7], [1.4, -4, .2]]]) {
+        cam.position.copy(B(...f)); cam.lookAt(B(...t)); cam.updateMatrixWorld();
+        a.look.mirror.render(a.scene, cam, a.look.floors);
+        r.setRenderTarget(rt); r.clear(); r.render(a.scene, cam); r.readRenderTargetPixels(rt, 0, 0, w, h, buf); r.setRenderTarget(null);
+        let n = 0; for (const v of buf) if (!Number.isFinite(v)) n++;
+        if (n) out.push(`${f}: ${n}`);
+      }
+      rt.dispose(); cam.position.copy(was[0]); cam.quaternion.copy(was[1]); cam.updateMatrixWorld();
+      return out;
+    });
+    ok(!holes.length, 'every pixel of the garage has a number', holes.join(' | '));
+
     // the floor mirrors the van where a mirror would: the same spot of the van, seen in the floor, lies on the straight line to its mirror image
     const mir = await p.evaluate(async () => {
       const { real } = await import('./js/real.js'), a = sienna, V = a.camera.position.clone().constructor, c = a.look.mirror.cam;

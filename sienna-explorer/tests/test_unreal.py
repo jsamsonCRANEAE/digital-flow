@@ -195,10 +195,10 @@ if ONLY != 'import':
     check('building the garage again adds nothing twice', len(here()) == n == len(U.WORLD['levels'][U.WORLD['level']]), f'{n} actors')
     check('the bare floor and the open sky of the import are gone, the lamps hang under the ceiling', not {'Floor', 'Sun', 'Sky', 'Sky light'} & set(here()) and all(0 < U.world(a)[0][2] < 470 for k, a in here().items() if k.startswith('Garage lamp')))
     lamp = {k: a._v['part']['RectLightComponent']._v for k, a in here().items() if k.startswith(('Garage lamp', 'Garage window'))}
-    check('lamps and windows are as bright as their table says', all(abs(v['intensity'] / (np.pi * v['source_width'] * v['source_height'] / 1e4) - g['light']['lamp' if 'lamp' in k else 'window']['nits']) < .1 for k, v in lamp.items()) and len(lamp) == 18,
+    check('lamps and windows are as bright as their table says', all(abs(v['intensity'] / (np.pi * v['source_width'] * v['source_height'] / 1e4) - (g['light']['lamp']['nits'] * g['lamps']['level'][int(k.split()[-1]) - 1] if 'lamp' in k else g['light']['window']['nits'])) < .1 for k, v in lamp.items()) and len(lamp) == 18,
           f"a lamp {lamp['Garage lamp 1']['intensity']:.0f} lumens, a window {lamp['Garage window 1']['intensity']:.0f}")
-    faces = [a._v['static_mesh_component']._v for k, a in here().items() if 'room_' in k and k.endswith(('_lamp', '_sky'))]
-    check('their bright faces do not light the room a second time', len(faces) == 18 and all(v['cast_shadow'] is False and v['affect_dynamic_indirect_lighting'] is False for v in faces), f'{len(faces)} faces')
+    faces = [a._v['static_mesh_component']._v for k, a in here().items() if 'room_' in k and k.endswith(('_lamp', '_dim', '_sky'))]
+    check('their bright faces do not light the room a second time', len(faces) == 19 and all(v['cast_shadow'] is False and v['affect_dynamic_indirect_lighting'] is False for v in faces), f'{len(faces)} faces')
     data = {k: a._v['static_mesh_component']._v['data'] for k, a in here().items() if a._v.get('static_mesh_component') and 'data' in a._v['static_mesh_component']._v}
     check('every piece knows its place on the van', len(data) == sum(len(x['at']) for x in t['levels']['Van']) + len(g['parts']) and all(len(d) == 13 for d in data.values()), f'{len(data)} pieces')
     U.WORLD['level'] = '/Game/Twin/Maps/Van'
@@ -262,7 +262,7 @@ if ONLY != 'import':
     twin_moves.go('lift')
     run_clock()
     rise = {k: U.world(a)[0] - start[k][0] for k, a in here().items()}
-    twins = {k for k in here() if not k.startswith(('Garage', 'Move', 'Sun', 'Sky', 'Tool', 'Twin eye', 'Twin headlamp', 'Light strip'))}
+    twins = {k for k in here() if not k.startswith(('Garage', 'Move', 'Sun', 'Sky', 'Tool', 'Twin eye', 'Twin headlamp', 'Light strip', 'Light bench'))}
     check('the hoist raises the whole van and its arms by 1.75 m, the posts stay', all(np.abs(rise[k] - [0, 0, 175]).max() < 1e-6 for k in twins) and all(abs(rise['Garage ' + p['id']][2] - 175 * p['move']['up']) < 1e-9 for p in g['parts'] if 'move' in p), f'{len(twins)} pieces')
     twin_moves.go('apart')
     run_clock()
