@@ -22,4 +22,4 @@ for n, s in big.items():
     v = s.val(); assert v.isValid(), n; bb = v.BoundingBox(); assert len(s.solids().vals()) == 1, (n, len(s.solids().vals()))
     q = s.rotate((0, 0, 0), (1, 0, 0), 180) if n in ('plastic_body', 'plastic_panel', 'plastic_porthole', 'plastic_window') else s; b2 = q.val().BoundingBox(); q = q.translate((-(b2.xmin + b2.xmax) / 2, -(b2.ymin + b2.ymax) / 2, -b2.zmin))
     exporters.export(q, str(HERE / f'{n}.stl'), tolerance=.02, angularTolerance=.1); print(f'{n:18s} {bb.xlen:.1f} x {bb.ylen:.1f} x {bb.zlen:.1f} mm  {v.Volume() / 1000:.2f} cm3')
-screw = 6 - (g.back - (getattr(g, 'head_h', 1.6) + .05)) - 0; print('M2 x 6 reaches', round(screw, 2), 'into the body, which has', round(g.gasket + g.body_a, 2), '| M2 x 4 passes the front by', round(4 - (g.lift + 1.47) - g.front, 2), 'into a hole', round(zt - FILM - win.val().BoundingBox().zmin, 2), 'deep')
+screw = 6 - (g.back - 1.75); print('M2 x 6 reaches', round(screw, 2), 'into the body, which has', round(g.gasket + g.body_a, 2), '| M2 x 4 passes the front by', round(4 - (g.lift + 1.47) - g.front, 2), 'into a hole', round(zt - FILM - win.val().BoundingBox().zmin, 2), 'deep')

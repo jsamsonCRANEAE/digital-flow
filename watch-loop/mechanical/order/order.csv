@@ -1,7 +1,7 @@
 file,part,material,menu_thickness_inch,thickness_mm,size_mm,needed_for_one,order,tapping,finishing,round_holes_mm,outlines,checked
 1_back_polycarbonate_3.0mm.dxf,"Back, blank to trim","Polycarbonate, clear",.118,3.0,46.00 x 52.00,1,2,none,No finish. Leave the film on,none,1,pass
-2_body_with_lugs_316_stainless_4.75mm.dxf,"Body with lugs, six holes",316 stainless,.187,4.75,44.00 x 62.00,1,1,"M2 x 0.4, all six holes",No finish. Do not tumble: it rounds the sealing face,1.66,8,pass
-2_body_no_holes_316_stainless_4.75mm.dxf,"The same without holes. Order 1 of this instead, only if the site refuses the holes",316 stainless,.187,4.75,44.00 x 62.00,0,0,none,No finish,none,2,pass
+2_body_no_holes_316_stainless_4.75mm.dxf,Body with lugs. You drill its six screw holes through the drill guide. One is a spare,316 stainless,.187,4.75,44.00 x 62.00,1,2,none,No finish. Do not tumble: it rounds the sealing face,none,2,pass
+2_body_with_lugs_316_stainless_4.75mm.dxf,Only if the site accepts it: the same with its six holes tapped by the cutter. Then order 1 of this and 1 without,316 stainless,.187,4.75,44.00 x 62.00,0,0,"M2 x 0.4, all six holes",No finish. Do not tumble,1.66,8,pass
 3_body_304_stainless_3.18mm.dxf,"Body, middle plate",304 stainless,.125,3.18,44.00 x 50.00,1,1,none,No finish,none,2,pass
 4_window_frame_304_stainless_1.52mm.dxf,Frame round the glass,304 stainless,.060,1.52,44.00 x 50.00,1,1,none,No finish,none,2,pass
 5_front_304_stainless_1.52mm.dxf,Front,304 stainless,.060,1.52,44.00 x 50.00,1,2,"M2 x 0.4, the one round hole",No finish,1.66,3,pass
@@ -10,4 +10,4 @@ file,part,material,menu_thickness_inch,thickness_mm,size_mm,needed_for_one,order
 8_seal_inner_304_stainless_0.76mm.dxf,"Seal frame, inner",304 stainless,.030,0.76,34.60 x 40.10,1,2,none,No finish,none,2,pass
 9_seal_outer_304_stainless_0.76mm.dxf,"Seal frame, outer",304 stainless,.030,0.76,43.70 x 49.70,1,2,none,No finish,none,2,pass
 10_drill_jig_304_stainless_3.18mm.dxf,Drill guide for the six screw holes. Not part of the watch,304 stainless,.125,3.18,44.00 x 50.00,1,1,none,No finish,1.66,8,pass
-11_window_acrylic_acrylic_1.6mm.dxf,"Window to practise with, instead of glass. Exact size, tough, but it scratches","Acrylic, clear",.063,1.6,32.40 x 37.90,1,2,none,No finish. Leave the film on,none,1,pass
+11_window_acrylic_acrylic_1.6mm.dxf,"Window to practise with, instead of glass. Exact size, tough, but it scratches. Clean it with soapy water only","Acrylic, clear",.063,1.6,32.40 x 37.90,1,2,none,No finish. Leave the film on,none,1,pass

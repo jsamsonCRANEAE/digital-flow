@@ -13,8 +13,12 @@ rack = None                                                                     
 for i in range(7):
     d = cq.Workplane('XY', origin=(i * 9, 0, 0)).circle(3.4).extrude(2.2 + .2 * i).union(cq.Workplane('XY', origin=(i * 9, -4.4, 0)).rect(1, 2.4).extrude(.4)); rack = d if rack is None else rack.union(d)
 out['motor_spacers'] = rack.union(cq.Workplane('XY', origin=(27, -6.4, 0)).rect(60, 2).extrude(.8))
-tall = g.body_a + g.body_b + g.frame + .5; out['align_plug'] = box(g.in_w - .2, g.in_l - .2, tall, .4).cut(cq.Workplane('XY').rect(20, 24).extrude(tall + 1))      # lines up the three pocket plates on the front plate while the glue sets, then the inner seal frame: it stands 0.5 proud of the back. Wrap it in release tape
-v = g.view - .2; plug = box(v, v, 1.4, g.view_r - .1).translate((0, W.VIEW_Y, 0));                       # fills the front opening and leaves holes for the panel and the ring
+tall = g.body_a + g.body_b + g.frame + .5; plug = box(g.in_w - .2, g.in_l - .2, tall, g.ring_in_r + .1).cut(cq.Workplane('XY').rect(20, 24).extrude(tall + 1))      # lines up the three pocket plates on the front plate while the glue sets, then the inner seal frame: it stands 0.5 proud of the back. Wrap it in release tape
+for x in (-1, 1):                                                                 # a 2 mm set screw stands 0.5 out of the knob hole on the inside: room for it, at all four corners, so the plug fits any way round
+    for y in (-1, 1):
+        for at in (-1, tall - 1.5): plug = plug.cut(cq.Workplane('XY', origin=(x * g.knob_x, y * (g.in_l / 2 + abs(W.CHIN_Y) - 2) / 2, at)).rect(4.4, g.in_l / 2 - abs(W.CHIN_Y) + 2 + .01).extrude(2.5))
+out['align_plug'] = plug
+v = g.view - .2; plug = box(v, v, .6, g.view_r - .1).translate((0, W.VIEW_Y, 0));                       # fills the front opening and leaves holes for the panel and the ring
 px, py = g.pan_r + .1, W.VIEW_Y + g.pan_t + .1; far = 60; plug = plug.cut(cq.Workplane('XY', origin=((px - far) / 2, (py - far) / 2, -1)).rect(px + far, py + far).extrude(5).edges('|Z').fillet(g.pan_c)); plug = plug.cut(cq.Workplane('XY', origin=(g.port_x, W.VIEW_Y + g.port_y, -1)).circle(g.port_od / 2 + .07).extrude(5)); out['insert_jig'] = zero(plug)
 R = g.soft; leg = R * (2 - 2 ** .5); out['edge_gauge'] = box(24, 16, 2.4).cut(cq.Workplane('XY', origin=(12, 8, -1)).rect(8, 8).extrude(9)).union(cq.Workplane('XY', origin=(8 + R / 2, 4 + R / 2, 0)).rect(R, R).extrude(2.4).cut(cq.Workplane('XY', origin=(8 + R, 4 + R, -1)).circle(R).extrude(9)))      # the hollow corner sits on the finished edge with no light showing
 out['ramp_45'] = cq.Workplane('XZ').polyline([(0, 0), (44, 0), (44, 6), (40, 6), (4, 42), (0, 42)]).close().extrude(56).union(cq.Workplane('XZ').polyline([(40, 6), (44, 6), (44, 12), (42.5, 12)]).close().extrude(56))                   # the case lies on the slope, so a file held level cuts at 45 degrees

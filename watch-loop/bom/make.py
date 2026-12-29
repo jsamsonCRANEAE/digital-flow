@@ -27,15 +27,15 @@ add(3, 'Two AA cells in a holder, and resistors of 10, 100 and 1000 ohm', 'Safe 
 add(3, 'Thin wire, flush cutters, magnifier', 'To cut the boards out and wire the programmer', 1, 18, 'Any shop', '', False, 'Skip it if you own one', 'Tool')
 add(3, 'Programmer', 'STLINK-V3MINIE. It also carries the text the board prints. The test board from stage 1 can only program itself', 1, 11.74, 'DigiKey, seen on findchips.com', 'https://www.findchips.com/detail/STLINK-V3MINIE/STMicroelectronics', True, '', 'Tool')
 add(3, 'Meter that reads microamps', 'For example Nordic PPK2. Skip it if you own one', 1, 107.30, 'DigiKey', 'https://www.digikey.com/en/products/detail/nordic-semiconductor-asa/NRF-PPK2/13557476', True, '', 'Tool')
-CASE_SKIP = {'Ring magnet': 'bought in stage 1', 'Strap': 'bought in stage 2', 'Spring bars': 'bought in stage 2', 'Knob screw': 'in the M2 set from stage 2', 'Printing resin or PETG': None}
+CASE_SKIP = {'Ring magnet': 'bought in stage 1', 'Strap': 'bought in stage 2', 'Spring bars': 'bought in stage 2', 'Knob screw': 'in the M2 set from stage 2', 'M2 nuts': 'in the M2 set from stage 2', 'Printing resin or PETG': None}
 for r in rows('mechanical/parts.csv'):
     if not num(r['needed_for_one_watch']) or r['item'] in CASE_SKIP and CASE_SKIP[r['item']]: continue
     note = '; '.join(t.strip() for t in re.split(r'[;]', r['status']) if t.strip() and not re.match(r'(guess|price (seen|a guess)|size seen|check)$', t.strip(), re.I)); note = re.sub(r'^(guess|price seen)[.,]?\s*', '', note, flags=re.I)
     add(4, r['item'], f"{r['spec']}. Sold as: {r['pack_you_must_buy']}", 1, num(r['pack_price_usd']), r['where_seen'] if r['where_seen'] != '-' else 'Any shop', '', 'price seen' in r['status'], note)
 for r in rows('mechanical/tools.csv'):
-    if 'have' in r['buy_or_have'] and 'must' not in r['buy_or_have'] or '3D printer' in r['tool']: continue                       # already owned, or paid for in stage 2
+    if 'have' in r['buy_or_have'] and 'must' not in r['buy_or_have'] or '3D printer' in r['tool'] or 'optional, not needed' in r['buy_or_have']: continue                       # already owned, or paid for in stage 2
     if not num(r['price_usd_guess']): r['price_usd_guess'] = re.search(r'guess \$(\d+)', r['buy_or_have']).group(1)
-    add(4, r['tool'], r['for'] or 'Case work', 1, num(r['price_usd_guess']), 'Any tool shop', '', False, 'Skip it if you own one' if 'common' in r['buy_or_have'] else ('Not optional: paint hardener harms your lungs' if 'optional' in r['buy_or_have'] else ''), 'Tool')
+    add(4, r['tool'], r['for'] or 'Case work', 1, num(r['price_usd_guess']), 'Any tool shop', '', False, 'Skip it if you own one' if 'common' in r['buy_or_have'] else ('Not optional when you spray' if 'not optional' in r['buy_or_have'] else ''), 'Tool')
 add(5, 'Spare display', 'GDEY0154D67', 1, 5.98, 'Good Display shop', 'https://www.buy-lcd.com/products/154-inch-electronic-paper-display-200x200-partial-refresh-digital-price-tags-sreen-gdey0154d67', True)
 
 wb = Workbook(); GREY = PatternFill('solid', fgColor='F3F3F3'); INPUT = Font(color='1155CC'); BOLD = Font(bold=True); wrap = Alignment(wrap_text=True, vertical='top')
@@ -75,7 +75,7 @@ table(cs, 3, ['Part', 'Order', 'For one watch', 'Material', 'Thickness, mm', 'Th
 
 os_ = wb.create_sheet('One watch'); os_['A1'] = 'What one more watch uses up, once you own the packs and tools'; os_['A1'].font = Font(bold=True, size=14); fee = (FEES + BARE + POST) / N
 one = [['Circuit board, parts', "='Circuit board'!I%d" % (n + 2), 'At small-run prices'], ['Circuit board, making it', round(fee, 2), 'Fees, bare boards, post and duty, shared by four'], ['Display', 5.98, 'Shop price seen 2026-12-28'], ['Coin cell', 2.29, 'Price seen for a tabbed one']] + [['Case: ' + r['item'], num(r['share_one_watch_uses_usd']), 'Share of a pack' + ('' if 'price seen' in r['status'] else '. Price is a guess')] for r in rows('mechanical/parts.csv') if num(r['share_one_watch_uses_usd'])]
-table(os_, 3, ['What', 'Cost', 'Note'], one, [40, 12, 56], (3,)); e = 3 + len(one); os_.cell(e + 2, 1, 'Parts in one watch').font = BOLD; os_.cell(e + 2, 2, f'=SUM(B4:B{e})').font = BOLD; os_.cell(e + 2, 3, 'About 25 hours of your work on the first one, not counted')
+table(os_, 3, ['What', 'Cost', 'Note'], one, [40, 12, 56], (3,)); e = 3 + len(one); os_.cell(e + 2, 1, 'Parts in one watch').font = BOLD; os_.cell(e + 2, 2, f'=SUM(B4:B{e})').font = BOLD; os_.cell(e + 2, 3, 'About 27 hours of your work on the first one, not counted')
 for r in list(range(4, e + 1)) + [e + 2]: os_.cell(r, 2).number_format = '$#,##0.00'
 wb.save(HERE / 'watch_bom.xlsx')
 with open(HERE / 'to_buy.csv', 'w', newline='') as f: w = csv.writer(f, lineterminator='\n'); w.writerow(['stage', 'kind', 'item', 'exactly what', 'how many', 'usd each', 'where', 'link', 'price', 'check first']); w.writerows(buy)

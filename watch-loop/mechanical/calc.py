@@ -18,7 +18,7 @@ PC, NU, RUBBER = 2350., .37, 5.5                                                
 
 
 # ---------------------------------------------------------------- plate model: 12-number bending elements on a 1 mm grid
-def element(h, D):
+def element(h, D, NU=NU):
     f = lambda x, y: [[1, x, y, x * x, x * y, y * y, x ** 3, x * x * y, x * y * y, y ** 3, x ** 3 * y, x * y ** 3], [0, 1, 0, 2 * x, y, 0, 3 * x * x, 2 * x * y, y * y, 0, 3 * x * x * y, y ** 3], [0, 0, 1, 0, x, 2 * y, 0, x * x, 2 * x * y, 3 * y * y, x ** 3, 3 * x * y * y]]
     C = np.linalg.inv(np.array([r for x, y in ((0, 0), (h, 0), (h, h), (0, h)) for r in f(x, y)], float)); H = D * np.array([[1, NU, 0], [NU, 1, 0], [0, 0, (1 - NU) / 2]]); K, q = np.zeros((12, 12)), np.zeros(12)
     s, w = np.polynomial.legendre.leggauss(4)
@@ -28,8 +28,8 @@ def element(h, D):
     return C.T @ K @ C, C.T @ q
 def edge(x, y, w, l, r): a, b = abs(x) - (w / 2 - r), abs(y) - (l / 2 - r); return np.hypot(np.maximum(a, 0), np.maximum(b, 0)) + np.minimum(np.maximum(a, b), 0) - r       # distance to a rounded box, negative inside
 class Back:
-    def __init__(s, t, w=44., l=50., r=12.5, h=1.):
-        nx, ny = round(w / h), round(l / h); X, Y = np.linspace(-w / 2, w / 2, nx + 1), np.linspace(-l / 2, l / 2, ny + 1); s.x, s.y = (v.ravel() for v in np.meshgrid(X, Y)); K, s.q = element(X[1] - X[0], PC * t ** 3 / 12 / (1 - NU ** 2)); I, J, V, s.el = [], [], [], []
+    def __init__(s, t, w=44., l=50., r=12.5, h=1., E=PC, nu=NU):
+        nx, ny = round(w / h), round(l / h); X, Y = np.linspace(-w / 2, w / 2, nx + 1), np.linspace(-l / 2, l / 2, ny + 1); s.x, s.y = (v.ravel() for v in np.meshgrid(X, Y)); K, s.q = element(X[1] - X[0], E * t ** 3 / 12 / (1 - nu ** 2), nu); I, J, V, s.el = [], [], [], []
         for j in range(ny):
             for i in range(nx):
                 c = X[i] + h / 2, Y[j] + h / 2
@@ -55,6 +55,26 @@ def oring(t, screws, gap, cord=g.cord * .985, F=150):
     for m in (0, 1, 30): w = b.settle(b.load(m * M1, lambda x, y: edge(x, y, iw + cw, il + cw, ir + cw / 2) < 0, screws, F), spring); s = (cord - gap - w[wt > 0]) / cord * 100; out.append((s.min(), s.max(), -w[(abs(b.x) < .6) & (abs(b.y) < .6)].mean()))
     return out
 path = lambda out: 2 * (g.ring_w + g.ring_l + 4 * out) - (8 - 2 * math.pi) * (g.ring_r + out)
+def foam(e): return .062 * (e / .25) * (1 + max(0, e - .25) ** 1.5 / .2 ** 1.5)      # N/mm2 at squeeze e. Rogers gives .062 (.035 to .083) at a quarter for this foam; the curve above that is a guess
+def squeeze(F, A, t):
+    lo, hi = 0, .9
+    for _ in range(50): m = (lo + hi) / 2; lo, hi = (lo, m) if foam(m) * A > F else (m, hi)
+    return lo * t
+def chain(A, cell, room, pad=math.pi * (9.5 ** 2 - 8.3 ** 2), rate=3., stop=.74):
+    """Foam, board, flat spring, cell and pad are pressed in a row by the back. Returns the push and how far each soft one gives. The spring's rate and stop are guesses."""
+    lo, hi = 0, 300
+    for _ in range(60): F = (lo + hi) / 2; d = squeeze(F, A, .8) + squeeze(F, pad, 1.6) + min(F / rate, stop); lo, hi = (lo, F) if d > .8 + 1.04 + 1.6 + cell - room - g.foam else (F, hi)
+    return F, squeeze(F, A, .8), squeeze(F, pad, 1.6), min(F / rate, stop)
+def board_on_foam(strips, loads):
+    """The circuit board as a plate on foam. strips = width, height, y of the middle; loads = x, y, half width, half height, newtons. Returns the board's place along the middle line and its worst bend."""
+    b = Back(.8, w=32., l=38., r=.8, E=22000., nu=.15); Y = b.y - .125; f = np.zeros(b.n); a = sum(np.clip(np.minimum(b.x + .5, w / 2) - np.maximum(b.x - .5, -w / 2), 0, 1) * np.clip(np.minimum(Y + .5, y + h / 2) - np.maximum(Y - .5, y - h / 2), 0, 1) for w, h, y in strips)
+    for x, y, rx, ry, F in loads: n = np.where((abs(b.x - x) <= rx) & (abs(Y - y) <= ry))[0]; f[3 * n] -= F / len(n)
+    W_ = np.zeros(b.n); W_[::3] = -.15
+    for _ in range(300):
+        e = -W_[::3] / .8; q = np.clip(e, 0, .7); s = np.array([(foam(x + 1e-4) - foam(x)) / 1e-4 for x in q]); F = np.where(e > 0, np.array([foam(x) for x in q]) * a + np.maximum(e - .7, 0) * s * a, 0); k = np.where(e > 0, s * a / .8, 1e-6 * a); R = f - b.K @ W_; R[::3] += F
+        A = b.K + sp.csr_matrix((k, (np.arange(0, b.n, 3),) * 2), (b.n, b.n)); d = np.zeros(b.n); d[b.on] = sl.spsolve(A[b.on][:, b.on].tocsc(), R[b.on]); m = abs(d[::3]).max(); W_ += d * min(1, .08 / max(m, 1e-9))
+        if m < 1e-6: break
+    w = W_[::3]; v = w.reshape(39, 33); at = lambda x, y: w[np.argmin(np.hypot(b.x - x, Y - y))]; return {'12 o\'clock end': at(0, 18), 'over the cell spring': at(.65, 6.3), 'socket': at(0, -8), '6 o\'clock end': at(0, -17)}, max(np.abs(np.diff(v, 2, axis=i)).max() for i in (0, 1)) * .4 * 1e6
 def flat_ring(t, screws, Ec, F=150):
     """The seal as first drawn: a flat 0.5 mm ring over the whole rim. Squeeze at a corner screw and at the middle of the long side, percent."""
     b = Back(t); on = (edge(b.x, b.y, 43.7, 49.7, 12.35) <= 0) & (edge(b.x, b.y, 33.4, 38.9, 1.2) >= 0); k = Ec / .5 * b.a * on; w = b.settle(b.load(0, lambda x, y: False, screws, F), lambda w: (-k * np.minimum(w, 0), k * (w <= 0) + 1e-9)); q = lambda m: -w[m & on].min() / .5 * 100; return q(np.hypot(b.x - 14, b.y - 21.6) < 2), q((abs(b.y) < 1.1) & (b.x > 0))
@@ -84,6 +104,8 @@ if __name__ == '__main__':
     print(f'  as first drawn: a flat 40 Shore silicone ring needs about {.2 * lone(1.5, 5.3) * 750:.0f} N for 20% squeeze if the faces grip it, {.2 * 1.5 * 750:.0f} N if greased. Four M2 screws give about 600'); a, m = flat_ring(2., four, lone(1.5, 5.3)); print(f'      plate model: {a:.0f}% at the screws, {m:.0f}% at the middle of the long sides. Below zero means it has lifted off')
     for t, sc, n in ((2., four, '2 mm back, four corner screws'), (3., four, '3 mm back, four corner screws'), (2., W.SCREWS, '2 mm back, six screws'), (g.back, W.SCREWS, f'{g.back:g} mm back, six screws, as now')):
         print(f'  O-ring, {n}: ' + '; '.join(f'{m} m {lo:.0f} to {hi:.0f}%, middle in {c:.2f}' for m, (lo, hi, c) in zip((0, 1, 30), oring(t, sc, g.gasket))))
+    seat = g.head_deep; print(f'  captive screws, cut to {g.screw_len} under the head: {g.screw_len - g.neck_len:.1f} of thread in the steel; tip {z["body_b"] - seat - g.screw_len:.2f} short of the glued joint, {z["body_b"] - seat - g.screw_len - .02 - .35:.2f} with the thinnest 4.75 plate and frames sanded to 0.74. At 6.7 and 1.65 deep it was 0.16 and -0.21')
+    print(f'  plastic left under a screw head: {g.back - seat:.2f}. Pulled with 200 N it sees {200 / (math.pi * g.head_d * (g.back - seat)):.0f} N/mm2 of shear; polycarbonate gives near 40 (m). It still holds {(g.back - seat) / .4:.1f} turns of thread, which is what keeps the screw captive')
     head('4. Bow of the back under water, checked by hand'); 
     for t in (2., 3.): D = PC * t ** 3 / 12 / (1 - NU ** 2); print(f'  {t:g} mm: ' + '; '.join(f'{m} m {.0017 * m * M1 * 33 ** 4 / D:.3f} (clamped) to {.0054 * m * M1 * 33 ** 4 / D:.3f} mm (loose), stress up to {6 * .062 * m * M1 * 33 ** 2 / t ** 2:.0f} N/mm2' for m in (1, 30)) + '. Polycarbonate yields near 60')
     print(f'  window glass at 30 m: {.287 * 30 * M1 * g.view ** 2 / g.win_t ** 2:.0f} N/mm2 in the middle with loose edges. Plain glass is trusted to about 40 for minutes, far less for years. Its glue sees {30 * M1 * g.view ** 2 / ((g.win_w - .6) * (g.win_l - .6) - g.view ** 2):.1f} N/mm2')
@@ -92,6 +114,11 @@ if __name__ == '__main__':
     for t, r_, pad in (('as first drawn, 0.5 pad', 6.08, .5), (f'now, 1.6 soft pad', room, 1.6)):
         for cell in (5.0, 4.8, 4.6): stack(f'{t}, cell {cell}: spring and pad pressed by', 1.05 + pad + cell - r_, [(n, -b, -a) for n, a, b in tol])
     q = json.loads((CAD / 'out' / 'checks.json').read_text())['cell_springs']; print(f"  side spring, {PLACE['side_spring']['degrees_below_3_o_clock']} degrees below 3 o'clock: pressed {q['side_pressed_by_biggest']:.2f} by a 24.5 cell, {q['side_pressed_by_smallest_pushed_away']:.2f} by a 24.2 one pushed hard against the far side of its ring. Its own bulge may be 0.25 out, says Keystone")
+    A = sum(w * h for w, h, _ in (g.foam_a, g.foam_b)); print(f'  foam behind the display: a full 31 x 34 sheet pushes back with {1054 * .0345:.0f} to {1054 * .0827:.0f} N at a quarter squeeze; two strips, {A:.0f} mm2, with {A * .0345:.0f} to {A * .0827:.0f}')
+    for n, a in (('full sheet', 1054), ('two strips', A)): print(f'    {n}: ' + '; '.join(f'{c} cell pushed with {F:.0f} N, foam gives {d:.2f} (drawn 0.30), pad {p:.2f}' for c in (5.0, 4.6) for F, d, p, _ in (chain(a, c, room),)))
+    push_, motor_ = chain(A, 5.0, room)[0], 3.
+    for t, l in ((f'watch closed, {push_:.0f} N from the cell and {motor_:.0f} from the motor', [(.65, 6.3, 4.9, 2, push_), (PLACE['parts']['M1']['x'], PLACE['parts']['M1']['y'], 3.4, 3.4, motor_)]), ('pushing the ribbon in, 3 N', [(0, -13, 3, 3, 3.)]), ('closing the socket lever, 5 N', [(0, -6.9, 3, 1, 5.)])):
+        r, e = board_on_foam((g.foam_a, g.foam_b), l); print(f'    board on the strips, {t}: ' + ', '.join(f'{k} {v:+.2f}' for k, v in r.items()) + f'; bent by {e:.0f} millionths. Under 500 is kind to ceramic capacitors (a rule of thumb)')
     head('6. Knob'); stack('air under the knob at rest', g.lift, [('sleeve length', -.05, .05), ('knob, printed', -.10, .10), ('coat on the front', -.08, -.03)]); stack('air left when pressed 0.3', g.lift - .3, [('sleeve length', -.05, .05), ('knob, printed', -.10, .10), ('coat on the front', -.08, -.03)])
     space = g.lift + .15; A = math.pi / 4 * ((g.mag_od - .2) ** 2 - (g.mag_id + .2) ** 2); print(f'  the ring under the magnet has {space:.2f} at rest and {space - .3:.2f} pressed. Solid silicone would need tens of newtons. 0.8 foam is squeezed {100 * (1 - space / .8):.0f}% then {100 * (1 - (space - .3) / .8):.0f}%: about {.062 * A:.0f} N at rest, a guess of {.25 * A:.0f} N pressed')
     q = math.hypot(g.knob_x - g.w / 2 + g.r, W.CHIN_Y + g.l / 2 - g.r); print(f'  edge radius at which the knob rim leaves the flat: {g.r - q - g.knob_d / 2:.2f}; it is {g.soft}. Knob axis to the sensing spot at (12.72, -17.8): {math.hypot(g.knob_x - 12.72, W.CHIN_Y + 17.8):.2f}')

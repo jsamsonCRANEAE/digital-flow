@@ -1,7 +1,10 @@
 item,spec,needed_for_one_watch,pack_you_must_buy,pack_price_usd,share_one_watch_uses_usd,where_seen,seen,status,used_for
-Laser-cut set,"the twelve files in mechanical/order, quantities in order.csv",1,20 pieces incl. spares and drill guide,120.00,60.00,none: prices need an upload to app.sendcutsend.com,,"guess, $85 to $170",plates
-Window glass,"flat clear mineral glass 1.5 thick, cut to 32.4 x 37.9",1,3 pieces 40 x 50 or larger,15.00,5.00,no flat 1.5 rectangle with a price found. esslinger.com has a curved one for cutting at $9.95: wrong shape,,guess; check,window
-Captive screws,"Accu SIPA-M2-8-A4, M2 x 8 pan head, neck 1.4 x 4, A4 stainless; cut to 6.7",6,50,20.00,2.40,accu-components.com/us/vis-phillips-pan-head-captive/283160-SIPA-M2-8-A4,2026-12-28,"size seen, pack of 50 seen on the German page; price a guess; check",back
+Laser-cut set,the files in mechanical/order that order.csv gives a quantity,1,21 pieces incl. spares and drill guide,134.00,62.00,none: prices need an upload to app.sendcutsend.com,,"guess, $95 to $185",plates
+Window glass,"flat clear mineral glass 1.5 thick, cut to 32.4 x 37.9, corners ground off 0.7",1,3 pieces 40 x 50 or larger,15.00,5.00,no flat 1.5 rectangle with a price found. esslinger.com has a curved one for cutting at $9.95: wrong shape,,guess; check,window
+Captive screws,"Accu SIPA-M2-8-A4, M2 x 8 pan head, neck 1.4 x 4, A4 stainless; cut to 6.3",6,50,20.00,2.40,accu-components.com/us/vis-phillips-pan-head-captive/283160-SIPA-M2-8-A4,2026-12-28,"size seen, pack of 50 seen on the German page; price a guess; check",back
+"Set screws, 4 mm","M2 x 4 headless, cup point, 0.9 hex, stainless. They keep glue out of the six screw holes, then come out",6,100,8.59,0.52,zoro.com G9095554,2026-12-28,price seen,gluing
+"Set screw, 2 mm","M2 x 2 headless, 0.9 hex, stainless. For the knob hole while gluing and painting",1,one pack,8.00,0.10,aspenfasteners.com M2-0.4 x 2 mm DIN 914; motion.com 11765065 asks $1.98 each by quote,2026-12-28,size seen; price a guess,gluing
+M2 nuts,"plain, to clean the thread when you shorten screws",2,100,5.00,0.10,-,,guess,screws
 Knob screw,"M2 x 4 pan head, DIN 7985, A2; head 4.0 x 1.6; cut to 3.2",1,100,20.45,0.20,zoro.com G708420565 (20 for GBP 1.07 at westfieldfasteners.co.uk),2026-12-28,price seen,knob
 O-ring,"45 x 1.0, nitrile 70 Shore A",1,50,11.49,0.46,tameson.com s24w8-x50,2026-12-28,"price seen, before tax",seal
 Spring bars,"22 mm, 1.78 body, 1.1 tips, Island Watch SB-02",2,pair,2.95,2.95,longislandwatch.com pair-of-22mm-spring-bars-with-fat-seiko-tips-sb-02,2026-12-28,price seen,strap
@@ -9,19 +12,28 @@ Strap,"22 mm perforated tropical style, silicone; grey must be asked for",1,1,19
 Ring magnet,"6.35 x 3.18 x 0.79 neodymium, magnetised ACROSS its diameter",1,one pack,4.22,3.00,"first4magnets.com 19263 (1/4 x 1/8 x 1/32 inch), in a search listing; the page itself was not opened. K&J sells 1/4 x 1/8 rings this way only thicker",2026-12-28,check: it must say diametrically magnetised,knob
 Brass tube,"3.0 x 0.45 wall, 300 long, K&S 9821",1,4 tubes,21.59,0.10,zoro.com G304085205 (12.99 at sunwardhobbies.ca),2026-12-28,price seen,knob sleeve
 Knob,"printed in resin, or 8 mm rod",1,1,5.00,5.00,nobody sells one that takes this magnet,,guess,knob
-Very soft foam 0.8,"PORON 4701-30, .031 in, 5 to 12 psi at 25%",1,"one sheet, 150 x 150 is plenty",20.00,3.00,rogerscorp.com and modusadvanced.com data sheets for the figures; no price for this thickness,2026-12-28,size seen; price a guess; check,"display cushion, cell pad, knob ring"
+Very soft foam 0.8,"PORON 4701-30, .031 in, 5 to 12 psi at 25%",1,"one sheet, 100 x 100 is plenty",20.00,1.50,rogerscorp.com and modusadvanced.com data sheets for the figures; no price for this thickness,2026-12-28,size seen; price a guess; check,"two strips behind the display, cell pad, knob ring"
 Solid silicone sheet 0.5,"40 to 50 Shore, 8 mm disc",1,one small sheet,8.00,0.20,-,,guess,motor
 Structural epoxy,"3M Scotch-Weld DP420NS black, 50 ml. 20 min to work, 2.5 h to handle, 24 h full",1,one cartridge,55.00,11.00,walmart.com (GBP 34.10 at farnell); times from 3M data sheet,2026-12-28,price seen,"plates, frames, glass, panel, ring"
 Light-cure glue (optional),"Loctite AA 3494, 25 ml, glass to metal, good under water",0,25 ml,47.88,0.00,testequity.com 419-279-235070,2026-12-28,price seen; not needed. Faster for the ring only: the amber tape blocks UV under the panel,ring
-Primer,2K epoxy primer spray for stainless,1,one can,25.00,5.00,-,,guess; check it names stainless,coat
-Colour,2K matt spray mixed to RAL 7044 silk grey,1,one 400 ml can,25.00,5.00,"nonpaints.com, EUR 19.79 before tax, Netherlands. US: ask a car paint shop to fill a can",,"price seen in EUR; colour is my match to the pictures, check a chip",coat
-Matt clear,SprayMax 2K matte clear 3680065,1,one can,37.99,7.00,autobodytoolmart.com ($39.59 at zoro.com),2026-12-28,price seen,coat over the marks
+Primer,"one-part self-etching primer that names stainless steel on the can, such as Eastwood's",1,2 cans,59.99,4.00,"walmart.com, Eastwood 2-pack. Rust-Oleum 249322 is $9.98 at homedepot.com but does not name stainless",2026-12-28,price seen. The cheap one may do: try it on scrap,coat
+Colour,"one-part acrylic spray, RAL 7044 silk grey or the nearest; gloss is fine under a matt clear",1,one 400 ml can,15.00,3.00,Dupli-Color makes RAL 7044 in Europe (akf-shop.de). US: ask a paint shop for a one-part can,,"guess; colour is my match to the pictures, check a chip",coat
+Matt clear,"one-part acrylic matt clear, Rust-Oleum 2X 334022",1,one can,6.49,1.50,zoro.com G1962796 ($6.48 at homedepot.com),2026-12-28,price seen,coat over the marks
+Body shop paint job (optional),"instead of the three cans: two-part primer, colour and matt clear, dried cold, never baked",0,one job,100.00,0.00,a local car body shop,,guess; ask for a quote,"coat, harder"
 Marks,clear waterslide decal paper,1,5 sheets,10.00,0.50,-,,"guess. Or a laser engraver, quote needed","number, dial marks"
 Amber film,"polyimide (Kapton) tape, 1 mil film, 2.5 mil in all, 25 wide",1,3 rolls,31.89,0.10,zoro.com G9889115. One roll $42 at uline.com S-11730. Shorter rolls exist,2026-12-28,price seen; colour check on the display first,alarm slot
-Border paint,"light warm grey acrylic spray, matched to the display",1,one can,8.00,0.50,-,,guess,glass
+Border paint,light warm grey acrylic spray for glass; water-based acrylic by brush for the acrylic window; matched to the display,1,one can,8.00,0.50,-,,guess,glass
 Thin double-sided tape,"0.05, 2 to 3 wide, phone repair type",1,one roll,7.00,0.20,-,,guess,holds the display
 Threadlocker,"medium, Loctite 243 or alike. Never near the plastic back",1,6 ml,9.00,0.20,-,,guess,knob screw
 Silicone grease,"plain, for O-rings and diving gear",1,small tube,7.00,0.10,-,,guess,O-ring
 Printing resin or PETG,for the eight files in mechanical/print,1,30 g,2.00,2.00,-,,guess,"ring, spacer, helpers"
-"Sandpaper, wet and dry","120, 220, 400, 600, 800, plus a 120 cloth strip",1,mixed pack,18.00,9.00,-,,guess,everywhere
-Cleaning,"acetone, isopropyl alcohol, lint-free wipes, nitrile gloves",1,one of each,22.00,5.00,-,,guess,before every glue and paint step
+"Sandpaper, wet and dry","120, 180, 220, 320, 400, 600, 800, plus a 120 cloth strip",1,mixed pack,20.00,10.00,-,,guess,everywhere
+Cleaning,"acetone and isopropyl alcohol for steel and glass, dish soap for acrylic, lint-free wipes, nitrile gloves",1,one of each,22.00,5.00,-,,guess,before every glue and paint step
+Masking tape,"ordinary, 25 wide",1,one roll,5.00,0.50,-,,guess,painting
+Fine-line tape 1.6 mm,"3M 218, 1/16 in. Covers the O-ring track while you scuff beside it",1,one roll,15.00,0.10,mcmaster.com lists 1/16 in; price not shown,2026-12-28,size seen; price a guess,seal frames
+Release tape or cling film,kitchen cling film will do,1,one roll,3.00,0.10,-,,guess,gluing
+Wire 0.08 mm,"enamelled copper, 40 AWG, chopped fine: sets the thickness of the glue",1,one spool,8.00,0.05,-,,guess,gluing
+Putty or plasticine,to measure the gap over the motor,1,one pack,4.00,0.10,-,,guess,motor spacer
+Coffee filters and washable marker,the leak test,1,one pack of each,6.00,0.10,-,,guess,leak test
+Wax and a rubber pad,a candle for the jig; two pieces of eraser or rubber to weight the panel and ring,1,one of each,4.00,0.20,-,,guess,"panel, ring"
+Scrap stainless to practise on,"4 to 5 mm thick, 316 if you can, plus thin pieces for glue and paint",1,a bag of offcuts,15.00,5.00,-,,guess,"drilling, tapping, gluing, paint"

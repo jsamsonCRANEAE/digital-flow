@@ -9,7 +9,7 @@
       pocket edge, laser -0.07/+0.07; plates out of line -0.10/+0.00; display outline -0.10/+0.10; where you set it -0.05/+0.05
     now, wall stepped back 0.3 over 15.4 of its width: 0.38 by the model. Worst +0.06 to +0.59, likely +0.19 to +0.47 mm
       pocket edge, laser -0.07/+0.07; plates out of line -0.10/+0.00; display outline -0.10/+0.10; where you set it -0.05/+0.05
-  on the way in through the open back, each side at the tightest: window 0.22, display 0.34, board 0.3, cell 0.7. Take 0.15 off for cutting and glue
+  on the way in through the open back, each side at the tightest: window 0.29, display 0.2, board 0.3, cell 0.7. Take 0.15 off for cutting and glue
 
 2. Glass in its pocket, each side
   gap: 0.30 by the model. Worst +0.13 to +0.46, likely +0.20 to +0.40 mm
@@ -21,13 +21,15 @@
   ring stretched 3.3% round the inner frame; fills 74% of the groove; pushes 0.78 N/mm, 117 N in all
   frames as they come, glued: squeeze 1 to 36% over cord 0.92 to 1.08
   frames sanded to 0.70 to 0.78: squeeze 14 to 34% over cord 0.92 to 1.08
-  inner frame: 0.80 wide at the sides, 0.80 top and bottom, 0.59 at the corners
+  inner frame: 0.80 wide at the sides, 0.80 top and bottom, 0.76 at the corners
   as first drawn: a flat 40 Shore silicone ring needs about 6452 N for 20% squeeze if the faces grip it, 225 N if greased. Four M2 screws give about 600
       plate model: 16% at the screws, -9% at the middle of the long sides. Below zero means it has lifted off
   O-ring, 2 mm back, four corner screws: 0 m 10 to 23%, middle in -0.08; 1 m 12 to 23%, middle in -0.02; 30 m 15 to 23%, middle in 0.91
   O-ring, 3 mm back, four corner screws: 0 m 16 to 23%, middle in -0.04; 1 m 17 to 23%, middle in -0.02; 30 m 20 to 23%, middle in 0.27
   O-ring, 2 mm back, six screws: 0 m 18 to 23%, middle in 0.00; 1 m 18 to 23%, middle in 0.02; 30 m 16 to 23%, middle in 0.54
   O-ring, 3 mm back, six screws, as now: 0 m 21 to 23%, middle in 0.00; 1 m 21 to 23%, middle in 0.01; 30 m 21 to 23%, middle in 0.16
+  captive screws, cut to 6.3 under the head: 2.3 of thread in the steel; tip 0.46 short of the glued joint, 0.09 with the thinnest 4.75 plate and frames sanded to 0.74. At 6.7 and 1.65 deep it was 0.16 and -0.21
+  plastic left under a screw head: 1.25. Pulled with 200 N it sees 13 N/mm2 of shear; polycarbonate gives near 40 (m). It still holds 3.1 turns of thread, which is what keeps the screw captive
 
 4. Bow of the back under water, checked by hand
   2 mm: 1 m 0.011 (clamped) to 0.035 mm (loose), stress up to 1 N/mm2; 30 m 0.327 (clamped) to 1.038 mm (loose), stress up to 30 N/mm2. Polycarbonate yields near 60
@@ -50,6 +52,12 @@
   now, 1.6 soft pad, cell 4.6: spring and pad pressed by: 0.91 by the model. Worst -0.21 to +1.87, likely +0.34 to +1.32 mm
       .030 plate -0.08/+0.08; .187 plate m -0.35/+0.35; .125 plate m -0.25/+0.25; two glue lines -0.16/+0.00; display and board -0.18/+0.18; foams -0.10/+0.10
   side spring, 38 degrees below 3 o'clock: pressed 0.73 by a 24.5 cell, 0.35 by a 24.2 one pushed hard against the far side of its ring. Its own bulge may be 0.25 out, says Keystone
+  foam behind the display: a full 31 x 34 sheet pushes back with 36 to 87 N at a quarter squeeze; two strips, 202 mm2, with 7 to 17
+    full sheet: 5.0 cell pushed with 20 N, foam gives 0.06 (drawn 0.30), pad 0.80; 4.6 cell pushed with 5 N, foam gives 0.01 (drawn 0.30), pad 0.45
+    two strips: 5.0 cell pushed with 12 N, foam gives 0.19 (drawn 0.30), pad 0.67; 4.6 cell pushed with 4 N, foam gives 0.07 (drawn 0.30), pad 0.39
+    board on the strips, watch closed, 12 N from the cell and 3 from the motor: 12 o'clock end -0.27, over the cell spring -0.26, socket -0.19, 6 o'clock end -0.14; bent by 434 millionths. Under 500 is kind to ceramic capacitors (a rule of thumb)
+    board on the strips, pushing the ribbon in, 3 N: 12 o'clock end +0.06, over the cell spring -0.01, socket -0.10, 6 o'clock end -0.15; bent by 179 millionths. Under 500 is kind to ceramic capacitors (a rule of thumb)
+    board on the strips, closing the socket lever, 5 N: 12 o'clock end +0.03, over the cell spring -0.06, socket -0.15, 6 o'clock end -0.15; bent by 433 millionths. Under 500 is kind to ceramic capacitors (a rule of thumb)
 
 6. Knob
   air under the knob at rest: 0.42 by the model. Worst +0.19 to +0.54, likely +0.25 to +0.48 mm

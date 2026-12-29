@@ -29,44 +29,59 @@ stage,kind,item,exactly what,how many,usd each,where,link,price,check first
 3 Your own board,Tool,"Thin wire, flush cutters, magnifier",To cut the boards out and wire the programmer,1,18,Any shop,,Guess,Skip it if you own one
 3 Your own board,Tool,Programmer,STLINK-V3MINIE. It also carries the text the board prints. The test board from stage 1 can only program itself,1,11.74,"DigiKey, seen on findchips.com",https://www.findchips.com/detail/STLINK-V3MINIE/STMicroelectronics,Seen 2026-12-28,
 3 Your own board,Tool,Meter that reads microamps,For example Nordic PPK2. Skip it if you own one,1,107.3,DigiKey,https://www.digikey.com/en/products/detail/nordic-semiconductor-asa/NRF-PPK2/13557476,Seen 2026-12-28,
-4 Steel case,Part,Laser-cut set,"the twelve files in mechanical/order, quantities in order.csv. Sold as: 20 pieces incl. spares and drill guide",1,120.0,none: prices need an upload to app.sendcutsend.com,,Guess,$85 to $170
-4 Steel case,Part,Window glass,"flat clear mineral glass 1.5 thick, cut to 32.4 x 37.9. Sold as: 3 pieces 40 x 50 or larger",1,15.0,no flat 1.5 rectangle with a price found. esslinger.com has a curved one for cutting at $9.95: wrong shape,,Guess,
-4 Steel case,Part,Captive screws,"Accu SIPA-M2-8-A4, M2 x 8 pan head, neck 1.4 x 4, A4 stainless; cut to 6.7. Sold as: 50",1,20.0,accu-components.com/us/vis-phillips-pan-head-captive/283160-SIPA-M2-8-A4,,Guess,"size seen, pack of 50 seen on the German page"
+4 Steel case,Part,Laser-cut set,the files in mechanical/order that order.csv gives a quantity. Sold as: 21 pieces incl. spares and drill guide,1,134.0,none: prices need an upload to app.sendcutsend.com,,Guess,$95 to $185
+4 Steel case,Part,Window glass,"flat clear mineral glass 1.5 thick, cut to 32.4 x 37.9, corners ground off 0.7. Sold as: 3 pieces 40 x 50 or larger",1,15.0,no flat 1.5 rectangle with a price found. esslinger.com has a curved one for cutting at $9.95: wrong shape,,Guess,
+4 Steel case,Part,Captive screws,"Accu SIPA-M2-8-A4, M2 x 8 pan head, neck 1.4 x 4, A4 stainless; cut to 6.3. Sold as: 50",1,20.0,accu-components.com/us/vis-phillips-pan-head-captive/283160-SIPA-M2-8-A4,,Guess,"size seen, pack of 50 seen on the German page"
+4 Steel case,Part,"Set screws, 4 mm","M2 x 4 headless, cup point, 0.9 hex, stainless. They keep glue out of the six screw holes, then come out. Sold as: 100",1,8.59,zoro.com G9095554,,Seen 2026-12-28,
+4 Steel case,Part,"Set screw, 2 mm","M2 x 2 headless, 0.9 hex, stainless. For the knob hole while gluing and painting. Sold as: one pack",1,8.0,aspenfasteners.com M2-0.4 x 2 mm DIN 914; motion.com 11765065 asks $1.98 each by quote,,Guess,
 4 Steel case,Part,O-ring,"45 x 1.0, nitrile 70 Shore A. Sold as: 50",1,11.49,tameson.com s24w8-x50,,Seen 2026-12-28,before tax
 4 Steel case,Part,Brass tube,"3.0 x 0.45 wall, 300 long, K&S 9821. Sold as: 4 tubes",1,21.59,zoro.com G304085205 (12.99 at sunwardhobbies.ca),,Seen 2026-12-28,
 4 Steel case,Part,Knob,"printed in resin, or 8 mm rod. Sold as: 1",1,5.0,nobody sells one that takes this magnet,,Guess,
-4 Steel case,Part,Very soft foam 0.8,"PORON 4701-30, .031 in, 5 to 12 psi at 25%. Sold as: one sheet, 150 x 150 is plenty",1,20.0,rogerscorp.com and modusadvanced.com data sheets for the figures; no price for this thickness,,Guess,
+4 Steel case,Part,Very soft foam 0.8,"PORON 4701-30, .031 in, 5 to 12 psi at 25%. Sold as: one sheet, 100 x 100 is plenty",1,20.0,rogerscorp.com and modusadvanced.com data sheets for the figures; no price for this thickness,,Guess,
 4 Steel case,Part,Solid silicone sheet 0.5,"40 to 50 Shore, 8 mm disc. Sold as: one small sheet",1,8.0,Any shop,,Guess,
 4 Steel case,Part,Structural epoxy,"3M Scotch-Weld DP420NS black, 50 ml. 20 min to work, 2.5 h to handle, 24 h full. Sold as: one cartridge",1,55.0,walmart.com (GBP 34.10 at farnell); times from 3M data sheet,,Seen 2026-12-28,
-4 Steel case,Part,Primer,2K epoxy primer spray for stainless. Sold as: one can,1,25.0,Any shop,,Guess,check it names stainless
-4 Steel case,Part,Colour,2K matt spray mixed to RAL 7044 silk grey. Sold as: one 400 ml can,1,25.0,"nonpaints.com, EUR 19.79 before tax, Netherlands. US: ask a car paint shop to fill a can",,Seen 2026-12-28,"in EUR; colour is my match to the pictures, check a chip"
-4 Steel case,Part,Matt clear,SprayMax 2K matte clear 3680065. Sold as: one can,1,37.99,autobodytoolmart.com ($39.59 at zoro.com),,Seen 2026-12-28,
+4 Steel case,Part,Primer,"one-part self-etching primer that names stainless steel on the can, such as Eastwood's. Sold as: 2 cans",1,59.99,"walmart.com, Eastwood 2-pack. Rust-Oleum 249322 is $9.98 at homedepot.com but does not name stainless",,Seen 2026-12-28,The cheap one may do: try it on scrap
+4 Steel case,Part,Colour,"one-part acrylic spray, RAL 7044 silk grey or the nearest; gloss is fine under a matt clear. Sold as: one 400 ml can",1,15.0,Dupli-Color makes RAL 7044 in Europe (akf-shop.de). US: ask a paint shop for a one-part can,,Guess,"colour is my match to the pictures, check a chip"
+4 Steel case,Part,Matt clear,"one-part acrylic matt clear, Rust-Oleum 2X 334022. Sold as: one can",1,6.49,zoro.com G1962796 ($6.48 at homedepot.com),,Seen 2026-12-28,
 4 Steel case,Part,Marks,clear waterslide decal paper. Sold as: 5 sheets,1,10.0,Any shop,,Guess,"Or a laser engraver, quote needed"
 4 Steel case,Part,Amber film,"polyimide (Kapton) tape, 1 mil film, 2.5 mil in all, 25 wide. Sold as: 3 rolls",1,31.89,zoro.com G9889115. One roll $42 at uline.com S-11730. Shorter rolls exist,,Seen 2026-12-28,colour check on the display first
-4 Steel case,Part,Border paint,"light warm grey acrylic spray, matched to the display. Sold as: one can",1,8.0,Any shop,,Guess,
+4 Steel case,Part,Border paint,light warm grey acrylic spray for glass; water-based acrylic by brush for the acrylic window; matched to the display. Sold as: one can,1,8.0,Any shop,,Guess,
 4 Steel case,Part,Thin double-sided tape,"0.05, 2 to 3 wide, phone repair type. Sold as: one roll",1,7.0,Any shop,,Guess,
 4 Steel case,Part,Threadlocker,"medium, Loctite 243 or alike. Never near the plastic back. Sold as: 6 ml",1,9.0,Any shop,,Guess,
 4 Steel case,Part,Silicone grease,"plain, for O-rings and diving gear. Sold as: small tube",1,7.0,Any shop,,Guess,
 4 Steel case,Part,Printing resin or PETG,for the eight files in mechanical/print. Sold as: 30 g,1,2.0,Any shop,,Guess,
-4 Steel case,Part,"Sandpaper, wet and dry","120, 220, 400, 600, 800, plus a 120 cloth strip. Sold as: mixed pack",1,18.0,Any shop,,Guess,
-4 Steel case,Part,Cleaning,"acetone, isopropyl alcohol, lint-free wipes, nitrile gloves. Sold as: one of each",1,22.0,Any shop,,Guess,
+4 Steel case,Part,"Sandpaper, wet and dry","120, 180, 220, 320, 400, 600, 800, plus a 120 cloth strip. Sold as: mixed pack",1,20.0,Any shop,,Guess,
+4 Steel case,Part,Cleaning,"acetone and isopropyl alcohol for steel and glass, dish soap for acrylic, lint-free wipes, nitrile gloves. Sold as: one of each",1,22.0,Any shop,,Guess,
+4 Steel case,Part,Masking tape,"ordinary, 25 wide. Sold as: one roll",1,5.0,Any shop,,Guess,
+4 Steel case,Part,Fine-line tape 1.6 mm,"3M 218, 1/16 in. Covers the O-ring track while you scuff beside it. Sold as: one roll",1,15.0,mcmaster.com lists 1/16 in; price not shown,,Guess,
+4 Steel case,Part,Release tape or cling film,kitchen cling film will do. Sold as: one roll,1,3.0,Any shop,,Guess,
+4 Steel case,Part,Wire 0.08 mm,"enamelled copper, 40 AWG, chopped fine: sets the thickness of the glue. Sold as: one spool",1,8.0,Any shop,,Guess,
+4 Steel case,Part,Putty or plasticine,to measure the gap over the motor. Sold as: one pack,1,4.0,Any shop,,Guess,
+4 Steel case,Part,Coffee filters and washable marker,the leak test. Sold as: one pack of each,1,6.0,Any shop,,Guess,
+4 Steel case,Part,Wax and a rubber pad,a candle for the jig; two pieces of eraser or rubber to weight the panel and ring. Sold as: one of each,1,4.0,Any shop,,Guess,
+4 Steel case,Part,Scrap stainless to practise on,"4 to 5 mm thick, 316 if you can, plus thin pieces for glue and paint. Sold as: a bag of offcuts",1,15.0,Any shop,,Guess,
 4 Steel case,Tool,"Digital calipers, 0.01",everything,1,25.0,Any tool shop,,Guess,Skip it if you own one
-4 Steel case,Tool,"Micrometer, 0 to 25",plates and frames: they decide the seal,1,30.0,Any tool shop,,Guess,
-4 Steel case,Tool,"Drill bits 1.6 cobalt, 5 of them",screw holes in 316; expect to break one,1,15.0,Any tool shop,,Guess,
+4 Steel case,Tool,"Micrometer, 0 to 25","plates, and the height of the seal frames over the whole stack: it decides the seal",1,30.0,Any tool shop,,Guess,
+4 Steel case,Tool,"Drill bits 1.6 cobalt, 5 of them","six screw holes in the lug plate, a new bit every two; the clear back",1,15.0,Any tool shop,,Guess,
 4 Steel case,Tool,"Drill bits 1.2 cobalt, 5 of them",lug holes,1,15.0,Any tool shop,,Guess,
-4 Steel case,Tool,"M2 x 0.4 tap for stainless, 2 of them","six holes if the cutter will not, and the back",1,80.0,Any tool shop,,Guess,
+4 Steel case,Tool,Drill bit 1.3,its shank sets the O-ring groove,1,3.0,Any tool shop,,Guess,
+4 Steel case,Tool,"M2 x 0.4 tap for stainless, 2 of them","six holes in the lug plate, six in the clear back",1,80.0,Any tool shop,,Guess,
 4 Steel case,Tool,Small tap wrench,Case work,1,10.0,Any tool shop,,Guess,
+4 Steel case,Tool,Hex key 0.9,the set screws,1,4.0,Any tool shop,,Guess,
 4 Steel case,Tool,"Drill bit 4.2, tip ground flat",screw head pockets. It is the ordinary M5 tap drill,1,3.0,Any tool shop,,Guess,Skip it if you own one
 4 Steel case,Tool,Tapping oil for stainless,Case work,1,10.0,Any tool shop,,Guess,
 4 Steel case,Tool,"Files: 200 mm coarse, 200 mm smooth, needle set","round edge, lugs",1,30.0,Any tool shop,,Guess,Skip it if you own one
 4 Steel case,Tool,"Plate glass or a granite tile, 300 x 300",the flat surface for all sanding,1,10.0,Any tool shop,,Guess,Skip it if you own one
 4 Steel case,Tool,Six small clamps,gluing,1,15.0,Any tool shop,,Guess,Skip it if you own one
+4 Steel case,Tool,Bench or drill press vice,"lugs, screws, breaking glue tests",1,30.0,Any tool shop,,Guess,Skip it if you own one
+4 Steel case,Tool,Centre punch and small hammer,before every hole without a guide,1,8.0,Any tool shop,,Guess,Skip it if you own one
 4 Steel case,Tool,"Applicator gun for 50 ml 2:1 cartridges, mixing nozzles",the epoxy,1,25.0,Any tool shop,,Guess,
 4 Steel case,Tool,Glass cutter and running pliers,window,1,18.0,Any tool shop,,Guess,
 4 Steel case,Tool,"Diamond sharpening plate, 400 grit","glass edges, used wet",1,18.0,Any tool shop,,Guess,
 4 Steel case,Tool,"Phillips PH1 and PH0 drivers, good ones",screws,1,10.0,Any tool shop,,Guess,Skip it if you own one
 4 Steel case,Tool,"Loupe, 10x",dirt in the seal,1,10.0,Any tool shop,,Guess,
-4 Steel case,Tool,"Respirator with organic vapour filters, goggles",2K spray hardener harms lungs. Spray outdoors,1,40.0,Any tool shop,,Guess,Not optional: paint hardener harms your lungs
+4 Steel case,Tool,"Paint spray mask, organic vapour with P95 prefilters","any spray can, outdoors. 3M 6211 (medium) or 6311 (large) comes with cartridges and prefilters. It is not enough for two-part sprays",1,40.0,Any tool shop,,Guess,Not optional when you spray
+4 Steel case,Tool,Safety goggles,"spraying, drilling, cutting glass",1,8.0,Any tool shop,,Guess,Not optional when you spray
 4 Steel case,Tool,Small suction cup,lowering the glass,1,5.0,Any tool shop,,Guess,
 4 Steel case,Tool,Dry pressure tester for watches,3 bar test after the bucket test,1,49.0,Any tool shop,,Guess,
 5 Finished watch,Part,Spare display,GDEY0154D67,1,5.98,Good Display shop,https://www.buy-lcd.com/products/154-inch-electronic-paper-display-200x200-partial-refresh-digital-price-tags-sreen-gdey0154d67,Seen 2026-12-28,

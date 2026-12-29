@@ -3,21 +3,27 @@ Drill press,"screw holes, lugs, counterbores",have (owner),
 "Rotary tool, cut-off discs",shorten screws and tube,have (owner),
 3D printer or a friend with one,eight printed parts,useful,
 "Digital calipers, 0.01",everything,"common, must have",25
-"Micrometer, 0 to 25",plates and frames: they decide the seal,buy,30
-"Drill bits 1.6 cobalt, 5 of them",screw holes in 316; expect to break one,buy,15
+"Micrometer, 0 to 25","plates, and the height of the seal frames over the whole stack: it decides the seal",buy,30
+"Drill bits 1.6 cobalt, 5 of them","six screw holes in the lug plate, a new bit every two; the clear back",buy,15
 "Drill bits 1.2 cobalt, 5 of them",lug holes,buy,15
-"M2 x 0.4 tap for stainless, 2 of them","six holes if the cutter will not, and the back","buy, $40.49 each at zoro.com G7658729 (Widia, cobalt); GBP 14.78 Europa on ebay.com 201610330308",80
+Drill bit 1.3,its shank sets the O-ring groove,buy,3
+"M2 x 0.4 tap for stainless, 2 of them","six holes in the lug plate, six in the clear back","buy, $40.49 each at zoro.com G7658729 (Widia, cobalt); GBP 14.78 Europa on ebay.com 201610330308",80
 Small tap wrench,,buy,10
+Hex key 0.9,the set screws,buy,4
 "Drill bit 4.2, tip ground flat",screw head pockets. It is the ordinary M5 tap drill,common,3
+"Drill bits 3.1, 4.3 and 6.4 ground flat",only if you turn the knob instead of printing it,"optional, not needed if you print the knob",10
 Tapping oil for stainless,,buy,10
 "Files: 200 mm coarse, 200 mm smooth, needle set","round edge, lugs",common,30
 "Plate glass or a granite tile, 300 x 300",the flat surface for all sanding,common,10
 Six small clamps,gluing,common,15
+Bench or drill press vice,"lugs, screws, breaking glue tests","common, must have",30
+Centre punch and small hammer,before every hole without a guide,common,8
 "Applicator gun for 50 ml 2:1 cartridges, mixing nozzles",the epoxy,"buy; GBP 93.25 at uk.rs-online.com 9054573, generic ones cost less (guess $25). Or press the plungers with a block and mix by hand",25
 Glass cutter and running pliers,window,buy,18
 "Diamond sharpening plate, 400 grit","glass edges, used wet",buy,18
 "Phillips PH1 and PH0 drivers, good ones",screws,common,10
 "Loupe, 10x",dirt in the seal,buy,10
-"Respirator with organic vapour filters, goggles",2K spray hardener harms lungs. Spray outdoors,"buy, not optional",40
+"Paint spray mask, organic vapour with P95 prefilters","any spray can, outdoors. 3M 6211 (medium) or 6311 (large) comes with cartridges and prefilters. It is not enough for two-part sprays","buy, not optional; $39.99 at acehardware.com 2087633, seen 2026-12-28",40
+Safety goggles,"spraying, drilling, cutting glass","buy, not optional",8
 Small suction cup,lowering the glass,buy,5
 Dry pressure tester for watches,3 bar test after the bucket test,buy; $49 in plan.mjs,49

@@ -10,8 +10,8 @@ SS4, SS6 = '304 stainless', '316 stainless'
 # file, what it is, material, inch size on the menu, mm, how many for one watch, how many to buy, tapping, what to choose under finishing, longest and shortest side it must measure
 JOBS = [
     ('1_back', 'Back, blank to trim', 'Polycarbonate, clear', '.118', 3.0, 1, 2, 'none', 'No finish. Leave the film on', (52, 46)),
-    ('2_body_with_lugs', 'Body with lugs, six holes', SS6, '.187', 4.75, 1, 1, 'M2 x 0.4, all six holes', 'No finish. Do not tumble: it rounds the sealing face', (62, 44)),
-    ('2_body_no_holes', 'The same without holes. Order 1 of this instead, only if the site refuses the holes', SS6, '.187', 4.75, 0, 0, 'none', 'No finish', (62, 44)),
+    ('2_body_no_holes', 'Body with lugs. You drill its six screw holes through the drill guide. One is a spare', SS6, '.187', 4.75, 1, 2, 'none', 'No finish. Do not tumble: it rounds the sealing face', (62, 44)),
+    ('2_body_with_lugs', 'Only if the site accepts it: the same with its six holes tapped by the cutter. Then order 1 of this and 1 without', SS6, '.187', 4.75, 0, 0, 'M2 x 0.4, all six holes', 'No finish. Do not tumble', (62, 44)),
     ('3_body', 'Body, middle plate', SS4, '.125', 3.18, 1, 1, 'none', 'No finish', (50, 44)),
     ('4_window_frame', 'Frame round the glass', SS4, '.060', 1.52, 1, 1, 'none', 'No finish', (50, 44)),
     ('5_front', 'Front', SS4, '.060', 1.52, 1, 2, 'M2 x 0.4, the one round hole', 'No finish', (50, 44)),
@@ -20,7 +20,7 @@ JOBS = [
     ('8_seal_inner', 'Seal frame, inner', SS4, '.030', .76, 1, 2, 'none', 'No finish', (40.1, 34.6)),
     ('9_seal_outer', 'Seal frame, outer', SS4, '.030', .76, 1, 2, 'none', 'No finish', (49.7, 43.7)),
     ('10_drill_jig', 'Drill guide for the six screw holes. Not part of the watch', SS4, '.125', 3.18, 1, 1, 'none', 'No finish', (50, 44)),
-    ('11_window_acrylic', 'Window to practise with, instead of glass. Exact size, tough, but it scratches', 'Acrylic, clear', '.063', 1.6, 1, 2, 'none', 'No finish. Leave the film on', (37.9, 32.4)),
+    ('11_window_acrylic', 'Window to practise with, instead of glass. Exact size, tough, but it scratches. Clean it with soapy water only', 'Acrylic, clear', '.063', 1.6, 1, 2, 'none', 'No finish. Leave the film on', (37.9, 32.4)),
 ]
 
 
@@ -73,7 +73,7 @@ if __name__ == '__main__':
     for old in HERE.glob('*.dxf'): old.unlink()
     shape = {n: (lambda s, c: (loops(s), c))(*pieces(p)) for n, p in src.items()}
     shape['2_body_no_holes'] = (shape['2_body_with_lugs'][0], []); shape['10_drill_jig'] = (shape['3_body'][0], shape['2_body_with_lugs'][1])
-    inner = min(shape['4_window_frame'][0], key=lambda q: max(p[0] for p in q)); x, y = max(p[0] for p in inner) - .3, max(p[1] for p in inner) - .3; c, k = .3, math.tan(math.pi / 8); shape['11_window_acrylic'] = ([[(-x + c, -y, 0), (x - c, -y, k), (x, -y + c, 0), (x, y - c, k), (x - c, y, 0), (-x + c, y, k), (-x, y - c, 0), (-x, -y + c, k)]], [])       # the pocket less 0.3 a side, corners 0.3
+    inner = min(shape['4_window_frame'][0], key=lambda q: max(p[0] for p in q)); x, y = max(p[0] for p in inner) - .3, max(p[1] for p in inner) - .3; c, k = .7, 0; shape['11_window_acrylic'] = ([[(-x + c, -y, 0), (x - c, -y, k), (x, -y + c, 0), (x, y - c, k), (x - c, y, 0), (-x + c, y, k), (-x, y - c, 0), (-x, -y + c, k)]], [])       # the pocket less 0.3 a side, corners cut off 0.7 so it passes the seal frame
     rows, good = [], True
     for n, what, mat, inch, mm, need, buy, tap, fin, want in JOBS:
         f = f"{n}_{mat.split(',')[0].replace(' ', '_').lower()}_{mm}mm.dxf"; write(f, *shape[n]); ok, size, count, holes = prove(f, want); good &= ok

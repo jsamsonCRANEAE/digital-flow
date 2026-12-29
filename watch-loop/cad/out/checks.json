@@ -1,7 +1,7 @@
 {
  "bad_solids": [],
  "overlaps": [],
- "mass_g": 108.9,
+ "mass_g": 108.8,
  "clearance_mm": {
   "display to steel": 0.35,
   "window to frame": 0.3,
@@ -21,8 +21,8 @@
   "cell to ribbon socket": 0.404
  },
  "room_on_the_way_in_mm": {
-  "window": 0.22,
-  "display": 0.34,
+  "window": 0.29,
+  "display": 0.2,
   "board": 0.3,
   "coin_cell": 0.7
  },
@@ -46,8 +46,9 @@
   "flat_gap_under_thickest": 0.73,
   "flat_and_pad_pressed_by_thinnest": 0.9
  },
- "thread_in_steel_mm": 2.7,
- "screw_tip_to_plate_b_mm": 0.17,
+ "thread_in_steel_mm": 2.3,
+ "screw_tip_to_plate_b_mm": 0.46,
+ "plastic_under_screw_head_mm": 1.25,
  "oring": {
   "stretch_percent": 3.2,
   "squeeze_percent": 22.8,
