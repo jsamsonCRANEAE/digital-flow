@@ -10,7 +10,7 @@ from registry import *
 from cast import *
 from hardware import bellows, bolt, knurl, nut, screw, turn
 from engine_van import loose, port as eport, socket
-from gearbox import SLIP
+from gearbox import SLIP, u1 as UN1, u2 as UN2, vanq
 from skin import value
 
 PHO = 'Traced from the engine bay photo.'
@@ -383,10 +383,16 @@ WC = V(-.4370, .5975, .8110)                                           # its cap
 wa = bottle([sloft(.560, (-.455, .580), (.076, .080), .710, (-.440, .578), (.080, .072), .014), splate(wpl, .690, .8060, 'xy', .013)], ((-.434, .6125, .70), (.96, 0, .27)),
             [scyl((-.4410, .5920, .782), (-.4375, .5970, .8110), .0280, .0262), *[scyl(V(*q) - V(0, 0, .014), q, .0092) for q in ws_]], ws_, [box((-.4760, .560, z), (.0060, .022, .0014)) for z in (.740, .715, .690)], k0=.003)
 wa -= cyl((-.4170, .6260, .5500), (-.4170, .6260, .6150), .0135, n=20)
+wa -= cyl((-.4400, .5650, .6000), (-.4000, .5650, .6000), .0090, n=20)
 wp_ = conn((-.4170, .6280, .6000), (0, 1, 0), (0, 0, 1), .017, .013, .0140, wire=.004)
 WD = (.15, .04, 1)
 wcap = U(turn([(.0262, -.0020), (.0325, -.0020), (.0340, .0010), (.0340, .0055), (.0305, .0095), (.0200, .0088), (.0178, .0066), (0, .0066), (0, .0034), (.0262, .0034)], WC, WD, 40), place(rbox((0, 0, .0098), (.0080, .0440, .0090), .0024, 6), WC, frame(WD) @ rot('z', 115)), rbox(WC + V(.0315, .0070, -.0035), (.0110, .0140, .0032), .0012, 4))
 K('washer', 'Washer fluid tank', [(wa, 'tank'), (wcap, 'plastic'), (U(turn([(0, 0), (.0118, 0), (.0118, .036), (.0095, .0400), (.0095, .0520), (0, .0520)], (-.4170, .6260, .5620), (0, 0, 1), 20), cyl((-.4170, .6260, .5700), (-.4260, .6090, .5700), .0045, n=10), wp_[0]), 'black'), (wp_[1], 'loom')], (-.44, .60, .52), fn='Feeds the windshield and rear window washers.', note=OWNER + ' The lower half is hidden.', seats={0: ws_, 1: [(-.4170, .6420, .6000)]})
+# pump of the rear washer on the same tank, 85340-08010: a barrel on a flange with two ears, its cone in the wall of the tank
+rw = lambda x, y=0., z=0.: V(-.4085 + x, .5650 + y, .6000 + z)
+rwb = U(turn([(0, -.0130), (.0050, -.0130), (.0082, 0), (.0160, 0), (.0160, .0035), (.0132, .0045), (.0132, .0480), (.0110, .0510), (0, .0510)], rw(0), (1, 0, 0), 30), M.batch_hull([cyl(rw(0, s * .0195), rw(.0035, s * .0195), .0056, n=16) for s in (-1, 1)]) - U([cyl(rw(-.01, s * .0195), rw(.01, s * .0195), .0020, n=10) for s in (-1, 1)]), cyl(rw(.0110, 0, -.0100), rw(.0110, 0, -.0260), .0032, n=14), cyl(rw(.0110, 0, -.0210), rw(.0110, 0, -.0230), .0040, n=14))
+rwp = conn(rw(.0400, 0, .0110), (0, 0, 1), (1, 0, 0), .015, .011, .0140, wire=.003)
+K('rear_washer_pump', 'Rear washer pump', [(U(rwb, rwp[0]), 'black'), (rwp[1], 'loom')], (-.20, .60, .30), fn='Sends washer fluid through 4.7 meters of hose to the back window.', note='After Toyota’s own drawing (85340-08010). Toyota gives it a pump and a motor of its own. Its place on the tank is estimated; the hoses, 3280, 1140 and 260 mm by Toyota’s list, are not drawn.', seats={0: [rw(.0035, s * .0195) for s in (-1, 1)], 1: [rw(.0400, 0, .0250)]})
 
 # ---- power steering ---------------------------------------------------------------------------------------------
 pl_ps = lambda g: [(-.0620 - g, .6100 + g), (-.1860 + g, .6100 + g), (-.1860 + g, .6900 - g), (-.0620 - g, .6900 - g)]
@@ -440,7 +446,8 @@ ss_ = eport('ac_port_stud', n=1)[0]                                     # the st
 dp_, dd_ = eport('ac_port_stud', (.0018, -.0174, 0))                    # discharge port and its stud
 ds_ = eport('ac_port_stud')[0]
 t1 = [sp_ + sd_ * .0040] + ride([(-.3702, .2816, .6041), (-.3882, .2838, .6162), (-.4103, .2852, .6294), (-.4375, .2868, .6434), (-.4575, .3042, .6540), (-.4677, .3363, .6620), (-.4661, .3725, .6770), (-.4485, .4093, .6998), (-.4067, .4406, .706), (-.3566, .4668, .7079), (-.3013, .4911, .7092), (-.243, .514, .7095)], 1, 1, 1, 1, 1, 1, .8, .6, .4, .2, 0, 0)
-t2 = [(-.385, .508, .705), (-.440, .488, .700), (-.480, .468, .694), (-.560, .440, .690), (-.630, .405, .690), (CX, .362, .680)]
+RCX, RCY, RCZ = -.7180, .4240, (.3560, .6400)                            # receiver tank: its axis, foot and head
+t2 = [(-.385, .508, .705), (-.440, .488, .700), (-.480, .468, .694), (-.560, .440, .690), (-.630, .446, .684), (-.6850, .4400, .676), (RCX + .0130, RCY, .6600), (RCX + .0130, RCY, .6480)]
 t3_ = [(.33, .30, .82), (.24, .42, .80), (.13, .50, .74), (-.03, .535, .712), (-.150, .5180, .712), (-.265, .5180, .709), (-.340, .5220, .706), (-.385, .508, .705)]
 r1 = [(-.3260, .5000, .760), (-.3850, .4955, .770), (-.4280, .4965, .780), (-.4590, .4990, .785), (-.4910, .5005, .790), (-.5110, .5040, .786), (-.5190, .5110, .770), (-.5180, .5120, .740), (-.5130, .5080, .690)]
 r2 = [(-.3000, .4760, .728), (-.3420, .4663, .742), (-.3800, .4527, .744), (-.4100, .4359, .742), (-.4347, .4115, .735), (-.4530, .3860, .720), (-.4690, .3750, .690), (-.4810, .3660, .650)]
@@ -482,11 +489,35 @@ abk = [((CX + .0020, .3605, .6800), (.0220, .0190, .0240), (0, 0)), ((-.0300, .5
 aseat = [V(*c) + V(x, y, s[2] / 2) for c, s, (x, y) in abk]
 (fs_, n1_), (fd_, n2_) = flange(sp_, ss_, sd_), flange(dp_, ds_, dd_)
 fit_ = clear(U(fs_, fd_), 'ac_compressor', 'alternator')
-K('ac_lines', 'A/C refrigerant lines', [(U(clear(line(t1, .0080, 12), 'alternator', 'ac_compressor'), line(t2, .0075, 12), line(t3_, .0065, 12), clear(line(t4, .0076, 10, .0006), 'ac_compressor'), line(t5, .0080, 10, .0006), line(t6, .0080, 10, .0006), turn([(0, -.004), (.0062, -.004), (.0062, .0060), (.0074, .0070), (.0074, .0120), (0, .0120)], pv, (-.15, 0, 1), 16)), 'alu'), (tubing(r1, .0125, .0095, .010, 16), 'rubber'), (tubing(r2, .0115, .0086, .010, 16), 'rubber'),
+t7 = [(CX, .362, .680), (-.6900, .3850, .6850), (RCX - .0100, .4050, .6780), (RCX - .0130, RCY, .6620), (RCX - .0130, RCY, .6480)]      # from the condenser into the receiver
+rk = lambda z: V(RCX, RCY, z)
+tank_ = turn([(0, RCZ[0]), (.0260, RCZ[0]), (.0280, RCZ[0] + .0030), (.0280, RCZ[0] + .0230), (.0315, RCZ[0] + .0310), (.0315, RCZ[1] - .0060), (.0300, RCZ[1] - .0015), (.0285, RCZ[1]), (0, RCZ[1])], V(RCX, RCY, 0), (0, 0, 1), 40)
+head_ = U([cyl(rk(RCZ[1] - .001) + V(s * .0130, 0, 0), rk(RCZ[1] + .0090) + V(s * .0130, 0, 0), .0105, n=6) for s in (-1, 1)], cyl(rk(RCZ[1] - .001) + V(0, -.0170, 0), rk(RCZ[1] + .0040) + V(0, -.0170, 0), .0070, n=20)) - U([cyl(rk(RCZ[1]) + V(s * .0130, 0, 0), rk(RCZ[1] + .02) + V(s * .0130, 0, 0), .0066, n=18) for s in (-1, 1)])
+rfeet = [(RCX - .0260, .4900, .5190), (RCX + .0260, .4900, .5190)]
+rband = turn([(.0317, .5650), (.0340, .5650), (.0340, .5970), (.0317, .5970)], V(RCX, RCY, 0), (0, 0, 1), 40) - box((RCX, RCY - .034, .58), (.0060, .020, .06))
+rbr = U(rband, [rbox((RCX + s * .0060, RCY - .0390, .5810), (.0024, .0130, .0260), .0008, 4) for s in (-1, 1)], [ext(outline([(RCY + .0290, .5950), (RCY + .0320, .5950), (RCY + .0320, .5700), (.4790, .5215), (.5040, .5215), (.5040, .5190), (.4765, .5190), (RCY + .0290, .5650)]), RCX + s * .0260 - .0100, RCX + s * .0260 + .0100, 'yz') for s in (-1, 1)]) - U([cyl(V(*q) - V(0, 0, .01), V(*q) + V(0, 0, .01), .0035, n=14) for q in rfeet])
+K('ac_receiver', 'A/C receiver tank', [(tank_, 'alu'), (head_, 'machined'), (rbr, 'dark_steel')], (-.55, .30, .25), fn='Stores liquid refrigerant and dries it on its way from the condenser to the cabin.', note='After Toyota’s own drawings of tank 88471-28100, which ships in a box of 11.9 x 4.2 x 3 inches, and bracket 88472-08010. Its place beside the condenser is estimated.', seats={0: [V(*q) + V(0, 0, .0025) for q in rfeet]})
+# cooler lines of the gearbox (32921-06060, 32922-06060): a short steel tube on each union, then rubber hose to the two ports of the cooler in the radiator's lower tank. Their way was searched for with 14 mm of air all round
+co_ = lambda u, dx, dz: vanq(u[0] - dx, u[1] + dz, u[2])
+CO1 = [co_(UN1, 24.5, 0), co_(UN1, 38, 0), (-.3560, -.1540, .3685), (-.3750, -.1230, .3570), (-.3930, -.0790, .3500), (-.4140, -.0340, .3490), (-.4446, .0020, .3488), (-.4792, .0372, .3471), (-.5113, .0691, .3402), (-.5400, .0960, .3300), (-.5620, .1050, .3262), (-.5780, .1050, .3262)]
+CO2 = [co_(UN2, 33, 43.5), co_(UN2, 33, 55), (-.3640, -.1770, .4070), (-.3807, -.1630, .4090), (-.4066, -.1456, .4060), (-.4447, -.1321, .4029), (-.4778, -.1176, .4000), (-.5052, -.0965, .3880), (-.5250, -.0764, .3710), (-.5440, -.0560, .3480), (-.5600, -.0455, .3272), (-.5780, -.0450, .3262)]
+cog, coc, cos_, cou = [], [], [], []
+for C_ in (CO1, CO2):
+    q_ = catmull(C_, 6)
+    m_ = 26
+    cog.append((pipe(q_[:m_ + 6], .0050, 12, smooth=False), pipe(q_[m_:], .0088, 14, smooth=False) - pipe(q_[m_:m_ + 7], .0052, 12, smooth=False) - pipe(q_[-7:], .0063, 12, smooth=False)))
+    d0_, d1_ = unit(q_[1] - q_[0]), unit(q_[-2] - q_[-1])
+    cou.append((q_[0] + d0_ * .0120, d0_))
+    cos_ += [cyl(q_[0] + d0_ * .0004, q_[0] + d0_ * .0120, .0098, n=6)]
+    for p_, e_ in ((q_[m_ + 2], unit(q_[m_ + 3] - q_[m_ + 1])), (q_[-3], d1_)):
+        coc.append((clamp(p_, e_, .0091, .008), ctop(p_, e_, .0091)))
+K('cooler_lines', 'Transmission cooler lines', [(U([c[0] for c in cog], cos_), 'steel'), (U([c[1] for c in cog]), 'rubber'), (U([c[0] for c in coc]), 'dark_steel')], (-.30, -.05, -.25), fn='Carry the transmission fluid to a small cooler inside the radiator’s lower tank and back.', note='Toyota lists the tubes as 32921-06060 and 32922-06060. The unions on the gearbox are placed after Toyota’s book of it (40-3, 40-42; 27 N·m). How the lines run is estimated.', seats={0: [q[1] for q in coc], 1: [cou[0][0]], 2: [cou[1][0]]})
+PARTS['cooler_lines']['ways'] = [(0, 0, 1), *(tuple(map(float, q[1])) for q in cou)]
+K('ac_lines', 'A/C refrigerant lines', [(U(line(t7, .0065, 12), clear(line(t1, .0080, 12), 'alternator', 'ac_compressor'), line(t2, .0075, 12), line(t3_, .0065, 12), clear(line(t4, .0076, 10, .0006), 'ac_compressor'), line(t5, .0080, 10, .0006), line(t6, .0080, 10, .0006), turn([(0, -.004), (.0062, -.004), (.0062, .0060), (.0074, .0070), (.0074, .0120), (0, .0120)], pv, (-.15, 0, 1), 16)), 'alu'), (tubing(r1, .0125, .0095, .010, 16), 'rubber'), (tubing(r2, .0115, .0086, .010, 16), 'rubber'),
   (U(ferrules(r1, .0125), ferrules(r2, .0115), hexj((-.3850, .5080, .7050), unit((-1, -.12, -.02))), hexj((-.2300, .5170, .7100), unit((-1, -.30, -.03)), .0092), [rbox(c, s, .0022, 4) for c, s, _ in abk], fit_, hexj((CX, .3590, .600), (0, 1, 0), .0098)), 'alu_rough'),
   (knurl(turn([(0, .0080), (.0085, .0080), (.0090, .0095), (.0090, .0230), (.0078, .0250), (0, .0250)], pv, (-.15, 0, 1), 20), pv + unit((-.15, 0, 1)) * .008, (-.15, 0, 1), .0092, .0140, 10, .0010), 'purple'),
   (U([turn([(.0065, -.0030), (.0100, -.0030), (.0100, .0030), (.0065, .0030)], p, d, 16) for p, d in (((-.1700, .5300, .7120), (1, .06, 0)), ((.1300, .5000, .7400), (.75, -.5, .35)))]), 'rubber')], (-.22, .44, .72), fn='Carry refrigerant between compressor, condenser and evaporator.',
-  note='The hoses, fittings and purple service cap near the front are traced from the photo. The rest is hidden: the pipes that join the hoses to the compressor and the condenser follow an estimated route. The two blocks sit on the ports of the compressor from the bench, each held by a nut on a stud.', seats={0: aseat, 1: [n1_], 2: [n2_]})
+  note='The hoses, fittings and purple service cap near the front are traced from the photo. The rest is hidden: the pipes that join the hoses to the compressor and the condenser follow an estimated route. The two blocks sit on the ports of the compressor from the bench, each held by a nut on a stud.', seats={0: aseat, 1: [n1_], 2: [n2_], 3: [rk(RCZ[1] + .0090) + V(s * .0130, 0, 0) for s in (-1, 1)]})
 
 # ---- brake booster, master cylinder, ABS ------------------------------------------------------------------------
 BX, BY, BZ = .240, -.450, .795
@@ -762,20 +793,23 @@ relay = lambda x, y, s=.021: U(rbox((x, y, .7475), (s, s, .0215), .0016, 4), rbo
 Q('fuses', 'Fuses and relays', [(Ft(U(fz[0:6])), 'coolant'), (Ft(U(fz[6:11])), 'blue'), (Ft(U(fz[11:])), 'yellow'), (Ft(ext(outline(ell(-.5388, -.4752, -.5093, -.388, -.2692, -.3162)), .7335, .7375, 'xy')), 'black'), (Ft(U([relay(-.4980, y, .019) for y in (-.2810, -.3030)], [relay(-.4822, y, .0105) for y in (-.2760, -.2900, -.3040)])), 'dark_steel')], (-.44, -.46, 1.10), src='est', fn='Each fuse melts before its wire can.', note='Layout inside the box is simplified.')
 
 b2 = U(M.batch_hull([rbox((-.3315, -.6365, .826), (.190, .0560, .010), .004, 6), rbox((-.3315, -.6380, .764), (.176, .0500, .014), .006, 6)]), rbox((-.3315, -.6365, .8300), (.1965, .0615, .0050), .0018, 6), [rbox((-.412 + i * .0265, -.6100, .796), (.0024, .0070, .056), .0010, 6) for i in range(7)],
-       [snap_((-.385 + i * .107, -.6075, .8385), (0, 1, 0)) for i in range(2)], cyl((-.4160, -.640, .7920), (-.4376, -.640, .7890), .010, n=16), box((-.0630, -.6560, .8245), (.0268, .0320, .0034)), rbox((-.2275, -.6300, .8260), (.024, .0300, .0040), .0015, 6))
+       [snap_((-.385 + i * .107, -.6075, .8385), (0, 1, 0)) for i in range(2)], cyl((-.4160, -.640, .7920), (-.4376, -.640, .7890), .010, n=16), rbox((-.2275, -.6300, .8260), (.024, .0300, .0040), .0015, 6))
 l2 = cast(join(splate([(-.4060, -.6070), (-.2360, -.6070), (-.2360, -.6660), (-.4060, -.6660)], .8310, .8545, 'xy', .005), splate([(-.4060, -.6050), (-.2340, -.6050), (-.2340, -.6680), (-.4060, -.6680)], .8310, .8370, 'xy', .002), k=.002), .0022, .0004)
 l2 = U(l2, [rbox((-.390 + i * .036, -.6365, .8545), (.0030, .050, .0050), .0014, 6) for i in range(5)])
-du = cast(cut(join(splate([(-.2360, .8250), (-.2360, .8385), (-.190, .8440), (-.0750, .8440), (-.0750, .8250)], -.6730, -.6260, 'xz', .005), splate([(-.2300, .7600), (-.2300, .8400), (-.0750, .8400), (-.0750, .7760), (-.0900, .7600)], -.6730, -.6610, 'xz', .003), k=.010),
-              splate([(-.300, .7), (-.300, .8345), (-.190, .8395), (-.0780, .8395), (-.0780, .7)], -.6695, -.6295, 'xz', .003), k=.001), .0022, .0004)
-du = U(du, [box((x, -.6665, .800), (.0020, .0080, .072)) for x in (-.205, -.165, -.125)])
+DU = [((-.2060, -.6500, .8000), (0, .0440, .0800)), ((-.1800, -.6500, .8010), (0, .0440, .0800)), ((-.1500, -.6515, .8000), (0, .0440, .0780)), ((-.1120, -.6530, .7800), (.0300, .0440, .0720)), ((-.0960, -.6530, .7440), (.0600, .0440, .0400)), ((-.0960, -.6500, .7120), (.0640, .0400, .0400)), ((-.0960, -.6345, .7060), (.0640, .0060, .0480))]      # air inlet: middle and size of its section, from the mouth to the case of the air cleaner
+du_ = lambda g: U([M.batch_hull([rbox(c, tuple(max(q + g, .004) for q in s), .006, 6) for c, s in (a, b)]) for a, b in zip(DU, DU[1:])])
+du = du_(.0044) - du_(0) - box((-.2100, -.65, .80), (.0100, .2, .3)) - box((-.0960, -.6200, .7060), (.2, .0280, .2))
+du = U(du, [M.batch_hull([rbox((x, -.6500, .8450), (.0030, .0400, .0040), .0010, 4), rbox((x, -.6725, .8200), (.0030, .0040, .0300), .0010, 4)]) for x in (-.190, -.165)], M.batch_hull([rbox((-.1450, -.6880, .8250), (.0280, .0260, .0034), .0010, 4), rbox((-.1450, -.6730, .8180), (.0280, .0050, .0160), .0010, 4)])) - cyl((-.1450, -.6900, .80), (-.1450, -.6900, .85), .0038, n=16)
 p2 = [conn((-.4185, y, .8320), (0, 0, 1), (1, 0, 0), .020, .015, .0165) for y in (-.6230, -.6500)]
-bs = [(-.2260, -.6320, .8280), (-.0920, -.6550, .8440)]
+bs = [(-.2260, -.6320, .8280)]
 Q2 = V(0, 0, .02)
 SO, SR = V(-.320, -.636, 0), rot('z', -4.5)                             # it follows the fender, not the middle of the van
 Sw = lambda p: SO + V(0, -.0125, -.0130) + SR @ (V(*p) - SO)
 St = lambda g: place(g.translate(tuple(-SO)), SO + V(0, -.0125, -.0130), SR)
-put('fuse_box_2', 'Fuse and relay box, side', L_, [(St(U(b2, l2, du) - cyl(V(*bs[0]) - Q2, V(*bs[0]) + Q2, .0034, n=14) - cyl(bs[0], V(*bs[0]) + Q2, .0092, n=20)), 'plastic'), (St(U([q[0] for q in p2])), 'black'), (St(U([q[1] for q in p2])), 'loom'), (St(rbox((-.2850, -.6300, .8550), (.0300, .0130, .0030), .0005)), 'white')], ex=(-.20, -.66, 1.00), src='pho',
+put('fuse_box_2', 'Fuse and relay box, side', L_, [(St(U(b2, l2) - cyl(V(*bs[0]) - Q2, V(*bs[0]) + Q2, .0034, n=14) - cyl(bs[0], V(*bs[0]) + Q2, .0092, n=20)), 'plastic'), (St(U([q[0] for q in p2])), 'black'), (St(U([q[1] for q in p2])), 'loom'), (St(rbox((-.2850, -.6300, .8550), (.0300, .0130, .0030), .0005)), 'white')], ex=(-.20, -.66, 1.00), src='pho',
   fn='A second block of fuses and relays along the driver fender.', note='The owner’s manual drawing shows two engine bay fuse blocks. Place, angle and the edges of the lid are traced from the engine bay photo.', seats={0: [tuple(Sw(q)) for q in bs], 1: [tuple(Sw((-.4185, y, .8485))) for y in (-.6230, -.6500)]})
+
+put('air_inlet', 'Air inlet duct', F_, [(du, 'plastic')], ex=(-.10, -.66, 1.05), src='pho', fn='Leads cool outside air from beside the fender into the air cleaner.', note='Its upper side shows in the engine bay photo beside the air cleaner; the elbow down to the case follows Toyota’s own drawing (17750-0A020) and is estimated in size.', seats={0: [(-.1450, -.6900, .8267)]})
 
 CA = V(-.316, -.238, 0)                                                # axis of the round part of the actuator
 dee = [(-.268, -.1870), (-.316, -.1885)] + [(CA[0] - .0495 * math.sin(t), CA[1] + .0495 * math.cos(t)) for t in np.linspace(.1, math.pi - .1, 21)] + [(-.316, -.2875), (-.268, -.2890)]

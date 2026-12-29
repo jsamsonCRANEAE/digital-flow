@@ -695,7 +695,21 @@ T_ = lambda pid, name, geo, ex, **k: P(pid, name, 'Transmission', geo, ex=ex, **
 T_('shaft_bracket', 'Drive shaft bearing bracket', [(sb, 'alu_rough'), (clip_, 'steel')], (.18, .10, -.16), fn='Carries the long inner end of the right driveshaft on a ball bearing, so both halves outside of it can be about equally long.',
   note='Outline and holes are traced from Toyota’s picture (RM915E 14-152), and its three holes fit three bosses on the rear side of the bench’s block; 64 N·m each. That is the US Camry of 2002. The parts list of this van has no such bracket by itself: there the ring is part of the bracket of the rear mount (see there). The small ear on top has no bolt in the picture. The ring stands on the differential’s axis (DX, DZ). A snap ring and one bolt from below (32 N·m, always a new one; 30-10) hold the bearing.',
   seats={0: bs})
+# filler tube and gauge (35013-07010, 35103-08020): straight up from the case, then over to the front of the engine bay. Its way was searched for with 15 mm of air all round
+AT = [(-.3180, -.3045, .3520), (-.3180, -.3045, .3900), (-.3205, -.3090, .4200), (-.3260, -.2985, .4600), (-.3290, -.2660, .4950), (-.3414, -.2302, .5289), (-.3631, -.1920, .5560), (-.3797, -.1512, .5790), (-.3877, -.1165, .6080), (-.3915, -.0900, .6480), (-.3950, -.0655, .6860), (-.4010, -.0440, .7200)]
+ap = catmull(AT, 6)
+au_ = unit(V(*AT[-1]) - V(*AT[-2]))
+atb = V(*AT[-1])
+ats = V(-.2655, -.3010, .4560)                                                          # its strap is bolted to the front of the case
+atube = U(pipe(AT, .0088, 18, 6) - pipe(AT, .0074, 16, 6), turn([(.0074, -.0040), (.0092, -.0040), (.0120, .0100), (.0125, .0240), (.0112, .0240), (.0106, .0110), (.0074, .0010)], atb, au_, 28), turn([(.0088, .0084), (.0108, .0084), (.0108, .0109), (.0088, .0109)], V(*AT[0]), (0, 0, 1), 24),
+          M.batch_hull([rbox(ats + V(-.0014, 0, 0), (.0028, .0300, .0260), .0010, 5), cyl(ats + V(-.0028, 0, 0), ats, .0130, n=24)]) - cyl(ats - V(.02, 0, 0), ats + V(.02, 0, 0), .0048, n=16),
+          M.batch_hull([rbox(ats + V(-.0014, .0080, .0125), (.0028, .0140, .0024), .0008, 4), rbox((-.3262, -.2990, .4600 + .0085), (.0100, .0140, .0024), .0008, 4)]), turn([(.0087, -.0050), (.0104, -.0050), (.0104, .0050), (.0087, .0050)], V(-.3264, -.2968, .4630), unit(V(-.05, .55, .80)), 22))
+blade = pipe([V(*q) for q in AT[::-1]][:-1] + [(-.3180, -.3045, .3300)], .0022, 8, 4)
+agrip = U(turn([(.0, .0180), (.0070, .0180), (.0070, .0250), (.0140, .0250), (.0140, .0310), (.0060, .0330), (0, .0330)], atb, au_, 26), M.batch_hull([rbox(atb + au_ * .0420 + V(0, s * .0130, 0), (.0070, .0080, .0160), .0030, 6) for s in (-1, 1)]) - M.batch_hull([rbox(atb + au_ * .0425 + V(0, s * .0070, 0), (.0200, .0060, .0080), .0025, 5) for s in (-1, 1)]))
+PARTS['trans_case']['geo'][0] = (PARTS['trans_case']['geo'][0][0] + cyl((-.3180, -.3045, .3420), (-.3180, -.3045, .3600), .0140, .0125, 26) - cyl((-.3180, -.3045, .3200), (-.3180, -.3045, .38), .0091, n=24), PARTS['trans_case']['geo'][0][1])      # the socket it stands in
+PARTS['trans_case']['geo'][0] = (PARTS['trans_case']['geo'][0][0] + (cyl(ats + V(.0002, 0, 0), ats + V(.0200, 0, 0), .0120, n=22) - cyl(ats, ats + V(.0160, 0, 0), .0042, n=14)), PARTS['trans_case']['geo'][0][1])
+P('atf_tube', 'Transmission dipstick and filler tube', 'Transmission', [(atube, 'dark_steel'), (blade, 'steel'), (agrip, 'orange')], ex=(-.30, .10, .75), fn='Shows the level of the transmission fluid, and is the only way to fill it.', note='After Toyota’s own drawings of tube 35013-07010 and gauge 35103-08020. The engine bay photo shows its orange grip in front of the engine; how it runs down to the case is estimated, with 15 mm of room all round.', seats={0: [ats - V(.0028, 0, 0)]})
 # which way the bolt heads of each group in seats look (service.py: *)
 z_, y_ = V(0, 0, 1), V(0, 1, 0)
-for k_, w_ in dict(mount_left=(V(side_l(-1)[0], 0, side_l(-1)[1]), V(side_l(1)[0], 0, side_l(1)[1]), -y_, -z_), mount_damper=(V(-1, 0, 0), z_), mount_front=(FR[:, 0], z_, z_), mount_rear=(rn, z_), control_rod=(z_, z_, -y_), bell_cover=(y_, -RAKE[:, 1]), shaft_bracket=(RAKE[:, 2],)).items():
+for k_, w_ in dict(atf_tube=(V(-1, 0, 0),), mount_left=(V(side_l(-1)[0], 0, side_l(-1)[1]), V(side_l(1)[0], 0, side_l(1)[1]), -y_, -z_), mount_damper=(V(-1, 0, 0), z_), mount_front=(FR[:, 0], z_, z_), mount_rear=(rn, z_), control_rod=(z_, z_, -y_), bell_cover=(y_, -RAKE[:, 1]), shaft_bracket=(RAKE[:, 2],)).items():
     PARTS[k_]['ways'] = list(w_)

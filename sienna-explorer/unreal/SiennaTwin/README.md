@@ -1,6 +1,6 @@
 # Sienna Twin in Unreal Engine 5.9
 
-The whole van (316 parts) and the engine bench (685 different parts, 1,722 pieces) as separate solids, each in its place, each with its card: what it does, what backs its size, the published sizes with their source, and what the inspection said.
+The whole van (342 parts) and the engine bench (685 different parts, 1,722 pieces) as separate solids, each in its place, each with its card: what it does, what backs its size, the published sizes with their source, and what the inspection said.
 
 The paint shop of the plant that built it is here too, as the first part of the factory.
 
@@ -55,8 +55,8 @@ Choose **Sienna > Walk in the garage**. Aim at a part: the screen says what it i
 - **17 jobs**, from the oil filter to the whole van, are the web page's own.
 - **Brake calipers** that only have to make room hang from a wire with the hose still on, so no brake fluid is lost; the hose goes along. In a job about the caliper itself they come off for good.
 - **Torques** stand on the card (I), one for each size of bolt, from Toyota's manuals for this V6 in the Camry. Where they give none, the card says so. Check them in the van's own manual before you tighten anything.
-- **Toyota's part numbers** stand on the card (I) of 265 parts, from a dealer catalog.
-- **Bolts:** 307 of the 1,530 fasteners are turned as modeled bolts of the engine, 1,072 have a drawn head, and 151 have none, because a hand or pliers undoes them.
+- **Toyota's part numbers** stand on the card (I) of 291 parts, from a dealer catalog.
+- **Bolts:** 307 of the 1,625 fasteners are turned as modeled bolts of the engine, 1,152 have a drawn head, and 166 have none, because a hand or pliers undoes them.
 - **The hoist does not come down on you.** It stops as long as you stand under the van.
 - **By feel:** nine parts, among them the six spark plugs deep in their wells, cannot be seen when their turn comes. Aim close to where they are, as a mechanic feels for them.
 - **Sounds** are computed by `blender/sounds.py`, not recorded.

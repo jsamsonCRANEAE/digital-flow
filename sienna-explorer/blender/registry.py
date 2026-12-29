@@ -23,7 +23,8 @@ def P(pid, name, system, geo, src='est', ex=(0, 0, 0), fn='', note='', pivot=Non
 def LR(pid, name, system, geo, ex=(0, 0, 0), hinge=None, pivot=None, en=None, seats=None, **k):
     """Register a right-hand part and its mirrored left-hand twin."""
     ex = np.array(ex, float)
-    P(pid + '_r', name + ', right', system, geo, ex=ex, hinge=hinge and hinge + '_r', pivot=pivot, en=en, seats=seats, **k)
+    on = lambda s: hinge if hinge in (None, 'hatch', 'hood') else hinge + s              # there is a right and a left door, but one hatch
+    P(pid + '_r', name + ', right', system, geo, ex=ex, hinge=on('_r'), pivot=pivot, en=en, seats=seats, **k)
     fl = [1, -1, 1]
-    P(pid + '_l', name + ', left', system, [(mirror(m), t) for m, t in geo], ex=ex * fl, hinge=hinge and hinge + '_l',
+    P(pid + '_l', name + ', left', system, [(mirror(m), t) for m, t in geo], ex=ex * fl, hinge=on('_l'),
       pivot=pivot and [pivot[0], -pivot[1], pivot[2]], en=en and list(np.array(en) * fl), seats=seats and {g: [(x, -y, z) for x, y, z in v] for g, v in seats.items()}, **k)

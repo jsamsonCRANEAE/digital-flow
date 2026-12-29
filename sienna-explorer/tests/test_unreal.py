@@ -197,7 +197,7 @@ if ONLY != 'import':
     lamp = {k: a._v['part']['RectLightComponent']._v for k, a in here().items() if k.startswith(('Garage lamp', 'Garage window'))}
     check('lamps and windows are as bright as their table says', all(abs(v['intensity'] / (np.pi * v['source_width'] * v['source_height'] / 1e4) - g['light']['lamp' if 'lamp' in k else 'window']['nits']) < .1 for k, v in lamp.items()) and len(lamp) == 18,
           f"a lamp {lamp['Garage lamp 1']['intensity']:.0f} lumens, a window {lamp['Garage window 1']['intensity']:.0f}")
-    faces = [a._v['static_mesh_component']._v for k, a in here().items() if k.endswith(('_lamp', '_sky'))]
+    faces = [a._v['static_mesh_component']._v for k, a in here().items() if 'room_' in k and k.endswith(('_lamp', '_sky'))]
     check('their bright faces do not light the room a second time', len(faces) == 18 and all(v['cast_shadow'] is False and v['affect_dynamic_indirect_lighting'] is False for v in faces), f'{len(faces)} faces')
     data = {k: a._v['static_mesh_component']._v['data'] for k, a in here().items() if a._v.get('static_mesh_component') and 'data' in a._v['static_mesh_component']._v}
     check('every piece knows its place on the van', len(data) == sum(len(x['at']) for x in t['levels']['Van']) + len(g['parts']) and all(len(d) == 13 for d in data.values()), f'{len(data)} pieces')

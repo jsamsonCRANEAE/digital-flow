@@ -42,13 +42,21 @@ On December 28, 2026 every van part with a number was laid beside the line drawi
 | Radiator support (53201) | several pressed pieces |
 | Washer tank (85315) | wide low tank with a tall neck. The engine bay photo, of another Sienna, shows a broad white jar instead, and ours follows the photo |
 | Overflow hose, parking cables | other shapes than ours; the overflow hose is traced from the photo |
-| Air inlet (17750) | a wide rectangular duct. Our breather hose carried its number by mistake |
+
+## Added on December 29, 2026
+Form after the drawing, size from the box where Toyota's catalog gives one. Where a part sits, and how a hose or rod runs, is estimated unless a source is named.
+- **Back door**: rear wiper arm and blade (85241-08010, 85242-08010), its motor and link (85080-45010, 85170-08010), washer nozzle (85395-08010) and pump (85340-08010), lock (69301-08010), license lamp (81270-08010), the pair of lamps beside the plate (81670-08020). The owner's manual names both lights in them, a stop and tail light and the back-up light.
+- **Front turn signals** (81510-08020): lamps of their own. The seam to the headlight is measured in the owner's photo with its recovered camera. It stood up to 40 mm too far forward; since it was moved, the headlight goes into its shipping box. The lamp is 6.6 inches tall in the photo, so the 4.2 inches of its own box must be wrong.
+- **Front doors**: hollow now, with window regulator (69801/69802-08010), window motor (85710-08010, 85720-45010), lock with rods (69303/69304-08010), speaker (86160-08070) and the lamp that lights the ground (81230-AC010). The regulator's two rails, crossed arms and base have the proportions of the drawing. The catalog lists the ground lamp for the CE.
+- **All four doors**: their inner half stood 2.4 liters deep in the pillars, the sill and the floor. It steps in now, like a real door.
+- **Rear speakers** (86160-08040/-08060) with their brackets (86161), behind a grille in the side panels.
+- **Engine bay**: receiver tank of the air conditioning (88471-28100, 88472-08010), air inlet duct (17750-0A020, was part of the second fuse box), dipstick and filler tube of the gearbox (35013-07010, 35103-08020; its orange grip shows in the engine bay photo), the two cooler lines of the gearbox (32921/32922-06060; the unions on the gearbox are where Toyota's book of it puts them, 40-3 and 40-42).
 
 ## Real parts the van still lacks
-Receiver tank of the air conditioning; filler tube and dipstick of the gearbox; oil cooler lines of the gearbox; rear wiper with motor and arm; license plate lamps; front turn signals as parts of their own; speakers; antenna; courtesy lamps; relays; air inlet duct; heat shields of the exhaust manifolds. Rear heater and rear air conditioning, stability control and side airbags are in the catalog too, but not every van had them.
+Antenna (a rod on the fender or wires in the side glass, the owner's manual shows both); relays and turn signal flasher; door and hatch light switches; outside handle of the hatch; locks and handles of the sliding doors; steel hinges of the front doors; heat shields of the exhaust manifolds; hoses of the rear washer; speed sensors of the wheels. Rear heater and rear air conditioning, stability control and side airbags are in the catalog too, but not every van had them.
 
 ## Same form, as far as the drawings go
 Hood, bumpers, fenders, doors, grille, windshield, door glass, block, heads, head gaskets, crankshaft, camshafts, pistons, valves, oil pump, oil pump pickup, rear seal, valve covers, engine cover, intake manifold, plenum, injectors, throttle body, timing belt and covers, water pump, water outlet, starter, alternator, A/C compressor, coils, plugs, sensors, gearbox case, end case, pan and converter, flex plate, brake rotors, drums, springs, struts, radiator and condenser, radiator hoses, brake booster, steering wheel, radio, air filter and its box, jack, hood latch and prop.
 
 ## Shipping boxes
-The same catalog gives the box each part ships in (`data/boxes.json`, 232 numbers). A real part must go into its box, so a part of ours that does not is too large, or is several pieces, or the box is wrong. `tests/test_boxes.py` turns every numbered part and checks. Boxes are 1 to 3 inches larger than their parts (rotor 10.8 in a box of 12.4, rim 16.3 in 18.9). They only say what is too large, never what is too small, and a few are plainly wrong (upper timing cover, right stabilizer link).
+The same catalog gives the box each part ships in (`data/boxes.json`, 244 numbers). A real part must go into its box, so a part of ours that does not is too large, or is several pieces, or the box is wrong. `tests/test_boxes.py` turns every numbered part and checks. Boxes are 1 to 3 inches larger than their parts (rotor 10.8 in a box of 12.4, rim 16.3 in 18.9). They only say what is too large, never what is too small, and a few are plainly wrong (upper timing cover, right stabilizer link).

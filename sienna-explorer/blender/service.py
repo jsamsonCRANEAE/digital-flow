@@ -51,11 +51,16 @@ s('grille', 'trim x5 +z top', d='-x')
 s('fender', 'ratchet 10 x5 +z top; ratchet 10 x2 -z', d='+y', needs='liner_f~ headlight~ bumper_f')
 s('liner_f', 'trim x8 -z', d='-z', needs='wheel_f~', r=.15, skip='bumper_f fender~ strut_f~')
 s('door_f door_s', 'ratchet 12 x4 -x; hand plug x1 -x', d='+y')
-s('door_f_glass', 'ratchet 10 x2 +y bot', d='+z', rides='door_f~', needs='door_f_trim~')
+s('door_f_glass', 'ratchet 10 x2 -y', d='+z', rides='door_f~', needs='door_f_trim~')
 s('door_f_trim door_s_trim', 'phillips x3 -y; trim x7 -y', d='-y', rides='door_f~')
 S['door_s_trim'] = ('phillips x2 -y; trim x7 -y', dict(d='-y', rides='door_s~'))
 s('door_s_glass', 'phillips x4 -y', d='+y', rides='door_s~', needs='door_s_trim~')
 s('mirror', 'ratchet 10 x3 -y', d='+y', rides='door_f~')
+s('window_lift', 'ratchet 10 x4 -y; ratchet 10 x2 -y', d='-y', rides='door_f~', needs='door_f_trim~ door_f_glass~', skip='door_f~ door_lock~', note='Fold its arms and feed it out through the opening in the door, with the motor on it.')
+s('window_motor', 'phillips x3 -y; hand plug x1 +x', d='+y', rides='window_lift~', bench=1, needs='door_f_trim~', warn='The spring on the regulator turns the toothed arm by itself once the motor is off. Clamp the arm first.')
+s('door_lock', 'hex T30 x3 +x; hand plug x1 -z', d='-y', rides='door_f~', needs='door_f_trim~', skip='door_f~ window_lift~', note='Unclip the two long rods at the inside handle first, then feed the lock out through the opening in the door.')
+s('speaker_f', 'phillips x3 -y; hand plug x1 +z', d='-y', rides='door_f~', needs='door_f_trim~')
+s('door_lamp', 'trim x1 -y', d='-y', rides='door_f_trim~')
 s('roof', 'cutter x16 +z', d='+z', needs='headliner roof_rail_r roof_rail_l roof_bars windshield')
 s('side', 'cutter x18 +y', d='+y', needs='door_f~ door_s~ fender~ quarter_glass~ quarter_trim~ taillight~ roof')
 S['side_r'] = ('cutter x18 +y', dict(d='+y', needs='door_f_r door_s_r fender_r quarter_glass_r quarter_trim_r taillight_r roof fuel_door fuel_filler'))
@@ -69,7 +74,14 @@ s('hatch', 'ratchet 12 x4 -x top; hand plug x1 -x', d='+x', needs='hatch_struts'
 s('hatch_glass', 'glass x1 +x', d='+x', rides='hatch', needs='hatch_trim')
 s('hatch_trim', 'phillips x2 -x; trim x8 -x', d='-x', rides='hatch', skip='hatch_struts')
 s('hatch_struts', 'flat x4 +y', d='-x', r=.10)
-s('headlight', 'ratchet 10 x3 +z; hand plug x2 +x', d='-x', needs='grille')
+s('hatch_lock', 'ratchet 10 x3 -x; hand plug x1 +y', d='-x', rides='hatch', needs='hatch_trim')
+s('rear_wiper', 'ratchet nut 10 x1 +x', d='+x', rides='hatch', note='Mark where the blade rests on the glass before you pull the arm off.')
+s('rear_wiper_motor', 'ratchet 10 x3 -x; ratchet 10 x2 -x; hand plug x1 -z', d='-x', rides='hatch', needs='hatch_trim rear_wiper')
+s('rear_nozzle', 'trim x1 +x', d='+x', flex=1, rides='hatch')
+s('license_lamp', 'ratchet nut 10 x3 -x', d='+x', rides='hatch', needs='hatch_trim', note='To change a bulb, only the small Phillips screws of its lens come out.')
+s('hatch_lamp', 'ratchet nut 10 x3 -x; hand plug x1 -y', d='+x', rides='hatch', needs='hatch_trim')
+s('headlight', 'ratchet 10 x3 +z; hand plug x2 +x', d='-x', needs='grille turn_signal~')
+s('turn_signal', 'phillips x1 +z; hand plug x1 +x', d='-.719,.695,0', note='The owner’s manual takes the lamp off with one Phillips screw to change its bulb.')
 s('fog', 'phillips x2 +x; hand plug x1 +x', d='-x', rides='bumper_f')
 s('taillight', 'phillips x2 +x; hand plug x1 -x', d='+x')
 s('stoplight', 'phillips x2 -x; hand plug x1 -x', d='-x', rides='hatch', needs='hatch_trim')
@@ -153,13 +165,15 @@ s('dipstick', 'ratchet 10 x1 *', d='F', r=.11)
 s('mount_left', 'breaker 14 x2 *; breaker 14 x2 *; breaker 14 x3 *; breaker nut 17 x2 *', first=('0,-.6,.8', .030), jack=(0, 0, .030), d='-.95,-.3,0', r=.10, warn='Lift the gearbox about 30 mm with a jack and a block of wood, so that the studs come up out of the frame.')
 s('bell_cover', 'ratchet 10 x2 *', d='*1', needs='front_pipe')
 s('shaft_bracket', 'breaker 14 x3 *', d='*', r=.055, needs='inter_shaft')
-s('trans_case', 'breaker 17 x5 -y; breaker 17 x1 +y; breaker 14 x2 +y; tjack x1 -z', d='-y', jack=(0, .024, 0), r=.012, prep='atf', needs='starter bell_cover axle_l inter_shaft subframe mount_left mount_front mount_rear mount_damper battery_support cruise_actuator', note='The gears, clutches and torque converter come out with the case. It has to come 36 mm off the dowels of the engine, and the left frame rail leaves only 12. So push the engine 24 mm toward the passenger side on its jack first. Open the gears up on the table.')
+s('trans_case', 'breaker 17 x5 -y; breaker 17 x1 +y; breaker 14 x2 +y; tjack x1 -z', d='-y', jack=(0, .024, 0), r=.012, prep='atf', needs='cooler_lines atf_tube starter bell_cover axle_l inter_shaft subframe mount_left mount_front mount_rear mount_damper battery_support cruise_actuator', note='The gears, clutches and torque converter come out with the case. It has to come 36 mm off the dowels of the engine, and the left frame rail leaves only 12. So push the engine 24 mm toward the passenger side on its jack first. Open the gears up on the table.')
 s('torque_converter', 'ratchet 14 x6 +y', d='+y', rides='trans_case', bench=1)
 s('clutches', 'snapring x3 *', d='+y', rides='trans_case', bench=1, needs='trans_pump valve_body')
 s('planetary', 'hand x1 +y', d='+y', rides='trans_case', bench=1, needs='clutches', note='The piston of the first and reverse brake comes out last. Toyota pushes it out with compressed air through its oil channel.')
 s('countershaft', 'breaker 30 x1 -y', d='-y', rides='trans_case', bench=1, needs='overdrive planetary differential')
 s('differential', 'hand x1 +x', d='+x', rides='trans_case', bench=1, needs='diff_carrier')
 s('valve_body', 'ratchet 10 x10 *', d='-z', needs='trans_pan', rides='trans_case')
+s('atf_tube', 'ratchet 12 x1 *', d='+z U -.2,.2,.96', prep='atf')
+s('cooler_lines', 'pliers x4 *; line 17 bare x1 *; line 17 bare x1 *', d='-x -z', flex=1, prep='atf')
 s('trans_pan', 'ratchet 10 x17 *', first=('-1,0,-.1', .030), d='-z', prep='atf', rides='trans_case')
 s('trans_upper_cover', 'ratchet 10 x9 *', d='*', rides='trans_case', bench=1, note='Eight bolts take 9.8 N·m. The ninth, bolt A in Toyota’s drawing, takes 19.6 N·m.')
 s('trans_end_case', 'ratchet 12 x12 -y', d='-y', rides='trans_case', bench=1)
@@ -230,7 +244,7 @@ s('fuel_rail', 'ratchet 10 x2 *; ratchet 10 x2 *; ratchet 12 x1 *', d='U', r=.18
 s('injectors', 'hand bare x3 *; hand bare x3 *', d='U', r=.10, needs='fuel_rail')
 s('canister', 'ratchet 10 x2 -y; pliers x2 +z', d='-z')
 # ---- cooling
-s('radiator', 'pliers x2 -z', d='+z', prep='coolant', needs='radiator_mounts hose_upper hose_lower fan_shroud fan_shroud_2')
+s('radiator', 'pliers x2 -z', d='+z', prep='coolant', needs='radiator_mounts hose_upper hose_lower fan_shroud fan_shroud_2 cooler_lines')
 s('radiator_mounts', 'ratchet 12 x2 +z', d='+z')
 s('condenser', 'ratchet 10 x4 -x', d='-.09,.21,-.97', r=.20, needs='ac_lines', prep='refrigerant')
 for k, f in (('fan_shroud', 'fan_l'), ('fan_shroud_2', 'fan_r')):
@@ -248,12 +262,15 @@ s('bypass_hose slim_hose overflow_hose', 'pliers x2 +z', d='+z', flex=1)
 s('overflow_bottle', 'ratchet 10 x1 +z', d='+z', needs='overflow_hose')
 s('overflow', 'ratchet 10 x2 +z', d='+z')
 s('washer', 'ratchet 10 x2 +z; hand plug x1 +y', first=('+x', .005), d='-.58,-.82,0', r=.20, needs='overflow?')
+s('rear_washer_pump', 'phillips x2 +x; hand plug x1 +z', d='+x', rides='washer')
 s('ps_reservoir', 'ratchet 10 x3 -y; pliers x1 +z', d='+z -y', needs='ps_boot', prep='ps', skip='ps_hoses')
 s('ps_boot', 'flat x1 +z', d='+z')
 s('ps_hoses', 'line 17 x1 +z; wrench 24 bare x1 *; pliers x2 +z', d='+z', flex=1, prep='ps')
-s('ac_lines', 'ratchet 10 x3 +z; ratchet nut 10 x1 *; ratchet nut 10 x1 *', d='+z', flex=1, prep='refrigerant')
+s('ac_lines', 'ratchet 10 x3 +z; ratchet nut 10 x1 *; ratchet nut 10 x1 *; wrench 17 bare x2 +z', d='+z', flex=1, prep='refrigerant')
+s('ac_receiver', 'ratchet 10 x2 +z', d='.7,-.2,.7', needs='ac_lines', prep='refrigerant', note='Close both openings at once. The drying agent inside takes up water from the air.')
 # ---- air and electrical
 s('airbox', 'ratchet 10 x3 +z', d='+z', needs='intake_hose breather_hose')
+s('air_inlet', 'ratchet 10 x1 +z', d='+z -.3,0,.95')
 s('air_filter', 'hand x4 +z', d='-.25,0,.97', rides='airbox', note='Four clips hold the lid. Lift it and the filter pulls out.')
 s('intake_hose', 'flat x2 +z; hand plug x1 +z', d='+z', flex=1)
 s('breather_hose', 'pliers x2 +z', d='+z', flex=1)
@@ -264,7 +281,8 @@ s('battery_clamp', 'ratchet 10 x2 +z', d='+z', needs='battery_cables')
 s('battery_tray', 'hand x1 +z', d='+z', needs='battery')
 s('battery_support', 'ratchet 12 x4 +z', d='+z', needs='battery_tray')
 s('battery_cables', 'wrench 10 x2 +z top; wrench 10 nut x1 +z', d='+z', flex=1, warn='Negative cable first, positive second. Fit them in the opposite order.')
-s('fuse_box fuse_box_2', 'ratchet 10 x2 +z; hand plug x2 +z', d='+z', needs='battery_cables')
+s('fuse_box', 'ratchet 10 x2 +z; hand plug x2 +z', d='+z', needs='battery_cables')
+s('fuse_box_2', 'ratchet 10 x1 +z; hand plug x2 +z', d='+z', needs='battery_cables')
 s('fuses', 'pliers x4 +z', d='+z', rides='fuse_box')
 s('cruise_actuator', 'ratchet 10 x3 +z; hand plug x1 +z', d='+z', needs='throttle_cables battery_support')      # its foot lies under the tray (ACRM033, 19-22)
 s('throttle_cables', 'wrench 17 bare x1 *; wrench 17 bare x1 *', d='+z', flex=1)
@@ -281,6 +299,7 @@ seats = 'seat_driver seat_pass seat_2l seat_2r seat_3l seat_3r'
 s(seats, 'ratchet 14 x4 +z bot', d='+z', r=.12)
 S['seat_driver'] = (S['seat_driver'][0], dict(d='-y', r=.12))      # clear of the steering wheel, out through its door
 s('carpet', 'trim x8 +z', d='+z', flex=1, needs=seats + ' console')
+s('speaker_r', 'phillips x4 -y; hand plug x1 +x; phillips x3 -y', d='-y', needs='quarter_trim~')
 s('quarter_trim', 'trim x9 -y; phillips x3 -y', d='-y', r=.08, skip='headliner fuel_filler', needs='seat_belts seat_2r seat_2l seat_3r seat_3l')
 s('dash', 'ratchet 10 x6 +x; phillips x6 +x', d='+x', r=.10, needs='cluster radio climate glovebox airbag_p steering_wheel shifter console column')
 s('dash_beam', 'ratchet 12 x8 +x', d='.94,.05,.33', r=.20, needs='dash column')
@@ -519,6 +538,10 @@ def plan():
         B = {(k, d): h for k, d, h in pool.imap_unordered(sweep, jobs, chunksize=4)}
         fx = dict(pool.imap_unordered(fasten, list(PARTS), chunksize=4))
     host = {k: o.get('rides') for k, (g, o, f) in sp.items()}
+    chain = {k: [k] for k in sp}                                                 # a part, what it rides on, what that rides on
+    for c in chain.values():
+        while host[c[-1]]:
+            c.append(host[c[-1]])
     hinged = {k for k in PARTS if PARTS[k].get('hinge')}
     opts = {}
     for k, (g, o, f) in sp.items():
@@ -530,7 +553,7 @@ def plan():
             h -= set(W(o.get('skip')))
             h = {q for q in h if not sp[q][1].get('flex')}                       # hoses, belts and wires bend aside
             h = {q for q in h if PARTS[q].get('hinge') == PARTS[k].get('hinge')} if k in hinged else h - hinged      # doors and hood stand open
-            h = {host[q] or q for q in h if host[q] != k} - {k, host[k]}         # a part that comes off with another counts as that one
+            h = {host[q] or q for q in h if k not in chain[q]} - {k, host[k]}         # a part that comes off with another counts as that one
             opts.setdefault(k, []).append((d, A | h, h - A))
     done, order, clos, pick = set(), [], {}, {}
     while len(done) < len(PARTS):
@@ -603,7 +626,7 @@ assert not set(TORQUE) & set(TORQUES)
 
 
 # Engine, gearbox and front frame come down together (RM915E 14-156 to 14-163, 2002 Camry, same engine): what has to be loose first, what comes along, and how far down it goes before it can move forward under the bumper
-ENGINE_OUT = 'battery_support airbox air_filter resonator intake_hose breather_hose hose_upper hose_lower heater_hoses overflow_hose slim_hose bypass_hose harness_engine throttle_cables throttle_hoses cruise_actuator fuel_lines ps_hoses ac_lines belt_alt belt_ps alternator ac_compressor starter axle_r axle_l inter_shaft front_pipe control_rod lca_r lca_l tie_rod_r tie_rod_l stab_link_r stab_link_l inter_steer'.split()
+ENGINE_OUT = 'battery_support airbox air_filter resonator intake_hose breather_hose hose_upper hose_lower heater_hoses overflow_hose slim_hose bypass_hose harness_engine throttle_cables throttle_hoses cooler_lines cruise_actuator fuel_lines ps_hoses ac_lines belt_alt belt_ps alternator ac_compressor starter axle_r axle_l inter_shaft front_pipe control_rod lca_r lca_l tie_rod_r tie_rod_l stab_link_r stab_link_l inter_steer'.split()
 ENGINE_FIRST = (0, -.010, 0)                                                            # the steering pump needs this to pass the right frame rail
 ENGINE_WITH, ENGINE_FREE, ENGINE_DOWN = 'subframe steering_rack stab_bar mount_left mount_front mount_rear mount_damper'.split(), ['subframe'], .80
 JOBS = [

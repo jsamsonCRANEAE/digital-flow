@@ -62,7 +62,7 @@ slits = U([box((.653, y, .468), (.024, .044, .03)) for y in (-.085, .085)], [box
 N('carpet', 'Carpet', [(cp - well - slits, 'carpet')], (0, 0, .70), fn='Molded carpet over sound-deadening pad.')
 arch = (cyl((2.9, .475, .334), (2.9, .84, .334), .432, n=48) - cyl((2.9, .487, .334), (2.9, 1.0, .334), .420, n=48)) ^ box((2.9, .7, .72), (.95, .8, .47))
 qtrim = band(.055, .075) ^ ext(outline([(2.66, .50), (2.69, 1.08), (3.42, 1.10), (3.60, .50)], .04), .3, 1.1, 'xz') - cyl((2.9, .4, .334), (2.9, 1.0, .334), .418, n=48)
-pil = band(.050, .064) ^ U(ext(outline([(3.47, 1.12), (3.22, 1.55), (3.36, 1.55), (3.60, 1.12)], .02), .3, 1.1, 'xz'), ext(outline([(1.585, .50), (1.600, .97), (1.480, 1.55), (1.540, 1.55), (1.665, .97), (1.640, .50)], .01), .3, 1.1, 'xz'), ext(outline([(.33, 1.10), (.98, 1.575), (1.10, 1.52), (.54, 1.07)], .01), .3, 1.1, 'xz'))
+pil = (band(.050, .064) ^ U(ext(outline([(3.47, 1.12), (3.22, 1.55), (3.36, 1.55), (3.60, 1.12)], .02), .3, 1.1, 'xz'), ext(outline([(.33, 1.10), (.98, 1.575), (1.10, 1.52), (.54, 1.07)], .01), .3, 1.1, 'xz'))) + (band(.0853, .0888) ^ ext(outline([(1.585, .50), (1.600, .97), (1.480, 1.55), (1.540, 1.55), (1.665, .97), (1.640, .50)], .01), .3, 1.1, 'xz'))      # the cover of the center pillar lies on the pillar
 pil -= ext(off(outline(skin.WS_HALF + [(-y, z) for y, z in skin.WS_HALF[::-1]], .03), -.012), .0, 1.5, 'yz')
 tower = lambda r, z: cyl((2.79, .545, .485), (2.79, .545, z), r, n=36) ^ box((2.79, .42, .55), (.2, .134, .3))      # the arch bulges over the rear spring's seat
 arch = arch - cyl((2.79, .545, .40), (2.79, .545, .5895), .0695, n=36) + (tower(.0790, .5990) - tower(.0695, .5895))
@@ -70,6 +70,23 @@ neck = catmull([(3.300, .838, .865), (3.26, .80, .82), (3.05, .680, .60), (2.62,
 hump = lambda r, d: U(pipe(neck[:14] + [-.003, .001, .005], r, 12, smooth=False), cyl((3.281, .8015 - d, .838), (3.281, .90, .838), r + .0235, n=28))      # room for it, right side only
 loom = lambda r: cyl((3.12, .7446, .7880), (3.32, .7446, .8030), r, n=12)
 cover = ((hump(.0340, .0035) - hump(.0305, 0)) - cyl((2.9, .4, .334), (2.9, 1.0, .334), .424, n=48) - loom(.0125) + (loom(.0145) - loom(.0125) ^ hump(.0340, .0035))) ^ level(.058)        # with a groove for the harness
+SPR = (3.4400, .7450)                                                    # middle of the rear speaker, x and z
+gq = float(skin.half_width(np.array(SPR[0]), np.array(SPR[1])))
+qtrim -= U([box((SPR[0], gq - .065, SPR[1] + d), (2 * math.sqrt(.049 ** 2 - d * d), .06, .0040)) for d in np.arange(-5, 6) * .0088])      # its grille
+qtrim -= cyl((SPR[0], gq - .0510, SPR[1]), (SPR[0], gq, SPR[1]), .0745, n=40)
+gs = gq + .0035                                                          # its rim stands clear of the panel
+rq_ = lambda pts: turn(pts, (SPR[0], gs - .0530, SPR[1]), (0, 1, 0), 40)                     # along +y: out of the cabin
+r3 = [(SPR[0] + .0640 * math.cos(a), gs - .0530, SPR[1] + .0640 * math.sin(a)) for a in np.radians((45, 135, 225, 315))]
+rbas = U(rq_([(.0480, 0), (.0600, 0), (.0600, .0026), (.0530, .0036), (.0290, .0190), (.0290, .0172), (.0480, .0030)][::-1]), [M.batch_hull([cyl(V(*q), V(*q) + V(0, .0026, 0), .0065, n=14), cyl(V(SPR[0] + (q[0] - SPR[0]) * .84, q[1], SPR[1] + (q[2] - SPR[1]) * .84), V(SPR[0] + (q[0] - SPR[0]) * .84, q[1] + .0026, SPR[1] + (q[2] - SPR[1]) * .84), .0110, n=14)]) for q in r3])
+rcone = rq_([(0, .0100), (.0140, .0100), (.0165, .0140), (.0450, .0022), (.0520, .0014), (.0520, .0032), (.0450, .0040), (.0170, .0156), (.0140, .0118), (0, .0118)][::-1])
+rmag = rq_([(0, .0140), (.0280, .0176), (.0290, .0176), (.0290, .0240), (0, .0240)][::-1])
+hwq = lambda x, z: float(skin.half_width(np.array(x), np.array(z)))
+rfoot = [(x, hwq(x, z) - .0412, z) for x, z in ((SPR[0] - .0850, SPR[1] + .0560), (SPR[0] - .0850, SPR[1] - .0560), (SPR[0] + .0300, SPR[1] + .0980))]      # the feet lie on the inner body panel, 40 mm under the skin
+rbrk = U((cyl((SPR[0], gs - .0504, SPR[1]), (SPR[0], gs - .0484, SPR[1]), .0730, n=36) - cyl((SPR[0], gs - .06, SPR[1]), (SPR[0], gs - .04, SPR[1]), .0540, n=36)),
+         [M.batch_hull([rbox((SPR[0] + (q[0] - SPR[0]) * .66, gs - .0494, SPR[1] + (q[2] - SPR[1]) * .66), (.0160, .0020, .0160), .0008, 4), rbox((q[0], q[1] - .0014, q[2]), (.0170, .0026, .0170), .0010, 4)]) for q in rfoot]) - U([cyl(V(*q) - V(0, .05, 0), V(*q) + V(0, .01, 0), .0026, n=12) for q in rfoot] + [cyl(V(*q) - V(0, .01, 0), V(*q) + V(0, .02, 0), .0022, n=12) for q in r3])
+rbrk -= band(.010, .0403)
+rpl = plug((SPR[0] + .0390, gs - .0400, SPR[1] - .0100), (1, 0, 0), (0, 1, 0), .014, .010, .014, 2)
+LR('speaker_r', 'Rear speaker', 'Electrical', [(rbas, 'dark_steel'), (rcone, 'black'), (rmag, 'steel'), (rbrk, 'plastic'), (rpl[0], 'white'), (rpl[1], 'loom')], ex=(0, .30, 1.15), fn='Plays behind the grille in the rear side panel.', note='After Toyota’s own drawings of speaker 86160-08040 and its bracket 86161-08010. Where it sits in the panel is estimated.', seats={0: [V(*q) for q in r3], 1: [(SPR[0] + .0550, gs - .0400, SPR[1] - .0100)], 2: [V(*q) - V(0, .0027, 0) for q in rfoot]})
 for s, n in ((1, 'right'), (-1, 'left')):
     qg = [U(qtrim, pil), arch] if s < 0 else [U(qtrim - hump(.0305, 0), pil, cover), arch - hump(.0305, 0)]
     P('quarter_trim_' + n[0], 'Rear side trim and pillar covers, ' + n, I, [(m if s > 0 else mirror(m), 'trim_tan') for m in qg], ex=(0, .52 * s, .85), fn='Panels that hide the pillars, wheel arch and wiring.')
