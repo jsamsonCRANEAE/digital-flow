@@ -272,18 +272,17 @@ hood_prop
 0 | Rod | Its bent end goes into a hole in the hood.
 
 bumper_f
-2 | License plate base | Screwed on where a front plate is needed.
-1 | Lower grille | Lets air through to the radiator and the A/C condenser.
-0 | Bumper cover | Flexible plastic. It gives way and springs back in a slow bump.
+1 | Dark inserts | One behind the five ribs of the air intake, one round each fog lamp.
+0 | Bumper cover | Flexible plastic with the ribs of the intake and the flat for a license plate molded in. It gives way and springs back in a slow bump.
 
 bumper_f_bar
 = One welded piece.
 0 | Steel beam | Behind the plastic cover. It hands the push of a crash to the two frame rails.
 
 grille
-2 | Emblem | Toyota's mark, clipped on.
-1 | Grille bars | Let air to the radiator and keep large things out.
-0 | Front panel | The painted strip between the headlights.
+2,3 | Emblem | Toyota's mark, chrome in front of black, clipped on.
+1 | Fins | Four upright fins hold the bars and keep large things out.
+0 | Front panel | Painted: the strip between the headlights with the two bars and the base of the emblem.
 
 fender_r
 2 | Corner cover | Black triangle that carries on the line of the window in front of the mirror.
@@ -485,7 +484,8 @@ turn_signal_r
 
 fog_r
 1 | Lens | Clear front of the lamp.
-3 | Bulb | Sits in the middle of the reflector.
+3 | Shield | Hides the bulb, so that it does not dazzle.
+4 | Bulb | Sits behind the shield, in the middle of the reflector.
 2 | Reflector | Makes a low, wide beam that stays under the fog.
 0 | Bezel | Fills the opening in the bumper.
 

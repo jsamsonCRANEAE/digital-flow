@@ -17,6 +17,7 @@ TOOL = shlex.split(os.environ.get('GLTF_TRANSFORM', 'npx --yes @gltf-transform/c
 
 
 GLOSSY = 'paint', 'tan', 'glass', 'privacy'
+OWN = dict(bumper_f='tan', bumper_r='tan', grille='paint')                                                # these bring exact directions of their own (body.py, true=)
 
 
 def fine(raw):
@@ -36,12 +37,13 @@ def fine(raw):
         for p in g['meshes'][node['mesh']]['primitives']:
             if mats[p['material']] not in GLOSSY:
                 continue
+            own = OWN.get(node.get('name')) == mats[p['material']]
             q, d = read(p['attributes']['POSITION']) + node.get('translation', (0, 0, 0)), read(p['attributes']['NORMAL'])
             q = np.column_stack([q[:, 0], -q[:, 2], q[:, 1]])                             # back to the van's own axes
             s = skin.grad(q)
             s = np.column_stack([s[:, 0], s[:, 2], -s[:, 1]])
             c, depth = (s * d).sum(1), skin.value(q)
-            k = (np.abs(c) > np.cos(np.radians(9))) & (depth > -.060) & (depth < .012)    # on the skin or on a layer that follows it, seen from outside or inside. Corners at a rim lean a little toward the cut edge
+            k = ~np.full(len(d), own) & (np.abs(c) > np.cos(np.radians(9))) & (depth > -.060) & (depth < .012)    # on the skin or on a layer that follows it, seen from outside or inside. Corners at a rim lean a little toward the cut edge
             d = np.where(k[:, None], s * np.sign(c)[:, None], d)
             seen, on = seen + len(d), on + int(k.sum())
             d /= np.abs(d).sum(1)[:, None]

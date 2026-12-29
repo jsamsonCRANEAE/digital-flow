@@ -34,11 +34,14 @@ def run(mod):
         if p['mod'] != mod:
             continue
         meshes = list(p.pop('meshes', []))                      # engine_van.py brings its own
-        for m, mat in [] if meshes else p['geo']:
+        true = p.pop('true', None) or {}
+        for i, (m, mat) in [] if meshes else enumerate(p['geo']):
             v, f = arrays(m)
             assert len(f), f"{p['id']} has an empty piece ({mat})"
             n = corner_normals(v, f)
-            if mod in SKIN_MODULES:
+            if i in true:
+                n = skin.exact_normals(v, f, n, true[i])
+            elif mod in SKIN_MODULES:
                 n = skin.smooth_normals(v, f, n)
             meshes.append((v.astype('f4'), f.astype('i4'), n.astype('f4'), mat))
         q = {k: x for k, x in p.items() if k != 'geo'}

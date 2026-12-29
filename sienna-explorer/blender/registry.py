@@ -5,11 +5,12 @@ from geo import *
 PARTS = {}
 
 
-def P(pid, name, system, geo, src='est', ex=(0, 0, 0), fn='', note='', pivot=None, hinge=None, en=None, share=None, tag=None, seats=None):
+def P(pid, name, system, geo, src='est', ex=(0, 0, 0), fn='', note='', pivot=None, hinge=None, en=None, share=None, tag=None, seats=None, true=None):
     """geo: list of (solid, material). src: pub (published) | pho (traced from the photo) | der (derived) | est (estimated) | meas (set from data/measurements.json). ex: exploded offset (m) for the whole-van story.
     en: offset for the engine-only story. hinge: which moving assembly carries the part (hood, hatch, doors).
     seats: where the removable bolts sit, {group number in the part's service.py line: [(x, y, z), ...]}, each point on the face the bolt head presses on.
-    Without it service.py looks for flat spots by itself."""
+    Without it service.py looks for flat spots by itself.
+    true: {number of the piece in geo: its distance field}, for pieces whose surface directions are to be taken from the formula they were drawn with."""
     assert pid not in PARTS, pid
     if not isinstance(geo, list):
         geo = [geo]
@@ -17,7 +18,7 @@ def P(pid, name, system, geo, src='est', ex=(0, 0, 0), fn='', note='', pivot=Non
     while f_.f_globals['__name__'] == 'registry':
         f_ = f_.f_back
     PARTS[pid] = dict(id=pid, mod=f_.f_globals['__name__'], name=name, system=system, geo=geo, src=src, ex=[float(c) for c in ex], fn=fn, note=note,
-                      pivot=pivot, hinge=hinge, en=None if en is None else [float(c) for c in en], share=share, tag=tag, seats={int(k): [tuple(map(float, q)) for q in v] for k, v in (seats or {}).items()})
+                      pivot=pivot, hinge=hinge, en=None if en is None else [float(c) for c in en], share=share, tag=tag, seats={int(k): [tuple(map(float, q)) for q in v] for k, v in (seats or {}).items()}, true=true)
 
 
 def LR(pid, name, system, geo, ex=(0, 0, 0), hinge=None, pivot=None, en=None, seats=None, **k):

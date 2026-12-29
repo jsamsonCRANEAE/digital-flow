@@ -97,26 +97,60 @@ def _body(x, y, z):
     return _join(a, b, np.maximum(_on('kb', x), .055))
 
 
-def _bumper(k, x, y, z):
-    """A bumper: plan curve, corner radius, and how far the section stands back at each height."""
+def _soft(t, k):
+    """t above zero, zero below, with a bend k wide"""
+    return .5 * (t + np.sqrt(t * t + k * k))
+
+
+SHELF = .5770                                                                   # top of the rear bumper under the step pad
+# lower corner of the hatch (y, z), traced in the rear photo; the rear bumper follows it
+HATCH_LOW = [(.588, .5835), (.6015, .5865), (.6135, .5960), (.6255, .6110), (.6384, .6251), (.6496, .6409), (.6589, .6580), (.6644, .6763), (.6680, .70)]
+CREASE = .290                                                                   # height of the front bumper's lower crease; below it the skin turns under
+
+
+def bumper_side(k, x, y, z):
+    """The upright skin of a bumper, without its upper and lower end: plan curve, corner radius, and how far the section stands back at each height. Toward the wheel it runs flush with the body, 2 mm proud."""
     B, zn, y, e = _B[k], _BZ[k], np.abs(y), 1 if k == 'f' else -1
-    top = zn[-1] if k == 'f' else .590 + .066 * _step(y, .50, .80)                                    # the back one rises to the two-tone line on its way round the corner
-    zz = np.clip(z if k == 'f' else np.where(z > .49, .49 + (z - .49) * (zn[-1] - .49) / (top - .49), z), zn[0], zn[-1])
+    zz = np.clip(z, zn[0], zn[-1])
+    under = _soft(CREASE - z, .010) - _soft(CREASE - .5, .010) if k == 'f' else 0
     slope = 2 * B['s2'] * y + 4 * B['s4'] * y**3
-    a = e * (B['x'] + e * (B['s2'] * y * y + B['s4'] * y**4) - x) / np.sqrt(1 + slope * slope) + B['p'](zz)
+    p = B['p'](zz)
+    if k == 'r':                                                                 # a shallow valley runs along the back above the lower lip
+        p = p + .0065 * np.exp(-((z - .428 - .05 * y * y) / .015)**2) * (1 - _step(y, .56, .72))
+    a = e * (B['x'] + e * (B['s2'] * y * y + B['s4'] * y**4) - x) / np.sqrt(1 + slope * slope) + p + under * .9
     d = np.maximum(-(x + .40) if k == 'f' else x - 3.42, 0)
-    b = (y - B['w'] + B['t'] * d * d) * .985 + B['q'](zz) * _step(d, 0, .18)
-    return _join(_join(_join(a, b, B['k']), B['zf'] + B['zg'] * _step(y, .3, .8) - z, .05), z - top - .004, .018)
+    near = _step(x, -.66, -.40) if k == 'f' else 1 - _step(x, 3.34, 3.74)
+    w = (B['w'] - B['q'](zz) * _step(d, 0, .18)) * (1 - near) + (half_width(x, z) + .0018) * near
+    b = (y - w) * .985 + under * 1.0
+    return _join(a, b, B['k'])
 
 
+def _bumper(k, x, y, z):
+    """A bumper as a solid."""
+    s = bumper_side(k, x, y, z)
+    if k == 'f':
+        return _join(_join(s, .2620 - z, .012), z - np.interp(x, *_TONE) - .001, .016)
+    m = _join(s, z - SHELF, .014)                                                  # the bulge, with the shelf that the step pad lies on
+    ay = np.abs(y)
+    # beside the hatch the bumper goes on up to the two-tone line, there close to the body; a soft shoulder leads from one to the other
+    up = np.maximum(_join(_body(x, y, z) - .0015, z - np.interp(x, *_TONE) + .0045, .012), .560 - ay)
+    r = .004 + .056 * _step(x, 3.42, 3.76)
+    h = np.clip(r - np.abs(m - up), 0, None) / r
+    m = np.minimum(m, up) - h * h * r / 4
+    m = _join(m, np.minimum(z - SHELF, np.interp(z, *np.array(HATCH_LOW).T[::-1]) + .0015 - ay), .005)              # it ends along the lower corner of the hatch
+    return _join(m, .366 + .024 * (1 - _step(ay, .30, .85)) - z, .030)
+
+
+_TONE = tuple(np.array(sorted(LINES['two_tone'])).T)                             # height of the line between the two colors, which is also the upper edge of both bumpers
 # Body and bumpers are three separate solids, so that the seam between them is sharp
-FIELD = dict(b=_body, f=lambda x, y, z: _bumper('f', x, y, z) + np.maximum(x + .36, 0) * 2, r=lambda x, y, z: _bumper('r', x, y, z) + np.maximum(3.30 - x, 0) * 2)
+FIELD = dict(b=_body, f=lambda x, y, z: _bumper('f', x, y, z) + np.maximum(x + .24, 0) * 2, r=lambda x, y, z: _bumper('r', x, y, z) + np.maximum(3.12 - x, 0) * 2)
 _grid = lambda x0, x1, h, z1=1.78: (np.arange(x0, x1, h), np.arange(-1.0075, 1.0076, h), np.arange(.13, z1, h))
-GRID = dict(b=(_grid(-1.02, 4.10, .0155), .0155), f=(_grid(-1.02, -.18, .0110, .72), .0110), r=(_grid(3.12, 4.10, .0110, .76), .0110))
-VOL, _fi, _gs = {}, {}, {}
+GRID = dict(b=(_grid(-1.02, 4.10, .0155), .0155), f=(_grid(-1.02, -.14, .0110, .72), .0110), r=(_grid(3.00, 4.10, .0110, .76), .0110))
+VOL, _fi, _gs, _gn = {}, {}, {}, {}
 for _k, (_g, _h) in GRID.items():
     _v = np.stack([FIELD[_k](np.full((len(_g[1]), len(_g[2])), a), *np.meshgrid(_g[1], _g[2], indexing='ij')) for a in _g[0]])
-    _v = _v / np.clip(np.sqrt(sum(g * g for g in np.gradient(_v, _h))), .6, 2.2)                      # so that a depth is a depth everywhere
+    _gn[_k] = RegularGridInterpolator(_g, np.clip(np.sqrt(sum(g * g for g in np.gradient(_v, _h))), .6, 2.2), bounds_error=False, fill_value=1)
+    _v = _v / _gn[_k].values                                                                          # so that a depth is a depth everywhere
     VOL[_k] = _v
     _fi[_k] = RegularGridInterpolator(_g, _v, bounds_error=False, fill_value=9)
     # for reflections the surface is calmed: it has ripples of a tenth of a millimeter that nobody can see, until a lamp mirrors in them
@@ -128,6 +162,18 @@ def grad(p, *_):
     d = np.stack([_fi[k](p) for k in 'bfr'])
     g = np.stack([np.column_stack([q(p) for q in _gs[k]]) for k in 'bfr'])[d.argmin(0), np.arange(len(p))]
     return g / np.maximum(np.linalg.norm(g, axis=1), 1e-9)[:, None]
+
+
+_calm = []
+
+
+def calm(p):
+    """Distance to the body without its ripples of a tenth of a millimeter, and up to a millimeter beside it: only for directions in which light is mirrored"""
+    if not _calm:
+        g, h = GRID['b']
+        _calm.extend([spline_filter(gaussian_filter(VOL['b'], .0230 / h), order=3), np.array([q[0] for q in g]), h])
+    c, o, h = _calm
+    return map_coordinates(c, ((p - o) / h).T, order=3, mode='nearest', prefilter=False)
 
 
 def value(p):
@@ -193,6 +239,22 @@ def warm(depths=None, workers=3):
 def band(a, b):
     """Shell between depth a and depth b under the skin."""
     return level(a) - level(b)
+
+
+def exact_normals(v, t, nrm, f, h=.0012):
+    """Directions of a part drawn as its own field f (one half, mirrored), taken from that field wherever a face lies on it"""
+    q = np.array(v, float)
+    s = np.where(q[:, 1] < 0, -1., 1.)
+    q[:, 1] *= s
+    g = np.column_stack([f(q + e) - f(q - e) for e in np.eye(3) * h])
+    g[:, 1] *= s
+    g /= np.maximum(np.linalg.norm(g, axis=1), 1e-12)[:, None]
+    fn = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]])
+    fn /= np.maximum(np.linalg.norm(fn, axis=1), 1e-20)[:, None]
+    c = np.einsum('ij,ikj->ik', nrm.mean(1) if nrm.ndim == 3 else fn, g[t])
+    ok = c > .80
+    nrm[ok] = g[t][ok]
+    return nrm
 
 
 def smooth_normals(v, t, nrm, tol=.0016):

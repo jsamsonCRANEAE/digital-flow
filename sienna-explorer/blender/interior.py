@@ -89,6 +89,7 @@ rpl = plug((SPR[0] + .0390, gs - .0400, SPR[1] - .0100), (1, 0, 0), (0, 1, 0), .
 LR('speaker_r', 'Rear speaker', 'Electrical', [(rbas, 'dark_steel'), (rcone, 'black'), (rmag, 'steel'), (rbrk, 'plastic'), (rpl[0], 'white'), (rpl[1], 'loom')], ex=(0, .30, 1.15), fn='Plays behind the grille in the rear side panel.', note='After Toyota’s own drawings of speaker 86160-08040 and its bracket 86161-08010. Where it sits in the panel is estimated.', seats={0: [V(*q) for q in r3], 1: [(SPR[0] + .0550, gs - .0400, SPR[1] - .0100)], 2: [V(*q) - V(0, .0027, 0) for q in rfoot]})
 for s, n in ((1, 'right'), (-1, 'left')):
     qg = [U(qtrim, pil), arch] if s > 0 else [U(qtrim - hump(.0305, 0), pil, cover), arch - hump(.0303, 0)]      # a hair apart, so that they stay two pieces
+    qg = [U([c for c in m.decompose() if c.volume() > 1e-8]) for m in qg]          # no splinters
     P('quarter_trim_' + n[0], 'Rear side trim and pillar covers, ' + n, I, [(m if s > 0 else mirror(m), 'trim_tan') for m in qg], ex=(0, .52 * s, .85), fn='Panels that hide the pillars, wheel arch and wiring.')
 
 # ---- dashboard --------------------------------------------------------------------------------------------------
