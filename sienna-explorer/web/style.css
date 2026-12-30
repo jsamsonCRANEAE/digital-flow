@@ -185,6 +185,7 @@ body.film{background:#0b0c0d}
 .fmap g{cursor:pointer;outline:0}.fmap .hit{fill:transparent}.fmap text{font:600 40px "Barlow Semi Condensed",Barlow,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .fmap g:hover .hit{fill:rgba(255,255,255,.4)}.fmap g:focus-visible .hit{fill:#fff}
 .frow{display:flex;align-items:center;gap:9px}.fchip{flex:none;width:12px;height:19px;border-radius:3px;border:1px solid rgba(0,0,0,.28)}.list .fchip{width:12px;height:19px;border-radius:3px}
+.pins{list-style:none;margin:6px 0 0;padding:0}.pins li{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-top:1px solid var(--well)}.pins b{flex:none;min-width:22px}.pins span{flex:1;min-width:0}.pins small{display:block}.wchip{flex:none;width:30px;height:14px;margin-top:4px;border-radius:7px;border:1px solid rgba(0,0,0,.3)}.plug+.plug{margin-top:14px}
 .mark{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;border-top:1px solid var(--well)}.mark>div{display:flex;gap:6px;flex:none}.mark .btn{padding:8px 11px;font-size:15px}
 .mark .btn[data-v=dead][aria-pressed=true]{background:var(--red);border-color:var(--red)}
 .list button[aria-pressed=true]{font-weight:600}.list button[aria-pressed=true] small{color:var(--red-d)}

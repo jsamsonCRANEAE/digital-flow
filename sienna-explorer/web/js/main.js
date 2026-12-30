@@ -10,6 +10,7 @@ import { Lab } from './lab.js';
 import { Factory } from './factory.js';
 import { Care } from './care.js';
 import { Fuses } from './fuses.js';
+import { Plugs } from './plugs.js';
 import { Film } from './film.js';
 import { STORIES, VIEWS } from './stories.js';
 import SIZES from './sizes.js';
@@ -90,6 +91,7 @@ async function boot() {
   look.stage.push(shop.group);
   app.care = new Care(app);
   app.fuses = new Fuses(app);
+  app.plugs = new Plugs(app);
   const trace = app.trace = new Trace(app);
   app.stage = look.stage;
   const lab = app.lab = new Lab(app), factory = app.factory = new Factory(app);

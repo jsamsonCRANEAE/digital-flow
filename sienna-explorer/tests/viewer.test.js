@@ -500,6 +500,23 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     ok(nx.length === 2 && /9 HORN/.test(nx[0]) && /^Horn/.test(nx[1]), 'a dead horn: first its fuse, then its relay', JSON.stringify(nx));
     const same = await p.evaluate(() => { const F = sienna.fuses, bad = []; for (const k of Object.keys(F.data.boxes)) for (const r of F.relays(k)) { F.open({ r: r.id }); if (document.querySelector('#fusetitle').textContent !== r.name || /undefined|null/.test(document.querySelector('#body').textContent)) bad.push(r.id); } return bad; });
     ok(!same.length, 'every relay has its card', same.join());
+    // plugs: every fault code knows its wires, colors as words and as stripes, and where each one ends
+    const pl = await p.evaluate(async () => {
+      const a = sienna, P = a.plugs, q = s => document.querySelector(s);
+      await a.care.load(); await P.load(); a.fuses.leave();
+      const none = a.care.data.codes.filter(c => c.wire.length && !c.wire.every(w => P.of(w).length)).map(c => c.code), bad = [];
+      for (const k of Object.keys(P.data.plugs)) { P.open({ k }); if (q('#plugtitle').textContent !== P.data.plugs[k].name || /undefined|null|https/.test(q('#body').textContent) || q('#body').querySelectorAll('.pins li').length !== P.data.plugs[k].pins.length) bad.push(k); }
+      P.open({ k: 'crank_sensor' }); const one = [...document.querySelectorAll('.pins li')].map(l => l.textContent), lit = a.care.lines.children.length;
+      P.open({ ecu: true }); const pins = document.querySelectorAll('.pins li').length;
+      P.open(null); const gone = a.care.lines.children.length;
+      a.care.show(a.care.data.codes.find(c => c.code === 'P0301')); a.ui.draw(); const code = q('#plugs').textContent; a.care.show(null); a.ui.draw();
+      a.select('intake_hose'); a.ui.open('parts'); const door = [...document.querySelectorAll('#body .btn')].some(b => b.textContent === 'Plug and wire colors'); a.select(null); a.ui.open('care');
+      return { none, bad, one, lit, pins, gone, code, door };
+    });
+    ok(!pl.none.length && !pl.bad.length && pl.pins === 98 && pl.door, 'every fault code has its plug, every plug its page, the computer its 98 pins', JSON.stringify([pl.none, pl.bad, pl.pins, pl.door]));
+    ok(/^1black with a white stripe.*E11, pin 16/.test(pl.one[0]) && pl.lit > 0 && !pl.gone, 'the crank sensor: black with a white stripe to E11-16, its way lit, and dark again afterwards', JSON.stringify([pl.one, pl.lit, pl.gone]));
+    ok(/Ignition coil 1.*blue with a red stripe.*Injector 1/.test(pl.code), 'misfire on 1 shows coil and injector with their colors', pl.code.slice(0, 200));
+    if (process.env.SHOT) { await p.evaluate(() => sienna.plugs.open({ k: 'air_meter' })); await run(2); await p.screenshot({ path: process.env.SHOT + '_plug.png' }); await p.evaluate(() => sienna.plugs.open(null)); }
     await p.evaluate(() => sienna.fuses.open({ n: 42 }));
     ok(/With it the slot holds 40 A, without it 30 A/.test(await p.textContent('#body')), 'a slot that depends on the towing package says so');
     await p.click('#tab-van'); await run(.5);

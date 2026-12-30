@@ -88,7 +88,7 @@ export class UI {
     const same = k === this.tab;
     if (this.app.lab?.part && k !== 'parts' && k !== 'look') this.app.lab.close(true);
     this.tab = k;
-    if (k !== 'care') this.app.fuses?.leave();
+    if (k !== 'care') { this.app.fuses?.leave(); this.app.plugs?.leave(); }
     if (!same && k !== 'care' && (this.app.care?.code || this.app.care?.lit)) { this.duty = null; this.app.care.show(null); }
     if (k === 'care' && this.app.story) this.app.stop(true);
     if ((k === 'wrench' || k === 'engine' || k === 'factory') && this.app.story) this.app.stop(true);
@@ -280,7 +280,7 @@ export class UI {
 
   // ---- Care: fault codes and the service log ---------------------------------------------------------------------------
   care() {
-    const { care, van, shop, fuses } = this.app, slots = fuses.panel();
+    const { care, van, shop, fuses, plugs } = this.app, slots = plugs.panel() ?? fuses.panel();
     if (slots) return slots;
     if (!care.data) { care.load().then(() => { if (this.tab === 'care') this.draw(); }, () => this.toast('The fault codes did not load. Check your connection.')); return [h('p', { class: 'sub', role: 'status' }, 'Loading the fault codes')]; }
     return care.code ? this.codeCard(care.code) : this.logging ? this.logForm() : this.duty ? this.dutyCard(this.duty) : [
@@ -288,6 +288,7 @@ export class UI {
         h('input', { type: 'search', id: 'code', placeholder: 'P0301, misfire, sensor', autocapitalize: 'characters', autocomplete: 'off', spellcheck: false, 'aria-label': 'Fault code or word', value: this.cq ?? '', oninput: e => { this.cq = e.target.value; this.codes(); } }),
         h('div', { id: 'codes' }, this.codeList())),
       fuses.home(),
+      plugs.home(),
       this.dutyList(),
       h('div', { class: 'stack' }, h('h2', {}, 'Service log'),
         h('p', { class: 'sub' }, care.log.length ? `${care.log.length} ${care.log.length === 1 ? 'entry' : 'entries'}${care.odo() ? `, last reading ${care.odo().toLocaleString('en-US')} miles` : ''}.` : 'Write down what was done and when. Parts you replaced then look their own age, not the van’s.'),
@@ -350,7 +351,8 @@ export class UI {
       h('div', { class: 'stack' }, backTo('All codes', () => { care.show(null); this.draw(); }),
         h('p', { class: 'sub' }, c.code), h('h2', { id: 'codetitle', tabindex: '-1' }, c.title), h('p', {}, c.says), this.watch('code', c)),
       h('div', {}, h('h3', {}, 'What to check, easy things first'), h('ol', { class: 'steps' }, c.check.map(([t, id], i) => h('li', { class: i ? '' : 'on' }, h('button', { type: 'button', onclick: () => this.app.focus([id], { fit: 2.2 }) }, t, h('small', {}, van.get(id).name)))))),
-      h('p', { class: 'sub' }, c.wire.some(w => care.data.guess.includes(w)) ? 'The yellow line is the wire from the part to the engine computer. Both the place of its plug and its way are our estimate until your wiring manual is in.' : 'The yellow line is the wire from the part to the engine computer. Its plug stands where it belongs. The way in between is our estimate until your wiring manual is in.'),
+      this.app.plugs.card(c.wire, () => { if (this.tab === 'care' && care.code === c) this.draw(); }),
+      h('p', { class: 'sub' }, c.wire.some(w => care.data.guess.includes(w)) ? 'The yellow line is the wire from the part to the engine computer. The place of its plug and its way are our estimate, the colors and pins are not.' : 'The yellow line is the wire from the part to the engine computer. Its plug stands where it belongs. The way in between is our estimate, the colors and pins are not.'),
       h('p', { class: 'sub' }, 'From: ', s.url ? h('a', { href: s.url, target: '_blank', rel: 'noopener' }, s.name) : s.name, `, ${s.note}. A code names a circuit, not a broken part: test before you buy.`),
       h('button', { type: 'button', class: 'btn', onclick: () => { const ids = c.check.map(x => x[1]).filter(i => !/harness|ecu/.test(i)); care.show(null); this.write({ what: `${c.code}: ${c.title}`, pick: ids[0] }); } }, 'Write what you did in the log')
     ];
@@ -510,6 +512,7 @@ export class UI {
       h('div', { class: 'stack' }, backTo('All parts', () => this.app.select(null)), h('h2', { id: 'parttitle', tabindex: '-1' }, p.name), h('p', {}, p.fn ?? ''), p.note ? h('p', { class: 'sub' }, p.note) : null),
       h('div', {}, h('button', { type: 'button', class: 'btn go wide', id: 'build', style: 'margin:0', onclick: () => this.app.lab.build(p.id) }, icon('build'), 'Open 3D build'), h('p', { class: 'sub', style: 'margin-top:6px' }, 'Its pieces, how it works, and how it sits on the van.')),
       this.app.fuses.door(p.id),
+      this.app.plugs.door(p.id),
       h('div', { class: 'grid' },
         h('button', { type: 'button', class: 'btn', onclick: () => this.app.focus([p.id], { fit: 1.7 }) }, 'Go to it'),
         h('button', { type: 'button', class: 'btn', 'aria-pressed': String(this.app.solo === p.id), onclick: () => this.app.isolate(p.id) }, this.app.solo === p.id ? 'Show the rest' : 'Show only this'),

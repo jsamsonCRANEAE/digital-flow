@@ -5,7 +5,7 @@ import { h, $, backTo } from './ui.js';
 
 const PAINT = { tan: '#cba671', brown: '#83502f', red: '#cf342c', blue: '#2f62b8', yellow: '#ecc531', clear: '#f3f4f2', green: '#3c9a58' };
 const CASE = { 'dark gray': '#4b5157', gray: '#8f979d', black: '#24282b', 'brown-red': '#a8403a', 'blue-violet': '#4a3fa8', green: '#2f9a5c', 'pale green': '#c3d6c2' };      // relays, by their color in a photo of the box
-const SURE = { photo: 'Its name is from a public list for this van, and the color it has in a photo of the box fits Toyota’s catalog.', list: 'Its name is from a public list for this van. The slot fits the drawing in the owner’s manual.', older: 'Named after the same place in the boxes of the 1998 to 2000 vans.', open: 'Not settled yet. The wiring manual will tell.' };
+const SURE = { sheet: 'Its name is from a public list for this van, and the wiring sheet confirms what it does.', photo: 'Its name is from a public list for this van, and the color it has in a photo of the box fits Toyota’s catalog.', list: 'Its name is from a public list for this van. The slot fits the drawing in the owner’s manual.', older: 'Named after the same place in the boxes of the 1998 to 2000 vans.', open: 'Not settled yet. The wiring manual will tell.' };
 const DARK = new Set(['brown', 'red', 'blue', 'green']);                                  // white numbers on these
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -189,11 +189,13 @@ export class Fuses {
   }
   relayRow(r) { return h('button', { type: 'button', onclick: () => this.open({ r: r.id }) }, h('span', { class: 'frow' }, h('i', { class: 'fchip', style: `background:${CASE[r.look] ?? '#7b8288'}` }), r.name), h('small', {}, r.back ? 'on the back' : r.look ?? '')); }
   relayCard(r) {
+    if (!this.app.plugs.data) this.app.plugs.load().then(() => { if (this.at?.r === r.id) this.app.ui.draw(); }, () => {});
     const { data } = this, b = data.boxes[r.box], real = !/^(Noise|Socket|Not named)/.test(r.name), feeds = real ? [...new Set((r.c ?? []).flatMap(c => this.feeders(c)))].filter(f => f.only !== 'the towing package') : [];
     return [
       h('div', { class: 'stack' }, backTo(b.name, () => this.open({ box: r.box })), h('p', { class: 'sub' }, real ? 'Relay' : 'Gray block'), h('h2', { id: 'fusetitle', tabindex: '-1' }, r.name), h('p', {}, r.say)),
       h('dl', {}, r.look ? [h('dt', {}, 'Looks like'), h('dd', { class: 'frow' }, h('i', { class: 'fchip', style: `background:${CASE[r.look]}` }), `Square block, ${r.look}`)] : null, h('dt', {}, 'Where'), h('dd', {}, r.back ? 'On the back of the junction block, toward the engine. The block has to come out.' : b.where), h('dt', {}, 'How sure'), h('dd', {}, SURE[r.sure]),
         r.num ? [h('dt', {}, 'Toyota number'), h('dd', {}, r.num)] : null),
+      this.app.plugs.relay(r.id),
       r.num === data.same.num ? h('p', {}, `Toyota uses this same relay for many things: ${data.same.uses}. That gives you a free test. Ignition off, swap two of them. If the fault moves with the relay, the relay is bad.`) : null,
       feeds.length ? h('div', {}, h('h3', {}, 'Fuses to check first'), h('div', { class: 'list' }, feeds.slice(0, 6).map(f => this.row(f)))) : null,
       real ? h('p', {}, 'A relay is a switch worked by a coil: a thin wire from your switch wakes it, and it closes the thick wire to the thing itself. Most click when they work. Put a finger on it while somebody works the switch.') : null,
