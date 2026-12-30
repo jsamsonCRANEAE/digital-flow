@@ -88,6 +88,7 @@ export class UI {
     const same = k === this.tab;
     if (this.app.lab?.part && k !== 'parts' && k !== 'look') this.app.lab.close(true);
     this.tab = k;
+    if (k !== 'care') this.app.fuses?.leave();
     if (!same && k !== 'care' && (this.app.care?.code || this.app.care?.lit)) { this.duty = null; this.app.care.show(null); }
     if (k === 'care' && this.app.story) this.app.stop(true);
     if ((k === 'wrench' || k === 'engine' || k === 'factory') && this.app.story) this.app.stop(true);
@@ -279,12 +280,14 @@ export class UI {
 
   // ---- Care: fault codes and the service log ---------------------------------------------------------------------------
   care() {
-    const { care, van, shop } = this.app;
+    const { care, van, shop, fuses } = this.app, slots = fuses.panel();
+    if (slots) return slots;
     if (!care.data) { care.load().then(() => { if (this.tab === 'care') this.draw(); }, () => this.toast('The fault codes did not load. Check your connection.')); return [h('p', { class: 'sub', role: 'status' }, 'Loading the fault codes')]; }
     return care.code ? this.codeCard(care.code) : this.logging ? this.logForm() : this.duty ? this.dutyCard(this.duty) : [
       h('div', { class: 'stack' }, h('h2', {}, 'Warning light on?'), h('p', {}, 'Type the code from your code reader. The parts it can mean light up, and so does their wire.'),
         h('input', { type: 'search', id: 'code', placeholder: 'P0301, misfire, sensor', autocapitalize: 'characters', autocomplete: 'off', spellcheck: false, 'aria-label': 'Fault code or word', value: this.cq ?? '', oninput: e => { this.cq = e.target.value; this.codes(); } }),
         h('div', { id: 'codes' }, this.codeList())),
+      fuses.home(),
       this.dutyList(),
       h('div', { class: 'stack' }, h('h2', {}, 'Service log'),
         h('p', { class: 'sub' }, care.log.length ? `${care.log.length} ${care.log.length === 1 ? 'entry' : 'entries'}${care.odo() ? `, last reading ${care.odo().toLocaleString('en-US')} miles` : ''}.` : 'Write down what was done and when. Parts you replaced then look their own age, not the van’s.'),
@@ -506,6 +509,7 @@ export class UI {
     return [
       h('div', { class: 'stack' }, backTo('All parts', () => this.app.select(null)), h('h2', { id: 'parttitle', tabindex: '-1' }, p.name), h('p', {}, p.fn ?? ''), p.note ? h('p', { class: 'sub' }, p.note) : null),
       h('div', {}, h('button', { type: 'button', class: 'btn go wide', id: 'build', style: 'margin:0', onclick: () => this.app.lab.build(p.id) }, icon('build'), 'Open 3D build'), h('p', { class: 'sub', style: 'margin-top:6px' }, 'Its pieces, how it works, and how it sits on the van.')),
+      this.app.fuses.door(p.id),
       h('div', { class: 'grid' },
         h('button', { type: 'button', class: 'btn', onclick: () => this.app.focus([p.id], { fit: 1.7 }) }, 'Go to it'),
         h('button', { type: 'button', class: 'btn', 'aria-pressed': String(this.app.solo === p.id), onclick: () => this.app.isolate(p.id) }, this.app.solo === p.id ? 'Show the rest' : 'Show only this'),

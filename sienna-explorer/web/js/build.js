@@ -15,7 +15,7 @@ export const builder = {
   // ---- opening and closing ------------------------------------------------------------------------------------------
   // The book of pieces, the pivots and the mechanisms come once, when the first part is opened
   library() {
-    return this.lib ??= Promise.all([fetchBytes([['pieces.json', 0], ['joints.json', 0]], () => {}), import('./works.js'), this.app.care.load()]).then(([[a, b], w]) => { this.book = read(a); this.J = read(b); this.works = w.WORKS; this.stage(); }).catch(e => { this.lib = null; throw e; });
+    return this.lib ??= Promise.all([fetchBytes([['pieces.json', 0], ['joints.json', 0]], () => {}), import('./works.js'), this.app.care.load(), this.app.fuses.load()]).then(([[a, b], w]) => { this.book = read(a); this.J = read(b); this.works = w.WORKS; this.stage(); }).catch(e => { this.lib = null; throw e; });
   },
   async build(id, tab = 'pieces') {
     const { app } = this, { ui } = app, part = app.van.get(id);
@@ -168,6 +168,7 @@ export const builder = {
     this.has = k => this.app.van.parts.has(k);
     const J = this.J, two = k => this.app.van.parts.has(k) ? k : this.app.van.parts.has(`${k}_${side > 0 ? 'r' : 'l'}`) ? `${k}_${side > 0 ? 'r' : 'l'}` : k;
     s.J = J; s.two = two; s.van = this.app.van; s.lab = this; s.calm = calm;
+    w.setup?.(s);
     const val = x => typeof x === 'function' ? x(s, J, rig) : x ?? [];
     for (const k of val(w.solid)) rig.add(two(k));
     for (const k of val(w.split)) rig.add(two(k), 'solid', true);

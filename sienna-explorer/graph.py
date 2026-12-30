@@ -66,13 +66,14 @@ py = lambda f, *a: [PY, '-B', f, *a]
 step('skin', py('blender/skin.py'), ['data/body_shape.json'], gives=['blender/cache/skin/*'], py='blender/skin.py', cores=2)
 step('bench', py('blender/engine_van.py'), ['blender/lab/*.py', 'data/engine/in_van.json'], ['blender/cache/engine_van.thin', 'blender/cache/engine_pieces/*'], 'blender/engine_van.py', cores=4)
 for m in MODS:
-    step(f'part {m}', py('blender/mesh_parts.py', m), [*pulls(f'blender/{m}.py'), 'data/measurements.json', *(['blender/cache/skin/*'] if m in ('body', 'interior') else []), *(['blender/cache/engine_van.thin'] if any('engine_van.py' in f for f in pulls(f'blender/{m}.py')) else [])],
+    step(f'part {m}', py('blender/mesh_parts.py', m), [*pulls(f'blender/{m}.py'), 'data/measurements.json', *(['data/fuses.json'] if m in ('bay', 'interior') else []), *(['blender/cache/skin/*'] if m in ('body', 'interior') else []), *(['blender/cache/engine_van.thin'] if any('engine_van.py' in f for f in pulls(f'blender/{m}.py')) else [])],
          [f'blender/cache/{m}.pkl'], 'blender/mesh_parts.py')
 PKL = [f'blender/cache/{m}.pkl' for m in MODS]
 step('fit', py('blender/meets.py'), PKL, py='blender/meets.py', words=True, check=True)
 step('van', py('blender/export_web.py'), [*PKL, 'blender/front.py'], [*(f'blender/cache/{n}.raw.glb' for n in ('van', 'lift', 'tools')), 'web/assets/parts.json'], 'blender/export_web.py')
 step('service', py('blender/service.py'), ['blender/views.json', *PKL], ['web/assets/service.json'], 'blender/service.py', True, cores=4)
 step('wires', py('blender/wires.py'), ['data/codes.json', 'web/assets/parts.json', 'web/assets/service.json'], ['web/assets/codes.json'], 'blender/wires.py', True)
+step('fuse map', py('blender/fusemap.py'), ['data/fuses.json'], ['web/assets/fuses.json'], 'blender/fusemap.py')
 step('specs', py('blender/specs.py'), [*PKL, 'data/engine/in_van.json', 'web/assets/service.json', 'blender/cache/engine_pieces/*'], ['web/assets/specs.json'], 'blender/specs.py')
 step('pack', py('blender/pack.py', 'van', 'lift', 'tools'), [f'blender/cache/{n}.raw.glb' for n in ('van', 'lift', 'tools')] + ['data/body_shape.json', 'blender/cache/skin/*'], [f'web/assets/{n}.json' for n in ('van', 'lift', 'tools')], 'blender/pack.py')
 step('pieces', py('blender/pieces.py'), [*PKL, 'data/pieces.txt', 'data/engine/in_van.json', 'web/assets/lab.json'], ['web/assets/pieces.json'], 'blender/pieces.py', cores=4)
@@ -91,7 +92,7 @@ TWIN = [f'unreal/SiennaTwin/{f}' for f in ('BUILD_TWIN.bat', 'README.md', '*.upr
 step('zip', py('unreal/package.py'), [*TWIN, f'{IMPORT}/*', f'{IMPORT}/Sounds/*'], ['blender/cache/SiennaTwin.zip'], 'unreal/package.py')
 
 PAGE = ['web/index.html', 'web/style.css', 'web/js/*.js', 'web/js/works/*.js', 'web/assets/*', 'web/clips/*', 'tests/viewer.test.js']
-for g in 'desktop panels engine pieces works factory care film phone'.split():
+for g in 'desktop panels engine pieces works factory care fuses film phone'.split():
     step(f'page {g}', ['node', 'tests/viewer.test.js', g], PAGE, check=True, cores=2, needs='node')
 SCRIPTS = ['unreal/SiennaTwin/Content/Python/*.py', f'{IMPORT}/*', 'tests/fake_unreal.py', 'tests/unreal_names.json']
 for t, args, n in (('test_unreal', 'import moves', 1), ('test_play', 'shop walk', 1), ('test_visit', 'clock level', 1)):
@@ -105,6 +106,7 @@ step('torques', py('tests/test_torque.py'), ['web/assets/service.json', 'web/ass
 step('boxes', py('tests/test_boxes.py'), [*{f for m in MODS for f in pulls(f'blender/{m}.py')}, 'data/engine/in_van.json', 'data/boxes.json', 'web/assets/numbers.json'], py='tests/test_boxes.py', cores=2, check=True)
 step('hood', py('tests/test_hood.py'), ['blender/cache/body.pkl'], py='tests/test_hood.py', check=True)
 step('holes', py('tests/test_holes.py'), ['blender/cache/body.pkl'], py='tests/test_holes.py', check=True)
+step('fuse rules', py('tests/test_fuses.py'), ['data/fuses.json', 'web/assets/fuses.json', 'web/assets/parts.json', *PKL], py='tests/test_fuses.py', check=True)
 step('order of work', py('tests/test_order.py'), ['web/assets/service.json'], py='tests/test_order.py', check=True)
 step('surface', ['node', 'tests/surface.test.js'], ['web/js/*.js', 'blender/surface.py', 'tests/surface.test.js', 'unreal/SiennaTwin/Content/Python/twin_look.py'], check=True, needs='DXC')
 step('reach', py('tests/reach.py'), [f'{IMPORT}/van.glb', f'{IMPORT}/twin.json'], py='tests/reach.py', check=True, slow=True, cores=2)

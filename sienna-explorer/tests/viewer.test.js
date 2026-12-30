@@ -1,5 +1,5 @@
-// Drives the viewer the way a person would. Run: node tests/viewer.test.js [desktop | panels | engine | pieces | works | factory | care | film | phone]   (needs Playwright with Chromium)
-// With no name it runs all nine, one after the other. They do not depend on each other, so they can also run side by side.
+// Drives the viewer the way a person would. Run: node tests/viewer.test.js [desktop | panels | engine | pieces | works | factory | care | fuses | film | phone]   (needs Playwright with Chromium)
+// With no name it runs all ten, one after the other. They do not depend on each other, so they can also run side by side.
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', 'web');
@@ -30,7 +30,7 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
 
   if (!only || only === 'desktop') {
     const { p, errs, run } = await open({ viewport: { width: 1200, height: 760 } });
-    ok(await p.evaluate(() => sienna.van.parts.size === 342 && !sienna.van.missing.length), 'all 342 parts load');
+    ok(await p.evaluate(() => sienna.van.parts.size === 364 && !sienna.van.missing.length), 'all 364 parts load');
     const len = await p.evaluate(() => { const b = sienna.van.box(['bumper_f', 'bumper_r']); return b.max.x - b.min.x; });
     ok(Math.abs(len - 4.93) < .01, 'overall length is within 10 mm of the published 4,930 mm', String(len));
     const ht = await p.evaluate(() => sienna.van.box(['roof_rail_l']).max.y);
@@ -447,6 +447,55 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     ok(!errs.length, 'care: no errors in the console', errs.join(' | '));
     await p.context().close();
   }
+  if (!only || only === 'fuses') {
+    const { p, errs, run } = await open({ viewport: { width: 1200, height: 760 } });
+    await p.click('#tab-care');
+    await p.getByRole('button', { name: 'Find the fuse' }).click();
+    await p.waitForSelector('#cfind');
+    const D = await p.evaluate(() => { const { fuses: F, van } = sienna, d = F.data, has = i => van.parts.has(i); return { n: d.fuses.length, slots: Object.keys(d.boxes).map(k => F.in(k).length), bad: [...Object.entries(d.circuits).filter(([, c]) => !c.parts.every(has)).map(c => c[0]), ...Object.values(d.boxes).filter(b => ![b.part, b.fuses, b.lid ?? b.part].every(has)).map(b => b.name)] }; });
+    ok(D.n === 54 && D.slots.join() === '22,9,20,1' && !D.bad.length, 'the four boxes hold their fuses, and every circuit points to parts of the van', JSON.stringify(D));
+    // the reasoning: what one fuse kills, and what it cannot have killed
+    const R = await p.evaluate(() => { const F = sienna.fuses, first = m => F.suspects(new Map(Object.entries(m))).map(q => q.f.n), names = n => [...F.dead(n)]; return {
+      wipers: first({ wipers: 'dead' }).slice(0, 3), both: first({ wipers: 'dead', turn: 'dead' })[0], cabin: first({ wipers: 'dead', gauges: 'ok', turn: 'ok' }), lamp: first({ low_l: 'dead', low_r: 'ok' }), park: first({ park: 'dead', plate: 'dead', tail: 'dead' })[0],
+      main: names(44).sort().join(), chain: F.above(24).map(f => f.n).join(), top: [52, 53, 51].every(n => F.dead(n).has('wipers')), none: first({ horn: 'ok' }).length, odd: first({ horn: 'dead', windows: 'dead' }).length > 1 }; });
+    ok(JSON.stringify(R) === JSON.stringify({ wipers: [24, 51, 53], both: 51, cabin: [24], lamp: [19], park: 29, main: 'drl,low_l,low_r', chain: '51,53,52', top: true, none: 0, odd: true }), 'the fuse that explains it comes first, one that would have killed more is ruled out', JSON.stringify(R));
+    // by hand: two marks, and the fuse is there
+    await p.fill('#cfind', 'wipers');
+    await p.locator('[data-c=wipers][data-v=dead]').click();
+    ok(/24 WIPER/.test(await p.locator('#suspects .list button').first().textContent()) && await p.locator('#suspects .list button').count() > 1, 'one mark: the wiper fuse comes first');
+    await p.fill('#cfind', 'turn');
+    ok(await p.evaluate(() => document.activeElement?.id === 'cfind' && document.activeElement.value === 'turn'), 'the cursor stays in the field while the list changes');
+    await p.locator('[data-c=turn][data-v=ok]').click();
+    ok(await p.locator('#suspects .list button').count() === 1 && await p.evaluate(() => document.activeElement?.dataset.v === 'ok'), 'turn signals still work: only one fuse is left');
+    if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '_find.png' });
+    await p.locator('#suspects .list button').click(); await run(2);
+    const C = await p.evaluate(() => ({ t: document.querySelector('#fusetitle').textContent, lit: sienna.van.get('wiper_motor').state, box: sienna.van.get('fuses_3').state, lid: sienna.van.get('coin_box').state, body: sienna.van.get('hood').state, spot: sienna.fuses.spot.children.length, up: /51 AM1/.test(document.querySelector('#body').textContent) }));
+    ok(C.t === 'WIPER, 25 A' && C.lit === 'hot' && C.box === 'solid' && C.lid === 'hidden' && C.body === 'ghost' && C.spot === 3 && C.up, 'its card: the parts it feeds glow, the lid is off, and it says what stands before it', JSON.stringify(C));
+    if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '_card.png' });
+    // the lamp marker sits on the fuse itself
+    const at = await p.evaluate(() => { const f = sienna.fuses.get(24), m = sienna.fuses.spot.children[0]; m.updateWorldMatrix(true, false); const e = m.matrixWorld.elements, c = sienna.van.root.worldToLocal(sienna.camera.position.clone().set(e[12], e[13], e[14])); return Math.hypot(c.x - f.p[0], c.y - f.p[2], c.z + f.p[1]); });
+    ok(at < .0005, 'the light stands where the fuse is', String(at));
+    // the drawing of a box: every slot can be tapped and reached with the keys
+    await p.locator('.back').click(); await run(1);
+    ok(await p.locator('.fmap [data-n]').count() === 20 && await p.locator('.fmap [data-n="24"]').getAttribute('aria-label') === '24, WIPER, 25 ampere', 'the box behind the dash shows its 20 fuses');
+    await p.locator('.fmap [data-n="28"]').focus(); await p.keyboard.press('Enter');
+    ok(await p.textContent('#fusetitle') === 'STOP, 15 A', 'a slot opens with the keyboard');
+    // a tap in the van: straight on a fuse of the side box
+    await p.evaluate(() => sienna.fuses.open({ box: 'side' })); await run(3);
+    if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '_box.png' });
+    const xy = await p.evaluate(() => { const a = sienna, f = a.fuses.get(9), v = a.van.root.localToWorld(a.camera.position.clone().set(f.p[0], f.p[2] + .0042, -f.p[1])).project(a.camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; });
+    await p.evaluate(([x, y]) => sienna.pick(x, y), xy);
+    ok(await p.textContent('#fusetitle') === 'HORN, 10 A', 'a tap on the horn’s fuse in the van opens its card', await p.textContent('#fusetitle'));
+    await p.evaluate(() => sienna.fuses.open({ n: 42 }));
+    ok(/With it the slot holds 40 A, without it 30 A/.test(await p.textContent('#body')), 'a slot that depends on the towing package says so');
+    await p.click('#tab-van'); await run(.5);
+    ok(await p.evaluate(() => !sienna.fuses.at && !sienna.fuses.spot.children.length && sienna.van.get('hood').state === 'solid' && sienna.van.get('fuse_lid_2').state === 'solid'), 'leaving the tab puts the lid back and switches the light off');
+    await p.evaluate(() => sienna.select('fuses_2', true));
+    await p.getByRole('button', { name: 'What each fuse feeds' }).click();
+    ok(await p.textContent('#fusetitle') === 'Long box beside the battery', 'the card of the fuses leads to their box');
+    ok(!errs.length, 'fuses: no errors in the console', errs.join(' | '));
+    await p.context().close();
+  }
   if (!only || only === 'film') {
     const { p, errs, run } = await open({ viewport: { width: 1200, height: 760 }, acceptDownloads: true });
     // a van with something open, lifted and off has to come back exactly like that
@@ -465,7 +514,7 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     ok(a1 === a2, 'a moment looks the same however you get there');
     const words = await p.evaluate(() => { const f = sienna.film; return f.film.at.map((a, i) => { f.seek(a + f.film.shots[i].d * .6); f.pose(f.t); f.controls(); return f.said.textContent; }); });
     ok(words.every(w => w.length > 5) && new Set(words).size === words.length, 'every shot says something, also to a screen reader', JSON.stringify(words));
-    ok(/(\d\d) of \1 match/.test(words.join()) && /342 parts/.test(words.join()), 'its numbers come from the model');
+    ok(/(\d\d) of \1 match/.test(words.join()) && /364 parts/.test(words.join()), 'its numbers come from the model');
     await p.keyboard.press('Escape');
     await p.click('#tab-wrench'); await run(.2);
     const after = await state();
@@ -655,7 +704,7 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
       }, k);
       cut.n += c.n; cut.pieces += c.pieces; cut.bad.push(...c.bad);
     }
-    ok(cut.n === 342 && !cut.bad.length, `all ${cut.n} parts come apart into ${cut.pieces} named pieces, and no surface is lost`, cut.bad.slice(0, 8).join(' | '));
+    ok(cut.n === 364 && !cut.bad.length, `all ${cut.n} parts come apart into ${cut.pieces} named pieces, and no surface is lost`, cut.bad.slice(0, 8).join(' | '));
     ok(!errs.length, 'no errors in the console', errs.join(' | '));
     await p.context().close();
   }

@@ -1,9 +1,10 @@
 """Where to stand to work on each part. Writes blender/views.json: v (direction to the camera) and open (what must stand open).
 service.py copies it into the page data. Takes about five minutes on four cores, so run it only after the geometry or the removal order changes.
+views.py hood dash ...: only these parts, all others stay as they are.
 
 For every part: throw rays from its fasteners and its surface toward 220 camera directions, against everything that is still on the van
 when the job starts, and keep the direction that sees the most without being an awkward place to stand."""
-import json, math, multiprocessing as mp, time
+import json, math, multiprocessing as mp, sys, time
 from pathlib import Path
 import numpy as np
 import bpy                                                     # noqa: F401  mathutils comes with it
@@ -138,10 +139,11 @@ def solve(k):
 
 
 if __name__ == '__main__':
-    low, out = [], {}
+    todo, now = sys.argv[1:] or list(parts), Path(__file__).parent / 'views.json'
+    low, out = [], json.loads(now.read_text()) if sys.argv[1:] else {}
     with mp.get_context('fork').Pool(3) as pool:
-        found = pool.map(solve, list(parts), chunksize=4)
-    for k, (s, d, sf, seen, opened) in zip(parts, found):
+        found = pool.map(solve, todo, chunksize=2)
+    for k, (s, d, sf, seen, opened) in zip(todo, found):
         out[k] = dict(v=[round(float(x), 2) for x in d])
         op = sorted({KEY(h) for h, c in opened.items() if c > 2} | ({'hood'} if k == 'hood' else set()))
         if op:
@@ -151,5 +153,6 @@ if __name__ == '__main__':
     for k in out:                                               # wheel nuts sit in a bowl the rays cannot see out of
         if k.startswith(('lugs_', 'cap_')):
             out[k] = dict(v=[-.30, .95 if k.endswith('r') else -.95, .10])
-    (Path(__file__).parent / 'views.json').write_text('{\n' + ',\n'.join(f'"{k}": {json.dumps(x)}' for k, x in out.items()) + '\n}\n')
+    out = {k: out[k] for k in parts if k in out}                                         # parts that are gone leave the list
+    now.write_text('{\n' + ',\n'.join(f'"{k}": {json.dumps(x)}' for k, x in out.items()) + '\n}\n')
     print('views', round(time.time() - t0), 's; hard to see:', low)

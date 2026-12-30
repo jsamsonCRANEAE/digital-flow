@@ -2,6 +2,7 @@
 from registry import *
 from hardware import *
 from cast import *
+import fusebox as FB
 from front import COL, COLD, LOWJ, SHAFT, TOE, TOWER
 import skin
 from skin import band, level
@@ -93,6 +94,8 @@ for s, n in ((1, 'right'), (-1, 'left')):
     P('quarter_trim_' + n[0], 'Rear side trim and pillar covers, ' + n, I, [(m if s > 0 else mirror(m), 'trim_tan') for m in qg], ex=(0, .52 * s, .85), fn='Panels that hide the pillars, wheel arch and wiring.')
 
 # ---- dashboard --------------------------------------------------------------------------------------------------
+unit_ = lambda v: V(*v) / np.linalg.norm(v)
+axes_ = lambda n, side=(0, 1, 0): np.column_stack([n, side, np.cross(n, side)])         # x out of the panel along n, y to the passenger side, z up the panel
 BX_, BZ_, YC = .60, .82, -.385                 # cross beam; column centre line
 sec = [(.40, .985), (.62, 1.000), (.79, .990), (.845, .955), (.850, .905), (.815, .860), (.80, .74), (.77, .655), (.66, .63), (.60, .66), (.56, .80), (.42, .90)]
 prof = outline(sec, .025)
@@ -100,10 +103,18 @@ dash = ext(prof, -.735, .735, 'xz')
 inn = ext(outline([(.44, .962), (.62, .978), (.775, .966), (.815, .945), (.818, .910), (.785, .865), (.768, .75), (.745, .685), (.67, .665), (.625, .69), (.59, .80), (.45, .905)], .02), -.72, .72, 'xz')
 under = ext([(.30, .93), (.437, .93), (.47, .925), (.63, .80), (.668, .71), (.692, .672), (.692, .58), (.30, .58)], -.705, .705, 'xz') + ext([(.30, .885), (.665, .885), (.665, .58), (.30, .58)], -.8, .8, 'xz')       # the molding is open toward the firewall
 hood_ = hull(rbox((.70, YC, 1.005), (.20, .40, .05), .022, 10), rbox((.83, YC, .990), (.05, .36, .04), .018, 10))
-dcut = [rbox((.86, YC, .940), (.14, .325, .112), .025), rbox((.79, YC, .938), (.16, .290, .100), .012), rbox((.86, .02, .865), (.13, .240, .215), .012), rbox((.78, .02, .871), (.16, .2085, .126), .006), rbox((.835, .43, .735), (.12, .40, .13), .015), rbox((.75, .43, .720), (.16, .352, .094), .010),
+dcut = [rbox((.86, YC, .940), (.14, .325, .112), .025), rbox((.79, YC, .938), (.16, .290, .100), .012), rbox((.86, .02, .865), (.13, .240, .215), .012), rbox((.78, .02, .8815), (.16, .2085, .149), .006), rbox((.835, .43, .735), (.12, .40, .13), .015), rbox((.75, .43, .720), (.16, .352, .094), .010),
         rbox((.80, YC, .740), (.26, .130, .30), .020), rbox((.815, YC + .086, .8320), (.110, .104, .104), .018)]      # instruments, radio stack, glovebox, the gap around the column, and beside it the recess the gear lever swings in
 vents = [(.848, y, .925) for y in (-.655, -.160, .200, .655)]
 dcut += [rbox(v, (.08, .115, .052), .010) for v in vents]
+CB, CB_T = V(.8027, -.592, .7650), 7.1                                                    # the small box that pulls out, and how far this part of the dash leans
+sl_ = lambda z: CB[0] + (z - CB[2]) * math.tan(math.radians(CB_T))                         # the dash's face over the knees, at height z
+SWZ = .8385                                                                               # row of switches left of the wheel
+HZ, HZ_N = V(.8042, .085, .9810), unit_((.537, 0, .843))                                    # hazard switch in the upper edge
+OUT = [V(.7955, y, .7830) for y in (-.066, -.026)]                                        # lighter and outlet
+OUT_N = V(1, 0, 0)
+dcut += [rbox((.8480, YC - .1080, .8700), (.0760, .1300, .0560), .012), rbox((.785, CB[1], CB[2]), (.12, .1205, .0745), .004), *[place(rbox((-.020, 0, 0), (.080, w, h), .001, 6), V(sl_(SWZ), y, SWZ), rot('y', CB_T)) for y, w, h in ((-.6200, .0195, .0295), (-.5830, .0315, .0315))], place(rbox((-.012, 0, 0), (.050, .0230, .0125), .0015, 6), HZ, axes_(HZ_N)), place(rbox((-.0300, 0, 0), (.0350, .0230, .0190), .0015, 6), HZ, axes_(HZ_N)),
+         *[cyl(q - OUT_N * .06, q + OUT_N * .02, .0135, n=28) for q in OUT]]
 dash = ((dash + hood_) - inn - under - U(dcut)) ^ level(.05)
 ring_ = lambda pts, plane, a, b, w=.0009: ext(off(outline(pts, .010), w) - off(outline(pts, .010), -w), a, b, plane)
 skin_ = ext(prof, -.8, .8, 'xz') - ext(off(prof, -.0022), -.8, .8, 'xz')
@@ -112,7 +123,7 @@ dash -= skin_ ^ U(ring_(quad(-.700, -.462, .675, .868), 'yz', .74, .9), ring_(qu
 tray = ext([(.235, 1.095), (.34, 1.088), (.46, 1.036), (.54, 1.031), (.54, 1.010), (.44, 1.010), (.33, 1.070), (.235, 1.078)], -.72, .72, 'xz') ^ level(.014)      # shelf up to the windshield
 slot_ = [rbox((.500, s * .27, 1.02), (.030, .42, .06), .012) for s in (-1, 1)]
 dash += tray - U(slot_) + rbox((.4545, 0, 1.002), (.004, 1.40, .036), .0015, 6)
-dash += U([rbox((.757, s * .655, .642), (.004, .050, .040), .0015, 6) for s in (-1, 1)], [ext([(.665, .652), (.690, .640), (.770, .660), (.805, .760), (.782, .760), (.752, .690)], y - .0013, y + .0013, 'xz') for y in (-.62, .19, .66)])
+dash += U([rbox((.757, s * .655, .642), (.004, .050, .040), .0015, 6) for s in (-1, 1)], [ext([(.665, .652), (.690, .640), (.770, .660), (.805, .760), (.782, .760), (.752, .690)], y - .0013, y + .0013, 'xz') for y in (-.662, .19, .66)])
 LID = outline(quad(.592, .746, .262, .612), .010)                                       # the lid over the passenger airbag belongs to the airbag: Toyota draws it on the module (73970-08010)
 lid_ = dash ^ ext(off(LID, -.0008), .950, 1.06, 'xy')
 dash -= ext(LID, .950, 1.06, 'xy')
@@ -140,14 +151,15 @@ cl_ = [(U(rbox((.795, YC, .940), (.012, .325, .112), .004) - rbox((.806, YC, .94
        (U([hull(rbox((.8025, y, .938), (.002, .004, .004), .0008, 6), rbox((.8025, y - math.cos(.55) * r * .75, .938 - math.sin(.55) * r * .75), (.002, .0016, .0016), .0005, 6)) for y, r in dials]), 'orange'), (U([turn([(0, 0), (.0062, 0), (.0056, .0048), (0, .0052)], (.7995, y, .938), (1, 0, 0), 16) for y, r in dials]), 'plastic'),
        (U(rbox((.778, YC, .936), (.026, .282, .086), .008), [rbox((.7655, YC + y, .945), (.012, .060, .034), .003, 6) for y in (-.085, .085)], [turn([(0, 0), (.0070, 0), (.0070, .003), (0, .003)], (.765, YC + y, .912), (-1, 0, 0), 12) for y in (-.11, -.05, 0, .05, .11)]), 'white')]
 N('cluster', 'Instrument cluster', cl_, (-.05, 0, 1.24), tol=.0003, n=2550, fn='Speed, engine speed, fuel and temperature.', note='Dial layout is a stand-in.')
+down_ = lambda g, z: [(q[0].translate([0, 0, z]), *q[1:]) for q in g]
 rad = [(rbox((.812, .02, .905), (.05, .205, .052), .004), 'black'), (rbox((.8385, .02, .918), (.003, .115, .018), .001), 'screen'), (U([cyl((.838, .02 + s * .078, .905), (.853, .02 + s * .078, .905), .0125, n=20) for s in (-1, 1)] + [rbox((.839, .02 - .05 + i * .02, .892), (.006, .015, .008), .0015, 6) for i in range(6)]), 'plastic')]
-N('radio', 'Radio', rad, (.12, 0, 1.22), tol=0, fn='Audio head unit.')
+N('radio', 'Radio', down_(rad, -.037), (.12, 0, 1.10), tol=0, fn='Audio head unit.', note='Its place under the climate controls is from the dash drawing in Toyota’s 2003 owner’s manual. Its face is a stand-in.')
 KN = (-.066, 0, .066)
 dial_ = knurl(turn([(0, 0), (.0190, 0), (.0190, .0030), (.0162, .0045), (.0150, .0170), (.0138, .0180), (0, .0180)], n=28), (0, 0, .005), (0, 0, 1), .0160, .02, 14, .0009) + hull(rbox((0, 0, .012), (.0052, .029, .012), .0015, 6), rbox((0, 0, .0185), (.0040, .027, .003), .001, 6))
 hv = [(U(rbox((.834, .02, .838), (.007, .205, .056), .003), rbox((.8075, .02, .838), (.050, .196, .050), .003) - U([box((.79, .02 + y, .838), (.03, .040, .038)) for y in KN]), [cyl((.784, .02 + y, .838), (.834, .02 + y, .838), .0040, n=10) for y in KN], [box((.789, .02 + s * .060, .8106), (.012, .020, .0056)) for s in (-1, 1)]), 'black'),
          (U([place(dial_, (.8375, .02 + y, .838), np.column_stack([(0, math.cos(a), math.sin(a)), (0, -math.sin(a), math.cos(a)), (1, 0, 0)])) for y, a in zip(KN, (.6, -.2, 1.2))], [rbox((.8385, .02 + y, z), (.006, .018, .0085), .0015, 6) for y in (-.033, .033) for z in (.822, .854)]), 'plastic', 1100),
          (U([box((.8376, .02 + y + math.sin(q) * .0225, .838 + math.cos(q) * .0225), (.0008, .0011, .0042), rot('x', -math.degrees(q))) for y in KN for q in np.linspace(-2.1, 2.1, 9)], [place(box((0, .0105, .0202), (.0011, .0060, .0008)), (.8375, .02 + y, .838), np.column_stack([(0, math.cos(a), math.sin(a)), (0, -math.sin(a), math.cos(a)), (1, 0, 0)])) for y, a in zip(KN, (.6, -.2, 1.2))], [box((.8416, .02 + y, z), (.0006, .0070, .0016)) for y in (-.033, .033) for z in (.822, .854)]), 'dial')]
-N('climate', 'Climate controls', hv, (.12, 0, 1.10), tol=.0002, fn='Temperature, fan speed and vent selection.', seats={0: [(.8375, .02 + s * .096, z) for s in (-1, 1) for z in (.8185, .8575)]})
+N('climate', 'Climate controls', down_(hv, .092), (.12, 0, 1.22), tol=.0002, fn='Temperature, fan speed and vent selection.', note='Its place above the radio is from the dash drawing in Toyota’s 2003 owner’s manual. Its face is a stand-in: the real one has a wide panel with keys.', seats={0: [(.8375, .02 + s * .096, z + .092) for s in (-1, 1) for z in (.8185, .8575)]})
 
 door_ = hull(rbox((.838, .43, .742), (.020, .385, .104), .008, 8), rbox((.8425, .43, .742), (.016, .360, .080), .008, 8))
 door_ -= U(ring_(quad(.254, .606, .700, .784), 'yz', .8485, .86, .0008), rbox((.850, .43, .772), (.020, .092, .026), .006), ext(outline(quad(.262, .598, .702, .782), .008), .82, .8310, 'yz'))
@@ -256,7 +268,7 @@ col = U(turn([(0, -.115), (.0068, -.115), (.0068, -.058), (.0058, -.057), (.0058
 spool = turn([(.0245, -.0905), (.0435, -.0905), (.0435, -.0825), (.0410, -.0795), (.0270, -.0795), (.0245, -.0815)], n=36) + turn([(.0, -.125), (.040, -.125), (.040, -.0895), (.012, -.0895), (.012, -.100), (0, -.100)], n=28)          # coiled ribbon cable for the airbag, on the switch body
 shr = join(sbox((0, -.006, -.116), (.112, .086, .066), .020), sbox((0, -.005, -.160), (.084, .080, .116), .018), scyl((.034, -.020, -.150), (.066, -.024, -.126), .0215, e=.004), sbox((0, -.042, -.165), (.046, .014, .080), .006), k=.022)
 shr = lite(cast(shr, h=.0032, tol=.0004), 800) - hull(rbox((0, -.006, -.116), (.104, .078, .060), .016), rbox((0, -.006, -.150), (.096, .074, .02), .014)) - hull(rbox((0, -.005, -.150), (.076, .072, .04), .014), rbox((0, -.005, -.245), (.076, .072, .04), .014)) - cyl((0, 0, -.12), (0, 0, -.06), .0455, n=40)
-shr = shr - box((0, -.006, -.15), (.2, .0011, .2)) - U([cyl((x, -.06, z), (x, -.041, z), .0045, n=16) for x, z in ((-.013, -.190), (.013, -.190), (0, -.140))]) - cyl((.034, -.020, -.150), (.080, -.0258, -.1155), .0172, n=28) - hull(cyl((.02, .003, -.146), (.08, .006, -.146), .0085, n=12), cyl((.02, .003, -.156), (.08, .006, -.156), .0085, n=12))
+shr = shr - box((0, -.006, -.15), (.2, .0011, .2)) - U([cyl((.0445, .0043, -.1108), (.0660, .0052, -.1062), .0158, .0108, n=20), cyl((-.0445, .0050, -.1090), (-.0670, .0112, -.0935), .0164, .0112, n=20)]) - U([cyl((x, -.06, z), (x, -.041, z), .0045, n=16) for x, z in ((-.013, -.190), (.013, -.190), (0, -.140))]) - cyl((.034, -.020, -.150), (.080, -.0258, -.1155), .0172, n=28) - hull(cyl((.02, .003, -.146), (.08, .006, -.146), .0085, n=12), cyl((.02, .003, -.156), (.08, .006, -.156), .0085, n=12))
 kd = V(.066, -.024, -.126) - V(.034, -.020, -.150)
 lock = U(cyl((.012, -.0175, -.1665), (.066, -.024, -.126), .0162, n=28), rbox((.010, -.012, -.170), (.050, .034, .034), .008))
 bez = turn([(.0085, 0), (.0168, 0), (.0168, .0015), (.0140, .0040), (.0085, .0040)], (.066, -.024, -.126), kd, 28) - place(box((0, 0, 0), (.002, .010, .02)), (.066, -.024, -.126), frame(kd))
@@ -266,9 +278,14 @@ barrel = turn([(0, 0), (.0088, 0), (.0088, .0028), (0, .0028)], (.066, -.024, -.
 def stk(s, e):
     """Switch stalk: rubber gaiter, tapered arm, and a twist knob with grip rings and a push cap."""
     a, b = V(s * .040, .004, -.112), V(*e)
-    d = (b - V(s * .100, .008, -.095)) / np.linalg.norm(b - V(s * .100, .008, -.095))
+    q = [(-.062, .010, -.095), (-.100, .017, -.069)] if s < 0 else [(.062, .005, -.106), (.100, .008, -.095)]      # the left one bends toward the driver, clear of the dash
+    d = (b - V(*q[1])) / np.linalg.norm(b - V(*q[1]))
     k = turn([(0, 0), (.0070, 0), (.0104, .004), (.0104, .0085), (.0090, .0095), (.0090, .0115), (.0104, .0125), (.0104, .027), (.0088, .029), (.0088, .0315), (0, .0325)], b - d * .032, d, 16)
-    return U(pipe([a, (s * .062, .005, -.106), (s * .100, .008, -.095), b - d * .030], [.0085, .0066, .0056, .0070], 10, 3), k, bellows(a + V(s * .008, 0, 0), a + V(s * .024, .001, .004), .0140, .0085, 1, n=14))
+    arm = U(pipe([a, *q, b - d * .030], [.0085, .0066, .0056, .0070], 10, 3), k, bellows(a + V(s * .008, 0, 0), a + V(s * .024, .001 if s > 0 else .006, .004 if s > 0 else .016), .0140, .0085, 1, n=14), rbox((s * .0446, .004 if s < 0 else .0115, -.1210), (.0090, .032 if s < 0 else .0235, .0215), .0015, 6))
+    return arm - cyl((0, 0, -.13), (0, 0, -.08), .0440, n=48)
+
+
+stalk_ = lambda s: (lambda q: ([(W(stk(s, (-.178, .022, -.036) if s < 0 else (.170, .0084, -.0645))), 'black')] + [(W(q[0]), 'white'), (W(q[1]), 'loom')]))(plug((-.0400, .010, -.1320), (0, 0, -1), (0, 1, 0), .014, .0085, .013, 4) if s < 0 else plug((.0430, .0220, -.1190), (0, 1, 0), (0, 0, 1), .0080, .0080, .0050, 2))
 
 
 ear_ = lambda s: rbox((.635, YC + s * .058, .783), (.003, .050, .082), .0014, 6) - U([cyl((.62, YC + s * .063, z), (.65, YC + s * .063, z), .0036, n=12) for z in (.762, .806)])
@@ -277,8 +294,13 @@ brk = U([cheek.translate([0, YC + s * .034, 0]) + ear_(s) for s in (-1, 1)], rbo
 tilt = [(U(cyl((-.046, -.030, -.190), (-.030, -.030, -.190), .0085, n=18), pipe([(-.048, -.030, -.190), (-.052, -.044, -.178), (-.056, -.060, -.158), (-.060, -.074, -.138)], [.0042, .0042, .0036], 8, 3)), 'steel'), (hull(ball((-.0575, -.0645, -.152), .0055, 10), rbox((-.0615, -.079, -.131), (.011, .008, .016), .0036, 6)), 'black')]
 cn = [plug((x, -.046, -.305), (0, -.5462, .8376), (1, 0, 0), .018, .012, .015, 3) for x in (-.015, .015)]
 lug = hull(rbox((0, -.0420, -.303), (.056, .010, .0045), .002, 6), rbox((0, -.020, -.300), (.030, .010, .006), .002, 6))
-N('column', 'Steering column', tol=.0009, n=3200, geo=[(U(W(col), W(barrel)), 'steel'), (U(brk, W(U(lock, lug))), 'dark_steel'), (W(shr), 'trim_dark', 1250), (W(stk(-1, (-.185, .025, -.054))), 'black'), (W(stk(1, (.170, .0084, -.0645))), 'black'), (W(U(spool, bez)), 'black'), (W(tilt[0][0]), 'steel'), (W(tilt[1][0]), 'black'), (W(U(cn[0][0], cn[1][0])), 'white'), (W(U(cn[0][1], cn[1][1])), 'loom')], ex=(.08, -.05, 1.16),
-  fn='Collapses in a crash. Carries the ignition, turn signal and wiper switches.', seats={0: [(.6365, YC + s * .063, z) for s in (-1, 1) for z in (.762, .806)], 1: [arc_((x, -.046 - .5462 * .0135, -.305 + .8376 * .0135)) for x in (-.008, .021)]})
+N('column', 'Steering column', tol=.0009, n=3200, geo=[(U(W(col), W(barrel)), 'steel'), (U(brk, W(U(lock, lug))), 'dark_steel'), (W(shr), 'trim_dark', 1250), (W(U(spool, bez)), 'black'), (W(tilt[0][0]), 'steel'), (W(tilt[1][0]), 'black'), (W(U(cn[0][0], cn[1][0])), 'white'), (W(U(cn[0][1], cn[1][1])), 'loom')], ex=(.08, -.05, 1.16),
+  fn='Collapses in a crash. Carries the key lock and the switches for lights and wipers.', seats={0: [(.6365, YC + s * .063, z) for s in (-1, 1) for z in (.762, .806)], 1: [arc_((x, -.046 - .5462 * .0135, -.305 + .8376 * .0135)) for x in (-.008, .021)]})
+N('stalk_light', 'Light and turn signal stalk', stalk_(-1), (.02, -.30, 1.10), tol=.0006, n=900, fn='Headlights, high beams, turn signals and, where fitted, fog lights.', note='After Toyota’s drawing (84140) of the switch on its side of the column. Size by eye.', src='est', seats={0: [arc_((-.0460, -.0165, -.1100)), arc_((-.0460, .0235, -.1100))], 1: [arc_((-.0400, .0180, -.1400))]})
+N('stalk_wiper', 'Wiper and washer stalk', stalk_(1), (.02, .22, 1.10), tol=.0006, n=900, fn='Speeds of the front wipers, the washer, and the rear wiper on the knob.', note='After Toyota’s drawing (84652) of the switch on its side of the column. Size by eye.', src='est', seats={0: [arc_((.0460, -.0165, -.1100)), arc_((.0460, .0235, -.1100))], 1: [arc_((.0430, .0260, -.1190))]})
+ig = plug((-.0292, -.0090, -.1860), (0, 0, -1), (1, 0, 0), .020, .009, .013, 5)
+N('ignition_switch', 'Ignition switch', [(W(U(cyl((-.0360, -.0120, -.1700), (-.0240, -.0120, -.1700), .0140, n=32), rbox((-.0305, -.0120, -.1760), (.0100, .0240, .0220), .002, 6), [rbox((-.0265, -.0120 + e * .0150, -.1700), (.0040, .0080, .0100), .0015, 6) for e in (-1, 1)])), 'white'), (W(cyl((-.0366, -.0120, -.1700), (-.0352, -.0120, -.1700), .0060, n=24)), 'black'), (W(ig[0]), 'white'), (W(ig[1]), 'loom')], (.02, -.22, .98), tol=.0004, n=1300,
+  fn='The key turns it. It wakes the van in steps: accessories, on, start.', note='A round white switch on the end of the key lock, as on Toyota’s part (84450-12200). Size by eye.', src='est', seats={0: [arc_((-.0286, -.0120 + e * .0170, -.1700)) for e in (-1, 1)], 1: [arc_((-.0305, -.0040, -.1960))]})
 lev = pipe([(.026, .004, -.160), (.040, .027, -.142), (.060, .036, -.124), (.105, .024, -.104), (.150, -.018, -.092), (.200, -.058, -.066)], [.0085, .0080, .0070, .0065], 14, 5)
 kd_ = V(.0560, -.0260, .0275) / np.linalg.norm((.0560, -.0260, .0275))
 kw_ = np.cross((0, 0, 1), kd_) / np.linalg.norm(np.cross((0, 0, 1), kd_))
@@ -332,7 +354,7 @@ BP, GP = V(.480, -.450, .878), V(.395, -.300, .768)                  # brake and
 bw = ext(outline([(.3435, .735), (.3435, .915), (.42, .915), (.495, .900), (.503, .880), (.495, .860), (.474, .852), (.466, .802), (.444, .784), (.39, .772)], .010), -.0015, .0015, 'xz') - cyl((.4285, -.1, .8315), (.4285, .1, .8315), .026, n=28) - rbox((.385, 0, .893), (.050, .1, .018), .008)
 bf = ext(outline([(BP[1] + y, z) for y, z in ((-.064, .735), (-.064, .768), (-.040, .790), (-.040, .872), (-.064, .884), (-.064, .912), (.064, .912), (.064, .884), (.040, .872), (.040, .790), (.064, .768), (.064, .735), (.032, .735), (.022, .752), (-.022, .752), (-.032, .735))], .006), .3435, .3465, 'yz') - cyl((.33, BP[1], .795), (.36, BP[1], .795), .026, n=28) - U([cyl((.33, BP[1] + y, z), (.36, BP[1] + y, z), .0036, n=12) for y in (-.050, .050) for z in (.752, .897)])
 bk = U([bw.translate([0, BP[1] + s * .024, 0]) for s in (-1, 1)], bf, rbox((.455, BP[1], .9085), (.05, .050, .003), .0014, 6), cyl(BP - V(0, .030, 0), BP + V(0, .031, 0), .0050, n=14), nut(BP + V(0, .0255, 0), (0, 1, 0), .012), bolt(BP - V(0, .0255, 0), (0, -1, 0), .012),
-       ext(outline([(.480, .894), (.500, .892), (.541, .850), (.541, .822), (.534, .822), (.512, .852), (.480, .866)], .004), BP[1] - .0255, BP[1] - .0225, 'xz'), rbox((.5395, BP[1] - .008, .834), (.003, .034, .026), .0014, 6), rbox((.3595, BP[1], .9135), (.032, .050, .003), .0014, 6))
+       ext(outline([(.480, .894), (.500, .892), (.541, .850), (.541, .822), (.534, .822), (.512, .852), (.480, .866)], .004), BP[1] - .0255, BP[1] - .0225, 'xz'), rbox((.5395, BP[1] - .008, .834), (.003, .034, .026), .0014, 6) - cyl((.53, BP[1] - .004, .834), (.55, BP[1] - .004, .834), .0053, n=20), rbox((.3595, BP[1], .9135), (.032, .050, .003), .0014, 6))
 AP = [(.480, -.450, .878), (.489, -.450, .835), (.499, -.450, .790), (.511, -.450, .725), (.521, -.440, .660), (.528, -.418, .605), (.534, -.402, .568)]
 ped = U([hull(rbox(p, (w, .0075, .016), .0028, 6), rbox(q, (w, .0075, .016), .0028, 6)) for p, q, w in zip(AP[:-1], AP[1:], (.026, .028, .026, .023, .021, .020))], cyl(BP - V(0, .020, 0), BP + V(0, .020, 0), .0110, n=24))
 def tread(c, w, h, n, R, nar=0.):
@@ -352,8 +374,10 @@ gpad = U(rbox((.555, -.245, .545), (.008, .048, .112), .0035, 8, R=Rp), hull(rbo
 ys = BP[1] - .004
 stop_ = (U(cyl((.519, ys, .834), (.553, ys, .834), .0050, n=14), cyl((.533, ys, .834), (.538, ys, .834), .0095, n=6), cyl((.541, ys, .834), (.546, ys, .834), .0095, n=6)), U(cyl((.5005, ys, .834), (.520, ys, .834), .0030, n=10), cyl((.546, ys, .834), (.560, ys, .834), .0100, n=18)), plug((.559, ys, .834), (.3, 0, 1), (1, 0, 0), .012, .010, .016))      # stop lamp switch with its lock nuts
 cb = U(turn([(0, 0), (.0125, 0), (.0125, .003), (.0085, .004), (.0085, .013), (.0045, .016), (0, .016)], (.3440, -.3435, .847), (1, 0, 0), 20))
-N('pedals', 'Pedals', [(U(bk, gb), 'dark_steel'), (U(ped, rbox((.541, -.388, .553), (.004, .078, .046), .0018, 6, R=Rp)), 'dark_steel'), (rod_, 'steel'), (spr, 'steel'), (U(ga, cyl((.355, -.3435, .847), (.374, -.344, .849), .0014, n=8)), 'steel'), (stop_[0], 'dark_steel'), (U(stop_[1], stop_[2][0]), 'white'), (stop_[2][1], 'loom'), (tread((.541, -.388, .553), .095, .054, 5, Rp, .010), 'rubber'), (U(tread(V(.555, -.245, .545) + Rp @ V(.001, 0, 0), .050, .115, 9, Rp)), 'rubber'), (gpad, 'black'), (cb, 'black')],
+N('pedals', 'Pedals', [(U(bk, gb), 'dark_steel'), (U(ped, rbox((.541, -.388, .553), (.004, .078, .046), .0018, 6, R=Rp)), 'dark_steel'), (rod_, 'steel'), (spr, 'steel'), (U(ga, cyl((.355, -.3435, .847), (.374, -.344, .849), .0014, n=8)), 'steel'), (tread((.541, -.388, .553), .095, .054, 5, Rp, .010), 'rubber'), (U(tread(V(.555, -.245, .545) + Rp @ V(.001, 0, 0), .050, .115, 9, Rp)), 'rubber'), (gpad, 'black'), (cb, 'black')],
   (.02, -.05, .98), tol=.0009, n=3250, fn='Accelerator and brake. The parking brake has a pedal of its own, further left.', seats={0: [(.3465, BP[1] - .050, .897), (.3465, BP[1] + .050, .897), (.3465, -.351, .752), (.3465, -.243, .780)]})
+N('stop_switch', 'Stop light switch', [(stop_[0], 'steel'), (cyl((.5005, ys, .834), (.520, ys, .834), .0030, n=10), 'white'), (cyl((.546, ys, .834), (.5600, ys, .834), .0100, n=28), 'steel'), (stop_[2][0], 'blue'), (stop_[2][1], 'loom')], (.12, -.10, 1.02), tol=.0002, n=1100, src='est',
+  fn='As soon as the pedal leaves its plunger, the brake lights come on, and the shift lock and the cruise control hear of it.', note='After photos of Toyota’s part (84340-06010): a steel can with a threaded neck and a blue plug. Drawn shorter than it is, to pass the cross beam.', seats={0: [(.5400, ys, .8420)], 1: [(.5590, ys, .8460)]})
 # parking brake pedal (Toyota 46200-08020): a pressed bracket on the firewall, the pedal's arm on its pivot, and a toothed sector that holds it. The cable hangs in front of the pivot, so pressing the pad pulls it up
 QP, QY = V(.4520, 0, .8000), -.6550
 qdisc = lambda r, y0, y1, n=28: cyl((QP[0], y0, QP[2]), (QP[0], y1, QP[2]), r, n=n)
@@ -531,6 +555,65 @@ clip_ = U(rbox((1.107, .1435, 1.5440), (.020, .026, .0070), .0025, 6), hull(rbox
 at_ = lambda m: place(m, vpos, Vr)
 N('visors', 'Sun visors', [(both(at_(vis)), 'cloth_light'), (both(U(at_(arm_v), piv_, clip_)), 'black'), (both(at_(van_)), 'trim_tan'), (both(at_(rbox((.010, -.010, -.0092), (.059, .119, .0020), .0008, 6))), 'mirror')], (-.05, 0, 2.3), n=1250, fn='Fold down against low sun.',
   seats={0: [(1.107 + d, s * .4835 if d else s * .4835, 1.5405) for s in (-1, 1) for d in (-.0185, .0185)]})
+
+
+qsw = plug((.3860, QY - .0310, .8790), (0, 0, 1), (0, 1, 0), .012, .009, .012, 1)
+N('parking_switch', 'Parking brake switch', [(U(rbox((.3900, QY - .0310, .8650), (.0260, .0135, .0260), .0015, 6), rbox((.4080, QY - .0310, .8580), (.0100, .0110, .0110), .0015, 6)), 'black'), (cyl((.4120, QY - .0310, .8580), (.4210, QY - .0310, .8580), .0024, n=12), 'white'), (qsw[0], 'black'), (qsw[1], 'loom')], (.02, -.16, 1.02), tol=.0002, n=500, src='est',
+  fn='Lights the red brake lamp in the dash as long as the pedal is down.', note='Shape after Toyota’s part (84550-16060). Where on the bracket it sits is estimated.', seats={0: [(.3950, QY - .0380, .8640)], 1: [(.3860, QY - .0310, .8890)]})
+
+# ---- fuses and switches in the dash --------------------------------------------------------------------------------------------
+# Left to right as the instrument panel drawings in Toyota's 2003 owner's manual (pages 2 and 3) show them. The dash of the model is simpler than the real one, so their places are good to a few centimeters.
+JB = FB.DASH
+jy0, jy1, jz0, jz1 = (JB.at(50, 0)[1], JB.at(1130, 0)[1], JB.at(0, 960)[2], JB.at(0, 0)[2])
+jf = FB.fill(JB, h=.0210, board=.0100)
+jbody = U(rbox((.6580, (jy0 + jy1) / 2, (jz0 + jz1) / 2), (.0390, jy1 - jy0 - .006, jz1 - jz0 - .006), .003, 6), [rbox((.6600, y, z), (.0300, .0080, .0120), .0015, 6) for y in (jy0 - .001, jy1 + .001) for z in (.735, .795)])
+jp = [plug((.6400, y, z), (-1, 0, 0), (0, 0, 1), w, .016, .014, k) for y, z, w, k in ((-.622, .784, .030, 6), (-.578, .784, .034, 7), (-.606, .745, .036, 8), (-.560, .742, .022, 4))]
+jb_ = U([fold([(.6262, .8480), (.6262, .8060), (.6440, .8060)], .0022, y - .0100, y + .0100, 'xz') for y in (-.586, -.550)]) - U([cyl((.60, y, .8360), (.65, y, .8360), .0036, n=12) for y in (-.586, -.550)])
+stand_ = U([rbox((.6245, y, .8380), (.0014, .0190, .0190), .0004, 4) for y in (-.586, -.550)])
+seen = lambda g, no=(): [(m, c) for m, c, w in g if w not in no]
+OMF = 'Which fuse sits where, and what it feeds, is from Toyota’s 2003 owner’s manual. '
+N('junction_dash', 'Junction block behind the dash', [(jbody, 'plastic'), (next(m for m, _, w in jf if w == 'board'), 'black'), (U(jb_, stand_), 'dark_steel'), (U([q[0] for q in jp]), 'white'), (U([q[1] for q in jp]), 'loom')], (.10, -.10, 1.16), tol=.0003, n=2400, src='est',
+  fn='Hands the current out to the cabin. Fuses in front, plugs behind.', note=OMF + 'It sits left of the steering column behind a small box, says the manual. How deep, how large and how it is held is estimated.', seats={0: [(.6273, y, .8360) for y in (-.586, -.550)], 1: [(.6330, y, z) for y, z in ((-.622, .784), (-.578, .784), (-.606, .745), (-.560, .742))]})
+N('fuses_3', 'Fuses behind the dash', seen(jf, ('board',)), (.22, -.10, 1.16), tol=.0002, n=2600, src='der', fn='The fuses of the cabin: gauges, wipers, brake lights, door locks, radio, windows.', note=OMF + 'What sits in the three large gray slots is not named there.')
+af = FB.fill(FB.AC, h=.0190, board=.0140)
+N('ac_fuse', 'A/C fuse and its relay', [(m, c) for m, c, _ in af] + [(fold([(.6288, .7960), (.6288, .7440), (.6810, .7440), (.6810, .7340)], .0022, -.7010, -.6830, 'xz') - cyl((.60, -.692, .7820), (.65, -.692, .7820), .0036, n=12), 'dark_steel')], (.16, -.20, 1.10), tol=.0002, n=900, src='est',
+  fn='One fuse on its own for the clutch of the A/C compressor and the front air conditioning.', note=OMF + 'It sits far left, behind the lower panel, on top of a gray block. We take that for a relay. Its exact place is estimated.', seats={0: [(.6299, -.692, .7820)]})
+lean = rot('y', CB_T)
+cbx = lambda m: place(m, CB, lean)
+bin_ = rbox((-.0235, 0, 0), (.0430, .1130, .0670), .004, 6) - rbox((-.0190, 0, .0060), (.0400, .1080, .0500), .004, 6)
+N('coin_box', 'Small box in the driver’s panel', [(cbx(U(bin_, rbox((.0000, 0, 0), (.0036, .1180, .0720), .0012, 6)) - rbox((-.0050, 0, .0090), (.0300, .1020, .0400), .004, 6)), 'trim_dark')], (.34, -.10, 1.16), tol=.0003, n=700, src='est',
+  fn='Room for coins and a parking ticket. Pull it out, and you see the fuses.', note='The owner’s manual says to pull it out to reach the fuses. Shape and size are estimated.')
+
+
+def key(p, w, h, deep, n=None, face=(), wires=True):
+    """Switch in a panel: a frame at p, a housing deep behind it, w x h in front. n: way the panel faces. face: solids on the front, x out of the panel"""
+    A = lean if n is None else axes_(n)
+    c = plug((-deep, 0, 0), (-1, 0, 0), (0, 0, 1), min(w, .020) * .8, .008, .011, 4)
+    return [(place(U(rbox((.0010, 0, 0), (.0026, w + .0020, h + .0020), .0010, 6), rbox((-deep / 2, 0, 0), (deep, w - .0024, h - .0024), .0012, 6)), p, A), 'black')] + [(place(U(m) if isinstance(m, list) else m, p, A), k) for m, k in face] + [(place(c[0], p, A), 'white' if wires else 'black')] + ([(place(c[1], p, A), 'loom')] if wires else [])
+
+
+sp_ = lambda y: V(sl_(SWZ), y, SWZ)
+wheel_ = lambda: U([cyl((.0010, -.0030, 0), (.0010, .0030, 0), .0085, n=28)], [box((.0010 + .0085 * math.cos(a), 0, .0085 * math.sin(a)), (.0012, .0058, .0010), rot('y', -math.degrees(a))) for a in np.linspace(-1.2, 1.2, 9)])
+N('dimmer', 'Instrument light dimmer', key(sp_(-.6200), .0205, .0305, .030, face=[(wheel_(), 'plastic')]), (.30, -.22, 1.20), tol=.0002, n=700, src='est', fn='Turns the lights of the instruments up and down.', note='Place from the dash drawing in the 2003 owner’s manual, shape after Toyota’s drawing (84119-08010). Size by eye.', seats={0: [sp_(-.6200) - lean @ V(.0360, 0, 0)]})
+N('mirror_switch', 'Mirror switch', key(sp_(-.5830), .0325, .0325, .028, face=[(U(rbox((.0028, 0, .0095), (.0040, .0200, .0080), .0015, 6), rbox((.0030, 0, -.0050), (.0050, .0220, .0170), .0035, 8)), 'plastic'), (U([box((.0056, y, z - .0050), (.0004, w, h)) for y, z, w, h in ((0, .0062, .0030, .0010), (0, -.0062, .0030, .0010), (.0085, 0, .0010, .0030), (-.0085, 0, .0010, .0030))]), 'dial')]), (.30, -.16, 1.20), tol=.0002, n=900, src='est',
+  fn='Choose left or right, then tilt the glass.', note='Place from the dash drawing in the 2003 owner’s manual, shape after photos of Toyota’s part (84870-08010). Size by eye.', seats={0: [sp_(-.5830) - lean @ V(.0340, 0, 0)]})
+tri_ = [(.0052, -.0040), (0, .0050), (-.0052, -.0040)]
+N('hazard_switch', 'Emergency flasher switch', key(HZ, .0220, .0115, .012, HZ_N, wires=False, face=[(rbox((.0022, 0, 0), (.0034, .0195, .0092), .0012, 6), 'red_plastic'), (ext([(y * .62, z * .62) for y, z in tri_], .0036, .0043, 'yz') - ext([(y * .34, z * .34) for y, z in tri_], .0030, .0050, 'yz'), 'white')]), (.10, .06, 1.42), tol=.0002, n=600, src='est',
+  fn='All four turn signals blink together, key or no key.', note='Place from the dash drawing in the 2003 owner’s manual: above the middle vents. Size by eye.', seats={0: [HZ - HZ_N * .0190]})
+rows = [(-.0580, 'plastic'), (-.0190, 'plastic'), (.0200, 'plastic'), (.0590, 'plastic'), (.0980, 'plastic')]
+rock = lambda y: hull(rbox((.8285, y, .8240), (.0030, .0300, .0180), .0012, 6), rbox((.8300, y, .8295), (.0030, .0290, .0060), .0010, 6))
+N('switch_row', 'Row of switches under the radio', [(U(rbox((.8240, .02, .8240), (.0060, .2040, .0260), .002, 6), rbox((.7950, .02, .8240), (.0560, .1500, .0215), .002, 6)) - U([rbox((.8270, y, .8240), (.0060, .0308, .0190), .001, 6) for y, _ in rows]), 'black'), (U([rock(y) for y, _ in rows]), 'plastic'), (U([rbox((.8318, y, .8190), (.0006, .0060, .0014), .0002, 4) for y, _ in rows]), 'dial')], (.16, 0, 1.00), tol=.0003, n=1100, src='est',
+  fn='Depending on equipment: rear quarter windows, sliding doors, seat heaters. A van without them has blank covers.', note='Order from the dash drawing in the 2003 owner’s manual: quarter windows, sliding doors, seat heaters. Which of them your van has is open. Size by eye.', seats={0: [(.7640, .02, .8240)]})
+sock = lambda p, m: place(m, p, axes_(OUT_N))
+ring_o = lambda: turn([(.0108, -.0300), (.0128, -.0300), (.0128, -.0004), (.0158, 0), (.0156, .0022), (.0108, .0026)], (0, 0, 0), (1, 0, 0), 32)
+N('outlets', 'Cigarette lighter and power outlet', [(U(sock(OUT[0], ring_o()), sock(OUT[1], ring_o()), [sock(q, turn([(0, -.0330), (.0118, -.0330), (.0118, -.0295), (0, -.0295)], (0, 0, 0), (1, 0, 0), 24)) for q in OUT]), 'black'), (sock(OUT[0], U(turn([(0, .0002), (.0100, .0002), (.0100, .0052), (.0088, .0066), (0, .0066)], (0, 0, 0), (1, 0, 0), 28), turn([(0, -.0240), (.0086, -.0240), (.0086, .0004), (0, .0004)], (0, 0, 0), (1, 0, 0), 24))), 'chrome'), (sock(OUT[1], turn([(.0098, -.0280), (.0107, -.0280), (.0107, .0010), (.0098, .0010)], (0, 0, 0), (1, 0, 0), 28)), 'steel')], (.20, 0, .86), tol=.0003, n=1100, src='est',
+  fn='Two round sockets with 12 volts, each on its own fuse.', note='Left of the ashtray in the dash drawing of the 2003 owner’s manual, one above the other. Ours stand side by side, for want of room.')
+ON = unit_((-.2216, 0, .975))
+OP, OA = V(.7120, -.4800, .6418), rot('y', -12.8)
+obd = ext(outline([(-.0205, -.0215), (.0205, -.0215), (.0185, -.0095), (-.0185, -.0095)], .002), -.012, .0125, 'yz')
+obd_in = ext(outline([(-.0182, -.0198), (.0182, -.0198), (.0165, -.0112), (-.0165, -.0112)], .001), -.006, .02, 'yz')
+N('obd_plug', 'Plug for the code reader', [(place(U(obd - obd_in, rbox((-.0010, 0, -.0155), (.0160, .0300, .0022), .0004, 4)), OP, OA), 'black'), (place(U([box((.0020, (i - 3.5) * .0040, z), (.0120, .0014, .0006)) for i in range(8) for z in (-.0138, -.0172)]), OP, OA), 'brass'), (place(U(rbox((-.0020, 0, -.0010), (.0140, .0640, .0018), .0006, 4), [rbox((-.0020, e * .0190, -.0052), (.0120, .0020, .0090), .0006, 4) for e in (-1, 1)]), OP, OA), 'dark_steel')], (.16, -.12, .90), tol=.0001, n=900, src='est',
+  fn='Sixteen contacts in two rows. Here a code reader asks the engine computer what is wrong.', note='The shape is the standard one of all cars since 1996. Under the dash on the driver’s side, but exactly where is estimated.', seats={0: [OP + OA @ V(-.0020, e * .0280, -.0019) for e in (-1, 1)]})
 
 
 def hnd(x, y, z0, z1):

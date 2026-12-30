@@ -8,6 +8,7 @@
 //   views      closer looks: { name, of: a part or [x, y, z, radius], k: how much room, dir, for: parts that open this look first }
 //   plain      true where glowing pieces already mean something, so the part you came from is not painted orange
 //   inputs     { k, type: range | pick | switch | push, name, min, max, v, auto (per second, for Run), loop, go: false (does not start by itself), say }
+//   setup(s)          before anything stands on the bench, for mechanisms that choose their parts by the part you came from
 //   init(rig, s, J)   once. J holds the pivots and paths of assets/joints.json, read from the files that draw the parts
 //   step(s, dt)       what has a memory; returns true while it goes on.  live: always moving
 //   pose(rig, s, J, dt)   where everything stands for the state s. Every grip starts at rest, so this has to give the whole motion
@@ -17,5 +18,6 @@
 import { BODY } from './works/body.js';
 import { CHASSIS } from './works/chassis.js';
 import { ENGINE } from './works/engine.js';
+import { POWER } from './works/power.js';
 
-export const WORKS = [...ENGINE, ...CHASSIS, ...BODY];
+export const WORKS = [...ENGINE, ...CHASSIS, ...BODY, ...POWER];

@@ -339,20 +339,6 @@ export const ENGINE = [
     note: 'The wires run as in the Care tab. Their routes are estimated, their ends are real plugs of the model.'
   },
   {
-    for: ['fuse_box', 'fuses', 'fuse_box_2', 'battery', 'battery_cables', 'battery_clamp', 'battery_support', 'battery_tray', 'starter_cable', 'harness_body', 'rear_box'], name: 'Power and fuses',
-    views: [{ name: 'Fuses', of: 'fuses', k: 1.8, for: ['fuses', 'fuse_box'], dir: [-.4, -.5, 1] }], dir: [-.8, -.9, .8],
-    about: 'All current leaves the battery through thick cables and passes a fuse before it goes anywhere else. If a wire touches metal, the fuse melts and not the wire.',
-    role: { fuses: 'a strip of metal that melts at a set current.', battery_clamp: 'keeps the battery from jumping.', battery_tray: 'catches spilled acid.', battery_support: 'carries the tray.', starter_cable: 'has no fuse: the starter needs too much. That is why the battery comes off first.', fuse_box_2: 'holds the large fuses.', battery_cables: 'the minus cable leads all the current back.' },
-    solid: ['battery', 'battery_cables', 'starter_cable', 'fuse_box_2'], split: ['fuses'], glass: ['fuse_box'], ghost: ['battery_tray', 'battery_support', 'battery_clamp', 'starter', 'airbox'],
-    inputs: [{ k: 'amp', type: 'range', name: 'Current through one 15 A fuse', min: 0, max: 40, v: 8, auto: 6, go: false, step: .5, say: v => `${v.toFixed(0)} A` }, { k: 'new', type: 'push', name: 'Put in a new fuse' }],
-    changed(s, k) { if (k === 'new') { s.dead = 0; s.warm = 0; if (s.amp > 15) s.amp = 8; const e = document.querySelector('#w-amp'); if (e) { e.value = s.amp; e.style.setProperty('--v', s.amp * 2.5 + '%'); } const o = document.querySelector('output[for=w-amp]'); if (o) o.textContent = `${Math.round(s.amp)} A`; } },
-    init(r, s, J) { const P = J.paths; s.warm = 0; s.dead = 0; s.fz = r.find('fuses', () => true, 'Blue fuses')[0]; s.f = [r.flow('plus', P.battery_cables[2], { color: '#ffd23a', size: .006, gap: .03 }), r.flow('load', [s.fz.c, add(s.fz.c, [0, 0, -.06]), add(s.fz.c, [.05, -.08, -.10]), [-.30, -.62, .70], [.30, -.70, .66]], { color: '#ffd23a', size: .006, gap: .045 }), r.flow('back', [...P.battery_cables[0]].reverse(), { color: '#7ad0ff', size: .006, gap: .035 })]; },
-    step(s, dt) { if (s.dead) return false; const k = s.amp / 15; s.warm = clamp(s.warm + dt * (k > 1 ? (k * k - 1) * .9 : -.8)); if (s.warm >= 1) s.dead = 1; return s.amp > 0; },
-    pose(r, s) { r.glow(s.fz.grip, s.dead ? '#000000' : '#ff5a10', s.dead ? 0 : s.warm * 1.4); if (s.dead) s.fz.grip.move([0, 0, .035]); s.f.forEach((f, i) => { f.on = !s.dead && s.amp > .2 || i !== 1 && s.amp > .2; f.speed = (.05 + s.amp / 60) * (s.dead && i !== 1 ? .3 : 1); }); },
-    tell: s => s.dead ? 'Blown. That circuit is dead, everything else goes on. Find out why before you put in a new one, and never a stronger one.' : s.amp > 22 ? 'Far too much: the strip melts in a moment.' : s.amp > 15 ? 'A little too much: it warms up and gives way after a while.' : 'All is well: the strip stays cool.',
-    note: 'How fast a fuse blows is simplified. Which fuse protects what stands in the lid of the box and in the owner’s manual.'
-  },
-  {
     for: ['cluster'], name: 'The gauges', dir: [1, 0, .25], about: 'Each needle is turned by a small motor. The signals come from the gearbox, the crankshaft, the float in the tank and the coolant.',
     split: ['cluster'], ghost: ['steering_wheel'],
     inputs: [{ k: 'v', type: 'range', name: 'Speed', min: 0, max: 110, v: 0, auto: 18, step: 1, say: v => `${Math.round(v)} mph` }, { k: 'fuel', type: 'range', name: 'Fuel', min: 0, max: 1, v: .7, say: v => `${Math.round(v * 100)}%` }, { k: 'T', type: 'range', name: 'Coolant', min: 20, max: 120, v: 88, step: 1, say: v => `${Math.round(v)} °C` }],

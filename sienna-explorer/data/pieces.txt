@@ -91,11 +91,9 @@ airbag_d
 2 | Mounting plate | Holds bag and inflator, and is screwed to the steering wheel from behind.
 
 column
-6,7 | Tilt lever | Pull it, set the height of the wheel, push it back.
-8,9 | Plugs | Wires of the ignition switch and the two stalks.
-3 | Left stalk | Turn signals and lights.
-4 | Right stalk | Wipers and washer.
-5 | Ribbon cable and key ring | The coiled ribbon keeps horn and airbag connected while the wheel turns.
+4,5 | Tilt lever | Pull it, set the height of the wheel, push it back.
+6,7 | Plugs | Wires of the ignition switch and the two stalks.
+3 | Ribbon cable and key ring | The coiled ribbon keeps horn and airbag connected while the wheel turns.
 2 | Covers | Two plastic shells round the column.
 0 | Shaft and tube | The shaft turns inside the tube. In a crash the two slide into each other.
 1 | Bracket and lock | Hangs from the cross beam. The key cylinder locks the shaft when the key is out.
@@ -115,11 +113,9 @@ inter_steer
 0 | Shaft halves | Slide into each other, so the shaft can shorten in a crash and as the body flexes.
 
 pedals
-8,9 | Rubber pads | Keep a wet shoe from slipping.
-6,7 | Plunger and plug of the switch | Feed the brake lights.
-5 | Stop light switch | The pedal lets go of its plunger as soon as you touch it, and the brake lights come on.
-10 | Accelerator pad | What your foot rests on.
-11 | Cable grommet | Seals the hole in the firewall.
+5,6 | Rubber pads | Keep a wet shoe from slipping.
+7 | Accelerator pad | What your foot rests on.
+8 | Cable grommet | Seals the hole in the firewall.
 3 | Springs | Bring both pedals back.
 4 | Accelerator lever | Pulls the throttle cable.
 2 | Push rod | Pushes on the brake booster.
@@ -304,7 +300,7 @@ door_f_glass_r
 0 | Glass | Tempered: if it breaks, it falls into small blunt crumbs. It goes on below the window edge, down to the rail that lifts it.
 
 door_f_trim_r
-3 | Switches, handle and speaker grille | The window switches, the inside handle and the slots in front of the speaker.
+3 | Handle and speaker grille | The inside handle and the slots in front of the speaker.
 2 | Armrest and handle frame | Screwed through to the door, since you pull the door shut by it.
 1 | Cloth panel | Soft where your elbow rests.
 0 | Trim panel | Clipped round its edge. A sheet behind it keeps water inside the door.
@@ -885,7 +881,7 @@ resonator
 0 | Box | Traced from the photo behind the throttle.
 
 air_inlet
-= One molded duct.
+1 | Stay | A strip of steel that carries the front end.
 0 | Duct | Takes in cool air beside the fender.
 
 # ---- cooling and A/C
@@ -1063,19 +1059,20 @@ starter_cable
 fuse_box
 2,3 | Plugs and wires | From below.
 0 | Strap | Holds it to the radiator support.
-1 | Box and lid | The map of the fuses is inside the lid.
+1 | Box | Close to the lamps, so the thick wires stay short.
 
 fuses
-4 | Relays | Small switches worked by a coil. A thin wire switches a thick one.
-0 | Green-blue fuses | The color tells the amps.
-1 | Blue fuses | The color tells the amps.
-2 | Yellow fuses | The color tells the amps.
-3 | Fuse board | Holds them all.
+10 | Relays | Small switches worked by a coil. A thin wire switches a thick one.
+8,9 | Slow fuses | For motors, which draw a lot for a moment when they start. The window shows whether the strip is whole.
+0,1 | 5 A fuse, tan | No. 21, the skid control’s own small one.
+2,3 | 10 A fuses, red | Low beams, one for each side. So one blown fuse never leaves you in the dark.
+4,5 | 20 A fuse, yellow | Front fog lights.
+6,7 | 25 A fuses, clear | Skid control.
+11 | Fuse board | Holds them all.
 
 fuse_box_2
-3 | Label | Drawn blank.
-1,2 | Plugs and wires | From below.
-0 | Box | The large fuses near the battery.
+1,2 | Plugs and wires | From the front, low down.
+0 | Box | One long housing. The narrow tail climbs over the strut tower.
 
 cruise_actuator
 2,3 | Plug and wires | From the cruise control computer.
@@ -1105,6 +1102,123 @@ harness_body
 3 | Clips and plugs | Snap into the body.
 1 | Branches | To the doors, the lamps and the tank.
 0 | Main bundles | Along both sills to the rear.
+
+fuse_lid
+= One molded lid.
+0 | Lid | Snaps on. A drop of water on the fuses would let current creep where it should not.
+
+fuse_lid_2
+1 | Label | Drawn blank. The real map of the fuses is inside the lid.
+0 | Lid | Two hooks on the battery side hold it.
+
+fuses_2
+14 | Relays | Small switches worked by a coil. A thin wire switches a thick one.
+12,13 | Slow fuses | They stand between the battery and all the other fuses. The biggest, 140 A, takes what the alternator makes.
+0,1 | 5 A fuse, tan | Tells the alternator how full the battery is.
+2,3 | 10 A fuses, red | Horn, flashers, cabin lights, cruise control and a spare.
+4,5 | 15 A fuses, blue | High beams, fuel injection and a spare.
+6,7 | 20 A fuses, yellow | Radio and seat heaters.
+8,9 | 25 A fuse, clear | Heaters of the air-fuel sensors.
+10,11 | 30 A fuses, green | One feeds the ignition switch, one is a spare.
+15 | Fuse board | Level in front, rising to the rear.
+
+fuses_3
+12 | Gray blocks | Larger than fuses. The owner’s manual does not say what they are.
+10,11 | Slow fuses | Rear window defogger, power windows, and the one behind the key.
+0,1 | 5 A fuses, tan | Gauges and airbags, and one for the fuel injection while the engine cranks.
+2,3 | 7.5 A fuses, brown | Code reader plug, instrument lights, turn signals, radio.
+4,5 | 10 A fuses, red | Heater, gauges, mirror heaters, tail lights.
+6,7 | 15 A fuses, blue | Brakes and cruise control, brake lights, quarter windows, outlets, lighter.
+8,9 | 25 A fuses, clear | Wipers and door locks.
+
+junction_dash
+3,4 | Plugs and wires | Behind it, toward the engine.
+2 | Holder | Two strips to the beam behind the dash.
+1 | Front | One slot for each fuse.
+0 | Block | Strips of copper inside lead from the big fuses to the small ones.
+
+ac_fuse
+0,1 | 5 A fuse, tan | For the front air conditioning.
+2 | Relay | We take the gray block for a relay. The owner’s manual only shows its shape.
+4 | Holder | To the beam behind the dash.
+3 | Base | Holds both.
+
+coin_box
+= One molded box.
+0 | Box | Pull it out to reach the fuses.
+
+stalk_light
+1,2 | Plug and wires | Down inside the covers of the column.
+0 | Stalk and switch | Twist the end for the lights, pull or push for the high beams, up and down for the turn signals.
+
+stalk_wiper
+1,2 | Plug and wires | Inside the covers of the column.
+0 | Stalk and switch | Move it for the wipers, pull it for the washer, twist the end for the rear window.
+
+ignition_switch
+2,3 | Plug and wires | Five thick wires: this switch carries real current.
+1 | Rotor | The key lock turns it.
+0 | Housing | Copper contacts on a turning disk, one after the other.
+
+stop_switch
+3,4 | Plug and wires | Straight to the brake lights, through fuse number 28.
+0 | Neck and nuts | The two nuts set how far it reaches to the pedal.
+1 | Plunger | The pedal holds it in. The moment the pedal moves, it comes out and the lights go on.
+2 | Can | A spring and two contacts.
+
+parking_switch
+2,3 | Plug and wire | One wire. The body of the van is the way back.
+1 | Plunger | The pedal lets go of it when you press the brake.
+0 | Housing | Screwed to the bracket.
+
+dimmer
+2,3 | Plug and wires | Behind the dash.
+1 | Wheel | Up is brighter, down is darker.
+0 | Housing | Clipped into the dash.
+
+mirror_switch
+3,4 | Plug and wires | To the two motors in each mirror.
+2 | Arrows | Up, down, left and right.
+1 | Buttons | The small one chooses the mirror, the large one tilts it.
+0 | Housing | Clipped into the dash.
+
+hazard_switch
+2 | Mark | A triangle, the same on every car in the world.
+1 | Button | Red, and never locked away.
+3 | Plug | Behind the dash.
+0 | Housing | Clipped into the upper edge of the dash.
+
+switch_row
+2 | Marks | Drawn without symbols.
+1 | Keys | A key for each thing the van has, a blank cover for the rest.
+0 | Frame | Clipped in under the radio.
+
+outlets
+1 | Lighter | Push it in. A coil glows, a strip of metal lets go, and it jumps out.
+2 | Sleeve | The outer contact, minus.
+0 | Sockets | The contact at the bottom is plus.
+
+obd_plug
+1 | Contacts | Two rows of eight. One of them brings the reader its current, from fuse number 31.
+2 | Holder | Screwed under the edge of the dash.
+0 | Housing | Wider at the top, so the reader fits only one way.
+
+window_switches
+4 | Plug | Down in the armrest.
+3 | Window lock | Keeps the passenger’s window from being opened by small fingers.
+1 | Window keys | Push down to open, pull up to close.
+2 | Lock key | Locks and unlocks all doors.
+0 | Housing | Let into the armrest.
+
+window_switch_r
+3 | Plug | Down in the armrest.
+1 | Window key | Push down to open, pull up to close.
+2 | Lock key | Locks and unlocks all doors.
+0 | Housing | Let into the armrest.
+
+door_switch_r
+1,2 | Plug and wires | Inside the pillar.
+0 | Button and housing | A rubber cap over a small switch. One screw holds it.
 
 horns
 4,5 | Plugs | One wire each. The body is the return.

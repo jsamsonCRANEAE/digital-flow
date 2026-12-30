@@ -1,12 +1,13 @@
 # Sienna Explorer
 
-A 2003 Toyota Sienna you can walk around, open, lift, repair and take apart, built as 342 separate parts at full scale. The body shape, glass, shut lines and lights are measured in large photos of the same model, colors and wheels are matched to the owner's photo, and the engine bay was laid out from a photo of the same engine in a first-generation Sienna.
+A 2003 Toyota Sienna you can walk around, open, lift, repair and take apart, built as 364 separate parts at full scale. The body shape, glass, shut lines and lights are measured in large photos of the same model, colors and wheels are matched to the owner's photo, and the engine bay was laid out from a photo of the same engine in a first-generation Sienna.
 
 - **Viewer** (`web/`): walk or orbit, open the hood and doors, raise the lift and walk underneath, pull the van or engine apart, run the engine, follow five guided stories, and switch between photo, CAD, ink and blueprint styles. **Look > CAD** shows every part clean, in plain colors with crisp edges, and leaves out dirt, grain and shadows.
-- **Mechanic simulator** (Wrench tab): 24 shop tools and 1,625 fasteners. Every part comes off with a tool, in an order worked out from the geometry, and goes back on. 17 jobs run from an oil filter to pulling the engine or stripping the whole van. Turn **Real shop rules** off and any tool takes off any part. Each job has two films, taking it off and putting it back, and a **job sheet** to print or save: tools to lay out, Toyota part numbers, every step off and on, and the torque of each size of bolt, or a blank line where no manual we have gives one. It also lists the gaskets to buy new with their numbers, Toyota's care notes for putting each part back, and what to measure on the way with its limits (`web/assets/notes.json`).
+- **Mechanic simulator** (Wrench tab): 24 shop tools and 1,671 fasteners. Every part comes off with a tool, in an order worked out from the geometry, and goes back on. 17 jobs run from an oil filter to pulling the engine or stripping the whole van. Turn **Real shop rules** off and any tool takes off any part. Each job has two films, taking it off and putting it back, and a **job sheet** to print or save: tools to lay out, Toyota part numbers, every step off and on, and the torque of each size of bolt, or a blank line where no manual we have gives one. It also lists the gaskets to buy new with their numbers, Toyota's care notes for putting each part back, and what to measure on the way with its limits (`web/assets/notes.json`).
 - **Care** (Care tab): type a fault code, and the parts it can mean light up, with the wire from sensor to engine computer. 58 codes and 39 wires, from Toyota's chart for this V6 in the Camry (RM915E) and two sources for the parts only this van has. The service log keeps what was done, when and at how many miles; at its real age the van then looks old, except for the parts you replaced. The log stays in the browser and can be saved as a file. **What is due** compares the miles and dates in the log with Toyota's own maintenance schedule for 2003 (guide 00452-02003-SMG1, 22 steps, for normal and hard use), and shows for each step where it is, its films and its page. Cards of 265 of the 316 parts carry Toyota's part number, read from a dealer catalog for the 2003 Sienna 3.0L, with the number that replaced it.
+- **Fuses** (Care tab): all 54 fuses of the owner's manual in their real slots, in the drawing of each box and in the van. Mark what is dead and what still works, and the fuse that explains it comes first, because the page knows which fuse stands behind which. Tap a fuse and everything it feeds lights up. Which relay does what, wire colors, plugs and grounds wait for the van's wiring manual.
 - **Engine bench** (Engine tab): the V6 as single pieces. Take each assembly apart and put it back step by step, turn any piece by itself, and read its inspection report. Assemblies are added as they pass inspection.
-- **3D build** (button on every part card, Parts tab): the part on a bench of its own. Take it apart piece by piece or do it by hand, move it to see how it works, and see what holds it on the van. All 342 parts have named pieces, and 50 mechanisms move them.
+- **3D build** (button on every part card, Parts tab): the part on a bench of its own. Take it apart piece by piece or do it by hand, move it to see how it works, and see what holds it on the van. All 364 parts have named pieces, and 51 mechanisms move them.
 - **Factory** (a sketch, hidden for now: run `./build.sh factory`, then add `#factory` to the address; the full one comes in Unreal): the same van as 6 cm blocks, built on a moving line of eleven stations, in a hall that is modeled in full and lit in Cycles. Glide down the hall, stand at a station or ride with one van.
 - **Ray tracing**: hold still and the picture is traced live on your graphics chip, bounce by bounce. Needs a strong graphics chip.
 - **Blender source** (`blender/`): Python that builds every part, the workshop and the rig, and renders in Cycles.
@@ -29,9 +30,9 @@ Every part carries a source, which you can see with **Look > Truth colors**.
 | Source | Parts | Meaning |
 |---|---|---|
 | Published | 49 | At least one key size comes from a repair manual, owner's manual or parts catalog. The rest of the shape can still be by eye |
-| Placed from a photo | 66 | Outline or position projected from one of the two photos |
+| Placed from a photo | 75 | Outline or position projected from one of the two photos |
 | Worked out | 34 | Calculated from published numbers |
-| Estimated | 193 | Right kind of part in a plausible place, sized by eye |
+| Estimated | 206 | Right kind of part in a plausible place, sized by eye |
 
 Height (1,710 mm), wheelbase (2,900 mm), track widths, tire size, bore and stroke match published figures. End to end the van is 4,930 mm long, and without mirrors it is 1,865 mm wide, both as published. **Most internal parts are not measured**, so do not use this model to order or make parts.
 
@@ -45,6 +46,7 @@ The engine bay photo is of another first-generation Sienna with the same V6. The
 - **Engine bolt counts, tightening torques and some removal steps come from Toyota's repair manuals for the same V6 in the Camry (RM917E and RM915E), not from the Sienna's own manual (RM954U).** The wheel nut torque (104 N·m, 77 ft·lbf) is from the 2003 Sienna owner's manual. Where the bolts of a part differ, each size has its own torque; `tests/test_torque.py` holds the van and the engine bench to the same number, bolt by bolt, and `tests/test_order.py` holds the timing belt job to the order of Toyota's own page. Socket sizes, and bolt counts outside the engine, are typical for a Toyota of this age and are not confirmed.
 - `blender/views.py` works out where to stand for each part by casting rays from its bolts.
 - `blender/wires.py` follows the harness from every plug to the engine computer and writes `web/assets/codes.json` from `data/codes.json`. The plugs stand where they are on the engine; the way between them is an estimate until the van's wiring manual has been read.
+- `blender/fusebox.py` puts the slots of `data/fuses.json` into the van and draws the fuses, and `blender/fusemap.py` hands the same places to the page. `tests/test_fuses.py` checks the list (every number once, no fuse behind a weaker one, no circle) and that a fuse of the right color stands where the page points.
 
 ### Checked against published sizes
 
@@ -198,7 +200,7 @@ Times are compressed and some steps are skipped, so do not use the films as a re
 - Wheel nut torque, snap-on center caps, oil and coolant capacity: [2003 Sienna owner's manual](https://assets.sia.toyota.com/publications/en/om-s/OM45410U/pdf/OM45410U.pdf)
 - Wheel bolt circle, 5 × 114.3 mm: [Wheel-Sizes](https://wheel-sizes.com/bolt-pattern/toyota/sienna/2003/)
 - Radiator size: [Mishimoto](https://www.mishimoto.com/2001-2003-toyota-sienna-replacement-radiator.html)
-- Fuse box positions: [AutoGenius](https://www.autogenius.info/toyota-sienna-first-generation-mk1-xl10-2001-2003-fuse-box-diagram/)
+- Fuses, their slots and what they feed: [2003 Sienna owner's manual](https://assets.sia.toyota.com/publications/en/om-s/OM45410U/pdf/OM45410U.pdf), pages 289 and 326 to 328
 - Bore, stroke, firing order: [Wikipedia, Toyota MZ engine](https://en.wikipedia.org/wiki/Toyota_MZ_engine)
 - Engine service sizes, bolt counts, torques: Toyota RM917E and RM915E, [copies on GitLab](https://gitlab.com/ToyotaManuals/camryjun2004)
 - Connecting rod sizes: Toyota RM1088E, [copy on GitLab](https://gitlab.com/ToyotaManuals/Kluger200308)

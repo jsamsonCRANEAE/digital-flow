@@ -545,13 +545,25 @@ for pid, nm, line, win, rr, hx, exx, hg, pv, a, b in (
     ins = band(.070, .0752) ^ side([(m_ - .22, .862), (b - .03, .862), (b - .055, .992), (m_ - .22, .992)] if fr else [(1.90, .862), (2.52, .862), (2.52, .992), (1.90, .992)], .020)
     scr_ = [(x, yi(x, z) - .0030, z) for x, z in (((.535, .800), (1.475, .560), (.880, .705)) if fr else ((1.700, .800), (2.480, .600)))]
     cup_ = U([turn([(0, 0), (.0115, 0), (.0100, .0045), (0, .0045)][::-1], (q[0], q[1] + .0045, q[2]), (0, -1, 0), 18) for q in scr_])
-    sw = U([rbox((m_ - .125, .8045, .8210), (.150, .040, .0055), .002, 6)], [hull(rbox((m_ - .165 + i * .036, .8045 + d, .8240), (.026, .0145, .003), .001, 6), rbox((m_ - .169 + i * .036, .8045 + d, .8265), (.012, .0135, .003), .001, 6)) for i, d in ((0, -.0095), (0, .0095), (1, -.0095), (1, .0095), (2, 0))])
+    if fr:                                                             # window and lock switches in the armrest: two windows for the driver, one for the passenger (84820-08020, 84810-08020, 84930-AA010)
+        rest -= box((m_ - .125, .8045, .8050), (.1360, .0310, .0420)) + box((m_ - .125, .8045, .8300), (.1506, .0406, .0222))
+        for sd_, own, wx, ww in ((1, 'window_switch_r', (.028,), .150), (-1, 'window_switches', (.010, .048), .150)):
+            c0 = m_ - .125
+            pan = U(rbox((c0, .8045, .8205), (ww, .0400, .0030), .0012, 6), rbox((c0, .8045, .8045), (ww - .020, .0280, .0300), .0015, 6))
+            wk = lambda x, y, w, l: hull(rbox((c0 + x, .8045 + y, .8226), (l, w, .0030), .0010, 6), rbox((c0 + x - l * .22, .8045 + y, .8258), (l * .42, w - .0010, .0030), .0010, 6))
+            keys_ = U([wk(x, 0, .0170, .0270) for x in wx])
+            lock_ = wk(-.034 if sd_ > 0 else -.050, 0, .0140, .0240)
+            more = [(cyl((c0 - .0215, .8045, .8215), (c0 - .0215, .8045, .8245), .0058, n=20), 'plastic')] if sd_ < 0 else []
+            wp = plug((c0, .8045, .7960), (0, 0, -1), (0, 1, 0), .022, .010, .0085, 6)
+            q_ = [(pan, 'black'), (keys_, 'plastic'), (lock_, 'plastic'), *more, (wp[0], 'white')]
+            P(own, 'Window and lock switches, driver' if sd_ < 0 else 'Window and lock switch, passenger', 'Electrical', [(m if sd_ > 0 else mirror(m), k) for m, k in q_], ex=(0, (exx - .24) * sd_, .16), hinge='door' + ('_r' if sd_ > 0 else '_l'), pivot=pv if sd_ > 0 else (pv[0], -pv[1], pv[2]),
+              fn='Both front windows, the lock-out for the passenger’s window, and the door locks.' if sd_ < 0 else 'The passenger’s own window, and the door locks.', note='In the armrest, as in the dash drawing of the 2003 owner’s manual. Size by eye. Vans with crank windows have none.', seats={0: [(c0 + e * (ww / 2 - .006), .8045 * sd_, .8220) for e in (-1, 1)]})
     if fr:                                                             # the lamp low in the door that lights the ground, 81230-AC010
         lx, lz = 1.4480, .5080
         ly = yi(lx, lz)
         trim -= rbox((lx, ly + .010, lz), (.0600, .0600, .0270), .002, 5)
-    LR(pid + '_trim', nm + ' inner trim', 'Interior', [(slim(U(trim - cyl((sx, .7, sz), (sx, 1, sz), sr - .001, n=28), pkt), 620), 'trim_tan'), (slim(ins, 170), 'cloth'), (U(rest, slim(U(bez, cup_), 300)), 'trim_dark'), (U(slim(U(lever, sw) if fr else lever, 330 if fr else 130), slim(spk, 460)), 'black')], ex=(0, exx - .24, 0), hinge=hg, pivot=pv,
-       fn='Padded inner panel with armrest and speaker opening.', note='Layout is estimated.' + (' Both front doors are drawn with the driver’s switches.' if fr else ''), seats={0: scr_, 1: [(x, yi(x, z) - .0005, z) for x, z in (((.505, .640), (.530, .980), (.960, 1.009), (1.400, 1.009), (1.500, .790), (1.460, .460), (.780, .435)) if fr else ((1.690, .620), (1.690, .985), (2.050, 1.009), (2.420, 1.009), (2.610, .840), (2.400, .435), (1.800, .435)))]})
+    LR(pid + '_trim', nm + ' inner trim', 'Interior', [(slim(U(trim - cyl((sx, .7, sz), (sx, 1, sz), sr - .001, n=28), pkt), 620), 'trim_tan'), (slim(ins, 170), 'cloth'), (U(rest, slim(U(bez, cup_), 300)), 'trim_dark'), (U(slim(lever, 130), slim(spk, 460)), 'black')], ex=(0, exx - .24, 0), hinge=hg, pivot=pv,
+       fn='Padded inner panel with armrest and speaker opening.', note='Layout is estimated.', seats={0: scr_, 1: [(x, yi(x, z) - .0005, z) for x, z in (((.505, .640), (.530, .980), (.960, 1.009), (1.400, 1.009), (1.500, .790), (1.460, .460), (.780, .435)) if fr else ((1.690, .620), (1.690, .985), (2.050, 1.009), (2.420, 1.009), (2.610, .840), (2.400, .435), (1.800, .435)))]})
 
 MX, MZ = 0., 0.
 shell_m = join(sbox((.6050, .9950, 1.1395), (.1160, .2180, .1400), .0480), sbox((.6000, 1.0050, 1.1400), (.0900, .1900, .1540), .0430), sbox((.6330, .9900, 1.1390), (.0600, .2260, .1500), .0290), k=.030)      # width, height and the round outer end are measured in three photos
@@ -991,6 +1003,13 @@ bows = band(.028, .052) ^ U([box((x, 0, 1.65), (.06, 1.2, .3)) for x in (1.20, 1
 sh = sh - topv(symx([(1.24, 0), (1.30, .47), (3.30, .46), (3.36, 0)]), 1.50, 1.9, .06) - (belly ^ box((3.4, 0, .2), (2, 3, .463))) - mirror(fpock)
 sh -= both(U(box((3.7080, .6310, .6190), (.0500, .0610, .0740)), box((3.5870, .7350, .4500), (.5600, .2800, .0380))))                     # room for the corner of the bumper beside the hatch, and for the edge of the floor
 sh -= both(cyl((3.4400, .60, .7450), (3.4400, .95, .7450), .0860, n=40))                     # openings for the rear speakers (interior.py)
+JAMB = (1.5690, .8570, .7000)                                              # where the front door presses its switch: front face of the pillar behind it
+jx, jy, jz = JAMB
+jhole = both(U(cyl((jx - .01, jy, jz), (jx + .05, jy, jz), .0078, n=20), cyl((jx - .01, jy, jz - .0220), (jx + .03, jy, jz - .0220), .0026, n=12)))
+sh, posts = sh - jhole, posts - jhole
+jsw = plug((jx + .0240, jy, jz), (1, 0, 0), (0, 0, 1), .010, .009, .012)
+LR('door_switch', 'Door switch', 'Electrical', [(U(M.batch_hull([cyl((jx - .0032, jy, jz + e), (jx - .0002, jy, jz + e), .0098, n=28) for e in (0, -.0220)]) - cyl((jx - .01, jy, jz - .0220), (jx + .01, jy, jz - .0220), .0026, n=12), turn([(0, -.0125), (.0042, -.0125), (.0088, -.0070), (.0088, -.0050), (.0066, -.0038), (.0066, 0), (0, 0)][::-1], (jx - .0010, jy, jz), (1, 0, 0), 28), cyl((jx - .001, jy, jz), (jx + .0245, jy, jz), .0070, n=20)), 'black'), (jsw[0], 'plastic'), (jsw[1], 'loom')],
+   ex=(-.10, .34, 0), src='est', fn='A rubber button in the door frame. The door presses it; open, the cabin light and the warning lamp come on.', note='Shape after photos of Toyota’s part (84231-08030). Its height on the pillar is estimated.', seats={0: [(jx - .0032, jy, jz - .0220)], 1: [(jx + .0300, jy, jz + .0045)]})
 P('body_shell', 'Unibody shell', 'Body', [(U(sh, posts, bows), 'primer'), (both(U(pipe([dp(1.5790, .8950, .0340), dp(1.5590, .8950, .0340), dp(1.5555, .8950, .0370), dp(1.5555, .8950, .0450), dp(1.5590, .8950, .0480), dp(1.5790, .8950, .0480)], .0034, 10, 4), slab(rec(1.5735, 1.5765, .8700, .9200), .0400, .0700, .0005))), 'steel')], ex=(0, 0, 2.15), fn='The welded cage that carries every load. This van has no separate frame.')
 SPR = (2.79, .545)                                              # rear spring axis
 spring_hole = lambda r: cyl((*SPR, .30), (*SPR, .5845), r, n=36)

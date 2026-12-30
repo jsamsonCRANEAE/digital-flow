@@ -8,7 +8,9 @@ Known faults of the van model, with their cause and cure. Nothing here is hidden
    washer tank: its rear corner is off the photo.
    dipstick tube of the gearbox, cooler lines, receiver tank: their ends are read from the photo or Toyota's gearbox book, the way between is estimated (searched for with 14 mm of room or more).
    hood prop: its foot stands near x -.38, y .70 in the photo, ours at x -.60, y .47.
-   fuse box: end of its strap.
+   fuse box by the radiator: end of its strap; the manual's drawing is a fifth longer than the outline traced from the photo.
+   long fuse box: height good to 15 mm only, foot and outer edge hidden. The cable that feeds it from the battery is not drawn: it waits for the wiring manual.
+   air inlet duct: hidden in the photo, its way is estimated.
    breather hose: the lower half runs about 22 mm too far to the driver's side; in the photo it dives behind the edge of the engine cover. Its lower end is hidden.
    vacuum hose 3 runs in front of the plug of the intake flap's valve.
    wiring: ways that no photo shows are estimated. The owner has the wiring manual of this van and says nothing was changed or added, so its drawings are the target. The two wires from the radiator down to the gearbox plugs end in a bundle, not in single wires.

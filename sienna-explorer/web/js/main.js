@@ -9,13 +9,14 @@ import { Trace } from './trace.js';
 import { Lab } from './lab.js';
 import { Factory } from './factory.js';
 import { Care } from './care.js';
+import { Fuses } from './fuses.js';
 import { Film } from './film.js';
 import { STORIES, VIEWS } from './stories.js';
 import SIZES from './sizes.js';
 import { real } from './real.js';
 
 // What stays solid while the timing belt story runs, besides the engine itself
-const BAY = new Set(['alternator', 'ac_compressor', 'ps_pump', 'belt_alt', 'belt_ps', 'starter', 'trans_case', 'battery', 'battery_tray', 'battery_support', 'battery_clamp', 'battery_cables', 'fuse_box', 'fuse_box_2', 'air_inlet', 'ac_receiver', 'cooler_lines', 'atf_tube', 'rear_washer_pump', 'airbox', 'intake_hose', 'breather_hose', 'resonator', 'radiator', 'radiator_mounts', 'radiator_cap', 'fan_shroud', 'fan_shroud_2', 'fan_l', 'fan_r', 'hose_upper', 'hose_lower', 'hose_clamps', 'mount_upper', 'mount_left', 'bell_cover', 'shaft_bracket', 'mount_front', 'mount_rear', 'mount_damper', 'water_pump', 'thermostat', 'water_outlet', 'ps_reservoir', 'overflow', 'washer', 'cruise_actuator', 'throttle_cables', 'throttle_hoses', 'heater_hoses', 'slim_hose', 'bypass_hose', 'inlet_housing', 'fuel_rail', 'injectors', 'exhaust_manifold_r', 'exhaust_manifold_f', 'af_sensors', 'knock_sensors', 'crank_sensor', 'cam_valves', 'coil_1', 'coil_2', 'coil_3', 'coil_4', 'coil_5', 'coil_6']);
+const BAY = new Set(['alternator', 'ac_compressor', 'ps_pump', 'belt_alt', 'belt_ps', 'starter', 'trans_case', 'battery', 'battery_tray', 'battery_support', 'battery_clamp', 'battery_cables', 'fuse_box', 'fuse_box_2', 'fuse_lid', 'fuse_lid_2', 'fuses', 'fuses_2', 'air_inlet', 'ac_receiver', 'cooler_lines', 'atf_tube', 'rear_washer_pump', 'airbox', 'intake_hose', 'breather_hose', 'resonator', 'radiator', 'radiator_mounts', 'radiator_cap', 'fan_shroud', 'fan_shroud_2', 'fan_l', 'fan_r', 'hose_upper', 'hose_lower', 'hose_clamps', 'mount_upper', 'mount_left', 'bell_cover', 'shaft_bracket', 'mount_front', 'mount_rear', 'mount_damper', 'water_pump', 'thermostat', 'water_outlet', 'ps_reservoir', 'overflow', 'washer', 'cruise_actuator', 'throttle_cables', 'throttle_hoses', 'heater_hoses', 'slim_hose', 'bypass_hose', 'inlet_housing', 'fuel_rail', 'injectors', 'exhaust_manifold_r', 'exhaust_manifold_f', 'af_sensors', 'knock_sensors', 'crank_sensor', 'cam_valves', 'coil_1', 'coil_2', 'coil_3', 'coil_4', 'coil_5', 'coil_6']);
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const phone = matchMedia('(max-width:820px)');
 const touch = matchMedia('(pointer:coarse)').matches;
@@ -88,6 +89,7 @@ async function boot() {
   scene.add(shop.group);
   look.stage.push(shop.group);
   app.care = new Care(app);
+  app.fuses = new Fuses(app);
   const trace = app.trace = new Trace(app);
   app.stage = look.stage;
   const lab = app.lab = new Lab(app), factory = app.factory = new Factory(app);
@@ -214,6 +216,8 @@ async function boot() {
     const id = hit.object.userData.id, p = van.get(id), door = p.hinge && { hood: 'hood', hatch: 'hatch', door_l: 'doors', door_r: 'doors', slide_l: 'slides', slide_r: 'slides' }[p.hinge];
     if (door && van.now.explode < .02 && !app.story && !van.truth && !app.solo && (van.selected === null) && mover.mode === 'walk') { app.toggle(door); return id; }
     if (app.story) { ui.toast(p.name); return id; }
+    const slot = app.fuses.near(hit.point, id);                                             // a tap on one fuse means that fuse, not the whole row
+    if (slot && ui.tab === 'care' && app.fuses.at) { app.fuses.open({ n: slot.n }); return id; }
     app.select(id);
     return id;
   };
