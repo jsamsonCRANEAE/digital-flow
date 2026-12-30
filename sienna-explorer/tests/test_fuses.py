@@ -63,7 +63,7 @@ for f in W['fuses']:
         continue
     far = max(far, np.abs((q.max(0) + q.min(0)) / 2).max())
 # relays: one name for each gray square, parts that exist, and in the van a body of the right color in its place
-LOOK = {'dark gray': 'plastic', 'gray': 'dark_steel', 'black': 'black', 'brown-red': 'red_plastic', 'blue-violet': 'purple', 'green': 'green', 'pale green': 'tank'}
+LOOK = {'dark gray': 'plastic', 'gray': 'dark_steel', 'black': 'black', 'brown-red': 'red_plastic', 'blue-violet': 'purple', 'green': 'green', 'pale green': 'pale_green'}
 nr = 0
 for k, b in W['boxes'].items():
     say(len(b['names']) == len(b['relays']), f'box {k}: {len(b["relays"])} squares, {len(b["names"])} names')

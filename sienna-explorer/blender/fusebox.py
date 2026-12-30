@@ -10,7 +10,7 @@ DATA = json.loads((Path(__file__).resolve().parents[1] / 'data' / 'fuses.json').
 PAINT = {'tan': 'trim_tan', 'brown': 'rust', 'red': 'red_plastic', 'blue': 'blue', 'yellow': 'yellow', 'clear': 'white', 'green': 'green'}      # the usual colors of these fuses, by ampere
 
 
-LOOK = {'dark gray': 'plastic', 'gray': 'dark_steel', 'black': 'black', 'brown-red': 'red_plastic', 'blue-violet': 'purple', 'green': 'green', 'pale green': 'tank'}                                    # relays, by their color in a photo of the box
+LOOK = {'dark gray': 'plastic', 'gray': 'dark_steel', 'black': 'black', 'brown-red': 'red_plastic', 'blue-violet': 'purple', 'green': 'green', 'pale green': 'pale_green'}                                    # relays, by their color in a photo of the box
 
 
 class Box:

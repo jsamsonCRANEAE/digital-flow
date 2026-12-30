@@ -50,6 +50,7 @@ MATS = {
     'yellow': ((.90, .62, .03), 0, .45, {}),
     'blue': ((.04, .15, .50), 0, .45, {}),
     'green': ((.03, .30, .12), 0, .5, {}),
+    'pale_green': ((.42, .56, .41), 0, .42, {}),
     'filter': ((.78, .70, .52), 0, .9, {}),
     'cloth': ((.215, .195, .170), 0, .95, {}),
     'cloth_dark': ((.135, .122, .108), 0, .95, {}),
@@ -564,7 +565,7 @@ RECIPE = {  # flat material -> (recipe, options)
     'steel': (_bare, dict(rust=.14)), 'dark_steel': (_ecoat, dict(rust=.8)), 'iron': (_iron, {}), 'rust': (_rust, {}), 'heat': (_heat, {}), 'machined': (_machined, {}), 'oiled': (_oiled, {}), 'oiled_dark': (_oiled, dict(varnish=.25, wet=1.)), 'gasket': (_gasket, {}),
     'alu': (_cast, dict(oil=.35, grime=.6)), 'alu_rough': (_cast, {}), 'plenum': (_cast, dict(oil=.12, grime=.5)), 'copper': (_patina, {}), 'brass': (_patina, {}), 'shield': (_shield, {}),
     'cover_silver': (_silver, {}), 'aged': (_milky, dict(age=.7)), 'tank': (_milky, dict(age=.30)), 'reservoir': (_milky, dict(age=.35)), 'coolant': (_coloured, dict(rust=0)), 'purple': (_coloured, dict(rust=0)),
-    'white': (_coloured, dict(rust=0)), 'red_plastic': (_coloured, dict(rust=0)), 'orange': (_coloured, dict(rust=0)), 'yellow': (_coloured, dict(rust=0)), 'green': (_coloured, dict(rust=0)), 'blue': (_coloured, dict(rust=.7)),
+    'white': (_coloured, dict(rust=0)), 'red_plastic': (_coloured, dict(rust=0)), 'orange': (_coloured, dict(rust=0)), 'yellow': (_coloured, dict(rust=0)), 'green': (_coloured, dict(rust=0)), 'pale_green': (_coloured, dict(rust=0)), 'blue': (_coloured, dict(rust=.7)),
     'glass': (_glass, dict(tint=(.86, .93, .90))), 'privacy': (_glass, dict(tint=(.32, .34, .35))), 'lens': (_glass, dict(tint=(.96, .97, .97), film=.10)), 'red': (_lens, {}), 'amber': (_lens, {}),
     'ceramic': (_plain, {'Coat Weight': .6}), 'friction': (lambda t, c, *a: _plastic(t, (.050, .046, .043), 0, .85, {}, grain=5, dust=.2), {}), 'filter': (_cloth, dict(k=2600.)), 'cloth': (_cloth, {}), 'cloth_dark': (_cloth, {}), 'cloth_light': (_cloth, {}), 'carpet': (_cloth, dict(k=1400.)),
     'trim_tan': (_soft, {}), 'trim_dark': (_soft, {}), 'screen': (_plain, {'Coat Weight': 1.}), 'dial': (_plain, {})}
