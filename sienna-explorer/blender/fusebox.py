@@ -10,6 +10,9 @@ DATA = json.loads((Path(__file__).resolve().parents[1] / 'data' / 'fuses.json').
 PAINT = {'tan': 'trim_tan', 'brown': 'rust', 'red': 'red_plastic', 'blue': 'blue', 'yellow': 'yellow', 'clear': 'white', 'green': 'green'}      # the usual colors of these fuses, by ampere
 
 
+LOOK = {'dark gray': 'plastic', 'gray': 'dark_steel', 'black': 'black', 'brown-red': 'red_plastic', 'blue-violet': 'purple', 'green': 'green', 'pale green': 'tank'}                                    # relays, by their color in a photo of the box
+
+
 class Box:
     """name: key in fuses.json. o: the van's point at drawing point z0, on the face of the board. r, d, n: the way the drawing's right, its down and the front of the board point. k: meters for one unit, right and down.
     relays: other places for the relays where the drawn ones do not fit. bend: (py, slope): above this height of the drawing the board rises by slope for every meter"""
@@ -52,12 +55,16 @@ def cartridge(w, d, h=.0170):
     return U(b, [rbox((e * (w / 2 + .0004), 0, h * .62), (.0012, d * .40, h * .34), .0005, 4) for e in (-1, 1)]), box((0, 0, h - .0018), (w * .60, d * .50, .0014))
 
 
+def tall(B, w, d, h=.0225):
+    return h if min(w * B.k[0], d * B.k[1]) > .017 else h * .86
+
+
 def relay(w, d, h=.0225):
     return U(rbox((0, 0, .0022), (w + .0010, d + .0010, .0048), .0008, 4), rbox((0, 0, h / 2 + .0010), (w, d, h - .0020), .0015, 4), rbox((0, 0, h - .0002), (w * .66, d * .16, .0009), .0003, 4))
 
 
-def fill(B, h=.0225, board=.0030, clip=None):
-    """Everything that plugs into a box: [(solid, material, what)], fuses by color, then the slow ones, the relays and the board. h: height of the large relays, board: its thickness, clip: what the board has to stay inside of"""
+def fill(B, h=.0225, board=.0030, clip=None, cream=None):
+    """Everything that plugs into a box: [(solid, material, what)], fuses by color, then the slow ones, the relays and the board. h: height of the large relays, board: its thickness, clip: what the board has to stay inside of, cream: (py, py) between which the board is cream-colored and holds the fuses in collars"""
     k, by, out = B.k, {}, []
     for f in B.slots():
         px, py = f['at']
@@ -73,9 +80,10 @@ def fill(B, h=.0225, board=.0030, clip=None):
             out += [(U([q[0] for q in by[c]]), PAINT[c], c), (U([q[1] for q in by[c]]), 'steel', 'prongs')]
     if slow:
         out += [(U([q[0] for q in slow]), 'plastic', 'slow'), (U([q[1] for q in slow]), 'lens', 'window')]
-    R = B.relays
-    if R:
-        out.append((U([B.put(relay(w * k[0] - .0014, d * k[1] - .0014, h if min(w * k[0], d * k[1]) > .017 else h * .86), x, y) for x, y, w, d in R]), 'dark_steel', 'relay'))
+    hue = {}
+    for (x, y, w, d), n in zip(B.relays, B.spec['names']):
+        hue.setdefault(n.get('look', 'gray'), []).append(B.put(relay(w * k[0] - .0014, d * k[1] - .0014, tall(B, w, d, h)), x, y))
+    out += [(U(hue[c]), m, 'relay') for c, m in LOOK.items() if c in hue]
     o = np.array(B.spec['outline'], float)
     q = [((x - B.z0[0]) * k[0], -(y - B.z0[1]) * k[1]) for x, y in o]
     if B.bend:                                                              # the board comes in two: the level part and the one that rises
@@ -88,7 +96,13 @@ def fill(B, h=.0225, board=.0030, clip=None):
     else:
         b = place(outline(q, .0010).extrude(board).translate([0, 0, -board - .0002]), B.o, B.turn())
     b = b if clip is None else b ^ clip
-    return out + [(b - U([place(box((0, 0, 0), (.0116, .0030, .0200) if f.get('lies') else (.0030, .0116, .0200)), B.at(*f['at']), B.turn(f['at'][1])) for f in B.slots() if f['type'] == 'A']), 'black', 'board')]
+    more = []
+    if cream:
+        zone = place(box((0, -(sum(cream) / 2 - B.z0[1]) * k[1], 0), (2, abs(cream[1] - cream[0]) * k[1], .2)), B.o, B.turn())
+        hold = U([B.put(rbox((0, 0, .0016), (.0140, .0062, .0036) if f.get('lies') else (.0062, .0140, .0036), .0006, 4) - box((0, 0, 0), (.0093, .0043, .02) if f.get('lies') else (.0043, .0093, .02)), *f['at']) for f in B.slots() if f['type'] == 'A' and min(cream) < f['at'][1] < max(cream)])
+        slots_ = U([place(box((0, 0, 0), (.0116, .0030, .0200) if f.get('lies') else (.0030, .0116, .0200)), B.at(*f['at']), B.turn(f['at'][1])) for f in B.slots() if f['type'] == 'A'])
+        more, b = [(U((b ^ zone) - slots_, hold), 'filter', 'board')], b - zone
+    return out + more + [(b - U([place(box((0, 0, 0), (.0116, .0030, .0200) if f.get('lies') else (.0030, .0116, .0200)), B.at(*f['at']), B.turn(f['at'][1])) for f in B.slots() if f['type'] == 'A']), 'black', 'board')]
 
 
 # ---- where they are -------------------------------------------------------------------------------------------------------------
@@ -106,3 +120,6 @@ FRONT = Box('front', (57, -15), _f(-.4765 - FO[0], -.2700 - FO[1], .7375 - FO[2]
 DASH = Box('dash', (590, 480), (.6880, -.5920, .7650), (0, 1, 0), (0, 0, -1), (1, 0, 0), .100e-3)
 AC = Box('ac', (500, 120), (.6900, -.6920, .7300), (0, 1, 0), (0, 0, -1), (1, 0, 0), .078e-3)
 BOXES = {b.name: b for b in (SIDE, FRONT, DASH, AC)}
+# Four relays on the back of the junction block, toward the engine: place across and up the block and size as a public drawing of the back shows them; how far they stand out is ours
+BACK = [(at, s) for at, s in (((-.5768, .7725), (.0155, .0119, .0240)), ((-.5932, .7748), (.0155, .0119, .0240)), ((-.6098, .7748), (.0155, .0119, .0240)), ((-.5944, .7421), (.0900, .0440, .0280)))]
+BACK_X = .6385

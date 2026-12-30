@@ -4,10 +4,12 @@ import { B } from './world.js';
 import { h, $, backTo } from './ui.js';
 
 const PAINT = { tan: '#cba671', brown: '#83502f', red: '#cf342c', blue: '#2f62b8', yellow: '#ecc531', clear: '#f3f4f2', green: '#3c9a58' };
+const CASE = { 'dark gray': '#4b5157', gray: '#8f979d', black: '#24282b', 'brown-red': '#a8403a', 'blue-violet': '#4a3fa8', green: '#2f9a5c', 'pale green': '#c3d6c2' };      // relays, by their color in a photo of the box
+const SURE = { photo: 'Its name is from a public list for this van, and the color it has in a photo of the box fits Toyota’s catalog.', list: 'Its name is from a public list for this van. The slot fits the drawing in the owner’s manual.', older: 'Named after the same place in the boxes of the 1998 to 2000 vans.', open: 'Not settled yet. The wiring manual will tell.' };
 const DARK = new Set(['brown', 'red', 'blue', 'green']);                                  // white numbers on these
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-const ROOM = { fuse_box: 'front', fuse_lid: 'front', fuses: 'front', fuse_box_2: 'side', fuse_lid_2: 'side', fuses_2: 'side', junction_dash: 'dash', fuses_3: 'dash', coin_box: 'dash', ac_fuse: 'ac' };      // parts that lead to a box
+const ROOM = { fuse_box: 'front', fuse_lid: 'front', fuses: 'front', fuse_box_2: 'side', fuse_lid_2: 'side', fuses_2: 'side', junction_dash: 'dash', fuses_3: 'dash', coin_box: 'dash', relays_dash: 'dash', ac_fuse: 'ac' };      // parts that lead to a box
 
 export class Fuses {
   constructor(app) {
@@ -35,6 +37,10 @@ export class Fuses {
   // Everything that goes dead with a fuse: what it feeds itself and what the fuses behind it feed
   dead(n) { return new Set([this.get(n), ...this.below(n)].flatMap(f => f.feeds)); }
   feeders(c) { return this.data.fuses.filter(f => f.feeds.includes(c)); }
+  // Relays: those on the board of a box, and for the one behind the dash the four on its back. id: box and place in its list
+  relays(box) { return [...this.data.boxes[box].names.map((n, i) => ({ ...n, id: `${box}:${i}`, box })), ...(box === 'dash' ? this.data.back.map((n, i) => ({ ...n, id: `back:${i}`, box, back: true })) : [])]; }
+  relay(id) { return this.relays(id.startsWith('back') ? 'dash' : id.split(':')[0]).find(r => r.id === id); }
+  switching(circuits) { return Object.keys(this.data.boxes).flatMap(k => this.relays(k)).filter(r => r.c?.some(c => circuits.includes(c))); }
   // The fuses that explain what is dead. One that would also kill something that still works is out; one that would only touch it moves down.
   suspects(marks = this.marks) {
     const dead = [...marks].filter(q => q[1] === 'dead').map(q => q[0]), fine = [...marks].filter(q => q[1] === 'ok').map(q => q[0]);
@@ -106,15 +112,20 @@ export class Fuses {
       const x = [...ids].map(i => this.app.van.settledBox([i])).map(q => (q.min.x + q.max.x) / 2), rear = x.filter(v => v > 2).length > x.length / 2;      // stand where most of it shows
       this.look(p => p.id === b.lid ? 'hidden' : ids.has(p.id) ? 'hot' : 'solid', [b.fuses, ...ids], { fit: ids.size ? 1.2 : 2, dir: ids.size ? [rear ? 1 : -1, -.75, .55] : undefined });
       this.point(f);
+    } else if (at?.r) {
+      const r = this.relay(at.r), b = this.data.boxes[r.box], ids = new Set(r.parts ?? []), x = [...ids].map(i => this.app.van.settledBox([i])).map(q => (q.min.x + q.max.x) / 2), rear = x.filter(v => v > 2).length > x.length / 2, own = r.back ? 'relays_dash' : b.fuses;
+      this.look(p => p.id === b.lid || r.back && p.id === 'dash' ? 'hidden' : ids.has(p.id) ? 'hot' : 'solid', [own, ...ids], { fit: ids.size ? 1.2 : 2, dir: ids.size ? [rear ? 1 : -1, -.75, .55] : undefined });
+      this.point(r);
     }
     if (say) { this.app.ui.draw(); $('#body').scrollTop = 0; $('#fusetitle')?.focus({ preventScroll: true }); }
   }
   // A tap on a fuse in the van: the nearest slot, if it is near enough
   near(point, id) {
     const box = ROOM[id];
-    if (!box || !this.data || this.data.boxes[box].fuses !== id) return null;
-    const p = this.app.van.root.worldToLocal(point.clone()), [d, f] = this.in(box).map(f => [B(...f.p).distanceTo(p), f]).sort((a, b) => a[0] - b[0])[0];
-    return d < .016 ? f : null;
+    if (!box || !this.data || this.data.boxes[box].fuses !== id && id !== 'relays_dash') return null;
+    const q = this.app.van.root.worldToLocal(point.clone()), at = [q.x, -q.z, q.y], far = o => Math.max(...o.a.map((v, i) => Math.abs(v.reduce((s, x, k) => s + x * (at[k] - o.p[k]), 0)) - o.s[i] / 2));      // how far outside of its body
+    const [d, o] = [...this.in(box).map(f => ({ ...f, open: { n: f.n } })), ...this.relays(box).map(r => ({ ...r, open: { r: r.id } }))].map(o => [far(o), o]).sort((a, b) => a[0] - b[0])[0];
+    return d < .004 ? o : null;
   }
 
   // ---- the panel -----------------------------------------------------------------------------------------------------------
@@ -124,7 +135,7 @@ export class Fuses {
   row(f, small) { return h('button', { type: 'button', onclick: () => this.open({ n: f.n }) }, h('span', { class: 'frow' }, this.chip(f), `${f.n} ${f.name}`), h('small', {}, small ?? this.amps(f))); }
   panel() {
     if (!this.data) { this.load().then(() => { if (this.app.ui.tab === 'care') this.app.ui.draw(); }, () => this.app.ui.toast('The fuses did not load. Check your connection.')); return this.at ? [h('p', { class: 'sub', role: 'status' }, 'Loading the fuses')] : null; }
-    return this.at?.find ? this.finder() : this.at?.n ? this.card(this.get(this.at.n)) : this.at?.box ? this.box(this.at.box) : null;
+    return this.at?.find ? this.finder() : this.at?.r ? this.relayCard(this.relay(this.at.r)) : this.at?.n ? this.card(this.get(this.at.n)) : this.at?.box ? this.box(this.at.box) : null;
   }
   // On the card of a part: the way to its slots
   door(id) {
@@ -136,7 +147,7 @@ export class Fuses {
       h('button', { type: 'button', class: 'btn go', onclick: () => this.open({ find: true }) }, 'Find the fuse'),
       this.data ? h('div', {}, h('h3', {}, 'Look into a fuse box'), h('div', { class: 'list' }, Object.entries(this.data.boxes).map(([k, b]) => h('button', { type: 'button', onclick: () => this.open({ box: k }) }, b.name, h('small', {}, this.in(k).length === 1 ? '1 fuse' : `${this.in(k).length} fuses`))))) : null);
   }
-  source() { const s = this.data.source; return h('p', { class: 'sub' }, 'Slots, amperes and what each fuse feeds are from the ', h('a', { href: s.url, target: '_blank', rel: 'noopener' }, s.name), '. The manual shows the relays but not which is which.'); }
+  source() { const s = this.data.source; return h('p', { class: 'sub' }, 'Slots, amperes and what each fuse feeds are from the ', h('a', { href: s.url, target: '_blank', rel: 'noopener' }, s.name), '. It draws the relays without names. Those are from ', h('a', { href: this.data.relays_from.url, target: '_blank', rel: 'noopener' }, this.data.relays_from.name), ', compared with a photo of the box and with Toyota’s catalog.'); }
 
   finder() {
     const mark = (c, v) => { if (this.marks.get(c) === v) this.marks.delete(c); else this.marks.set(c, v); this.refresh(); };
@@ -167,7 +178,27 @@ export class Fuses {
     return [h('h3', {}, full.length ? 'Look at these first' : 'No single fuse explains all of it'),
       full.length ? null : h('p', { class: 'sub' }, L.length ? 'Two faults at once, a bad ground or a loose plug can look like this. These explain a part of it.' : 'What still works rules every fuse out. Then it is a switch, a relay, a wire or the thing itself.'),
       h('div', { class: 'list' }, (full.length ? full : L).slice(0, 5).map(q => this.row(q.f, `${this.amps(q.f)}, ${why(q)}`))),
+      this.next([...this.marks].filter(q => q[1] === 'dead').map(q => q[0])),
       h('button', { type: 'button', class: 'btn', onclick: () => { this.marks.clear(); this.shut = null; this.refresh(); } }, 'Start over')];
+  }
+
+  // When the fuse is whole: the relays on the way
+  next(dead) {
+    const L = this.switching(dead);
+    return L.length ? h('div', {}, h('h3', {}, 'Fuse whole? Then the relay'), h('div', { class: 'list' }, L.slice(0, 4).map(r => this.relayRow(r)))) : null;
+  }
+  relayRow(r) { return h('button', { type: 'button', onclick: () => this.open({ r: r.id }) }, h('span', { class: 'frow' }, h('i', { class: 'fchip', style: `background:${CASE[r.look] ?? '#7b8288'}` }), r.name), h('small', {}, r.back ? 'on the back' : r.look ?? '')); }
+  relayCard(r) {
+    const { data } = this, b = data.boxes[r.box], real = !/^(Noise|Socket|Not named)/.test(r.name), feeds = real ? [...new Set((r.c ?? []).flatMap(c => this.feeders(c)))].filter(f => f.only !== 'the towing package') : [];
+    return [
+      h('div', { class: 'stack' }, backTo(b.name, () => this.open({ box: r.box })), h('p', { class: 'sub' }, real ? 'Relay' : 'Gray block'), h('h2', { id: 'fusetitle', tabindex: '-1' }, r.name), h('p', {}, r.say)),
+      h('dl', {}, r.look ? [h('dt', {}, 'Looks like'), h('dd', { class: 'frow' }, h('i', { class: 'fchip', style: `background:${CASE[r.look]}` }), `Square block, ${r.look}`)] : null, h('dt', {}, 'Where'), h('dd', {}, r.back ? 'On the back of the junction block, toward the engine. The block has to come out.' : b.where), h('dt', {}, 'How sure'), h('dd', {}, SURE[r.sure]),
+        r.num ? [h('dt', {}, 'Toyota number'), h('dd', {}, r.num)] : null),
+      r.num === data.same.num ? h('p', {}, `Toyota uses this same relay for many things: ${data.same.uses}. That gives you a free test. Ignition off, swap two of them. If the fault moves with the relay, the relay is bad.`) : null,
+      feeds.length ? h('div', {}, h('h3', {}, 'Fuses to check first'), h('div', { class: 'list' }, feeds.slice(0, 6).map(f => this.row(f)))) : null,
+      real ? h('p', {}, 'A relay is a switch worked by a coil: a thin wire from your switch wakes it, and it closes the thick wire to the thing itself. Most click when they work. Put a finger on it while somebody works the switch.') : null,
+      this.source()
+    ];
   }
 
   box(k) {
@@ -175,13 +206,13 @@ export class Fuses {
     map.innerHTML = this.drawing(k);
     return [
       h('div', { class: 'stack' }, backTo('Care', () => { this.leave(); this.app.ui.draw(); }), h('h2', { id: 'fusetitle', tabindex: '-1' }, b.name), h('p', {}, b.where)),
-      h('div', { class: 'stack' }, map, h('p', { class: 'sub' }, k === 'side' || k === 'front' ? 'Seen from above, the front of the van is down. Tap a fuse, here or in the van.' : 'Seen from the driver’s seat. Tap a fuse, here or in the van.')),
+      h('div', { class: 'stack' }, map, h('p', { class: 'sub' }, k === 'side' || k === 'front' ? 'Seen from above, the front of the van is down. Tap a fuse or a relay, here or in the van.' : 'Seen from the driver’s seat. Tap a fuse or a block, here or in the van.')),
       h('div', { class: 'list' }, L.map(f => this.row(f))),
-      b.relays.length ? h('p', { class: 'sub' }, `The ${b.relays.length === 1 ? 'gray block is' : `${b.relays.length} gray blocks are`} not named in the owner’s manual. Most are relays. The wiring manual will tell which is which.`) : null,
+      h('div', {}, h('h3', {}, k === 'dash' ? 'Relays and blocks' : b.relays.length === 1 ? 'Relay' : 'Relays'), h('div', { class: 'list' }, this.relays(k).map(r => this.relayRow(r)))),
       this.source()
     ];
   }
-  tapped(e) { const n = +e.target.closest?.('[data-n]')?.dataset.n; if (n) this.open({ n }); }
+  tapped(e) { const d = e.target.closest?.('[data-n],[data-r]')?.dataset; if (d?.r) this.open({ r: d.r }); else if (d?.n) this.open({ n: +d.n }); }
   drawing(k, on) {
     const b = this.data.boxes[k], X = b.outline.map(p => p[0]), Y = b.outline.map(p => p[1]), x0 = Math.min(...X) - 14, y0 = Math.min(...Y) - 14, w = Math.max(...X) - x0 + 14, hh = Math.max(...Y) - y0 + 14;
     const rect = (x, y, a, c, r, more) => `<rect x="${x - a / 2}" y="${y - c / 2}" width="${a}" height="${c}" rx="${r}" ${more}/>`;
@@ -189,7 +220,7 @@ export class Fuses {
       const c = this.color(f), lies = f.lies, [a, d] = f.size ?? (k === 'ac' ? [130, 60] : lies ? k === 'dash' ? [128, 52] : [84, 40] : [40, 84]), t = Math.min(d * .72, a * (f.n > 9 ? .74 : 1), 46);
       return `<g data-n="${f.n}" role="button" tabindex="0" aria-label="${esc(`${f.n}, ${f.name}, ${f.amps} ampere`)}"${on === f.n ? ' class="on"' : ''}>${rect(...f.at, a + 8, d + 8, 8, 'class="hit"')}${rect(...f.at, a, d, 7, `fill="${c ? PAINT[c] : '#6d747a'}"`)}<text x="${f.at[0]}" y="${f.at[1]}" font-size="${t}" fill="${!c || DARK.has(c) ? '#fff' : '#1c1f22'}">${f.n}</text></g>`;
     };
-    return `<svg viewBox="${x0} ${y0} ${w} ${hh}" role="group" aria-label="${esc(b.name)}"><polygon class="case" points="${b.outline.map(p => p.join()).join(' ')}"/>${b.relays.map(([x, y, a, c]) => rect(x, y, a, c, 9, 'class="relay"')).join('')}${b.blank.map(([x, y]) => rect(x, y, k === 'dash' ? 128 : 40, k === 'dash' ? 52 : 84, 7, 'class="blank"')).join('')}${this.in(k).map(fuse).join('')}</svg>`;
+    return `<svg viewBox="${x0} ${y0} ${w} ${hh}" role="group" aria-label="${esc(b.name)}"><polygon class="case" points="${b.outline.map(p => p.join()).join(' ')}"/>${b.relays.map(([x, y, a, c], i) => { const r = b.names[i]; return `<g data-r="${k}:${i}" role="button" tabindex="0" aria-label="${esc(r.name + (/^(Noise|Socket|Not)/.test(r.name) ? '' : ' relay'))}">${rect(x, y, a + 8, c + 8, 11, 'class="hit"')}${rect(x, y, a, c, 9, `class="relay" style="fill:${CASE[r.look] ?? '#7b8288'}"`)}${r.r ? `<text x="${x}" y="${y}" font-size="${Math.min(44, a * .42)}" fill="${r.look === 'pale green' || r.look === 'gray' ? '#1c1f22' : '#fff'}">${r.r}</text>` : ''}</g>`; }).join('')}${b.blank.map(([x, y]) => rect(x, y, k === 'dash' ? 128 : 40, k === 'dash' ? 52 : 84, 7, 'class="blank"')).join('')}${this.in(k).map(fuse).join('')}</svg>`;
   }
 
   card(f) {

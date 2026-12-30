@@ -1065,13 +1065,15 @@ fuse_box
 1 | Box | Close to the lamps, so the thick wires stay short.
 
 fuses
-10 | Relays | Small switches worked by a coil. A thin wire switches a thick one.
+12 | Relay, brown-red | Daytime running lights.
+11 | Relay, black | Changes between low and high beam.
+10 | Relay without a name | We have not found out yet what it does.
 8,9 | Slow fuses | For motors, which draw a lot for a moment when they start. The window shows whether the strip is whole.
 0,1 | 5 A fuse, tan | No. 21, the skid control’s own small one.
 2,3 | 10 A fuses, red | Low beams, one for each side. So one blown fuse never leaves you in the dark.
 4,5 | 20 A fuse, yellow | Front fog lights.
 6,7 | 25 A fuses, clear | Skid control.
-11 | Fuse board | Holds them all.
+13 | Fuse board | Holds them all.
 
 fuse_box_2
 1,2 | Plugs and wires | From the front, low down.
@@ -1115,7 +1117,13 @@ fuse_lid_2
 0 | Lid | Two hooks on the battery side hold it.
 
 fuses_2
-14 | Relays | Small switches worked by a coil. A thin wire switches a thick one.
+18 | Relay, blue-violet | The starter.
+17 | Relays, brown-red | The headlights, and one of the radiator fans.
+19 | Relay, green | The first radiator fan.
+20 | Relay, pale green | The main relay. It feeds others.
+14 | Relays, dark gray | A/C clutch, horn and fuel injection.
+15 | Relays, gray | Another radiator fan, and the one called circuit opening.
+16 | Relay, black | Heater and air conditioning.
 12,13 | Slow fuses | They stand between the battery and all the other fuses. The biggest, 140 A, takes what the alternator makes.
 0,1 | 5 A fuse, tan | Tells the alternator how full the battery is.
 2,3 | 10 A fuses, red | Horn, flashers, cabin lights, cruise control and a spare.
@@ -1123,10 +1131,11 @@ fuses_2
 6,7 | 20 A fuses, yellow | Radio and seat heaters.
 8,9 | 25 A fuse, clear | Heaters of the air-fuel sensors.
 10,11 | 30 A fuses, green | One feeds the ignition switch, one is a spare.
-15 | Fuse board | Level in front, rising to the rear.
+21 | Cream board | Each small fuse stands in a collar of its own.
+22 | Black board | Level in front, rising to the rear.
 
 fuses_3
-12 | Gray blocks | Larger than fuses. The owner’s manual does not say what they are.
+12 | Noise filters | They keep the crackle of motors out of the radio. The largest block is an empty socket.
 10,11 | Slow fuses | Rear window defogger, power windows, and the one behind the key.
 0,1 | 5 A fuses, tan | Gauges and airbags, and one for the fuel injection while the engine cranks.
 2,3 | 7.5 A fuses, brown | Code reader plug, instrument lights, turn signals, radio.
@@ -1139,6 +1148,10 @@ junction_dash
 2 | Holder | Two strips to the beam behind the dash.
 1 | Front | One slot for each fuse.
 0 | Block | Strips of copper inside lead from the big fuses to the small ones.
+
+relays_dash
+0 | Three relays | Power for windows and seat, the rear window defogger, the tail lights. All three are the same part.
+1 | Integration relay | A small computer in a relay’s place, for chimes and lamps that go out by themselves.
 
 ac_fuse
 0,1 | 5 A fuse, tan | For the front air conditioning.

@@ -783,14 +783,14 @@ fe = Fw(fs[0])
 fbr = ribbon([(fe[0] + .008, fe[1] + .001, .7271 - .0013), (fe[0] - .012, fe[1] - .010, .7271 - .0013), (-.5700, -.4300, .7500), (-.6010, -.4390, .7924), (-.6320, -.4440, .7924)], (.15, -1, 0), .0220, .0026)      # strap from the front ear to the radiator support
 base_ -= ext(outline(ell(-.5340, -.4800, -.5050, -.4100, -.2740, -.3200)), .7285, .7400, 'xy')                                                  # room for the feet of the fuses
 OMF = 'Which fuse sits where, and what it feeds, is from Toyota’s 2003 owner’s manual. '
-RELAYS = 'The manual shows the relays but does not say which is which. That waits for the wiring manual.'
+RELAYS = 'The names of the relays are from a public list for this van, their colors from a photo of the box.'
 fbf = FB.fill(FB.FRONT, clip=Ft(in_(.70, .80, -.0006)))
 seen = lambda g: [(m, c) for m, c, _ in g]
 Q('fuse_box', 'Fuse and relay box, front', [(fbr, 'rust'), (Ft(base_), 'plastic'), (Ft(U([q[0] for q in pq])), 'black'), (Ft(U([q[1] for q in pq])), 'loom')], (-.44, -.46, .92), fn='Holds the fuses of the low beams, the fog lights and the brakes, close to the lamps.', note='Outline, stepped front edge and sloping end are traced from the engine bay photo. Its strap to the radiator support is estimated.', seats={0: [tuple(Fw(q)) for q in fs], 1: [tuple(Fw((x, -.247, .7510))) for x in PQX]})
 c2x = catmull(np.array([tuple(q) for q in c2], float), 10)
 notch = U([M.batch_hull([ball(q - [0, 0, h], .0062, 8) for q in w for h in (0, .03)]) for w in zip(c2x[-14:-1], c2x[-13:])], ball(c2x[-1], .0062, 8))      # the battery's cable comes in under its rim
 Q('fuse_lid', 'Lid of the front fuse box', [(Ft(lid_) - notch, 'plastic')], (-.44, -.46, 1.28), fn='Keeps water off the fuses. Two hooks hold it.', note='Traced from the engine bay photo.')
-Q('fuses', 'Fuses and relays, front box', seen(fbf), (-.44, -.46, 1.10), src='der', fn='Each fuse melts before its wire can. The relays switch what is too strong for a small switch.', note=OMF + 'That drawing is not to scale, so the size is from the engine bay photo. ' + RELAYS)
+Q('fuses', 'Fuses and relays, front box', seen(fbf), (-.44, -.46, 1.10), src='der', fn='Each fuse melts before its wire can. The relays switch what is too strong for a small switch.', note=OMF + 'That drawing is not to scale, so the size is from the engine bay photo. Two of the relays are named after the same places in the box of the 1998 to 2000 vans, their colors are from Toyota’s catalog. The third has no name yet.')
 
 # The long box beside the battery, along the fender. Its own directions: x to the fender, y to the rear, z up, 0 at the inner rear corner of the board. The narrow tail climbs over the strut tower.
 KS, SB = FB.SIDE.k[0], FB.SIDE
@@ -804,17 +804,18 @@ lt_ = tilt_(cast(join(splate(TL(-.004, .262), -.0010, .0320, 'xy', .0045, .0045)
 lid2 = lw_ + lt_ - ext(off(outline(WD, .001), .0022), -.02, .0298, 'xy') - tilt_(ext(off(outline(TL(-.02, .262), .001), .0022), -.02, .0298, 'xy'))
 hook2 = [(0, -.040, -.0010), (0, -.140, -.0010)]
 lid2 += U([M.batch_hull([rbox((-.0085, y, .0010), (.0032, .0150, .0120), .0010, 4), rbox((-.0070, y, .0090), (.0040, .0110, .0040), .0010, 4)]) for _, y, _ in hook2])
+EAR2 = (-.0140, -.1000)                                                # two bolts on the fender side, as in a photo of the open box
 foot2 = M.batch_hull([rbox((.0245, -.0915, -.0125), (.0450, .1730, .0040), .0015, 4), rbox((.0240, -.0915, -.0745), (.0380, .1560, .0060), .0025, 4)])
 base2 = U(ext(off(outline(WD, .001), .0014), -.0115, -.0034, 'xy') - ext(off(outline(WD, .001), -.0016), -.0098, 0, 'xy'), tilt_(ext(off(outline(TL(.0006, .168), .001), .0014), -.0115, -.0034, 'xy') - ext(off(outline(TL(-.01, .170), .001), -.0016), -.0098, 0, 'xy')), foot2,
           [rbox((-.0010, -.018 - i * .0245, -.044), (.0060, .0022, .054), .0009, 6) for i in range(7)], [rbox((-.0062, y, -.0080), (.0100, .0100, .0040), .0010, 4) for _, y, _ in hook2],
-          M.batch_hull([rbox((.0660, -.1550, -.0095), (.0240, .0240, .0066), .0015, 4), cyl((.0745, -.1840, -.0128), (.0745, -.1840, -.0062), .0105, n=24)]), rbox((.0220, -.1840, -.0220), (.0480, .0220, .0120), .0020, 4))
-base2 -= cyl((.0745, -.1840, -.03), (.0745, -.1840, .01), .0034, n=14)
+          [M.batch_hull([rbox((.0790, y, -.0095), (.0120, .0260, .0066), .0015, 4), cyl((.0970, y, -.0128), (.0970, y, -.0062), .0095, n=24)]) for y in EAR2], rbox((.0220, -.1840, -.0220), (.0480, .0220, .0120), .0020, 4))
+base2 -= U([cyl((.0970, y, -.03), (.0970, y, .01), .0034, n=14) for y in EAR2])
 P2 = (.0100, .0345)
 p2 = [conn((x, -.1870, -.0280), (0, 0, -1), (0, -1, 0), .020, .015, .0165) for x in P2]
 put('fuse_box_2', 'Fuse and relay box, side', L_, [(Lt(base2), 'plastic'), (Lt(U([q[0] for q in p2])), 'black'), (Lt(U([q[1] for q in p2])), 'loom')], ex=(-.20, -.66, 1.00), src='pho',
-    fn='Most of the fuses under the hood, right where the battery’s cable arrives.', note='Its rear corner, its inner edge and the narrow tail over the strut tower are read from the engine bay photo, the shape from Toyota’s owner’s manual. One picture cannot fix the height: it may be off by 15 mm. The foot below is estimated.', seats={0: [tuple(Lw((.0745, -.1840, -.0062)))], 1: [tuple(Lw((x, -.1965, -.0370))) for x in P2]})
+    fn='Most of the fuses under the hood, right where the battery’s cable arrives.', note='Its rear corner, its inner edge and the narrow tail over the strut tower are read from the engine bay photo, the shape from Toyota’s owner’s manual. One picture cannot fix the height: it may be off by 15 mm. The foot below is estimated.', seats={0: [tuple(Lw((.0970, y, -.0062))) for y in EAR2], 1: [tuple(Lw((x, -.1965, -.0370))) for x in P2]})
 put('fuse_lid_2', 'Lid of the side fuse box', L_, [(Lt(lid2), 'plastic'), (Lt(rbox((.0400, -.0900, .0322), (.0300, .0420, .0006), .0002)), 'white')], ex=(-.20, -.66, 1.40), src='pho', fn='Two hooks on the battery side hold it.', note='Read from the engine bay photo. The real one has the map of the fuses printed inside.')
-put('fuses_2', 'Fuses and relays, side box', L_, seen(FB.fill(SB)), ex=(-.20, -.66, 1.20), src='der', fn='The fuses that feed other fuses, the radiator fans, the horn, the high beams and the fuel injection.', note=OMF + 'Drawn without the towing package, which has stronger fuses for the radiator fans. ' + RELAYS)
+put('fuses_2', 'Fuses and relays, side box', L_, seen(FB.fill(SB, cream=(895, 1645))), ex=(-.20, -.66, 1.20), src='der', fn='The fuses that feed other fuses, the radiator fans, the horn, the high beams and the fuel injection.', note=OMF + 'Drawn without the towing package, which has stronger fuses for the radiator fans. ' + RELAYS)
 
 DU = [((-.2060, -.6500, .8000), (0, .0440, .0800)), ((-.1800, -.6500, .8010), (0, .0440, .0800)), ((-.1500, -.6515, .8000), (0, .0440, .0780)), ((-.1120, -.6530, .7800), (.0300, .0440, .0720)), ((-.0960, -.6530, .7440), (.0600, .0440, .0400)), ((-.0960, -.6500, .7120), (.0640, .0400, .0400)), ((-.0960, -.6345, .7060), (.0640, .0060, .0480))]      # air inlet: middle and size of its section, from the mouth to the case of the air cleaner
 du_ = lambda g: U([M.batch_hull([rbox(c, tuple(max(q + g, .004) for q in s), .006, 6) for c, s in (a, b)]) for a, b in zip(DU, DU[1:])])

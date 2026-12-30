@@ -647,14 +647,16 @@ JB = FB.DASH
 jy0, jy1, jz0, jz1 = (JB.at(50, 0)[1], JB.at(1130, 0)[1], JB.at(0, 960)[2], JB.at(0, 0)[2])
 jf = FB.fill(JB, h=.0210, board=.0100)
 jbody = U(rbox((.6580, (jy0 + jy1) / 2, (jz0 + jz1) / 2), (.0390, jy1 - jy0 - .006, jz1 - jz0 - .006), .003, 6), [rbox((.6600, y, z), (.0300, .0080, .0120), .0015, 6) for y in (jy0 - .001, jy1 + .001) for z in (.735, .795)])
-jp = [plug((.6400, y, z), (-1, 0, 0), (0, 0, 1), w, .016, .014, k) for y, z, w, k in ((-.622, .784, .030, 6), (-.578, .784, .034, 7), (-.606, .745, .036, 8), (-.560, .742, .022, 4))]
+jp = [plug((.6400, y, .7925), (-1, 0, 0), (0, 0, 1), w, .011, .010, k) for y, w, k in ((-.6320, .020, 5), (-.6060, .024, 6), (-.5760, .026, 6), (-.5500, .018, 4))]
 jb_ = U([fold([(.6262, .8480), (.6262, .8060), (.6440, .8060)], .0022, y - .0100, y + .0100, 'xz') for y in (-.586, -.550)]) - U([cyl((.60, y, .8360), (.65, y, .8360), .0036, n=12) for y in (-.586, -.550)])
 stand_ = U([rbox((.6245, y, .8380), (.0014, .0190, .0190), .0004, 4) for y in (-.586, -.550)])
 seen = lambda g, no=(): [(m, c) for m, c, w in g if w not in no]
 OMF = 'Which fuse sits where, and what it feeds, is from Toyota’s 2003 owner’s manual. '
 N('junction_dash', 'Junction block behind the dash', [(jbody, 'plastic'), (next(m for m, _, w in jf if w == 'board'), 'black'), (U(jb_, stand_), 'dark_steel'), (U([q[0] for q in jp]), 'white'), (U([q[1] for q in jp]), 'loom')], (.10, -.10, 1.16), tol=.0003, n=2400, src='est',
-  fn='Hands the current out to the cabin. Fuses in front, plugs behind.', note=OMF + 'It sits left of the steering column behind a small box, says the manual. How deep, how large and how it is held is estimated.', seats={0: [(.6273, y, .8360) for y in (-.586, -.550)], 1: [(.6330, y, z) for y, z in ((-.622, .784), (-.578, .784), (-.606, .745), (-.560, .742))]})
-N('fuses_3', 'Fuses behind the dash', seen(jf, ('board',)), (.22, -.10, 1.16), tol=.0002, n=2600, src='der', fn='The fuses of the cabin: gauges, wipers, brake lights, door locks, radio, windows.', note=OMF + 'What sits in the three large gray slots is not named there.')
+  fn='Hands the current out to the cabin. Fuses in front, plugs behind.', note=OMF + 'It sits left of the steering column behind a small box, says the manual. How deep, how large and how it is held is estimated.', seats={0: [(.6273, y, .8360) for y in (-.586, -.550)], 1: [(.6340, y, .7980) for y in (-.6320, -.6060, -.5760, -.5500)]})
+N('fuses_3', 'Fuses behind the dash', seen(jf, ('board',)), (.22, -.10, 1.16), tol=.0002, n=2600, src='der', fn='The fuses of the cabin: gauges, wipers, brake lights, door locks, radio, windows.', note=OMF + 'Two of the large gray blocks are noise filters, the third is an empty socket, says a public list for this van.')
+brl = [place(FB.relay(w, d, h), (FB.BACK_X - .0002, y, z), np.column_stack([(0, -1, 0), (0, 0, 1), (-1, 0, 0)])) for (y, z), (w, d, h) in FB.BACK]
+N('relays_dash', 'Relays behind the junction block', [(U(brl[:3]), 'dark_steel'), (brl[3], 'plastic')], (-.06, -.10, 1.16), tol=.0002, n=600, src='est', fn='Power for the windows, the rear window defogger and the tail lights, and the integration relay, a small computer.', note='Names and places on the block are from a public list and drawing for this van. How far they stand out is estimated.')
 af = FB.fill(FB.AC, h=.0190, board=.0140)
 N('ac_fuse', 'A/C fuse and its relay', [(m, c) for m, c, _ in af] + [(fold([(.6288, .7960), (.6288, .7440), (.6810, .7440), (.6810, .7340)], .0022, -.7010, -.6830, 'xz') - cyl((.60, -.692, .7820), (.65, -.692, .7820), .0036, n=12), 'dark_steel')], (.16, -.20, 1.10), tol=.0002, n=900, src='est',
   fn='One fuse on its own for the clutch of the A/C compressor and the front air conditioning.', note=OMF + 'It sits far left, behind the lower panel, on top of a gray block. We take that for a relay. Its exact place is estimated.', seats={0: [(.6299, -.692, .7820)]})

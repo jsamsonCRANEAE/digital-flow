@@ -62,6 +62,19 @@ for f in W['fuses']:
         bad.append(f"{f['n']}: no {want} fuse where the page points")
         continue
     far = max(far, np.abs((q.max(0) + q.min(0)) / 2).max())
+# relays: one name for each gray square, parts that exist, and in the van a body of the right color in its place
+LOOK = {'dark gray': 'plastic', 'gray': 'dark_steel', 'black': 'black', 'brown-red': 'red_plastic', 'blue-violet': 'purple', 'green': 'green', 'pale green': 'tank'}
+nr = 0
+for k, b in W['boxes'].items():
+    say(len(b['names']) == len(b['relays']), f'box {k}: {len(b["relays"])} squares, {len(b["names"])} names')
+    for r in b['names']:
+        say(set(r.get('parts', [])) <= have and set(r.get('c', [])) <= set(D['circuits']) and r['sure'] in ('photo', 'list', 'older', 'open'), f'relay {r["name"]}')
+        q = np.concatenate([np.asarray(m[0], float) for m in M[D['boxes'][k]['fuses']]['meshes'] if LOOK[r.get('look', 'gray')] in [x for x in m if isinstance(x, str)]] or [np.zeros((0, 3))])
+        u = (q - r['p']) @ np.array(r['a']).T
+        u = u[(abs(u) < np.array(r['s']) / 2 + .0012).all(1)]
+        say(len(u) > 7 and np.abs((u.max(0) + u.min(0)) / 2).max() < .0025, f'relay {r["name"]} ({k}): not where the page points')
+        nr += 1
+say(len(W['back']) == 4 and all('p' in r and set(r.get('parts', [])) <= have for r in W['back']), 'the four relays on the back')
 say(far < .0015, f'a fuse stands {far * 1000:.1f} mm beside its mark')
-print('\n'.join('FAIL ' + b for b in bad) or f'PASS 54 fuses, {len(D["circuits"])} circuits, {len(over)} fuses stand behind another; every fuse in the van within {far * 1000:.1f} mm of its mark')
+print('\n'.join('FAIL ' + b for b in bad) or f'PASS 54 fuses, {len(D["circuits"])} circuits, {len(over)} fuses stand behind another; {nr} relays and blocks; every fuse in the van within {far * 1000:.1f} mm of its mark')
 raise SystemExit(bool(bad))

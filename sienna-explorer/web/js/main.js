@@ -218,7 +218,7 @@ async function boot() {
     if (door && van.now.explode < .02 && !app.story && !van.truth && !app.solo && (van.selected === null) && mover.mode === 'walk') { app.toggle(door); return id; }
     if (app.story) { ui.toast(p.name); return id; }
     const slot = app.fuses.near(hit.point, id);                                             // a tap on one fuse means that fuse, not the whole row
-    if (slot && ui.tab === 'care' && app.fuses.at) { app.fuses.open({ n: slot.n }); return id; }
+    if (slot && ui.tab === 'care' && app.fuses.at) { app.fuses.open(slot.open); return id; }
     app.select(id);
     return id;
   };

@@ -4,7 +4,7 @@ import { D, add, clamp, mix } from './kit.js';
 const AMBER = '#ffd23a', COLD = '#7ad0ff';
 // One fuse to try out in each box, and what it feeds
 const TRY = { front: [19, 'low_l', 'Left low beam'], side: [9, 'horn', 'Horn'], dash: [28, 'stop', 'Brake lights'], ac: [39, 'ac', 'Clutch of the A/C'] };
-const OF = { fuse_box: 'front', fuse_lid: 'front', fuses: 'front', fuse_box_2: 'side', fuse_lid_2: 'side', fuses_2: 'side', junction_dash: 'dash', fuses_3: 'dash', coin_box: 'dash', relay_holders: 'dash', ac_fuse: 'ac' };
+const OF = { fuse_box: 'front', fuse_lid: 'front', fuses: 'front', fuse_box_2: 'side', fuse_lid_2: 'side', fuses_2: 'side', junction_dash: 'dash', fuses_3: 'dash', coin_box: 'dash', relay_holders: 'dash', relays_dash: 'dash', ac_fuse: 'ac' };
 // A line between two points that hangs a little, so that nobody takes it for a drawn wire
 const hang = (a, b, k = .12) => Array.from({ length: 9 }, (_, i) => { const u = i / 8, m = mix(a, b, u); return [m[0], m[1], m[2] - k * D(a, b) * 4 * u * (1 - u)]; });
 const loads = (s, c) => s.F.circuits[c].parts.filter(i => s.lab.app.van.parts.has(i) && i !== s.id && !/_switch|^switch|^stalk|^dimmer$/.test(i));
@@ -94,6 +94,6 @@ export const POWER = [
       if (m && on) { const L = r.find(s.id, () => true, m[0]); (s.key === 'switch_row' || s.key === 'window_switches' ? [L[Math.min(on - 1, L.length - 1)]] : s.key === 'window_switch_r' && on > 1 ? [] : L).forEach(b => b?.grip.move(m[1])); }
     },
     tell: s => DOES[s.key][+s.on][2],
-    note: 'Which fuse feeds what is from the 2003 owner’s manual. Many of these switches only wake a relay, and the relay carries the real current. Which relay that is, and where the wires lie, waits for the wiring manual.'
+    note: 'Which fuse feeds what is from the 2003 owner’s manual. Many of these switches only wake a relay, and the relay carries the real current: the Care tab shows where they sit. Where the wires lie waits for the wiring manual.'
   }
 ];
