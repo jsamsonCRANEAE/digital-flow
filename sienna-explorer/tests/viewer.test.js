@@ -478,6 +478,7 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     // the drawing of a box: every slot can be tapped and reached with the keys
     await p.locator('.back').click(); await run(1);
     ok(await p.locator('.fmap [data-n]').count() === 20 && await p.locator('.fmap [data-n="24"]').getAttribute('aria-label') === '24, WIPER, 25 ampere', 'the box behind the dash shows its 20 fuses');
+    ok(await p.evaluate(() => { const v = sienna.van, solid = i => v.get(i).meshes.filter(m => !m.userData.base.transparent), L = i => solid(i).every(m => m.material !== m.userData.base), none = i => v.get(i).meshes.every(m => m.material === m.userData.base); const on = L('fuses_3') && none('fuses_2'); sienna.fuses.clear(); const off = none('fuses_3'); sienna.fuses.open({ box: 'dash' }); return on && off; }), 'a lamp shines on the fuses under the dash, and only there');
     await p.locator('.fmap [data-n="28"]').focus(); await p.keyboard.press('Enter');
     ok(await p.textContent('#fusetitle') === 'STOP, 15 A', 'a slot opens with the keyboard');
     // a tap in the van: straight on a fuse of the side box

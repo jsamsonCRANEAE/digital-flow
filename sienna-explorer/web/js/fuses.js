@@ -74,8 +74,26 @@ export class Fuses {
     van.stateOf = state;
     van.look();
     this.lit = app.care.lit = true;
+    if (this.at?.box === 'dash' || this.at?.box === 'ac') this.lamp(this.data.boxes[this.at.box]);
     app.focus(ids, opt);
     app.touch();
+  }
+  // It is dark under the dash: a shop lamp on the fuses, without which their colors cannot be told. van.look() takes it away again
+  lamp(b) {
+    this.lamps ??= new Map();
+    for (const p of [b.fuses, b.part].map(i => this.app.van.get(i))) for (const m of p.meshes) {
+      const base = m.material;
+      if (!base.emissive || base.transparent) continue;
+      if (!this.lamps.has(base)) {
+        const c = base.clone();
+        c.onBeforeCompile = base.onBeforeCompile;
+        c.customProgramCacheKey = () => base.customProgramCacheKey();
+        c.emissive = base.color.clone().multiplyScalar(.75).addScalar(.012);
+        c.emissiveIntensity = 1;
+        this.lamps.set(base, c);
+      }
+      m.material = this.lamps.get(base);
+    }
   }
   open(at, say = true) {
     this.clear();
