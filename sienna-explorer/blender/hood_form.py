@@ -4,7 +4,7 @@ A pressed hood is calm. The middle is spanned between two profile lines, the one
 The shoulder between crease and fender is the sheet that bends least between its edges and leaves the fender without a break. The creases and the narrow band beside each are measured
 (data/body_shape.json, 'hood'); what was seen and what was not is said there. tests/test_hood.py looks for dents."""
 import numpy as np
-from scipy.interpolate import PchipInterpolator, RectBivariateSpline
+from scipy.interpolate import PchipInterpolator, RectBivariateSpline, UnivariateSpline
 from scipy.ndimage import gaussian_filter
 from scipy.sparse import coo_matrix, vstack
 from scipy.sparse.linalg import spsolve
@@ -131,23 +131,24 @@ class Middle:
 
 
 def band(c):
-    """The narrow band beside the crease: its inner and outer edge in the plan and how far it drops"""
-    h = skin.SHAPE['hood']
+    """The narrow band beside the crease, from the seam above the grille to the windshield: points of the crease and of the outer edge in the plan, and the outer edge's heights"""
+    m = np.array(skin.SHAPE['hood']['outer'])
     x = np.concatenate([c.x0 + np.linspace(0, 1, 60)**1.6 * (-.64 - c.x0), np.arange(-.637, CORNER[0], .003)])
     p = np.column_stack([x, c.y(x)])
-    q = np.array(h['crease'])
-    along = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]
-    w = np.array(h['width'])
-    w = w[w[:, 0] < along[-1] - .12]                                                # nearer to the seam the band widens and loses itself
-    wide = Poly.fit(np.interp(w[:, 0], along, q[:, 0]), w[:, 1], 2)
-    width = np.where(x < -.23, wide(np.clip(x, -.70, -.23)), wide(-.23) + (.0080 - wide(-.23)) * skin._step(x, -.23, .10))
-    t = np.column_stack([np.gradient(p[:, 0]), np.gradient(p[:, 1])])
+    # behind the measured part it narrows a little and stays, and its drop runs out at the windshield
+    xb = np.arange(m[-1, 0] + .02, CORNER[0], .01)
+    q = np.column_stack([xb, c.y(xb)])
+    t = np.column_stack([np.gradient(q[:, 0]), np.gradient(q[:, 1])])
     n = np.column_stack([-t[:, 1], t[:, 0]]) / np.linalg.norm(t, axis=1)[:, None]
-    n *= np.sign(n[:, 1:])
-    k = np.exp(-(np.arange(-40, 41) / 16.)**2 / 2)
-    n = np.column_stack([np.convolve(np.pad(v, 40, 'edge'), k / k.sum(), 'valid') for v in n.T])
-    n /= np.linalg.norm(n, axis=1)[:, None]
-    return p, p + n * width[:, None], width * FALL * (1 - skin._step(x, -.16, .12)), x
+    last = np.min(np.hypot(c.y(np.arange(-.4, -.2, .001)) - m[-1, 1], np.arange(-.4, -.2, .001) - m[-1, 0]))
+    wide = last + (.0082 - last) * skin._step(xb, m[-1, 0], -.05)
+    b = q + n * wide[:, None]
+    z = c.z(xb) - wide * FALL * (1 - skin._step(xb, -.05, CORNER[0]))
+    o = np.vstack([m, np.column_stack([b, z])])
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(o[:, :2], axis=0), axis=1))]
+    f = [UnivariateSpline(s, v, k=4, s=len(s) * e**2) for v, e in zip(o.T, (.0004, .0004, .0009))]
+    o = np.column_stack([g(np.linspace(0, s[-1], 260)) for g in f])
+    return p, o
 
 
 def table(edge, lamp):
@@ -157,14 +158,12 @@ def table(edge, lamp):
     n = X.size
     e = np.array(edge, float)
     f = Middle(e, e[-1, 0])
-    p, o, drop, px = band(f.c)
+    p, o = band(f.c)
     far = lambda q: np.vstack([q, [[.30, q[-1, 1]], [.30, -.1], [-.90, -.1], [-.90, q[0, 1]]]])
-    s = np.where(inside(X, Y, far(p)), 0, np.where(inside(X, Y, far(o)), 1, 2))
+    s = np.where(inside(X, Y, far(p)), 0, np.where(inside(X, Y, far(o[:, :2])), 1, 2))
     I = np.arange(n).reshape(X.shape)
     A, b = [], []
-    melt = np.clip((X + .10) / .20, 0, 1)**2                                         # toward the windshield the folds melt into the surface
-    nose = np.clip((-.60 - X) / .06, 0, 1)                                           # and toward the seam the outer one does
-    crossing = np.where(s == 2, 1, 0)
+    melt = np.clip((X - .02) / .13, 0, 1)**2                                         # close to the windshield the folds melt into the surface
 
     def row(cells, c, w=1.):
         """Sum of c times height over neighboring cells, wanted zero. Rows across an edge count little, for there the sheet may fold"""
@@ -173,8 +172,7 @@ def table(edge, lamp):
         r = [I[a[0]: nx - mx + a[0], a[1]: ny - my + a[1]].ravel() for a in cells]
         g = np.array([s.ravel()[q] for q in r])
         lo, hi = g.min(0), g.max(0)
-        soft = np.where(lo == 0, melt.ravel()[r[0]], np.maximum(melt, nose).ravel()[r[0]])
-        wt = w * np.where(lo == hi, 1., .01 + .99 * soft)
+        wt = w * np.where(lo == hi, 1., .01 + .99 * melt.ravel()[r[0]])
         k = np.arange(len(r[0]))
         A.append(coo_matrix((np.concatenate([q * wt for q in c]), (np.tile(k, len(r)), np.concatenate(r))), shape=(len(k), n)))
         b.append(np.zeros(len(k)))
@@ -201,9 +199,9 @@ def table(edge, lamp):
     x = p[:, 0]
     zc = f.c.z(x)
     point(p[:, 0], p[:, 1], zc, 2.)
-    # outer edge of the band, as far as it was seen apart from the shoulder
-    ok = (x > -.655) & (x < .10)
-    point(o[ok, 0], o[ok, 1], (zc - drop)[ok], (.6 * skin._step(x, -.655, -.600))[ok])
+    # outer edge of the band
+    ok = o[:, 0] < .10
+    point(o[ok, 0], o[ok, 1], o[ok, 2], 1.)
     # seams: to the fender (level with it as well), to the lamp, and the short one above the grille
     B = gaussian_filter(above(X, Y), 3., mode='nearest')                              # the body without its tremble
     at = RectBivariateSpline(gx, gy, B, kx=3, ky=3)
@@ -219,16 +217,23 @@ def table(edge, lamp):
     q = q[np.argsort(q[:, 1])]
     q = q[q[:, 2] > SEAM + .001]
     y = np.linspace(f.half + .006, q[0, 1], 30)                                      # the seam above the grille panel, from the end of the crease to the lamp
-    k = PchipInterpolator((f.half, .425, .455, q[0, 1]), (float(f.c.z(f.c.x0)), SEAM + .0015, SEAM, q[0, 2]))
+    k = PchipInterpolator((f.half, (f.half + q[0, 1]) / 2, q[0, 1]), (float(f.c.z(f.c.x0)), SEAM + .0015, q[0, 2]))
     point([skin.front_x(a, k(a)) for a in y], y, k(y), .5)
     k = Poly.fit(q[:, 1], q[:, 2], 4)
     point(q[:, 0], q[:, 1], k(q[:, 1]), .5)
     M, v = vstack(A).tocsr(), np.concatenate(b)
     z = spsolve((M.T @ M).tocsc(), M.T @ v).reshape(X.shape)
+    # pressed edges are round: the outer one by some 6 mm, the crease itself more softly, as the photo shows. Along both the steps of the grid are evened out, or the light on them
+    # would look like a dotted line; and where the middle rolls down in front it does so calmly
     full = np.concatenate([z[:, :0:-1], z], 1)
-    # a pressed edge is round, by 4 mm; the last 4 cm before the seam lose it, as the photo shows
-    k = skin._step(-gx, .700, .745)[:, None]
-    full = gaussian_filter(full, 1.1, mode='nearest') * (1 - k) + gaussian_filter(full, 3.2, mode='nearest') * k
+    both = lambda a: np.concatenate([a[:, :0:-1], a], 1)
+    away = np.min(np.hypot(X[..., None] - p[:, 0], Y[..., None] - p[:, 1]), axis=-1)
+    back = skin._step(X, -.70, -.60)
+    crest = both(back * np.exp(-(away / .009)**2))
+    lip = both(skin._step(-X, .690, .740) * (1 - skin._step(Y, .200, .375)))
+    back = both(back)
+    blur = lambda a, b: gaussian_filter(full, (a, b), mode='nearest')
+    full = blur(1.5, 1.4) * (1 - back) * (1 - lip) + blur(2.6, 2.6) * lip * (1 - back) + back * (blur(3.4, 1.4) * (1 - crest) + blur(3.8, 2.5) * crest)
     return gx, gy, full[:, len(gy) - 1:], s, f
 
 

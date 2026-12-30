@@ -9,7 +9,7 @@ import hashlib
 import json
 import os
 import numpy as np
-from scipy.interpolate import CubicSpline, RectBivariateSpline, RegularGridInterpolator
+from scipy.interpolate import CubicSpline, PchipInterpolator, RectBivariateSpline, RegularGridInterpolator
 from scipy.ndimage import gaussian_filter, map_coordinates, spline_filter
 from scipy.spatial import cKDTree
 from skimage.measure import marching_cubes
@@ -24,7 +24,7 @@ ARCH = [(.004, .330, .404), (2.904, .330, .410)]                               #
 WS_HALF = [(0, 1.1310), (.35, 1.1285), (.60, 1.1290), (.68, 1.1315), (.735, 1.1370), (.756, 1.1520), (.763, 1.185), (.758, 1.240), (.744, 1.310), (.722, 1.380), (.695, 1.448), (.664, 1.510),
            (.640, 1.545), (.610, 1.567), (.550, 1.580), (.40, 1.589), (.20, 1.594), (0, 1.596)]      # windshield outline: half width, height
 
-FOLD = .12                                                                     # slope that a soft fold on either side adds to the hood
+
 
 
 def _side_field():
@@ -52,6 +52,9 @@ _P = {k: np.array(v) for k, v in SHAPE['skin'].items()}
 _N = dict(s2=(_s := (-.85, -.45, -.05, .35, .8, 1.6, 2.6, 3.2, 3.8)), s4=_s, c2=(_c := (-.85, -.4, .1, .6, 1.2, 2.2, 3.2, 3.8)), c4=_c, kb=(-.85, -.45, 0, .6, 1.4, 2.4, 3.2, 3.8))
 _sp = {k: CubicSpline(_N[k], _P[k], bc_type='natural') for k in _N}
 _on = lambda k, x: _sp[k](np.clip(x, _N[k][0], _N[k][-1]))
+_sh = {k: np.array(v) for k, v in SHAPE['shoulder'].items() if k != 'about'}
+_past = lambda x: np.clip(x, _sh['step'][0, 0], _sh['step'][-1, 0])
+_SH = {**{k: (lambda x, f=PchipInterpolator(_sh['step'][:, 0], _sh['step'][:, i]): f(_past(x))) for i, k in ((1, 'y'), (2, 'drop'), (3, 'wide'))}, **{k: PchipInterpolator(*_sh[k].T) for k in ('bow', 'round', 'slim')}}
 _WX = (-.95, -.80, -.65, -.50, -.30, 0, .45, 1.0, 1.6, 2.2, 2.7, 3.05, 3.3, 3.5, 3.7, 3.9)
 _WZ = (.15, .25, .35, .47, .60, .75, .88, 1.0, 1.12, 1.25, 1.40, 1.55, 1.70)
 _wide = RectBivariateSpline(_WX, _WZ, _P['width'], kx=3, ky=3)
@@ -91,10 +94,11 @@ def _body(x, y, z):
     xs = xs - .020 * (1 - _step(z, .655, .740)) * (1 - _step(y, .46, .74)) * _step(x, 3.2, 3.5)      # the hatch flares out softly above the bumper
     up = _step(z, .70, .95)
     zs = z + (_on('c2', x) * y2 + _on('c4', x) * y2 * y2 - _lift(x)) * up                            # crown
-    zs = zs + FOLD * .028 * np.logaddexp(0, (y - (.463 + .22 * (np.clip(x, -.85, .1) + .70))) / .028) * (1 - _step(x, -.12, .14)) * _step(z, .70, .80)      # the folds of the hood
+    past = y - _SH['y'](x)                                                                           # beyond the crease of the hood the surface steps down, then bows out to the fender
+    zs = zs + (_SH['drop'](x) * _step(past, 0, _SH['wide'](x)) + _SH['bow'](x) * np.maximum(past, 0)**2) * _step(z, .70, .80)
     a = map_coordinates(_d, [(xs - _x[0]) / .005, (zs - _z[0]) / .005], order=3, mode='nearest', prefilter=False)
-    b = (y - half_width(x, z)) * .965
-    return _join(a, b, np.maximum(_on('kb', x), .055))
+    b = (y - half_width(x, z) - _SH['slim'](x) * _step(z, .80, 1.0)) * .965
+    return _join(a, b, np.maximum(np.maximum(_on('kb', x), .055) + _SH['round'](x) * _step(z, .72, .86), .03))
 
 
 def _soft(t, k):

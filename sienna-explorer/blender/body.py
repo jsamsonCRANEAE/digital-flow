@@ -63,15 +63,20 @@ DOOR_S = [(x + .0070, z) for x, z in B_CUT] + ROOF_Z + [(2.545, 1.645)] + REAR_C
 BAND = every('window_rear')                                              # one dark band of glass over the sliding door and the rear quarter
 TAN_LINE = [(-1.3, .600)] + [q for q in every('two_tone', 3) if -.86 < q[0] < 3.74] + [(4.4, .6560)]
 SILL_Z = .322
-_edge = lambda y: float(np.interp(y, (0, .10, .20, .345, .356, .366, .374, .381, .388, .396, .405, .470), (.7780, .7778, .7770, .7758, .7753, .7738, .7706, .7664, .7634, .7621, .7616, .7610)))          # height of the hood's front edge: a step of 13 mm on either side of the grille
-_side_y = UnivariateSpline((-.613, -.55, -.456, -.38, -.30, -.15, -.02, .06, .115), (.6930, .6960, .7050, .7105, .7115, .7150, .7290, .7345, .7290), k=3, s=1.2e-5)          # seam between hood and fender
-HOOD = symx([*[(float(skin.front_x(y, _edge(y))), y) for y in (*np.arange(0, .345, .030), .345, .356, .366, .374, .381, .388, .396, .405, .424, .448, .470)], (-.7190, .512), (-.6930, .540), (-.6660, .580), (-.6390, .622), (-.6210, .662), (-.6130, .6930),
-             *[(float(x), float(_side_y(x))) for x in np.arange(-.600, .1001, .020)], (.115, .7290), (.1450, .708), (.1500, .665), (.1470, .614), (.1405, .523), (.1375, .427), (.1345, .328), (.1325, .15), (.1320, 0)])
+_edge = lambda y: float(np.interp(y, (0, .10, .20, .345, .376, .3835, .3868, .3903, .3935, .400, .470), (.7780, .7778, .7770, .7766, .7770, .7765, .7750, .7645, .7625, .7617, .7610)))          # height of the hood's front edge: a step of 13 mm on either side of the grille
+_side_y = UnivariateSpline((-0.61, -0.6, -0.56, -0.52, -0.48, -0.44, -0.4, -0.36, -0.32, -0.28, -0.24, -0.2, -0.16, -0.12, -0.08, -0.04, 0, 0.04, 0.07, 0.0955, 0.118), (0.7025, 0.7061, 0.7140, 0.7187, 0.7216, 0.7235, 0.7253, 0.7273, 0.7297, 0.7326, 0.7356, 0.7381, 0.7399, 0.7411, 0.7419, 0.7429, 0.7446, 0.7455, 0.7430, 0.7345, 0.7230), k=4, s=0)          # seam between hood and fender: from the front photo and the brochure photo together
+HOOD = symx([*[(float(skin.front_x(y, _edge(y))), y) for y in (*np.arange(0, .345, .030), .345, .360, .372, .379, .3835, .3868, .3885, .3903, .3935, .400, .412, .430, .448, .470)], (-.7190, .512), (-.6930, .540), (-.6760, .580), (-.6640, .622), (-.6540, .662), (-.6420, .688), (-.6260, .6965), (-.6130, .7014),
+             *[(float(x), float(_side_y(x))) for x in np.arange(-.600, .1001, .020)], (.115, float(_side_y(.115))), (.1290, .7160), (.1400, .7060), (.1470, .6900), (.1500, .665), (.1470, .614), (.1405, .523), (.1375, .427), (.1345, .328), (.1325, .15), (.1320, 0)])
 # the hood's surface, and with it where in the plan its front edge lies
-_top = np.array(calm_top(LN['headlight']))
-FORM = hood_form.Form(np.array(HOOD[:len(HOOD) // 2], float), _top[(_top[:, 2] > .745) & (_top[:, 1] < .70)])
-HOOD_AT = HOOD                                                               # what lies next to the hood keeps to the line on the smooth body
-HOOD = [(FORM.front(abs(y), _edge(abs(y))) if x < -.70 and abs(y) < .4706 else x, y) for x, y in HOOD]
+HOLE = LN['headlight_opening']                                               # the hole in the sheet metal round the lamp, wider than the glass toward the grille
+_top = np.array(HOLE)
+FORM = hood_form.Form(np.array(HOOD[:len(HOOD) // 2], float), _top[(_top[:, 2] > .750) & (_top[:, 1] < .70)])
+HOOD_AT = [(x + .012 * (x < -.70 and .392 < abs(y) < .4706), y) for x, y in HOOD]                                                               # what lies next to the hood keeps to the line on the smooth body
+HOOD = [(FORM.front(abs(y), _edge(abs(y))) - .012 * float(abs(y) > .3840) if x < -.70 and abs(y) < .4706 else x, y) for x, y in HOOD]
+# beside the grille the hood stands almost upright: there its lower edge is cut from the front, at its height
+NECK = [(.3790, .7722), (.3850, .7718), (.3872, .7700), *[(y, _edge(y)) for y in (.3903, .3935, .400, .430, .470, .520)]]
+NECK_LOW = [(y, _edge(y) - .0065) for y in (.3925, .400, .430, .480)] + [(.480, .860), (.3770, .860), (.3770, _edge(.3925) - .0065)]           # and so is the panel under it, across a gap of 6.5 mm
+NECK = NECK + [(.520, .650), (.3790, .650)]
 HOOD_Z = .735
 COWL = symx([(.1350, 0), (.1355, .15), (.1375, .33), (.1405, .43), (.1435, .525), (.1500, .62), (.1560, .685), (.215, .735), (.345, .735), (.300, .60), (.245, .35), (.215, 0)])
 WSHIELD = sym(skin.WS_HALF)
@@ -79,7 +84,7 @@ _side = [(y, z) for _, y, z in LN['hatch_side'][::4]]
 HATCH = sym([(0, .5820), (.55, .5820), *skin.HATCH_LOW, (.674, .76), (.680, .84), (.684, .91), (.682, 1.0), (.678, 1.06), (.6725, 1.120), (.677, 1.150), (.692, 1.178), (.6995, 1.205)] + [q for q in _side if 1.22 < q[1] < 1.53] + [(.592, 1.545), (.578, 1.590), (.572, 1.72), (0, 1.72)])
 HATCH_TOP = [(x, y) for y, x in LN['hatch_top'][::4]]                       # its seam across the roof
 WIN_H = [(y, z) for y, z in every('rear_glass')]
-HEADL, HEAD_N = calm_top(LN['headlight']), (-.757, .654)                          # the lamp wraps round the corner: its outline is cut straight in from there
+HEADL, HEAD_N = calm_top([tuple(np.array(a) * .15 + np.array(b) * .85) for a, b in zip(LN['headlight'], HOLE)]), (-.757, .654)                          # the lamp wraps round the corner: its outline is cut straight in from there
 TAILL, TAIL_N = LN['tail_side'], (.835, .550)
 GRILLE = sym([(0, .624), (.330, .624), (.400, .770), (0, .770)])
 INTAKE = sym([(0, .322), (.300, .320), (.440, .326), (.497, .331), (.503, .341), (.470, .376), (.442, .393), (.405, .401), (.340, .400), (.250, .399), (0, .404)])
@@ -115,12 +120,13 @@ def stamp(c, s, e, k=0):
     return hull(box(c, np.array(s) - 2 * e * a), box(c, np.array(s) - 2 * e * ~a))
 door_zone = both(U(side(DOOR_F, .03, G * 2), side(DOOR_S, .03, G * 2)))
 hood_zone = topv(HOOD_AT, HOOD_Z - G, 1.3, .006, G * 2) - frontv(sym([(0, 1.3), (1.2, 1.3), (1.2, HOOD_Z), (0, HOOD_Z)]), .4, 1.0)
+hood_zone = U(hood_zone, both(ext(NECK_LOW, -.90, -.70, 'yz')))
 cowl_zone = topv(COWL, .95, 1.4, .004, 0)
 ws_zone = frontv(WSHIELD, .10, 1.45, .012, .004)
 cap = lambda e=0.: topv(symx([(x + e, y) for x, y in HATCH_TOP] + [(3.32 + e, 1.2), (4.3, 1.2)]), .3, 1.8, 0)
 hatch_zone = frontv(HATCH, *RX, .01, G * 2) ^ cap(-G * 2)
 bumper_r_zone = (below ^ box((3.61, 0, .4), (1.00, 3, 1))) - wheel_cut - hatch_zone
-head_zone = corner(HEADL, HEAD_N)
+head_zone = corner(HOLE, HEAD_N)
 def flat(q, x0, x1, h=.0010):
     """An outline in y and z with straight walls along x, looked up in a table: quick for many points"""
     s = splate(q, -1, 1, 'yz', .0002)
@@ -151,26 +157,27 @@ tail_zone = corner(TAILL, TAIL_N) - hatch_zone
 def hood_skin(p, t=.0034, tab=FORM.z):
     """The outer sheet of the hood (hood_form.py)"""
     s = FORM.distance(p)
+    t = t + .0020 * skin._step(np.abs(p[:, 1]), .372, .392) * skin._step(-p[:, 0], .690, .715)          # where it stands almost upright beside the grille, it would get too thin to hold
     return np.maximum(np.maximum(np.maximum(s, -(s + t)), np.maximum(np.maximum(-.825 - p[:, 0], p[:, 0] - .170), np.abs(p[:, 1]) - .765)), .690 - p[:, 2])
 
 
 def under_front(p, tab=FORM.z):
     """What lies more than 1.8 mm below the front edge of the hood: there the sheet is folded thin"""
-    return np.maximum(FORM.distance(p) + .0018, np.maximum(np.maximum(-.825 - p[:, 0], p[:, 0] + .728), np.maximum(np.abs(p[:, 1]) - .520, .695 - p[:, 2])))
+    return np.maximum(FORM.distance(p) + .0018, np.maximum(np.maximum(-.825 - p[:, 0], p[:, 0] + .728), np.maximum(np.abs(p[:, 1]) - .3800, .695 - p[:, 2])))
 
 
 def hood_mesh(p):
     """Longest edge at each point of the side that shows: short on the narrow band beside the crease and where the hood rolls down in front, long on the calm middle"""
     d = np.abs(np.abs(p[:, 1]) - FORM.middle.c.y(np.clip(p[:, 0], FORM.middle.c.x0, .14)) - .010)
-    fine = np.minimum(np.where(d < .020, .0055, np.where(d < .045, .0110, .0240)), np.where(p[:, 0] < -.64, .0120, 1.))
+    fine = np.minimum(np.where(d < .020, .0042, np.where(d < .045, .0100, .0240)), np.where(p[:, 0] < -.64, .0120, 1.))
     return np.where(FORM.distance(p) > -.0009, fine, 1.)
 
 
-_hs = SD(hood_skin, (-.835, -.775, .680), (.180, .775, 1.170))
-hood = ((lite(cast(_hs, .0026, .00006), 90000) - cast(SD(under_front, (-.835, -.530, .685), (-.720, .530, .890)), .0026, .00008)) ^ topv(HOOD, HOOD_Z, 1.3, .006)) - both(corner(HEADL, HEAD_N, d=.0022))
+_hs = SD(hood_skin, (-.8359, -.7757, .6789), (.180, .775, 1.170))              # an uneven start: on the even one a grid point fell so unluckily that a pinhole stayed
+hood = ((lite(cast(_hs, .0026, .00006), 90000) - cast(SD(under_front, (-.835, -.530, .685), (-.720, .530, .890)), .0026, .00008)) ^ topv(HOOD, HOOD_Z, 1.3, .006)) - both(U(corner(HOLE, HEAD_N, d=.0022), ext(NECK, -.90, -.68, 'yz')))
 hood_in = (band(.019, .034) ^ topv(HOOD, HOOD_Z + .01, 1.3, .02, -.05)) - U([topv([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], .7, 1.3, .03)
           for x0, x1 in ((-.70, -.42), (-.36, -.06)) for y0, y1 in ((-.56, -.22), (-.17, .17), (.22, .56))])
-hood_in -= U(both(corner(HEADL, HEAD_N, d=.0040)), box((-.80, 0, .8), (.21, 2, .3)), cyl((-.632, .195, .7), (-.632, .195, .9), .052, n=40))      # clear of the lamps, of the support rod and of the radiator's cap
+hood_in -= U(both(corner(HOLE, HEAD_N, d=.0040)), box((-.80, 0, .8), (.21, 2, .3)), cyl((-.632, .195, .7), (-.632, .195, .9), .052, n=40))      # clear of the lamps, of the support rod and of the radiator's cap
 P('hood', 'Hood', 'Body', [(hood, 'paint'), (hood_in, 'paint_in')], true={0: (_hs, hood_mesh)}, ex=(-.55, 0, 1.75), hinge='hood', pivot=(.19, 0, 1.03),
   src='der', note='Outline and both creases are measured in a large photo of the same model; the creases agree with Toyota’s drawing of the hood. The middle between them is spanned evenly; how much it bulges near the front is carried on from farther back.', fn='Covers the engine bay. Hinged at the windshield end; the inner frame stops it from fluttering.')
 hf = ext(outline([(.128, .701), (.240, .701), (.240, .727), (.232, .734), (.136, .734), (.128, .727)], .003), .967, .970, 'xy') + ext(outline([(.150, .967), (.226, .967), (.222, .975), (.206, .994), (.194, 1.000), (.182, .997), (.172, .984)], .003), .6985, .7015, 'xz') - U([cyl((x, .7195, .95), (x, .7195, .98), .0036, n=12) for x in (.1475, .2265)])
@@ -918,7 +925,7 @@ mir_h, mir_t = mirror_(bowl_, *_bh), mirror_(bay_, *_bt_)
 cup_h, cup_t = lite(cast(mir_h, .0015, .00004), 20000), lite(cast(mir_t, .0015, .00004), 20000)
 house_h, house_t = lite(cast(house_(bowl_, 1, *_bh), .0028), 5000), lite(cast(house_(bay_, -1, *_bt_), .0028), 4000)
 bar_h = (amb_(-.0016) - amb_(.0018)) ^ hl_(-.0012) ^ band(.0002, .0130)                                      # black bar between the two lamps
-seal_h = band(.0002, .0120) ^ (hl_(-.0012) - hl_(-.0055)) - amb_(-.0020)
+seal_h = band(.0002, .0120) ^ (U(hl_(-.0012), corner(HOLE, HEAD_N, d=-.0012)) - hl_(-.0055)) - amb_(-.0020)
 seal_t = band(.0002, .0120) ^ (hl_(-.0012) - hl_(-.0088)) ^ amb_(.0020)
 glass_h, glass_t = (band(.0004, .0036) ^ hl_(-.0055)) - amb_(-.0018), band(.0004, .0036) ^ hl_(-.0088) ^ amb_(.0020)
 ribs_t = U([amb_(.0080 + .0092 * k) - amb_(.0080 + .0092 * k + .0044) for k in range(10)]) ^ band(.0036, .0052) ^ hl_(-.0110)
