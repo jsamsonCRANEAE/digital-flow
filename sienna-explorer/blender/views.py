@@ -153,6 +153,8 @@ if __name__ == '__main__':
     for k in out:                                               # wheel nuts sit in a bowl the rays cannot see out of
         if k.startswith(('lugs_', 'cap_')):
             out[k] = dict(v=[-.30, .95 if k.endswith('r') else -.95, .10])
+    if 'cluster' in out:                                        # as the driver sees it: over the hub, through the upper half of the wheel
+        out['cluster']['v'] = [.87, 0, .49]
     out = {k: out[k] for k in parts if k in out}                                         # parts that are gone leave the list
     now.write_text('{\n' + ',\n'.join(f'"{k}": {json.dumps(x)}' for k, x in out.items()) + '\n}\n')
     print('views', round(time.time() - t0), 's; hard to see:', low)

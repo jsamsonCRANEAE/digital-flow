@@ -790,7 +790,7 @@ Q('fuse_box', 'Fuse and relay box, front', [(fbr, 'rust'), (Ft(base_), 'plastic'
 c2x = catmull(np.array([tuple(q) for q in c2], float), 10)
 notch = U([M.batch_hull([ball(q - [0, 0, h], .0062, 8) for q in w for h in (0, .03)]) for w in zip(c2x[-14:-1], c2x[-13:])], ball(c2x[-1], .0062, 8))      # the battery's cable comes in under its rim
 Q('fuse_lid', 'Lid of the front fuse box', [(Ft(lid_) - notch, 'plastic')], (-.44, -.46, 1.28), fn='Keeps water off the fuses. Two hooks hold it.', note='Traced from the engine bay photo.')
-Q('fuses', 'Fuses and relays, front box', seen(fbf), (-.44, -.46, 1.10), src='der', fn='Each fuse melts before its wire can. The relays switch what is too strong for a small switch.', note=OMF + 'The drawing is squeezed by a fifth to fit the box in the photo. ' + RELAYS)
+Q('fuses', 'Fuses and relays, front box', seen(fbf), (-.44, -.46, 1.10), src='der', fn='Each fuse melts before its wire can. The relays switch what is too strong for a small switch.', note=OMF + 'That drawing is not to scale, so the size is from the engine bay photo. ' + RELAYS)
 
 # The long box beside the battery, along the fender. Its own directions: x to the fender, y to the rear, z up, 0 at the inner rear corner of the board. The narrow tail climbs over the strut tower.
 KS, SB = FB.SIDE.k[0], FB.SIDE

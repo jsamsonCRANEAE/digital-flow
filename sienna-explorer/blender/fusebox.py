@@ -97,7 +97,7 @@ def fill(B, h=.0225, board=.0030, clip=None):
 A2 = math.radians(3.)                                                      # it follows the fender
 FRONT2, IN2 = (-math.cos(A2), math.sin(A2), 0), (math.sin(A2), math.cos(A2), 0)
 SIDE = Box('side', (45, 905), (-.2255, -.6445, .8380), [-v for v in IN2], FRONT2, (0, 0, 1), .185e-3, bend=(905, .135))
-# The box by the radiator, in the outline that was traced from the photo (bay.py turns it into place). The drawing had to be squeezed by a fifth to fit in, so one of the two is off; the photo decides
+# The box by the radiator, in the outline that was traced from the photo (bay.py turns it into place). The drawing is not to scale: by the length of its fuses the box would be 114 mm long, by their spacing 188 mm. The photo says 162 mm
 FO, FN = np.array([-.470, -.262, .7785]), np.array([-.4245, -.2735, .7750])
 A1 = math.radians(6.)
 _f = lambda x, y, z: FN + np.array([math.cos(A1) * x + math.sin(A1) * y, -math.sin(A1) * x + math.cos(A1) * y, z])

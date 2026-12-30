@@ -122,6 +122,7 @@ async function boot() {
   const inRoom = p => p.set(THREE.MathUtils.clamp(p.x, -5.2, 8), THREE.MathUtils.clamp(p.y, .14, 5), THREE.MathUtils.clamp(p.z, -4.75, 4.75));
   app.focus = (ids, { dir, fit = 1.4, min = 0 } = {}) => {
     const b = van.settledBox(ids), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()).max(new THREE.Vector3(min, min, min));
+    if (!dir && ids.length === 1 && van.now.explode < .02 && c.x > .35 && c.x < 1.05 && Math.abs(c.z) < .75 && c.y - van.target.lift > .45 && c.y - van.target.lift < 1.15) dir = shop.svc(ids[0])?.v;      // what sits in the dash is looked at from the seats, not through the windshield
     const d = dir ? B(...dir) : c.clone().sub(B(1.4, 0, .75 + van.target.lift)).setY(0).normalize().multiplyScalar(1).add(new THREE.Vector3(0, .42, 0));
     if (d.lengthSq() < .3) d.set(-.8, .5, .8);
     d.normalize();

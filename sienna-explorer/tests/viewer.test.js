@@ -30,7 +30,7 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
 
   if (!only || only === 'desktop') {
     const { p, errs, run } = await open({ viewport: { width: 1200, height: 760 } });
-    ok(await p.evaluate(() => sienna.van.parts.size === 364 && !sienna.van.missing.length), 'all 364 parts load');
+    ok(await p.evaluate(() => sienna.van.parts.size === 375 && !sienna.van.missing.length), 'all 375 parts load');
     const len = await p.evaluate(() => { const b = sienna.van.box(['bumper_f', 'bumper_r']); return b.max.x - b.min.x; });
     ok(Math.abs(len - 4.93) < .01, 'overall length is within 10 mm of the published 4,930 mm', String(len));
     const ht = await p.evaluate(() => sienna.van.box(['roof_rail_l']).max.y);
@@ -475,6 +475,9 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     // the lamp marker sits on the fuse itself
     const at = await p.evaluate(() => { const f = sienna.fuses.get(24), m = sienna.fuses.spot.children[0]; m.updateWorldMatrix(true, false); const e = m.matrixWorld.elements, c = sienna.van.root.worldToLocal(sienna.camera.position.clone().set(e[12], e[13], e[14])); return Math.hypot(c.x - f.p[0], c.y - f.p[2], c.z + f.p[1]); });
     ok(at < .0005, 'the light stands where the fuse is', String(at));
+    // parts in the dash are looked at from the seats
+    const seat = await p.evaluate(() => { const a = sienna, bad = []; for (const id of ['cluster', 'radio', 'climate', 'clock', 'switch_row', 'fuses_3']) { a.focus([id]); const c = a.van.box([id]).getCenter(a.camera.position.clone()); a.run(3); if (a.camera.position.x < c.x) bad.push(id); } return bad; });
+    ok(!seat.length, 'what sits in the dash is shown from the seats', seat.join());
     // the drawing of a box: every slot can be tapped and reached with the keys
     await p.locator('.back').click(); await run(1);
     ok(await p.locator('.fmap [data-n]').count() === 20 && await p.locator('.fmap [data-n="24"]').getAttribute('aria-label') === '24, WIPER, 25 ampere', 'the box behind the dash shows its 20 fuses');
@@ -515,7 +518,7 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     ok(a1 === a2, 'a moment looks the same however you get there');
     const words = await p.evaluate(() => { const f = sienna.film; return f.film.at.map((a, i) => { f.seek(a + f.film.shots[i].d * .6); f.pose(f.t); f.controls(); return f.said.textContent; }); });
     ok(words.every(w => w.length > 5) && new Set(words).size === words.length, 'every shot says something, also to a screen reader', JSON.stringify(words));
-    ok(/(\d\d) of \1 match/.test(words.join()) && /364 parts/.test(words.join()), 'its numbers come from the model');
+    ok(/(\d\d) of \1 match/.test(words.join()) && /375 parts/.test(words.join()), 'its numbers come from the model');
     await p.keyboard.press('Escape');
     await p.click('#tab-wrench'); await run(.2);
     const after = await state();
@@ -705,7 +708,7 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
       }, k);
       cut.n += c.n; cut.pieces += c.pieces; cut.bad.push(...c.bad);
     }
-    ok(cut.n === 364 && !cut.bad.length, `all ${cut.n} parts come apart into ${cut.pieces} named pieces, and no surface is lost`, cut.bad.slice(0, 8).join(' | '));
+    ok(cut.n === 375 && !cut.bad.length, `all ${cut.n} parts come apart into ${cut.pieces} named pieces, and no surface is lost`, cut.bad.slice(0, 8).join(' | '));
     ok(!errs.length, 'no errors in the console', errs.join(' | '));
     await p.context().close();
   }

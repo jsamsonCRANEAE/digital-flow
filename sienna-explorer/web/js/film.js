@@ -175,10 +175,10 @@ export class Film {
     const L = [].concat(s.look ?? {}), l = L.findLast(x => (x.t ?? 0) <= q) ?? L[0], key = `${film.id} ${i} ${L.indexOf(l)}`;
     if (key !== this.seen) {
       this.seen = key;
-      const hot = new Set(l.hot), next = new Set(l.next), solid = new Set(l.solid), shell = p => p.system === 'Body' || p.system === 'Glass & lights' || p.system === 'Wheels' || BLOCK.has(p.id);
+      const hot = new Set(l.hot), next = new Set(l.next), solid = new Set(l.solid), gone = new Set(l.gone), shell = p => p.system === 'Body' || p.system === 'Glass & lights' || p.system === 'Wheels' || BLOCK.has(p.id);
       van.xray = !!l.xray;
       van.truth = !!l.truth;
-      van.stateOf = p => hot.has(p.id) ? 'hot' : next.has(p.id) ? 'next' : solid.has(p.id) || solid.has(p.system) || !l.ghost ? 'solid' : shell(p) ? 'ghost' : 'hidden';
+      van.stateOf = p => gone.has(p.id) ? 'hidden' : hot.has(p.id) ? 'hot' : next.has(p.id) ? 'next' : solid.has(p.id) || solid.has(p.system) || !l.ghost ? 'solid' : shell(p) ? 'ghost' : 'hidden';
       van.look();
     }
     care.lines.visible = !!s.wire;

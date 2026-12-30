@@ -342,11 +342,22 @@ export const ENGINE = [
     for: ['cluster'], name: 'The gauges', dir: [1, 0, .25], about: 'Each needle is turned by a small motor. The signals come from the gearbox, the crankshaft, the float in the tank and the coolant.',
     split: ['cluster'], ghost: ['steering_wheel'],
     inputs: [{ k: 'v', type: 'range', name: 'Speed', min: 0, max: 110, v: 0, auto: 18, step: 1, say: v => `${Math.round(v)} mph` }, { k: 'fuel', type: 'range', name: 'Fuel', min: 0, max: 1, v: .7, say: v => `${Math.round(v * 100)}%` }, { k: 'T', type: 'range', name: 'Coolant', min: 20, max: 120, v: 88, step: 1, say: v => `${Math.round(v)} °C` }],
-    init(r, s) { s.n = r.parts.get('cluster').pieces.find(p => p.name === 'Needles').bodies.map(b => b).sort((a, b) => a.c[1] - b.c[1]); s.big = [...s.n].sort((a, b) => Math.max(...b.s) - Math.max(...a.s)).slice(0, 2).sort((a, b) => a.c[1] - b.c[1]); s.lit = r.parts.get('cluster').pieces.find(p => p.name === 'Lamps and buttons').bodies; },
-    pose(r, s) { const gear = s.v < 12 ? 1 : s.v < 28 ? 2 : s.v < 46 ? 3 : 4, ratio = [0, 2.81, 1.55, 1, .735][gear], rev = s.rev = Math.max(750, s.v * 336 * ratio * 3.916 / (26.3 * 1)) , val = new Map([[s.big[0], clamp(rev / 7000)], [s.big[1], clamp(s.v / 110)]]); s.n.forEach((b, i) => { const w = val.has(b) ? val.get(b) : b.c[1] < s.big[0].c[1] || i === 0 ? s.fuel : clamp((s.T - 40) / 80), long = b.s[2] > b.s[1], end = [b.c[0], b.c[1], b.c[2]], pivot = long ? [b.c[0], b.c[1], b.lo[2] + .004] : [b.c[0], b.c[1] + (b.s[1] / 2 - .004) * 1, b.c[2]]; b.grip.turn(pivot, BACK, -(w) * (val.has(b) ? 3.9 : 1.4)); }); s.lit.forEach((b, i) => r.glow(b.grip, s.T > 112 ? '#ff2010' : '#ff9a1f', i === 0 && (s.fuel < .1 || s.T > 112) ? 1 : 0)); },
+    // The scales run as the marks of the drawing stand (page 5 of the owner's manual), in degrees from the right, up is positive. Each needle turns about the cap in the middle of its dial
+    init(r, s) {
+      const P = n => r.parts.get('cluster').pieces.find(p => p.name === n).bodies, near = (L, c) => [...L].sort((a, b) => D(a.c, c) - D(b.c, c))[0], caps = P('Hubs and trip button').filter(b => b.s[0] < .0075).sort((a, b) => a.c[1] - b.c[1]);
+      s.dial = [{ rest: -36, at: s => -36 + 72 * clamp((s.T - 40) / 80) }, { rest: 208, at: s => s.rev < 1000 ? 208 - 24.2 * s.rev / 1000 : 183.8 - 30.1 * (Math.min(s.rev, 8000) / 1000 - 1) }, { rest: 207, at: s => s.v < 10 ? 207 - .8 * s.v : 199 - 2.26 * (s.v - 10) }, { rest: 188, at: s => 216 - 72 * s.fuel }]
+        .map((d, i) => ({ ...d, c: caps[i].c, b: P('Needles').filter(b => Math.abs(b.c[1] - caps[i].c[1]) < Math.max(...b.s) && b === near(P('Needles'), caps[i].c))[0] }));
+      s.lamp = { oil: P('Warning lamps'), beam: P('High beam lamp') };
+    },
+    pose(r, s) {
+      const gear = s.v < 12 ? 1 : s.v < 28 ? 2 : s.v < 46 ? 3 : 4, ratio = [0, 2.81, 1.55, 1, .735][gear];
+      s.rev = Math.max(750, s.v * 336 * ratio * 3.916 / 26.3);
+      for (const d of s.dial) d.b?.grip.turn(d.c, [1, 0, 0], (d.at(s) - d.rest) * Math.PI / 180);
+      s.lamp.oil.forEach((b, i) => r.glow(b.grip, s.T > 112 ? '#ff2010' : '#ff9a1f', i === 0 && (s.fuel < .1 || s.T > 112) ? 1 : 0));
+    },
     tell: s => s.T > 112 ? 'The needle is in the red. Stop, switch off, and let it cool.' : s.fuel < .1 ? 'Low fuel. Fill up soon: the pump in the tank needs the fuel to stay cool.' : s.v > 1 ? 'The faster needle, the engine speed, falls back at each shift, while the speed keeps climbing.' : 'Standing still with the engine idling.',
     meters: s => [['Engine', `${Math.round((s.rev ?? 750) / 10) * 10} rpm`]],
-    note: 'The layout of our dials is a stand-in. Engine speed is worked out from tire size and gear ratios, with shifts assumed at 12, 28 and 46 mph.'
+    note: 'Dials and marks follow the drawing in the 2003 owner’s manual, which has no numbers: ours are worked out from its marks. Engine speed is worked out from tire size and gear ratios, with shifts assumed at 12, 28 and 46 mph.'
   }
 ];
 const at3 = (p, n = 0) => pose3(p.at[n]).p;

@@ -4,7 +4,7 @@ import { D, add, clamp, mix } from './kit.js';
 const AMBER = '#ffd23a', COLD = '#7ad0ff';
 // One fuse to try out in each box, and what it feeds
 const TRY = { front: [19, 'low_l', 'Left low beam'], side: [9, 'horn', 'Horn'], dash: [28, 'stop', 'Brake lights'], ac: [39, 'ac', 'Clutch of the A/C'] };
-const OF = { fuse_box: 'front', fuse_lid: 'front', fuses: 'front', fuse_box_2: 'side', fuse_lid_2: 'side', fuses_2: 'side', junction_dash: 'dash', fuses_3: 'dash', coin_box: 'dash', ac_fuse: 'ac' };
+const OF = { fuse_box: 'front', fuse_lid: 'front', fuses: 'front', fuse_box_2: 'side', fuse_lid_2: 'side', fuses_2: 'side', junction_dash: 'dash', fuses_3: 'dash', coin_box: 'dash', relay_holders: 'dash', ac_fuse: 'ac' };
 // A line between two points that hangs a little, so that nobody takes it for a drawn wire
 const hang = (a, b, k = .12) => Array.from({ length: 9 }, (_, i) => { const u = i / 8, m = mix(a, b, u); return [m[0], m[1], m[2] - k * D(a, b) * 4 * u * (1 - u)]; });
 const loads = (s, c) => s.F.circuits[c].parts.filter(i => s.lab.app.van.parts.has(i) && i !== s.id && !/_switch|^switch|^stalk|^dimmer$/.test(i));
@@ -22,6 +22,11 @@ const DOES = {
   window_switches: [['Rest', [], 'Let go, and the glass stops.'], ['Window', ['windows'], 'The motor in the door turns one way for up and the other way for down. The switch only swaps plus and minus.'], ['Locks', ['locks'], 'All locks move at once. Fuse number 34.']],
   window_switch_r: [['Rest', [], 'Let go, and the glass stops.'], ['Window', ['windows'], 'The passenger moves only the window on this side. The driver can switch this one off.'], ['Locks', ['locks'], 'All locks move at once. Fuse number 34.']],
   door_switch: [['Door shut', [], 'The door presses the button in. The contacts are apart.'], ['Door open', ['cabin', 'ajar'], 'The button comes out: the cabin light and the warning lamp in the dash come on.']],
+  slide_switch: [['Door shut', [], 'The door presses the button in. The contacts are apart.'], ['Door open', ['cabin', 'ajar'], 'The button comes out: the cabin light and the warning lamp in the dash come on.']],
+  slide_contact: [['Door open', [], 'The spring pins hang free. The lock in the door has no current now, and needs none.'], ['Door shut', ['locks'], 'Pins and pads meet. Now the lock in the sliding door can hear the switch in front.']],
+  slide_pins: [['Door open', [], 'The pads are bare. The lock in the door has no current now, and needs none.'], ['Door shut', ['locks'], 'Pins and pads meet. Now the lock in the sliding door can hear the switch in front.']],
+  flasher: [['Rest', [], 'No turn signal, no clicking.'], ['Turn signal', ['turn'], 'It opens and closes the circuit again and again. A bulb that is out makes it click faster.'], ['All four', ['hazard'], 'The hazard switch uses the same flasher, but another fuse, number 10. So the hazards can work when the turn signals do not.']],
+  clock: [['Battery off', [], 'Without the battery it forgets the time.'], ['Always on', ['clock'], 'It gets current day and night, through fuse number 14.']],
   parking_switch: [['Brake off', [], 'The pedal pushes the plunger in.'], ['Brake on', ['gauges'], 'The plunger comes out and the red brake lamp lights up. If it stays on with the brake off, check the brake fluid too: it is the same lamp.']],
   outlets: [['Empty', [], 'Nothing plugged in.'], ['Phone charger', ['outlets'], 'The outlet has fuse number 32.'], ['Lighter pushed in', ['lighter'], 'The lighter has fuse number 38, together with the clock and the mirror switch.']],
   obd_plug: [['Empty', [], 'The computer keeps its codes to itself.'], ['Reader plugged in', ['efi'], 'The reader gets its current through fuse 31 and asks the engine computer. If a reader stays dark, look at that fuse first.']]
@@ -33,7 +38,7 @@ const PRESS = { stop_switch: ['Plunger', [-.006, 0, 0]], parking_switch: ['Plung
 function setup(s) {
   const { fuses, boxes } = s.F = s.lab.app.fuses.data;
   s.box = OF[s.id] ?? 'front'; s.case = boxes[s.box]; s.fuse = fuses.find(f => f.n === TRY[s.box][0]);
-  s.key = s.id.replace(/^(door_switch)_[rl]$/, '$1');
+  s.key = s.id.replace(/^(door_switch|slide_switch|slide_contact|slide_pins)_[rl]$/, '$1');
   s.use = fuses.filter(f => f.only !== 'the towing package' && DOES[s.key]?.some(q => q[1].some(c => f.feeds.includes(c))));
 }
 
@@ -65,11 +70,11 @@ export const POWER = [
     note: 'Which fuse feeds what is from the 2003 owner’s manual. How fast it blows is simplified, and the glowing lines only show where the current goes, not where the wire lies: that waits for the wiring manual.'
   },
   {
-    for: Object.keys(DOES), name: 'What it switches', setup, dir: s => s.id === 'window_switch_r' || s.id === 'door_switch_r' ? [.5, -.9, .6] : [.8, .75, .6],
-    views: [{ name: 'The switch', of: s => [...s.at, .07], for: Object.keys(DOES), dir: s => s.id.startsWith('door_switch') ? [-1, -s.side * .6, .2] : [1, .3, .55] }],
+    for: Object.keys(DOES), name: 'What it switches', setup, dir: s => /^(door|slide|window).*_r$/.test(s.id) ? [.5, -.9, .6] : [.8, .75, .6],
+    views: [{ name: 'The switch', of: s => [...s.at, .07], for: Object.keys(DOES), dir: s => /^door_switch|^slide_pins/.test(s.id) ? [-1, -s.side * .6, .2] : /^slide/.test(s.id) ? [1, -s.side * .6, .2] : [1, .3, .55] }],
     about: 'A switch closes a gap in a wire. The current comes from the battery through a fuse to the switch and goes on to the thing you want to use.',
     split: s => [s.id], solid: s => ['battery', ...new Set(DOES[s.key].flatMap(q => q[1]).flatMap(c => c === 'starter' ? ['starter'] : loads(s, c)))],
-    glass: s => [...new Set(s.use.map(f => s.F.boxes[f.box].fuses))].filter(i => i !== s.id), ghost: s => ['dash', 'steering_wheel', 'column', 'pedals', 'parking_pedal', ...(s.key === 'door_switch' ? ['door_f_r', 'door_f_l'] : [])].filter(i => i !== s.id),
+    glass: s => [...new Set(s.use.map(f => s.F.boxes[f.box].fuses))].filter(i => i !== s.id), ghost: s => ['dash', 'steering_wheel', 'column', 'pedals', 'parking_pedal', ...(/^door_switch|^slide/.test(s.key) ? ['door_f_r', 'door_f_l', 'door_s_r', 'door_s_l'] : [])].filter(i => i !== s.id),
     inputs: s => [{ k: 'on', type: 'pick', name: 'Position', of: DOES[s.key].map((q, i) => [i, q[0]]), v: 1 }],
     init(r, s) {
       s.at = r.box(s.id).c;

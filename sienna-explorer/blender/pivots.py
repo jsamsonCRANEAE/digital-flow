@@ -58,7 +58,7 @@ def main():
         lock=dict(claw=bo.dp(1.5560, bo.LOCK[1] - .0040, .0255), loop=bo.dp(1.5560, bo.LOCK[1], .0410), handle=bo.dp(.7350, .925, .0746)),
         hatch=dict(pivot=front.HATCH_HINGE), hood=dict(claw=[bo.LX - .0045, .0165, .7315 - lo_], pawl=[bo.LX - .0045, -.0205, .7270 - lo_], catch=[bo.LX - .0045, .0345, .7330 - lo_]),
         pedal=dict(brake=it.BP, gas=it.GP, rod=[.499, it.BP[1], .795], park=[it.QP[0], it.QY, it.QP[2]], pawl=[.4300, it.QY, .8390], sweep=it.V(.541, -.388, .553), gas_pad=[.555, -.245, .545]),
-        column=dict(wheel=it.SC, axis=it.sd, joint=front.COL, shaft=front.SHAFT, low=front.LOWJ, pinion=front.T0, tower=front.TOWER),
+        column=dict(wheel=it.SCW, axis=it.sd, joint=front.COL, shaft=front.SHAFT, low=front.LOWJ, pinion=front.T0, tower=front.TOWER),
         shifter=dict(a=it.arc_((.031, .012, -.232)), b=it.arc_((.031, .012, -.146)), end=it.swv),
         rack=dict(eye=ch.RK, tie=ch.TE), strut=dict(low=ch.low, top=ch.top, axis=ch.d, ball=ch.BJ, front=ch.AF, rear=ch.AR, link0=ch.LK0, link1=ch.LK1, bar=[ch.SBX, 0, .2975]),
         rear=dict(pivot=[2.60, 0, .330], shock0=ch.SH0, shock1=ch.SH1, spring0=[2.79, .545, .3622], spring1=[2.79, .545, .575]),

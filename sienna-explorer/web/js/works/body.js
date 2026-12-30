@@ -3,6 +3,7 @@ import { D, add, sub, mix, clamp, ease, turned, wheelOf } from './kit.js';
 
 const RIGHT = [0, 1, 0], UP = [0, 0, 1], BACK = [1, 0, 0];
 
+const DRAWER = s => ['console', 'aux_box', 'ashtray'].includes(s.id);
 export const BODY = [
   {
     for: ['window_lift', 'window_motor', 'door_f_glass'], name: 'Front window', dir: s => [-.35, -s.side, .25],
@@ -278,18 +279,18 @@ export const BODY = [
     tell: s => s.id === 'visors' ? (s.a > .6 ? 'Down against low sun. Unclip one end and it swings to the side window.' : 'Folded up under the headliner.') : s.n ? 'Night: the glass is a slight wedge. Tilted, only the weak reflection of its front face reaches you, and headlights no longer blind.' : s.f > .1 ? 'It gives way when something hits it, in either direction.' : 'Set the side mirrors so that you only just see your own van. The blind spot gets smaller.'
   },
   {
-    for: ['glovebox', 'console', 'fuel_door', 'fuel_filler'], name: 'Flap and lock', dir: s => s.id.startsWith('fuel') ? [.5, -1, .3] : [1, .2, .35],
-    about: 'A door on a hinge, held by a small catch.',
-    split: s => s.id.startsWith('fuel') ? ['fuel_door', 'fuel_filler'] : [s.id], ghost: s => s.id.startsWith('fuel') ? ['side_l', 'fuel_tank'] : ['dash', 'dash_beam', 'hvac'],
-    inputs: s => [{ k: 'v', type: 'range', name: s.id === 'console' ? 'Lift out the mat' : 'Open it', min: 0, max: 1, auto: .4, say: v => v < .01 ? 'Shut' : v > .99 ? 'Open' : `${Math.round(v * 100)}%` }, ...(s.id.startsWith('fuel') ? [{ k: 'cap', type: 'range', name: 'Unscrew the cap', min: 0, max: 1, auto: .4, go: false, say: v => v < .01 ? 'Tight' : v > .99 ? 'Off' : 'Turning' }] : [])],
+    for: ['glovebox', 'console', 'aux_box', 'ashtray', 'fuel_door', 'fuel_filler'], name: 'Flap and lock', dir: s => s.id.startsWith('fuel') ? [.5, -1, .3] : [1, .2, .35],
+    about: 'A door on a hinge or a drawer, held by a small catch.',
+    split: s => s.id.startsWith('fuel') ? ['fuel_door', 'fuel_filler'] : [s.id], solid: s => DRAWER(s) ? ['console', 'aux_box', 'ashtray', 'radio', 'switch_row', 'outlets'].filter(i => i !== s.id) : [], ghost: s => s.id.startsWith('fuel') ? ['side_l', 'fuel_tank'] : ['dash', 'dash_beam', 'hvac'],
+    inputs: s => [{ k: 'v', type: 'range', name: DRAWER(s) ? 'Pull it out' : 'Open it', min: 0, max: 1, auto: .4, say: v => v < .01 ? 'Shut' : v > .99 ? 'Open' : `${Math.round(v * 100)}%` }, ...(s.id.startsWith('fuel') ? [{ k: 'cap', type: 'range', name: 'Unscrew the cap', min: 0, max: 1, auto: .4, go: false, say: v => v < .01 ? 'Tight' : v > .99 ? 'Off' : 'Turning' }] : [])],
     pose(r, s) {
       if (s.id === 'glovebox') { const B = r.box('glovebox'); r.p('glovebox').turn([B.hi[0] - .03, 0, B.lo[2] + .008], RIGHT, 1.05 * ease(s.v)); return; }
-      if (s.id === 'console') { r.p('console', 'Rubber mats').move([.02 * s.v, 0, .14 * s.v]); return; }
+      if (DRAWER(s)) { r.p(s.id === 'ashtray' ? 'ashtray' : 'aux_box').move([(s.id === 'ashtray' ? .055 : .10) * ease(s.v), 0, 0]); return; }
       const d = r.box('fuel_door'), P = r.parts.get('fuel_filler').pieces.find(p => p.name === 'Cap').bodies[0], a = s.J.paths.fuel_filler[0], n = unitOf(sub(a[0], a[1])), door = Math.max(s.v, s.cap > .01 ? 1 : 0);
       r.p('fuel_door').turn([d.lo[0] + .006, d.hi[1] - .008, 0], UP, 1.75 * ease(door));
       r.p('fuel_filler', 'Cap').turn(P.c, n, 6 * s.cap).move(n.map(x => x * (.03 * Math.min(1, s.cap * 1.3) + .16 * ease(clamp(s.cap * 2 - 1)))));
     },
-    tell: s => s.id === 'glovebox' ? 'Turn the lock, pull the catch, and the bin swings down with the door.' : s.id === 'console' ? 'The mats lift out for cleaning.' : s.cap > .5 ? 'Off. If it hisses, wait until it stops: that is vapor pressure from the tank.' : s.cap > .01 ? 'A short turn is enough. When you close it, turn until it clicks, or the check engine light may come on.' : s.v > .5 ? 'A lever by the driver’s seat releases the door. A spring pushes it out a little.' : 'Flush with the side.'
+    tell: s => s.id === 'glovebox' ? 'Turn the lock, pull the catch, and the bin swings down with the door.' : DRAWER(s) ? s.id === 'ashtray' ? 'It slides out like a small drawer. Lift it over the stop to empty it.' : 'The box at the bottom pulls out by its notch.' : s.cap > .5 ? 'Off. If it hisses, wait until it stops: that is vapor pressure from the tank.' : s.cap > .01 ? 'A short turn is enough. When you close it, turn until it clicks, or the check engine light may come on.' : s.v > .5 ? 'A lever by the driver’s seat releases the door. A spring pushes it out a little.' : 'Flush with the side.'
   },
   {
     for: ['bumper_f', 'bumper_f_bar', 'rails', 'body_shell', 'floor', 'rockers', 'firewall', 'apron', 'rad_support', 'roof', 'wheelhouses', 'bumper_r_bar', 'fender', 'grille'], name: 'Where the force goes', dir: [-.75, -1, .55],

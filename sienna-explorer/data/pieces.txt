@@ -33,22 +33,26 @@ dash_beam
 0 | Cross beam | Steel tube between the two front pillars. Steering column, dashboard and airbag hang from it, and it stiffens the body.
 
 cluster
-1 | Clear cover | Keeps dust and fingers off the needles.
 3 | Needles | Each one is turned by a small motor on the circuit board behind the dial.
-2 | Dial markings | The scales for speed, engine speed, fuel and temperature. Our layout is a stand-in.
-4 | Lamps and buttons | Warning lamps, and the button for the trip meter.
-5 | White housing | Spreads the light of the bulbs evenly behind the dials.
+4 | Hubs and trip button | The caps of the needles. The button at the lower right sets the trip meter to zero.
+5 | Turn arrows | Blink with the lamps outside.
+6 | High beam lamp | Blue, so that you notice it at once.
+7 | Warning lamps | Dark as long as all is well. They all light up for a moment when you turn the key, to show that they work.
+2 | Dial markings | The scales for engine speed, road speed, temperature and fuel.
+1 | Dials | The window at the bottom right shows the miles.
+8 | White housing | Spreads the light of the bulbs evenly behind the dials.
 0 | Front frame | Shades the dials from the sun.
 
 radio
-2 | Buttons and knobs | Station, volume and sound.
-1 | Display | Shows station and time.
-0 | Radio unit | Receiver and amplifier in one steel box. It drives the speakers in the doors and side panels.
+3 | Lettering | So that you find the keys.
+2 | Keys and knobs | Left knob: on, off and loud. Right knob: station and sound.
+1 | Display | Shows station, track and time.
+0 | Radio unit | Receiver, cassette player, disc player and amplifier in one steel box.
 
 climate
 2 | Markings | Tell what each knob does.
 1 | Knobs and buttons | Set temperature, fan speed and where the air goes.
-0 | Control unit | Turns the knobs into signals for the flaps and the fan of the heater unit.
+0 | Control unit | Cables and wires lead from here to the flaps and the fan of the heater unit.
 
 glovebox
 2 | Lock and screws | The cylinder takes the van's main key.
@@ -72,9 +76,8 @@ airbag_p
 2 | Steel can and brackets | Takes the push of the bag and carries it into the cross beam.
 
 console
-2 | Catch | Holds the lid of the tray shut.
-1 | Rubber mats | Keep things from sliding and rattling.
-0 | Console | Tray and cup holder between the front seats, low on the floor.
+= One molded panel.
+0 | Panel | Everything that you reach for while driving sits in it.
 
 steering_wheel
 3,4 | Clock spring plug | Links the horn and the airbag to the van through a flat cable that winds and unwinds as you steer.
@@ -1142,6 +1145,45 @@ ac_fuse
 2 | Relay | We take the gray block for a relay. The owner’s manual only shows its shape.
 4 | Holder | To the beam behind the dash.
 3 | Base | Holds both.
+
+aux_box
+1 | Mat | Keeps things from rattling.
+0 | Box | Pulls out by the notch in its upper edge.
+
+ashtray
+1 | Tray plate | Steel, because plastic would melt.
+0 | Drawer | Slides out.
+
+clock
+2 | Digits | Drawn at eight past ten, like every clock in a shop window.
+1 | Window | Dark glass in front of the digits.
+3 | Buttons | For the hour and the minute.
+4 | Plug | Behind the dash.
+0 | Housing | Clipped into the upper edge of the dash.
+
+flasher
+3,4 | Plug and wires | From below.
+2 | Bracket | One bolt on the firewall.
+1 | Label | Toyota’s number stands here.
+0 | Housing | A circuit counts the time, a small relay does the switching. If a bulb is out, it blinks twice as fast to tell you.
+
+relay_holders
+2,3 | Plugs and wires | From below.
+1 | Relays | A thin wire from a switch, a thick one to the thing it feeds.
+0 | Holders | One for each relay, on the side of the footwell.
+
+slide_switch_r
+1,2 | Plug and wires | Inside the pillar.
+0 | Button and housing | The same part as in the front door frame.
+
+slide_contact_r
+2,3 | Plug and wires | Inside the pillar.
+1 | Spring pins | They give way when the door comes to rest. If a sliding door no longer locks, look here first.
+0 | Housing | On the pillar behind the front door.
+
+slide_pins_r
+1 | Pads | Bare metal. Rain and dust get at them each time the door is open.
+0 | Plate | In the front edge of the sliding door.
 
 coin_box
 = One molded box.
