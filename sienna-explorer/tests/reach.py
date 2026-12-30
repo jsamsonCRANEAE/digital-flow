@@ -62,8 +62,9 @@ for k, L in rows.items():
     v, f = np.concatenate(V), np.concatenate(F)
     tree[k] = BVHTree.FromPolygons(v.tolist(), f.tolist()), Vector(v.min(0)), Vector(v.max(0))
     a = np.linalg.norm(np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]), axis=1)
-    t = rng.choice(len(f), 24, p=a / a.sum())
-    r = rng.dirichlet((1, 1, 1), 24)
+    rng = np.random.default_rng([3, *k.encode()])                                         # each part has its own draw, so a change elsewhere cannot tip the result
+    t = rng.choice(len(f), 72, p=a / a.sum())
+    r = rng.dirichlet((1, 1, 1), 72)
     spots[k] = np.concatenate([np.einsum('ij,ijk->ik', r, v[f[t]]), [S.run(m, x['at']) for x in shop.fx[k]][:12] or v[:1]])
 w = T['shop']['walk']
 
@@ -106,6 +107,7 @@ for n, k in enumerate(sorted(shop.P, key=lambda k: shop.P[k]['order'])):
     if n % of != share or k not in tree:
         continue
     gone = set(shop.chain([k])) - {k}
+    rng = np.random.default_rng([5, *k.encode()])
     ride = lambda q: q in gone or shop.host.get(q) and ride(shop.host[q])
     L = [q for q in tree if q != k and not ride(q)]
     seen = 0
