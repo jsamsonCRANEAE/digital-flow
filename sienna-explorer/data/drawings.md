@@ -40,10 +40,6 @@ On December 28, 2026 every van part with a number was laid beside the line drawi
 | Front frame (51100-07010) | platform with four holes for the rear mount on the passenger half; ours stands on the driver's half |
 | Rear engine mount and driveshaft bearing seat | one casting carries both |
 | Steering knuckle (43211) | tall arm up to the strut |
-| Exhaust (17410, 17420, 17430) | Not settled. The catalog has three pieces behind the manifolds, ours are four. The drawing of the front pipe cannot be this van's: it has one inlet where the V6 needs two, and it shows a pipe with converter and muffler where the real one ships in a box 31.6 inches long and weighs 6.8 pounds. Sellers of spare parts put a converter between the front pipe and the middle muffler. The three boxes together are too short to reach the rear bumper. Known from a [photo](https://upload.wikimedia.org/wikipedia/commons/f/ff/2001_Toyota_Sienna_LE_rear_3.30.19.jpg): the pipe ends under the bumper on the passenger side |
-| Heat shield (58327) | wide, ribbed across, with a step |
-| Fuel tank (77001) | deep pan with a flange, two round openings on top. It lies across the van: some 37 inches wide, 31 long and 9.5 to 11 deep (box, and the size of a replacement tank). Ours lies lengthwise, 49 by 24 by 7. A tank this wide pushes the exhaust to one side. The same photo shows the fuel door on the driver's side and the tailpipe on the passenger's, so tank and filler stand on the driver's side since December 29, 2026; before, all of it was the other way round |
-| Fuel pump and sender | pump and sender arm are separate pieces |
 | Washer tank (85315) | wide low tank with a tall neck. The engine bay photo, of another Sienna, shows a broad white jar instead, and ours follows the photo |
 | Overflow hose, parking cables | other shapes than ours; the overflow hose is traced from the photo |
 
@@ -87,6 +83,16 @@ Which slot holds which fuse, its amperes and what it feeds are from the 2003 own
 - Doubt: the sheet draws the oil valve pair OC1 at the front bank and OC2 at the rear one. By their names it would be the other way round.
 - The sheets are for 2001. That nothing changed until 2003 is likely, not proven. The van's own wiring manual decides.
 - Not covered yet: starter and charging circuit, lights, doors, wipers, radio, airbags.
+
+## Redrawn on December 30, 2026: exhaust, heat shields, fuel tank
+The [exploded view of the 2003 Sienna's exhaust](https://www.2carpros.com/questions/2003-toyota-sienna-exhaust-system) (the same sheet, larger, for a [2002 Sienna](https://www.2carpros.com/questions/exhaust-system-diagram)) settles what the catalog left open. Four pieces: front pipe, converter with its pipe, muffler with its pipes, tail pipe with a small can.
+- **Joints and torques** from the sheet: manifold nuts 62 N·m, two ball joints with spring bolts 43 N·m, flange between converter and muffler 56 N·m, stays 33 N·m, hanger bracket 19 N·m. All gaskets and the manifold nuts are new every time.
+- **Rear oxygen sensor** (bank 1 sensor 2): on two studs behind the third converter. Ours sat beside the engine.
+- **Lengths** from makers of spare parts: converter pipe 35 to 35.5 inches ([Eastern](https://partshawk.com/toyota-sienna-rear-catalytic-converter-eastern-catalytic-40432.html) 35, others as quoted by search results), muffler 68.25 ([Walker 56089](https://autovaluestores.com/p/walker-exhaust/56089/quiet-flow-ss-direct-fit-exhaust-muffler-assembly/317221)) and 68.5, its body 22 x 10.5 x 4.06 (AP 2412), last piece 35.5. Set end to end from the engine they stop 5 cm short of the bumper's rear edge, which fits the photo. With the 51 inches of the catalog's box they would stop half a meter short, so that box is wrong. Except for Eastern's page, these numbers were read in search results, not on the makers' own pages.
+- **The muffler lies beside the tank** on the passenger's side. It follows from the tank's width, the side the tailpipe is on, and the bend in the drawing.
+- **Fuel tank**: lies across, 35.6 inches wide and 29.8 long over its flange, 17 cm deep. The depth follows from the 79 liters. Pump and level sender have lids of their own. Straps and exact place are estimated.
+- **Heat shields**: three, one with a wall between muffler and tank. The second bends to the side with the pipe in the drawing; ours ends before that.
+- Still by eye: how the branches of the front pipe run under the oil pan, the way over the axle beam, the size of the rear can.
 
 ## Real parts the van still lacks
 Antenna (the 2003 brochure lists a pole on the fender for the CE, which the LE shares, and wires in the glass for Symphony and XLE; on the photographed LE the pole stands on the passenger side); the light switch of the hatch; the switch in the hood latch; the tire pressure switch and "PWR DOOR OFF"; outside handle of the hatch; locks and handles of the sliding doors; steel hinges of the front doors; heat shields of the exhaust manifolds; hoses of the rear washer; speed sensors of the wheels. Rear heater and rear air conditioning, stability control and side airbags are in the catalog too, but not every van had them.

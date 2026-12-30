@@ -230,14 +230,14 @@ s('booster', 'ratchet 12 x4 +x', d='-.68,.70,-.21', r=.20, needs='master_cyl')
 s('master_cyl', 'line 10 x2 -y; ratchet 12 x2 -x; hand plug x1 +z', d='-x +z', prep='brake')
 s('abs', 'line 10 x6 +z; ratchet 10 x2 +z; hand plug x1 +y', d='-x +z', prep='brake')
 # ---- exhaust and fuel
-s('front_pipe', 'ratchet 14 x2 *; ratchet 14 x2 *; ratchet 14 x2 *', d='-z', needs='o2_sensors')
-s('o2_sensors', 'o2 22 x1 *; hand plug x1 *', d='*', r=.10)
-s('catalyst', 'ratchet 14 x4 -z', d='-z')
-s('center_pipe', 'ratchet 14 x4 -z', d='-z')
-s('muffler', 'ratchet 14 x2 -z; prybar x3 -z', d='+y', r=.15, needs='center_pipe?')
-s('exhaust_shield', 'ratchet 10 x8 -z', d='-z')
+s('front_pipe', 'ratchet nut 14 x2 *; ratchet nut 14 x2 *; ratchet 14 x2 *; ratchet 14 x2 *', d='-z', note='Take new nuts and new gaskets at the manifolds and a new ring in the ball joint: Toyota marks all of them as not reusable.')
+s('o2_sensors', 'ratchet nut 10 x2 *; hand plug x1 *', d='*', r=.03, note='It sits on two studs, with a gasket that has to be new.')
+s('catalyst', 'prybar x2 -z', d='-z', needs='front_pipe center_pipe o2_sensors', note='On the real van the two spring bolts in front and the two flange bolts behind are enough. Here its neighbors carry those bolts, so they come off first.')
+s('center_pipe', 'ratchet 14 x2 *; prybar x2 *; ratchet 12 x2 *', d='-z', needs='muffler', skip='torsion_beam', note='Its rear pipe passes over the axle beam: lower the muffler first, then thread the pipe out toward the front.')
+s('muffler', 'ratchet 14 x2 *; prybar x1 *', d='-z')
+s('exhaust_shield', 'ratchet nut 10 x11 -z', d='-z')
 s('fuel_tank', 'ratchet 14 x4 -z; tjack x1 -z', d='-z', prep='fuel', skip='fuel_filler')
-s('fuel_pump', 'ratchet 8 x8 +z', d='+z', rides='fuel_tank', bench=1)
+s('fuel_pump', 'ratchet 8 x8 +z; phillips x5 +z', d='+z', rides='fuel_tank', bench=1)
 s('fuel_filler', 'pliers x2 -y; ratchet 10 x3 -y', d='-z -y', needs='wheel_rl', skip='quarter_trim_l fuel_tank wheelhouses torsion_beam body_shell', prep='fuel')
 s('fuel_lines', 'line 14 x4 -z', d='-z', flex=1, prep='fuel')
 s('fuel_rail', 'ratchet 10 x2 *; ratchet 10 x2 *; ratchet 12 x1 *', d='U', r=.18, prep='fuel', needs='plenum')
@@ -632,7 +632,7 @@ def plan():
     return out, clos
 
 
-# Tightening torque in N·m, then extra degrees where Toyota gives them. 'eng': repair manual for the 1MZ-FE engine, RM917E. 'cam': the same engine in a Camry, RM915E. 'sis': the 3.3 liter sister of this engine, RM1088E. 'aus': the Australian Camry with this engine and gearbox, ACRM033V2. 'box': the gearbox A541E, Toyota's repair manual for the Australian Camry of August 2002. 'om': the Sienna's owner's manual.
+# Tightening torque in N·m, then extra degrees where Toyota gives them. 'eng': repair manual for the 1MZ-FE engine, RM917E. 'cam': the same engine in a Camry, RM915E. 'sis': the 3.3 liter sister of this engine, RM1088E. 'aus': the Australian Camry with this engine and gearbox, ACRM033V2. 'sie': Toyota's exploded view of the 2003 Sienna's exhaust (data/drawings.md). 'box': the gearbox A541E, Toyota's repair manual for the Australian Camry of August 2002. 'om': the Sienna's owner's manual.
 TORQUE = {k: v for ids, v in {
     'lugs_fr lugs_fl lugs_rr lugs_rl': ('om', 104), 'mount_upper': ('cam', 28), 'rod_1 rod_2 rod_3 rod_4 rod_5 rod_6': ('eng', 25, 90),
     'cams_r cams_f': ('eng', 16), 'cam_pulley_r cam_pulley_f': ('eng', 125), 'crank_pulley': ('eng', 215), 'idler': ('eng', 43), 'valve_cover_r valve_cover_f': ('eng', 8),
@@ -640,13 +640,13 @@ TORQUE = {k: v for ids, v in {
     'coil_1 coil_2 coil_3 coil_4 coil_5 coil_6': ('cam', 8), 'flexplate': ('cam', 83), 'intake_lower': ('cam', 15), 'exhaust_manifold_r': ('cam', 49),
     'starter': ('cam', 42), 'starter_cable': ('cam', 9.8), 'ps_pump': ('cam', 43), 'knock_sensors': ('cam', 39), 'inlet_housing': ('cam', 8), 'throttle_body': ('cam', 20), 'water_outlet': ('cam', 15),
     'shaft_bracket': ('cam', 64), 'bell_cover': ('cam', 7.8), 'trans_pan': ('box', 4.9), 'trans_upper_cover': ('box', 9.8), 'trans_end_case': ('box', 25), 'diff_carrier': ('box', 39), 'diff_retainer_r diff_retainer_l': ('box', 19), 'trans_pump': ('box', 22), 'countershaft': ('box', 280), 'valve_body': ('cam', 10.8), 'torque_converter': ('cam', 41),
-    'o2_sensors': ('cam', 44), 'inter_shaft': ('cam', 32), 'axle_r axle_l': ('cam', 294)}.items() for k in ids.split()}
+    'inter_shaft': ('cam', 32), 'axle_r axle_l': ('cam', 294)}.items() for k in ids.split()}
 # Parts whose bolts differ: one torque for each group of bolts, in the order of the part's line above. None: not on any page we have.
 # RM917E 03-6; RM915E 03-8, 03-17 to 03-24, 03-28, 03-45, 14-153, 14-168, 17-19
 TORQUES = {k: [q and (src, *(q if isinstance(q, tuple) else (q,))) for q in v] for k, src, v in [
     ('alternator', 'cam', [58, 18]), ('bracket_alt', 'cam', [58, 43, 18, 8, 25]), ('bracket_ps', 'cam', [32, 32, 43]), ('ac_compressor', 'cam', [25, 25, 25, 26]), ('plenum', 'cam', [43, 43, 20, 20, 39, 39]),
     ('fuel_rail', 'cam', [10, 10, 20]), ('exhaust_manifold_f', 'cam', [49, 34, 34]), ('thermostat', 'cam', [8, 20]), ('mount_front', 'cam', [64, 87, 52]), ('mount_damper', 'aus', [48, None]),
-    ('control_rod', 'cam', [64, 64, None]), ('trans_case', 'cam', [64, 64, 37]), ('front_pipe', 'cam', [62, 62, None]),
+    ('control_rod', 'cam', [64, 64, None]), ('trans_case', 'cam', [64, 64, 37]), ('front_pipe', 'sie', [62, 62, 33, 43]), ('center_pipe', 'sie', [56, 19]), ('muffler', 'sie', [43]),
     ('head_r', 'eng', [(54, 90), 19]), ('head_f', 'eng', [(54, 90), 19]), ('main_caps', 'eng', [(22, 90), 27, 27]), ('oil_pump', 'eng', [8, 20, 43]), ('oil_pan', 'eng', [20, 20, 8, 8, 8]),
     ('timing_cover_i', 'eng', [8.5, 28]), ('tensioner', 'eng', [27, 34])]}
 BOLT = 'hex', 'nut', 'lug', 'flare'

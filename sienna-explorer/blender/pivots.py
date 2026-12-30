@@ -39,7 +39,7 @@ def slim(p, tol=.002):
 
 
 PIPED = '''brake_lines parking_cable fuel_lines hose_upper hose_lower heater_hoses throttle_hoses slim_hose overflow_hose ac_lines ps_hoses cooler_lines breather_hose intake_hose battery_cables starter_cable throttle_cables
-    front_pipe center_pipe muffler fuel_filler atf_tube shifter hvac rear_nozzle harness_body steering_rack stab_bar'''.split()
+    front_pipe catalyst center_pipe muffler fuel_filler atf_tube shifter hvac rear_nozzle harness_body steering_rack stab_bar'''.split()
 
 
 def main():
@@ -68,7 +68,7 @@ def main():
         jack=dict(mid=[it.JX, it.JY, it.JZ], links=[[list(p), list(q)] for p, q, *_ in it.LK]),
         fan=[[ba.FX_, s * .1755, float(ba.fz_) - lo_] for s in (-1, 1)], abs=ba.ab(0, 0, 0), booster=ba.bv(0), master=[ba.mv(.0), ba.mv(.137)])
     # parts that were moved after they were drawn: their center lines go with them
-    after = {'fuel_filler': over, 'muffler': over, 'center_pipe': lambda p: np.where((p[:, :1] > ch.OVER), p * [1, -1, 1], p), **{k: front.droop for k in ('hose_upper', 'hose_lower', 'cooler_lines', 'ac_lines')}}
+    after = {'fuel_filler': over, **{k: front.droop for k in ('hose_upper', 'hose_lower', 'cooler_lines', 'ac_lines')}}
     paths, solids = {}, {}
     for pid in PIPED:
         V = np.vstack([np.asarray(q.to_mesh().vert_properties)[:, :3] for q, _ in PARTS[pid]['geo']])

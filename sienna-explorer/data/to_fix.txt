@@ -60,4 +60,4 @@ Known faults of the van model, with their cause and cure. Nothing here is hidden
    Touches below 1.5 cm3 on the way out are not counted by the check.
 
 6. The recorded film (web/clips/reel.mp4)
-   shows the van before December 28, 2026: with the Camry's right engine mount, without the parking brake pedal, the rear wiper and the hatch lamps. It names 314 parts; the van has 342 now. To be recorded again when the frame is done.
+   shows the van of December 30, 2026 with 376 parts, before exhaust and fuel tank were redrawn.

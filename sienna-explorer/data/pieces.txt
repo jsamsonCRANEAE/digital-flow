@@ -812,38 +812,46 @@ parking_cable
 # ---- exhaust, fuel, air
 
 front_pipe
-2 | Gaskets | Ring seals at both manifolds.
-1 | Braided joint | Flexible, so the engine can rock without cracking the pipe.
-0 | Pipe | Joins the gas of both cylinder banks.
+1 | Gaskets and ring | Ring seals at both manifolds, and the ball the joint turns on. New ones every time.
+2 | Two spring bolts | The springs press the ball joint together and let it move, so the engine can rock without cracking the pipe.
+0 | Pipe | Joins the gas of both cylinder banks. The rear bank’s branch runs forward through a wide sleeve first.
 
 catalyst
+3 | Rubber rings | Let the pipe swing.
+2 | Hanger rods | Welded under the floor.
 1 | Heat tray | Shields what is below it.
-0 | Converter | A ceramic honeycomb with a thin coat of precious metal. The harmful gases react on it.
+0 | Converter with its pipe | A ceramic honeycomb with a thin coat of precious metal. Two studs behind it hold the rear sensor.
 
 o2_sensors
 1,2 | Wire and plug | Lead to the engine computer.
-0 | Sensor | Compares the oxygen in the exhaust with that in the air. This one checks the converter's work.
+3 | Gasket | Has to be new.
+0 | Sensor on its plate | Compares the oxygen in the exhaust with that in the air. This one checks the converter’s work.
 
 center_pipe
-1 | Rubber hangers | Let the pipe swing.
-0 | Pipe and resonator | The can takes out one droning tone.
+2 | Rubber rings | Let the muffler swing.
+1 | Rods and bracket | Two bolts hold the bracket to the body.
+0 | Muffler with its pipes | A flat oval can, 22 inches long. Chambers inside make the sound waves cancel each other.
 
 muffler
-1 | Rubber hangers | Let the pipe swing.
-0 | Muffler and tailpipe | Chambers inside make the sound waves cancel each other.
+3 | Rubber ring | Lets the tail swing.
+2 | Ring gasket | The ball the joint turns on.
+1 | Two spring bolts and a hanger rod | The springs press the ball joint together.
+0 | Rear muffler and tail | A second, smaller can.
 
 exhaust_shield
-= Pressed sheets.
-0 | Heat shields | Thin aluminum that throws the heat back.
+= Three pressed sheets.
+0 | Heat shields | Thin aluminum that throws the heat back. The one over the muffler has a wall toward the fuel tank.
 
 fuel_tank
 1 | Straps | Two steel bands hold the tank.
 0 | Tank | Holds 79 liters.
 
 fuel_pump
-0 | Pipes and flange | The flange seals the opening of the tank.
-1 | Float, plug and cover | The float rides on the fuel and moves the gauge.
+0 | Pipes and lid | The lid seals its opening in the tank.
+1 | Strainer, plug and cover | Keep dirt out of the pump.
 2 | Pump | Runs in the fuel, which cools it.
+3 | Lid and arm of the level sender | It has an opening of its own.
+4 | Float and contact | The float rides on the fuel and moves the gauge.
 
 fuel_filler
 1 | Rubber hose | Joins pipe and tank.

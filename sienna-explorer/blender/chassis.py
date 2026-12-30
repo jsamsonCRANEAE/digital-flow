@@ -490,7 +490,7 @@ up_ = lambda x, y, z=.7000: [port_(x, y), (.116 + x, -.475 + y, .6860), (.116 + 
 abs_ = [(.070, -.531, .690), (.182, -.425, .690), (.182, -.436, .682), (.182, -.447, .674)]      # where the four come round the unit
 bl = U([ln(*up_(x, 0), (.116 + x * 1.6, -.490, .735), (h, -.505, .772), (h, -.501, .785), (h, -.4794, .785)) for x, h in ((.012, .198), (-.012, .148))])
 bl += U(ln(*up_(-.012, -.024, .6900), (.096, -.520, .7000), abs_[0], (.050, -.545, .640), (.045, -.550, .600), (.036, -.556, .560), (.020, -.560, .535)), ln(*up_(-.012, .024, .6900), (.116, -.430, .7060), abs_[1], (.196, -.424, .640), (.230, -.415, .585), (.31, -.40, .56), (.315, 0, .60), (.31, .42, .60), (.10, .53, .54), (.020, .560, .535)),
-       ln(*up_(.012, .024, .6900), (.146, -.438, .7000), abs_[2], (.194, -.434, .630), (.240, -.410, .575), (.318, -.33, .578), (.322, 0, .588), (.324, .30, .575), (.345, .335, .52), (.50, .30, .385), (1.4, .29, .372), (2.4, .29, .372), (2.55, .40, .39), (2.75, .60, .40), (2.86, .700 + HO, .405)), ln(*up_(.012, -.024, .6900), (.146, -.470, .6980), abs_[3], (.192, -.445, .620), (.246, -.396, .562), (.322, -.32, .566), (.327, 0, .576), (.329, .29, .563), (.350, .320, .51), (.50, .285, .385), (1.4, .275, .372), (2.35, .275, .372), (2.43, .17, .374), (2.446, -.02, .376), (2.52, -.25, .388), (2.63, -.40, .393), (2.75, -.60, .40), (2.86, -.700 - HO, .405)))
+       ln(*up_(.012, .024, .6900), (.146, -.438, .7000), abs_[2], (.194, -.434, .630), (.240, -.410, .575), (.318, -.33, .578), (.322, 0, .588), (.324, .30, .575), (.345, .335, .52), (.50, .30, .385), (1.4, .29, .372), (2.33, .29, .372), (2.44, .394, .376), (2.55, .407, .3950), (2.61, .418, .3965), (2.75, .60, .40), (2.86, .700 + HO, .405)), ln(*up_(.012, -.024, .6900), (.146, -.470, .6980), abs_[3], (.192, -.445, .620), (.246, -.396, .562), (.322, -.32, .566), (.327, 0, .576), (.329, .29, .563), (.350, .320, .51), (.50, .285, .385), (1.4, .275, .372), (2.35, .275, .372), (2.43, .17, .374), (2.446, -.02, .376), (2.52, -.25, .388), (2.63, -.40, .393), (2.75, -.60, .40), (2.86, -.700 - HO, .405)))
 bl += both(U(fnut((.020, .560, .535), (.894, -.447, 0)), fnut((2.86, .700 + HO, .405), (-.70, -.71, 0))))
 bl += U([fnut(port_(x, y), (0, 0, 1)) for x in (-.012, .012) for y in (-.024, 0, .024)] + [fnut((h, -.4805, .785), (0, -1, 0)) for h in (.198, .148)])
 hose = pipe([(.022, .561, .535), (-.010, .606, .540), hoseb - V(.0350, 0, .004), (-.070, .662, .520), (-.106, .676, .440), (-.108, .681 + HO, .392)], .0050, 6, 3)
@@ -508,7 +508,7 @@ def clip(p, u, h):
 
 # the front cable crosses over the exhaust between converter and resonator; both back cables then run on the passenger side, dip under the beam behind the tank and are clipped under the trailing arms
 P('parking_cable', 'Parking brake cables', B_, [(U(pipe([(.402, -.655, .7212), (.402, -.655, .690), (.407, -.652, .620), (.436, -.638, .555), (.500, -.596, .468), (.55, -.55, .42), (.572, -.528, .4135), (.602, -.496, .3985), (.67, -.463, .387), (.78, -.380, .3775), (.87, -.265, .3700), (.94, -.170, .3600), (1.03, -.085, .3625), (1.13, .010, .3680), (1.25, .100, .3625), (1.36, .135, .3650), (1.55, .125, .3650), (1.7, .103, .3655), (2.2, .14, .366), (2.34, .152, .362), (2.45, .24, .328), (2.56, .38, .286), (2.6915, .6205, .2800), (2.77, .705 + HO * .6, .298), (2.808, .7345 + HO, .322)], .005, 6, 3),
-                                                  pipe([(1.7, .094, .3655), (2.2, .1245, .366), (2.36, .134, .363), (2.45, .15, .328), (2.55, .08, .286), (2.62, -.25, .283), (2.6915, -.6205, .2800), (2.77, -.705 - HO * .6, .298), (2.808, -.7345 - HO, .322)], .005, 6, 3)), 'rubber'),
+                                                  pipe([(1.7, .094, .3655), (2.2, .1245, .366), (2.36, .137, .363), (2.46, .167, .322), (2.555, .105, .284), (2.62, -.25, .283), (2.6915, -.6205, .2800), (2.77, -.705 - HO * .6, .298), (2.808, -.7345 - HO, .322)], .005, 6, 3)), 'rubber'),
                                                (U([clip(*c) for c in cl_], rbox(eq, (.040, .034, .011), .003, 6), cyl(eq - V(.050, 0, 0), eq, .0040, n=8), cyl(eq - V(.032, 0, 0), eq - V(.024, 0, 0), .0072, n=6)), 'steel')],
   ex=(0, 0, .16), fn='Pull the rear shoes on mechanically, independent of the hydraulics.', seats={0: [V(*p) + V(*u) * .0165 + V(0, 0, h - .0015) for p, u, h in cl_]})
 
@@ -529,150 +529,207 @@ bore = lambda p, d, r=.0205: cyl(V(*p) - V(*d) * .001, V(*p) + V(*d) * .0220, r,
 
 dn = V(0, 0, -1)
 unit = lambda v: V(*v) / np.linalg.norm(v)
+# Pieces, order, joints, shields and torques after Toyota's exploded view of the 2003 Sienna's exhaust. Lengths as makers of spare parts publish them: rear converter with its pipe 35.0 to 35.5 inches (Eastern, Davico,
+# CATCO, TED), muffler with its pipes 68.25 (Walker 56089), its body 22 x 10.5 x 4.06 (AP 2412), last piece 35.5 (API). Set end to end from the engine they stop 5 cm short of the rear edge of the bumper.
 (CF, GF, UF, HF), (CR_, GR, UR, HR) = outlet('cone_lh'), outlet('cone_rh')                   # where the engine's own two converters end
 F1, B1 = ears(CF, GF, UF, .0360, HF, .0100, .0053)
 F2, B2 = ears(CR_, GR, UR, .0370, HR, .0100, .0053)
-J1, J2, J3 = V(.505, .012, .290), V(.846, .004, .318), V(2.400, -.060, .325)                 # joints: front pipe to converter, converter to center pipe, center pipe to muffler
-j3 = V(.2, -.06, 0) / np.linalg.norm((.2, -.06, 0))
-jbolt = lambda p, d, u, w, e=.0455: U([cyl(V(*p) - V(*d) * (w - .003) + V(*u) * s * e, V(*p) - V(*d) * (w + .008) + V(*u) * s * e, .0081, n=6) for s in q2])
-FJ, _ = ears(J1, (-1, 0, 0), Y)
+J1, J2, J3 = V(.450, .012, .262), V(1.330, .062, .318), V(3.015, .300, .368)                 # joints: front pipe to converter, converter to muffler, muffler to tail pipe
+d1, d2, d3 = unit((.93, 0, .36)), unit((.90, .43, 0)), unit((1, 0, -.12))
+PR = .0286                                                                                   # 2.25 inch pipe
+MC, MS = V(1.982, .312, .300), (.5588, .2667, .1031)                                         # the muffler's body: 22 x 10.5 x 4.06 inches
+
+
+def ball(p, d, u):
+    """Ball joint: a plate on each pipe, a ring gasket between, and two bolts that press them together through springs, so the joint can move. Heads and springs look forward. Returns front plate, rear plate, ring, bolts, places of the heads."""
+    p, d, u = V(*p), V(*d), V(*u)
+    a, c = ears(p - d * .0040, -d, u, .0400, .0530, .0080, .0056)
+    b, _ = ears(p + d * .0090, d, u, .0400, .0530, .0080, .0045)
+    ring = turn([(PR - .0020, -.0036), (PR + .0070, -.0036), (PR + .0095, .0086), (PR - .0020, .0086)], p, d, 32)
+    bolts, heads = [], []
+    for q in c:
+        h = q - d * .0430
+        spring = [q - d * .0085 - d * .0310 * i / 60 + frame(d) @ V(.0092 * math.cos(i * math.pi / 6), .0092 * math.sin(i * math.pi / 6), 0) for i in range(61)]
+        bolts += [cyl(h, q + d * .0170, .0040, n=12), pipe(spring, .0015, 6, 1), cyl(h, h + d * .0025, .0115, n=20)]
+        heads.append(h)
+    return a, b, ring, U(bolts), heads
+
+
+def ring_(c, start, up):
+    """Rubber ring with two holes: the lower rod comes from the exhaust, the upper one from the body"""
+    c, s, u = V(*c), V(*start), V(*up)
+    lo, hi = c - V(0, 0, .0110), c + V(0, 0, .0110)
+    r = M.batch_hull([cyl(q - V(.0085, 0, 0), q + V(.0085, 0, 0), .0140, n=20) for q in (lo, hi)])
+    rod = pipe([s, (s * .4 + (lo - V(.030, 0, 0)) * .6), lo - V(.020, 0, 0), lo + V(.0150, 0, 0)], .0045, 8, 3)
+    top = pipe([u, u * .35 + (hi + V(.034, 0, 0)) * .65, hi + V(.022, 0, 0), hi - V(.0150, 0, 0)], .0045, 8, 3)
+    return r, rod, top
+
+
 stay = U(box((.265, .014, .2351), (.032, .140, .0036)), [box((.265, .014 + s * .0275, .2215), (.032, .0036, .0270)) for s in q2]) - U([cyl((.265, .014 + s * .053, .2), (.265, .014 + s * .053, .3), .0039, n=12) for s in q2])
-pf = [CF + GF * .004, CF + GF * .030, (-.3390, .0510, .300), (-.3185, .0485, .254), (-.283, .0440, .214), (-.225, .0365, .1925), (-.150, .0270, .1870), (-.080, .0210, .1860), (0, .0170, .1860), (.10, .015, .1885), (.27, .014, .1950), (.345, .0135, .2015), (.395, .0130, .2290), (.436, .0125, .2690), (.475, .012, .2885), (.503, .012, .290)]
-pr = [CR_ + GR * .004, CR_ + GR * .030, (-.0480, .1555, .2110), (-.0745, .1480, .2020), (-.0900, .1240, .1950), (-.0890, .0920, .1900), (-.0700, .0590, .1870), (-.0350, .0350, .1862), (.0100, .0190, .1860)]
-FLX = [V(x, np.interp(x, [0, .10], [.0170, .0150]), np.interp(x, [0, .10, .27], [.1860, .1885, .1950])) for x in (.0420, .1480)]      # the flexible piece, behind the junction
-fd_ = unit(FLX[1] - FLX[0])
+P1, P1b, R1, S1, H1 = ball(J1, d1, Y)
+P3, P3b, R3, S3, H3 = ball(J3, d3, Y)
+pf = [CF + GF * .004, CF + GF * .030, (-.3390, .0510, .300), (-.3185, .0485, .254), (-.283, .0440, .214), (-.225, .0365, .1925), (-.150, .0270, .1870), (-.080, .0210, .1860), (0, .0170, .1860), (.10, .015, .1885), (.27, .014, .1950), (.330, .0135, .2005), (.375, .0130, .2190), J1 - d1 * .036, J1 - d1 * .004]
+pr = [CR_ + GR * .004, CR_ + GR * .030, (-.0500, .1560, .2080), (-.0800, .1500, .1960), (-.1150, .1360, .1900), (-.1500, .1240, .1880), (-.2350, .1130, .1880), (-.2680, .1050, .1890), (-.2920, .0850, .1935), (-.2880, .0600, .2050), (-.2600, .0430, .2020), (-.225, .0365, .1925)]
 ringf = lambda c, g, r: turn([(r, -.0029), (r + .0060, -.0029), (r + .0060, 0), (r, 0)], c, g, 40)                                                  # the gasket ring in the converter's recess
-fp = U(pipe(pf, .0240, 20, 4), pipe(pr, .0240, 20, 4), F1, F2, FJ, jbolt(J1, (1, 0, 0), V(*Y), .009), stay, [turn([(0, .0090), (.0275, .0090), (.0262, .0170), (0, .0170)], c, g, 28) for c, g in ((CF, GF), (CR_, GR))],
-       turn([(.0225, 0), (.0290, .0020), (.0320, .0020), (.0320, .0140), (.0225, .0140)], FLX[0], fd_, 28), turn([(.0225, 0), (.0320, 0), (.0320, .0120), (.0290, .0120), (.0225, .0140)], FLX[1] - fd_ * .014, fd_, 28))
-O2D = unit((-.86, -.12, .50))
-O2 = V(-.0895, .1040, .1920) + O2D * .0290                                                    # the heated sensor behind the rear converter
-bung = cyl(O2 - O2D * .009, O2, .0118, n=12)                                                # threaded boss it screws into
-port = cyl(O2 - O2D * .024, O2 + O2D * .001, .0066, n=10)
-fp = U(fp, bung) - U(port, bore(CF, GF, .0215), bore(CR_, GR, .0215), bore(J1, (-1, 0, 0)))
+SL = [V(-.1480, .1246, .1880), V(-.2340, .1132, .1880)]                                       # the wide sleeve in the rear bank's branch, a seam at both ends
+sl = unit(SL[1] - SL[0])
+sleeve = turn([(0, 0), (.0245, 0), (.0260, .0060), (.0320, .0110), (.0320, .0755), (.0260, .0805), (.0245, .0865), (0, .0865)], SL[0], sl, 28)
+fp = U(pipe(pf, .0240, 20, 4), pipe(pr, .0240, 20, 4), sleeve, F1, F2, P1, stay, [turn([(0, .0090), (.0275, .0090), (.0262, .0170), (0, .0170)], c, g, 28) for c, g in ((CF, GF), (CR_, GR))],
+       turn([(.0225, 0), (.0305, .0020), (.0305, .0300), (.0225, .0340)], J1 - d1 * .0370, d1, 28))
+fp = fp - U(bore(CF, GF, .0215), bore(CR_, GR, .0215), cyl(J1 - d1 * .024, J1 + d1 * .001, .0215, n=20))
 fp = fp.simplify(.0005)
-braid = ruff(FLX[0] + fd_ * .008, FLX[1] - fd_ * .008, .0302, .0302, 6, 28, .05)
-X('front_pipe', 'Front exhaust pipe', [(fp, 'heat'), (braid, 'steel'), (U(ringf(CF, GF, .0243), ringf(CR_, GR, .0252)), 'black')], (-.05, 0, -.17), fn='Joins both banks into a single pipe under the engine.',
-  note='Both flanges fit the outlets of the engine’s own two converters. As in Toyota’s picture (RM915E 15-7) the rear pipe joins ahead of the flexible piece. The route in between is by eye round the oil pan and the driveshaft.',
-  seats={0: [V(*b) + GF * .0100 for b in B1], 1: [V(*b) + GR * .0100 for b in B2], 2: [(.265, .014 + s * .053, .2333) for s in q2]})
-PARTS['front_pipe']['ways'] = [GF, GR, dn]                                                     # which way the bolt heads of each group look
-# converter: two pressed half shells welded round the edge, cones to the pipes, a dimpled heat shield under it
-K = V(.680, .008, .312)
-shell = M.batch_hull([rbox(K, (.240, .125, .070), .030, 10)])
-ribbed = U([ext(outline([(K[1] + a * y, K[2] + b * z) for a, b in ((1, 1), (-1, 1), (-1, -1), (1, -1)) for y, z in (((.0645, .012), (.055, .0290), (.034, .0378)) if a * b > 0 else ((.034, .0378), (.055, .0290), (.0645, .012)))]), K[0] + q - .006, K[0] + q + .006, 'yz') for q in (-.066, -.022, .022, .066)])
-cones = U(M.batch_hull([cyl((.565, .008, .312), (.590, .008, .312), .0330, n=16), cyl(J1 + V(.007, 0, 0), J1 + V(.009, 0, 0), .0255, n=16)]), M.batch_hull([cyl((.770, .008, .312), (.795, .008, .312), .0330, n=16), cyl(J2 - V(.014, 0, 0), J2 - V(.012, 0, 0), .0255, n=16)]))
-FA, FB = ears(J1, (1, 0, 0), Y)[0], ears(J2, (-1, 0, 0), (0, .8, -.6))[0]
-catb = [K + V(a * .078, b * .0860, -.0016) for a in q2 for b in q2]
-rimc = U(ext(outline([(.540, -.030), (.572, -.0625), (.788, -.0625), (.822, -.030), (.822, .046), (.788, .0785), (.572, .0785), (.540, .046)]), K[2] - .0016, K[2] + .0016, 'xy'), [M.batch_hull([cyl(c, c + V(0, 0, .0032), .0130, n=10), box(c + V(0, -np.sign(c[1] - K[1]) * .030, .0016), (.040, .004, .0032))]) for c in catb]) - U([cyl(c - V(0, 0, .01), c + V(0, 0, .01), .0039, n=8) for c in catb])
-gx, gy = np.linspace(-.1130, .1130, 10), np.array([-.0640, -.0600, -.0530, -.030, .030, .0530, .0600, .0640])
-tray = press([[K + V(x, y, -.0440 + .0035 * (i % 3 == 1 and abs(y) < .04) + np.interp(abs(y), [.0530, .0600, .0640], [0, .006, .0160])) for y in gy[::-1]] for i, x in enumerate(gx)], .0011)
-X('catalyst', 'Catalytic converter', [(U(shell, ribbed, cones, rimc, FA, FB, [cyl(K + V(q, 0, -.045), K + V(q, 0, -.030), .0060, n=10) for q in (-.088, 0, .088)]) - bore(J1, (1, 0, 0)) - bore(J2, (-1, 0, 0)), 'steel'), (tray, 'shield')], (-.0, 0, -.12), fn='A coated honeycomb converts carbon monoxide, hydrocarbons and nitrogen oxides into cleaner gases.', note='Number and position of converters are estimated.', seats={0: catb})
+X('front_pipe', 'Front exhaust pipe', [(fp, 'heat'), (U(ringf(CF, GF, .0243), ringf(CR_, GR, .0252), R1), 'black'), (S1, 'steel')], (-.05, 0, -.17), src='der', fn='Joins both banks into a single pipe under the engine.',
+  note='After Toyota’s drawing for the 2003 Sienna: the rear bank’s branch runs forward through a wide sleeve and joins the front one, then a single pipe leads back. Both flanges fit the outlets of the engine’s own two converters, 62 N·m on nuts that are used once. A ball joint with two springs, 43 N·m, lets the engine rock. Where exactly the branches run under the oil pan is by eye.',
+  seats={0: [V(*b) + GF * .0100 for b in B1], 1: [V(*b) + GR * .0100 for b in B2], 2: [(.265, .014 + s * .053, .2333) for s in q2], 3: H1})
+PARTS['front_pipe']['ways'] = [GF, GR, dn, -d1]                                                     # which way the bolt heads of each group look
+# converter: two pressed half shells with ribs, cones to the pipes, a dimpled heat shield under it, and the pipe behind it with the rear sensor
+K = V(.668, .010, .300)
+shell = M.batch_hull([rbox(K, (.200, .125, .080), .034, 10)])
+ribbed = U([ext(outline([(K[1] + a * y, K[2] + b * z) for a, b in ((1, 1), (-1, 1), (-1, -1), (1, -1)) for y, z in (((.0645, .014), (.055, .0335), (.034, .0430)) if a * b > 0 else ((.034, .0430), (.055, .0335), (.0645, .014)))]), K[0] + q - .005, K[0] + q + .005, 'yz') for q in (-.076, -.048, -.020, .008, .036, .064)])
+CO, PO = V(.520, .011, .2880), V(.815, .010, .3040)
+cones = U(M.batch_hull([cyl(K - V(.112, 0, .001), K - V(.092, 0, .001), .0400, n=20), cyl(CO - V(.004, 0, 0), CO, PR + .001, n=20)]), M.batch_hull([cyl(K + V(.092, 0, .001), K + V(.112, 0, .001), .0400, n=20), cyl(PO, PO + V(.004, 0, 0), PR + .001, n=20)]))
+rimc = ext(outline([(.556, -.030), (.574, -.0600), (.762, -.0600), (.780, -.030), (.780, .050), (.762, .0800), (.574, .0800), (.556, .050)]), K[2] - .0016, K[2] + .0016, 'xy')
+gx, gy = np.linspace(-.0960, .0960, 10), np.array([-.0660, -.0620, -.0550, -.030, .030, .0550, .0620, .0660])
+tray = press([[K + V(x, y, -.0500 + .0035 * (i % 3 == 1 and abs(y) < .04) + np.interp(abs(y), [.0550, .0620, .0660], [0, .006, .0240])) for y in gy[::-1]] for i, x in enumerate(gx)], .0011)
+pc = [PO, (.90, .010, .3120), (1.05, .010, .3170), (1.18, .012, .3180), (1.265, .032, .3180), J2 - d2 * .004]
+O2 = V(1.175, -.0060, .3180)                                                                   # the heated sensor, on a small flange with two studs
+O2D = unit((-.10, -.50, .80))
+O2F = V(1.175, .0118, .3180) + O2D * PR
+su = unit(np.cross(O2D, (1, 0, 0)))
+seat2 = M.batch_hull([cyl(O2F - O2D * .012, O2F + O2D * .0080, .0145, n=20)] + [cyl(O2F + V(s * .0180, 0, 0) - O2D * .002, O2F + V(s * .0180, 0, 0) + O2D * .0080, .0062, n=14) for s in q2])
+FA, FB = P1b, ears(J2, -d2, unit((-.43, .90, 0)), .0400, .0530, .0090, .0050)[0]
+jb2 = [J2 + unit((-.43, .90, 0)) * s * .0530 for s in q2]
+rgC = [ring_((.985, s * .0640 + .010, .3600), (.930, .010 + s * .024, .318), (1.045, s * .1000, .3720)) for s in q2]
+tabC = U([box((1.045, s * .1000, .3735), (.034, .020, .0022)) for s in q2])
+cv = U(shell, ribbed, cones, rimc, FA, FB, pipe([J1 + d1 * .006, J1 + d1 * .030, CO - V(.004, 0, .0012), CO], PR, 24, 4), pipe(pc, PR, 24, 4), seat2, [q[1] for q in rgC]) - U(cyl(J1 + d1 * .002, J1 + d1 * .032, PR - .0016, n=24), cyl(J2 - d2 * .030, J2 + d2 * .001, PR - .0016, n=24), cyl(O2F - O2D * .028, O2F + O2D * .01, .0075, n=16))
+X('catalyst', 'Third converter with its pipe', [(cv.simplify(.0004), 'steel'), (tray, 'shield'), (U([q[2] for q in rgC], tabC), 'steel'), (U([q[0] for q in rgC]), 'rubber')], (0, 0, -.12), src='der', fn='The last of three. Its coated honeycomb cleans what the two at the engine leave over.',
+  note='After Toyota’s drawing: the converter sits at the front of its pipe, held to the front pipe by a ball joint with two springs. Four makers of spare parts give 35.0 to 35.5 inches from flange to flange.', seats={0: [V(1.045, s * .1000, .3720) for s in q2]})
 
 
 def sensor(p, d, c, e):
-    """Oxygen sensor: tip, hex, slotted can, boot, wire to a plug at c that faces up."""
+    """Oxygen sensor on a two-hole plate: tip, plate, hex, slotted can, boot, wire to a plug at c that faces up."""
     p, d, c = V(*p), V(*d) / np.linalg.norm(d), V(*c)
-    b = turn([(0, -.018), (.0055, -.018), (.0060, 0), (.0100, 0), (.0100, .0030), (0, .0030)], p, d, 10) + cyl(p + d * .0030, p + d * .0105, .0127, n=6) + turn([(0, .0100), (.0088, .0100), (.0088, .0150), (.0072, .0165), (.0072, .0380), (0, .0380)], p, d, 10)
-    return b, turn([(0, .0370), (.0066, .0370), (.0058, .0500), (.0034, .0560), (0, .0560)], p, d, 10) + pipe([p + d * .054, p + d * .070, (p + d * .070 + c) / 2 + V(*e), c - V(0, 0, .014), c], .0032, 5, 3), U(rbox(c + V(0, 0, .0060), (.0220, .0150, .0220), .0025, 4), box(c + V(0, .0085, .0080), (.0080, .0050, .0100)))
+    plate = M.batch_hull([cyl(p, p + d * .0035, .0145, n=20)] + [cyl(p + V(s * .0180, 0, 0), p + V(s * .0180, 0, 0) + d * .0035, .0062, n=14) for s in q2]) - U([cyl(p + V(s * .0180, 0, 0) - d * .01, p + V(s * .0180, 0, 0) + d * .01, .0031, n=12) for s in q2])
+    b = turn([(0, -.022), (.0055, -.022), (.0060, 0), (0, 0)], p, d, 14) + plate + cyl(p + d * .0030, p + d * .0095, .0115, n=6) + turn([(0, .0090), (.0088, .0090), (.0088, .0130), (.0072, .0145), (.0072, .0330), (0, .0330)], p, d, 14)
+    return b, turn([(0, .0320), (.0066, .0320), (.0058, .0420), (.0034, .0470), (0, .0470)], p, d, 12) + pipe([p + d * .045, p + d * .056, (p + d * .056 + c) / 2 + V(*e), c - V(0, 0, .014), c], .0032, 6, 3), U(rbox(c + V(0, 0, .0060), (.0220, .0150, .0220), .0025, 4), box(c + V(0, .0085, .0080), (.0080, .0050, .0100)))
 
 
-O2P = V(-.205, .034, .280)                                                                      # its plug
-o2 = sensor(O2, O2D, O2P, (0, .010, -.004))
-P('o2_sensors', 'Oxygen sensor, rear', L_, [(o2[0], 'steel'), (o2[1], 'loom'), (o2[2], 'plastic')], ex=(.10, .24, -.05), fn='Reports leftover oxygen behind the converters, so the engine computer can check that they work.', note='The heated one behind the converter of the rear bank. The two ahead of the converters belong to the manifolds. Toyota’s Camry picture (RM915E 15-7) shows one behind each converter; parts lists for the 1998 to 2003 Sienna give only one. Which of the two pipes it sits in is judged from the usual name, bank 1 sensor 2.',
-  seats={0: [O2 + O2D * .0030], 1: [O2P + V(0, 0, .0170)]})
+O2S = O2F + O2D * .0090                                                                      # a gasket of one millimeter under its plate
+O2P = V(1.080, -.0720, .3960)                                                                   # its plug, up in the tunnel
+o2 = sensor(O2S, O2D, O2P, (0, -.006, .004))
+o2g = cyl(O2F + O2D * .0080, O2S, .0135, n=20) - cyl(O2F, O2S + O2D * .01, .0070, n=16)
+P('o2_sensors', 'Oxygen sensor, rear', L_, [(o2[0], 'steel'), (o2[1], 'loom'), (o2[2], 'plastic'), (o2g, 'black')], ex=(.10, -.24, .05), src='der', fn='Reports leftover oxygen behind the converter, so the engine computer can check that it works.', note='After Toyota’s drawing for the 2003 Sienna: “bank 1 sensor 2”, on the pipe behind the third converter, with a gasket and two nuts. The two ahead of the converters belong to the manifolds. Where its plug hangs is estimated.',
+  seats={0: [O2S + V(s * .0180, 0, 0) + O2D * .0035 for s in q2], 1: [O2P + V(0, 0, .0170)]})
 PARTS['o2_sensors']['ways'] = [O2D, V(0, 0, 1)]
-# center pipe: resonator with rolled end seams, and two hangers whose plates bolt up under the tunnel
-hx = [(1.150, .0005, .3285), (2.220, -.0060, .3295)]
+# muffler: a flat oval can with rolled ends beside the fuel tank, a pipe with a flange in front, one with a ball joint behind that climbs over the axle beam
+flat = lambda c, w, h, g=0.: outline([(c[1] + a * (w / 2 - .046), c[2] + b * (h / 2 - .046)) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]).offset(.046 + g, m3.JoinType.Round, 2., 24)
 
 
-def hanger(p):
-    """Rod welded on the pipe, rubber block, and a pressed bridge that bolts up under both lips of the tunnel shield."""
-    x, y, z = p
-    c = np.array([(-.1090, .3724), (-.0880, .3724), (-.0560, .4000), (.0560, .4000), (.0880, .3724), (.1090, .3724)])
-    br = ext(CS([np.vstack([c - [0, .0013], (c + [0, .0013])[::-1]])]), x - .0150, x + .0150, 'yz') - U([cyl((x, q * .1005, .36), (x, q * .1005, .39), .0039, n=8) for q in q2])
-    rod = pipe([(x, y - .020, z + .008), (x, y - .036, z + .022), (x, y - .034, z + .044), (x, y + .010, z + .0445)], .0036, 6, 3)
-    return U(br, rod, cyl((x, -.0440, .3920), (x, .0060, .3920), .0036, n=6), box((x, -.0420, .3955), (.012, .003, .009))), M.batch_hull([cyl((x, -.0330, h), (x, -.0150, h), .0080, n=10) for h in (z + .0445, .3905)]), [(x, q * .1005, .3711) for q in q2]
+def can_(c, s):
+    """Oval can of length, width and height s round c: body, two rolled seams at each end, dished caps"""
+    x0, x1 = c[0] - s[0] / 2, c[0] + s[0] / 2
+    b = lambda a, z, g: ext(flat(c, s[1], s[2], g), a, z, 'yz')
+    cap = lambda x, e: M.batch_hull([b(x, x + .001, -.0030), b(x + e * .016, x + e * .016 + .001, -.0200)])
+    return U(b(x0 + .014, x1 - .014, -.0016), [b(x, x + .009, 0) for x in (x0 + .006, x1 - .015)], [b(x, x + .012, -.0002) for x in (x0 + s[0] * .27, x0 + s[0] * .62)], cap(x0 + .017, -1), cap(x1 - .018, 1))
 
 
-hg = [hanger(p) for p in hx]
-FC, FD = ears(J2, (1, 0, 0), (0, .8, -.6))[0], ears(J3, -j3, (0, 0, 1))[0]
-can = turn([(0, 1.402), (.0245, 1.402), (.0260, 1.412), (.0480, 1.446), (.0545, 1.450), (.0545, 1.458), (.0520, 1.460), (.0520, 1.560), (.0535, 1.563), (.0535, 1.571), (.0520, 1.574), (.0520, 1.726), (.0535, 1.729), (.0535, 1.737), (.0520, 1.740), (.0520, 1.840), (.0545, 1.842), (.0545, 1.850), (.0480, 1.854), (.0260, 1.888), (.0245, 1.898), (0, 1.898)], (0, 0, .333), (1, 0, 0), 20)
-X('center_pipe', 'Center pipe and resonator', [(U(pipe([J2 + V(.002, 0, 0), (.90, .004, .3205), (1.2, 0, .330), (1.7, 0, .335), (2.2, 0, .330), (2.30, -.030, .3265), J3 - j3 * .002], .0235, 14, 3), can, box((1.65, 0, .3855), (.380, .012, .0024)), FC, FD, jbolt(J2, (-1, 0, 0), (0, .8, -.6), .009), jbolt(J3, j3, (0, 0, 1), .009), [h[0] for h in hg]) - U(bore(J2, (1, 0, 0)), bore(J3, -j3)), 'steel'), (U([h[1] for h in hg]), 'rubber')],
-  (.10, 0, -.14), fn='The resonator removes drone at cruising speed.', seats={0: hg[0][2] + hg[1][2]})
-# muffler: oval can with a lapped seam and rolled ends, dished caps, three rubber hangers
-oval = lambda g: outline([(-.35 + .055, .2725 + .040), (-.35 + .055, .3975 - .040), (-.11 - .055, .3975 - .040), (-.11 - .055, .2725 + .040)]).offset(.040 + g, m3.JoinType.Round, 2., 20)
-ov = lambda x0, x1, g: ext(oval(g), x0, x1, 'yz')
-cap_ = lambda x0, x1: M.batch_hull([ov(x0, x0 + .001, -.0010), ov(x1 - .001, x1, -.0180)] if x1 > x0 else [ov(x0 - .001, x0, -.0010), ov(x1, x1 + .001, -.0180)])
-muf = U(ov(3.152, 3.568, 0), [ov(x, x + w, g) for x, w, g in ((3.146, .010, .0030), (3.564, .010, .0030), (3.290, .014, .0018), (3.410, .014, .0018))], cap_(3.574, 3.592), cap_(3.146, 3.128), box((3.360, -.18, .3978), (.400, .016, .0030)))
-rubb = [((2.700, -.215, .428), (2.700, -.182, .426)), ((3.200, -.362, .345), (3.200, -.340, .345)), ((3.625, -.250, .366), (3.625, -.280, .340))]      # hanger rubber centre, and where its rod starts on the exhaust
-muf += U([pipe([b, (V(*a) + V(*b)) / 2 + V(.0001, 0, -.002), V(*a) - V(0, 0, .012), V(*a) - V(.016, 0, .012)], .0040, 6, 2) for a, b in rubb], [cyl(V(*a) + V(-.014, 0, .012), V(*a) + V(.012, 0, .012), .0040, n=8) for a, _ in rubb])
-mst = U(box((2.840, -.202, .4553), (.030, .130, .0030)), box((2.840, -.202, .4400), (.024, .034, .0320))) - U([cyl((2.840, -.202 + s * .052, .4), (2.840, -.202 + s * .052, .5), .0039, n=8) for s in q2])
-tail = pipe([(3.585, -.27, .335), (3.68, -.32, .332), (3.76, -.36, .322), (3.83, -.37, .300)], .0225, 14, 3) - pipe([(3.76, -.36, .322), (3.835, -.3707, .2984)], .0206, 14, smooth=False)
-X('muffler', 'Muffler and tailpipe', [(U(pipe([J3 + j3 * .002, (2.435, -.0705, .326), (2.498, -.086, .3712), (2.565, -.112, .4045), (2.70, -.18, .425), (2.95, -.22, .360), (3.06, -.23, .336), (3.14, -.23, .335)], .0235, 14, 3), muf, tail, ears(J3, j3, (0, 0, 1))[0], mst) - bore(J3, j3), 'steel'), (U([M.batch_hull([cyl(V(*a) + V(-.008, 0, h), V(*a) + V(.008, 0, h), .0115, n=10) for h in (-.012, .012)]) for a, _ in rubb]), 'rubber')],
-  (.35, 0, -.10), fn='Chambers and baffles cancel most of the exhaust noise.', note='Routing is estimated. No tailpipe shows from the driver side in the reference photo, so it is drawn short.', seats={0: [(2.840, -.202 + s * .052, .4538) for s in q2], 1: [V(*a) - V(0, 0, .0235) for a, _ in rubb]})
-# tunnel heat shield: three pressed sheets, lapped at the joins, with cross beads and a bolting lip along both edges
+mx = lambda q: MC[0] + q * MS[0] / 2
+pa = [J2 + d2 * .004, J2 + d2 * .035, (1.470, .150, .3170), (1.570, .232, .3110), (1.640, .285, .3040), (mx(-1) - .020, MC[1] - .003, .3005), (mx(-1) + .010, MC[1], .3000)]
+pb_ = [(mx(1) - .010, MC[1], .3000), (2.330, .3125, .3015), (2.415, .3130, .3080), (2.490, .3130, .3400), (2.545, .3120, .3910), (2.598, .3100, .4120), (2.680, .3060, .4120), (2.800, .3030, .4020), (2.920, .3005, .3830), J3 - d3 * .030, J3 - d3 * .004]
+FC = ears(J2, d2, unit((-.43, .90, 0)), .0400, .0530, .0090, .0050)[0]
+nut2 = U([cyl(q + d2 * .0090, q + d2 * .0170, .0080, n=6) for q in jb2])
+rgM = [ring_((1.752, .4780, .3400), (1.725, .400, .318), (1.812, .5160, .3640)), ring_((1.725, .1420, .3300), (1.712, .222, .310), (1.790, .1480, .3760))]
+brk = U(ext(outline([(1.780, .345), (1.850, .345), (1.850, .3825), (1.780, .3825)], .006), .5170, .5196, 'xz')) - U([cyl((x, .50, z), (x, .53, z), .0045, n=12) for x, z in ((1.840, .353), (1.840, .3745))])
+X('center_pipe', 'Muffler with its pipes', [(U(can_(MC, MS), pipe(pa, PR, 24, 4), pipe(pb_, PR - .0014, 24, 4), FC, P3, nut2, [q[1] for q in rgM]) - U(cyl(J2 - d2 * .001, J2 + d2 * .030, PR - .0016, n=24), cyl(J3 - d3 * .032, J3, PR - .0030, n=24)), 'steel'), (U([q[2] for q in rgM], brk), 'steel'), (U([q[0] for q in rgM]), 'rubber')],
+  (.05, 0, -.16), src='der', fn='Chambers and baffles cancel most of the exhaust noise. It hangs beside the fuel tank.', note='After Toyota’s drawing. Two makers of spare parts give 68.25 and 68.5 inches from flange to flange, one of them the body: 22 x 10.5 x 4.06 inches. The front flange takes two bolts, 56 N·m. That the muffler lies on the passenger’s side follows from the tank, the tailpipe and the bend in the drawing; its course over the axle beam is estimated.',
+  seats={0: [q - d2 * .0092 for q in jb2], 1: [V(1.752, .4780, .3400) - V(.0085, 0, .011), V(1.725, .1420, .3300) - V(.0085, 0, .011)], 2: [(1.840, .5170, z) for z in (.353, .3745)]})
+PARTS['center_pipe']['ways'] = [-d2, V(-1, 0, 0), V(0, -1, 0)]
+# last piece: a short pipe, the small can and the tail
+TC, TS = V(3.372, .300, .3380), (.4300, .2100, .1031)
+rgT = ring_((3.688, .3700, .3650), (3.640, .322, .3420), (3.752, .3800, .4310))
+tail = pipe([(TC[0] + TS[0] / 2 - .010, .300, .3380), (3.660, .304, .3370), (3.770, .325, .3300), (3.850, .345, .3170), (3.925, .357, .2990)], .0270, 24, 4) - pipe([(3.850, .345, .3170), (3.930, .3578, .2978)], .0252, 24, smooth=False)
+X('muffler', 'Tail pipe with the rear muffler', [(U(can_(TC, TS), P3b, pipe([J3 + d3 * .006, J3 + d3 * .030, (3.090, .300, .3530), (3.130, .300, .3420), (TC[0] - TS[0] / 2 + .010, .300, .3380)], .0270, 24, 4), tail, rgT[1]) - cyl(J3 + d3 * .002, J3 + d3 * .030, .0254, n=24), 'steel'), (U(S3, rgT[2]), 'steel'), (R3, 'black'), (rgT[0], 'rubber')],
+  (.35, 0, -.10), src='der', fn='A second, smaller can takes out what is left of the noise. The pipe ends under the bumper.', note='After Toyota’s drawing; one maker of spare parts gives 35.5 inches from the flange to the end. That it ends on the passenger’s side is seen in a photo of the same model. The size of its can is estimated.', seats={0: H3, 1: [V(3.688, .3700, .3650) - V(.0085, 0, .011)]})
+PARTS['muffler']['ways'] = [-d3, V(-1, 0, 0)]
+# three heat shields: two line the tunnel over converter and pipe, the third covers the muffler and reaches down between it and the tank
 sec = np.array([(.1100, .3745), (.0925, .3745), (.0895, .3750), (.0790, .4310), (.0725, .4335), (0, .4335)])
 sec = np.vstack([sec, sec[-2::-1] * [-1, 1]])
 sheets = []
-for n_, (x0, x1) in enumerate(((.62, 1.190), (1.170, 1.750), (1.730, 2.300))):
-    rows = [(x0, 0.)] + [(x0 + (x1 - x0) * (i + .5) / 3 + q, h) for i in range(3) for q, h in ((-.018, 0.), (0, 1.), (.018, 0.))] + [(x1, 0.)]
+for n_, (x0, x1) in enumerate(((.625, .930), (.915, 1.320))):
+    rows = [(x0, 0.)] + [(x0 + (x1 - x0) * (i + .5) / 4 + q, h) for i in range(4) for q, h in ((-.018, 0.), (0, 1.), (.018, 0.))] + [(x1, 0.)]
     inset = .0010 * (n_ == 1)
     sheets.append(press([[(x, y * (1 - inset * 4), z - inset - .0032 * h * (abs(y) < .085)) for y, z in sec] for x, h in rows], .0010))
-sh_b = [(x, s * .1005) for x in (.690, 1.230, 1.690, 2.120) for s in q2]
-X('exhaust_shield', 'Exhaust heat shields', [(U(sheets, [box((x, y, .3750), (.0220, .0170, .0022)) for x, y in sh_b]) - U([cyl((x, y, .36), (x, y, .39), .0036, n=8) for x, y in sh_b]), 'shield')], (0, 0, .30), fn='Thin aluminum that keeps exhaust heat out of the cabin floor.', seats={0: [(x, y, .3739) for x, y in sh_b]})
+sheets[1] -= U(box((1.300, .100, .385), (.150, .060, .040)), box((1.045, .100, .374), (.050, .030, .006)), box((1.045, -.100, .374), (.050, .030, .006)))      # room for the pipe that leaves the tunnel, and for the hanger rods
+MX = np.concatenate([[1.640], np.arange(1.668, 2.225, .028), [2.236]])
+msec = lambda x, h: [(.1640, .2740 if x > 1.868 else .3588), (.1642, .3100 if x > 1.868 else .3590), (.1660, .3560 if x > 1.868 else .3592), (.1740, .3625), (.240, .3628), (.262, .3628), (.300, .3628), (.340, .3628), (.400, .3628), (.440, .3628), (.4480, .3610)]
+sheets.append(press([[(x + (.0 if i else 0), y + (.0022 * (n_ % 2) if y < .17 and x > 1.868 else 0), z + (.0024 * (n_ % 2) if y > .17 else 0)) for i, (y, z) in enumerate(msec(x, 0))] for n_, x in enumerate(MX)], .0010))
+sh_b = [(x, s * .1005) for x in (.660, .870) for s in q2] + [(.955, -.1005), (.955, .1005), (1.215, -.1005)]
+sh_m = [(1.690, .215), (1.700, .420), (2.060, .222), (2.060, .422)]
+boss = U([cyl((x, y, .3628), (x, y, .3835), .0085, n=16) for x, y in sh_m])
+X('exhaust_shield', 'Exhaust heat shields', [(U(sheets, [box((x, y, .3750), (.0220, .0170, .0022)) for x, y in sh_b], boss) - U([cyl((x, y, .355), (x, y, .39), .0036, n=8) for x, y in sh_b + sh_m]), 'shield')], (0, 0, .30), src='der', fn='Thin aluminum that keeps exhaust heat out of the cabin floor and off the fuel tank.',
+  note='Three pieces, as Toyota draws them. The one over the muffler (58327) ships in a box of 24.2 x 13.8 x 4 inches; its wall stands between muffler and tank. The second one bends to the side with the pipe in the drawing; ours ends before that.', seats={0: [(x, y, .3739) for x, y in sh_b] + [(x, y, .3628) for x, y in sh_m]})
 
 # ---- fuel -------------------------------------------------------------------------------------------------------
-TX, TR = 1.93, 2.524                                                                         # where the straps are centred, and the tank's rear end just ahead of the beam
+# The tank lies across the van, on the driver's side: some 36.5 x 31 inches over its flange (sellers of spare tanks), deep pan, flat roof with ribs, two round openings, as in Toyota's drawing of 77001
+TF, TR = 1.765, 2.507                                                                        # front and rear end of the pan
+TY = (-.115, .715)                                                                           # its two sides, before it is turned over to the driver's side
 fpath = [(3.300, .838, .865), (3.26, .80, .82), (3.05, .680, .60), (2.62, .60, .43), (2.40, .52, .33)]
 cp = catmull(fpath, 6)                                                                       # the filler neck's centre line
 hose_ = cp[17:]
 ft = (cp[-1] - cp[-2]) / np.linalg.norm(cp[-1] - cp[-2])                                     # the hose's direction as it goes in
+TM, TW = V((TF + TR) / 2, sum(TY) / 2, 0), V(TR - TF, TY[1] - TY[0], 0)
 
 
 def notch(g):
     """The rear outer corner is stepped in to leave room for the beam's front bushing. g: wall thickness to leave."""
-    return ext(outline([(2.362 - g, .562 - g), (2.70, .562 - g), (2.70, .80), (2.362 - g, .80)]).offset(-.022, m3.JoinType.Round, 2., 16).offset(.022, m3.JoinType.Round, 2., 16), .1, .5, 'xy')
+    return ext(outline([(2.362 - g, .562 - g), (2.70, .562 - g), (2.70, .90), (2.362 - g, .90)]).offset(-.022, m3.JoinType.Round, 2., 16).offset(.022, m3.JoinType.Round, 2., 16), .1, .5, 'xy')
 
 
-def tank_at(L):
-    x = TR - L / 2
-    return U(M.batch_hull([rbox((x, .385, .245), (L - .10, .46, .10), .035, 12), rbox((x, .385, .312), (L, .53, .060), .025, 12)])) - notch(0)
+def pan(zb, g=0., roof=.342):
+    """The tank with its bottom at zb, g smaller all round"""
+    b = lambda z0, z1, dx, dy, r: rbox((TM[0], TM[1], (z0 + z1) / 2), (TW[0] - 2 * (dx + g), TW[1] - 2 * (dy + g), z1 - z0), r, 10)
+    return U(M.batch_hull([b(zb + g, zb + .070, .055, .070, .025), b(.262, .300, 0, 0, .016)]), M.batch_hull([b(.285, .308, 0, 0, .010), b(.300, roof - g, .030, .034, .014)])) - notch(g)
 
 
 TANK_LITRES = 79.0 * 1.06                     # published capacity plus an assumed 6 percent vapour space
-lo, hi = .8, 1.6
+lo, hi = .12, .24
 for _ in range(24):
     mid = (lo + hi) / 2
-    lo, hi = (mid, hi) if tank_at(mid).volume() * 1000 < TANK_LITRES else (lo, mid)
-FPX, FPY = 1.80, .36
-TM = TR - mid / 2                                                                            # the tank's middle
-hollow = M.batch_hull([rbox((TM, .385, .245), (mid - .118, .442, .082), .027, 6), rbox((TM, .385, .312), (mid - .018, .512, .042), .017, 6)]) - notch(.009)      # so the opening shows a real tank
-SQ = (-.36, .24)                                                                             # the two straps, from TX
-tank = tank_at(mid) + ext(outline([(TM + a * (mid / 2 + .008), .385 + b * .273) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]).offset(-.03, m3.JoinType.Round, 2., 16).offset(.03, m3.JoinType.Round, 2., 16), .2985, .3015, 'xy') - notch(-.007)
-tank += U(turn([(0, -.004), (.0760, -.004), (.0720, .0030), (0, .0030)], (FPX, FPY, .342), n=24), turn([(0, -.022), (.0290, -.022), (.0290, .034), (.0262, .040), (0, .040)], cp[-1], -ft, 16), [rbox((TX + q, .385, .3425), (.026, .400, .007), .003, 6) for q in (-.47, .12, .36)])
-tank -= U([rbox((TX + q, .385, .1925), (.034, .340, .010), .0045, 6) for q in (-.47, -.24, -.12, .0, .12, .36, .46)], hollow, pipe(np.vstack([cp[21:], cp[-1] + ft * .030]), .0223, 12, smooth=False), cyl(cp[22] - ft * .001, cp[22] + ft * .012, .0238, n=12), cyl((FPX, FPY, .28), (FPX, FPY, .36), .0480, n=24))
-half = [(.385, .1930), (.1900, .1930), (.1655, .2010), (.1530, .2240), (.1100, .2960), (.1085, .3580)]
-stp = lambda s: np.array(half + [(.0840, .3600)] if s < 0 else [(.77 - y, z) for y, z in half[:-1]] + [(.6615, .3760), (.6900, .3780)])
+    lo, hi = (mid, hi) if pan(mid).volume() * 1000 > TANK_LITRES else (lo, mid)
+ZB = mid                                                                                     # the bottom follows from what it holds
+FPX, FPY = 2.280, .360                                                                       # the pump, on the high part of the roof
+SX, SY = 1.990, .420                                                                         # the level sender has an opening of its own
+hollow = pan(ZB, .0016)                                                                      # so the openings show a real tank
+tank = pan(ZB) + ext(outline([(TM[0] + a * (TW[0] / 2 + .008), TM[1] + b * (TW[1] / 2 + .036)) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]).offset(-.045, m3.JoinType.Round, 2., 16).offset(.045, m3.JoinType.Round, 2., 16), .2985, .3015, 'xy') - notch(-.007)
+tank += U(turn([(0, -.004), (.0760, -.004), (.0720, .0030), (0, .0030)], (FPX, FPY, .342), n=40), turn([(0, -.004), (.0480, -.004), (.0450, .0030), (0, .0030)], (SX, SY, .342), n=32), turn([(0, -.022), (.0290, -.022), (.0290, .034), (.0262, .040), (0, .040)], cp[-1], -ft, 16),
+          [rbox((x, y, .3418), s, .003, 6) for x, y, s in ((2.13, .02, (.46, .026, .008)), (2.13, .09, (.46, .026, .008)), (1.90, .22, (.20, .030, .008)), (2.14, .22, (.030, .30, .008)), (2.02, .60, (.40, .026, .008)))], cyl((2.050, .300, ZB - .006), (2.050, .300, ZB + .004), .0120, n=24), cyl((2.050, .300, ZB - .012), (2.050, .300, ZB - .005), .0085, n=6))
+tank -= U([rbox((2.13, y, ZB), (.44, .040, .010), .0045, 6) for y in (-.02, .13, .20, .48)], hollow, pipe(np.vstack([cp[21:], cp[-1] + ft * .030]), .0223, 12, smooth=False), cyl(cp[22] - ft * .001, cp[22] + ft * .012, .0238, n=12), cyl((FPX, FPY, .28), (FPX, FPY, .36), .0480, n=32), cyl((SX, SY, .28), (SX, SY, .36), .0270, n=24))
+SQ, TB = (.060, .390), (1.7345, 2.5340)                                                       # the two straps, front to back, and their bolts
+zu = ZB - .0012
+stp = np.array([(TB[0] - .0150, .3600), (1.7480, .3600), (1.7535, .3540), (1.7545, .2700), (1.8160, zu), (2.4560, zu), (2.5165, .2700), (2.5175, .3540), (2.5230, .3600), (TB[1] + .0140, .3600)])
 
 
-def strap_(q):
+def strap_(y):
     """Steel band under the tank, ends turned out flat for the bolts."""
-    c = np.vstack([stp(-1)[::-1], stp(1)[1:]])
-    t = np.gradient(c, axis=0); t /= np.linalg.norm(t, axis=1)[:, None]
+    t = np.gradient(stp, axis=0); t /= np.linalg.norm(t, axis=1)[:, None]
     n = np.column_stack([-t[:, 1], t[:, 0]]) * .0011
-    x = TX + q
-    return ext(CS([np.vstack([c - n, (c + n)[::-1]])]), x - .0175, x + .0175, 'yz') - U(cyl((x, .0920, .3), (x, .0920, .4), .0039, n=12), cyl((x, .6800, .3), (x, .6800, .4), .0039, n=12))
+    return ext(CS([np.vstack([stp - n, (stp + n)[::-1]])]), y - .0175, y + .0175, 'xz') - U([cyl((x, y, .3), (x, y, .4), .0045, n=12) for x in TB])
 
 
 straps = U([strap_(q) for q in SQ])
-X('fuel_tank', 'Fuel tank', [(tank, 'dark_steel'), (straps, 'steel')], (0, .22, 0), src='der', fn='Holds the published 79 liters (20.9 gallons). Its size here is solved from that volume.', note='Shape and position are estimated.',
-  seats={0: [(TX + q, y, z) for q in SQ for y, z in ((.0920, .3583), (.6800, .3762))], 1: [(1.870, .385, .195)]})
+X('fuel_tank', 'Fuel tank', [(tank, 'dark_steel'), (straps, 'steel')], (0, .22, 0), src='der', fn='Holds the published 79 liters (20.9 gallons). Its depth here is solved from that volume.', note='',
+  seats={0: [(x, y, .3584) for y in SQ for x in TB], 1: [(2.050, .300, ZB - .012)]})
+sring = [(SX + .0345 * math.sin(a), SY + .0345 * math.cos(a), .3478) for a in np.radians(np.arange(5) * 72 + 20)]
 pring = [(FPX + .0545 * math.sin(a), FPY + .0545 * math.cos(a), .3486) for a in np.radians(np.arange(8) * 45 + 22.5)]
 fpt = lambda x, y, z: (FPX + x, FPY + y, z)
 X('fuel_pump', 'Fuel pump and level sender', [
     (U(turn([(0, .3452), (.0625, .3452), (.0625, .3486), (.0460, .3486), (.0420, .3530), (0, .3530)], (FPX, FPY, 0), n=24) - U([cyl(V(*p) - V(0, 0, .01), V(*p) + V(0, 0, .01), .0024, n=6) for p in pring]), [pipe([fpt(*a, .350), fpt(*a, .3660), fpt(*b, .3720)], .0040, 7, 3) for a, b in (((-.0070, .0150), (-.0143, .0013)), ((.0090, .0120), (-.0040, -.0083)))],
-       cyl(fpt(-.030, -.010, .216), fpt(-.030, -.010, .346), .0032, n=8), cyl(fpt(.024, .024, .216), fpt(.024, .024, .346), .0032, n=8), pipe([fpt(.030, -.020, .268), fpt(.060, -.030, .266), fpt(.110, -.036, .250), fpt(.112, -.050, .250)], .0014, 6, 3)), 'steel'),
-    (U(turn([(0, .2080), (.0400, .2080), (.0420, .2110), (.0420, .2600), (.0395, .2600), (.0395, .2140), (0, .2140)], (FPX, FPY, 0), n=18), cyl(fpt(.006, 0, .212), fpt(.006, 0, .312), .0195, n=16), cyl(fpt(.006, 0, .310), fpt(.006, 0, .326), .0120, n=14), pipe([fpt(.006, 0, .322), fpt(.002, .006, .334), fpt(-.010, .016, .348)], .0045, 8, 3), rbox(fpt(.0330, -.018, .275), (.008, .022, .036), .002, 6), rbox(fpt(.027, -.004, .3590), (.018, .026, .013), .003, 6), rbox(fpt(.112, -.050, .250), (.018, .034, .014), .005, 8)), 'plastic'),
-    (cyl(fpt(.006, 0, .236), fpt(.006, 0, .292), .0203, n=16), 'alu')], (0, .22, .30), fn='Electric pump inside the tank. The fuel around it keeps it cool.', seats={0: pring})
+       cyl(fpt(-.030, -.010, .216), fpt(-.030, -.010, .346), .0032, n=8), cyl(fpt(.024, .024, .216), fpt(.024, .024, .346), .0032, n=8)), 'steel'),
+    (U(turn([(0, .2080), (.0400, .2080), (.0420, .2110), (.0420, .2600), (.0395, .2600), (.0395, .2140), (0, .2140)], (FPX, FPY, 0), n=18), cyl(fpt(.006, 0, .212), fpt(.006, 0, .312), .0195, n=16), cyl(fpt(.006, 0, .310), fpt(.006, 0, .326), .0120, n=14), pipe([fpt(.006, 0, .322), fpt(.002, .006, .334), fpt(-.010, .016, .348)], .0045, 8, 3), rbox(fpt(.027, -.004, .3590), (.018, .026, .013), .003, 6)), 'plastic'),
+    (cyl(fpt(.006, 0, .236), fpt(.006, 0, .292), .0203, n=16), 'alu'),
+    (U(turn([(0, .3452), (.0400, .3452), (.0400, .3478), (.0290, .3478), (.0260, .3500), (0, .3500)], (SX, SY, 0), n=28) - U([cyl(V(*p) - V(0, 0, .01), V(*p) + V(0, 0, .01), .0022, n=8) for p in sring]), box((SX, SY, .300), (.012, .0022, .092)), pipe([(SX, SY - .004, .262), (SX + .040, SY - .010, .255), (SX + .110, SY - .012, .240), (SX + .110, SY - .022, .240)], .0014, 6, 3)), 'steel'),
+    (U(rbox((SX, SY - .008, .275), (.026, .014, .034), .002, 6), rbox((SX + .110, SY - .026, .240), (.018, .034, .014), .005, 8), rbox((SX + .004, SY, .3560), (.022, .018, .013), .003, 6)), 'plastic')],
+  (0, .22, .30), fn='Electric pump inside the tank. The fuel around it keeps it cool. The sender beside it measures the level.', note='Toyota draws pump and sender as two units, each under a round lid of its own on the roof of the tank. Where the two lids sit is read from that drawing.', seats={0: pring, 1: sring})
 # filler: painted neck with a breather pipe beside it, hoses clamped on at the tank end, a mouth plate and the cap
 fd = V(.022, .030, .032) / np.linalg.norm((.022, .030, .032))
 FM, FP = V(3.296, .832, .859), V(3.281, .8130, .838)                                          # the cap's seat, and the plate behind it that bolts to the body
@@ -684,7 +741,7 @@ X('fuel_filler', 'Fuel filler neck', [
     (U(turn([(0, 0), (.0290, 0), (.0290, .0110), (.0265, .0135), (0, .0135)], FM, fd, 18), place(rbox((0, 0, .0190), (.046, .010, .013), .003, 6), FM, frame(fd))), 'plastic')], (.10, .60, .10), fn='Runs from the filler door to the tank.',
   seats={0: [cp[i] + V(.004, .0280, .003) for i in (18, 22)], 1: mouth})
 FEED_ = eport('fuel_connector', (.0105, -.0004, .0942))[0]                 # open end of the connector on the engine's own fuel pipe (blender/lab/fuel.py)
-X('fuel_lines', 'Fuel lines', [(U(pipe([(1.785, -.36, .372), (1.71, -.21, .376), (1.60, -.147, .3775), (.62, -.147, .381), (.548, -.160, .384), (.500, -.175, .404), (.455, -.182, .428), (.392, -.190, .462), (.336, -.20, .52), (.3292, -.19, .585), (.312, -.17, .6954), *[(x, y + SLIP * w, z) for x, y, z, w in ((.28, -.18, .7363, .2), (.21, -.19, .7578, .5), (.12, -.205, .76, .8), (.02, -.21, .765, 1), (-.03, -.195, .7665, 1))], FEED_ + (0, -.024, 0), FEED_], .0042, 7, 3), pipe([(1.795, -.35, .372), (1.73, -.195, .376), (1.60, -.135, .3775), (.63, -.135, .381), (.562, -.142, .390), (.512, -.150, .418), (.470, -.155, .452), (.398, -.162, .497), (.337, -.180, .541), (.3285, -.177, .585), (.305, -.145, .72)], .0034, 6, 3)), 'steel')], (0, 0, .25), fn='Carry fuel forward to the injectors and vapor back.', note='Routing is estimated.')
+X('fuel_lines', 'Fuel lines', [(U(pipe([(2.265, -.360, .372), (2.262, -.250, .3735), (2.250, -.172, .3735), (2.222, -.150, .3735), (1.95, -.148, .3755), (1.60, -.147, .3775), (.62, -.147, .381), (.548, -.160, .384), (.500, -.175, .404), (.455, -.182, .428), (.392, -.190, .462), (.336, -.20, .52), (.3292, -.19, .585), (.312, -.17, .6954), *[(x, y + SLIP * w, z) for x, y, z, w in ((.28, -.18, .7363, .2), (.21, -.19, .7578, .5), (.12, -.205, .76, .8), (.02, -.21, .765, 1), (-.03, -.195, .7665, 1))], FEED_ + (0, -.024, 0), FEED_], .0042, 7, 3), pipe([(2.275, -.350, .372), (2.274, -.240, .3735), (2.262, -.160, .3735), (2.226, -.138, .3735), (1.95, -.136, .3755), (1.60, -.135, .3775), (.63, -.135, .381), (.562, -.142, .390), (.512, -.150, .418), (.470, -.155, .452), (.398, -.162, .497), (.337, -.180, .541), (.3285, -.177, .585), (.305, -.145, .72)], .0034, 6, 3)), 'steel')], (0, 0, .25), fn='Carry fuel forward to the injectors and vapor back.', note='Routing is estimated.')
 # canister after Toyota's drawing of 77740-08042: an upright black block with a rimmed foot, its valves and hose ports on top, and a plate with two holes on the driver's side that bolts to two tabs under the floor (body.py)
 KC = V(2.975, .060, .3000)
 kpl = outline([(-.092, -.010), (-.070, -.030), (-.036, -.046), (.036, -.046), (.070, -.030), (.092, -.010), (.092, .014), (.072, .030), (.044, .072), (-.044, .072), (-.072, .030), (-.092, .014)], .006)
@@ -705,8 +762,7 @@ X('canister', 'Charcoal canister', [
   (.0, .30, .20), fn='Traps fuel vapor and feeds it back to the engine later.', note='Shape after Toyota’s own drawing (77740-08042); it ships in a box of 20.7 x 10.2 x 9.9 inches. Where it hangs under the floor is estimated.', seats={0: [q - V(0, .0025, 0) for q in kbolt], 1: [q + V(.0150, 0, .0108) for q in kport]})
 PARTS['canister']['ways'] = [V(0, -1, 0), V(0, 0, 1)]
 
-# A large photo of the same model shows the fuel door on the driver's side and the tailpipe on the passenger's. Tank, filler, canister and muffler were drawn the other way round: they are turned over here.
-OVER = 2.200                                                                                 # the center pipe leaves the middle behind this point
+# A large photo of the same model shows the fuel door on the driver's side and the tailpipe on the passenger's. Tank, filler and canister were drawn the other way round: they are turned over here.
 
 
 def turned(k, x0=None):
@@ -723,11 +779,9 @@ def turned(k, x0=None):
         p['ways'] = {g: flip(w) for g, w in p['ways'].items()} if isinstance(p['ways'], dict) else [flip(w) for w in p['ways']]
 
 
-for k in ('fuel_tank', 'fuel_pump', 'fuel_filler', 'canister', 'muffler'):
+for k in ('fuel_tank', 'fuel_pump', 'fuel_filler', 'canister'):
     turned(k)
-turned('center_pipe', OVER)
-PARTS['muffler']['note'] = 'Routing is estimated; that the pipe ends on the passenger side is seen in a photo of the same model.'
-PARTS['fuel_tank']['note'] = 'Shape and position are estimated. It stands on the driver side, where the fuel door is.'
+PARTS['fuel_tank']['note'] = 'Form after Toyota’s drawing (77001-08030): it lies across the van, a deep pan with a flange and two round lids on top. Sellers of spare tanks give 36.5 x 31 inches. It stands on the driver’s side, where the fuel door is, beside the muffler. Its straps and its exact place are estimated.'
 
 # the cuts above leave slivers: merge everything flatter than a fifth of a millimetre
 for q in PARTS.values():

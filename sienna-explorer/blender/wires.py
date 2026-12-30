@@ -75,7 +75,7 @@ def others(ecu):
     can = box('canister')
     out = dict(
         air_meter=(plug('intake_hose'), [], 'engine'),
-        rear_o2=(plug('o2_sensors'), [(.02, .02, .285), (.20, .04, .36), (.262, .10, .60)], 'engine'),             # behind the engine, up the firewall
+        rear_o2=(plug('o2_sensors'), [(1.05, -.045, .432), (.99, .02, .470), (.82, .20, .455), (.62, .45, .500), (.56, .60, .600)], 'body'),             # through the floor and forward under the carpet: the sheet has it on the dash harness at the lower right end of the dash
         gear_range=(np.array(bay.hr[-2][0][-1], float), [], 'engine'), gear_solenoids=(np.array(bay.hr[-1][0][-1], float), [], 'engine'),
         ecu_power=(plug('fuse_box'), [], 'engine'),
         speed_sensor=(box('trans_case').mean(0) + np.array(P['trans_case']['size']) * (.36, .05, .22), [], 'engine'),      # behind, over the differential

@@ -38,7 +38,7 @@ const ICONS = {
 };
 export function icon(name) { const e = document.createElement('span'); e.className = 'ic'; e.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`; return e; }
 export const backTo = (text, go) => h('button', { type: 'button', class: 'back', onclick: go }, icon('back'), text);
-const TQ = { om: 'the 2003 Sienna owner’s manual', eng: 'Toyota’s repair manual for this engine, RM917E', cam: 'Toyota’s repair manual for this engine in the Camry, RM915E', aus: 'Toyota’s repair manual for the Australian Camry with this engine and gearbox, ACRM033V2', sis: 'Toyota’s repair manual for the 3.3 liter sister of this engine, RM1088E', box: 'Toyota’s repair manual for the gearbox A541E, August 2002' };
+const TQ = { sie: 'Toyota’s exploded view of the 2003 Sienna’s exhaust', om: 'the 2003 Sienna owner’s manual', eng: 'Toyota’s repair manual for this engine, RM917E', cam: 'Toyota’s repair manual for this engine in the Camry, RM915E', aus: 'Toyota’s repair manual for the Australian Camry with this engine and gearbox, ACRM033V2', sis: 'Toyota’s repair manual for the 3.3 liter sister of this engine, RM1088E', box: 'Toyota’s repair manual for the gearbox A541E, August 2002' };
 const torque = (shop, id) => {
   const L = shop.tight(id), s = shop.svc(id), src = [...new Set([s.tq, ...s.fx.map(g => g.tq)].filter(Boolean).map(q => TQ[q[0]]))].join(' and ');
   return L.length > 1 ? [h('ul', { class: 'fx tq' }, L.map(x => { const [a, b] = x.split(': '); return h('li', {}, h('b', {}, a), h('span', {}, b)); })), h('p', { class: 'sub' }, `From ${src}.`)] : L.length ? h('p', { class: 'sub', style: 'margin-top:8px' }, `Tighten to ${L[0].replace(/ plus (\d+)°/, ', then turn another $1°')}. From ${src}.`) : null;

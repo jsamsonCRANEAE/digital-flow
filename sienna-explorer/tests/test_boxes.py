@@ -15,7 +15,7 @@ WHY = {**dict.fromkeys('''shoes_rr shoes_rl valves_f valves_r cams_f cams_r cam_
        'stab_link_r': 'the two sides contradict each other: 6.7 in here, 13.4 in for the left one', 'torsion_beam': 'the hubs need the plates where they are; the box says 5 percent narrower',
        'stab_bar': 'its two clamps are drawn with it; the bar alone goes in',
        'turn_signal_r': 'the box must be wrong: 4.2 in, and the lamp in the owner’s photo is 6.6 in tall', 'window_lift_l': 'ships with its arms folded', 'door_lock_l': 'drawn with the rods to the inside handle, which Toyota sells apart', 'mount_left': 'its wings stand a third of an inch too wide',
-       **dict.fromkeys('front_pipe center_pipe muffler exhaust_shield fuel_tank fuel_filler'.split(), 'ours has the wrong size, to be redrawn (data/drawings.md)'),
+       'front_pipe': 'its two flanges fit the converters at the engine; the box is 5 inches deep, too shallow for a pipe with one flange up and one turned forward', 'center_pipe': 'the box must be wrong: two makers of spare parts give 68.25 and 68.5 in from flange to flange', 'exhaust_shield': 'three sheets in one part, the box holds the one over the muffler', 'fuel_tank': 'drawn with its straps', 'fuel_filler': 'drawn with its hose and the mouth on the body', 'muffler': 'drawn with its hanger',
        'hood_prop': 'the box must be wrong: the listed 1.3 lb, box and all, are close to a meter of such rod', 'trans_pan': 'scaled from Toyota’s own square view (A541E 40-22) to 2 mm', 'rear_seal': 'has the proportions of Toyota’s drawing, and its bolts fit the block'}
 
 
