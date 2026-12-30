@@ -1023,14 +1023,14 @@ LR('slide_pins', 'Sliding door contacts, door side', 'Electrical', [(rbox((DPX -
    ex=(-.10, 1.15, .05), hinge='slide', pivot=(2.6, .92, .9), src='est', fn='The other half of the contacts. When the door shuts, its pads meet the spring pins on the pillar.', note='After Toyota’s drawing (84261). Place estimated.', seats={0: [(DPX - .0018, CNT[1], CNT[2] + e * .0275) for e in (-1, 1)]})
 P('body_shell', 'Unibody shell', 'Body', [(U(sh, posts, bows), 'primer'), (both(U(pipe([dp(1.5790, .8950, .0340), dp(1.5590, .8950, .0340), dp(1.5555, .8950, .0370), dp(1.5555, .8950, .0450), dp(1.5590, .8950, .0480), dp(1.5790, .8950, .0480)], .0034, 10, 4), slab(rec(1.5735, 1.5765, .8700, .9200), .0400, .0700, .0005))), 'steel')], ex=(0, 0, 2.15), fn='The welded cage that carries every load. This van has no separate frame.')
 SPR = (2.79, .545)                                              # rear spring axis
-spring_hole = lambda r: cyl((*SPR, .30), (*SPR, .5845), r, n=36)
+spring_hole = lambda r: cyl((*SPR, .30), (*SPR, .6125), r, n=36)
 wellr = lambda x: ((cyl((x, .50, .334), (x, .86, .334), .412, n=48) - cyl((x, .4, .334), (x, 1.0, .334), .400, n=48) + (cyl((x, .50, .334), (x, .512, .334), .412, n=48))) ^ box((x, .7, .7004), (1, .6, .6592))) - box((x, .5, .30), (1, .0244, .204))
 floor_poly = [(.36, .56), (.44, .50), (.62, .405), (1.0, .395), (2.45, .395), (2.62, .47), (3.30, .47), (3.42, .44), (3.86, .44)]
 floor = ext(floor_poly + [(x, z - .008) for x, z in floor_poly[::-1]], -.862, .862, 'xz')
 ribs = U([stamp((1.55, y, .3935), (1.55, .055, .018), .007, 2) for y in (-.66, -.50, -.34, .34, .50, .66)] + [stamp((3.0, y, .466), (.60, .055, .018), .007, 2) for y in (-.45, -.25, 0, .25, .45)])
 tunnel = ext([(-.13, .385), (-.10, .455), (.10, .455), (.13, .385)], .55, 2.50, 'yz', .02) - ext([(-.122, .37), (-.093, .447), (.093, .447), (.122, .37)], .5, 2.6, 'yz', .02)
 floor_m = (floor - ext([(-.122, .3), (-.093, .447), (.093, .447), (.122, .3)], .55, 2.50, 'yz', .02) - wheel_cut) + ribs + tunnel
-floor_m = floor_m ^ level(.03) - both(U(cyl((WHEELBASE, .4998, .334), (WHEELBASE, 1, .334), .4118, n=48), spring_hole(.0668))) - box((3.8985, 0, .44), (.20, 1.16, .05)) - box((3.8810, 0, .44), (.20, 1.006, .05))
+floor_m = floor_m ^ level(.03) - both(U(cyl((WHEELBASE, .4998, .334), (WHEELBASE, 1, .334), .4118, n=48), spring_hole(.0702))) - box((3.8985, 0, .44), (.20, 1.16, .05)) - box((3.8810, 0, .44), (.20, 1.006, .05))
 seat_x = (.8865, 1.3835, 1.794, 2.281)                        # stiffeners across the pan, under the seat feet
 floor_m += both(U([stamp((x, .455, .3980), (.052, .57, .0115), .0045, 2) for x in seat_x])) + U([stamp((x, 0, .4545), (.030, .176, .0085), .0036, 2) for x in np.arange(.75, 2.45, .24)])
 floor_m -= both(U([cyl((x, .385 + s * .15 if x < 1.5 else .36 + s * .14, .3), (x, .385 + s * .15 if x < 1.5 else .36 + s * .14, .5), .0055, n=8) for x in seat_x for s in (-1, 1)]))
@@ -1091,8 +1091,9 @@ def rail_(e):
     r += U(pad, box((2.3583, .5370, .38025), (.0165, .089, .0135)))
     # spring seat: a pressed tower standing on the rail, with a cup that locates the coil
     c = lambda z0, z1, q: cyl((*SPR, z0), (*SPR, z1), q, n=36)
-    r += U((c(.440, .5845, .0668) - c(.43, .5814, .0650)) ^ box((SPR[0], .40, .50), (.2, .2020, .3)), c(.5814, .5845, .0668), c(.570, .5820, .0455) - c(.56, .59, .0400),
-           [ext([(.512, .5835), (.600, .5835), (.600, .588), (.528, .650), (.512, .650)], x - .0013, x + .0013, 'yz') for x in (2.752, 2.828)])
+    r -= c(.430, .470, .0690)
+    r += U((c(.440, .6125, .0702) - c(.43, .6094, .0684)) ^ box((SPR[0], .40, .50), (.2, .2020, .3)), c(.6094, .6125, .0702), c(.598, .6100, .0455) - c(.588, .618, .0400),
+           [ext([(.512, .6115), (.600, .6115), (.600, .616), (.528, .678), (.512, .678)], x - .0013, x + .0013, 'yz') for x in (2.752, 2.828)])
     # pressed grooves that fold first in a crash, access and drain holes
     r -= U([stamp((x, .474, .464), (.014, .0024, .080), .001, 1) for x in (-.735, -.690, -.645)], [cyl((x, .46, .464), (x, .53 if e < 0 and -.3 < x < 0 else .48 if e < 0 or x > .1 else .50, .464), .013, n=16) for x in (-.40, -.18, .04 if e < 0 else .010, .22)], [cyl((x, .555, .30), (x, .555, .33 if e < 0 or x < 1.2 else .36), .010, n=14) for x in (.88, 1.10, 1.44, 1.80)],
            [cyl((x, .460 if x < 3.3 else .540, .38), (x, .460 if x < 3.3 else .540, .41), .010, n=14) for x in (2.95, 3.20, 3.62)])
@@ -1116,7 +1117,8 @@ rails = (rails ^ box((-4.15, 0, 0), (10, 9, 9))) + (mirror(rails) ^ box((5.85, 0
 P('rails', 'Frame rails and cross members', 'Body', [(rails, 'undercoat')], ex=(0, 0, .30), fn='Pressed hat sections welded up to the floor. Subframe, rear axle, springs, fuel tank and both bumper bars mount to them.', note='Section sizes and routing are estimated around the parts they carry. The left rail steps out by 41 mm beside the gearbox: Toyota’s section of the A541E (40-1, D07436) puts the gearbox’s end 438 mm from the engine, good to 8 mm, and with the engine where it stands here a straight rail would leave no room.')
 wbead = lambda y: rev([(.408, y - .012), (.412, y - .012), (.4155, y - .007), (.4155, y + .007), (.412, y + .012), (.408, y + .012)], (WHEELBASE, 0, .334), (0, 1, 0), 48)
 wh = U(wellr(WHEELBASE), [wbead(y) ^ box((WHEELBASE, .7, .80), (1, .6, .50)) for y in (.58, .67, .76)], U([hull(*[cyl((WHEELBASE + r * math.cos(t), y, .334 + r * math.sin(t)), (WHEELBASE + r * math.cos(t), .505, .334 + r * math.sin(t)), w, n=8) for r in (.20, .355) for y, w in ((.4935, .0085), (.4990, .0150))]) for t in np.radians((28, 59, 90, 152))]) ^ box((WHEELBASE, .7, .87), (1, .6, .80)))
-wh = wh.simplify(.0003) - spring_hole(.0668)
+STM = (2.962, .600)                                                       # where the stem of the rear shock goes through
+wh = U(wh.simplify(.0003), cyl((*STM, .7255), (*STM, .7445), .0235, n=36)) - cyl((*STM, .70), (*STM, .80), .0115, n=24) - spring_hole(.0702)
 wh_r = wh - pipe(neck[3:], .0245, 12, smooth=False) - pipe(neck[3:14] + [-.010, .004, .0215], .0085, 8, smooth=False)
 P('wheelhouses', 'Rear wheel housings', 'Body', [(U(wh, mirror(wh_r)), 'undercoat')], ex=(0, 0, .68), fn='Inner arches over the rear tires.')
 fw = ext([(.335, .56), (.335, 1.075), (.343, 1.075), (.343, .565), (.447, .505), (.44, .498)], -.80, .80, 'xz') ^ level(.035)

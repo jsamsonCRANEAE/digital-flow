@@ -440,7 +440,7 @@ for sd_, s, ye, yt in (('r', 1, .3062, .2725), ('l', -1, .3720, .3380)):        
     if s < 0:                                                                                 # the left joint's housing and its splined stub are one piece and stay on this shaft
         g[0] = (U(cv, inner(.2900, ye), turn([(0, TIP['l']), (.0125, TIP['l']), (.0134, TIP['l'] + .0012), (.0134, .2000), (.0145, .2015), (.0145, .2565), (.0250, .2612), (.0250, .2850), (.0215, .2860), (.0215, .2920), (0, .2920)], (DX, 0, DZ), Y, 48), star(.0134, .0150, 24, .1620, .1985).translate([DX, 0, DZ]),
                     turn([(.0240, .2850), (.0340, .2850), (.0365, .2830), (.0375, .2830), (.0355, .2866), (.0240, .2866)], (DX, 0, DZ), Y, 40)), 'steel')
-    P(f'axle_{sd_}', f'CV axle, {"right" if s > 0 else "left"}', 'Transmission', [(m if s > 0 else mirror(m), t) for m, t in g], ex=(.0, .62 * s, -.12), tag='spin', fn='Joints at both ends pass power to a wheel that is steering and bouncing at the same time.',
+    P(f'axle_{sd_}', f'CV axle, {"right" if s > 0 else "left"}', 'Transmission', [(m if s > 0 else mirror(m), t) for m, t in g], ex=(.0, .62 * s, -.12), tag='spin', src='pub', fn='Joints at both ends pass power to a wheel that is steering and bouncing at the same time.',
       note='Drawn to Toyota’s standard length, ' + ('881.6 mm together with the intermediate shaft' if s > 0 else '586.0 mm') + ' from the inner tip to the shoulder at the hub, within 2 mm (ACRM033V2 30-2, for the Camry; shops list the same lengths for this van). Three rollers in the inner joint, six balls in the outer one; their sizes are estimated.' + ('' if s > 0 else ' The seal at the gearbox runs on 50 mm: read from sellers’ lists, not from Toyota.'), seats={0: [(0, s * (TH + NUT), WZ)]})
 # the right joint's housing and the long stub are one forging (RM915E 30-10). A ball bearing in shaft_bracket (gearbox.py) carries it beside the engine
 race = lambda *g: U([turn(q, (DX, 0, DZ), Y, 48) for q in g])
@@ -452,7 +452,7 @@ P('inter_shaft', 'Intermediate shaft', 'Transmission', [
 PARTS['inter_shaft']['ways'] = [V(0, 0, -1), V(0, 1, 0), V(0, 0, -1)]
 
 # open-bottomed pressed beam with a torsion bar inside, round trailing arms, spring pans and hub plates; swings on two big front bushings. Shape after Toyota's drawing of 42110-08010
-SH0, SH1, PV = V(3.000, .600, .300), V(2.965, .600, .692), V(2.42, .620, .335)               # shock eyes and beam pivot
+SH0, SH1, PV = V(3.000, .600, .300), V(2.962, .600, .7230), V(2.42, .620, .335)              # the shock's eye, the sheet its stem goes through, and the beam pivot
 hat = outline([(2.545, .290), (2.560, .354), (2.576, .375), (2.624, .375), (2.640, .354), (2.655, .290)])
 hat = hat.offset(-.010, m3.JoinType.Round, 2., 12).offset(.010, m3.JoinType.Round, 2., 12)
 beam_ = ext(hat - off(hat, -.0055) - outline([(2.5, .20), (2.7, .20), (2.7, .298), (2.5, .298)]) - outline([(2.5535, .28), (2.6465, .28), (2.6465, .312), (2.5535, .312)]), -.590, .590, 'xz')
@@ -473,13 +473,15 @@ P('torsion_beam', 'Rear axle beam', S_, [(U(beam_, both(U(arm_, hang)), cyl((2.6
                                          (both(U(cyl(PV - V(0, .039, 0), PV + V(0, .0385, 0), .0110, n=14), cyl(PV + V(0, .04, 0), PV + V(0, .0525, 0), .0098, n=6))), 'steel')],
   ex=(0, 0, .12), fn='One flexible beam links both rear wheels and twists to act as the roll bar.', note='Shape after Toyota’s own drawing of this beam (42110-08010): open beam, round arms, large hub plates. Its proportions agree with this model within about 8 percent: in the drawing the arms are some 40 mm shorter.',
   seats={0: [(2.420 + q * .054, s * .683, .3670) for s in q2 for q in q2]})
-LR('spring_r', 'Rear coil spring', S_, [(spring((2.79, .545, .3622), (2.79, .545, .575), .056, .0065, 5.0), 'dark_steel')], ex=(-.10, .16, .34), fn='Carries the rear corner of the van and its cargo.')
+LR('spring_r', 'Rear coil spring', S_, [(spring((2.79, .545, .3630), (2.79, .545, .6021), .0585, .00734, 7.3), 'dark_steel')], ex=(-.10, .16, .34), src='pub', fn='Carries the rear corner of the van and its cargo.', note='As a maker of spare parts lists it (Moog 81407): wire 14.68 mm, 131.6 mm outside, 341 mm long when free and 254 mm at its rated load, 284 pounds per inch. It stands here at 254 mm. That fits: the empty van puts about 970 pounds on it, and at 254 mm it pushes with 977. The number of turns is worked out from its stiffness.')
 sd = (SH1 - SH0) / np.linalg.norm(SH1 - SH0)
 eye = lambda p, r=.0185: cyl(p - V(0, .0165, 0), p + V(0, .0165, 0), r, n=16) - cyl(p - V(0, .02, 0), p + V(0, .02, 0), .0145, n=12)
-LR('shock_r', 'Rear shock absorber', S_, [(U(eye(SH0), eye(SH1), turn([(0, .0160), (.0150, .0170), (.0245, .0230), (.0245, .2050), (.0215, .2100), (0, .2100)], SH0, sd, 20), turn([(.0275, .1750), (.0290, .1750), (.0290, .3520), (.0240, .3600), (0, .3620), (0, .3580), (.0240, .3560), (.0275, .3500)], SH0, sd, 20)), 'dark_steel'),
-                                          (cyl(SH0 + sd * .20, SH1 - sd * .0170, .0072, n=12), 'chrome'), (U([cyl(p - V(0, .0185, 0), p + V(0, .0185, 0), .0146, n=12) - cyl(p - V(0, .03, 0), p + V(0, .03, 0), .0085, n=10) for p in (SH0, SH1)]), 'rubber'),
-                                          (U([turn([(.0039, -.0230), (.0115, -.0230), (.0115, -.0187), (.0086, -.0187), (.0086, .0187), (.0130, .0187), (.0130, .0230), (.0039, .0230)], p, Y, 10) for p in (SH0, SH1)]), 'steel')],
-   ex=(.32, .20, .28), fn='Damps spring bounce by forcing oil through small valves.', seats={0: [SH0 + V(0, .0230, 0), SH1 + V(0, .0230, 0)]})
+SL_ = float(np.linalg.norm(SH1 - SH0))                                                        # eye to sheet; the published shock is 330 mm long when pushed in and 546 when pulled out
+pad_ = lambda a, b, r=.0190: turn([(.0056, a), (r - .0020, a), (r, a + .0020), (r, b - .0020), (r - .0020, b), (.0056, b)], SH0, sd, 28)
+LR('shock_r', 'Rear shock absorber', S_, [(U(eye(SH0), turn([(0, .0160), (.0150, .0170), (.0245, .0230), (.0245, .2050), (.0215, .2100), (0, .2100)], SH0, sd, 28), turn([(.0275, .1750), (.0290, .1750), (.0290, SL_ - .0420), (.0240, SL_ - .0340), (0, SL_ - .0320), (0, SL_ - .0350), (.0240, SL_ - .0370), (.0275, SL_ - .0430)], SH0, sd, 28)), 'dark_steel'),
+                                          (cyl(SH0 + sd * .20, SH0 + sd * (SL_ - .0330), .0072, n=16), 'chrome'), (U(cyl(SH0 - V(0, .0185, 0), SH0 + V(0, .0185, 0), .0146, n=16) - cyl(SH0 - V(0, .03, 0), SH0 + V(0, .03, 0), .0085, n=12), pad_(SL_ - .0165, SL_ - .0005), pad_(SL_ + .0235, SL_ + .0375)), 'rubber'),
+                                          (U(turn([(.0039, -.0230), (.0115, -.0230), (.0115, -.0187), (.0086, -.0187), (.0086, .0187), (.0130, .0187), (.0130, .0230), (.0039, .0230)], SH0, Y, 14), cyl(SH0 + sd * (SL_ - .0340), SH0 + sd * (SL_ + .0545), .0050, n=16), [cyl(SH0 + sd * a, SH0 + sd * (a + .0020), .0205, n=28) for a in (SL_ - .0186, SL_ + .0376)]), 'steel')],
+   ex=(.32, .20, .28), src='pub', fn='Damps spring bounce by forcing oil through small valves.', note='As a maker of spare parts lists it (Monroe 37243): an eye below, a threaded stem on top, 330 mm long when pushed in, 546 when pulled out. At this height it stands in the middle of its travel. Where the body holds the stem is estimated.', seats={0: [SH0 + V(0, .0230, 0)], 1: [SH0 + sd * (SL_ + .0396)]})
 
 # ---- brake hydraulics -------------------------------------------------------------------------------------------
 ln = lambda *p: pipe(p, .0026, 5, 3)
@@ -595,13 +597,13 @@ pc = [PO, (.90, .010, .3120), (1.05, .010, .3170), (1.18, .012, .3180), (1.265, 
 O2 = V(1.175, -.0060, .3180)                                                                   # the heated sensor, on a small flange with two studs
 O2D = unit((-.10, -.50, .80))
 O2F = V(1.175, .0118, .3180) + O2D * PR
-su = unit(np.cross(O2D, (1, 0, 0)))
-seat2 = M.batch_hull([cyl(O2F - O2D * .012, O2F + O2D * .0080, .0145, n=20)] + [cyl(O2F + V(s * .0180, 0, 0) - O2D * .002, O2F + V(s * .0180, 0, 0) + O2D * .0080, .0062, n=14) for s in q2])
+O2T = unit(V(1, 0, 0) - O2D * O2D[0])                                                       # from stud to stud
+seat2 = M.batch_hull([cyl(O2F - O2D * .012, O2F + O2D * .0080, .0145, n=20)] + [cyl(O2F + O2T * s * .0180 - O2D * .002, O2F + O2T * s * .0180 + O2D * .0080, .0062, n=14) for s in q2])
 FA, FB = P1b, ears(J2, -d2, unit((-.43, .90, 0)), .0400, .0530, .0090, .0050)[0]
 jb2 = [J2 + unit((-.43, .90, 0)) * s * .0530 for s in q2]
 rgC = [ring_((.985, s * .0640 + .010, .3600), (.930, .010 + s * .024, .318), (1.045, s * .1000, .3720)) for s in q2]
 tabC = U([box((1.045, s * .1000, .3735), (.034, .020, .0022)) for s in q2])
-cv = U(shell, ribbed, cones, rimc, FA, FB, pipe([J1 + d1 * .006, J1 + d1 * .030, CO - V(.004, 0, .0012), CO], PR, 24, 4), pipe(pc, PR, 24, 4), seat2, [q[1] for q in rgC]) - U(cyl(J1 + d1 * .002, J1 + d1 * .032, PR - .0016, n=24), cyl(J2 - d2 * .030, J2 + d2 * .001, PR - .0016, n=24), cyl(O2F - O2D * .028, O2F + O2D * .01, .0075, n=16))
+cv = U(shell, ribbed, cones, rimc, FA, FB, pipe([J1 + d1 * .0092, J1 + d1 * .030, CO - V(.004, 0, .0012), CO], PR, 24, 4), pipe(pc, PR, 24, 4), seat2, [q[1] for q in rgC]) - U(cyl(J1 + d1 * .002, J1 + d1 * .032, PR - .0016, n=24), cyl(J2 - d2 * .030, J2 + d2 * .001, PR - .0016, n=24), cyl(O2F - O2D * .028, O2F + O2D * .01, .0075, n=16))
 X('catalyst', 'Third converter with its pipe', [(cv.simplify(.0004), 'steel'), (tray, 'shield'), (U([q[2] for q in rgC], tabC), 'steel'), (U([q[0] for q in rgC]), 'rubber')], (0, 0, -.12), src='der', fn='The last of three. Its coated honeycomb cleans what the two at the engine leave over.',
   note='After Toyota’s drawing: the converter sits at the front of its pipe, held to the front pipe by a ball joint with two springs. Four makers of spare parts give 35.0 to 35.5 inches from flange to flange.', seats={0: [V(1.045, s * .1000, .3720) for s in q2]})
 
@@ -609,7 +611,8 @@ X('catalyst', 'Third converter with its pipe', [(cv.simplify(.0004), 'steel'), (
 def sensor(p, d, c, e):
     """Oxygen sensor on a two-hole plate: tip, plate, hex, slotted can, boot, wire to a plug at c that faces up."""
     p, d, c = V(*p), V(*d) / np.linalg.norm(d), V(*c)
-    plate = M.batch_hull([cyl(p, p + d * .0035, .0145, n=20)] + [cyl(p + V(s * .0180, 0, 0), p + V(s * .0180, 0, 0) + d * .0035, .0062, n=14) for s in q2]) - U([cyl(p + V(s * .0180, 0, 0) - d * .01, p + V(s * .0180, 0, 0) + d * .01, .0031, n=12) for s in q2])
+    t = unit(V(1, 0, 0) - d * d[0])
+    plate = M.batch_hull([cyl(p, p + d * .0035, .0145, n=20)] + [cyl(p + t * s * .0180, p + t * s * .0180 + d * .0035, .0062, n=14) for s in q2]) - U([cyl(p + t * s * .0180 - d * .01, p + t * s * .0180 + d * .01, .0031, n=12) for s in q2])
     b = turn([(0, -.022), (.0055, -.022), (.0060, 0), (0, 0)], p, d, 14) + plate + cyl(p + d * .0030, p + d * .0095, .0115, n=6) + turn([(0, .0090), (.0088, .0090), (.0088, .0130), (.0072, .0145), (.0072, .0330), (0, .0330)], p, d, 14)
     return b, turn([(0, .0320), (.0066, .0320), (.0058, .0420), (.0034, .0470), (0, .0470)], p, d, 12) + pipe([p + d * .045, p + d * .056, (p + d * .056 + c) / 2 + V(*e), c - V(0, 0, .014), c], .0032, 6, 3), U(rbox(c + V(0, 0, .0060), (.0220, .0150, .0220), .0025, 4), box(c + V(0, .0085, .0080), (.0080, .0050, .0100)))
 
@@ -619,7 +622,7 @@ O2P = V(1.080, -.0720, .3960)                                                   
 o2 = sensor(O2S, O2D, O2P, (0, -.006, .004))
 o2g = cyl(O2F + O2D * .0080, O2S, .0135, n=20) - cyl(O2F, O2S + O2D * .01, .0070, n=16)
 P('o2_sensors', 'Oxygen sensor, rear', L_, [(o2[0], 'steel'), (o2[1], 'loom'), (o2[2], 'plastic'), (o2g, 'black')], ex=(.10, -.24, .05), src='der', fn='Reports leftover oxygen behind the converter, so the engine computer can check that it works.', note='After Toyota’s drawing for the 2003 Sienna: “bank 1 sensor 2”, on the pipe behind the third converter, with a gasket and two nuts. The two ahead of the converters belong to the manifolds. Where its plug hangs is estimated.',
-  seats={0: [O2S + V(s * .0180, 0, 0) + O2D * .0035 for s in q2], 1: [O2P + V(0, 0, .0170)]})
+  seats={0: [O2S + O2T * s * .0180 + O2D * .0035 for s in q2], 1: [O2P + V(0, 0, .0170)]})
 PARTS['o2_sensors']['ways'] = [O2D, V(0, 0, 1)]
 # muffler: a flat oval can with rolled ends beside the fuel tank, a pipe with a flange in front, one with a ball joint behind that climbs over the axle beam
 flat = lambda c, w, h, g=0.: outline([(c[1] + a * (w / 2 - .046), c[2] + b * (h / 2 - .046)) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]).offset(.046 + g, m3.JoinType.Round, 2., 24)
@@ -648,7 +651,7 @@ PARTS['center_pipe']['ways'] = [-d2, V(-1, 0, 0), V(0, -1, 0)]
 TC, TS = V(3.372, .300, .3380), (.4300, .2100, .1031)
 rgT = ring_((3.688, .3700, .3650), (3.640, .322, .3420), (3.752, .3800, .4310))
 tail = pipe([(TC[0] + TS[0] / 2 - .010, .300, .3380), (3.660, .304, .3370), (3.770, .325, .3300), (3.850, .345, .3170), (3.925, .357, .2990)], .0270, 24, 4) - pipe([(3.850, .345, .3170), (3.930, .3578, .2978)], .0252, 24, smooth=False)
-X('muffler', 'Tail pipe with the rear muffler', [(U(can_(TC, TS), P3b, pipe([J3 + d3 * .006, J3 + d3 * .030, (3.090, .300, .3530), (3.130, .300, .3420), (TC[0] - TS[0] / 2 + .010, .300, .3380)], .0270, 24, 4), tail, rgT[1]) - cyl(J3 + d3 * .002, J3 + d3 * .030, .0254, n=24), 'steel'), (U(S3, rgT[2]), 'steel'), (R3, 'black'), (rgT[0], 'rubber')],
+X('muffler', 'Tail pipe with the rear muffler', [(U(can_(TC, TS), P3b, pipe([J3 + d3 * .0092, J3 + d3 * .030, (3.090, .300, .3530), (3.130, .300, .3420), (TC[0] - TS[0] / 2 + .010, .300, .3380)], .0270, 24, 4), tail, rgT[1]) - cyl(J3 + d3 * .002, J3 + d3 * .030, .0254, n=24), 'steel'), (U(S3, rgT[2]), 'steel'), (R3, 'black'), (rgT[0], 'rubber')],
   (.35, 0, -.10), src='der', fn='A second, smaller can takes out what is left of the noise. The pipe ends under the bumper.', note='After Toyota’s drawing; one maker of spare parts gives 35.5 inches from the flange to the end. That it ends on the passenger’s side is seen in a photo of the same model. The size of its can is estimated.', seats={0: H3, 1: [V(3.688, .3700, .3650) - V(.0085, 0, .011)]})
 PARTS['muffler']['ways'] = [-d3, V(-1, 0, 0)]
 # three heat shields: two line the tunnel over converter and pipe, the third covers the muffler and reaches down between it and the tank

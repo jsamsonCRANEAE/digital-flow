@@ -61,7 +61,7 @@ def main():
         column=dict(wheel=it.SCW, axis=it.sd, joint=front.COL, shaft=front.SHAFT, low=front.LOWJ, pinion=front.T0, tower=front.TOWER),
         shifter=dict(a=it.arc_((.031, .012, -.232)), b=it.arc_((.031, .012, -.146)), end=it.swv),
         rack=dict(eye=ch.RK, tie=ch.TE), strut=dict(low=ch.low, top=ch.top, axis=ch.d, ball=ch.BJ, front=ch.AF, rear=ch.AR, link0=ch.LK0, link1=ch.LK1, bar=[ch.SBX, 0, .2975]),
-        rear=dict(pivot=[2.60, 0, .330], shock0=ch.SH0, shock1=ch.SH1, spring0=[2.79, .545, .3622], spring1=[2.79, .545, .575]),
+        rear=dict(pivot=[2.60, 0, .330], shock0=ch.SH0, shock1=ch.SH1, spring0=[2.79, .545, .3630], spring1=[2.79, .545, .6021]),
         wheel={k: [x, y, ch.WZ] for k, (x, y, s) in ch.CORNERS.items()}, hub=ch.HO,
         gears=dict(top=van(*gb.CK, 200), counter=van(*gb.KS, 200), diff=van(*gb.DF, 99), axis=gb.WAY @ gb.V(0, 1, 0), teeth=dict(front=[39, 71], rear=[37, 85], over=[27, 75], counter=[gb.ND, gb.NV], final=[gb.NR, gb.NG])),
         rod=[list(p) for p in gb.ROD_EYES],

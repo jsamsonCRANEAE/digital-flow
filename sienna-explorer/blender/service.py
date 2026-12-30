@@ -221,7 +221,7 @@ s('tie_rod', 'wrench 17 x1 -z; fork x1 -z; pliers x2 -z', d='.35,.92,.15', r=.10
 s('subframe', 'breaker 19 x6 -z; tjack x1 -z', d='-z', needs='lca_r lca_l stab_bar steering_rack mount_front mount_rear mount_left mount_damper front_pipe')
 s('torsion_beam', 'breaker 17 x4 -z; tjack x1 -z', d='-z', needs='shock_r_r shock_r_l spring_r_r spring_r_l hub_rr hub_rl shoes_rr shoes_rl')
 s('spring_r', 'hand x1 +y', d='+y', r=.10, needs='shock_r~', skip='torsion_beam rails fuel_filler')
-s('shock_r', 'breaker 17 x2 +y', d='.56,.24,-.79', r=.15, needs='wheel_r~')
+s('shock_r', 'breaker 17 x1 +y; ratchet 14 x1 +z', first=('-z', .075), d='.56,.24,-.79', r=.15, needs='wheel_r~')
 s('inter_steer', 'ratchet 12 x2 +y', d='+x', r=.08, skip='column firewall floor')
 # ---- brakes
 s('brake_lines', 'line 10 x8 -z', d='-z', flex=1, prep='brake')

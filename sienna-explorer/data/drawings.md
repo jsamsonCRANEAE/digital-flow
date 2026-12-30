@@ -94,6 +94,13 @@ The [exploded view of the 2003 Sienna's exhaust](https://www.2carpros.com/questi
 - **Heat shields**: three, one with a wall between muffler and tank. The second bends to the side with the pipe in the drawing; ours ends before that.
 - Still by eye: how the branches of the front pipe run under the oil pan, the way over the axle beam, the size of the rear can.
 
+## Sizes checked against sellers' lists, December 30, 2026
+- **Rear springs** ([Moog 81407](https://partshawk.com/moog-81407-coil-spring-set.html)): wire 14.68 mm, 131.6 mm outside, 341.3 mm free, 254 mm at rated load; stiffness 284 lb/in from other sellers. Ours was 125 mm outside, of 13 mm wire, and stood 226 mm tall. A cross-check that does not depend on the seller: some 42 percent of 3,973 lb on the rear axle, less the wheels, over the leverage of the arm (370 to 480 mm) puts about 970 lb on each spring; at 254 mm the spring pushes with 977. The share of 42 percent is our assumption.
+- **Rear shocks** ([Monroe 37243](https://partshawk.com/toyota-sienna-rear-shock-absorber-monroe-37243.html)): an eye below, a stem on top, 330 to 546 mm long. Ours had an eye at both ends and nothing on the body that held the upper one. The stem goes through the wheel housing now; at this height the shock stands within 5 mm of the middle of its travel.
+- **Condenser** ([APDI 7013003](https://partshawk.com/toyota-sienna-a-c-condenser-apdi-7013003.html)): core 28.5 x 15.5 x 7/8 inches. Ours is 27.5 x 15.2 with its pipes: to be widened.
+- **Front struts** ([KYB 235624](https://partshawk.com/toyota-sienna-front-right-suspension-strut-kyb-235624.html)): 15.62 to 21.65 inches, rod thread M14 x 1.5. Not compared yet: the towers have to move first (data/to_fix.txt).
+- **Front brake caliper, 2001 to 2003** ([Nugeon 99-01664A](https://partshawk.com/nugeon-99-01664a-disc-brake-caliper.html)): one piston of 64 mm. **Right front axle** ([TrakMotive TO-8075](https://partshawk.com/trakmotive-to-8075-cv-axle-shaft.html)): 950 mm pushed together, 24 splines inside, 48 teeth on the ring for the ABS.
+
 ## Real parts the van still lacks
 Antenna (the 2003 brochure lists a pole on the fender for the CE, which the LE shares, and wires in the glass for Symphony and XLE; on the photographed LE the pole stands on the passenger side); the light switch of the hatch; the switch in the hood latch; the tire pressure switch and "PWR DOOR OFF"; outside handle of the hatch; locks and handles of the sliding doors; steel hinges of the front doors; heat shields of the exhaust manifolds; hoses of the rear washer; speed sensors of the wheels. Rear heater and rear air conditioning, stability control and side airbags are in the catalog too, but not every van had them.
 

@@ -795,8 +795,8 @@ spring_r_r
 0 | Spring | Carries the rear corner and what you load.
 
 shock_r_r
-2 | Rubber eyes | One at each end.
-3 | Sleeves | The bolts go through these.
+2 | Rubber | One bushing in the eye, two around the sheet that holds the stem.
+3 | Sleeve, stem and washers | A bolt goes through the sleeve, a nut on the stem.
 1 | Rod | Pushes a piston through oil.
 0 | Tube and dust cover | Hold the oil and keep the rod clean.
 

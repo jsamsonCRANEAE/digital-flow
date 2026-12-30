@@ -29,10 +29,10 @@ Every part carries a source, which you can see with **Look > Truth colors**.
 
 | Source | Parts | Meaning |
 |---|---|---|
-| Published | 49 | At least one key size comes from a repair manual, owner's manual or parts catalog. The rest of the shape can still be by eye |
+| Published | 55 | At least one key size comes from a repair manual, owner's manual or parts catalog. The rest of the shape can still be by eye |
 | Placed from a photo | 75 | Outline or position projected from one of the two photos |
 | Worked out | 40 | Calculated from published numbers |
-| Estimated | 212 | Right kind of part in a plausible place, sized by eye |
+| Estimated | 206 | Right kind of part in a plausible place, sized by eye |
 
 Height (1,710 mm), wheelbase (2,900 mm), track widths, tire size, bore and stroke match published figures. End to end the van is 4,930 mm long, and without mirrors it is 1,865 mm wide, both as published. **Most internal parts are not measured**, so do not use this model to order or make parts.
 
