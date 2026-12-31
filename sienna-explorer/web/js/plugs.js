@@ -1,5 +1,7 @@
 // Plugs: which wire sits in which pin of a sensor's plug, its color, and where it ends. Facts from wiring sheets for this engine and generation, kept in data/wiring.json
+import * as THREE from 'three';
 import { h, backTo } from './ui.js';
+import { B } from './world.js';
 
 export const PAINT = { BLK: '#1d1f21', BLU: '#2f62c9', BRN: '#7a4a24', GRN: '#2f8f4a', GRY: '#8f979d', LTGRN: '#8ed16a', ORG: '#ee8424', PNK: '#ef9ab8', RED: '#cf2b2b', VIO: '#7b4bb0', WHT: '#f7f7f4', YEL: '#f2cf2a' };
 const LIVE = new Set(['IG2', 'EFI', 'AFR', 'GAUGE', 'IGN', 'BATT', 'STOP', 'ALTS']);                   // ends that carry battery voltage with the key on
@@ -54,7 +56,7 @@ export class Plugs {
     const { ui, care, van } = this.app;
     this.at = at;
     if (at?.k) {
-      const p = this.data.plugs[at.k], wire = Object.keys(care.data?.wires ?? {}).find(w => this.of(w).includes(at.k));
+      const p = this.data.plugs[at.k], wire = this.wire(at.k);
       care.show(null);
       care.lines.clear();
       van.selected = null; van.xray = true; van.stateOf = q => q.id === p.part ? 'hot' : q.id === 'ecu' ? 'next' : /^(abs_sensor|hub)_/.test(p.part) && /^(tire|wheel|cap|lugs|rotor|dust|caliper|pads|drum|shoes|hub_f)/.test(q.id) ? 'ghost' : 'solid'; van.look();
@@ -66,10 +68,22 @@ export class Plugs {
     document.querySelector('#plugtitle')?.focus({ preventScroll: true });
     this.app.touch();
   }
+  // Up close: the plug itself with its single wires, everything in front of it turned to glass
+  near(k) {
+    const { van, care } = this.app, p = this.data.plugs[k], w = this.wire(k), [a, b, c] = care.data.wires[w].slice(0, 3).map(q => B(...q)), along = (c ?? b).clone().sub(a).normalize(), side = new THREE.Vector3().crossVectors(along, new THREE.Vector3(0, 1, 0));
+    if (side.length() < .2) side.set(-1, 0, 0);
+    side.normalize(); if (side.x > 0) side.negate();                                        // from the front of the van
+    care.lines.clear();
+    van.selected = null; van.xray = true; van.stateOf = q => q.id === 'harness_engine' || q.id === p.part ? 'solid' : 'ghost'; van.look();
+    const at = a.clone().lerp(b, .35), lift = new THREE.Vector3(0, van.now.lift, 0);
+    this.app.mover.go(at.clone().addScaledVector(side, .085).add(new THREE.Vector3(0, .15, 0)).addScaledVector(along, .03).add(lift), at.add(lift), { orbit: true });
+    this.app.touch();
+  }
+  wire(k) { return Object.keys(this.app.care.data?.wires ?? {}).find(w => this.of(w).includes(k)); }
   panel() {
     if (!this.at || !this.data) return null;
     const { data } = this, back = (t, at) => backTo(t, () => this.open(at)), title = t => h('h2', { id: 'plugtitle', tabindex: '-1' }, t);
-    if (this.at.k) { const p = data.plugs[this.at.k]; return [h('div', { class: 'stack' }, back('All plugs', {}), title(p.name), h('p', {}, `${p.where[0].toUpperCase()}${p.where.slice(1)}.`)), this.table(this.at.k, true), this.source()]; }
+    if (this.at.k) { const p = data.plugs[this.at.k]; return [h('div', { class: 'stack' }, back('All plugs', {}), title(p.name), h('p', {}, `${p.where[0].toUpperCase()}${p.where.slice(1)}.`)), this.app.care.data?.real?.includes(this.at.k) ? h('div', { class: 'grid' }, h('button', { type: 'button', class: 'btn', onclick: () => this.near(this.at.k) }, 'Look at the plug'), h('button', { type: 'button', class: 'btn', onclick: () => this.open(this.at) }, 'Show its way')) : null, this.table(this.at.k, true), this.source()]; }
     if (this.at.part) return [h('div', { class: 'stack' }, back('All plugs', {}), title(this.app.van.get(this.at.part).name)), ...this.on(this.at.part).map(k => this.table(k)), this.source()];
     if (this.at.ecu) {
       const ends = {};

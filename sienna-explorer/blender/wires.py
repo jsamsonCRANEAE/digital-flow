@@ -141,6 +141,6 @@ if __name__ == '__main__':
             assert i is None or i in ids, f"{c['code']}: no part {i}"
         for w in c['wire']:
             assert w in W, f"{c['code']}: no wire {w}"
-    (ROOT / 'web' / 'assets' / 'codes.json').write_text(json.dumps(dict(d, wires=W, guess=guess, plugs=PLUGS), ensure_ascii=False, separators=(',', ':')))
+    (ROOT / 'web' / 'assets' / 'codes.json').write_text(json.dumps(dict(d, wires=W, guess=guess, plugs=PLUGS, real=[k for k in W if k in bay.WPINS and k not in others(middle('ecu'))[0]]), ensure_ascii=False, separators=(',', ':')))
     length = {k: sum(float(np.linalg.norm(np.subtract(a, b))) for a, b in zip(v, v[1:])) for k, v in W.items()}
     print(len(d['codes']), 'codes,', len(W), 'wires, from', f"{min(length.values()):.2f} to {max(length.values()):.2f} m")
