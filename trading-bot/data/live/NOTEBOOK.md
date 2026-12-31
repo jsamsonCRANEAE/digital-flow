@@ -1,22 +1,22 @@
 # Coolhead's notebook
 
-Day 1 of 90, practice money only. Last look: 2026-12-30 00:12 UTC.
+Day 2 of 90, practice money only. Last look: 2026-12-31 00:12 UTC.
 
 ## Three bots, three ways of handling risk
 
 | Bot | How it handles risk | Now | Put in | Simple mix | All bitcoin | Deepest dip | Trades | State |
 |---|---|---|---|---|---|---|---|---|
-| Careful | Small bets, no meme coins, and a long break after two losses | $1000.00 | $1000 | $993.62 | $982.34 | 0.0% | 0 | trading |
-| Balanced | Medium bets, a few meme coins, and a break after three losses | $1000.00 | $1000 | $993.62 | $982.34 | 0.0% | 0 | trading |
-| Bold | Large bets, meme coins, and more patience with losses | $1000.00 | $1000 | $993.62 | $982.34 | 0.0% | 0 | trading |
+| Careful | Small bets, no meme coins, and a long break after two losses | $1000.00 | $1000 | $1002.98 | $1020.09 | 0.0% | 0 | trading |
+| Balanced | Medium bets, a few meme coins, and a break after three losses | $1000.00 | $1000 | $1002.98 | $1020.09 | 0.0% | 0 | trading |
+| Bold | Large bets, meme coins, and more patience with losses | $1000.00 | $1000 | $1002.98 | $1020.09 | 0.0% | 0 | trading |
 
 The simple mix is 25% bitcoin and 75% cash, evened out monthly.
 
 ## The scout
 
-584 coins checked, 25 studied closely besides the busiest. On the list today: BTC, ETH, ZEC, XRP, SOL, HYPE, NEAR, LTC, XMR, TAO, ALGO, SUI, LINK, XLM, DOGE, VVV, ADA, NIGHT, DGAI, ENA, PEPE, STRK, UNI, TRX, QNT, AVAX, AAVE, PUMP, BNB, ARB.
+585 coins checked, 25 studied closely besides the busiest. On the list today: BTC, ETH, ZEC, XRP, SOL, HYPE, NEAR, LTC, TAO, XMR, ALGO, SUI, LINK, XLM, DOGE, VVV, ADA, NIGHT, DGAI, ENA, STRK, PEPE, UNI, TRX, QNT, AVAX, AAVE, PUMP, BNB, ARB.
 
-Closest to joining: INJ, MON, BCH, USELESS, HBAR, CC.
+Closest to joining: MON, INJ, CC, USELESS, HBAR, BCH.
 
 - **VVV** (2026-12-29): Token of Venice AI, a private AI chat service. Red flag: in late November a researcher disputed its privacy claims and it fell over 15% (KuCoin News).
 - **PUMP** (2026-12-29): Token of Pump.fun, a site for launching meme coins. Red flags: a class action accuses it of running an unlicensed casino (Cointelegraph), and its price depends on buybacks.
@@ -24,6 +24,8 @@ Closest to joining: INJ, MON, BCH, USELESS, HBAR, CC.
 - **ZEC** (2026-12-29): Zcash, a privacy coin. Very jumpy: above 900 dollars in early December, near 617 by December 15 (Bitcoin.com News). No delisting news found.
 - **AAVE** (2026-12-29): Token of Aave, a large crypto lending service. Red flag: a partner's 292 million dollar hack in April led to heavy withdrawals and paused buybacks (CoinDesk, crypto.news).
 - **ALGO** (2026-12-30): Coin of Algorand, a general-purpose blockchain. Rising on news of planned upgrades against quantum computers (Crypto Briefing). One search found no recent hack, delisting or lawsuit.
+- **STRK** (2026-12-31): Token of Starknet, a network built to make Ethereum faster and cheaper. Very jumpy: it leapt over 40% in early December on plans for its own blockchain (KuCoin). One search found no hack or delisting.
+- **UNI** (2026-12-31): Token of Uniswap, a large exchange run by software. Part of its trading fees goes to buying and destroying tokens (Cointelegraph). One search found no recent hack or lawsuit.
 
 ## The challenger
 
@@ -38,10 +40,10 @@ It runs beside the Balanced bot.
 
 | Verdict | Graded | Waiting | Move in 14 days | Against bitcoin |
 |---|---|---|---|---|
-| Passed every check | 0 | 6 | – | – |
+| Passed every check | 0 | 10 | – | – |
 | Rejected: too far under its high | 0 | 5 | – | – |
-| Rejected: down over the month | 0 | 2 | – | – |
-| Rejected: no uptrend | 0 | 22 | – | – |
+| Rejected: down over the month | 0 | 3 | – | – |
+| Rejected: no uptrend | 0 | 23 | – | – |
 | Rejected: rising too fast | 0 | 0 | – | – |
 
 ## Notes
