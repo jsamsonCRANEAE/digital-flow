@@ -195,6 +195,7 @@ export class Fuses {
       h('div', { class: 'stack' }, backTo(b.name, () => this.open({ box: r.box })), h('p', { class: 'sub' }, real ? 'Relay' : 'Gray block'), h('h2', { id: 'fusetitle', tabindex: '-1' }, r.name), h('p', {}, r.say)),
       h('dl', {}, r.look ? [h('dt', {}, 'Looks like'), h('dd', { class: 'frow' }, h('i', { class: 'fchip', style: `background:${CASE[r.look]}` }), `Square block, ${r.look}`)] : null, h('dt', {}, 'Where'), h('dd', {}, r.back ? 'On the back of the junction block, toward the engine. The block has to come out.' : r.where ?? b.where), h('dt', {}, 'How sure'), h('dd', {}, SURE[r.sure]),
         r.num ? [h('dt', {}, 'Toyota number'), h('dd', {}, r.num)] : null),
+      this.app.live.door(r.id),
       this.app.plugs.relay(r.id),
       r.num === data.same.num ? h('p', {}, `Toyota uses this same relay for many things: ${data.same.uses}. That gives you a free test. Ignition off, swap two of them. If the fault moves with the relay, the relay is bad.`) : null,
       feeds.length ? h('div', {}, h('h3', {}, 'Fuses to check first'), h('div', { class: 'list' }, feeds.slice(0, 6).map(f => this.row(f)))) : null,

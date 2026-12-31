@@ -4,7 +4,7 @@ export const KIND = {};
 const set = (n, s) => s.split(' ').forEach(k => { KIND[k] = n; });
 set(1, 'paint tan');
 set(2, 'alu_rough plenum shield l_steel');                                 // cast aluminum
-set(3, 'black trim plastic panel loom undercoat trim_tan trim_dark white aged tank yellow blue green pale_green purple orange red_plastic l_dark');
+set(3, 'black trim plastic panel loom undercoat trim_tan trim_dark white aged tank yellow blue green pale_green w_blue w_black w_orange w_brown w_gray w_pink purple orange red_plastic l_dark');
 set(4, 'rubber belt l_rubber');
 set(5, 'iron friction');                                                   // things that rust
 set(12, 'rust');                                                           // hot or bare steel, long since rusted: gray-brown scale with orange where it is fresh

@@ -6,6 +6,9 @@ model, then each part was traced to a point in van coordinates. The engine compa
 finished engine from the bench (engine_van.py: port, socket), so it follows when the engine moves. How a part is built up (shells, flanges,
 clamps, grommets) follows the drawings Toyota publishes for the same V6 in the Camry; none of their sizes are used here.
 """
+import json
+import math
+from pathlib import Path
 from registry import *
 from cast import *
 from hardware import bellows, bolt, knurl, nut, screw, turn
@@ -939,6 +942,41 @@ for q, r, c, ts in hr:
     lm += [loom(q, r, *c)] if c else []
     tape_ += bands(q, r, ts, 4, .012, 7)
 size = {'coil': (.0190, .0140, .0180), 'injector': (.0170, .0130, .0170)}
+# the last three centimeters before a plug: the single wires in the colors of data/wiring.json, in the order of their pins, before they go into the taped bundle
+WPINS = {k: [q[1].split('/') for q in p['pins']] for k, p in json.loads((Path(__file__).resolve().parents[1] / 'data' / 'wiring.json').read_text())['plugs'].items()}
+WMAT = dict(BLK='w_black', BLU='w_blue', BRN='w_brown', GRN='green', GRY='w_gray', LTGRN='pale_green', ORG='w_orange', PNK='w_pink', RED='red_plastic', VIO='purple', WHT='white', YEL='yellow')
+cw = {m: [] for m in WMAT.values()}
+_mid = {k: np.mean([np.array(m.bounding_box()).reshape(2, 3).mean(0) for m, _ in PARTS[k]['geo']], 0) for k in PARTS if k.startswith('coil_')}
+
+
+def tail(way_, r, i, n, p, d, w):
+    """The wire of a plug: a bundle up to its last stretch, there one thin wire for every pin. way_ ends at the back of the plug"""
+    k = f"{i}_{min(_mid, key=lambda c: np.linalg.norm(_mid[c][:2] - p[:2]))[5:]}" if i in ('coil', 'injector') else i if len(socket(i)) == 1 else f'{i}_{n + 1}'
+    pins = WPINS.get(k)
+    if not pins:
+        return line(way_, r, 6, .0008)
+    q = catmull([V(*x) for x in way_], 10)[::-1]                                             # from the plug on
+    s_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))])
+    cut = min(.032, .42 * s_[-1])
+    at = lambda x: np.array([np.interp(x, s_, q[:, j]) for j in range(3)])
+    F, m = aim(d, (0, 0, 1)), len(pins)
+    step = min(.0043, w / (m + .4))
+    for j, col in enumerate(pins):
+        o, a = (j - (m - 1) / 2) * step, 2 * np.pi * j / m
+        P = []
+        for x in np.linspace(0, cut + .003, 9):
+            u = np.clip(x / cut, 0, 1)
+            u = u * u * (3 - 2 * u)
+            P.append(at(x) + F[:, 1] * (o * (1 - u) + math.cos(a) * r * .45 * u) + F[:, 0] * (math.sin(np.pi * u) * .0012 * (1 if j % 2 else -1) + math.sin(a) * r * .45 * u))
+        P = np.array(P)
+        cw[WMAT[col[0]]].append(pipe(P, .00115, 7, 3))
+        if len(col) > 1:                                                                  # the stripe
+            cw[WMAT[col[1]]].append(pipe(P + F[:, 0] * .00082, .00052, 5, 3))
+    e = at(cut)
+    tape_.append(pipe([at(cut - .003), e, at(cut + .006)], r + .0009, 8, 2))
+    return line([e, *[at(x) for x in np.linspace(cut, s_[-1], max(4, int((s_[-1] - cut) / .012)))[1:]]], r, 6, .0008)
+
+
 plugs, trunk = [], np.vstack([catmull(np.array(t, float), 12) for t in (rear, timing_end, hr[5][0])])
 for i in ('coil', 'injector', *leads):                                 # a plug on every socket of the engine
     w, t, L = size.get(i, (.0160, .0130, .0170))
@@ -948,14 +986,14 @@ for i in ('coil', 'injector', *leads):                                 # a plug 
         if (i, n) == ('cam_sensor', 1):
             L = .0100                                                  # the hose to the thermostat ends right under it
         if i == 'flap_valve':
-            run.append(line([leads[i][n][0], (leads[i][n][0] + p + d * .012 + V(0, 0, .022)) / 2, p + d * .012 + V(0, 0, .014), p + d * .0085 + V(0, 0, .0065)], .0030, 6, .0008))
+            run.append(tail([leads[i][n][0], (leads[i][n][0] + p + d * .012 + V(0, 0, .022)) / 2, p + d * .012 + V(0, 0, .014), p + d * .0085 + V(0, 0, .0065)], .0030, i, n, p, d, w))
         elif i in leads:
-            run.append(line([*leads[i][n], p + d * .0055 + V(0, -.0110, 0), p + d * .0055 + V(0, -.0070, 0)] if (i, n) == ('cam_sensor', 1) else [*leads[i][n], p + d * (L + (.009 if (i, n) not in (('cam_sensor', 1), ('starter', 0)) else .0035)), p + d * L], .0032 if i not in ('temp_sensor', 'alternator') else .0040, 6, .0008))
+            run.append(tail([*leads[i][n], p + d * .0055 + V(0, -.0110, 0), p + d * .0055 + V(0, -.0070, 0)] if (i, n) == ('cam_sensor', 1) else [*leads[i][n], p + d * (L + (.009 if (i, n) not in (('cam_sensor', 1), ('starter', 0)) else .0035)), p + d * L], .0032 if i not in ('temp_sensor', 'alternator') else .0040, i, n, p, d, w))
         else:                                                          # its wire comes off the nearest trunk
             a = trunk[np.linalg.norm(trunk - (p + d * .040), axis=1).argmin()]
             e = .010 if n < 3 else .0062                                   # flatter on the front bank, where the engine cover lies close above
             way_ = [a, (a + p + d * (L + .014)) / 2 + V(0, 0, .004 if n < 3 else 0)] if (i, n) != ('coil', 3) else ride([(-.198, .245, .865), (-.208, .284, .846), (-.223, .308, .853), (-.246, .329, .867)], 1)      # that one goes out under the edge of the engine cover
-            run.append(line([*way_, p + d * (L + e), p + d * L], .0030, 6, .0008))
+            run.append(tail([*way_, p + d * (L + e), p + d * L], .0030, i, n, p, d, w))
         plugs.append((p, d, w, t, L))
 fv = next(i for i, q in enumerate(plugs) if np.allclose(q[0], socket('flap_valve')[0][0]))
 plugs[fv] = (plugs[fv][0] + V(0, 0, .0030), plugs[fv][1], .014, .009, .0115)                          # a flat one: a vacuum hose passes right in front of it
@@ -968,8 +1006,8 @@ hseat = [V(*p) + V(*d) / np.linalg.norm(d) * L * .62 + V(0, 0, t / 2) for p, d, 
 s1, s2 = strap((.2441, .1298, .7678), unit((-.0375, -.0567, -.0137)), .0078, (1, -.66, 0), .013), strap((-.728, .235, .722), (0, 1, 0), .0070, (1, 0, 0), .013)
 bx = rot('z', 30)
 Q('harness_engine', 'Engine wiring harness', [(U(run), 'loom'), (U(lm), 'loom'), (U(tape_), 'black'), (U(rbox((-.350, -.034, .645), (.026, .030, .016), .003, 6), rbox((-.352, -.024, .628), (.022, .010, .020), .0025, 6), rbox((-.352, -.044, .628), (.022, .010, .020), .0025, 6), box((-.3645, -.034, .648), (.0030, .012, .014)), rbox((-.350, -.034, .6535), (.0290, .0330, .0045), .0015, 6)).translate([0, SLIP, 0]), 'orange'),
-  (U(pg, rbox((-.206, .487, .742), (.050, .032, .022), .004, 6, R=bx), rbox((-.206, .487, .7535), (.046, .028, .0040), .0015, 6, R=bx), [box(V(-.206, .487, .742) + bx @ V(x, -.0165, 0), (.008, .0024, .014), bx) for x in (-.014, .014)]), 'plastic'), (U(s1[0], s2[0], charge), 'steel')], (-.10, 0, 1.30), src='est',
-  fn='Connects the engine computer to every sensor, coil and injector.', note='The orange plug under the engine cover and the thin sleeve beside it are traced from the photo, the sleeve as far as the radiator. The plugs sit on the sockets of the engine from the bench; the way of the wires between them is estimated.', seats={0: hseat + [V(-.206, .487, .7555), V(-.350, -.034 + SLIP, .6558)], 1: [s1[1], s2[1]]})
+  (U(pg, rbox((-.206, .487, .742), (.050, .032, .022), .004, 6, R=bx), rbox((-.206, .487, .7535), (.046, .028, .0040), .0015, 6, R=bx), [box(V(-.206, .487, .742) + bx @ V(x, -.0165, 0), (.008, .0024, .014), bx) for x in (-.014, .014)]), 'plastic'), (U(s1[0], s2[0], charge), 'steel'), *[(U(v), m) for m, v in cw.items() if v]], (-.10, 0, 1.30), src='est',
+  fn='Connects the engine computer to every sensor, coil and injector.', note='The orange plug under the engine cover and the thin sleeve beside it are traced from the photo, the sleeve as far as the radiator. The plugs sit on the sockets of the engine from the bench; the way of the wires between them is estimated. The single wires at the plugs have the colors and the pin order of the wiring sheets; which side pin 1 is on is not checked.', seats={0: hseat + [V(-.206, .487, .7555), V(-.350, -.034 + SLIP, .6558)], 1: [s1[1], s2[1]]})
 fl, fm, ft, fp, fs_ = [], [], [], [], []
 body_runs = []                                                         # the same ways as bare lines, for wires.py
 for s in (-1, 1):

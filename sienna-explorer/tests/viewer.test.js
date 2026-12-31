@@ -527,6 +527,75 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     ok(!errs.length, 'fuses: no errors in the console', errs.join(' | '));
     await p.context().close();
   }
+  if (!only || only === 'live') {
+    const { p, errs, run } = await open({ viewport: { width: 1200, height: 760 } });
+    await p.click('#tab-care');
+    ok(await p.locator('#circuits .list button').count() === 6, 'six circuits on the first page of Care');
+    await p.locator('#circuits').getByRole('button', { name: /Radiator fans/ }).click();
+    await p.waitForSelector('#livetitle');
+    const D = await p.evaluate(() => { const L = sienna.live, C = L.data.circuits, van = sienna.van, box = van.box([...van.parts.keys()]).expandByScalar(.02), out = [], doors = [];
+      for (const [k, c] of Object.entries(C)) for (const e of c.e) if (e.slot && L.door(e.slot)?.textContent !== `Watch the circuit: ${c.name.replace(/^[A-Z](?!\/)/, x => x.toLowerCase())}`) doors.push(e.slot);
+      for (const w of L.wires) for (const q of w.P) if (!box.containsPoint(q)) out.push(w.id);
+      return { doors, out, drawn: L.wires.length, due: C.fans.w.filter(w => w.p).length, pins: document.querySelectorAll('.net .pin').length, named: Object.values(C.fans.n).filter(q => q[2]).length }; });
+    ok(!D.doors.length && !D.out.length && D.drawn === D.due && D.drawn > 15 && D.pins === D.named, 'every relay leads to its circuit, the wires stay inside the van, and every pin can be tapped', JSON.stringify(D));
+    // by hand: warm up the coolant, and the fans turn, in the van and on the drawing
+    const turned = () => p.evaluate(() => ['fan_l', 'fan_r'].map(i => sienna.van.parts.get(i).group.quaternion.x));
+    const rest = await turned();
+    await p.locator('#live-temp').fill('96'); await run(1);
+    const slow = await turned();
+    ok(/^Slow/.test(await p.textContent('#livetell')) && slow.every((x, i) => Math.abs(x - rest[i]) > .01), 'at 96 °C both fans run slowly', `${rest} ${slow}`);
+    await p.locator('.net [data-p=f33]').click();
+    ok(/6\.\d V/.test(await p.textContent('#livemeter')) && /pin 3\..*white with a red stripe/.test(await p.textContent('#livemeter')), 'the meter reads the pin and names its wire', await p.textContent('#livemeter'));
+    await p.locator('.net [data-p=f13]').focus(); await p.keyboard.press('Enter');
+    ok(await p.evaluate(() => sienna.live.probe === 'f13'), 'the meter works from the keyboard as well');
+    await p.locator('#live-temp').fill('100');
+    ok(/^Fast/.test(await p.textContent('#livetell')), 'at 100 °C they run fast');
+    await p.locator('[data-k=key][data-i="0"]').click();
+    ok(/^Key off/.test(await p.textContent('#livetell')) && await p.evaluate(() => sienna.live.wires.every(w => !w.v)), 'key off: no current anywhere');
+    await p.locator('[data-k=key][data-i="1"]').click();
+    // in traffic the fans hold the temperature by themselves
+    await p.locator('[data-k=idle]').click(); await run(30);
+    const hot = await p.evaluate(() => sienna.live.c.temp); await p.locator('[data-k=idle]').click();
+    ok(hot > 80 && hot < 100, 'idling in traffic the fans keep the coolant between 83 and 98 °C', String(hot));
+    // break something
+    await p.locator('#live-temp').fill('30');
+    await p.locator('#livefaults [data-f=plug]').click();
+    ok(/^Fast/.test(await p.textContent('#livetell')) && await p.locator('#livetable .list button').count() > 1 && await p.locator('#livefaults [data-f=plug]').getAttribute('aria-pressed') === 'true', 'plug off the temperature switch: fast when cold, and the meter shows where');
+    await p.getByRole('button', { name: 'Hide a fault from me' }).click();
+    const q = await p.evaluate(() => ({ id: sienna.live.quiz.f.id, other: sienna.live.C.f.find(f => f !== sienna.live.quiz.f).id, tells: !!document.querySelector('.net .dead') }));
+    await p.locator(`#livequiz [data-f=${q.other}]`).click();
+    ok(!q.tells && /^Not that/.test(await p.textContent('#livequiz [role=status]')) && await p.locator(`#livequiz [data-f=${q.other}]`).isDisabled(), 'a hidden fault does not show, and a wrong guess is ruled out');
+    await p.locator(`#livequiz [data-f=${q.id}]`).click();
+    ok(/^Right\./.test(await p.textContent('#livefaults [role=status]')), 'the right guess is praised');
+    // the enlarged drawing is the same drawing
+    await p.click('#livesize');
+    const big = await p.locator('#livebig .net').boundingBox();
+    ok(big.width > 380 && await p.locator('.net').count() === 1 && await p.evaluate(() => { const a = document.querySelector('#livebig').getBoundingClientRect(), b = document.querySelector('#panel').getBoundingClientRect(); return a.right <= b.left + 1; }), 'enlarged, the diagram stands beside the panel', JSON.stringify(big));
+    await p.locator('#livebig .btn').click();
+    // all six draw and settle, and the empty battery rattles
+    for (const k of ['pump', 'start', 'charge', 'ac', 'spark']) {
+      await p.evaluate(k => sienna.live.open(k), k); await run(.5);
+      ok(await p.evaluate(() => { const L = sienna.live; return L.S.settled && L.wires.length > 3 && document.querySelectorAll('.net path').length > 30 && [...document.querySelectorAll('.net path')].every(q => !/NaN|undefined/.test(q.getAttribute('d'))); }), `${k}: draws and comes to rest`);
+    }
+    const R = await p.evaluate(() => { const L = sienna.live; L.open('start'); L.hit(L.C.f.find(f => f.id === 'bat')); L.set('key', 2); let n = 0, was = L.S.on.sol; for (let i = 0; i < 60; i++) { L.step(.033); if (L.S.on.sol !== was) { n++; was = L.S.on.sol; } } return { n, text: document.querySelector('#livetell').textContent }; });
+    ok(R.n > 6 && /^Rattling/.test(R.text), 'an empty battery makes the starter rattle', JSON.stringify(R));
+    // two turns of the crankshaft: six sparks in the firing order, each with an answer; without coil 3 one answer is missing
+    const Z = await p.evaluate(() => { const L = sienna.live, go = f => { L.open('spark'); if (f) L.hit(L.C.f.find(q => q.id === f)); L.ang = 0; const s = [], a = []; let was = 0; for (let i = 0; i < 460; i++) { L.step(.025); const n = L.c.ans; if (n && n !== was) { if (L.S.on[`coil_${n}*`]) s.push(n); if (L.volts('ef') < 1) a.push(n); } was = n; } return [s.join(''), a.join('')]; }; return { good: go(), three: go('coil3'), igf: go('igf'), crank: go('crank'), text: document.querySelector('#livetell').textContent, scope: document.querySelectorAll('#livescope path').length }; });
+    ok(Z.good.join() === '123456,123456' && Z.three.join() === '12456,12456' && Z.igf.join() === '123456,' && Z.crank.join() === ',' && /No call, no spark/.test(Z.text) && Z.scope === 9, 'six sparks in the firing order, and each fault takes away what it should', JSON.stringify(Z));
+    // away and back
+    await p.click('#tab-van');
+    ok(await p.evaluate(() => { const L = sienna.live, v = sienna.van; return !L.at && !L.group && !v.turns && !v.xray && !document.querySelector('.net') && [...v.parts.values()].every(q => v.stateOf(q) === 'solid'); }), 'leaving Care clears the wires and the glass van');
+    await p.evaluate(async () => { sienna.ui.open('care'); await sienna.fuses.load(); sienna.fuses.open({ r: 'side:8' }); });
+    await p.getByRole('button', { name: 'Watch the circuit: radiator fans' }).click();
+    ok(await p.evaluate(() => sienna.live.at === 'fans'), 'the card of a relay leads to its circuit');
+    ok(!errs.length, 'no errors with the live circuits', errs.join(' | ').slice(0, 300));
+    await p.context().close();
+    const f = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    await f.p.evaluate(async () => { sienna.ui.open('care'); await sienna.live.load(); sienna.live.open('fans'); });
+    const w = await f.p.evaluate(() => { const a = document.querySelector('.netbox .net').getBoundingClientRect(), s = a.width / 344; sienna.live.enlarge(); const b = document.querySelector('#livebig').getBoundingClientRect(); return { a: a.width, tap: 20 * s, side: document.documentElement.scrollWidth, b: [b.left, b.right, b.top, b.bottom] }; });
+    ok(w.a > 300 && w.side <= 390 && w.b[0] >= 0 && w.b[1] <= 390 && w.b[2] >= 0 && w.b[3] <= 844 && !f.errs.length, 'on a phone the diagram fits, small and enlarged', JSON.stringify(w));
+    await f.p.context().close();
+  }
   if (!only || only === 'film') {
     const { p, errs, run } = await open({ viewport: { width: 1200, height: 760 }, acceptDownloads: true });
     // a van with something open, lifted and off has to come back exactly like that

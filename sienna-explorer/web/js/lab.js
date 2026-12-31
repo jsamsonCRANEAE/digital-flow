@@ -102,7 +102,7 @@ gl_FragColor.rgb*=1.+.030*(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*
     this.ghost = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, uniforms: { c: { value: new THREE.Color(.62, .80, .94) } },
       vertexShader: 'varying vec3 n,v;void main(){mat4 m=modelViewMatrix;\n#ifdef USE_INSTANCING\nm=m*instanceMatrix;\n#endif\nvec4 p=m*vec4(position,1.);n=mat3(m)*normal;v=-p.xyz;gl_Position=projectionMatrix*p;}',
-      fragmentShader: 'varying vec3 n,v;uniform vec3 c;void main(){float f=1.-abs(dot(normalize(n),normalize(v)));gl_FragColor=vec4(c,.05+.50*pow(f,2.6));}'
+      fragmentShader: 'varying vec3 n,v;uniform vec3 c;void main(){float f=1.-abs(dot(normalize(n),normalize(v)));gl_FragColor=vec4(c,.05+.50*pow(f,2.6));\n#include <colorspace_fragment>\n}'
     });
     this.shell = new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 });
     this.rig = new Rig(this);

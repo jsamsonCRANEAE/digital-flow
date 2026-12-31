@@ -1845,7 +1845,7 @@
      "3",
      "RED/BLU",
      "in",
-     "fuse 22 HEATER, through the pressure switch"
+     "fuse 22 HEATER, with the key on"
     ],
     [
      "4",
@@ -1857,7 +1857,7 @@
      "1",
      "RED/BLU",
      "coil",
-     "fuse 22 HEATER, through the pressure switch"
+     "fuse 22 HEATER, with the key on"
     ],
     [
      "2",

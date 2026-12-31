@@ -79,7 +79,9 @@ float wave(float s){float p=fract((at-s)*dir/gap);return even>.5?smoothstep(.0,.
 void main(){s=uv.x*L;gl_Position=projectionMatrix*modelViewMatrix*vec4(position+normal*r*(.34+.66*wave(s)),1.);}`,
   fragmentShader: `varying float s;uniform float L,at,gap,dir,even,fade,k;uniform vec3 c;
 float wave(float s){float p=fract((at-s)*dir/gap);return even>.5?smoothstep(.0,.16,p)*smoothstep(.52,.36,p):smoothstep(.0,.07,p)*exp(-3.6*p);}
-void main(){float w=wave(s),e=clamp(min(s,L-s)/fade,0.,1.);gl_FragColor=vec4(mix(c*1.25,vec3(1.),.35*w*w),k*e*(.20+.80*w));}`
+void main(){float w=wave(s),e=clamp(min(s,L-s)/fade,0.,1.);gl_FragColor=vec4(mix(c*1.25,vec3(1.),.35*w*w),k*e*(.20+.80*w));
+#include <colorspace_fragment>
+}`
 };
 // The way of a stream, with its corners rounded off
 class Way extends THREE.Curve {

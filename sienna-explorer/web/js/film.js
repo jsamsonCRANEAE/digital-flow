@@ -57,7 +57,7 @@ export class Film {
     if (shop.task) return app.ui.toast('Wait until the wrench is done, or stop it first.');
     this.busy = true;
     try {
-      await Promise.all([care.load(), new Promise(r => { if (care.numbers(r)) r(); }), ...['600 40px "Barlow Semi Condensed"', '500 20px Barlow', '400 20px Barlow'].map(f => document.fonts.load(f))]);
+      await Promise.all([what === 'reel' ? app.live.load() : null, care.load(), new Promise(r => { if (care.numbers(r)) r(); }), ...['600 40px "Barlow Semi Condensed"', '500 20px Barlow', '400 20px Barlow'].map(f => document.fonts.load(f))]);
     } catch { this.busy = false; return app.ui.toast('The film did not load. Check your connection.'); }
     this.busy = false;
     if (app.trace.on) app.ui.rays(false);
@@ -107,6 +107,7 @@ export class Film {
     k.fx.forEach((f, i) => { f.u = k.u[i]; });
     Object.assign(shop, { taken: k.taken, pull: k.pull, on: k.on });
     app.solo = k.solo;
+    app.live.reel(null);
     care.lines.visible = true;
     if (k.code) care.draw(k.code); else care.lines.clear();
     app.camera.position.copy(k.cam[0]);
@@ -189,6 +190,7 @@ export class Film {
         if (m.geometry.type === 'TubeGeometry') m.geometry.setDrawRange(0, Math.round(n * k / 36) * 36);
       }
     }
+    app.live.reel(s.live?.k ?? null, s.live?.plan, q);
     van.apply();
     // the camera, on its rail
     const c = s.cam, k = c.hold ? 0 : c.ease ? ease(span(q, c.ease[0], c.ease[1])) : q / s.d, at = c.path(k), p = at.p, a = at.a;

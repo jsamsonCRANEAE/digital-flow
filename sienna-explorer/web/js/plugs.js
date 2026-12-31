@@ -1,7 +1,7 @@
 // Plugs: which wire sits in which pin of a sensor's plug, its color, and where it ends. Facts from wiring sheets for this engine and generation, kept in data/wiring.json
 import { h, backTo } from './ui.js';
 
-const PAINT = { BLK: '#1d1f21', BLU: '#2f62c9', BRN: '#7a4a24', GRN: '#2f8f4a', GRY: '#8f979d', LTGRN: '#8ed16a', ORG: '#ee8424', PNK: '#ef9ab8', RED: '#cf2b2b', VIO: '#7b4bb0', WHT: '#f7f7f4', YEL: '#f2cf2a' };
+export const PAINT = { BLK: '#1d1f21', BLU: '#2f62c9', BRN: '#7a4a24', GRN: '#2f8f4a', GRY: '#8f979d', LTGRN: '#8ed16a', ORG: '#ee8424', PNK: '#ef9ab8', RED: '#cf2b2b', VIO: '#7b4bb0', WHT: '#f7f7f4', YEL: '#f2cf2a' };
 const LIVE = new Set(['IG2', 'EFI', 'AFR', 'GAUGE', 'IGN', 'BATT', 'STOP', 'ALTS']);                   // ends that carry battery voltage with the key on
 
 export class Plugs {

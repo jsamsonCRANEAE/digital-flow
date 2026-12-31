@@ -49,7 +49,7 @@ export class Van {
     this.ghost = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { c: { value: new THREE.Color(.55, .78, .95) }, k: { value: 1 } },
       vertexShader: 'varying vec3 n,v;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-p.xyz;gl_Position=projectionMatrix*p;}',
-      fragmentShader: 'varying vec3 n,v;uniform vec3 c;uniform float k;void main(){float f=1.-abs(dot(normalize(n),normalize(v)));gl_FragColor=vec4(c,(.008+.20*pow(f,2.6))*k*smoothstep(.15,2.2,length(v)));}'
+      fragmentShader: 'varying vec3 n,v;uniform vec3 c;uniform float k;void main(){float f=1.-abs(dot(normalize(n),normalize(v)));gl_FragColor=vec4(c,(.008+.20*pow(f,2.6))*k*smoothstep(.15,2.2,length(v)));\n#include <colorspace_fragment>\n}'
     });
     this.truthMats = Object.fromEntries(Object.entries(SRC_COL).map(([k, c]) => [k, new THREE.MeshStandardMaterial({ color: c, roughness: .55 })]));
     this.hot = new Map();
@@ -175,6 +175,7 @@ export class Van {
       const pos = p.org.clone(), q = new Q();
       const t = p.tag;
       if (t && t.anim) this.animate(p, t, pos, q, Y);
+      if (this.turns?.[p.id] !== undefined) q.setFromAxisAngle(new V3(1, 0, 0), this.turns[p.id]);                  // a fan of a live circuit
       if (t === 'prop') q.slerp(this.propQ, ease(s.hood));
       if (p.hinge) {
         const h = H[p.hinge];

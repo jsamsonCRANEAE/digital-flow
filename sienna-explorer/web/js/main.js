@@ -11,6 +11,7 @@ import { Factory } from './factory.js';
 import { Care } from './care.js';
 import { Fuses } from './fuses.js';
 import { Plugs } from './plugs.js';
+import { Live } from './live.js';
 import { Film } from './film.js';
 import { STORIES, VIEWS } from './stories.js';
 import SIZES from './sizes.js';
@@ -92,6 +93,7 @@ async function boot() {
   app.care = new Care(app);
   app.fuses = new Fuses(app);
   app.plugs = new Plugs(app);
+  app.live = new Live(app);
   const trace = app.trace = new Trace(app);
   app.stage = look.stage;
   const lab = app.lab = new Lab(app), factory = app.factory = new Factory(app);
@@ -331,6 +333,7 @@ async function boot() {
     if (film.on) { film.frame(now); return; }
     if (factory.on) { factory.frame(dt); return; }
     if (lab.on) { lab.frame(dt); return; }
+    if (app.live.step(dt)) dirty = Math.max(dirty, 2);
     const work = shop.step(dt), a = van.step(dt), b = mover.step(dt);
     if (work || a || b) shop.place();
     if (app.after) app.after();

@@ -1102,12 +1102,13 @@ throttle_cables
 0 | Cables | One from the pedal, one from the cruise control.
 
 harness_engine
-2 | Plugs | One for every sensor and valve on the engine.
-4 | Clips and ducts | Keep the wires off hot and moving parts.
+4 | Plugs | One for every sensor and valve on the engine.
+6,7,8,9,10,11,12,13 | Single wires at the plugs | In the colors and the pin order of the wiring sheets. A stripe tells apart two wires of the same color.
+5 | Clips and a cable eye | Steel clips hold the bundle. The eye sits on the alternator.
 3 | Orange connector | Seen in the photo.
-5 | Ground lugs | Screwed to the engine.
-1 | Tape and sleeves | Hold the bundle together.
-0 | Wires | Drawn as bundles.
+2 | Tape | Where a branch leaves the bundle.
+1 | Split sleeves | Shield the bundle where it could chafe.
+0 | Bundles | Wires wrapped together.
 
 harness_body
 2 | Tape | Holds the bundles.
