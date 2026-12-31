@@ -518,6 +518,9 @@ const ok = (c, name, extra = '') => { n++; if (!c) bad++; console.log(`${c ? 'pa
     ok(/Ignition coil 1.*blue with a red stripe.*Injector 1/.test(pl.code), 'misfire on 1 shows coil and injector with their colors', pl.code.slice(0, 200));
     if (process.env.SHOT) { await p.evaluate(() => sienna.plugs.open({ k: 'air_meter' })); await run(2); await p.screenshot({ path: process.env.SHOT + '_plug.png' }); await p.evaluate(() => sienna.plugs.open(null)); }
     await p.evaluate(() => sienna.fuses.open({ n: 42 }));
+    await p.evaluate(() => sienna.fuses.open({ r: 'side:0' }));
+    ok(/Empty slot/.test(await p.textContent('#body')) && !/Its pins|Fuses to check/.test(await p.textContent('#body')) && await p.evaluate(() => sienna.fuses.switching(['fans']).every(r => !r.empty) && sienna.fuses.data.boxes.side.names.filter(r => r.empty).length === 2), 'the two relays of the towing package are not in this van');
+    await p.evaluate(() => sienna.fuses.open({ n: 42 }));
     ok(/With it the slot holds 40 A, without it 30 A/.test(await p.textContent('#body')), 'a slot that depends on the towing package says so');
     await p.click('#tab-van'); await run(.5);
     ok(await p.evaluate(() => !sienna.fuses.at && !sienna.fuses.spot.children.length && sienna.van.get('hood').state === 'solid' && sienna.van.get('fuse_lid_2').state === 'solid'), 'leaving the tab puts the lid back and switches the light off');

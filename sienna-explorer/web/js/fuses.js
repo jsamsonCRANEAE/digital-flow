@@ -40,7 +40,7 @@ export class Fuses {
   // Relays: those on the board of a box, and for the one behind the dash the four on its back. id: box and place in its list
   relays(box) { return [...this.data.boxes[box].names.map((n, i) => ({ ...n, id: `${box}:${i}`, box })), ...(box === 'dash' ? this.data.back.map((n, i) => ({ ...n, id: `back:${i}`, box, back: true })) : box === 'side' ? this.data.apart.map((n, i) => ({ ...n, id: `apart:${i}`, box })) : [])]; }
   relay(id) { return this.relays({ back: 'dash', apart: 'side' }[id.split(':')[0]] ?? id.split(':')[0]).find(r => r.id === id); }
-  switching(circuits) { return Object.keys(this.data.boxes).flatMap(k => this.relays(k)).filter(r => r.c?.some(c => circuits.includes(c))); }
+  switching(circuits) { return Object.keys(this.data.boxes).flatMap(k => this.relays(k)).filter(r => !r.empty && r.c?.some(c => circuits.includes(c))); }
   // The fuses that explain what is dead. One that would also kill something that still works is out; one that would only touch it moves down.
   suspects(marks = this.marks) {
     const dead = [...marks].filter(q => q[1] === 'dead').map(q => q[0]), fine = [...marks].filter(q => q[1] === 'ok').map(q => q[0]);
@@ -190,13 +190,13 @@ export class Fuses {
   relayRow(r) { return h('button', { type: 'button', onclick: () => this.open({ r: r.id }) }, h('span', { class: 'frow' }, h('i', { class: 'fchip', style: `background:${CASE[r.look] ?? '#7b8288'}` }), r.name), h('small', {}, r.back ? 'on the back' : r.part ? 'in a box of its own' : r.look ?? '')); }
   relayCard(r) {
     if (!this.app.plugs.data) this.app.plugs.load().then(() => { if (this.at?.r === r.id) this.app.ui.draw(); }, () => {});
-    const { data } = this, b = data.boxes[r.box], real = !/^(Noise|Plug|Block)/.test(r.name), feeds = real ? [...new Set((r.c ?? []).flatMap(c => this.feeders(c)))].filter(f => f.only !== 'the towing package') : [];
+    const { data } = this, b = data.boxes[r.box], real = !/^(Noise|Plug|Block)/.test(r.name) && !r.empty, feeds = real ? [...new Set((r.c ?? []).flatMap(c => this.feeders(c)))].filter(f => f.only !== 'the towing package') : [];
     return [
-      h('div', { class: 'stack' }, backTo(b.name, () => this.open({ box: r.box })), h('p', { class: 'sub' }, real ? 'Relay' : 'Gray block'), h('h2', { id: 'fusetitle', tabindex: '-1' }, r.name), h('p', {}, r.say)),
-      h('dl', {}, r.look ? [h('dt', {}, 'Looks like'), h('dd', { class: 'frow' }, h('i', { class: 'fchip', style: `background:${CASE[r.look]}` }), `Square block, ${r.look}`)] : null, h('dt', {}, 'Where'), h('dd', {}, r.back ? 'On the back of the junction block, toward the engine. The block has to come out.' : r.where ?? b.where), h('dt', {}, 'How sure'), h('dd', {}, SURE[r.sure]),
+      h('div', { class: 'stack' }, backTo(b.name, () => this.open({ box: r.box })), h('p', { class: 'sub' }, r.empty ? 'Empty slot' : real ? 'Relay' : 'Gray block'), h('h2', { id: 'fusetitle', tabindex: '-1' }, r.name), h('p', {}, r.say)),
+      h('dl', {}, r.look && !r.empty ? [h('dt', {}, 'Looks like'), h('dd', { class: 'frow' }, h('i', { class: 'fchip', style: `background:${CASE[r.look]}` }), `Square block, ${r.look}`)] : null, h('dt', {}, 'Where'), h('dd', {}, r.back ? 'On the back of the junction block, toward the engine. The block has to come out.' : r.where ?? b.where), h('dt', {}, 'How sure'), h('dd', {}, SURE[r.sure]),
         r.num ? [h('dt', {}, 'Toyota number'), h('dd', {}, r.num)] : null),
       this.app.live.door(r.id),
-      this.app.plugs.relay(r.id),
+      r.empty ? null : this.app.plugs.relay(r.id),
       r.num === data.same.num ? h('p', {}, `Toyota uses this same relay for many things: ${data.same.uses}. That gives you a free test. Ignition off, swap two of them. If the fault moves with the relay, the relay is bad.`) : null,
       feeds.length ? h('div', {}, h('h3', {}, 'Fuses to check first'), h('div', { class: 'list' }, feeds.slice(0, 6).map(f => this.row(f)))) : null,
       real ? h('p', {}, 'A relay is a switch worked by a coil: a thin wire from your switch wakes it, and it closes the thick wire to the thing itself. Most click when they work. Put a finger on it while somebody works the switch.') : null,
@@ -223,7 +223,7 @@ export class Fuses {
       const c = this.color(f), lies = f.lies, [a, d] = f.size ?? (k === 'ac' ? [130, 60] : lies ? k === 'dash' ? [128, 52] : [84, 40] : [40, 84]), t = Math.min(d * .72, a * (f.n > 9 ? .74 : 1), 46);
       return `<g data-n="${f.n}" role="button" tabindex="0" aria-label="${esc(`${f.n}, ${f.name}, ${f.amps} ampere`)}"${on === f.n ? ' class="on"' : ''}>${rect(...f.at, a + 8, d + 8, 8, 'class="hit"')}${rect(...f.at, a, d, 7, `fill="${c ? PAINT[c] : '#6d747a'}"`)}<text x="${f.at[0]}" y="${f.at[1]}" font-size="${t}" fill="${!c || DARK.has(c) ? '#fff' : '#1c1f22'}">${f.n}</text></g>`;
     };
-    return `<svg viewBox="${x0} ${y0} ${w} ${hh}" role="group" aria-label="${esc(b.name)}"><polygon class="case" points="${b.outline.map(p => p.join()).join(' ')}"/>${b.relays.map(([x, y, a, c], i) => { const r = b.names[i]; return `<g data-r="${k}:${i}" role="button" tabindex="0" aria-label="${esc(r.name + (/^(Noise|Plug|Block)/.test(r.name) ? '' : ' relay'))}">${rect(x, y, a + 8, c + 8, 11, 'class="hit"')}${rect(x, y, a, c, 9, `class="relay" style="fill:${CASE[r.look] ?? '#7b8288'}"`)}${r.r ? `<text x="${x}" y="${y}" font-size="${Math.min(44, a * 1.55 / Math.max(2, r.r.length)).toFixed(1)}" fill="${r.look === 'pale green' || r.look === 'gray' ? '#1c1f22' : '#fff'}">${r.r}</text>` : ''}</g>`; }).join('')}${b.blank.map(([x, y]) => rect(x, y, k === 'dash' ? 128 : 40, k === 'dash' ? 52 : 84, 7, 'class="blank"')).join('')}${this.in(k).map(fuse).join('')}</svg>`;
+    return `<svg viewBox="${x0} ${y0} ${w} ${hh}" role="group" aria-label="${esc(b.name)}"><polygon class="case" points="${b.outline.map(p => p.join()).join(' ')}"/>${b.relays.map(([x, y, a, c], i) => { const r = b.names[i]; return `<g data-r="${k}:${i}" role="button" tabindex="0" aria-label="${esc(r.name + (/^(Noise|Plug|Block)/.test(r.name) ? '' : ' relay') + (r.empty ? ', empty' : ''))}">${rect(x, y, a + 8, c + 8, 11, 'class="hit"')}${rect(x, y, a, c, 9, r.empty ? 'class="blank"' : `class="relay" style="fill:${CASE[r.look] ?? '#7b8288'}"`)}${r.r ? `<text x="${x}" y="${y}" font-size="${Math.min(44, a * 1.55 / Math.max(2, r.r.length)).toFixed(1)}" fill="${r.empty ? '#9aa1a6' : r.look === 'pale green' || r.look === 'gray' ? '#1c1f22' : '#fff'}">${r.r}</text>` : ''}</g>`; }).join('')}${b.blank.map(([x, y]) => rect(x, y, k === 'dash' ? 128 : 40, k === 'dash' ? 52 : 84, 7, 'class="blank"')).join('')}${this.in(k).map(fuse).join('')}</svg>`;
   }
 
   card(f) {

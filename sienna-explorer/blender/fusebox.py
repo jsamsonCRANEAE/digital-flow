@@ -80,8 +80,12 @@ def fill(B, h=.0225, board=.0030, clip=None, cream=None):
             out += [(U([q[0] for q in by[c]]), PAINT[c], c), (U([q[1] for q in by[c]]), 'steel', 'prongs')]
     if slow:
         out += [(U([q[0] for q in slow]), 'plastic', 'slow'), (U([q[1] for q in slow]), 'lens', 'window')]
-    hue = {}
+    hue, bare = {}, []
     for (x, y, w, d), n in zip(B.relays, B.spec['names']):
+        if n.get('empty'):                                                  # a socket without a relay
+            w, d = w * k[0], d * k[1]
+            bare.append(B.put(rbox((0, 0, .0020), (w, d, .0044), .0008, 4) - box((0, 0, .0030), (w - .0034, d - .0034, .0046)) - U([box((0, 0, 0), (.0072, .0018, .02)), box((0, -d * .26, 0), (.0072, .0018, .02)), box((-w * .26, d * .20, 0), (.0018, .0072, .02)), box((w * .26, d * .20, 0), (.0018, .0072, .02))]), x, y))
+            continue
         hue.setdefault(n.get('look', 'gray'), []).append(B.put(relay(w * k[0] - .0014, d * k[1] - .0014, tall(B, w, d, h)), x, y))
     out += [(U(hue[c]), m, 'relay') for c, m in LOOK.items() if c in hue]
     o = np.array(B.spec['outline'], float)
@@ -96,6 +100,8 @@ def fill(B, h=.0225, board=.0030, clip=None, cream=None):
     else:
         b = place(outline(q, .0010).extrude(board).translate([0, 0, -board - .0002]), B.o, B.turn())
     b = b if clip is None else b ^ clip
+    if bare:
+        b = U(b, *bare)
     more = []
     if cream:
         zone = place(box((0, -(sum(cream) / 2 - B.z0[1]) * k[1], 0), (2, abs(cream[1] - cream[0]) * k[1], .2)), B.o, B.turn())

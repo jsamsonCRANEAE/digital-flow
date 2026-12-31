@@ -28,7 +28,7 @@ CIRCUITS = {}
 CIRCUITS['fans'] = dict(
     name='Radiator fans', size=(344, 546), src=[FANS, TEST], parts=['fan_l', 'fan_r', 'thermostat'], cam=dict(on=['fan_l', 'fan_r', 'fuse_box_2', 'thermostat'], fit=1.05, dir=(.62, .55, .95)),
     say='Two fans, two speeds, three relays. Slow: the fans stand in a row and share the voltage. Fast: each gets all of it.',
-    doubt='For vans without the towing package. Where the two temperature switches and the grounds sit exactly is our estimate.',
+    doubt='For vans without the towing package, like yours. Where the two temperature switches and the grounds sit exactly is our estimate.',
     ctl=[KEY, dict(k='temp', name='Coolant', min=20, max=110, v=80, unit='°C', f=True), dict(k='ac', name='A/C', opts=['Off', 'On'], v=0), dict(k='idle', name='Let it idle in traffic', toggle=True, v=0)],
     n=dict(a22=(30, 34, 'Fuse 22, feed side', 'fuse:22'), b22=(30, 58, 'Fuse 22, far side', 'fuse:22'), bx=(30, 88, 'Long box, where the feed from fuse 22 comes in', 'slot:side:5'), c2=(30, 110, 'Long box, the way out to the fan relays', 'slot:side:5'),
            a52=(214, 34, 'Fuse 52, feed side', 'fuse:52'), b52=(214, 58, 'Fuse 52, far side', 'fuse:52'),
@@ -138,7 +138,7 @@ CIRCUITS['charge'] = dict(
 CIRCUITS['ac'] = dict(
     name='A/C compressor clutch', size=(344, 436), src=[AC], parts=['ac_compressor', 'rear_box', 'ecu', 'ac_receiver'], cam=dict(on=['ac_compressor', 'rear_box', 'ecu', 'ac_receiver'], fit=1.1, dir=(-.70, .85, .75)),
     say='The compressor turns only while its clutch gets current. The button on the dash only asks. The engine computer decides, and the pressure in the A/C lines has a say too.',
-    doubt='From the sheet for automatic air conditioning. With the manual controls the wires at the dash differ.',
+    doubt='From the sheet for automatic air conditioning. A CE has the manual controls, so the wires at the dash differ.',
     ctl=[RUN | dict(v=2), dict(k='ac', name='A/C', opts=['Off', 'On'], v=1), dict(k='gas', name='Refrigerant', opts=['Too low', 'Right', 'Too high'], v=1)],
     n=dict(a22=(70, 34, 'Fuse 22, feed side', None), b22=(70, 58, 'Fuse 22, far side', 'fuse:22'), c3=(70, 110, 'Clutch relay, pin 3', 'slot:apart:0'), c4=(78, 160, 'Clutch relay, pin 4', 'slot:apart:0'), c1=(134, 110, 'Clutch relay, pin 1', 'slot:apart:0'), c2=(134, 160, 'Clutch relay, pin 2', 'slot:apart:0'),
            k1=(78, 214, 'Clutch of the compressor', 'wire:compressor'), k2=(78, 242, None, None),

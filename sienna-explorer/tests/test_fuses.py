@@ -72,6 +72,9 @@ for k, b in W['boxes'].items():
         q = np.concatenate([np.asarray(m[0], float) for m in M[D['boxes'][k]['fuses']]['meshes'] if LOOK[r.get('look', 'gray')] in [x for x in m if isinstance(x, str)]] or [np.zeros((0, 3))])
         u = (q - r['p']) @ np.array(r['a']).T
         u = u[(abs(u) < np.array(r['s']) / 2 + .0012).all(1)]
+        if r.get('empty'):
+            say(not (u[:, 2] > 0).any(), f'relay {r["name"]} ({k}): the slot should be empty')                 # its socket stays, no body above it
+            continue
         say(len(u) > 7 and np.abs((u.max(0) + u.min(0)) / 2).max() < .0025, f'relay {r["name"]} ({k}): not where the page points')
         nr += 1
 say(len(W['back']) == 4 and all('p' in r and set(r.get('parts', [])) <= have for r in W['back']), 'the four relays on the back')
