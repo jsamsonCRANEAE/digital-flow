@@ -418,7 +418,7 @@ BB = PC + V(0, 0, .0108)
 btop = BB + bax * .0440
 cr_ = btop + bax * .0250
 K('ps_boot', 'Corrugated boot and clamp', [(clear(turn(bo_, BB, bax, 20), 'ps_reservoir'), 'rubber'), (U(turn([(.0215, 0), (.0238, 0), (.0238, .0060), (.0250, .0075), (.0250, .0335), (.0238, .0350), (.0215, .0350)], btop, bax, 30), turn([(.0245, -.0040), (.0265, -.0040), (.0265, .0040), (.0245, .0040)], cr_, bax, 30), rbox(cr_ + [0, -.0280, .0084], (.0050, .0090, .0080), .0010, 4), rbox(cr_ + [.0068, -.0280, .0084], (.0022, .0090, .0080), .0008, 4), cyl(cr_ + [-.0060, -.0285, .0084], cr_ + [.0100, -.0285, .0084], .0022, n=8)), 'alu')],
-  (.10, .60, 1.30), sys_=S_, note='Clear in the photo above the power steering cap, but neither source says what it does.', seats={0: [cr_ + [0, -.0280, .0124]]})
+  (.10, .60, 1.30), sys_=S_, fn='Most likely the drain of the cowl: it lets rain that falls through the grille below the windshield run out.', note='Clear in the photo above the power steering cap. Toyota’s drawing of the cowl of a 2002 Sienna shows a thick hose hanging from this very corner; that this boot is that hose is our reading.', seats={0: [cr_ + [0, -.0280, .0124]]})
 S0, SD_ = eport('ps_suction', (.0321, -.0098, .0235), (.8910, -.2724, .3632))      # mouth of the pump's suction pipe
 ph = ride([(-.146, .5970, .7855), (-.1455, .5715, .7870), (-.1425, .5505, .7850), (-.1425, .5355, .7750), (-.1420, .5300, .7570), (-.1405, .5330, .7350), (-.1340, .5520, .700), (-.1270, .5620, .664), (-.1080, .5630, .649), (-.03, .548, .65), (.06, .54, .6386), (.14, .505, .6002), (.2, .46, .5439), (.212, .42, .485), (.196, .3965, .454)], *[0] * 10, .2, .5, .8, 1, 1) + [S0, S0 - SD_ * .0215]
 H0, HD = eport('ps_hose_bolt')                                         # the hollow bolt that holds it there
@@ -673,7 +673,7 @@ rb1 = cast(join(splate([(-.1290, .8430), (-.1270, .8590), (-.1210, .8640), (-.06
 rb1 = U(rb1, [box((-.0950, y, .8758), (.0520, .0020, .0016)) for y in (.5120, .5280, .5440)], [snap_((-.1300, y, .8430), (-1, 0, 0), .013, .015) for y in (.5170, .5740)], [box((-.0960, .5000, .8540 + i * .0060), (.0500, .0030, .0020)) for i in range(3)])
 rcn = [conn((x, .4890, .8360), (0, 0, 1), (0, -1, 0), .017, .014, .0140, wire=.004) for x in (-.1190, -.0985)]
 RB = V(.0340, .0040, .0250)                                            # from where it was drawn to its place in the photo
-put('rear_box', 'Ribbed black box', L_, [((U(rb0, rb1) - cyl((-.0710, .4895, .8), (-.0710, .4895, .85), .0034, n=12)).translate(RB), 'plastic'), (U(ribbon([(-.0596, .5610, .8256), (-.0306, .5850, .8256)], (.64, -.77, 0), .0340, .0030), box((-.0287, .5867, .8330), (.0030, .0340, .0170), rot('z', 39.5))), 'dark_steel'), (U([c[0] for c in rcn]).translate(RB), 'black'), (U([c[1] for c in rcn]).translate(RB), 'loom')], ex=(.12, .52, 1.36), src='pho', note='Clear in the photo beside the strut tower. The owner’s manual drawing does not label it, so its contents are not identified. Its bracket is estimated.',
+put('rear_box', 'Relay box No. 8, A/C clutch relay', L_, [((U(rb0, rb1) - cyl((-.0710, .4895, .8), (-.0710, .4895, .85), .0034, n=12)).translate(RB), 'plastic'), (U(ribbon([(-.0596, .5610, .8256), (-.0306, .5850, .8256)], (.64, -.77, 0), .0340, .0030), box((-.0287, .5867, .8330), (.0030, .0340, .0170), rot('z', 39.5))), 'dark_steel'), (U([c[0] for c in rcn]).translate(RB), 'black'), (U([c[1] for c in rcn]).translate(RB), 'loom')], ex=(.12, .52, 1.36), src='pho', fn='Holds the relay that switches the clutch of the A/C compressor.', note='Clear in the engine bay photo beside the strut tower. Toyota’s drawing for the 2001 Sienna has its relay box No. 8 at this place, and the wiring sheet puts the relay of the A/C clutch in there. Its bracket is estimated.',
   seats={0: [tuple(V(-.0710, .4895, .8370) + RB)], 1: [tuple(V(x, .4890, .8500) + RB) for x in (-.1190, -.0985)]})
 
 # ---- battery ----------------------------------------------------------------------------------------------------
@@ -783,14 +783,14 @@ fe = Fw(fs[0])
 fbr = ribbon([(fe[0] + .008, fe[1] + .001, .7271 - .0013), (fe[0] - .012, fe[1] - .010, .7271 - .0013), (-.5700, -.4300, .7500), (-.6010, -.4390, .7924), (-.6320, -.4440, .7924)], (.15, -1, 0), .0220, .0026)      # strap from the front ear to the radiator support
 base_ -= ext(outline(ell(-.5340, -.4800, -.5050, -.4100, -.2740, -.3200)), .7285, .7400, 'xy')                                                  # room for the feet of the fuses
 OMF = 'Which fuse sits where, and what it feeds, is from Toyota’s 2003 owner’s manual. '
-RELAYS = 'The names of the relays are from a public list for this van, their colors from a photo of the box.'
+RELAYS = 'The names of the relays are from Toyota’s drawing of the box for the 2001 Sienna, their colors from a photo.'
 fbf = FB.fill(FB.FRONT, clip=Ft(in_(.70, .80, -.0006)))
 seen = lambda g: [(m, c) for m, c, _ in g]
 Q('fuse_box', 'Fuse and relay box, front', [(fbr, 'rust'), (Ft(base_), 'plastic'), (Ft(U([q[0] for q in pq])), 'black'), (Ft(U([q[1] for q in pq])), 'loom')], (-.44, -.46, .92), fn='Holds the fuses of the low beams, the fog lights and the brakes, close to the lamps.', note='Outline, stepped front edge and sloping end are traced from the engine bay photo. Its strap to the radiator support is estimated.', seats={0: [tuple(Fw(q)) for q in fs], 1: [tuple(Fw((x, -.247, .7510))) for x in PQX]})
 c2x = catmull(np.array([tuple(q) for q in c2], float), 10)
 notch = U([M.batch_hull([ball(q - [0, 0, h], .0062, 8) for q in w for h in (0, .03)]) for w in zip(c2x[-14:-1], c2x[-13:])], ball(c2x[-1], .0062, 8))      # the battery's cable comes in under its rim
 Q('fuse_lid', 'Lid of the front fuse box', [(Ft(lid_) - notch, 'plastic')], (-.44, -.46, 1.28), fn='Keeps water off the fuses. Two hooks hold it.', note='Traced from the engine bay photo.')
-Q('fuses', 'Fuses and relays, front box', seen(fbf), (-.44, -.46, 1.10), src='der', fn='Each fuse melts before its wire can. The relays switch what is too strong for a small switch.', note=OMF + 'That drawing is not to scale, so the size is from the engine bay photo. Two of the relays are named after the same places in the box of the 1998 to 2000 vans, their colors are from Toyota’s catalog. The third has no name yet.')
+Q('fuses', 'Fuses and relays, front box', seen(fbf), (-.44, -.46, 1.10), src='der', fn='Each fuse melts before its wire can. The relays switch what is too strong for a small switch.', note=OMF + 'That drawing is not to scale, so the size is from the engine bay photo. The names of the relays are from Toyota’s drawing of the box for the 2001 Sienna, two of their colors from its catalog.')
 
 # The long box beside the battery, along the fender. Its own directions: x to the fender, y to the rear, z up, 0 at the inner rear corner of the board. The narrow tail climbs over the strut tower.
 KS, SB = FB.SIDE.k[0], FB.SIDE

@@ -2,7 +2,7 @@
 import { h, backTo } from './ui.js';
 
 const PAINT = { BLK: '#1d1f21', BLU: '#2f62c9', BRN: '#7a4a24', GRN: '#2f8f4a', GRY: '#8f979d', LTGRN: '#8ed16a', ORG: '#ee8424', PNK: '#ef9ab8', RED: '#cf2b2b', VIO: '#7b4bb0', WHT: '#f7f7f4', YEL: '#f2cf2a' };
-const LIVE = new Set(['IG2', 'EFI', 'AFR', 'GAUGE', 'IGN', 'BATT', 'STOP']);                   // ends that carry battery voltage with the key on
+const LIVE = new Set(['IG2', 'EFI', 'AFR', 'GAUGE', 'IGN', 'BATT', 'STOP', 'ALTS']);                   // ends that carry battery voltage with the key on
 
 export class Plugs {
   constructor(app) { Object.assign(this, { app, data: null, at: null }); }
@@ -22,7 +22,7 @@ export class Plugs {
   rows(pins) { return h('ul', { class: 'pins' }, pins.map(([n, c, name, to]) => h('li', {}, h('b', { class: 'num' }, n), this.chip(c), h('span', {}, this.words(c), h('small', {}, `${name}: ${this.to(to)}`))))); }
   // One plug as it stands on a card: its wires and a test that needs only a meter
   table(k, bare) {
-    const p = this.data.plugs[k], hot = p.pins.filter(q => LIVE.has(q[3])), gnd = p.pins.find(q => /^G\d/.test(q[3]) || q[3] === 'E2');
+    const p = this.data.plugs[k], hot = p.pins.filter(q => LIVE.has(q[3])), gnd = k !== 'alternator' && p.pins.find(q => /^G\d/.test(q[3]) || q[3] === 'E2');
     return h('div', { class: 'plug' }, bare ? null : [h('h3', {}, p.name), h('p', { class: 'sub' }, `${p.pins.length === 1 ? 'One wire' : `${p.pins.length} wires`}, ${p.where}.`)], this.rows(p.pins),
       hot.length && k !== 'ecu_power' ? h('p', { class: 'sub' }, `Quick test: pull the plug, key on, engine off. Between pin ${hot[0][0]} (${this.words(hot[0][1])}) and bare metal of the engine a meter should read about 12 volts.${gnd ? ` Then between pin ${hot[0][0]} and pin ${gnd[0]}: the same, or the ground wire is open.` : ''}`) : null,
       p.doubt ? h('p', { class: 'sub' }, p.doubt) : null);
@@ -78,7 +78,7 @@ export class Plugs {
         ...Object.entries(data.ecu).map(([k, P]) => h('details', { open: k === 'E12' }, h('summary', {}, `Plug ${k} (${Object.keys(P).length} wires)`), h('ul', { class: 'pins' }, Object.entries(P).map(([n, [c, name]]) => h('li', {}, h('b', { class: 'num' }, n), this.chip(c), h('span', {}, `${this.words(c)}`, h('small', {}, `${name}${ends[`${k}-${n}`] ? `: ${ends[`${k}-${n}`].map(x => data.plugs[x].name).join(', ')}` : ''}`))))))), this.source()];
     }
     const G = {};
-    for (const [k, p] of Object.entries(data.plugs)) (G[/^coil|^inj/.test(k) ? 'Coils and injectors' : /gear|drum|speed|brake/.test(k) ? 'Gearbox, speed, brake' : /purge|close|test|vapor|pump/.test(k) ? 'Fuel and fuel vapor' : k === 'ecu_power' ? 'Engine computer' : 'Engine sensors and valves'] ??= []).push(k);
+    for (const [k, p] of Object.entries(data.plugs)) (G[/^coil|^inj/.test(k) ? 'Coils and injectors' : k === 'alternator' ? 'Alternator' : /gear|drum|speed|brake|abs/.test(k) ? 'Gearbox, speed, brakes' : /purge|close|test|vapor|pump/.test(k) ? 'Fuel and fuel vapor' : k === 'ecu_power' ? 'Engine computer' : 'Engine sensors and valves'] ??= []).push(k);
     return [h('div', { class: 'stack' }, back('Care', null), title('Plugs and wires'), h('p', {}, 'Pick a plug. Its wires show with their colors, and the way to the computer lights up.')),
       ...Object.entries(G).map(([g, L]) => h('details', { open: g === 'Engine sensors and valves' }, h('summary', {}, `${g} (${L.length})`), h('div', { class: 'list' }, L.map(k => h('button', { type: 'button', onclick: () => this.open({ k }) }, data.plugs[k].name, h('small', {}, `${data.plugs[k].pins.length} ${data.plugs[k].pins.length === 1 ? 'wire' : 'wires'}`)))))),
       h('button', { type: 'button', class: 'btn', onclick: () => this.open({ ecu: true }) }, 'Engine computer, pin by pin'), this.source()];

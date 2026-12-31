@@ -202,7 +202,7 @@ for c in ('fr', 'fl'):
     s('caliper_' + c, f'ratchet 14 x2 {i}; wrench 14 x1 {i}', d='-x', r=.10, needs=f'wheel_{c}', prep='brake', hang=(-.07, -.06 if c[1] == 'r' else .06, .16),
       note='For work behind it, leave the hose on and hang the caliper from a wire. It must never hang by its hose.')
     s('pads_' + c, f'hand x1 {o}', d='-.95,0,-.3', r=.10, needs=f'caliper_{c}')
-    s('knuckle_' + c, f'impact 19 x2 +x top; fork x1 -z; ratchet 10 x1 +x', d=o, needs=f'hub_{c} dust_{c} tie_rod_{c[1]} lca_{c[1]}')
+    s('knuckle_' + c, f'impact 19 x2 +x top', d=o, needs=f'hub_{c} dust_{c} tie_rod_{c[1]} ball_joint_{c[1]} abs_sensor_{c[1]}')
     s('dust_' + c, f'ratchet 10 x3 {o}', d=o, needs=f'rotor_{c} hub_{c}')
 for c in ('rr', 'rl'):
     o = '+y' if c[1] == 'r' else '-y'
@@ -213,7 +213,9 @@ for c in ('rr', 'rl'):
 s('strut_f', 'impact 19 x2 +x bot; ratchet 14 x3 +z top on:mount_strut~', first=('-z', .032), d='.56,.24,-.79', r=.15, needs='wheel_f~ stab_link~', skip='knuckle_f~ hub_f~ rotor_f~ caliper_f~ dust_f~ pads_f~ axle~', note='Lower it until its three studs are out of the tower, then swing the knuckle out of its bracket.')
 s('mount_strut', 'spring x1 +y; impact 17 x1 +z top', d='+z', rides='strut_f~', bench=1, warn='The spring holds enough force to kill. Compress it before you touch the top nut.')
 s('spring_f', 'hand x1 +y', d='+z', rides='strut_f~', bench=1, needs='mount_strut~')
-s('lca', 'breaker 17 x3 *; fork x1 *; breaker 19 x2 *; breaker 19 x1 *', d='+y', needs='wheel_f~ stab_link~', skip='knuckle_f~ hub_f~ dust_f~ rotor_f~ caliper_f~ pads_f~', note='Swing the knuckle out and lift it off the ball joint’s stud, then slide the arm out from between the frame’s two plates. On the Camry of the same family Toyota takes the engine out first, to reach the two front bolts (ACRM033V2 26-13).')
+s('ball_joint', 'wrench 22 x1 +z; fork x1 +z', d='-z', needs='lca~', skip='knuckle_f~', note='Pull the cotter pin first. The new one goes in after the nut is tight.')
+s('abs_sensor', 'ratchet 10 x1 -y; ratchet 12 x1 +z; hand plug x1 -y', d='+y .5,.8,0 +x', r=.05, needs='wheel_f~', skip='knuckle_f~ strut_f~', flex=1)
+s('lca', 'breaker 17 x3 *; breaker 19 x2 *; breaker 19 x1 *', d='+y', needs='wheel_f~ stab_link~', skip='knuckle_f~ hub_f~ dust_f~ rotor_f~ caliper_f~ pads_f~ ball_joint~', note='Take the plate of the ball joint off and swing the knuckle out, then slide the arm out from between the frame’s two plates. On the Camry of the same family Toyota takes the engine out first, to reach the two front bolts (ACRM033V2 26-13).')
 s('stab_bar', 'ratchet 14 x4 +z', first=('0,-.72,.69', .020), d='.95,-.27,-.15', r=.20, needs='stab_link_r stab_link_l')
 s('stab_link', 'ratchet 14 x2 +y', first=('-y', .030), d='-x +z +x -.7,0,.7 -.7,0,-.7 .7,0,-.7 -z', r=.10, needs='wheel_f~')
 s('steering_rack', 'breaker 17 x2 +x', first=('+z', .038), d='+y -y +x .6,0,.8 .8,0,.6 +z', r=.22, needs='tie_rod_r tie_rod_l inter_steer ps_hoses', prep='ps')
@@ -632,15 +634,15 @@ def plan():
     return out, clos
 
 
-# Tightening torque in N·m, then extra degrees where Toyota gives them. 'eng': repair manual for the 1MZ-FE engine, RM917E. 'cam': the same engine in a Camry, RM915E. 'sis': the 3.3 liter sister of this engine, RM1088E. 'aus': the Australian Camry with this engine and gearbox, ACRM033V2. 'sie': Toyota's exploded view of the 2003 Sienna's exhaust (data/drawings.md). 'box': the gearbox A541E, Toyota's repair manual for the Australian Camry of August 2002. 'om': the Sienna's owner's manual.
+# Tightening torque in N·m, then extra degrees where Toyota gives them. 'eng': repair manual for the 1MZ-FE engine, RM917E. 'cam': the same engine in a Camry, RM915E. 'sis': the 3.3 liter sister of this engine, RM1088E. 'aus': the Australian Camry with this engine and gearbox, ACRM033V2. 'sie': Toyota's workshop sheets for the Sienna of 2001 to 2003: exhaust, front hub, timing belt (data/drawings.md). 'box': the gearbox A541E, Toyota's repair manual for the Australian Camry of August 2002. 'om': the Sienna's owner's manual.
 TORQUE = {k: v for ids, v in {
-    'lugs_fr lugs_fl lugs_rr lugs_rl': ('om', 104), 'mount_upper': ('cam', 28), 'rod_1 rod_2 rod_3 rod_4 rod_5 rod_6': ('eng', 25, 90),
-    'cams_r cams_f': ('eng', 16), 'cam_pulley_r cam_pulley_f': ('eng', 125), 'crank_pulley': ('eng', 215), 'idler': ('eng', 43), 'valve_cover_r valve_cover_f': ('eng', 8),
-    'timing_cover_u timing_cover_l': ('eng', 8.5), 'crank_sprocket': ('eng', 8), 'water_pump rear_seal crank_sensor dipstick': ('eng', 8), 'cam_valves': ('sis', 8), 'intake_flap': ('cam', 15), 'oil_pickup': ('eng', 8), 'plug_1 plug_2 plug_3 plug_4 plug_5 plug_6': ('eng', 18),
+    'lugs_fr lugs_fl lugs_rr lugs_rl': ('om', 104), 'mount_upper': ('sie', 28), 'rod_1 rod_2 rod_3 rod_4 rod_5 rod_6': ('eng', 25, 90),
+    'cams_r cams_f': ('eng', 16), 'cam_pulley_r cam_pulley_f': ('sie', 125), 'crank_pulley': ('sie', 215), 'idler': ('sie', 43), 'valve_cover_r valve_cover_f': ('eng', 8),
+    'timing_cover_u timing_cover_l': ('sie', 8.5), 'ball_joint_r ball_joint_l': ('sie', 123), 'tie_rod_r tie_rod_l': ('sie', 49), 'hub_fr hub_fl': ('sie', 294), 'dust_fr dust_fl': ('sie', 8.3), 'knuckle_fr knuckle_fl': ('sie', 210), 'wipers': ('sie', 20), 'crank_sprocket': ('eng', 8), 'water_pump rear_seal crank_sensor dipstick': ('eng', 8), 'cam_valves': ('sis', 8), 'intake_flap': ('cam', 15), 'oil_pickup': ('eng', 8), 'plug_1 plug_2 plug_3 plug_4 plug_5 plug_6': ('eng', 18),
     'coil_1 coil_2 coil_3 coil_4 coil_5 coil_6': ('cam', 8), 'flexplate': ('cam', 83), 'intake_lower': ('cam', 15), 'exhaust_manifold_r': ('cam', 49),
     'starter': ('cam', 42), 'starter_cable': ('cam', 9.8), 'ps_pump': ('cam', 43), 'knock_sensors': ('cam', 39), 'inlet_housing': ('cam', 8), 'throttle_body': ('cam', 20), 'water_outlet': ('cam', 15),
     'shaft_bracket': ('cam', 64), 'bell_cover': ('cam', 7.8), 'trans_pan': ('box', 4.9), 'trans_upper_cover': ('box', 9.8), 'trans_end_case': ('box', 25), 'diff_carrier': ('box', 39), 'diff_retainer_r diff_retainer_l': ('box', 19), 'trans_pump': ('box', 22), 'countershaft': ('box', 280), 'valve_body': ('cam', 10.8), 'torque_converter': ('cam', 41),
-    'inter_shaft': ('cam', 32), 'axle_r axle_l': ('cam', 294)}.items() for k in ids.split()}
+    'inter_shaft': ('cam', 32), 'axle_r axle_l': ('sie', 294)}.items() for k in ids.split()}
 # Parts whose bolts differ: one torque for each group of bolts, in the order of the part's line above. None: not on any page we have.
 # RM917E 03-6; RM915E 03-8, 03-17 to 03-24, 03-28, 03-45, 14-153, 14-168, 17-19
 TORQUES = {k: [q and (src, *(q if isinstance(q, tuple) else (q,))) for q in v] for k, src, v in [
@@ -648,7 +650,7 @@ TORQUES = {k: [q and (src, *(q if isinstance(q, tuple) else (q,))) for q in v] f
     ('fuel_rail', 'cam', [10, 10, 20]), ('exhaust_manifold_f', 'cam', [49, 34, 34]), ('thermostat', 'cam', [8, 20]), ('mount_front', 'cam', [64, 87, 52]), ('mount_damper', 'aus', [48, None]),
     ('control_rod', 'cam', [64, 64, None]), ('trans_case', 'cam', [64, 64, 37]), ('front_pipe', 'sie', [62, 62, 33, 43]), ('center_pipe', 'sie', [56, 19]), ('muffler', 'sie', [43]),
     ('head_r', 'eng', [(54, 90), 19]), ('head_f', 'eng', [(54, 90), 19]), ('main_caps', 'eng', [(22, 90), 27, 27]), ('oil_pump', 'eng', [8, 20, 43]), ('oil_pan', 'eng', [20, 20, 8, 8, 8]),
-    ('timing_cover_i', 'eng', [8.5, 28]), ('tensioner', 'eng', [27, 34])]}
+    ('timing_cover_i', 'eng', [8.5, 28]), ('tensioner', 'sie', [27, 34]), *((f'lca_{q}', 'sie', [127, 206, 206]) for q in 'rl'), *((f'caliper_f{q}', 'sie', [107, None]) for q in 'rl'), *((f'strut_f_{q}', 'sie', [210, None]) for q in 'rl'), *((f'abs_sensor_{q}', 'sie', [7.8, 29]) for q in 'rl')]}
 BOLT = 'hex', 'nut', 'lug', 'flare'
 assert not set(TORQUE) & set(TORQUES)
 

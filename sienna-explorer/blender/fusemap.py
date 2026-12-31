@@ -2,6 +2,8 @@
 
 p: the middle of the fuse or relay, a: the ways its drawing's right, its drawing's up and its front point, s: its size along these. All in van meters."""
 import json
+from pathlib import Path
+import numpy as np
 from fusebox import *
 
 if __name__ == '__main__':
@@ -20,6 +22,9 @@ if __name__ == '__main__':
         for n, (x, y, w, d) in zip(b['names'], B.relays):
             h = tall(B, w, d, .0210 if k == 'dash' else .0190 if k == 'ac' else .0225)
             n.update(p=row(B.at(x, y, h / 2)), a=[row(v) for v in B.turn(y).T], s=row((w * B.k[0] - .0014, d * B.k[1] - .0014, h)))
+    for n in out['apart']:                                                                  # a relay in a box of its own: the box is what the page points at
+        q = next(p for p in json.loads((Path(__file__).resolve().parents[1] / 'web' / 'assets' / 'parts.json').read_text())['parts'] if p['id'] == n['part'])
+        n.update(p=row(np.array(q['origin']) + (0, 0, q['size'][2] * .30)), a=[[1, 0, 0], [0, 1, 0], [0, 0, 1]], s=[.050, .080, .020])
     for n, ((y, z), (w, d, h)) in zip(out['back'], BACK):
         n.update(p=row((BACK_X - h / 2, y, z)), a=[[0, -1, 0], [0, 0, 1], [-1, 0, 0]], s=[w, d, h])
     q = Path(__file__).resolve().parents[1] / 'web' / 'assets' / 'fuses.json'

@@ -713,7 +713,6 @@ pads_fr
 1 | Steel backs | Spread the push of the piston.
 
 knuckle_fr
-1,2 | ABS sensor and wire | Reads how fast the wheel turns.
 0 | Knuckle | Joins strut, lower arm, tie rod, hub and caliper. It turns when you steer.
 
 dust_fr
@@ -750,7 +749,7 @@ mount_strut_r
 0 | Cup and seat | A bearing in it lets the spring turn with the wheel as you steer.
 
 lca_r
-1 | Ball joint and bolts | The ball joint lets the knuckle turn and tilt.
+1 | Shaft and sleeve | The bolts at the frame hold these.
 2 | Bushings | Rubber hinges at the frame.
 0 | Lower arm | Keeps the wheel from moving in or out, forward or back.
 
@@ -1034,7 +1033,7 @@ abs
 rear_box
 2,3 | Plugs and wires | Two of them.
 1 | Bracket | Steel strip.
-0 | Box | Traced from the photo. What is inside is not identified.
+0 | Box | Traced from the photo. The relay for the clutch of the A/C compressor sits inside.
 
 battery
 1 | Label | Drawn blank.
@@ -1075,7 +1074,7 @@ fuse_box
 fuses
 12 | Relay, brown-red | Daytime running lights.
 11 | Relay, black | Changes between low and high beam.
-10 | Relay without a name | We have not found out yet what it does.
+10 | Relay, gray | For the pump motor of the anti-lock brakes.
 8,9 | Slow fuses | For motors, which draw a lot for a moment when they start. The window shows whether the strip is whole.
 0,1 | 5 A fuse, tan | No. 21, the skid control’s own small one.
 2,3 | 10 A fuses, red | Low beams, one for each side. So one blown fuse never leaves you in the dark.
@@ -1129,9 +1128,9 @@ fuses_2
 17 | Relays, brown-red | The headlights, and one of the radiator fans.
 19 | Relay, green | The first radiator fan.
 20 | Relay, pale green | The main relay. It feeds others.
-14 | Relays, dark gray | A/C clutch, horn and fuel injection.
+14 | Relays, dark gray | Main relay No. 2, horn and fuel injection.
 15 | Relays, gray | Another radiator fan, and the one called circuit opening.
-16 | Relay, black | Heater and air conditioning.
+16 | Relay, black | Radiator fan No. 1, in vans with the towing package.
 12,13 | Slow fuses | They stand between the battery and all the other fuses. The biggest, 140 A, takes what the alternator makes.
 0,1 | 5 A fuse, tan | Tells the alternator how full the battery is.
 2,3 | 10 A fuses, red | Horn, flashers, cabin lights, cruise control and a spare.
@@ -1143,7 +1142,7 @@ fuses_2
 22 | Black board | Level in front, rising to the rear.
 
 fuses_3
-12 | Noise filters | They keep the crackle of motors out of the radio. The largest block is an empty socket.
+12 | Noise filters | They keep the crackle of motors out of the radio. The largest block is a plug of the main harness.
 10,11 | Slow fuses | Rear window defogger, power windows, and the one behind the key.
 0,1 | 5 A fuses, tan | Gauges and airbags, and one for the fuel injection while the engine cranks.
 2,3 | 7.5 A fuses, brown | Code reader plug, instrument lights, turn signals, radio.
@@ -1325,3 +1324,14 @@ spare
 spare_carrier
 1 | Chain and hook | Hold the wheel up under the floor.
 0 | Winch | Turn it with the wheel wrench and the spare comes down.
+
+ball_joint_r
+1 | Stud with castle nut and cotter pin | Goes into the knuckle from below.
+2 | Rubber boot | Keeps the grease in and the dirt out. Once it is torn, the joint wears fast.
+0 | Housing with its plate | Bolted under the lower arm.
+
+abs_sensor_r
+0 | Sensor | A coil round a magnet. Each tooth that passes makes a small pulse.
+1 | Cable | Shielded, so the ignition does not disturb it.
+2 | Clamps | Hold the cable to the strut and the body.
+3 | Plug | Behind the fender liner.

@@ -26,7 +26,7 @@ Known faults of the van model, with their cause and cure. Nothing here is hidden
      Rear engine mount: its platform on the frame belongs on the passenger half, some 60 to 140 mm from the middle; ours stands on the driver's half. Its bracket then carries the ring of the driveshaft bearing as well (12380-0A031 with 12322-20020, or 12321-0A020 with 12371-0A020). Which of the two the van has is open.
      Steering knuckle 43211: the drawing shows a much taller arm up to the strut; it ships in a box 17.9 in long, ours is 10.6 in tall. Needs the height of the strut's lower bolts.
      The return hose from the rack to the reservoir's second nipple is not drawn.
-     Our lower arm is held like the Camry's; the bolts of the Sienna's own arm are not shown anywhere we have.
+     settled December 31, 2026: Toyota's sheet for the 2001 Sienna shows the arm held as ours is, with 206 N·m at all three bolts.
    gearbox mount: the frame drawing shows two holes in the pad on the driver's rail, as built.
    settled December 29, 2026: the upper engine mount bracket follows the dealer's photos of 12315; see data/drawings.md. Open: what the small ear at its side holds, and the holder of the control rod on the wheel apron (12313-0A030), whose drawing is too small to read.
 

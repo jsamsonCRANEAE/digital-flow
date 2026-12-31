@@ -198,7 +198,7 @@ kn -= U(cylr(.0423, -.01, -.0602, 36), cylr(.0388, -.05, -.10, 36), cylr(.0430, 
         [cyl((e[0], -.0755, e[2]), (e[0], -.05, e[2]), .0175, n=20) for e in KN_EARS], [cyl((e[0], -.0885, e[2]), (e[0], -.11, e[2]), .0125, n=18) for e in KN_EARS], [cyl((e[0], -.10, e[2]), (e[0], -.05, e[2]), .0062, n=14) for e in KN_EARS],
         C_(U(cyl((0, -.0950, BORE), (0, -.0600, BORE), .0370, n=32), box((0, -.0600, .0850), (.16, .0330, .044)))), [cyl((x, -.0760, z), (x, -.05, z), .0032, n=12) for x, z in DUST], box((.0585, -.0860, .040), (.0150, .06, .040)))
 kn = kn.simplify(.0011)
-absr = [(U(rbox((.0535, -.0860, .040), (.0050, .0330, .0160), .002, 6), cyl((.0500, -.0790, .040), (.0700, -.0790, .040), .0078, .0070, 18), cyl((.0680, -.0790, .040), (.0750, -.0790, .040), .0050, n=12) - cyl((0, -.0950, .040), (.1, -.0950, .040), .0038, n=12)), 'plastic'),
+absr = [(U(rbox((.0535, -.0860, .040), (.0050, .0330, .0160), .002, 6), cyl((.0513, -.0790, .040), (.0700, -.0790, .040), .0078, .0070, 18), cyl((.0680, -.0790, .040), (.0750, -.0790, .040), .0050, n=12) - cyl((0, -.0950, .040), (.1, -.0950, .040), .0038, n=12)), 'plastic'),
         (pipe([(.0730, -.0790, .040), (.0830, -.0800, .042), (.0880, -.0850, .054)], .0026, 8, 4), 'loom')]
 # splash shield: pressed dish that follows the rotor's inner face, rolled rim, five stiffening beads, open where the caliper sits
 dp = [(.0527, -.0652), (.0735, -.0652), (.0825, -.0578), (.0900, -.0560), (.1200, -.0565), (.1340, -.0576), (.1425, -.0565), (.1450, -.0512)]
@@ -258,7 +258,7 @@ for c, (x, y, s) in CORNERS.items():
         P(f'rotor_{c}', f'Brake rotor, {cname[c]}', B_, [(on_(rotor), 'machined')], src='pub', ex=(0, .72 * s, 0), tag='spin', fn='Vented disc, drawn at the published 275 mm. Turns motion into heat.', note='275 mm across and 28 mm thick when new, 26 mm at the wear limit, per parts catalogs. The hat and vanes are drawn by eye.')
         P(f'caliper_{c}', f'Brake caliper, {cname[c]}', B_, fix(caliper), ex=(-.42, .62 * s, .10), fn='Floating clamp with one piston. Pedal pressure pushes the piston out, and the housing slides on two pins to grip both sides.', seats=spots(*CAL_SEATS))
         P(f'pads_{c}', f'Brake pads, {cname[c]}', B_, [(on_(C_(m)), t) for m, t in pads], ex=(-.30, .84 * s, .02), fn='Friction blocks that grip the rotor. A wear item.', note='The owner’s manual gives 1.0 mm of friction material as the limit. The pad outline is estimated.')
-        P(f'knuckle_{c}', f'Steering knuckle, {cname[c]}', S_, fix([(kn, 'iron')] + absr), ex=(0, .28 * s, 0), fn='Pivots to steer. Holds the hub, caliper, strut and control arm.', seats=spots([(EAR[0] + .0110, EAR[1], z) for z in SBOLT[::-1]], [(0, -.1055, -.0865)], [(.0560, -.0950, .040)]))
+        P(f'knuckle_{c}', f'Steering knuckle, {cname[c]}', S_, fix([(kn, 'iron')]), ex=(0, .28 * s, 0), fn='Pivots to steer. Holds the hub, caliper, strut and control arm.', seats=spots([(EAR[0] + .0110, EAR[1], z) for z in SBOLT[::-1]]), note='Its form agrees with Toyota’s drawing for the 2001 Sienna: a tall ear for the strut, lugs for caliper, tie rod and ball joint. Sizes are estimated.')
         P(f'dust_{c}', f'Brake dust shield, {cname[c]}', B_, [(on_(dust), 'dark_steel')], ex=(0, .54 * s, 0), fn='Keeps road spray off the inner face of the rotor.', seats=spots([(x_, -.0645, z_) for x_, z_ in DUST]))
     else:
         P(f'drum_{c}', f'Brake drum, {cname[c]}', B_, [(on_(drum), 'iron')], ex=(0, .74 * s, 0), src='pub', tag='spin', fn='Rear brakes are drums on this van. The shoes press outward inside it.', note='250 mm inside and 78.4 mm tall, per parts catalogs. The wall shape is typical.')
@@ -323,6 +323,7 @@ def slab(pts, r, rings):
 
 arm = slab(plan, .014, [(-.0115, .0040), (-.0075, 0), (.0075, 0), (.0115, .0040)])
 arm -= slab([(q[0], q[1]) for q in off(outline(plan, .014), -.0085).to_polygons()[0]], .005, [(-.0140, -.0010), (-.0060, .0030), (-.0045, .0045)])      # hollow from below
+arm -= cyl(BJ - V(0, 0, .03), BJ + V(0, 0, .0400), .0222, n=30)                           # room for the ball joint's housing
 arm += U(cyl(AF - V(.0260, 0, 0), AF + V(.0260, 0, 0), .0262, n=36), turn([(0, .2350), (.0370, .2350), (.0385, .2365), (.0385, .2635), (.0370, .2650), (0, .2650)], (AR[0], AR[1], 0), n=40))
 arm -= U(cyl(AF - V(.0265, 0, 0), AF + V(.0265, 0, 0), .0215, n=30), [cyl(AF + V(s * .0265, 0, 0), AF + V(s * .0650, 0, 0), .0225, n=30) for s in q2], cyl((*AR[:2], .20), (*AR[:2], .30), .0330, n=36), box((.0, .640 + HO, .2095), (.09, .09, .0240)))
 AU = V(0, .5, .8660)                                                                        # the front bushing's two bolts go in from above, leaning outward (ACRM033V2 26-13)
@@ -332,15 +333,27 @@ ashaft = U([M.batch_hull([rbox(q, (.0300, .0260, .0280), .0040, 6, R=tilt_), cyl
 bjb = [(-.0200, .6420 + HO), (.0200, .6420 + HO), (0, .6100 + HO)]                                          # one bolt and two nuts from below
 bjp = M.batch_hull([cyl((x, y, .2130), (x, y, .2215), .0125, n=10) for x, y in bjb] + [cyl((0, BJ[1], .2130), (0, BJ[1], .2215), .0200, n=20)])
 LR('lca', 'Lower control arm', S_, [
-    (U(arm, bjp, turn([(0, -.0230), (.0170, -.0230), (.0205, -.0200), (.0205, .0040), (.0180, .0070), (0, .0070)], BJ, n=20)), 'dark_steel'),
-    (U(turn([(0, .004), (.0092, .0160), (.0064, .0390), (.0050, .0400), (.0050, .0520), (0, .0520)], BJ, n=14), cyl(BJ + V(0, 0, .0390), BJ + V(0, 0, .0490), .0105, n=6) - U([box(BJ + V(0, 0, .0480), (.03, .0024, .006), rot('z', a)) for a in (0, 60, 120)]),
-       ashaft, tube((*AR[:2], .2260), (*AR[:2], .2700), .0130, .0065, 24)), 'steel'),
-    (U(ruff(BJ + V(0, 0, .0070), BJ + V(0, 0, .0150), .0175, .0110, 2, 14, .08), cyl(AF - V(.0268, 0, 0), AF + V(.0268, 0, 0), .0216, n=30) - cyl(AF - V(.1, 0, 0), AF + V(.1, 0, 0), .0109, n=20),
+    (arm, 'dark_steel'),
+    (U(ashaft, tube((*AR[:2], .2260), (*AR[:2], .2700), .0130, .0065, 24)), 'steel'),
+    (U(cyl(AF - V(.0268, 0, 0), AF + V(.0268, 0, 0), .0216, n=30) - cyl(AF - V(.1, 0, 0), AF + V(.1, 0, 0), .0109, n=20),
        cyl((*AR[:2], .2370), (*AR[:2], .2630), .0331, n=36) - cyl((*AR[:2], .2), (*AR[:2], .3), .0128, n=20) - U([rev([(.0200, -.02), (.0275, -.02), (.0275, .02), (.0200, .02)], AR, n=20) ^ box(AR + V(0, q * .03, 0), (.036, .04, .1)) for q in q2])), 'rubber')],
-   ex=(.0, .40, -.10), fn='Locates the bottom of the wheel. Ends in a ball joint.', note='After Toyota’s own drawing (48068-08010), which has no scale; the box it ships in and the van’s own frame drawing give the size to about 5 percent. Held as on the Camry of the same family (ACRM033V2 26-3, 26-13): two bolts from above at the front, one with a nut at the rear, a bolt and two nuts at the ball joint. For that Camry Toyota gives 200, 206 and 127 N·m; the Sienna’s own values are in none of our books.',
-   seats={0: [(x, y, .2130) for x, y in bjb], 1: [BJ + V(0, 0, -.0230)], 2: [q + AU * .0140 for q in abolt], 3: [(*AR[:2], .2211)]})
+   ex=(.0, .40, -.10), src='der', fn='Locates the bottom of the wheel. The ball joint is bolted under its outer end.', note='After Toyota’s own drawing (48068-08010), which has no scale; the box it ships in and the van’s own frame drawing give the size to about 5 percent. Bolts and torques are from Toyota’s sheet for the 2001 Sienna: two bolts at the front and one at the rear with 206 N·m, a bolt and two nuts at the ball joint with 127.',
+   seats={0: [(x, y, .2130) for x, y in bjb], 1: [q + AU * .0140 for q in abolt], 2: [(*AR[:2], .2211)]})
 for k_, s_ in (('lca_r', 1), ('lca_l', -1)):
-    PARTS[k_]['ways'] = [V(0, 0, -1), V(0, 0, -1), V(0, s_ * AU[1], AU[2]), V(0, 0, -1)]
+    PARTS[k_]['ways'] = [V(0, 0, -1), V(0, s_ * AU[1], AU[2]), V(0, 0, -1)]
+LR('ball_joint', 'Lower ball joint', S_, [
+    (U(bjp, turn([(0, -.0230), (.0170, -.0230), (.0205, -.0200), (.0205, .0040), (.0180, .0070), (0, .0070)], BJ, n=28)), 'dark_steel'),
+    (U(turn([(0, .004), (.0092, .0160), (.0064, .0390), (.0050, .0400), (.0050, .0520), (0, .0520)], BJ, n=18), cyl(BJ + V(0, 0, .0390), BJ + V(0, 0, .0490), .0105, n=6) - U([box(BJ + V(0, 0, .0480), (.03, .0024, .006), rot('z', a)) for a in (0, 60, 120)]), cyl(BJ + V(-.0135, 0, .0465), BJ + V(.0135, 0, .0465), .0011, n=8)), 'steel'),
+    (ruff(BJ + V(0, 0, .0070), BJ + V(0, 0, .0150), .0175, .0110, 2, 18, .08), 'rubber')],
+   ex=(.0, .34, -.24), src='der', fn='Lets the knuckle turn and tilt on the lower arm.', note='A part of its own, as in Toyota’s sheet for the 2001 Sienna: a plate under the arm with one bolt and two nuts (127 N·m), a stud into the knuckle with a castle nut (123 N·m) and a cotter pin that has to be new. Size estimated.', seats={0: [BJ + V(0, 0, .0490)]})
+# wheel speed sensor: its tip looks at the toothed ring on the axle; the cable goes up with the brake hose, is clamped to strut and body, and ends in a plug on the inner fender
+_w = lambda q: V(0, TH, WZ) + V(*q)
+SEN = [_w((.0730, -.0790, .040)), _w((.0830, -.0800, .042)), _w((.0905, -.0880, .060)), _w((.0850, -.1080, .100)), ax(.075) + V(.0560, .0020, 0), ax(.092) + V(.0780, -.0060, 0), ax(.165) + V(.0560, -.0120, 0), V(.0980, .5920, .6360), V(.1080, .5700, .6560), V(.1120, .5560, .6620)]
+spl = plug(SEN[-1], (.35, -.90, .25), (0, 0, 1), .016, .014, .022)
+clampS = lambda p, d: turn([(.0026, -.0050), (.0062, -.0050), (.0062, .0050), (.0026, .0050)], p, d, 16)
+sbr = U(box(ax(.165) + V(.0400, -.0040, 0), (.0300, .0160, .0022)), clampS(ax(.165) + V(.0560, -.0120, 0), d)) - cyl(ax(.165) + V(.0360, -.0040, -.01), ax(.165) + V(.0360, -.0040, .01), .0040, n=12)
+LR('abs_sensor', 'Wheel speed sensor, front', B_, [(absr[0][0].translate(list(V(0, TH, WZ))), 'plastic'), (pipe(SEN, .0027, 10, 5), 'loom'), (U(sbr, clampS(SEN[-3], (SEN[-2] - SEN[-4]) / np.linalg.norm(SEN[-2] - SEN[-4]))), 'dark_steel'), (spl[0], 'plastic')],
+   ex=(.16, .30, .16), src='est', fn='Counts the teeth of a ring on the axle, so the anti-lock computer knows how fast the wheel turns.', note='After Toyota’s sheets for the 2000 and 2001 Sienna: one bolt on the knuckle (7.8 N·m), the cable clamped to the strut and to the body, a plug behind the fender liner. The course of the cable is estimated.', seats={0: [_w((.0560, -.0950, .040))], 1: [ax(.165) + V(.0360, -.0040, .0011)], 2: [SEN[-1] + V(.0070, -.0160, .0040)]})
 # stabilizer bar: forged eyes at the ends, split bushings under pressed brackets on the subframe
 LK0, LK1, SBZ, SBX, SBY = V(.0520, .5110, .330), V(.0580, .6284, .560), .2865, .3380, .1600
 EY = LK0[1] + .0135                                                                         # the bar ends here: 42 in from end to end and 12 deep, as much as its shipping box takes

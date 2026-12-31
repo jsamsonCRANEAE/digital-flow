@@ -73,7 +73,7 @@ step('fit', py('blender/meets.py'), PKL, py='blender/meets.py', words=True, chec
 step('van', py('blender/export_web.py'), [*PKL, 'blender/front.py'], [*(f'blender/cache/{n}.raw.glb' for n in ('van', 'lift', 'tools')), 'web/assets/parts.json'], 'blender/export_web.py')
 step('service', py('blender/service.py'), ['blender/views.json', *PKL], ['web/assets/service.json'], 'blender/service.py', True, cores=4)
 step('wires', py('blender/wires.py'), ['data/codes.json', 'web/assets/parts.json', 'web/assets/service.json'], ['web/assets/codes.json'], 'blender/wires.py', True)
-step('fuse map', py('blender/fusemap.py'), ['data/fuses.json'], ['web/assets/fuses.json'], 'blender/fusemap.py')
+step('fuse map', py('blender/fusemap.py'), ['data/fuses.json', 'web/assets/parts.json'], ['web/assets/fuses.json'], 'blender/fusemap.py')
 step('wiring sheets', py('blender/wiremap.py'), ['data/wiring.json', 'data/fuses.json', 'data/codes.json', 'web/assets/parts.json'], ['web/assets/wiring.json'], 'blender/wiremap.py')
 step('specs', py('blender/specs.py'), [*PKL, 'data/engine/in_van.json', 'web/assets/service.json', 'blender/cache/engine_pieces/*'], ['web/assets/specs.json'], 'blender/specs.py')
 step('pack', py('blender/pack.py', 'van', 'lift', 'tools'), [f'blender/cache/{n}.raw.glb' for n in ('van', 'lift', 'tools')] + ['data/body_shape.json', 'blender/cache/skin/*'], [f'web/assets/{n}.json' for n in ('van', 'lift', 'tools')], 'blender/pack.py')

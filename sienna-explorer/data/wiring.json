@@ -10,8 +10,16 @@
    "url": "https://www.2carpros.com/questions/cooling-fan-not-functioning"
   },
   {
-   "name": "Relays behind the dash, posted for a 2001 Sienna",
+   "name": "A/C clutch and relays behind the dash, posted for a 2001 Sienna",
    "url": "https://www.2carpros.com/questions/toyota-sienna-2001-toyota-sienna-fine-relay"
+  },
+  {
+   "name": "charging, 1999",
+   "url": "https://www.2carpros.com/questions/i-am-stumped--1679323"
+  },
+  {
+   "name": "wheel sensors, 2000",
+   "url": "https://www.2carpros.com/questions/humming-sound-83178674--1651229"
   }
  ],
  "colors": {
@@ -29,6 +37,17 @@
   "YEL": "yellow"
  },
  "ends": {
+  "ALTS": "12 V always (fuse 6 ALT-S): here the regulator feels what reaches the battery",
+  "ALTB": "battery, through fuse 52 ALT (140 A)",
+  "CHARGE": "charge warning light in the instrument cluster",
+  "ABS20": "anti-lock computer, pin 20 (FL+)",
+  "ABS19": "anti-lock computer, pin 19 (FL-)",
+  "ABS22": "anti-lock computer, pin 22 (FR+)",
+  "ABS21": "anti-lock computer, pin 21 (FR-)",
+  "ABS16": "anti-lock computer, pin 16 (RL+)",
+  "ABS10": "anti-lock computer, pin 10 (RL-)",
+  "ABS18": "anti-lock computer, pin 18 (RR+)",
+  "ABS17": "anti-lock computer, pin 17 (RR-)",
   "STOP": "12 V always (fuse 28 STOP)",
   "START": "12 V while the key is turned to start (fuse 33 STARTER)",
   "GAUGE": "12 V with the key on (fuse 23 GAUGE)",
@@ -1445,6 +1464,118 @@
      "E9-22"
     ]
    ]
+  },
+  "alternator": {
+   "name": "Alternator",
+   "part": "alternator",
+   "where": "on the front of the engine",
+   "pins": [
+    [
+     "1",
+     "YEL",
+     "L",
+     "CHARGE"
+    ],
+    [
+     "2",
+     "RED/BLU",
+     "IG",
+     "GAUGE"
+    ],
+    [
+     "3",
+     "BLK",
+     "S",
+     "ALTS"
+    ],
+    [
+     "B",
+     "BLK/GRN",
+     "B",
+     "ALTB"
+    ]
+   ],
+   "doubt": "From the sheet for a 1999 Sienna. Thick wire B always carries battery voltage: take the battery clamp off before you touch it."
+  },
+  "abs_fl": {
+   "name": "Wheel speed sensor, front left",
+   "part": "abs_sensor_l",
+   "where": "behind the front left wheel",
+   "pins": [
+    [
+     "1",
+     "BLU",
+     "FL+",
+     "ABS20"
+    ],
+    [
+     "2",
+     "PNK",
+     "FL-",
+     "ABS19"
+    ]
+   ],
+   "doubt": "From the sheet for a 2000 Sienna."
+  },
+  "abs_fr": {
+   "name": "Wheel speed sensor, front right",
+   "part": "abs_sensor_r",
+   "where": "behind the front right wheel",
+   "pins": [
+    [
+     "1",
+     "BRN",
+     "FR+",
+     "ABS22"
+    ],
+    [
+     "2",
+     "YEL",
+     "FR-",
+     "ABS21"
+    ]
+   ],
+   "doubt": "From the sheet for a 2000 Sienna."
+  },
+  "abs_rl": {
+   "name": "Wheel speed sensor, rear left",
+   "part": "hub_rl",
+   "where": "built into the rear hub",
+   "pins": [
+    [
+     "1",
+     "GRN",
+     "RL-",
+     "ABS10"
+    ],
+    [
+     "2",
+     "RED",
+     "RL+",
+     "ABS16"
+    ]
+   ],
+   "doubt": "From the sheet for a 2000 Sienna."
+  },
+  "abs_rr": {
+   "name": "Wheel speed sensor, rear right",
+   "part": "hub_rr",
+   "where": "built into the rear hub",
+   "pins": [
+    [
+     "1",
+     "BLK",
+     "RR-",
+     "ABS17"
+    ],
+    [
+     "2",
+     "WHT",
+     "RR+",
+     "ABS18"
+    ]
+   ],
+   "doubt": "From the sheet for a 2000 Sienna."
   }
  },
  "relays": {
@@ -1637,6 +1768,102 @@
      "BLU",
      "coil",
      "A/C amplifier and water temperature switch 2"
+    ]
+   ]
+  },
+  "main_2": {
+   "name": "Main relay No. 2",
+   "slot": "side:0",
+   "pins": [
+    [
+     "1",
+     "BLK/RED",
+     "in",
+     "12 V always, fuse 52 ALT"
+    ],
+    [
+     "2",
+     "BLU/BLK",
+     "out",
+     "fan fuse 42 CDS"
+    ],
+    [
+     "5",
+     "BLU/WHT",
+     "coil",
+     "fuse 22 HEATER, with the key on"
+    ],
+    [
+     "3",
+     "WHT/BLK",
+     "coil",
+     "ground"
+    ],
+    [
+     "4",
+     "WHT/BLK",
+     "rest",
+     "ground"
+    ]
+   ]
+  },
+  "fan_1t": {
+   "name": "Fan relay No. 1, towing package",
+   "slot": "side:4",
+   "pins": [
+    [
+     "5",
+     "BLU",
+     "in",
+     "fuse 43 RDI"
+    ],
+    [
+     "3",
+     "BLU/WHT",
+     "out",
+     "radiator fan, driver’s side"
+    ],
+    [
+     "1",
+     "PNK",
+     "coil",
+     "pressure switch of the A/C"
+    ],
+    [
+     "2",
+     "BRN",
+     "coil",
+     "ground at the firewall"
+    ]
+   ]
+  },
+  "clutch": {
+   "name": "Relay for the A/C clutch",
+   "slot": "apart:0",
+   "pins": [
+    [
+     "3",
+     "RED/BLU",
+     "in",
+     "fuse 22 HEATER, through the pressure switch"
+    ],
+    [
+     "4",
+     "GRY",
+     "out",
+     "clutch of the A/C compressor"
+    ],
+    [
+     "1",
+     "RED/BLU",
+     "coil",
+     "fuse 22 HEATER, through the pressure switch"
+    ],
+    [
+     "2",
+     "RED/WHT",
+     "coil",
+     "E9-6"
     ]
    ]
   },

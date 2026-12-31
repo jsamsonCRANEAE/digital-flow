@@ -68,7 +68,7 @@ nr = 0
 for k, b in W['boxes'].items():
     say(len(b['names']) == len(b['relays']), f'box {k}: {len(b["relays"])} squares, {len(b["names"])} names')
     for r in b['names']:
-        say(set(r.get('parts', [])) <= have and set(r.get('c', [])) <= set(D['circuits']) and r['sure'] in ('photo', 'list', 'sheet', 'older', 'open'), f'relay {r["name"]}')
+        say(set(r.get('parts', [])) <= have and set(r.get('c', [])) <= set(D['circuits']) and r['sure'] in ('photo', 'list', 'sheet', 'toyota', 'older', 'open'), f'relay {r["name"]}')
         q = np.concatenate([np.asarray(m[0], float) for m in M[D['boxes'][k]['fuses']]['meshes'] if LOOK[r.get('look', 'gray')] in [x for x in m if isinstance(x, str)]] or [np.zeros((0, 3))])
         u = (q - r['p']) @ np.array(r['a']).T
         u = u[(abs(u) < np.array(r['s']) / 2 + .0012).all(1)]
