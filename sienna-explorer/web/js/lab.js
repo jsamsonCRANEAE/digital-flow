@@ -330,7 +330,8 @@ gl_FragColor.rgb*=1.+.030*(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*
     const T = this.view.kind === 'piece' ? 0 : Math.max(this.T, this.goal), b = this.box(T, this.view.place);
     if (b.isEmpty()) return;
     const s = b.getSize(new V3()), k = R0 / (s.length() / 2);
-    this.want = { c: b.getCenter(new V3()), k, drop: s.y * k / 2 + .07 };
+    const c = b.getCenter(new V3()), ground = this.view.kind === 'work' ? this.work?.ground : undefined;      // a mechanism that hangs lower than its close-up says where its floor is
+    this.want = { c, k, drop: ground === undefined ? s.y * k / 2 + .07 : (c.y - ground) * k };
     if (now || calm) { this.c.copy(this.want.c); this.k = k; this.drop = this.want.drop; }
     this.dirty = 2;
   }

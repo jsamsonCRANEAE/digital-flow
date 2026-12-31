@@ -215,7 +215,7 @@ s('mount_strut', 'spring x1 +y; impact 17 x1 +z top', d='+z', rides='strut_f~', 
 s('spring_f', 'hand x1 +y', d='+z', rides='strut_f~', bench=1, needs='mount_strut~')
 s('ball_joint', 'wrench 22 x1 +z; fork x1 +z', d='-z', needs='lca~', skip='knuckle_f~', note='Pull the cotter pin first. The new one goes in after the nut is tight.')
 s('abs_sensor', 'ratchet 10 x1 -y; ratchet 12 x1 +z; hand plug x1 -y', d='+y .5,.8,0 +x', r=.05, needs='wheel_f~', skip='knuckle_f~ strut_f~', flex=1)
-s('lca', 'breaker 17 x3 *; breaker 19 x2 *; breaker 19 x1 *', d='+y', needs='wheel_f~ stab_link~', skip='knuckle_f~ hub_f~ dust_f~ rotor_f~ caliper_f~ pads_f~ ball_joint~', note='Take the plate of the ball joint off and swing the knuckle out, then slide the arm out from between the frame’s two plates. On the Camry of the same family Toyota takes the engine out first, to reach the two front bolts (ACRM033V2 26-13).')
+s('lca', 'breaker nut 17 x2 *; breaker 17 x1 *; breaker 19 x2 *; breaker 19 x1 *', first=('-z', .032), d='+y', needs='wheel_f~ stab_link~', skip='knuckle_f~ hub_f~ dust_f~ rotor_f~ caliper_f~ pads_f~ ball_joint~', note='With the two nuts and the bolt out, push the arm down off the studs of the ball joint. Swing the knuckle out, then slide the arm out from between the frame’s two plates. On the Camry of the same family Toyota takes the engine out first, to reach the two front bolts (ACRM033V2 26-13).')
 s('stab_bar', 'ratchet 14 x4 +z', first=('0,-.72,.69', .020), d='.95,-.27,-.15', r=.20, needs='stab_link_r stab_link_l')
 s('stab_link', 'ratchet 14 x2 +y', first=('-y', .030), d='-x +z +x -.7,0,.7 -.7,0,-.7 .7,0,-.7 -z', r=.10, needs='wheel_f~')
 s('steering_rack', 'breaker 17 x2 +x', first=('+z', .038), d='+y -y +x .6,0,.8 .8,0,.6 +z', r=.22, needs='tie_rod_r tie_rod_l inter_steer ps_hoses', prep='ps')
@@ -650,7 +650,7 @@ TORQUES = {k: [q and (src, *(q if isinstance(q, tuple) else (q,))) for q in v] f
     ('fuel_rail', 'cam', [10, 10, 20]), ('exhaust_manifold_f', 'cam', [49, 34, 34]), ('thermostat', 'cam', [8, 20]), ('mount_front', 'cam', [64, 87, 52]), ('mount_damper', 'aus', [48, None]),
     ('control_rod', 'cam', [64, 64, None]), ('trans_case', 'cam', [64, 64, 37]), ('front_pipe', 'sie', [62, 62, 33, 43]), ('center_pipe', 'sie', [56, 19]), ('muffler', 'sie', [43]),
     ('head_r', 'eng', [(54, 90), 19]), ('head_f', 'eng', [(54, 90), 19]), ('main_caps', 'eng', [(22, 90), 27, 27]), ('oil_pump', 'eng', [8, 20, 43]), ('oil_pan', 'eng', [20, 20, 8, 8, 8]),
-    ('timing_cover_i', 'eng', [8.5, 28]), ('tensioner', 'sie', [27, 34]), *((f'lca_{q}', 'sie', [127, 206, 206]) for q in 'rl'), *((f'caliper_f{q}', 'sie', [107, None]) for q in 'rl'), *((f'strut_f_{q}', 'sie', [210, None]) for q in 'rl'), *((f'abs_sensor_{q}', 'sie', [7.8, 29]) for q in 'rl')]}
+    ('timing_cover_i', 'eng', [8.5, 28]), ('tensioner', 'sie', [27, 34]), *((f'lca_{q}', 'sie', [127, 127, 206, 206]) for q in 'rl'), *((f'caliper_f{q}', 'sie', [107, None]) for q in 'rl'), *((f'strut_f_{q}', 'sie', [210, None]) for q in 'rl'), *((f'abs_sensor_{q}', 'sie', [7.8, 29]) for q in 'rl')]}
 BOLT = 'hex', 'nut', 'lug', 'flare'
 assert not set(TORQUE) & set(TORQUES)
 

@@ -356,8 +356,10 @@ export class Van {
   }
 
   look() {
+    const own = this.parts.get(this.selected), behind = own && this.xray && this.now.explode < .3 && !['Body', 'Glass & lights', 'Wheels'].includes(own.system) ? this.box([own.id]) : null;
     for (const p of this.parts.values()) {
       let st = this.stateOf(p);
+      if (behind && st === 'solid' && /^(tire|wheel|cap|lugs)_/.test(p.id) && behind.intersectsBox(this.box([p.id]))) st = 'ghost';      // what sits behind a wheel is seen through it
       if (st === 'solid' && this.xray && (p.system === 'Body' || p.system === 'Glass & lights')) st = 'ghost';
       const sel = p.id === this.selected;
       if (sel && st === 'ghost') st = 'solid';

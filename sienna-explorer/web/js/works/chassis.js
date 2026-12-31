@@ -45,11 +45,11 @@ export const CHASSIS = [
     note: 'Three turns from stop to stop are estimated. The inner wheel turns more than the outer one because of where the rods sit, worked out here from the model’s own pivots.'
   },
   {
-    for: ['strut_f', 'spring_f', 'mount_strut', 'lca', 'ball_joint', 'stab_bar', 'stab_link', 'knuckle', 'subframe', 'axle', 'inter_shaft', 'dust'], name: 'Front suspension',
+    for: ['strut_f', 'spring_f', 'mount_strut', 'lca', 'ball_joint', 'stab_bar', 'stab_link', 'knuckle', 'subframe', 'axle', 'inter_shaft', 'dust'], name: 'Front suspension', ground: -.075,
     views: s => [{ name: 'This side', of: [0, .70 * s.side, .55, .52], for: ['strut_f', 'spring_f', 'mount_strut', 'lca', 'ball_joint', 'stab_link', 'knuckle', 'dust', 'axle'], dir: [-.9, -.55 * s.side, .3] }], dir: s => [-.85, -s.side * .35, .35],
     about: 'The lower arm lets the wheel move only up and down. The spring carries the van, and the damper calms the spring.',
     role: { strut_f: 'the damper: it pushes oil through small holes and turns the bounce into heat.', spring_f: 'carries this corner of the van.', mount_strut: 'holds the top of the strut and lets it turn as you steer.', lca: 'swings on two rubber bushings and guides the wheel below.', ball_joint: 'lets the knuckle tilt and turn on the arm.', stab_bar: 'twists when one side moves and the other does not.', stab_link: 'ties the bar to the strut.', knuckle: 'joins wheel, strut and arm.', subframe: 'carries the lower arms.', axle: 'bends at both joints while it drives the wheel.', inter_shaft: 'keeps still while the outer shaft moves.' },
-    solid: ['lca_r', 'lca_l', 'ball_joint_r', 'ball_joint_l', 'stab_link_r', 'stab_link_l', 'stab_bar', 'spring_f_r', 'spring_f_l', 'mount_strut_r', 'mount_strut_l', 'knuckle_fr', 'knuckle_fl', 'hub_fr', 'hub_fl', 'rotor_fr', 'rotor_fl', 'axle_r', 'axle_l', 'tie_rod_r', 'tie_rod_l'], split: ['strut_f_r', 'strut_f_l'], glass: ['tire_fr', 'tire_fl', 'wheel_fr', 'wheel_fl'], ghost: ['subframe', 'apron_r', 'apron_l', 'inter_shaft'],
+    solid: ['lca_r', 'lca_l', 'stab_link_r', 'stab_link_l', 'stab_bar', 'spring_f_r', 'spring_f_l', 'mount_strut_r', 'mount_strut_l', 'knuckle_fr', 'knuckle_fl', 'hub_fr', 'hub_fl', 'rotor_fr', 'rotor_fl', 'axle_r', 'axle_l', 'tie_rod_r', 'tie_rod_l'], split: ['strut_f_r', 'strut_f_l', 'ball_joint_r', 'ball_joint_l'], glass: ['tire_fr', 'tire_fl', 'wheel_fr', 'wheel_fl'], ghost: ['subframe', 'apron_r', 'apron_l', 'inter_shaft'],
     inputs: [{ k: 'z', type: 'range', name: s => 'Wheel', min: -70, max: 70, v: 0, step: 1, name: 'Wheel up and down', say: v => `${Math.abs(Math.round(v))} mm ${v < 0 ? 'down' : 'up'}` }, { k: 'one', type: 'switch', name: 'Only one side', v: 1 }, { k: 'old', type: 'switch', name: 'Worn out damper' }, { k: 'bump', type: 'push', name: 'Drive over a bump' }],
     changed(s, k) { if (k === 'bump') { s.v = 1500; s.shake = 1; } else if (k === 'z') { s.v = 0; s.shake = 0; } },
     step(s, dt) { if (!s.shake) return false; const w = 2 * Math.PI * 1.7, q = s.old ? .045 : .30; for (let i = 0; i < 4; i++) { const h = dt / 4; s.v += (-w * w * s.z - 2 * q * w * s.v) * h; s.z = clamp(s.z + s.v * h, -72, 72); } const e = document.querySelector('#w-z'); if (e) { e.value = s.z; e.style.setProperty('--v', (s.z + 70) / 1.4 + '%'); } if (Math.abs(s.z) < .4 && Math.abs(s.v) < 8) { s.z = 0; s.shake = 0; } return true; },
@@ -58,7 +58,7 @@ export const CHASSIS = [
       for (const [q, y] of [['r', 1], ['l', -1]]) {
         const k = carrier(J, y, zs[q] / 1000), S = J.strut, m = p => mirror(p, y), c = 'f' + q;
         r.p('lca_' + q).turn(...k.arm);
-        carry(r.p('ball_joint_' + q), k);
+        const bj = 'ball_joint_' + q; r.p(bj, 'Housing with its plate').turn(...k.arm); r.p(bj, 'Rubber boot').turn(...k.arm); carry(r.p(bj, 'Stud with castle nut and cotter pin'), k);      // the plate goes with the arm, the stud with the knuckle
         for (const id of [`knuckle_${c}`, `hub_${c}`, `rotor_${c}`, `tire_${c}`, `wheel_${c}`]) carry(r.p(id), k);
         const st = 'strut_f_' + q, seat = r.p(st, 'Damper tube'); carry(seat, k); carry(r.p(st, 'Dust boot and spring seat'), k);
         r.p(st, 'Rod').aim(k.T, sub(k.T, k.u), k.T, sub(k.T, turnedBy(k, k.u)));
@@ -79,7 +79,7 @@ export const CHASSIS = [
     note: 'Swing and slide follow from the model’s pivots. How fast it bounces is typical for a van, not measured on this one.'
   },
   {
-    for: ['torsion_beam', 'spring_r', 'shock_r', 'wheelhouses'], name: 'Rear suspension',
+    for: ['torsion_beam', 'spring_r', 'shock_r', 'wheelhouses'], name: 'Rear suspension', ground: -.075,
     views: s => [{ name: 'This side', of: [2.95, .62 * s.side, .48, .48], for: ['spring_r', 'shock_r', 'wheelhouses'], dir: [.9, -.65 * s.side, .3] }], dir: s => [1, s.side * -.5, .4],
     about: 'Two arms joined by a beam that can twist. It swings on two rubber bushings in front of the wheels.',
     role: { spring_r: 'carries this corner and the load.', shock_r: 'calms the spring.', torsion_beam: 'keeps both wheels upright. When only one rises, the beam twists.' },

@@ -303,10 +303,11 @@ LR('mount_strut', 'Strut mount', S_, [
     (U(turn([(.0110, .0100), (.0274, .0130), (.0274, .0010), (.0300, -.0028), (.0560, -.0028), (.0560, -.0079), (.0110, -.0120)], top, n=32), turn([(.0585, -.0290), (.0740, -.0290), (.0740, -.0310), (.0585, -.0310)], top, d, 20)), 'rubber'),
     (U(turn([(.0063, -.0200), (.0120, -.0200), (.0120, .0135), (.0185, .0135), (.0185, .0160), (.0063, .0160)], top, d, 14), turn([(.0100, -.0080), (.0490, -.0080), (.0500, -.0120), (.0500, -.0200), (.0100, -.0200)], top, d, 20), [cyl(p - V(0, 0, .0035), p + V(0, 0, .0230), .0040, n=10) for p in mstud]), 'steel')],
    ex=(0, .40, .78), fn='Rubber-isolated bearing at the top of the strut.', seats={0: [top + V(0, .0822, -.0340)], 1: [top + d * .0160]})
-# lower arm: L-shaped, a long cross shaft in its front bushing, a curved leg back to the big upright one, ball joint bolted under the outer end
+# lower arm: L-shaped, a long cross shaft in its front bushing, a curved leg back to the big upright one. The ball joint's plate lies on top of the outer end, two studs point down through it (drawing F02225 of Toyota's sheet, 2001)
 BJ = V(0, TH - .092, .232)
-armz = lambda y: .262 - np.maximum(y - AF[1], 0) * .134 - np.maximum(.4350 - y, 0) * .34
-plan = [(.0340, .4660), (.0420, .5230), (.0310, .5650), (.0070, .6030), (-.0150, .6390), (-.0320, .630 + HO), (-.0240, .672 + HO), (.0330, .672 + HO), (.0430, .6470), (.0690, .6020), (.1080, .5600), (.1400, .5330), (.1760, .5070), (.2080, .4850), (.2420, .4660), (.2850, .4470), (.3200, .4280), (.3180, .3820), (.2820, .3800), (.2440, .4070), (.2140, .4210), (.1820, .4320), (.1560, .4460), (.1420, .4680), (.1300, .4960), (.0920, .4990), (.0880, .4660)]
+ARM_T = .2325                                                                                # top of the arm's tip, where the plate lies
+armz = lambda y: .262 - np.clip((y - AF[1]) / (.606 - AF[1]), 0, 1) * (.262 - ARM_T + .0115) - np.maximum(.4350 - y, 0) * .34
+plan = [(.0340, .4660), (.0420, .5230), (.0310, .5650), (.0070, .6060), (-.0190, .6300), (-.0360, .6540), (-.0365, .6850), (.0375, .6870), (.0420, .6500), (.0690, .6060), (.1080, .5600), (.1400, .5330), (.1760, .5070), (.2080, .4850), (.2420, .4660), (.2850, .4470), (.3200, .4280), (.3180, .3820), (.2820, .3800), (.2440, .4070), (.2140, .4210), (.1820, .4320), (.1560, .4460), (.1420, .4680), (.1300, .4960), (.0920, .4990), (.0880, .4660)]
 
 
 def slab(pts, r, rings):
@@ -323,29 +324,34 @@ def slab(pts, r, rings):
 
 arm = slab(plan, .014, [(-.0115, .0040), (-.0075, 0), (.0075, 0), (.0115, .0040)])
 arm -= slab([(q[0], q[1]) for q in off(outline(plan, .014), -.0085).to_polygons()[0]], .005, [(-.0140, -.0010), (-.0060, .0030), (-.0045, .0045)])      # hollow from below
-arm -= cyl(BJ - V(0, 0, .03), BJ + V(0, 0, .0400), .0222, n=30)                           # room for the ball joint's housing
 arm += U(cyl(AF - V(.0260, 0, 0), AF + V(.0260, 0, 0), .0262, n=36), turn([(0, .2350), (.0370, .2350), (.0385, .2365), (.0385, .2635), (.0370, .2650), (0, .2650)], (AR[0], AR[1], 0), n=40))
-arm -= U(cyl(AF - V(.0265, 0, 0), AF + V(.0265, 0, 0), .0215, n=30), [cyl(AF + V(s * .0265, 0, 0), AF + V(s * .0650, 0, 0), .0225, n=30) for s in q2], cyl((*AR[:2], .20), (*AR[:2], .30), .0330, n=36), box((.0, .640 + HO, .2095), (.09, .09, .0240)))
+arm -= U(cyl(AF - V(.0265, 0, 0), AF + V(.0265, 0, 0), .0215, n=30), [cyl(AF + V(s * .0265, 0, 0), AF + V(s * .0650, 0, 0), .0225, n=30) for s in q2], cyl((*AR[:2], .20), (*AR[:2], .30), .0330, n=36))
 AU = V(0, .5, .8660)                                                                        # the front bushing's two bolts go in from above, leaning outward (ACRM033V2 26-13)
 tilt_ = rot('x', -30)
 abolt = [AF + V(s * .0470, 0, 0) for s in q2]
 ashaft = U([M.batch_hull([rbox(q, (.0300, .0260, .0280), .0040, 6, R=tilt_), cyl(AF + V(np.sign(q[0] - AF[0]) * .0270, 0, 0), AF + V(np.sign(q[0] - AF[0]) * .0290, 0, 0), .0150, n=24)]) for q in abolt], cyl(AF - V(.040, 0, 0), AF + V(.040, 0, 0), .0110, n=24)) - U([cyl(q - AU * .05, q + AU * .05, .0066, n=18) for q in abolt])
-bjb = [(-.0200, .6420 + HO), (.0200, .6420 + HO), (0, .6100 + HO)]                                          # one bolt and two nuts from below
-bjp = M.batch_hull([cyl((x, y, .2130), (x, y, .2215), .0125, n=10) for x, y in bjb] + [cyl((0, BJ[1], .2130), (0, BJ[1], .2215), .0200, n=20)])
+bjb = [(-.0220, BJ[1] - .0440), (.0220, BJ[1] - .0400), (.0040, BJ[1] - .0880)]                 # two studs of the plate, and the bolt further in
+lug_ = lambda q, r: cyl((*q, ARM_T), (*q, ARM_T + .0085), r, n=24)
+bjp = U(M.batch_hull([lug_(bjb[0], .0130), lug_(bjb[1], .0130), lug_((0, BJ[1]), .0205)]), M.batch_hull([lug_(bjb[0], .0115), lug_(bjb[1], .0115), lug_(bjb[2], .0130)]))
+seat_ = U(M.batch_hull([cyl((*q, ARM_T), (*q, ARM_T + .04), .0150, n=24) for q in bjb]), box((0, .7000, ARM_T + .02), (.1200, .0800, .04)))
+arm -= U(seat_, cyl((*BJ[:2], .15), (*BJ[:2], .30), .0350, n=40), M.batch_hull([box((0, y, (z + .15) / 2), (.2000, .0004, z - .15)) for y, z in ((.5600, ARM_T - .0210), (.6040, ARM_T - .0075), (.7600, ARM_T - .0075))]),      # flat seat, notch round the housing, a thin tip that the nuts can reach
+         [cyl((*q, .15), (*q, .30), .0062, n=18) for q in bjb])
+bjp -= cyl((*bjb[2], .2), (*bjb[2], .3), .0052, n=18)
+bjs_ = U([U(cyl((*q, ARM_T + .0095), (*q, ARM_T - .0230), .0055, .0055, 18), cyl((*q, ARM_T + .0085), (*q, ARM_T + .0100), .0085, n=18)) for q in bjb[:2]])      # pressed in from above
 LR('lca', 'Lower control arm', S_, [
     (arm, 'dark_steel'),
     (U(ashaft, tube((*AR[:2], .2260), (*AR[:2], .2700), .0130, .0065, 24)), 'steel'),
     (U(cyl(AF - V(.0268, 0, 0), AF + V(.0268, 0, 0), .0216, n=30) - cyl(AF - V(.1, 0, 0), AF + V(.1, 0, 0), .0109, n=20),
        cyl((*AR[:2], .2370), (*AR[:2], .2630), .0331, n=36) - cyl((*AR[:2], .2), (*AR[:2], .3), .0128, n=20) - U([rev([(.0200, -.02), (.0275, -.02), (.0275, .02), (.0200, .02)], AR, n=20) ^ box(AR + V(0, q * .03, 0), (.036, .04, .1)) for q in q2])), 'rubber')],
-   ex=(.0, .40, -.10), src='der', fn='Locates the bottom of the wheel. The ball joint is bolted under its outer end.', note='After Toyota’s own drawing (48068-08010), which has no scale; the box it ships in and the van’s own frame drawing give the size to about 5 percent. Bolts and torques are from Toyota’s sheet for the 2001 Sienna: two bolts at the front and one at the rear with 206 N·m, a bolt and two nuts at the ball joint with 127.',
-   seats={0: [(x, y, .2130) for x, y in bjb], 1: [q + AU * .0140 for q in abolt], 2: [(*AR[:2], .2211)]})
+   ex=(.0, .40, -.10), src='der', fn='Locates the bottom of the wheel. The ball joint is bolted onto its outer end.', note='After Toyota’s own drawing (48068-08010), which has no scale; the box it ships in and the van’s own frame drawing give the size to about 5 percent. Bolts and torques are from Toyota’s sheet for the 2001 Sienna: two bolts at the front and one at the rear with 206 N·m, a bolt and two nuts at the ball joint with 127. The notched tip follows that sheet.',
+   seats={0: [(x, y, ARM_T - .0075) for x, y in bjb[:2]], 1: [(*bjb[2], ARM_T - .0075)], 2: [q + AU * .0140 for q in abolt], 3: [(*AR[:2], .2211)]})
 for k_, s_ in (('lca_r', 1), ('lca_l', -1)):
-    PARTS[k_]['ways'] = [V(0, 0, -1), V(0, s_ * AU[1], AU[2]), V(0, 0, -1)]
+    PARTS[k_]['ways'] = [V(0, 0, -1), V(0, 0, -1), V(0, s_ * AU[1], AU[2]), V(0, 0, -1)]
 LR('ball_joint', 'Lower ball joint', S_, [
-    (U(bjp, turn([(0, -.0230), (.0170, -.0230), (.0205, -.0200), (.0205, .0040), (.0180, .0070), (0, .0070)], BJ, n=28)), 'dark_steel'),
+    (U(bjp, bjs_, turn([(0, -.0215), (.0120, -.0215), (.0130, -.0230), (.0170, -.0230), (.0205, -.0200), (.0205, .0065), (.0185, .0090), (0, .0090)], BJ, n=32)), 'dark_steel'),
     (U(turn([(0, .004), (.0092, .0160), (.0064, .0390), (.0050, .0400), (.0050, .0520), (0, .0520)], BJ, n=18), cyl(BJ + V(0, 0, .0390), BJ + V(0, 0, .0490), .0105, n=6) - U([box(BJ + V(0, 0, .0480), (.03, .0024, .006), rot('z', a)) for a in (0, 60, 120)]), cyl(BJ + V(-.0135, 0, .0465), BJ + V(.0135, 0, .0465), .0011, n=8)), 'steel'),
-    (ruff(BJ + V(0, 0, .0070), BJ + V(0, 0, .0150), .0175, .0110, 2, 18, .08), 'rubber')],
-   ex=(.0, .34, -.24), src='der', fn='Lets the knuckle turn and tilt on the lower arm.', note='A part of its own, as in Toyota’s sheet for the 2001 Sienna: a plate under the arm with one bolt and two nuts (127 N·m), a stud into the knuckle with a castle nut (123 N·m) and a cotter pin that has to be new. Size estimated.', seats={0: [BJ + V(0, 0, .0490)]})
+    (ruff(BJ + V(0, 0, .0090), BJ + V(0, 0, .0145), .0175, .0110, 2, 18, .08), 'rubber')],
+   ex=(.0, .34, -.24), src='est', fn='Lets the knuckle turn and tilt on the lower arm.', note='A part of its own, as in Toyota’s sheet for the 2001 Sienna: its plate lies on top of the arm, two studs point down through it, and two nuts and a bolt hold it from below (127 N·m), a stud into the knuckle with a castle nut (123 N·m) and a cotter pin that has to be new. Size estimated.', seats={0: [BJ + V(0, 0, .0490)]})
 # wheel speed sensor: its tip looks at the toothed ring on the axle; the cable goes up with the brake hose, is clamped to strut and body, and ends in a plug on the inner fender
 _w = lambda q: V(0, TH, WZ) + V(*q)
 SEN = [_w((.0730, -.0790, .040)), _w((.0830, -.0800, .042)), _w((.0905, -.0880, .060)), _w((.0850, -.1080, .100)), ax(.075) + V(.0560, .0020, 0), ax(.092) + V(.0780, -.0060, 0), ax(.165) + V(.0560, -.0120, 0), V(.0980, .5920, .6360), V(.1080, .5700, .6560), V(.1120, .5560, .6620)]

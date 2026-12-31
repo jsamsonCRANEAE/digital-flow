@@ -1328,7 +1328,7 @@ spare_carrier
 ball_joint_r
 1 | Stud with castle nut and cotter pin | Goes into the knuckle from below.
 2 | Rubber boot | Keeps the grease in and the dirt out. Once it is torn, the joint wears fast.
-0 | Housing with its plate | Bolted under the lower arm.
+0 | Housing with its plate | Lies on top of the lower arm. Two studs point down through it.
 
 abs_sensor_r
 0 | Sensor | A coil round a magnet. Each tooth that passes makes a small pulse.

@@ -57,7 +57,7 @@ export class Plugs {
       const p = this.data.plugs[at.k], wire = Object.keys(care.data?.wires ?? {}).find(w => this.of(w).includes(at.k));
       care.show(null);
       care.lines.clear();
-      van.selected = null; van.xray = true; van.stateOf = q => q.id === p.part ? 'hot' : q.id === 'ecu' ? 'next' : 'solid'; van.look();
+      van.selected = null; van.xray = true; van.stateOf = q => q.id === p.part ? 'hot' : q.id === 'ecu' ? 'next' : /^(abs_sensor|hub)_/.test(p.part) && /^(tire|wheel|cap|lugs|rotor|dust|caliper|pads|drum|shoes|hub_f)/.test(q.id) ? 'ghost' : 'solid'; van.look();
       if (wire) care.draw({ wire: [wire] });
       this.app.focus([p.part, ...(wire ? ['ecu'] : [])], { fit: wire ? 1.25 : 2.2, dir: wire ? [-.75, -.35, .75] : undefined });
     } else if (!at) care.show(null);
