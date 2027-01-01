@@ -68,6 +68,7 @@ func control(dt: float) -> void:
 	run = (_dash or on("run")) and mode in ["free", "ride"]
 	face = NAN; look_at_p = G.friends.who.position + Vector3.UP * G.friends.who.size if G.friends.who and G.friends.talker == self else Vector3.INF
 	if mv.length() > 0.1 or charge >= 0.0: idle = 0.0
+	if G.naughty and G.naughty.holds(self): wish = Vector3.ZERO; charge = -1.0; _want_throw = false; return
 	if G.house and G.house.tv.holder == self: wish = Vector3.ZERO; G.house.tv.hands(self, dt, mv, stick); return
 	if mode in ["sit", "rest"]:
 		if mv.length() > 0.4 and (mode == "sit" or cozy > 0.8) or hit("jump"): stand_up()
@@ -225,7 +226,11 @@ func _camera(dt: float) -> void:
 	_side = G.damp(_side, 0.62 if charge >= 0.0 else ((0.0 if G.visit.act != "up" else 1.7 * signf(G.visit.aboard.get(self, {"at": Vector3.RIGHT}).at.x)) if mode == "sleigh" else 0.0 if seated or mode in ["sled", "angel", "glide", "lift"] else (0.38 if mode != "ride" else 0.85)), 7.0, dt)
 	if seated and idle > 5.0 and lap == 0: cam_yaw += dt * 0.05; cam_pitch = G.damp(cam_pitch, -0.14, 0.4, dt)
 	if Group.last > 0 and G.fight.state == "end": _side = G.damp(_side, -1.95, 14.0, dt)      # the prizes hang on the left
-	if mode == "angel": cam_pitch = G.damp(cam_pitch, -1.0, 2.0, dt)
+	if G.naughty.busy(self) and G.naughty.act != "dark": # from further off and above, so that you can see all of them, and yourself in the middle
+		if G.naughty.act == "come": want = 7.4; eye_h = 0.8
+		else: want = 5.6; eye_h = 0.35
+		_side = G.damp(_side, 0.0, 5.0, dt); if G.naughty.act == "down" or G.naughty.t < 2.5: cam_pitch = G.damp(cam_pitch, -0.38 if G.naughty.act == "come" else -0.66, 3.0, dt)
+	elif mode == "angel": cam_pitch = G.damp(cam_pitch, -1.0, 2.0, dt)
 	var b := Basis(Vector3.UP, cam_yaw) * Basis(Vector3.RIGHT, cam_pitch)
 	var tgt := shown() + Vector3.UP * eye_h
 	_focus = tgt if _focus.distance_to(tgt) > 6.0 else Vector3(G.damp(_focus.x, tgt.x, 18.0, dt), G.damp(_focus.y, tgt.y, 10.0, dt), G.damp(_focus.z, tgt.z, 18.0, dt))

@@ -2,6 +2,20 @@
 
 The newest version first. tools/release.sh wants a part for the version it builds, and puts all of this into README.txt.
 
+## New in 5.2
+
+**Stars for mischief**
+- Hit somebody with a snowball who isn't playing, and you get a star. Not the good kind. They light up above your snowballs, up to five of them, and each of you has your own.
+- **One:** whoever it was throws back. **Two:** a friend helps them. **Three:** everybody close by. **Four:** all five friends, and Santa has heard about it.
+- **Five:** the whole village comes. Your friends, all twelve shopkeepers, and Santa himself. They stand round you, and then it snows from all sides until you lie in it.
+  Everything goes dark, and you wake up in your own bed, as good as new. Nothing is lost. There may be something on the night table.
+- **You can turn it round.** Behave for a while, and one star after the other goes out. Or go up to whoever it was and say sorry: that is forgotten at once.
+- It never counts in a snowball fight, in the first lesson, while Santa visits, or between the players on your own couch. Settings > Playing > *Stars for mischief* turns it off.
+
+**Measure this PC** now also looks at Grandfather Hill.
+
+Your game from 5.1 carries on where it was.
+
 ## New in 5.1
 
 **Grandfather Hill**

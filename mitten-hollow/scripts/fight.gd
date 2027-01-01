@@ -57,7 +57,7 @@ func begin() -> void:
 	for pl in G.players: _up(pl)
 	G.friends.stop(); _goal = goal()
 	wins = [0, 0]; sum = [0, 0]; round_n = 0; mine = 0; prizes = []; _said = {}
-	G.peak_game.stop(); var who := line_up(); rounds += 1; var turn_ := "evenings" if kind == "waves" else "pairs"; G.main.stats[turn_] = int(G.main.stats.get(turn_, 0)) + 1; warm_team = who[0]; cool_team = who[1]; fan = who[2]; even = not cool_team.is_empty() and cool_team[0] is Player
+	G.peak_game.stop(); G.naughty.morning(); var who := line_up(); rounds += 1; var turn_ := "evenings" if kind == "waves" else "pairs"; G.main.stats[turn_] = int(G.main.stats.get(turn_, 0)) + 1; warm_team = who[0]; cool_team = who[1]; fan = who[2]; even = not cool_team.is_empty() and cool_team[0] is Player
 	for k in warm_team + cool_team: k.tally = {}
 	if fan: # somebody has to do the cheering
 		if fan.mode in ["sit", "angel"]: fan.get_up()

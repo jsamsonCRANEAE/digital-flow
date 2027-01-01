@@ -47,7 +47,7 @@ func _ready() -> void:
 	_posts()
 	G.dog = Dog.new(); G.dog.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(G.dog); G.dog.position = G.world.at(4.8, 3.0)
 	G.cat = Cat.new(); G.cat.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(G.cat)
-	G.uni = Unicorn.new(); add_child(G.uni); G.uni.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON; G.dragon = Dragon.new(); add_child(G.dragon); G.dragon.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON; G.herd = Herd.new(); G.house = House.new(); add_child(G.house); G.pets = Pets.new(); add_child(G.pets); G.peak_game = Downhill.new(); add_child(G.peak_game); G.peak_game.setup(); G.santa = Santa.new(); add_child(G.santa); G.santa.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON; G.visit = Visit.new(); add_child(G.visit)
+	G.uni = Unicorn.new(); add_child(G.uni); G.uni.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON; G.dragon = Dragon.new(); add_child(G.dragon); G.dragon.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON; G.herd = Herd.new(); G.house = House.new(); add_child(G.house); G.pets = Pets.new(); add_child(G.pets); G.peak_game = Downhill.new(); add_child(G.peak_game); G.peak_game.setup(); G.naughty = Naughty.new(); add_child(G.naughty); G.santa = Santa.new(); add_child(G.santa); G.santa.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON; G.visit = Visit.new(); add_child(G.visit)
 	add_sled(0)
 	G.near = Near.new(); add_child(G.near); G.near.setup.call_deferred(); G.pace = Pace.new(); add_child(G.pace); G.words = Words.new(); add_child(G.words); G.mirror = Mirror.new(); add_child(G.mirror); G.mirror.setup(); G.party = Party.new(); add_child(G.party); add_child(lesson); G.goods = Goods.new(); G.goods.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(G.goods)
 	for s: Array in Lane.SHOPS: var k := Keeper.new(); k.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(k); k.setup(s); keepers[s[0]] = k
@@ -58,7 +58,7 @@ func _ready() -> void:
 	if not bot: G.builds.restore(_saved_men)
 	G.friends = Friends.new(); add_child(G.friends)
 	G.days = Days.new(); add_child(G.days); G.days.sow = 7 if bot else randi() | 1
-	if not bot: G.days.restore(_saved_day); G.friends.restore(_saved_friends); G.cat.restore(_saved_cat); G.goods.restore(_saved_goods); G.uni.restore(_saved_uni); G.dragon.restore(_saved_dragon); G.herd.restore(_saved_herd); G.house.restore(_saved_house); G.pets.restore(_saved_pets); G.peak_game.restore(_saved_peak); G.santa.restore(_saved_santa); G.visit.restore(_saved_visit)
+	if not bot: G.days.restore(_saved_day); G.friends.restore(_saved_friends); G.cat.restore(_saved_cat); G.goods.restore(_saved_goods); G.uni.restore(_saved_uni); G.dragon.restore(_saved_dragon); G.herd.restore(_saved_herd); G.house.restore(_saved_house); G.pets.restore(_saved_pets); G.peak_game.restore(_saved_peak); G.naughty.restore(_saved_naughty); G.santa.restore(_saved_santa); G.visit.restore(_saved_visit)
 	G.goods.pockets(G.players[0]); G.goods.furnish(); G.goods.scatter()
 	G.world.air = G.days.sky(); G.world.set_time(G.world.tod); G.ui.refresh_list()
 	if G.days.n == 1: _paths()
@@ -154,7 +154,7 @@ func on_hit(a: Kid, b: Kid, ball: Balls.Ball = null) -> void:
 	if a is Player: if G.fight.state == "off" or not a.in_fight: G.ui.hitmark(a)
 	if G.fight.state == "off": # a bonk is everybody's joke
 		for n in npcs: if n != b and n.mode in ["free", "sit"] and n.position.distance_to(b.position) < 8.0 and randf() < 0.7: n.giggle = randf_range(1.2, 2.2); n.look_at_p = b.chest()
-	G.fight.on_hit(a, b, ball)
+	G.fight.on_hit(a, b, ball); if a is Player and b is Npc: G.naughty.hit(a, b)
 func ring_bell() -> void:
 	G.world.bell_swing = 0.7; G.pad.buzz(0.4, 0.0, 0.35); G.sfx.play("bell", G.world.bell.position, 2.0)
 
@@ -162,7 +162,7 @@ func ring_bell() -> void:
 func to_title() -> void:
 	if state != "boot": G.fight.leave(); save_game()
 	for p in G.players: _drop(p); if House.here(p): G.house.forget(p); G.house._through(p, false)      # the title looks out over the hollow, not at a wall
-	G.visit.leave(); Desk.clear(); G.ui.hush(); G.party.host_first(); state = "title"; get_tree().paused = false; _pointer(); G.ui.show_title()
+	G.visit.leave(); G.naughty.morning(); Desk.clear(); G.ui.hush(); G.party.host_first(); state = "title"; get_tree().paused = false; _pointer(); G.ui.show_title()
 func _drop(p: Player) -> void:
 	if p.mode == "sled": p.sled.dismount()
 	if p.mode in ["glide", "lift", "queue"]: G.peak_game.lose(p)
@@ -189,7 +189,7 @@ func sleep(stop := false) -> void:
 func _morning() -> void:
 	var p := G.player; var w := G.world
 	for q in G.players: _drop(q)
-	G.peak_game.stop(); for k in G.kids: G.lift.leave(k); if k.ride: k.ride.off()
+	G.peak_game.stop(); G.naughty.morning(); for k in G.kids: G.lift.leave(k); if k.ride: k.ride.off()
 	G.balls.clear(); G.builds.night(); G.trails.fresh(); w.night_over(); w.air = G.days.sky(); w.set_time(Days.MORNING if G.cfg.time == 0 else [0.0, 0.19, 0.37, 0.64][G.cfg.time])
 	for s in sleds: s.position = s.home; s.yaw = PI; s.vel = 0.0; s.idle = 0.0
 	for k in G.kids: if k.mode == "angel": k.get_up()
@@ -265,7 +265,7 @@ func _physics_process(dt: float) -> void:
 	for k in G.kids: k.step(dt)
 	for p in G.players: G.be(p); G.builds.step(p, dt)
 	for s in sleds: G.home(); s.step(dt)
-	G.home(); G.uni.step(dt); G.home(); G.dragon.step(dt); G.home(); G.herd.step(dt); G.home(); G.pets.step(dt); G.home(); G.lift.step(dt); G.peak_game.step(dt); G.home(); G.santa.tick(dt); G.visit.tick(dt)
+	G.home(); G.uni.step(dt); G.home(); G.dragon.step(dt); G.home(); G.herd.step(dt); G.home(); G.pets.step(dt); G.home(); G.lift.step(dt); G.peak_game.step(dt); G.home(); G.naughty.step(dt); G.home(); G.santa.tick(dt); G.visit.tick(dt)
 	G.home(); G.balls.step(dt); G.home(); G.fight.step(dt)
 
 func tap(a: String) -> bool: return G.player.tap(a)
@@ -307,6 +307,7 @@ func key(k: String) -> String: return Keys.of(k)
 ## What would the E key do right now? Also performs it, so the prompt can never lie.
 func options() -> Array:
 	var p := G.player; var pos := p.position; var fr := G.friends; var mine := fr.talker == p
+	if G.naughty.busy(p): return []      # your hands are full, and so is your collar
 	if House.here(p): return G.house.offer(p)
 	if fr.asking and mine: var a := fr.options(); return ["interact", "\"%s\"" % a[0][0], fr.answer.bind(0), "roll", "\"%s\"" % a[1][0], fr.answer.bind(1)]
 	if mine and (fr.more() or fr.waits()) and fr._up > 0.35: return ["interact", "Go on" if fr.more() else "All right", fr.next]
@@ -331,6 +332,7 @@ func options() -> Array:
 	var he: Array = G.visit.offer(p); if not he.is_empty(): return he
 	var ev: Array = fr.eve.offer(p); if ev.is_empty(): ev = G.days.turning.offer(p)
 	if not ev.is_empty(): return ev
+	ev = G.naughty.offer(p); if not ev.is_empty(): return ev
 	var hill: Array = G.peak_game.offer(p); if not hill.is_empty(): return hill
 	for s in sleds: if s.rider == null and s.position.distance_to(pos) < 1.8 and not sleds.any(func(o: Sled) -> bool: return o.rider == null and o.position.distance_to(pos) < s.position.distance_to(pos)): return ["interact", "Climb on the sled", s.mount.bind(p)]
 	if Lane.inside(pos): for s: Array in Lane.SHOPS: if G.flat(pos - Lane.front(s)).length() < 1.35: return ["interact", "Look around %s" % Goods.SHOP[s[0]][0], _shop.bind(s[0])]
@@ -426,18 +428,18 @@ func _input(e: InputEvent) -> void:
 func _actions() -> void: acts.assign(Keys.names())      # what each of them is bound to: keys.gd
 
 # ---------------------------------------------------------------- remembering
-var _saved_men: Array = []; var _saved_friends := {}; var _saved_cat := {}; var _saved_goods := {}; var _saved_uni := {}; var _saved_dragon := {}; var _saved_herd := {}; var _saved_house := {}; var _saved_pets := {}; var _saved_peak := {}; var _saved_santa := {}; var _saved_visit := {}
+var _saved_men: Array = []; var _saved_friends := {}; var _saved_cat := {}; var _saved_goods := {}; var _saved_uni := {}; var _saved_dragon := {}; var _saved_herd := {}; var _saved_house := {}; var _saved_pets := {}; var _saved_peak := {}; var _saved_santa := {}; var _saved_visit := {}; var _saved_naughty := {}
 var save_path := "user://hollow.cfg"; var store := Store.new()      # how it gets onto the disk and back: store.gd
 func save_cfg() -> void: _write()
 func save_game() -> void: _write()
 func _write() -> void:
 	if bot or state == "boot": return
-	store.save(save_path, {"settings": G.cfg, "day": {"done": done, "stats": stats, "finale": finale, "men": G.builds.dump(), "days": G.days.dump(), "friends": G.friends.dump(), "goods": G.goods.dump(), "cat": G.cat.dump(), "uni": G.uni.dump(), "dragon": G.dragon.dump(), "herd": G.herd.dump(), "house": G.house.dump(), "pets": G.pets.dump(), "peak": G.peak_game.dump(), "santa": G.santa.dump(), "visit": G.visit.dump()}})
+	store.save(save_path, {"settings": G.cfg, "day": {"done": done, "stats": stats, "finale": finale, "men": G.builds.dump(), "days": G.days.dump(), "friends": G.friends.dump(), "goods": G.goods.dump(), "cat": G.cat.dump(), "uni": G.uni.dump(), "dragon": G.dragon.dump(), "herd": G.herd.dump(), "house": G.house.dump(), "pets": G.pets.dump(), "peak": G.peak_game.dump(), "naughty": G.naughty.dump(), "santa": G.santa.dump(), "visit": G.visit.dump()}})
 func _load() -> void:
 	var c := store.open(save_path)
 	if not c.get("settings", {}).has("quality"): # first snow day: guess a sensible picture setting from the kind of graphics card
 		var kind := RenderingServer.get_video_adapter_type(); G.cfg.quality = 1 if kind == RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU else (0 if kind == RenderingDevice.DEVICE_TYPE_CPU or RenderingServer.get_rendering_device() == null else 2)
 	if c.is_empty(): return
 	G.cfg.merge(c.settings, true); var d: Dictionary = c.day
-	done = d.get("done", {}); stats = d.get("stats", stats); finale = d.get("finale", false); _saved_men = d.get("men", []); _saved_day = d.get("days", {}); _saved_friends = d.get("friends", {}); _saved_goods = d.get("goods", {}); _saved_cat = d.get("cat", {}); _saved_uni = d.get("uni", {}); _saved_dragon = d.get("dragon", {}); _saved_herd = d.get("herd", {}); _saved_house = d.get("house", {}); _saved_pets = d.get("pets", {}); _saved_peak = d.get("peak", {}); _saved_santa = d.get("santa", {}); _saved_visit = d.get("visit", {})
+	done = d.get("done", {}); stats = d.get("stats", stats); finale = d.get("finale", false); _saved_men = d.get("men", []); _saved_day = d.get("days", {}); _saved_friends = d.get("friends", {}); _saved_goods = d.get("goods", {}); _saved_cat = d.get("cat", {}); _saved_uni = d.get("uni", {}); _saved_dragon = d.get("dragon", {}); _saved_herd = d.get("herd", {}); _saved_house = d.get("house", {}); _saved_pets = d.get("pets", {}); _saved_peak = d.get("peak", {}); _saved_naughty = d.get("naughty", {}); _saved_santa = d.get("santa", {}); _saved_visit = d.get("visit", {})
 	if finale and _saved_day.is_empty() and G.cfg.get("time", 0) == 3: G.cfg.time = 0; _saved_day = {"tod": 0.64}      # up to 3.1 the finale left the clock stuck on night

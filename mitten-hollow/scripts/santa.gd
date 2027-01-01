@@ -62,7 +62,7 @@ func tick(dt: float) -> void:
 	if act == "away":
 		if t < 0.0: _come()
 		return
-	step(dt); if act == "visit": return      # everybody may see him tonight: visit.gd
+	step(dt); if act in ["visit", "storm"]: return      # everybody may see him tonight: visit.gd
 	if act in ["shh", "laugh"]: _tell()
 	who = G.nearest(position); var d := G.flat(who.position - position); var far := d.length()
 	if act == "hide":
@@ -94,6 +94,7 @@ func _saw(p: Player) -> bool:
 func _tell() -> void: for p in G.players: if not G.days.mine(p).has("saw") and _saw(p): G.days.fact("santa", where, p); G.days.fact("saw", true, p)
 ## A snowball came close. Nobody has ever hit him, and nobody has ever been told off for trying.
 func dodge(p: Vector3) -> void:
+	if act == "storm": return
 	if act == "visit" and mode == "free" and _puffed <= 0.0 and p.distance_to(position + Vector3.UP * 0.8) < 1.5: _puffed = 3.0; giggle = 1.0; G.sfx.play("hoho", position, -3.0); G.ui.say(self, ALMOST.pick_random(), 1.4); return
 	if act not in ["hide", "shh"] or p.distance_to(position + Vector3.UP * 0.8) > 1.5: return
 	if act == "hide": sights += 1

@@ -47,4 +47,4 @@ func _process(dt: float) -> void:
 		if not talk.has(k): talk[k] = {"b": G.ui.bubbles[k], "p": G.ui.bubble(k, G.ui.bubbles[k].s)}; if UI.low(): tray.put(talk[k].p); tray.said.append(talk[k].p)
 		if talk[k].p.get_parent() == null: above.add_child(talk[k].p)
 		G.ui.place_bubble(k, talk[k].p, talk[k].b, eye, zoom, size, position)
-	G.ui.place_signs(signs, above, show and G.fight.state == "off" and G.main._guide != 1, eye, zoom, talk.values().map(func(q: Dictionary) -> Control: return q.p))
+	G.ui.place_signs(signs, above, show and not G.naughty.on() and G.fight.state == "off" and G.main._guide != 1, eye, zoom, talk.values().map(func(q: Dictionary) -> Control: return q.p))

@@ -84,6 +84,7 @@ const MEM := {
 		"wild": ["You found {x}! I've only ever seen the footprints. They glow a little, did you notice?"],
 		"flown": ["You went right over me yesterday, on {drag}. I held on to my hat, and then I waved it."],
 		"down": ["You came down the long slope at {x} km/h yesterday? I get dizzy on the LIFT!"],
+		"buried": ["Five stars yesterday! Did you sleep well, at least?"],
 		"adopted": ["{x} lives with you now! I asked Biscuit what he thinks. He thinks YES."],
 		"sleigh": ["I watched the sleigh the whole way round last night. You looked very small, and very pleased."], "present": ["{x}! In your parcel! I'd guessed a hat."],
 		"gift:snowman": ["A snowman by your door? How very mysterious."], "gift:lanterns": ["All those lanterns last night. I made a wish for each of us."]},
@@ -99,6 +100,7 @@ const MEM := {
 		"wild": ["{x} let you come close? That takes patience. Good. Patience is most of cooking."],
 		"flown": ["{x} metres on {drag} yesterday. I've been thinking about marshmallows ever since."],
 		"down": ["{x} km/h. I'd have lost three marshmallows at least."],
+		"buried": ["Five stars. I've never seen that much snow in one place. And I LIVE here."],
 		"adopted": ["So {x} moved in with you. Good. A fire is better with somebody small in front of it."],
 		"sleigh": ["You flew over my roof last night. I held my mug very still."], "present": ["{x}, from him? He knows his business, that one."],
 		"gift:cocoa": ["A warm mug by your door? Couldn't say. Was it hot enough?"]},
@@ -114,6 +116,7 @@ const MEM := {
 		"wild": ["You WALKED up to {x}? Walked? I've tried running eleven times."],
 		"flown": ["{x} metres through the AIR yesterday! I can't race that. I'm going to anyway."],
 		"down": ["{x} km/h down Grandfather Hill. I was slower. By a bit. Don't say how much."],
+		"buried": ["Five stars. I didn't know there WERE five."],
 		"adopted": ["{x} is yours now? Is {x} fast? I'm only asking. For a race."],
 		"flew": ["We FLEW yesterday. I've checked. That was faster than Biscuit."], "sleigh": ["You went up in that sleigh without me yesterday. Next time I'm sitting in FRONT."],
 		"gift:fort": ["A fort by your door? Never seen it. Lovely corners, though."]},
@@ -129,6 +132,7 @@ const MEM := {
 		"wild": ["{x} came out for you. It never does that for people in a hurry."],
 		"flown": ["I was watching a cloud yesterday, and then it was you."],
 		"down": ["It's quiet at the top, isn't it? And then it isn't. {x} km/h."],
+		"buried": ["Everybody in one spot yesterday. It was almost nice, wasn't it?"],
 		"adopted": ["{x} looks at you the way people look at a lit window."],
 		"flew": ["The clouds are softer from above. I thought so. Thank you for the seat."], "sleigh": ["You went past the moon last night. It looked up."],
 		"gift:tracks": ["Something hopped past my window with a parcel. I waved."], "gift:stars": ["All those shooting stars last night. I ran out of wishes and just watched."]},
@@ -144,11 +148,12 @@ const MEM := {
 		"wild": ["{x} is REAL! I TOLD everyone! Nobody ever lets me finish TELLING!"],
 		"flown": ["You FLEW on {drag} yesterday! I saw your BOOTS! From UNDERNEATH!"],
 		"down": ["{x} KILOMETRES! In an HOUR! On your FEET!"],
+		"buried": ["FIVE STARS! Even SANTA came! Can you do it AGAIN?"],
 		"adopted": ["{x} is LITTLER than me! FINALLY! Somebody IS!"],
 		"flew": ["WE FLEW! Over my HOUSE! I waved at MYSELF!"], "sleigh": ["You were in the SLEIGH yesterday! In the SKY! Did you see my HAT from up there?"], "present": ["You got {x}?! I got a BOX! Mine's BIGGER!"],
 		"gift:heap": ["Did you use my snowballs? Did you? DID YOU?"], "gift:angels": ["A ring of angels? By YOUR door? I don't know ANYTHING about that."]},
 }
-const WORTH := {"me": 5.0, "me1": 3.5, "won": 6.0, "lost": 6.0, "with": 4.5, "trinket": 5.0, "sled": 4.0, "skate": 4.2, "snowman": 4.2, "pets": 3.2, "walked": 2.2, "ding": 5.0, "bigpine": 4.0, "hiss": 4.7, "trees": 3.0, "angel": 3.8, "stars": 4.8, "view": 4.3, "bench": 4.6, "fetch": 3.3, "wall": 3.6, "bigball": 4.4, "cocoa": 2.4, "mittens": 4.6, "cat": 5.1, "lap": 5.6, "uni": 5.2, "rode": 5.4, "santa": 6.4, "posy": 5.8, "bought": 4.4, "wish": 4.6, "won2": 6.0, "lost2": 6.0, "waves": 5.7, "waves2": 4.9, "caught": 4.7, "lane": 2.0, "evening": 12.0, "sleigh": 8.0, "flew": 9.0, "flown": 7.0, "down": 6.6, "adopted": 7.6, "wild": 8.0, "present": 5.6}
+const WORTH := {"me": 5.0, "me1": 3.5, "won": 6.0, "lost": 6.0, "with": 4.5, "trinket": 5.0, "sled": 4.0, "skate": 4.2, "snowman": 4.2, "pets": 3.2, "walked": 2.2, "ding": 5.0, "bigpine": 4.0, "hiss": 4.7, "trees": 3.0, "angel": 3.8, "stars": 4.8, "view": 4.3, "bench": 4.6, "fetch": 3.3, "wall": 3.6, "bigball": 4.4, "cocoa": 2.4, "mittens": 4.6, "cat": 5.1, "lap": 5.6, "uni": 5.2, "rode": 5.4, "santa": 6.4, "posy": 5.8, "bought": 4.4, "wish": 4.6, "won2": 6.0, "lost2": 6.0, "waves": 5.7, "waves2": 4.9, "caught": 4.7, "lane": 2.0, "evening": 12.0, "sleigh": 8.0, "flew": 9.0, "flown": 7.0, "down": 6.6, "buried": 7.4, "adopted": 7.6, "wild": 8.0, "present": 5.6}
 ## The best day of a kind, a few days back or more.
 const OLD := {"Juniper": ["snowmen", "I still think about day {d}. {x} snowmen! It was like a meeting."], "Bram": ["pets", "Day {d}. You petted Biscuit {x} times. He's never been the same."], "Wren": ["Wren", "Day {d}. You got me {x} times in one day. I have it written down."],
 	"Otis": ["skated", "Do you remember day {d}? {x} metres on the ice. The pond does."], "Pip": ["sled", "Remember day {d}? {x} KILOMETRES AN HOUR! I drew a picture!"]}
@@ -286,6 +291,7 @@ static func facts(log: Dictionary, n: String) -> Dictionary:
 	if log.get("rode", 0.0) > 100.0: o.rode = roundi(log.rode)
 	if log.get("flown", 0.0) > 100.0: o.flown = roundi(log.flown)
 	if log.has("wild"): o.wild = log.wild
+	if log.get("buried", 0.0) > 0.0: o.buried = 1
 	if log.get("down", 0.0) > 8.0: o.down = roundi(log.down * 3.6)
 	if log.has("adopted"): o.adopted = log.adopted
 	if log.has("santa"): o.santa = (log.santa as String).get_slice(".", 0)
@@ -356,7 +362,7 @@ func ready(n: Npc) -> bool: return st[n.kname].s == "open" or n.kname == "Junipe
 func fresh(n: Npc) -> bool: return ready(n) or hello_waits(n.kname)
 ## Waiting for you somewhere, and already there.
 func posted(n: Npc) -> bool: return n.kname == "Juniper" and eve.on() and n.mode == "sit" and not eve.talking() or wants(n.kname) in ["ride", "watch", "sky", "mug"] and n.act == "post" and (n.mode in ["sit", "angel"] or G.flat(n.position - n.goal).length() < 2.0)
-func can_talk(n: Npc) -> bool: return (who == null or talker == G.player or not more() and not asking and n != who) and (n != who or not more() and not asking and _up > 1.3) and not n.in_fight and n.stun <= 0.0 and n.plop <= 0.0 and n.rascal <= 0.0 and n.mode != "sled" and _show == 0
+func can_talk(n: Npc) -> bool: return not G.naughty.has(n) and (who == null or talker == G.player or not more() and not asking and n != who) and (n != who or not more() and not asking and _up > 1.3) and not n.in_fight and n.stun <= 0.0 and n.plop <= 0.0 and n.rascal <= 0.0 and n.mode != "sled" and _show == 0
 ## Whoever you are standing by and looking at.
 func close_by(only_fresh := false) -> Npc:
 	var p := G.player; var o: Npc = null; var best := 2.1 if p.mode != "sit" else 6.5
@@ -534,7 +540,7 @@ func _with(p: Player) -> void:
 	if wants("Otis") == "sky" and p.mode == "angel" and p._air > 1.6 and G.world.night > 0.8 and otis.position.distance_to(p.position) < 7.0 and who == null and otis.mode in ["free", "angel"] and not otis.in_fight:
 		if otis.mode == "free": otis.lie_down()
 		else: favour("Otis")
-	if not _hint and who == null and p.mode == "free" and G.main._guide != 1 and G.ui.quiet() and not G.cfg.has("dots"): for n: Npc in G.main.npcs: if ready(n) and n.position.distance_to(p.position) < 9.0 and G.fight.state == "off" and not _hint:
+	if not _hint and who == null and not G.naughty.on() and p.mode == "free" and G.main._guide != 1 and G.ui.quiet() and not G.cfg.has("dots"): for n: Npc in G.main.npcs: if ready(n) and n.position.distance_to(p.position) < 9.0 and G.fight.state == "off" and not _hint:
 		_hint = true; G.cfg.dots = true; G.main.save_cfg(); G.ui.toast("Three little dots: %s has something to tell you. Go up close." % n.kname, 6.0); break
 
 ## Three throws by the big pine: long, short, and then.

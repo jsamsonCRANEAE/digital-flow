@@ -29,7 +29,7 @@ var pack_t := -1.0
 var charge := -1.0
 var stun := 0.0
 var safe := 0.0
-var plop := 0.0
+var plop := 0.0; var heavy := 0.0
 var mug := 0.0                   # seconds of cocoa left in hand
 var warm := 0.0                  # cocoa glow: quicker hands
 var zest := 0.0; var spring := 0.0; var steam := 0.0; var petals := 0.0      # what the bakery does to your feet, and flowers behind them (goods.gd)
@@ -319,6 +319,7 @@ func _walk(dt: float) -> void:
 	if mode == "roll": top = minf(top, WALK) * 0.82
 	if warm > 0.0: top *= 1.07
 	if zest > 0.0: top *= 1.22
+	if heavy > 0.0: top *= 1.0 - 0.72 * heavy      # so much snow on you: naughty.gd
 	if blizzard > 0.0: top *= 1.14
 	if _reach > 0.35: top *= 0.6
 	if ice: top *= 1.35

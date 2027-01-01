@@ -12,7 +12,7 @@ class Track:
 	var wide := 0.406; var what := ""; var rank := 0.0; var loud := 0.0; var hush := 1.0      # how far to a side it may go; what plays, how much it matters, how loud it arrives, and how much quieter in a crowd
 
 ## Three pools, so that footsteps can never take the voice of a chime. What is told and what is said is always heard to its end.
-const TELL := ["bell", "pickup", "shimmer", "jingle", "coming", "caught", "clink"]
+const TELL := ["bell", "pickup", "shimmer", "jingle", "coming", "caught", "clink", "whump"]
 const SAY := ["hehe", "oof", "yay", "hum", "say", "hoho", "shh", "bark", "pant", "meow", "mrrp", "nicker", "whinny", "snort", "chirr"]
 const MANY := {"step": 5, "hit": 4, "throw": 4, "say": 4, "hehe": 2, "oof": 3, "clink": 2, "coming": 4}      # how many of a kind at once; of all others three
 const PARTS := {"Music": ["music", 0.75], "Sound": ["sound", 1.0], "Voices": ["voices", 1.0], "Around": ["around", 1.0], "Menu": ["menu", 1.0]}      # the sliders

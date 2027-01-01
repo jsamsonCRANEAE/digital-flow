@@ -24,7 +24,7 @@ func lay() -> void:
 	for c: Control in heard: if not c in rows: c.visible = false
 	if up(ban): var box := ban.get_child(0) as BoxContainer; box.vertical = false; if ban.get_combined_minimum_size().x > size.x - 20.0: box.vertical = true
 	# the lowest line leaves room for the snowballs on the right and the small print on the left
-	var left := EDGE; var right := size.x - EDGE; var k := balls.scale.x if balls else 1.0; var tall := 64.0 * k
+	var left := EDGE; var right := size.x - EDGE; var k := balls.scale.x if balls else 1.0; var tall := (112.0 if balls and G.naughty and G.naughty.showing(who.call()) else 64.0) * k
 	if balls and balls.visible: right = size.x - (44.0 + 33.0 * who.call().max_ammo() - 8.0) * k
 	if hint and hint.visible: left = hint.position.x + hint.size.x + 10.0
 	var y := size.y - EDGE

@@ -54,6 +54,9 @@ func _lit(k: MK) -> MK:
 	for i in k.u2.size(): k.u2[i].x = maxf(k.u2[i].x, 0.20)
 	return k
 
+## Somebody is trying to work here.
+func bonk(b: Balls.Ball) -> void:
+	G.fx.burst(b.p, -b.v.normalized(), 1.1); G.sfx.play("hit1", b.p); G.sfx.play("oof0", position, -4.0, 1.25); joy = 0.8; wave = 0.0; if not G.naughty.has(self): G.ui.say(self, ["Oi! I'm working here!", "My clean counter!", "Well, really!", "Is that how we say hello?"].pick_random(), 2.2); G.naughty.hit(b.who, self)
 func _process(dt: float) -> void:
 	if G.main.state != "play": return
 	_rest -= dt; if _rest > 0.0: return
@@ -62,7 +65,7 @@ func _process(dt: float) -> void:
 	if far < 9.0 and p.mode != "sleigh":      # up there nobody hears you
 		want = Vector2(clampf(wrapf(G.yaw_of(d) - yaw, -PI, PI), -1.0, 1.0), clampf((d.y + 1.1 - 1.2) / maxf(far, 1.0), -0.35, 0.35))
 		if not _here and far < 6.5: _here = true; wave = 1.5
-		if far < 5.2 and _told != G.days.n and not p.in_fight and not G.ui.bubbles.keys().any(func(k: Variant) -> bool: return k is Keeper): # one at a time: nobody can listen to four of them at once
+		if far < 5.2 and _told != G.days.n and not G.naughty.has(self) and not p.in_fight and not G.ui.bubbles.keys().any(func(k: Variant) -> bool: return k is Keeper): # one at a time: nobody can listen to four of them at once
 			_told = G.days.n; var l: Array = Goods.SHOP[id][2]; G.ui.say(self, l[(G.days.n + hash(id)) % l.size()], 4.2); G.sfx.play("hum", global_position, -12.0, 0.8 + 0.05 * (absi(hash(id)) % 9))
 	elif far > 14.0: _here = false
 	_at = _at.lerp(want, 1.0 - exp(-5.0 * dt)); head.rotation = Vector3(_at.y + 0.05 * sin(_t * 1.3), _at.x, 0.07 * sin(_t * 0.7)); _w = move_toward(_w, 1.0 if wave > 0.0 else 0.0, dt * 5.0)

@@ -34,6 +34,7 @@ func think(dt: float) -> void:
 	if in_fight: _fight(dt); return
 	if mode in ["sled", "sleigh", "glide", "lift", "queue"]: return      # a passenger, or busy on the mountain: see Downhill
 	if stun > 0.0 or plop > 0.0: return
+	if G.naughty.has(self): G.naughty.drive(self, dt); return      # five stars: everybody has the same idea
 	if rascal > 0.0: _tease(dt); return
 	var fr := G.friends; var pl := fr.talker if fr.who == self and fr.talker else G.player
 	if fr.who == self: act_t += dt; charge = -1.0; look_at_p = pl.position + Vector3.UP * pl.size; face = G.yaw_of(pl.position - position); return      # all yours

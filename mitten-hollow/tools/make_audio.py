@@ -260,6 +260,16 @@ def lift(): # the big wheel turning under its roof: a low hum, and the rope runn
     for k in range(9): o = int((.1 + k*.33)*SR); q = t_(.05); clack[o:o+len(q)] += np.exp(-q*110)*np.sin(2*np.pi*(420 if k % 3 else 510)*q)*.5
     squeak = np.sin(2*np.pi*(1250 + 90*np.sin(2*np.pi*.33*t))*t)*np.maximum(0, np.sin(2*np.pi*.33*t))**6*.05; save('liftwheel', norm(fade(hum*.5 + clack + squeak + bp(r.normal(size=len(t)), 120, 700)*.25, .3, .5), .35))
 
+def naughty(): # a tin whistle that tells on you, a roof full of snow coming down, and little birds round your head
+    r = np.random.default_rng(52); y = np.zeros(int(.62*SR))
+    for k, (o, f, d) in enumerate([(0, 1180, .13), (.16, 1180, .13), (.32, 1570, .26)]):
+        t = t_(d); q = np.sin(2*np.pi*(f*t + 9*np.sin(2*np.pi*31*t)/31)) + .25*np.sin(4*np.pi*f*t) + .12*bp(r.normal(size=len(t)), f*.8, f*1.3); a = int(o*SR); y[a:a+len(t)] += fade(q*np.minimum(1, t/.012), .004, .05)
+    save('tattle', norm(fade(y, .002, .05), .36))
+    t = t_(1.5); n = r.normal(size=len(t)); y = np.sin(2*np.pi*(62*t - 16*t*t))*np.exp(-t*5)*1.3 + lp(n, 420)*3.2*np.interp(t, [0, .02, .3, 1.5], [0, 1, .45, 0]) + .35*bp(n, 900, 5200)*np.interp(t, [0, .03, .5, 1.5], [0, 1, .35, 0]); save('whump', norm(fade(np.tanh(y*1.1), .003, .4), .7))
+    y = np.zeros(int(2.1*SR))
+    for k in range(13): o = int((.02 + k*.145)*SR); f = [2093, 2637, 2349, 3136][k % 4]*(1 - .018*k); t = t_(.20); q = np.sin(2*np.pi*(f*t + 60*np.sin(2*np.pi*14*t)/14))*np.exp(-t*15); y[o:o+len(t)] += q*(1 - k/17)
+    save('dizzy', norm(fade(y, .004, .2), .26))
+
 def more(): # bells on a sled, a unicorn, and somebody who would rather not be seen
     t = t_(.9); r = np.random.default_rng(5); y = sum(np.sin(2*np.pi*q*t + r.random()*6)*np.exp(-t*(7+i*1.6))*a for i, (q, a) in enumerate([(2110, .7), (2790, 1), (3340, .8), (4210, .6), (5330, .4), (6480, .25)]))
     y = y*(1 - .55*np.exp(-((t-.06)/.02)**2)) + .7*np.roll(y, int(.11*SR))*(t > .11) + .4*np.roll(y, int(.21*SR))*(t > .21); save('jingle', norm(fade(y, .002, .2), .34))
@@ -363,6 +373,6 @@ def cues(): # five things to know with your eyes closed, and a mug that rattles
     y = np.zeros(int(1.35*SR)); a, b = horn(55, .34), horn(62, .85); y[:len(a)] += a; o = int(.32*SR); y[o:o+len(b)] += b; save('wave', norm(fade(lp(y, 2200), .001, .2), .6))      # here they come: somebody blows a horn
     t = t_(.32); y = sum(a*np.sin(2*np.pi*q*t)*np.exp(-t*r) for q, a, r in [(1319, 1, 11), (1979, .55, 15), (2637, .3, 22)]); save('gold', norm(fade(y, .001, .1), .5))      # now!
 w = sys.argv[1] if len(sys.argv) > 1 else 'all'
-jobs = {'day': music_day, 'night': music_night, 'fight': music_fight, 'sfx': sfx, 'lane': tune_lane, 'waltz': tune_waltz, 'lullaby': tune_lullaby, 'sleigh': tune_sleigh, 'dragon': dragon, 'home': home, 'little': little, 'lift': lift, 'more': more, 'cues': cues}
+jobs = {'day': music_day, 'night': music_night, 'fight': music_fight, 'sfx': sfx, 'lane': tune_lane, 'waltz': tune_waltz, 'lullaby': tune_lullaby, 'sleigh': tune_sleigh, 'dragon': dragon, 'home': home, 'little': little, 'lift': lift, 'naughty': naughty, 'more': more, 'cues': cues}
 for k, fn in jobs.items():
     if w in ('all', k): fn()

@@ -5,7 +5,7 @@ extends Node3D
 const GRAV := 11.0
 class Ball:
 	var p: Vector3; var v: Vector3; var who: Kid; var team := -1; var age := 0.0; var node: MeshInstance3D; var r := 0.09; var tint := Color.WHITE; var gold := false
-	var perfect := false; var back := false; var big := false; var near := {}; var struck: Kid; var saver: Kid      # saver: who is jumping in front of a snowman to catch it
+	var perfect := false; var back := false; var big := false; var near := {}; var mob := false; var struck: Kid; var saver: Kid      # saver: who is jumping in front of a snowman to catch it
 var live: Array[Ball] = []
 var _mesh: ArrayMesh; var _pool: Array[MeshInstance3D] = []
 
@@ -74,7 +74,7 @@ func step(dt: float) -> void:
 
 func _check(b: Ball) -> bool:
 	for k in G.kids:
-		if k == b.who: continue
+		if k == b.who or b.mob and k != G.naughty.who: continue
 		if b.team >= 0 and k.in_fight and k.team == b.team: continue
 		var top := k.height_now()
 		var y := clampf(b.p.y - k.position.y, 0.12, top - 0.1)
@@ -84,7 +84,7 @@ func _check(b: Ball) -> bool:
 		var rr := 0.30 * k.size + b.r + (0.14 if k.catch_t > 0.0 else 0.0)
 		if b.team >= 0 and k.in_fight and b.p.distance_squared_to(c) < 0.85 * 0.85: b.near[k] = true
 		if b.p.distance_squared_to(c) < rr * rr:
-			b.struck = k
+			b.struck = k; if b.mob: G.naughty.struck(k, b); return true
 			if k.catches(b): k.caught(b); G.fight.on_catch(k, b); return true
 			G.fx.burst(b.p, -b.v.normalized(), 1.25); G.sfx.play("hit%d" % (randi() % 3), b.p, 0.0, randf_range(0.92, 1.1))
 			if k.safe <= 0.0 or not k.in_fight:
@@ -93,6 +93,7 @@ func _check(b: Ball) -> bool:
 				G.main.on_hit(b.who, k, b)
 			return true
 	if G.fight.stopped(b): return true      # a snowman was in the way
+	if b.who is Player and G.naughty.on(): for k: Keeper in G.main.keepers.values(): if b.p.distance_squared_to(k.position + Vector3.UP * 0.75) < 0.20: k.bonk(b); return true
 	G.cat.dodge(b.p, b.v); G.santa.dodge(b.p)
 	if b.p.distance_to(G.uni.position + Vector3.UP * 0.62) < 0.40 and G.uni.rider != b.who: # it thinks this is a very good idea
 		G.fx.burst(b.p, -b.v.normalized(), 0.9); G.fx.sparkle(b.p, 10, Unicorn.HAIR.pick_random()); G.sfx.play("hit1", b.p); G.uni.happy = 3.0; if G.uni.act != "ride": G.uni.act_out("toss"); G.sfx.play("snort", b.p, -6.0)
@@ -105,18 +106,19 @@ func _check(b: Ball) -> bool:
 		return true
 	var g := G.world.ground(b.p.x, b.p.z)
 	if b.p.y < g + 0.03:
-		G.fx.burst(Vector3(b.p.x, g + 0.05, b.p.z), G.world.normal(b.p.x, b.p.z), 0.9)
+		G.fx.burst(Vector3(b.p.x, g + 0.05, b.p.z), G.world.normal(b.p.x, b.p.z), 0.9 if not b.mob else 0.3)
 		G.sfx.play("splat_far", b.p, -5.0, randf_range(0.85, 1.15)); G.trails.dab(b.p, 0.17, 0.6)
 		if b.who is Player: G.dog.ball_landed(b.p); G.cat.ball_landed(b.p)
 		return true
 	var o := G.world.touch(b.p, b.r)
 	if not o.is_empty():
-		G.fx.burst(b.p, -b.v.normalized(), 1.0); G.sfx.play("hit%d" % (randi() % 3), b.p, -4.0, randf_range(0.8, 1.0))
+		G.fx.burst(b.p, -b.v.normalized(), 1.0 if not b.mob else 0.3); G.sfx.play("hit%d" % (randi() % 3), b.p, -4.0, randf_range(0.8, 1.0))
 		match o.kind:
 			"tree":
 				if G.world.shake_tree(o.ref) and b.who is Player: G.main.task("trees", 1)
-			"wall": o.ref.hurt()
+			"wall": if not b.mob: o.ref.hurt()
 			"snowman": o.ref.wob = 1.0
+			"shop": if b.who is Player and b.team < 0: _through(b)
 			"fire":
 				if b.who is Player: G.main.task("hiss")
 				G.sfx.play("sip", b.p, 0.0, 1.4); for i in 8: G.fx.emit(Fx.SMOKE, b.p, Vector3(0, 1.2, 0) + Fx.rnd(0.3), 1.6, 0.3, -0.2, 0.6, 0.8, Color(1, 1, 1, 0.5))
@@ -124,6 +126,11 @@ func _check(b: Ball) -> bool:
 		return true
 	return false
 
+## Through the window and over the counter: was there somebody standing in the way?
+func _through(b: Ball) -> void:
+	for k: Keeper in G.main.keepers.values():
+		var c := k.position + Vector3.UP * 0.75; var d := c - b.p; if d.length() > 1.9: continue
+		var v := b.v.normalized(); var along := d.dot(v); if along > 0.0 and (d - v * along).length() < 0.48: k.bonk(b); return
 func _splash(b: Ball) -> void:
 	for i in 7: var a := TAU * i / 7.0; G.fx.burst(b.p + Vector3(cos(a), 0.25, sin(a)) * 0.6, Vector3(cos(a), 0.9, sin(a)), 1.7)
 	G.sfx.play("crumble", b.p, 2.0, 0.8); G.sfx.play("hit0", b.p, 2.0, 0.6); G.trails.dab(b.p, 0.8, 1.0); G.ink.hit(b.p + Vector3.UP * 0.4, b.v.normalized(), b.team, true)

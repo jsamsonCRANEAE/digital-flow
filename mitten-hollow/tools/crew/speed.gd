@@ -227,13 +227,13 @@ func t_speed_bench() -> void:
 		await T.crew(many); await T.sim(0.5); G.main.pause(); await T.frames(4); var was := _like(); var back := [0]; var home := func() -> void: back[0] += 1; G.ui.show_pause()
 		var b: Node = B.start(home); b.speed = 0.02; await T.frames(12); T.ok(G.cam.global_position.distance_to((was[10] as Transform3D).origin) > 1.0 and G.ui._menu_name == "measuring", "off it goes, with %d of you" % many); G.ui.back(); await T.frames(6)
 		T.ok(back[0] == 1 and not B.on and not FileAccess.file_exists(B.FILE), "stopped halfway: back where you were, and no half a file"); var now := _like(); for i in was.size(): if now[i] != was[i]: T.ok(false, "still as it was: %d (%s, now %s)" % [i, was[i], now[i]])
-		b = B.start(home); b.speed = 0.02; b.patience = 1e9; await _until(func() -> bool: return not B.on, 60.0); await T.frames(4); T.ok(b == null or not is_instance_valid(b) or b.rows.size() == 24, "all the way round"); now = _like(); for i in was.size(): if now[i] != was[i]: T.ok(false, "still as it was: %d (%s, now %s)" % [i, was[i], now[i]])
+		b = B.start(home); b.speed = 0.02; b.patience = 1e9; await _until(func() -> bool: return not B.on, 60.0); await T.frames(4); T.ok(b == null or not is_instance_valid(b) or b.rows.size() == 28, "all the way round"); now = _like(); for i in was.size(): if now[i] != was[i]: T.ok(false, "still as it was: %d (%s, now %s)" % [i, was[i], now[i]])
 		T.ok(now == was, "the game is as it was"); T.ok(G.ui._menu_name == "measured" and "suits" in _all(), "an offer: " + _all().left(90))
 		var f := FileAccess.get_file_as_string(B.FILE); var lines := f.split("\r\n"); var n := Array(lines).filter(func(l: String) -> bool: return ["Light", "High", "Ultra", "Extreme"].any(func(q: String) -> bool: return l.begins_with(q))).size()
-		T.ok(n == 24 and "Graphics:" in f and "Processor:" in f and "Suits this PC:" in f, "a file with all %d lines" % n); var who := OS.get_environment("USER"); T.ok((who == "" or not who in f) and not OS.get_user_data_dir() in f and not "/home" in f, "and nobody's name in it")
+		T.ok(n == 28 and "Graphics:" in f and "Processor:" in f and "Suits this PC:" in f, "a file with all %d lines" % n); var who := OS.get_environment("USER"); T.ok((who == "" or not who in f) and not OS.get_user_data_dir() in f and not "/home" in f, "and nobody's name in it")
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(B.FILE)); G.ui.back(); await T.frames(2); G.main.resume(); T.tidy(); T.play()
 	# it offers, you choose
-	var x: Node = B.new(); G.main.add_child(x); x._back = G.ui.show_pause; for q in 4: for i in 6: x.rows.append({"level": q, "place": i, "views": [1, 1, 1, 1, 2, 4][i], "middle": [3.0, 9.0, 14.0, 30.0][q] * [1, 1, 1, 1, 1.4, 2.5][i]})
+	var x: Node = B.new(); G.main.add_child(x); x._back = G.ui.show_pause; for q in 4: for i in 7: x.rows.append({"level": q, "place": i, "views": [1, 1, 1, 1, 1, 2, 4][i], "middle": [3.0, 9.0, 14.0, 30.0][q] * [1, 1, 1, 1, 1, 1.4, 2.5][i]})
 	T.ok(x.choose(1) == 2 and x.choose(4) == 0, "14 ms fits a 60 Hz screen, 30 does not; for four of you it is lighter"); G.cfg.quality = 3; x._done_page(2, 0); await T.frames(2); T.ok(G.cfg.quality == 3, "nothing changes by itself")
 	for q: Button in G.ui.menu.find_children("*", "Button", true, false): if q.text == "Use Ultra": q.pressed.emit(); break
 	T.ok(G.cfg.quality == 2, "until you press it"); x.queue_free(); G.pace.relief = 0; G.pace.k = 1.0; G.ui.close(); T.play()
@@ -280,5 +280,5 @@ func s_speed_walk() -> void: # what you see meanwhile, in the arena
 func s_speed_settings() -> void: T.play(); G.main.pause(); G.ui.show_settings(G.ui.show_pause); await T.wait(0.4)
 func s_speed_page() -> void: T.play(); G.main.pause(); Bench.open(G.ui.show_pause); await T.wait(0.4)
 func s_speed_offer() -> void:
-	T.play(); G.main.pause(); await T.frames(2); var x := Bench.new(); G.main.add_child(x); x._back = G.ui.show_pause; for q in 4: for i in 6: x.rows.append({"level": q, "place": i, "views": [1, 1, 1, 1, 2, 4][i], "middle": [3.0, 9.0, 14.0, 30.0][q] * [1, 1, 1, 1, 1.4, 2.5][i]})
+	T.play(); G.main.pause(); await T.frames(2); var x := Bench.new(); G.main.add_child(x); x._back = G.ui.show_pause; for q in 4: for i in 7: x.rows.append({"level": q, "place": i, "views": [1, 1, 1, 1, 1, 2, 4][i], "middle": [3.0, 9.0, 14.0, 30.0][q] * [1, 1, 1, 1, 1, 1.4, 2.5][i]})
 	x._done_page(1, 0); await T.wait(0.4)

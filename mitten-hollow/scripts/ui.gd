@@ -255,6 +255,7 @@ func draw_dot(dot: Control, who: Player, hit: float) -> void:
 		for a: float in [PI / 4, 3 * PI / 4, 5 * PI / 4, 7 * PI / 4]: for i in 3: dot.draw_rect(Rect2(Vector2(cos(a), sin(a)) * (13 + i * 5 + 10 * (1 - hit)) - Vector2(2, 2), Vector2(4, 4)), Color(ROSE, hit))
 
 func draw_ammo(ammo: Control, who: Player, pop: float) -> void:
+	G.naughty.draw(ammo, who)
 	if who.mode == "glide": _dial(ammo, who); return
 	var n := who.ammo; var m := who.max_ammo()
 	for i in m:
@@ -318,7 +319,7 @@ func _process(dt: float) -> void:
 	if G.player.ammo != _last_ammo: if G.player.ammo > _last_ammo: _ammo_pop = 1.0
 	_last_ammo = G.player.ammo; _ammo_pop = maxf(0.0, _ammo_pop - dt * 4.0)
 	var solo := not G.split.on; dot.queue_redraw(); ammo.queue_redraw(); ammo.visible = solo and G.player.mode in ["free", "glide"]; dot.visible = solo and G.player.mode == "free"; if not solo: prompt.visible = false
-	_wave += dt; place_signs(signs, hud, playing and solo and G.fight.state == "off" and G.main._guide != 1, G.cam, Vector2.ONE, bubbles.values().map(func(q: Dictionary) -> Control: return q.p))
+	_wave += dt; place_signs(signs, hud, playing and solo and not G.naughty.on() and G.fight.state == "off" and G.main._guide != 1, G.cam, Vector2.ONE, bubbles.values().map(func(q: Dictionary) -> Control: return q.p))
 	hint.visible = solo and G.cfg.get("hints", true); _pin_list(solo); if G.goods: _purse(dt)
 	if G.fight.state != "off": var s := ceili(G.fight.time); s_t.text = ("%d left" % G.fight.waves.left if G.fight.waves and G.fight.waves.left > 0 else "") if G.fight.kind == "waves" else ("Next!" if G.fight.last else "%d:%02d" % [s / 60, s % 60])
 	for k: Node3D in bubbles.keys():
@@ -494,7 +495,7 @@ func show_settings(back: Callable, tab := 0) -> void: # two pages in one: both a
 	_row(v, "Keep it smooth", _cycle("smooth", ["Off", "On"], G.main.apply_cfg)); _row(v, "Frame counter (F3)", _cycle("fps", ["Off", "On"])); Awake.rows(v, show_settings.bind(back))
 	if not G.rays.fancy: v.add_child(label("This PC is using the simple renderer:\nno traced light or motion blur.", 15, MUTE.darkened(0.15), 500))
 	# playing
-	v = side[2]; _row(v, "Look speed", _slider("sens", 0.2, 2.5)); _row(v, "Flip up/down look", _cycle("invert", ["Off", "On"])); _row(v, "Aim help", _cycle("aim_help", ["Off", "On"])); _row(v, "Friends' words stay", _cycle("talk", ["Quick", "Comfortable", "Long", "Until I press"])); _row(v, "Friends' words show", _cycle("words_at", ["At the bottom", "Over their heads"])); _row(v, "This game", button("Made with", func() -> void: Thanks.page(show_settings.bind(back, 1)), false, 18)); _row(v, "From day one", button("Start over", Anew.page.bind(show_settings.bind(back, 1)), false, 18))
+	v = side[2]; _row(v, "Look speed", _slider("sens", 0.2, 2.5)); _row(v, "Flip up/down look", _cycle("invert", ["Off", "On"])); _row(v, "Aim help", _cycle("aim_help", ["Off", "On"])); _row(v, "Friends' words stay", _cycle("talk", ["Quick", "Comfortable", "Long", "Until I press"])); _row(v, "Friends' words show", _cycle("words_at", ["At the bottom", "Over their heads"])); _row(v, "Stars for mischief", _cycle("naughty", ["Off", "On"])); _row(v, "This game", button("Made with", func() -> void: Thanks.page(show_settings.bind(back, 1)), false, 18)); _row(v, "From day one", button("Start over", Anew.page.bind(show_settings.bind(back, 1)), false, 18))
 	v = side[3]; _row(v, "Which button does what", button("Controls", show_controls.bind(show_settings.bind(back, 1)), false, 18)); _row(v, "Other buttons", button("Change buttons", Buttons.open.bind(show_settings.bind(back, 1)), false, 18)); _row(v, "Controller rumble", _cycle("rumble", ["Off", "Soft", "Full"], func() -> void: G.pad.sample())); _row(v, "Controller names", _cycle("buttons", ["Automatic", "Xbox", "PlayStation", "Nintendo"], G.pad.refresh))
 	var tall: float = maxf(pages[0].get_combined_minimum_size().y, pages[1].get_combined_minimum_size().y); for c in pages: c.custom_minimum_size.y = tall
 	turn.call(tab); var b := button("Back", back, true); w.add_child(b); _back = back; _focus(ms if tab == 0 else tabs.get_child(1))

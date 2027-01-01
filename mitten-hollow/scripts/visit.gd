@@ -87,7 +87,7 @@ func tick(dt: float) -> void:
 		z.top = 7.5 if z.s < 60.0 else 16.0; z.step(dt); _carry(dt); _aside(); _sprinkle(); if z.s > 172.0: _end()
 
 func _maybe(dt: float) -> void:
-	if G.fight.state != "off" or G.friends.who != null: return
+	if G.fight.state != "off" or G.friends.who != null or G.naughty.on(): return
 	if letter() and not _told and G.ui.quiet() and G.world.night < 0.95: _wait -= dt; if _wait < 0.0: _told = true; G.ui.toast("The flag on your mailbox is up. Somebody has written to you.", 6.0)
 	if asked and G.world.night > 0.8:
 		_late += dt; if _late > 3.0: begin()

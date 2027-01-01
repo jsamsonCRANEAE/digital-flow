@@ -149,6 +149,23 @@ Ring the bell and pick a game. A match takes two to four minutes, and one button
 - **Keep it close** makes the friends on the side that is behind aim a little better, and those in front a little worse. It never touches your own throws. You can switch it off where you pick the game.
 - At the end everybody gets a prize for what they were best at. The numbers are real.
 
+### Stars for mischief
+
+Snowballs at people who are not in a snowball fight are remembered. Five stars above your own snowballs show how things stand, for each player separately.
+
+| Stars | Snowballs | What happens |
+|---|---|---|
+| 1 | 1 | Whoever it was throws back |
+| 2 | 2 | A friend helps them |
+| 3 | 4 | Everybody close by is after you |
+| 4 | 6 | All five friends. Santa has heard about it |
+| 5 | 9 | The whole village and Santa. You wake up in your bed, and nothing is missing |
+
+- **Say sorry:** go up to whoever you hit and press E (X). What you did to them is forgotten at once.
+- **Or leave it at that:** a star goes out after 25 seconds of good behaviour.
+- It does not count in snowball fights, in the first lesson, during Santa's visit, or between players.
+- **Settings > Playing > Stars for mischief** turns it off.
+
 ### Bluetooth controllers
 
 Pair the controller with Windows once; after that the game finds it by itself, also while it is running.
@@ -354,6 +371,7 @@ test harness, starts it, installs and uninstalls it, and only then packs. `--fro
 | `tools/peak.py`, `scripts/peak.gd`, `peak_build.gd` | Grandfather Hill: sculpted in Python, built in the game; what stands on it |
 | `scripts/lift.gd` | The chairlift |
 | `scripts/glide.gd`, `tricks.gd`, `downhill.gd` | Sled, board and skis; what the tricks are called and worth; the run together |
+| `scripts/naughty.gd` | Stars for mischief, and what five of them mean |
 | `scripts/house_build.gd`, `house.gd` | Your home: every wall, chair and mug, and what you can do in it |
 | `scripts/telly.gd`, `tube.gd` | The television and its remote; the browser behind it |
 | `scripts/pet.gd`, `pets.gd` | The six small ones: how they look and walk, who comes along and who stays |

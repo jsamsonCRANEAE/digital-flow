@@ -7,7 +7,8 @@ extends CanvasLayer
 const FILE := "user://speed.txt"; const NAMES := ["Light", "High", "Ultra", "Extreme"]
 #             what it is called | where to look from, where to look at (heights above the snow)
 const PLACES := [["on the green", Vector3(6.0, 2.0, 12.0), Vector3(-0.5, 1.2, 0.0)], ["on Lantern Lane", Vector3(20.0, 2.0, 37.0), Vector3(36.0, 1.3, 35.8)],
-	["by the pond", Vector3(-23.0, 1.7, 5.5), Vector3(-38.0, 0.3, 0.5)], ["in a snowball fight", Vector3(World.ARENA.x - 12.5, 2.1, World.ARENA.y + 2.5), Vector3(World.ARENA.x + 4.0, 0.9, World.ARENA.y - 0.5)]]
+	["by the pond", Vector3(-23.0, 1.7, 5.5), Vector3(-38.0, 0.3, 0.5)], ["in a snowball fight", Vector3(World.ARENA.x - 12.5, 2.1, World.ARENA.y + 2.5), Vector3(World.ARENA.x + 4.0, 0.9, World.ARENA.y - 0.5)],
+	["on Grandfather Hill", Vector3.ZERO, Vector3.ZERO]]      # half way down the long slope: see _view
 const SETTLE := 1.0; const LOOK := 2.5     # seconds: getting used to it, and measuring
 const SLOW := 100.0                        # milliseconds: with one view as slow as this there is no point in trying more
 
@@ -19,7 +20,7 @@ var _back: Callable; var _stop := false; var _stays: Array[Node] = []; var _crow
 # ---------------------------------------------------------------- the pages
 static func open(back: Callable) -> void:
 	var v := G.ui._open("measure", Control.PRESET_CENTER, Vector2.ZERO, 560); v.add_child(G.ui.label("Measure this PC", 30, UI.INK, 700))
-	_say(v, "The camera takes a walk round the hollow, about a minute and a half, and times every picture. Your game waits for you meanwhile.")
+	_say(v, "The camera takes a walk round the hollow, not quite two minutes, and times every picture. Your game waits for you meanwhile.")
 	_say(v, "At the end there is a short text file about this PC and its graphics card. Your name is not in it, and nothing is sent anywhere.")
 	var go := G.ui.button("Off we go", func() -> void: start(back), true); v.add_child(go)
 	if FileAccess.file_exists(FILE): v.add_child(G.ui.button("Show the last file", show_file))
@@ -53,7 +54,7 @@ func _run() -> void:
 		G.pace.only = q; var worst := 0.0
 		for i in all:
 			_at = i; _n += 1; _tell.text = "%s, %s\n%d of %d" % [NAMES[q], PLACES[i][0] if i < PLACES.size() else ["two views", "four views"][i - PLACES.size()], _n, all * NAMES.size()]
-			_views([1, 1, 1, 1, 2, 4][i]); G.pace.apply(); var r := await _look(); if _stop or r.is_empty(): break
+			_views([1, 1, 1, 1, 1, 2, 4][i]); G.pace.apply(); var r := await _look(); if _stop or r.is_empty(): break
 			r.level = q; r.place = i; rows.append(r); if i < PLACES.size(): worst = maxf(worst, r.middle)
 			if i == PLACES.size() - 1 and worst > patience: notes.append("%s took %.0f ms with one view, so nothing heavier was tried." % [NAMES[q], worst]); break
 		if q == NAMES.size() - 1 or worst > patience: done = not _stop; break
@@ -63,7 +64,7 @@ func _run() -> void:
 	queue_free()
 
 func _begin() -> void:
-	var c := G.cam; _was = {"cam": c, "at": c.global_transform, "fov": c.fov, "k": G.pace.k, "relief": G.pace.relief, "compiled": _compiled()}
+	var c := G.cam; _was = {"cam": c, "at": c.global_transform, "fov": c.fov, "env": c.environment, "far": c.far, "lake": c.get_cull_mask_value(10), "sky": c.get_cull_mask_value(15), "k": G.pace.k, "relief": G.pace.relief, "compiled": _compiled()}
 	on = true; layer = 1; process_mode = Node.PROCESS_MODE_ALWAYS; process_priority = 64      # after everybody else who moves the camera, before the mirror
 	Engine.max_fps = 1000; if not G.main.headless: DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	G.pace.k = 1.0; G.pace.relief = 0
@@ -72,7 +73,7 @@ func _begin() -> void:
 	for i in 8: var b: Node3D = G.main.npcs[i % 5].body.duplicate(); _crowd.add_child(b); var side := -1.0 if i < 4 else 1.0; b.position = G.world.at(World.ARENA.x + side * (3.0 + i % 4 * 1.6), World.ARENA.y - 4.0 + i % 4 * 2.6); b.rotation.y = -side * PI / 2 + 0.3 * sin(i * 2.0)
 func _end() -> void:
 	_views(1); on = false; me = null; _crowd.queue_free(); G.pace.only = -1; G.pace.k = _was.k; G.pace.relief = _was.relief
-	var c: Camera3D = _was.cam; if is_instance_valid(c) and c.is_inside_tree(): c.global_transform = _was.at; c.fov = _was.fov
+	var c: Camera3D = _was.cam; if is_instance_valid(c) and c.is_inside_tree(): c.global_transform = _was.at; c.fov = _was.fov; c.environment = _was.env; c.far = _was.far; c.set_cull_mask_value(10, _was.lake); c.set_cull_mask_value(15, _was.sky)
 	G.world.lend(-1.0); Awake.apply(); G.pace.apply()
 func _exit_tree() -> void: if on: on = false; me = null; G.pace.only = -1
 
@@ -88,11 +89,12 @@ func _views(n: int) -> void:
 func _process(dt: float) -> void:
 	if not on: return
 	_t += dt; G.world.lend(0.12); if not G.main.front(): _away = true      # the same morning light for everyone
-	G.cam.global_transform = _view(_at % PLACES.size() if ports.is_empty() else 0); G.cam.fov = 58.0
+	G.cam.global_transform = _view(_at % PLACES.size() if ports.is_empty() else 0); G.cam.fov = 58.0; var high := _at == 4 and Peak.nx > 0; G.cam.environment = G.world.peak.env if high else null; G.cam.far = 1500.0 if high else 420.0; G.cam.set_cull_mask_value(10, not high); G.cam.set_cull_mask_value(15, high)
 	for i in eyes.size(): eyes[i].global_transform = _view(i); eyes[i].fov = Split.fov_for(58.0, float((ports[i] as SubViewport).size.x) / (ports[i] as SubViewport).size.y)
-	if _at >= 3: var lv := G.ink.level(); Rays.put("g_ink", Vector4(Ink.EVERYDAY[lv], Ink.FIGHT[lv], int(_t / Ink.FRAME) % 64, 0)); Rays.put("g_inkring", Vector4(World.ARENA.x, World.ARENA.y, 200.0, 0))
+	if _at == 3 or _at > 4: var lv := G.ink.level(); Rays.put("g_ink", Vector4(Ink.EVERYDAY[lv], Ink.FIGHT[lv], int(_t / Ink.FRAME) % 64, 0)); Rays.put("g_inkring", Vector4(World.ARENA.x, World.ARENA.y, 200.0, 0))
 func _view(i: int) -> Transform3D:
-	var e: Vector3 = PLACES[i][1]; var a: Vector3 = PLACES[i][2]; e.y += G.world.ground(e.x, e.z); a.y += G.world.ground(a.x, a.z)
+	var e: Vector3 = PLACES[i][1]; var a: Vector3 = PLACES[i][2]; if i == 4: e = Vector3(Peak.mid(330.0), 2.4, -380.0); a = Vector3(Peak.mid(285.0), 0.8, -335.0)
+	e.y += G.world.ground(e.x, e.z); a.y += G.world.ground(a.x, a.z)
 	return Transform3D(Basis(Vector3.UP, 0.10 * sin(_t * 0.9)) * Basis.looking_at(a - e), e)      # looking round a little, so there is something to blur
 
 static func _compiled() -> int: return int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_MESH) + Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SURFACE) + Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW) + Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SPECIALIZATION))

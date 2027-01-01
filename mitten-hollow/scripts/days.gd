@@ -185,6 +185,7 @@ func story() -> Array:
 	if log.has("fight"): var f: Array = log.fight; o.append("%s, %d to %d." % ["The Mittens won the snowball fight" if f[0] > f[1] else ("The Snowcaps won the snowball fight" if f[1] > f[0] else "The snowball fight was a tie"), maxi(f[0], f[1]), mini(f[0], f[1])])
 	if log.has("by"): var w := _most(log.by); o.append("Bonked %s %s." % [w, _times(log.by[w])])
 	if log.has("near"): var w := _most(log.near); if log.near[w] > 25.0: o.append("Spent the most time with %s." % w)
+	if log.get("buried", 0.0) > 0.0: o.append("Threw one snowball too many. Five stars. Then all of them threw one back, even Santa. Woke up in bed.")
 	if log.get("down", 0.0) > 6.0: o.append("Came down Grandfather Hill at %d km/h." % roundi(log.down * 3.6))
 	if log.get("sled", 0.0) > 6.0: o.append("Went %d km/h on the sled." % roundi(log.sled * 3.6))
 	if log.get("snowmen", 0.0) > 0.0: o.append("Built a snowman." if log.snowmen < 1.5 else "Built %d snowmen." % roundi(log.snowmen))
