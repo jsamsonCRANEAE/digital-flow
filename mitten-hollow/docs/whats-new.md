@@ -2,6 +2,31 @@
 
 The newest version first. tools/release.sh wants a part for the version it builds, and puts all of this into README.txt.
 
+## New in 5.1
+
+**Grandfather Hill**
+- Behind the snowball arena, in the north-east, there is a mountain now: 85 m high, with a slope half a kilometre long. Nothing loads. You can walk to it, and from the top you
+  see the whole hollow.
+- **The chairlift** takes you up, four side by side on one chair, with a blanket. It waits a moment for whoever is still coming. If you don't feel like looking at the view, doze
+  off, and you are there.
+- **Sled, snowboard or skis.** Choose with Y (F) at the lift or at the top. The sled is heavy and patient, the board likes long curves and high jumps, the skis turn when you think
+  of it.
+
+**The Long Way Down**
+- A run together, one to four of you, from the gate at the top to the gate at the bottom. Flag gates give you a push and ring higher and higher, one after the other. There are
+  eight jumps, a stretch of waves, and a narrow way through the pines for the brave.
+- With fewer than three of you, friends come along. And if you like company of another kind: your own best run rides with you as a figure of light.
+- Everybody hears what they did best. Then it's up again, with the lift or in a blink.
+
+**Tricks**
+- Hold A (Space) on a ramp, and you go off at the lip by yourself. In the air the stick spins you and turns you over: 180 to 1080, backflip, frontflip, cork, rodeo.
+- RT, LT, X and Y each hold something else, on the board and on skis, and two at once something else again: Indy, Melon, Method, Stalefish, Daffy, Spread Eagle, Truck Driver ...
+- **Butters:** hold LT on the snow. Forward presses the nose, back presses the tail, left and right turn you on it, and A pops you out of it.
+- One thing after the other is a line, and a line counts times as many things as it has. The sign at the start explains it with the names of your own buttons.
+- If you only want to ride down, you can. Steering in the air throws nobody off, and who falls is up again in a second.
+
+Your game from 5.0 carries on where it was.
+
 ## New in 5.0.2
 
 - **YouTube plays on.** The game opened the browser in a way that is meant for automatic tests, and the browser told every website so. That is the most likely reason why

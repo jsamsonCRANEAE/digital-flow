@@ -32,7 +32,7 @@ func think(dt: float) -> void:
 	wish = Vector3.ZERO; run = false; crouch = false; face = NAN; look_at_p = Vector3.INF
 	act_t -= dt; hello = maxf(0.0, hello - dt)
 	if in_fight: _fight(dt); return
-	if mode in ["sled", "sleigh"]: return      # a passenger
+	if mode in ["sled", "sleigh", "glide", "lift", "queue"]: return      # a passenger, or busy on the mountain: see Downhill
 	if stun > 0.0 or plop > 0.0: return
 	if rascal > 0.0: _tease(dt); return
 	var fr := G.friends; var pl := fr.talker if fr.who == self and fr.talker else G.player

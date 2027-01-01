@@ -255,6 +255,11 @@ def little(): # one small voice for each
     peep('bunny', .07, ([0, .5, 1], [900, 1300, 1000]), 0, 2, .05, .5, 2); peep('fox', .13, ([0, .3, 1], [620, 980, 560]), .03, 2, .09, .25, 5); peep('penguin', .20, ([0, .25, 1], [330, 470, 300]), .10, 2, .07, .2, 9)
     peep('hedgehog', .06, ([0, .5, 1], [420, 560, 380]), .05, 4, .05, 1.6, 3); peep('duckling', .09, ([0, .3, 1], [2100, 3100, 2300]), .02, 3, .07, .05, 2); peep('panda', .16, ([0, .4, 1], [760, 1180, 820]), .08, 2, .06, .2, 4)
 
+def lift(): # the big wheel turning under its roof: a low hum, and the rope running over something that could use oil
+    r = np.random.default_rng(77); d = 3.0; t = t_(d); hum = sum(np.sin(2*np.pi*f*t + .6*np.sin(2*np.pi*.7*t))/k for k, f in enumerate([58, 87, 116, 174], 1)); clack = np.zeros(len(t))
+    for k in range(9): o = int((.1 + k*.33)*SR); q = t_(.05); clack[o:o+len(q)] += np.exp(-q*110)*np.sin(2*np.pi*(420 if k % 3 else 510)*q)*.5
+    squeak = np.sin(2*np.pi*(1250 + 90*np.sin(2*np.pi*.33*t))*t)*np.maximum(0, np.sin(2*np.pi*.33*t))**6*.05; save('liftwheel', norm(fade(hum*.5 + clack + squeak + bp(r.normal(size=len(t)), 120, 700)*.25, .3, .5), .35))
+
 def more(): # bells on a sled, a unicorn, and somebody who would rather not be seen
     t = t_(.9); r = np.random.default_rng(5); y = sum(np.sin(2*np.pi*q*t + r.random()*6)*np.exp(-t*(7+i*1.6))*a for i, (q, a) in enumerate([(2110, .7), (2790, 1), (3340, .8), (4210, .6), (5330, .4), (6480, .25)]))
     y = y*(1 - .55*np.exp(-((t-.06)/.02)**2)) + .7*np.roll(y, int(.11*SR))*(t > .11) + .4*np.roll(y, int(.21*SR))*(t > .21); save('jingle', norm(fade(y, .002, .2), .34))
@@ -358,6 +363,6 @@ def cues(): # five things to know with your eyes closed, and a mug that rattles
     y = np.zeros(int(1.35*SR)); a, b = horn(55, .34), horn(62, .85); y[:len(a)] += a; o = int(.32*SR); y[o:o+len(b)] += b; save('wave', norm(fade(lp(y, 2200), .001, .2), .6))      # here they come: somebody blows a horn
     t = t_(.32); y = sum(a*np.sin(2*np.pi*q*t)*np.exp(-t*r) for q, a, r in [(1319, 1, 11), (1979, .55, 15), (2637, .3, 22)]); save('gold', norm(fade(y, .001, .1), .5))      # now!
 w = sys.argv[1] if len(sys.argv) > 1 else 'all'
-jobs = {'day': music_day, 'night': music_night, 'fight': music_fight, 'sfx': sfx, 'lane': tune_lane, 'waltz': tune_waltz, 'lullaby': tune_lullaby, 'sleigh': tune_sleigh, 'dragon': dragon, 'home': home, 'little': little, 'more': more, 'cues': cues}
+jobs = {'day': music_day, 'night': music_night, 'fight': music_fight, 'sfx': sfx, 'lane': tune_lane, 'waltz': tune_waltz, 'lullaby': tune_lullaby, 'sleigh': tune_sleigh, 'dragon': dragon, 'home': home, 'little': little, 'lift': lift, 'more': more, 'cues': cues}
 for k, fn in jobs.items():
     if w in ('all', k): fn()

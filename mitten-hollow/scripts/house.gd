@@ -69,6 +69,10 @@ func go(p: Player, into: bool) -> void:
 	if _veil.has(p) or p.in_fight or p.mode != "free": return
 	if p.mode == "roll": G.builds.set_down(p)
 	var r := ColorRect.new(); r.color = Color(UI.INK, 0.0); r.mouse_filter = Control.MOUSE_FILTER_IGNORE; G.ui.root.add_child(r); _veil[p] = [r, 0.0, into]; p.let_go(); p.charge = -1.0; p.pack_t = -1.0; G.sfx.play("door", p.position, -4.0)
+## Dark for a moment, and something has happened meanwhile.
+func veil(p: Player, what: Callable) -> void:
+	if _veil.has(p): return
+	var r := ColorRect.new(); r.color = Color(UI.INK, 0.0); r.mouse_filter = Control.MOUSE_FILTER_IGNORE; G.ui.root.add_child(r); _veil[p] = [r, 0.0, what]; p.let_go()
 func _through(p: Player, into: bool) -> void:
 	p.mode = "free"; p.vel = Vector3.ZERO; p.vy = 0.0; p.grounded = true; p.crouch = false
 	if into: p.position = O + Vector3(3.4 + [0.0, -0.7, 0.7, 0.0][p.seat], 0, 3.7 + [0.0, 0.3, 0.3, 0.7][p.seat]); p.yaw = 0.35; p.cam_pitch = -0.22
@@ -79,14 +83,16 @@ func _through(p: Player, into: bool) -> void:
 func forget(p: Player) -> void: if _veil.has(p): _veil[p][0].queue_free(); _veil.erase(p)
 func _process(dt: float) -> void:
 	_t += dt; for p: Player in _veil.keys():
-		var v: Array = _veil[p]; var was: float = v[1]; v[1] += dt; if was < 0.28 and v[1] >= 0.28: G.turn(p, _through.bind(p, v[2]))
+		var v: Array = _veil[p]; var was: float = v[1]; v[1] += dt; if was < 0.28 and v[1] >= 0.28: G.turn(p, v[2] if v[2] is Callable else _through.bind(p, v[2]))
 		var r: ColorRect = v[0]; r.color.a = smoothstep(0.0, 0.26, v[1]) * smoothstep(0.85, 0.42, v[1]); var a: Control = G.split.panes[p.seat] if G.split.on and p.seat < G.split.panes.size() else G.ui.root; r.position = a.position if a != G.ui.root else Vector2.ZERO; r.size = a.size; if v[1] > 0.85: forget(p)
 	for p in G.players:
 		if here(p) and p.mode in ["sit", "rest"] and G.main.state == "play": var was: float = G.days.mine(p).get("indoors", 0.0); G.days.tally("indoors", dt, p); if was < 8.0 and was + dt >= 8.0: G.turn(p, G.main.task.bind("nest"))
 	var inside := G.players.filter(func(p: Player) -> bool: return here(p)); visible = not inside.is_empty() or G.main.state != "play"
 	for p in G.players: # nobody in here looks further than the walls
 		var on := here(p); if _near.get(p, false) != on: _near[p] = on; if on: _far = maxf(_far, p.cam.far)
-		p.cam.far = 34.0 if on else _far; p.cam.set_cull_mask_value(9, not on)
+		if on: p.cam.far = 34.0
+		elif p.cam.far < 100.0: p.cam.far = _far
+		p.cam.set_cull_mask_value(9, not on)
 	for p: Variant in _near.keys(): if not is_instance_valid(p) or not p in G.players: _near.erase(p)
 	_shine(dt); if inside.is_empty(): return
 	_steam -= dt; if _steam < 0.0: _steam = 0.5; G.fx.emit(Fx.SMOKE, O + Vector3(6.28, 1.26, -3.38), Vector3(-0.08, 0.35, 0), 1.5, 0.05, -0.03, 0.6, 0.10, Color(1, 1, 1, 0.30))

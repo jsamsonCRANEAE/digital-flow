@@ -38,7 +38,7 @@ func step(dt: float) -> void:
 	elif talk > 0.0: # one shape a syllable, and never the same twice
 		s = shape; if _beat <= 0.0: _beat = randf_range(0.085, 0.135); s = [OPEN, OH, FLAT, OPEN].filter(func(q: int) -> bool: return q != shape).pick_random()
 		lift = 0.30 if _asks else 0.12 * sin(talk * 5.0); tilt = 0.12 if _asks else 0.0
-	elif k.giggle > 0.0 or k.cheer > 0.0 or k.mode == "sled" and k.vel.length() > 9.0: s = OPEN; lift = 0.3
+	elif k.giggle > 0.0 or k.cheer > 0.0 or k.mode in ["sled", "glide"] and k.vel.length() > 9.0: s = OPEN; lift = 0.3
 	elif k.mug > 0.0 and k._sip > 0.4 and k._sip < 1.5 or k.pack_t >= 0.0: s = OH if k.mug > 0.0 else FLAT
 	elif k.in_fight and k.charge >= 0.0: s = FLAT; lift = -0.30; tilt = -0.30
 	if s != shape: shape = s; mouth.mesh = _mouths[s]

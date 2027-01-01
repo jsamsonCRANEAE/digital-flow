@@ -5,11 +5,11 @@ extends RefCounted
 
 const KINDS := {
 	"frost": {"name": "Frost", "coat": Color("dceefb"), "hair": [Color("8fd0ff"), Color("5a9be8"), Color("c4e6ff"), Color("ffffff"), Color("7fe0ee")], "gold": Color("d4e4f2"), "rug": Color("4a78b8"), "spots": [Vector2(-59.5, -13.5), Vector2(-57.5, 11), Vector2(-59, -6), Vector2(-52.5, 1)]},
-	"conker": {"name": "Conker", "coat": Color("a8683f"), "hair": [Color("ffb066"), Color("e8703a"), Color("ffd08a"), Color("c8482e"), Color("ffe0a8")], "gold": Color("ffb84a"), "rug": Color("b5442e"), "spots": [Vector2(31, -54), Vector2(32, -45), Vector2(42.5, -41), Vector2(42.5, -48)]},
+	"conker": {"name": "Conker", "coat": Color("a8683f"), "hair": [Color("ffb066"), Color("e8703a"), Color("ffd08a"), Color("c8482e"), Color("ffe0a8")], "gold": Color("ffb84a"), "rug": Color("b5442e"), "spots": [Vector2(14, -80.5), Vector2(8, -73), Vector2(21.5, -104.5), Vector2(59, -97)]},
 	"fern": {"name": "Fern", "coat": Color("d3e6bd"), "hair": [Color("4fa86a"), Color("8ccf6a"), Color("2f7d5a"), Color("c4e27a"), Color("eef7b0")], "gold": Color("e6d070"), "rug": Color("7a5a3a"), "spots": [Vector2(-43.5, -47), Vector2(-47, -39), Vector2(-47, -32), Vector2(-40, -38.5)]},
 	"rosehip": {"name": "Rosehip", "coat": Color("ffcfdc"), "hair": [Color("ff5f8f"), Color("ff96b4"), Color("d8386a"), Color("ffc0a0"), Color("ffe3ea")], "gold": Color("ffc2a0"), "rug": Color("a83a5c"), "spots": [Vector2(-33, 35), Vector2(-44.5, 31), Vector2(-20.5, 18.5), Vector2(-25, 27)]},
 	"midnight": {"name": "Midnight", "coat": Color("3d3a6e"), "hair": [Color("8a7bff"), Color("4fd0e8"), Color("c49bff"), Color("6a8cff"), Color("ffffff")], "gold": Color("dfe6ff"), "rug": Color("20305e"), "spots": [Vector2(10.5, 52), Vector2(17.5, 50.5), Vector2(3, 50.5), Vector2(16, 42)], "dark": true},
-	"honey": {"name": "Honey", "coat": Color("ffdf94"), "hair": [Color("fff1c4"), Color("ffc23c"), Color("fff8e4"), Color("f59a2a"), Color("ffffff")], "gold": Color("fff0b0"), "rug": Color("f7f0e0"), "spots": [Vector2(52.5, -28.5), Vector2(55.5, -20.5), Vector2(59.5, -10.5), Vector2(48, -23)], "last": true}}
+	"honey": {"name": "Honey", "coat": Color("ffdf94"), "hair": [Color("fff1c4"), Color("ffc23c"), Color("fff8e4"), Color("f59a2a"), Color("ffffff")], "gold": Color("fff0b0"), "rug": Color("f7f0e0"), "spots": [Vector2(56.5, -26), Vector2(55.5, -20.5), Vector2(59.5, -10.5), Vector2(59.5, -2)], "last": true}}
 
 var found: Array = []; var about: Array = []; var day := 0      # by id: at home in the meadow; somewhere in the woods today; which day that was decided
 var out: Array[Wild] = []; var _t := 0.0; var _told := false; var _grass := {}; var _hoof := {}

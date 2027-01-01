@@ -18,7 +18,7 @@ const RISE := 0.125              # ...and this tall
 const PINES := [0.9, 1.1, 1.3, 1.5, 1.7]
 const BAKED := "res://baked/hollow.dat"
 
-var H := PackedFloat32Array()
+var H := PackedFloat32Array(); var peak: Peak
 var nz := FastNoiseLite.new()
 var circles: Array = []          # {x,z,r,h,kind,ref}
 var boxes: Array = []            # {x,z,hx,hz,c,s,h,kind,ref}
@@ -56,6 +56,7 @@ func setup() -> void:
 	nz.seed = 11; nz.frequency = 0.035; nz.fractal_octaves = 3
 	H.resize(N * N)
 	for j in N: for i in N: H[j * N + i] = _raw(ORG + i * STEP, ORG + j * STEP)
+	peak = Peak.new(); add_child(peak); if not OS.get_cmdline_user_args().has("--heights"): peak.read(self)
 	if FileAccess.file_exists(BAKED) and not OS.get_cmdline_user_args().has("--bake"):
 		var f := FileAccess.open_compressed(BAKED, FileAccess.READ, FileAccess.COMPRESSION_ZSTD); if f: baked = f.get_var()
 	_build_env()
@@ -66,6 +67,7 @@ func setup() -> void:
 	_build_undergrowth()
 	_build_far()
 	_build_snowfall()
+	if Peak.nx > 0: peak.build(self); peak.air_of(self)
 	set_time(tod)
 
 # ---------------------------------------------------------------- terrain
@@ -83,6 +85,7 @@ func _raw(x: float, z: float) -> float:
 	return lerpf(-1.25, h, smoothstep(0.72, 1.22, pd))
 
 func height(x: float, z: float) -> float:
+	if z < Peak.SEAM and Peak.has(x, z): return Peak.height(x, z)
 	var fx := clampf((x - ORG) / STEP, 0.0, N - 1.001); var fz := clampf((z - ORG) / STEP, 0.0, N - 1.001)
 	var i := int(fx); var j := int(fz)
 	fx -= i; fz -= j
@@ -110,6 +113,7 @@ func _build_ground() -> void:
 		nm.set_pixel(i, j, Color(n.x, n.z, 0))
 	snow_mat.set_shader_parameter("slope", ImageTexture.create_from_image(nm)); snow_mat.set_shader_parameter("slope_rect", Vector4(ORG - STEP * 0.5, ORG - STEP * 0.5, N * STEP, N * STEP))
 	for cj in 11: for ci in 11:
+		if cj < 2 and ci > 4 and Peak.nx > 0: continue      # the mountain begins here: Peak.build
 		var key := "ground_%d_%d" % [ci, cj]
 		var arr: Array = baked[key] if baked.has(key) else ground_arrays(ci, cj)
 		if (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).is_empty(): continue
@@ -125,36 +129,44 @@ func top(x: float, z: float) -> float:
 func lift(p: Vector3) -> float: return 0.0 if on_ice(p.x, p.z) else top(p.x, p.z) - ground(p.x, p.z)
 
 ## One 16 m square of stepped snow. Level patches become single rectangles.
-func ground_arrays(ci: int, cj: int) -> Array:
-	var V := PackedVector3Array(); var NN := PackedVector3Array(); var I := PackedInt32Array()
+func ground_arrays(ci: int, cj: int, cube := 0.0, skirt := 0.0) -> Array:
 	var x0 := ORG + ci * 16.0; var z0 := ORG + cj * 16.0; var mid := Vector2(x0 + 8.0 - HOME.x, z0 + 8.0 - HOME.y).length()
-	var c := CELL if mid < 72.0 or Lane.off(x0 + 8.0, z0 + 8.0) < 12.0 else CELL * 4.0; var n := int(16.0 / c)
+	var c := cube if cube > 0.0 else (CELL if mid < 72.0 or Lane.off(x0 + 8.0, z0 + 8.0) < 12.0 else CELL * 4.0); var n := int(16.0 / c)
 	var h := PackedFloat32Array(); h.resize((n + 2) * (n + 2))
 	for j in n + 2: for i in n + 2: h[j * (n + 2) + i] = floorf((height(x0 + (i - 0.5) * c, z0 + (j - 0.5) * c) + 0.09) / RISE) * RISE
+	return _steps(h, n, n, x0, z0, c, skirt)
+## Any field of heights as steps: f has w x d cells of c metres, and may have holes (NAN).
+static func steps_of(f: PackedFloat32Array, w: int, d: int, x0: float, z0: float, c: float, rise: float, skirt: float) -> Array:
+	var h := PackedFloat32Array(); h.resize((w + 2) * (d + 2))
+	for j in d + 2: for i in w + 2: var v := f[clampi(j - 1, 0, d - 1) * w + clampi(i - 1, 0, w - 1)]; h[j * (w + 2) + i] = floorf(v / rise) * rise if not is_nan(v) else -99.0
+	return _steps(h, w, d, x0, z0, c, skirt)
+static func _steps(h: PackedFloat32Array, n: int, m: int, x0: float, z0: float, c: float, skirt: float) -> Array:
+	var V := PackedVector3Array(); var NN := PackedVector3Array(); var I := PackedInt32Array()
 	var quad := func(a: Vector3, b: Vector3, d: Vector3, e: Vector3, nn: Vector3) -> void:
 		var q := V.size(); V.append(a); V.append(b); V.append(d); V.append(e)
 		for k in 4: NN.append(nn)
 		I.append_array([q, q + 1, q + 2, q, q + 2, q + 3])
-	var used := PackedByteArray(); used.resize(n * n)
-	for j in n: for i in n:
-		if used[j * n + i]: continue
+	var used := PackedByteArray(); used.resize(n * m)
+	for j in m: for i in n:
+		if used[j * n + i] or h[(j + 1) * (n + 2) + i + 1] < -50.0: continue
 		var y := h[(j + 1) * (n + 2) + i + 1]; var w := 1; var d := 1
 		while i + w < n and not used[j * n + i + w] and h[(j + 1) * (n + 2) + i + w + 1] == y: w += 1
 		var go := true
-		while go and j + d < n:
+		while go and j + d < m:
 			for k in w: if used[(j + d) * n + i + k] or h[(j + d + 1) * (n + 2) + i + k + 1] != y: go = false; break
 			if go: d += 1
 		for b in d: for k in w: used[(j + b) * n + i + k] = 1
 		var a := Vector3(x0 + i * c - 0.002, y, z0 + j * c - 0.002); var e := Vector3(w * c + 0.004, 0, d * c + 0.004)
 		quad.call(a, a + Vector3(e.x, 0, 0), a + e, a + Vector3(0, 0, e.z), Vector3.UP)
-	for ax in 2: for line in n: # the little risers, joined along each contour
-		var run := [0, 0.0, 0.0]
-		for k in n + 1:
+	for ax in 2: for line in (n if ax == 0 else m): # the little risers, joined along each contour
+		var run := [0, 0.0, 0.0]; var long := m if ax == 0 else n
+		for k in long + 1:
 			var lo := 0.0; var hi := 0.0
-			if k < n:
+			if k < long:
 				var i := line if ax == 0 else k; var j := k if ax == 0 else line
 				lo = h[(j + 1) * (n + 2) + i + 1]; hi = h[(j + 1) * (n + 2) + i + 2] if ax == 0 else h[(j + 2) * (n + 2) + i + 1]
-			if k == n or lo != run[1] or hi != run[2]:
+			if minf(lo, hi) < -50.0: lo = maxf(lo, hi) - skirt if lo < hi else lo; hi = lo - skirt if hi < -50.0 else hi      # the rim of a hole
+			if k == long or lo != run[1] or hi != run[2]:
 				if run[1] != run[2]:
 					var y0 := minf(run[1], run[2]) - 0.002; var y1 := maxf(run[1], run[2]); var up_side: bool = run[2] > run[1]
 					if ax == 0:
@@ -166,6 +178,9 @@ func ground_arrays(ci: int, cj: int) -> Array:
 						if up_side: quad.call(Vector3(xb, y1, z), Vector3(xa, y1, z), Vector3(xa, y0, z), Vector3(xb, y0, z), Vector3.FORWARD)
 						else: quad.call(Vector3(xa, y1, z), Vector3(xb, y1, z), Vector3(xb, y0, z), Vector3(xa, y0, z), Vector3.BACK)
 				run = [k, lo, hi]
+	if skirt > 0.0: # a hem all round, so that no sky shows where a fine square meets a coarse one
+		for k in n: for e in 2: var j := 0 if e == 0 else m - 1; var y := h[(j + 1) * (n + 2) + k + 1]; var z := z0 + (0.0 if e == 0 else m * c); var xa := x0 + k * c; var xb := xa + c; if y > -50.0: quad.call(Vector3(xb if e == 0 else xa, y, z), Vector3(xa if e == 0 else xb, y, z), Vector3(xa if e == 0 else xb, y - skirt, z), Vector3(xb if e == 0 else xa, y - skirt, z), Vector3.FORWARD if e == 0 else Vector3.BACK)
+		for k in m: for e in 2: var i := 0 if e == 0 else n - 1; var y := h[(k + 1) * (n + 2) + i + 1]; var x := x0 + (0.0 if e == 0 else n * c); var za := z0 + k * c; var zb := za + c; if y > -50.0: quad.call(Vector3(x, y, za if e == 0 else zb), Vector3(x, y, zb if e == 0 else za), Vector3(x, y - skirt, zb if e == 0 else za), Vector3(x, y - skirt, za if e == 0 else zb), Vector3.LEFT if e == 0 else Vector3.RIGHT)
 	var arr := []; arr.resize(Mesh.ARRAY_MAX); arr[Mesh.ARRAY_VERTEX] = V; arr[Mesh.ARRAY_NORMAL] = NN; arr[Mesh.ARRAY_INDEX] = I
 	return arr
 
@@ -199,6 +214,12 @@ func circle(x: float, z: float, r: float, h: float, kind := "solid", ref: Varian
 		if not _grid.has(k): _grid[k] = []
 		if not _grid[k].has(o): _grid[k].append(o)
 	return o
+## A tree on the mountain: solid, but nobody has to know it by name.
+func trunk(x: float, z: float, r: float, h: float) -> void:
+	var o := {"x": x, "z": z, "r": r, "h": ground(x, z) + h, "kind": "solid", "ref": null}
+	for dx in range(-1, 2): for dz in range(-1, 2):
+		var k := _cell(x + dx * (r + 0.6), z + dz * (r + 0.6)); if not _grid.has(k): _grid[k] = []
+		if not _grid[k].has(o): _grid[k].append(o)
 func obox(x: float, z: float, hx: float, hz: float, yaw: float, h: float, kind := "solid", ref: Variant = null) -> Dictionary:
 	var o := {"x": x, "z": z, "hx": hx, "hz": hz, "c": cos(yaw), "s": sin(yaw), "h": ground(x, z) + h, "kind": kind, "ref": ref}
 	boxes.append(o); return o
@@ -242,7 +263,9 @@ func push_out(p: Vector3, r: float) -> Vector3:
 ## The nearest place you may be: anywhere in the round hollow, or in Lantern Lane, which sticks out of it.
 static func within(x: float, z: float) -> Vector2:
 	var p := Vector2(x, z); var v := p - HOME
-	if v.length() <= REACH or Lane.off(x, z) <= 0.0 or House.has(x, z): return p
+	if v.length() <= REACH or Lane.off(x, z) <= 0.0 or House.has(x, z) or Peak.nx > 0 and Peak.inside(x, z): return p
+	if Peak.nx > 0 and z < -56.0 and x > -12.0: return Peak.within(x, z)
+	if Peak.nx > 0 and Peak.YARD.grow(5.0).has_point(p): return p.clamp(Peak.YARD.position, Peak.YARD.end)
 	var a := HOME + v.normalized() * REACH; var b := p.clamp(Lane.RECT.position, Lane.RECT.end); return a if a.distance_squared_to(p) < b.distance_squared_to(p) else b
 
 ## What does a snowball at p touch? Returns the collider or {}.
@@ -293,6 +316,12 @@ func part(key: String, mk: MK, xf := Transform3D(), s := 0.0625, rt := true, mat
 	if rt: chunky.append(mi)
 	add_child(mi); if not key.begins_with("home_"): standing.append([mi, (xf * mi.mesh.get_aabb()).grow(1.0), false])
 	return mi
+func shared(key: String, mk: MK, s: float) -> ArrayMesh: # a model that moves about, or stands in many places
+	if not parts.any(func(p: Dictionary) -> bool: return p.key == key): parts.append({"key": key, "mk": mk, "xf": Transform3D(), "s": s, "rt": false})
+	return _cubes(key, mk, s, G.soft_mat)
+func cubes_of(key: String, mat: Material) -> ArrayMesh: # one of the parts that are used many times over
+	if not _meshes.has(key) and not baked.has(key): for p: Dictionary in parts: if p.key == key: return _cubes(key, p.mk, p.s, mat)
+	return _cubes(key, null, 0.0, mat)
 func _cubes(key: String, mk: MK, s: float, mat: Material) -> ArrayMesh:
 	if not _meshes.has(key): _meshes[key] = Vox.build(baked[key], mat) if baked.has(key) else Vox.new().sample(mk, s).mesh(s, mat)
 	return _meshes[key]
@@ -603,6 +632,8 @@ func _build_forest() -> void:
 		var x := HOME.x + cos(a) * r; var z := HOME.y + sin(a) * r
 		if absf(x) > 86 or absf(z) > 86: continue
 		far.append([x, z, rng.randf_range(1.2, 2.5), rng.randf() * TAU, rng.randf()])
+	if Peak.nx > 0: # the mountain has a forest of its own, and the yard at its foot is open
+		near = near.filter(func(o: Array) -> bool: return not (o[1] < -30.0 and o[0] > 21.0 and o[0] < 66.0) and not (o[1] < -46.0 and o[0] > 14.0)); far = far.filter(func(o: Array) -> bool: return not (o[1] < -44.0 and o[0] > -8.0))
 	near = near.filter(func(o: Array) -> bool: return not Lane.clear(o[0], o[1], 1.8))      # every number has been drawn by now, so the rest of the forest stands where it always stood
 	for o: Array in far: # backdrop trees that you can walk up to from the lane are proper ones
 		if Lane.off(o[0], o[1]) > 1.8 and Lane.off(o[0], o[1]) < 15.0 and near.all(func(q: Array) -> bool: return Vector2(q[0] - o[0], q[1] - o[1]).length() > 2.4): near.append([o[0], o[1], clampf(o[2] * 0.75, 0.9, 1.75), o[3], o[4]])
@@ -633,7 +664,8 @@ func _build_forest() -> void:
 func _far_slice(key: String, mine: Array, fmat: Material, k: int) -> void:
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = _cubes(key, pine_mesh(12, 3).scaled(1.2 + k * 0.32) if not baked.has(key) else null, 0.375, fmat); mm.instance_count = mine.size()
 	for i in mine.size(): var o: Array = mine[i]; mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, int(o[3] / TAU * 4.0) % 4 * PI / 2), Vector3(o[0], height(o[0], o[1]) - 0.1, o[1]).snapped(Vector3.ONE * 0.375)))
-	var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(mi)
+	var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(mi); ring.append([mi, k])
+var ring: Array = []      # the backdrop, slice by slice
 
 ## Dry grass, berry twigs, little bushes and reeds: the things that brush past the lens.
 func _build_undergrowth() -> void:
@@ -667,7 +699,7 @@ func _build_undergrowth() -> void:
 
 ## Keep walkways, doorsteps, the green and the arena clear of plants.
 func _tidy(x: float, z: float, m: float) -> bool:
-	var p := Vector2(x, z)
+	var p := Vector2(x, z); if Peak.nx > 0 and x > 19.0 and x < 67.0 and z < -30.0: return true      # the yard of the lift
 	if p.length() < 7.5 + m or p.distance_to(Vector2(4.1, 8.5)) < 2.6 + m or (absf(x - ARENA.x) < 15.0 + m and absf(z - ARENA.y) < 11.0 + m) or (absf(x - HILL_TOP.x) < 5.5 + m and z < -10): return true
 	for s: Array in [[Vector2(3, 0), Vector2(20, 0)], [Vector2(-3, 1), Vector2(-22, 1)], [Vector2(0, 3), Vector2(0, 40)], [Vector2(-3, -2), Vector2(-27, -33)], [Vector2(1, -4), Vector2(5, -16)], [Vector2(-4, 2.5), Vector2(-14, 8)], [Vector2(4, 3.5), Vector2(14, 11)]]:
 		if Geometry2D.get_closest_point_to_segment(p, s[0], s[1]).distance_to(p) < 1.0 + m: return true
@@ -708,11 +740,11 @@ func _build_far() -> void:
 			var a := TAU * i / segs
 			var h: float = L[1] * (0.42 + 0.58 * absf(n.get_noise_2d(cos(a) * 2.4, sin(a) * 2.4) * 1.5 + 0.35 * n.get_noise_2d(cos(a) * 9, sin(a) * 9)))
 			var p := Vector3(cos(a) * L[0], h, sin(a) * L[0])
-			if i > 0: m.quad(Vector3(prev.x, -14, prev.z), Vector3(p.x, -14, p.z), p, prev, L[2])
+			if i > 0 and not (Peak.nx > 0 and p.z < 0.0 and p.x > -95.0 and p.x < 190.0): m.quad(Vector3(prev.x, -14, prev.z), Vector3(p.x, -14, p.z), p, prev, L[2])
 			prev = p
 		var mat := StandardMaterial3D.new(); mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; mat.cull_mode = BaseMaterial3D.CULL_DISABLED; mat.disable_fog = true
 		mat.set_meta("deep", L[0] > 200); far_mats.append(mat)
-		var mi := m.node(mat, false); mi.extra_cull_margin = 500; add_child(mi)
+		var mi := m.node(mat, false); mi.extra_cull_margin = 500; mi.layers = Peak.LAKE; add_child(mi)
 var far_mats: Array[StandardMaterial3D] = []
 
 func _build_snowfall() -> void:

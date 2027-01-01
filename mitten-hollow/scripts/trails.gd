@@ -4,6 +4,7 @@ extends SubViewport
 ## the snow shader reads it back as pressed-down snow. Very slowly, new snow fills it in again.
 
 const RECT := Rect2(-64, -70, 128, 128)
+var area := RECT; var also: Trails; var px_per_m := 32.0      # the mountain has a canvas of its own, opened when somebody goes there
 var px := 4096
 var _stamps: Array = []
 var _canvas: Node2D
@@ -14,9 +15,10 @@ var _angel: Texture2D
 var _tile := 0
 var _first := 2
 
+func open(k: float) -> void: px_per_m = k; setup(int(area.size.x * k))
 func setup(res: int) -> void:
-	px = res
-	size = Vector2i(px, px)
+	px = res; px_per_m = px / area.size.x
+	size = Vector2i(px, roundi(area.size.y * px_per_m))
 	disable_3d = true
 	render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	render_target_clear_mode = SubViewport.CLEAR_MODE_ONCE
@@ -55,11 +57,15 @@ func _angel_shape(p: Vector2) -> float:
 	return a
 
 func _uv(p: Vector3) -> Vector2:
-	return Vector2(p.x - RECT.position.x, p.z - RECT.position.y) / RECT.size.x * px
+	return Vector2(p.x - area.position.x, p.z - area.position.y) * px_per_m
+## Anything that leaves a mark goes on every open canvas it lies on.
+func _mark(s: Array, p: Vector3) -> void:
+	if p.z > area.position.y - 2.0 and _canvas: _stamps.append(s)
+	if also and also._canvas and p.z < also.area.end.y and p.x > -9.0: var q := s.duplicate(); q[1] = also._uv(p); also._stamps.append(q)
 
-func dab(p: Vector3, radius: float, depth := 0.5) -> void: _stamps.append([_soft, _uv(p), radius * 2.0, 0.0, depth])
-func boot(p: Vector3, yaw: float, depth := 0.85) -> void: _stamps.append([_boot, _uv(p), 0.42, -yaw, depth])
-func angel(p: Vector3, yaw: float) -> void: _stamps.append([_angel, _uv(p), 2.3, -yaw, 1.0])
+func dab(p: Vector3, radius: float, depth := 0.5) -> void: _mark([_soft, _uv(p), radius * 2.0, 0.0, depth], p)
+func boot(p: Vector3, yaw: float, depth := 0.85) -> void: _mark([_boot, _uv(p), 0.42, -yaw, depth], p)
+func angel(p: Vector3, yaw: float) -> void: _mark([_angel, _uv(p), 2.3, -yaw, 1.0], p)
 func path(pts: Array, w: float, depth: float) -> void:
 	for i in pts.size() - 1:
 		var a: Vector2 = pts[i]; var b: Vector2 = pts[i + 1]
@@ -70,6 +76,7 @@ func path(pts: Array, w: float, depth: float) -> void:
 			dab(Vector3(q.x + n, 0, q.y + cos(q.x * 0.4) * 0.5), w * randf_range(0.7, 1.1), depth * randf_range(0.5, 1.0))
 
 func _process(_dt: float) -> void:
+	if _canvas == null: return
 	if _first > 0:
 		_first -= 1
 		if _first == 0: render_target_clear_mode = SubViewport.CLEAR_MODE_NEVER
@@ -80,7 +87,7 @@ func _process(_dt: float) -> void:
 
 func _draw_stamps() -> void:
 	if _first > 0 or _wipe > 0: return      # wait until the canvas is clean
-	var k := px / RECT.size.x
+	var k := px_per_m
 	for s: Array in _stamps:
 		var sz: float = s[2] * k
 		_canvas.draw_set_transform(s[1], s[3], Vector2.ONE)
@@ -89,14 +96,15 @@ func _draw_stamps() -> void:
 	_stamps.clear()
 
 ## A night of snow: every print is gone.
-func fresh() -> void: _stamps.clear(); _wipe = 2
+func fresh() -> void:
+	_stamps.clear(); _wipe = 2; if also and also._canvas: also.fresh()
 var _wipe := 0
 
 var _due := 0.0
 static func tiles(dt: float) -> float: return minf(dt, 0.4) * 60.0
 func _draw_fade() -> void:
 	if _first > 0: return
-	if _wipe > 0: _wipe -= 1; _fader.draw_rect(Rect2(0, 0, px, px), Color.WHITE); return
+	if _wipe > 0: _wipe -= 1; _fader.draw_rect(Rect2(Vector2.ZERO, size), Color.WHITE); return
 	# sixty tiles of a 12x12 grid a second, however many pictures that is: a full pass every 2.4 s, so prints last ten minutes or so
-	var t := px / 12.0
-	while _due >= 1.0: _due -= 1.0; _tile = (_tile + 1) % 144; _fader.draw_rect(Rect2((_tile % 12) * t, (_tile / 12) * t, t, t), Color(1 / 255.0, 1 / 255.0, 1 / 255.0, 1))
+	var t := Vector2(size) / 12.0
+	while _due >= 1.0: _due -= 1.0; _tile = (_tile + 1) % 144; _fader.draw_rect(Rect2(Vector2(_tile % 12, _tile / 12) * t, t), Color(1 / 255.0, 1 / 255.0, 1 / 255.0, 1))

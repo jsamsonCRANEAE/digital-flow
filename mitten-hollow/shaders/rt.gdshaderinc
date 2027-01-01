@@ -5,10 +5,12 @@
 // It runs in ordinary shader code: no RTX card needed, and no screen-space guesswork.
 // ---------------------------------------------------------------------------------------------
 global uniform sampler3D g_vox;
+global uniform sampler3D g_vox2;      // the mountain behind the hollow: 192 x 64 x 896 cells of 50 cm, in a box that leans with the slope
+global uniform float g_lean;          // how steeply it leans
 global uniform sampler2D g_pal;       // 256 x 1: albedo rgb, glow a
 global uniform sampler2D g_dyn;       // 32 x 2: moving friends as spheres (xyz r) and their colours
-global uniform sampler2D g_lamps;     // 32 x 2: lamp position + range, colour * energy
-global uniform sampler2D g_lampgrid;  // 16 x 16: the four lamps that matter in each 8 m square
+global uniform sampler2D g_lamps;     // 128 x 2: lamp position + range, colour * energy
+global uniform sampler2D g_lampgrid;  // 16 x 72: the four lamps that matter in each 8 m square; the last 56 rows are the mountain
 global uniform vec4 g_rt;             // x bounce rays, y sun rays, z second-bounce shadows, w night glow
 global uniform vec4 g_sun;
 global uniform vec4 g_ambient;
@@ -43,9 +45,25 @@ float rt_veil(vec3 v, vec3 f, float wide) {
 	wide *= 1.0 + 4.0 * (1.0 - t) * (1.0 - t);      // the nearer it is to the lens, the more of it goes
 	return smoothstep(wide, wide * 1.7, length((v.xy / max(t, 0.02) - f.xy) * vec2(1.0, 0.72)));
 }
+bool rt_up(vec3 p) { return p.z < -70.0; }      // is this on the mountain?
+// Height is measured from a tilted plane there. Seen from a tilted plane a straight ray is still a straight ray, so the walk from cell to cell is the same.
+float rt_trace2(vec3 ro, vec3 rd, float tmax, int steps, out int id, out vec3 n) {
+	vec3 p = vec3(ro.x + 8.0, ro.y + g_lean * (ro.z + 50.0) + 10.0, ro.z + 504.0) * 2.0; vec3 d = vec3(rd.x, rd.y + g_lean * rd.z, rd.z);
+	d = mix(d, vec3(1e-5), lessThan(abs(d), vec3(1e-5))); vec3 inv = 1.0 / d; vec3 up = step(vec3(0.0), d); float t = 0.0; float lim = tmax * 2.0; bool out_yet = false;
+	for (int i = 0; i < steps; i++) {
+		vec3 c = floor(p + d * t);
+		if (any(lessThan(c, vec3(0.0))) || any(greaterThanEqual(c, vec3(192.0, 64.0, 896.0))) || t > lim) { return -1.0; }
+		vec2 s = texelFetch(g_vox2, ivec3(c), 0).rg * 255.0; float r = 1.0;
+		if (s.r > 0.5) { if (out_yet || t > 1.8) { id = int(s.r + 0.5); return t * 0.5; } } else { out_yet = true; r = max(1.0, floor(s.g + 0.5)); }
+		vec3 e = (c + mix(vec3(1.0 - r), vec3(r), up) - p) * inv; float m = min(e.x, min(e.y, e.z));
+		n = -sign(d) * vec3(lessThanEqual(e, vec3(m))); t = max(m, t) + 0.0015;
+	}
+	return -1.0;
+}
 // Returns distance in metres, or -1.0 for a miss. `cell` and `n` describe what was hit.
 float rt_trace(vec3 ro, vec3 rd, float tmax, int steps, out int id, out vec3 n) {
 	id = 0; n = vec3(0.0, 1.0, 0.0);
+	if (rt_up(ro)) { return rt_trace2(ro, rd, tmax, steps, id, n); }
 	rd = mix(rd, vec3(1e-5), lessThan(abs(rd), vec3(1e-5)));
 	vec3 p = (ro - VO) / VS; vec3 inv = 1.0 / rd; vec3 up = step(vec3(0.0), rd);
 	float t = 0.0; float lim = tmax / VS; bool out_yet = false;
@@ -117,8 +135,8 @@ vec3 rt_gi(vec3 p, vec3 n, float b, float dist) {
 }
 // Lamps: one shadow ray each, aimed at a random point on the bulb.
 vec3 rt_lamps(vec3 p, vec3 n, float b) {
-	ivec2 g = ivec2(floor((p.xz - VO.xz) / 8.0));
-	if (g.x < 0 || g.y < 0 || g.x > 15 || g.y > 15) { return vec3(0.0); }
+	ivec2 g = rt_up(p) ? ivec2(int(floor((p.x + 8.0) / 8.0)), 16 + int(floor((-70.0 - p.z) / 8.0))) : ivec2(floor((p.xz - VO.xz) / 8.0));
+	if (g.x < 0 || g.y < 0 || g.x > 15 || g.y > (rt_up(p) ? 71 : 15)) { return vec3(0.0); }
 	vec4 ids = texelFetch(g_lampgrid, g, 0) * 255.0; vec3 acc = vec3(0.0);
 	for (int i = 0; i < 4; i++) {
 		int k = int(ids[i] + 0.5) - 1; if (k < 0) { break; }

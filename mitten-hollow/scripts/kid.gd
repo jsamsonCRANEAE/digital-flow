@@ -54,6 +54,7 @@ var lift := 0.0; var _t := randf() * 10.0; var _clock := randf() * 10.0; var _sq
 var _blow := 0.0; var _from := PackedFloat32Array(); var _done := _pose.v.duplicate(); var _seam := 0.0; var _job := -1; var _todo := []; var _made := []; var _worn: Node3D; var _want := {}      # an outfit being made
 var mien: Face
 var _hurt := ""; var _fall := ""; var _aside := 0.0; var _back := 0.0; var _step := [1.0, 1.0]; var _toe := [0.0, 0.0]; var _was_toe := [0.0, 0.0]; var _calm := 0.0      # hit from where; how much of a step goes sideways (-1 left, 1 right) and backwards; and the boots' own bearings, for turning on the spot
+var ride: Glide = null; var chair := {}      # what they have under their feet on the mountain, and where they sit on the lift
 var mount: Variant = null        # the unicorn or the dragon they sit on, or sat on last
 var tip := 0.0                   # leaning into a turn on the sled
 var giggle := 0.0
@@ -219,12 +220,12 @@ func set_team(t: int, on: bool) -> void:
 	var c := (G.WARM if t == 0 else G.COOL) if on else (look.scarf as Color)
 	scarf_mat.set_shader_parameter("tint", c)
 
-func height_now() -> float: return (0.86 if crouch or mode in ["sit", "sled", "ride", "sleigh", "pillion", "rest"] or plop > 0.0 or pack_t >= 0.0 else 1.28) * size if mode != "angel" else 0.35
+func height_now() -> float: return (0.86 if crouch or mode in ["sit", "sled", "ride", "sleigh", "pillion", "rest", "lift"] or plop > 0.0 or pack_t >= 0.0 else 1.28) * size if mode != "angel" else 0.35
 ## How high above the snow you are sitting on somebody.
 func saddle() -> float: return 0.0
 func chest() -> Vector3: return position + Vector3.UP * height_now() * 0.58
 func hand() -> Vector3: return position + Basis(Vector3.UP, yaw) * Vector3(0.27, (1.12 if not crouch else 0.92) * size, -0.12)
-func can_act() -> bool: return stun <= 0.0 and plop <= 0.0 and mode in ["free", "ride"]
+func can_act() -> bool: return stun <= 0.0 and plop <= 0.0 and mode in ["free", "ride", "lift"]
 func max_ammo() -> int: return 6
 
 # ---------------------------------------------------------------- actions
@@ -332,7 +333,7 @@ func _walk(dt: float) -> void:
 	var p := position + vel * dt
 	p.y = position.y
 	for o in G.kids:
-		if o == self or o.mode in ["sled", "ride", "sleigh", "pillion"]: continue
+		if o == self or o.mode in ["sled", "ride", "sleigh", "pillion", "glide", "lift"]: continue
 		var d := G.flat(p - o.position); var dl := d.length()
 		if dl < 0.5 and dl > 0.001 and absf(p.y - o.position.y) < 1.0: p += d / dl * (0.5 - dl) * 0.5
 	var q := G.world.push_out(p, 0.27 * size)
@@ -400,8 +401,8 @@ func _pivot(dt: float, k: float) -> void:
 var _was_way := 0.0
 
 func _animate(dt: float) -> void:
-	lift = G.damp(lift, G.world.lift(position) if grounded and mode not in ["sled", "ride", "sleigh", "pillion", "rest"] else 0.0, 16.0, dt)
-	var C := Moves.kid; var p := _pose; var sp := Vector2(vel.x, vel.z).length() if mode not in ["sit", "ride", "sleigh", "pillion", "rest"] else 0.0; _clock += dt
+	lift = G.damp(lift, G.world.lift(position) if grounded and mode not in ["sled", "ride", "sleigh", "pillion", "rest", "lift"] else 0.0, 16.0, dt)
+	var C := Moves.kid; var p := _pose; var sp := Vector2(vel.x, vel.z).length() if mode not in ["sit", "ride", "sleigh", "pillion", "rest", "glide", "lift", "queue"] else 0.0; _clock += dt
 	_gait = move_toward(_gait, smoothstep(0.12, 1.25, sp) if mode in ["free", "roll"] else 0.0, dt * 9.0); _fast = move_toward(_fast, smoothstep(3.7, 5.0, sp), dt * 6.0); var go := _gait; var fast := _fast; var u := fposmod(_phase, 1.0); var still := 1.0 - go
 	# standing, walking and running share one stride, so feet never swap halfway
 	p.mix(C.idle, _clock / C.idle.secs); p.mix(C.walk, u, go * (1.0 - fast)); if fast > 0.0: p.mix(C.run, u, go * fast)
@@ -414,7 +415,7 @@ func _animate(dt: float) -> void:
 	_was_low = crouch
 	var gl := _w("skate", skating, 0.35, dt); if gl > 0.0: p.mix(C.skate, _glide, gl * smoothstep(0.4, 1.8, sp))
 	var pu := _w("push", mode == "roll", 0.25, dt); if pu > 0.0: p.mix(C.push, u, pu)
-	var si := _w("sit", mode in ["sit", "sleigh"], 0.35, dt); if si > 0.0: p.mix(C.sit, _clock / C.sit.secs, si)
+	var si := _w("sit", mode in ["sit", "sleigh", "lift"], 0.35, dt); if si > 0.0: p.mix(C.sit, _clock / C.sit.secs, si)
 	if mode != "sit" or self is Player and G.cat and (G.cat.act != "lap" or G.cat.pal != self): lap = 0
 	if lap != 0: _lap_was = lap
 	var lp := _w("lap", lap != 0, 0.7, dt, 0.3); if lp > 0.0: p.mix(C.lap if _lap_was > 0 else C.lap_r, _clock / C.lap.secs, lp)      # somebody is asleep on it
@@ -422,8 +423,9 @@ func _animate(dt: float) -> void:
 	if sl > 0.0: p.mix(C.sled, _clock / C.sled.secs, sl); p.mix(C.sled_whee, _clock / C.sled_whee.secs, sl * _w("whee", mode == "sled" and vel.length() > 11.5, 0.45, dt, 0.7))
 	var rd := _w("ride", mode in ["ride", "pillion"], 0.25, dt)
 	if rd > 0.0 and is_instance_valid(mount): p.mix(C.ride, fposmod(mount._ph, 1.0), rd); p.mix(C.ride_low, fposmod(mount._ph, 1.0), rd * _w("gallop", mode in ["ride", "pillion"] and vel.length() > 6.0 and charge < 0.0, 0.5, dt, 0.4))
+	var gd := _w("glide", mode == "glide", 0.22, dt); if gd > 0.0 and ride: ride.pose(p, gd, C, _clock)
 	var pe := _w("peek", peeking, 0.5, dt); if pe > 0.0: p.mix(C.peek, _clock / C.peek.secs, pe)
-	var seated := maxf(maxf(si, sl), rd); var legs := still * (1.0 - seated)
+	var seated := maxf(maxf(maxf(si, sl), rd), gd); var legs := still * (1.0 - seated)
 	var hips := p.v[Moves.BY]      # an arm that is drawn back turns the coat, not the boots that walk under it
 	# mittens at work
 	if pack_t >= 0.0: _pack_u = clampf(pack_t / 0.5, 0.0, 1.0)

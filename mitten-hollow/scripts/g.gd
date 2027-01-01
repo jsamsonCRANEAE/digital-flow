@@ -28,7 +28,8 @@ static var acting := false                 # are we in the middle of one player'
 static var dog: Dog
 static var cat: Cat; static var santa: Santa; static var visit: Visit
 static var goods: Goods
-static var uni: Unicorn; static var dragon: Dragon; static var herd: Herd; static var house: House; static var pets: Pets
+static var uni: Unicorn; static var dragon: Dragon; static var herd: Herd; static var house: House; static var lift: Lift; static var peak_game: Downhill
+static var pets: Pets
 static var kids: Array[Kid] = []
 static var cam: Camera3D
 static var noise_tex: Texture2D
@@ -36,7 +37,7 @@ static var soft_mat: ShaderMaterial
 static var snow_mat: ShaderMaterial        # the same, with an ink line round it
 
 static var cfg := {
-	"rumble": 1, "buttons": 0, "keys": {}, "talk": 1, "words_at": 0, "calm": false, "raw": false, "raw_had": 0, "raw_by": "", "phones": false, "tv_asked": [], "phone_key": "",      # keys: only the buttons you changed (keys.gd); talk: how long words stay (friends.gd); calm: a still picture
+	"rumble": 1, "buttons": 0, "keys": {}, "talk": 1, "words_at": 0, "ghost": true, "calm": false, "raw": false, "raw_had": 0, "raw_by": "", "phones": false, "tv_asked": [], "phone_key": "",      # keys: only the buttons you changed (keys.gd); talk: how long words stay (friends.gd); calm: a still picture
 	"music": 0.7, "sound": 0.9, "voices": 0.9, "around": 0.9, "menu": 0.9, "even": false, "sens": 1.0, "invert": false, "fullscreen": true, "aim_help": true,
 	"quality": 2, "blur": 1, "ink": 1, "words": 4095, "fps": false, "lens": true, "smooth": true, "vsync": true, "limit": 0, "difficulty": 1, "time": 0, "coat": 0, "scarf": 0, "hat": 0, "face": 0, "tone": -1,
 	"guests": [[3, 4, 1, 1], [1, 2, 4, 2], [5, 6, 3, 3]], "rivals": false, "game": 0, "close": true, "stacked": false,      # what friends wore last time (coat, scarf, hat, face); one team or two; two views side by side or stacked
@@ -62,7 +63,10 @@ static func nearest(at: Vector3) -> Player:
 	for p in players: if House.here(p) == inside and (o == null or p.position.distance_squared_to(at) < o.position.distance_squared_to(at)): o = p
 	return o if o else players[0]
 ## Where somebody is, for everybody out here: whoever has gone in is at the door.
-static func out(p: Player) -> Vector3: return days.step_out() if days and House.here(p) else p.position
+static func out(p: Player) -> Vector3:
+	if days and House.here(p): return days.step_out()
+	return lift.waiting() if lift and away(p) else p.position      # animals do not take the lift: they wait at the bottom of it
+static func away(p: Player) -> bool: return p.mode == "lift" or Peak.on(p) and p.mode not in ["ride", "pillion"]
 ## How far away the nearest player is; how far the nearest eye; and whether anybody can see that spot.
 static func far(at: Vector3) -> float: return nearest(at).position.distance_to(at)
 static func eyes() -> Array[Camera3D]: return split.eyes if split and split.on else ([players[0].cam] as Array[Camera3D])

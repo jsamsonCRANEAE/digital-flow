@@ -4,7 +4,7 @@ config_version=5
 
 config/name="Mitten Hollow"
 config/description="A cozy little voxel game about snow, snowballs and hot cocoa, lit by traced rays."
-config/version="5.0.2"
+config/version="5.1"
 config/publisher=""
 config/copyright=""
 run/main_scene="res://main.tscn"
@@ -41,6 +41,14 @@ textures/vram_compression/import_etc2_astc=false
 
 [shader_globals]
 
+g_vox2={
+"type": "sampler3D",
+"value": ""
+}
+g_lean={
+"type": "float",
+"value": 0.19
+}
 g_home={
 "type": "vec4",
 "value": Vector4(0.4, 0.36, 0.32, 1)

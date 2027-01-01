@@ -59,7 +59,7 @@ func _physics_process(_dt: float) -> void: # speed lines ride along with the sno
 ## How hard one player is going at it: a full wind-up in a fight, or a fast run on the sled.
 func rush(p: Player) -> float:
 	if G.cfg.calm or level() == 0 or G.main.state != "play" or G.main.photo: return 0.0
-	return maxf(smoothstep(0.55, 1.0, p.charge) * 0.8 * fight, smoothstep(8.5, 14.0, p.vel.length()) * 0.75 if p.mode == "sled" else 0.0)
+	return maxf(smoothstep(0.55, 1.0, p.charge) * 0.8 * fight, smoothstep(8.5, 14.0, p.vel.length()) * 0.75 if p.mode in ["sled", "glide"] else 0.0)
 
 func _process(dt: float) -> void:
 	if not get_tree().paused: _t += dt

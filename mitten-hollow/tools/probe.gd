@@ -664,7 +664,7 @@ func t_ideas() -> void: # each idea on a short list can really be done, by doing
 	var s := w.seats[5]; m.npcs[0].mode = "free"; m.npcs[0].act = "fire"; m.npcs[0].seat = 2; m.npcs[0].goal = w.seats[2]; m.npcs[0].position = w.seats[2] * 1.2; m.npcs[0].act_t = 99; p.sit_at(s, -s); await sim(5.0); ok(d.done("company"), "company by the fire"); p.stand_up()
 	w.set_time(0.6); at(-3, 28, 0); await sim(0.2); p.lie_down(); await sim(2.6); ok(d.done("stars"), "under the stars"); p.get_up(); w.set_time(0.1); at(-30, 2, 0); m.drive = true; m.bot = true
 	for i in 5: p.skated = 61.0; p.skating = true; p.after(0.016)
-	ok(d.done("skate") and d.done("glide"), "a long, long skate"); var rest := d.today.filter(func(k: String) -> bool: return not d.done(k)); rest.sort(); ok(rest == ["angel", "catch", "cocoa", "dog", "family", "fight", "fly", "lane", "mugs", "nest", "ride", "sled", "snowman", "uni"], "all but those with tests of their own %s" % [rest])
+	ok(d.done("skate") and d.done("glide"), "a long, long skate"); var rest := d.today.filter(func(k: String) -> bool: return not d.done(k)); rest.sort(); ok(rest == ["angel", "catch", "cocoa", "dog", "down", "family", "fight", "fly", "lane", "mugs", "nest", "ride", "sled", "snowman", "uni"], "all but those with tests of their own %s" % [rest])
 func t_dayspad() -> void: # to bed and through the diary with nothing but a controller
 	fresh(); var m := G.main; m.save_path = "user://probe_test.cfg"; m.bot = false; m.drive = true; m.using_pad = true; G.cfg.met = true; m.start_play(); var c := G.days.door(); at(c.x, c.z, 0); G.dog.position = G.world.at(0, 8); await sim(0.4)
 	await press(JOY_BUTTON_Y); ok(G.ui._menu_name == "bed" and _lit() == "Sleep until morning", "Y at the door opens bedtime"); await press(JOY_BUTTON_B); ok(m.state == "play", "B: not yet"); await sim(0.3); await press(JOY_BUTTON_Y); await press(JOY_BUTTON_A); await press(JOY_BUTTON_A); await press(JOY_BUTTON_START); await sim(6.5); ok(m.state == "play" and G.days.n == 2, "A sleeps, once (day %d)" % G.days.n)
@@ -930,11 +930,16 @@ func t_menus() -> void:
 	play(); await frames(3); G.main.pause(); ok(get_tree().paused, "pause stops the world"); G.main.resume(); ok(not get_tree().paused and G.main.state == "play", "resume restarts it"); G.main.to_title(); ok(G.main.state == "title", "back to title"); G.cfg.hat = 0
 
 # ---------------------------------------------------------------- baking (tools/bake.sh)
+func t_heights() -> void: FileAccess.open(out.path_join("hollow.f32"), FileAccess.WRITE).store_buffer(G.world.H.to_byte_array()); ok(Peak.nx == 0, "the hollow without its mountain")      # for tools/peak.py
 func t_bake() -> void:
 	var w := G.world; var o := {}; var t0 := Time.get_ticks_msec(); var tris := {}
 	var gr := []; gr.resize(121)
 	WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(func(i: int) -> void: gr[i] = w.ground_arrays(i % 11, i / 11), 121))
 	for i in 121: o["ground_%d_%d" % [i % 11, i / 11]] = gr[i]; tris["ground"] = int(tris.get("ground", 0)) + gr[i][Mesh.ARRAY_INDEX].size() / 3
+	var pk := Peak.chunks(); var pr := []; pr.resize(pk.size())
+	WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(func(i: int) -> void: pr[i] = w.ground_arrays(pk[i][1], pk[i][2], pk[i][3], 0.9), pk.size()))
+	for i in pk.size(): o[pk[i][0]] = pr[i]; var kind: String = (pk[i][0] as String).get_slice("_", 0); tris[kind] = int(tris.get(kind, 0)) + pr[i][Mesh.ARRAY_INDEX].size() / 3
+	o["peakland"] = Peak.land_arrays(w.peak.far); tris["peakland"] = o.peakland[Mesh.ARRAY_INDEX].size() / 3
 	var cells := {}; var todo := []
 	for p: Dictionary in w.parts: if not cells.has(p.key): cells[p.key] = Vox.new(); o[p.key] = []; todo.append(p)
 	var res := []; res.resize(todo.size())
@@ -1087,7 +1092,8 @@ func t_cost() -> void: # how long the things you do mid-game may stall a frame
 	p.ammo = 6; var a: float = us.call(func() -> void: G.builds.place_wall(p)); var b: float = us.call(func() -> void: G.builds.restore([[10.0, 34.0, 0.0, 0.5, 0.4, 0.3]])); var c: float = us.call(G.main.dress_player); var d: float = us.call(func() -> void: G.world.release_lanterns(36))
 	print("    wall %.1f ms, whole snowman %.1f ms, new coat %.1f ms, lanterns %.1f ms" % [a, b, c, d]); ok(a < 16.0, "a wall goes up without a stutter")
 func t_grid() -> void: # python wrote the raw grid; store it the way the game reads it
-	var f := FileAccess.open_compressed("res://baked/grid.dat", FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD); f.store_buffer(FileAccess.get_file_as_bytes(out.path_join("grid.raw"))); f.close(); ok(true, "ray grid stored")
+	var f := FileAccess.open_compressed("res://baked/grid.dat", FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD); f.store_buffer(FileAccess.get_file_as_bytes(out.path_join("grid.raw"))); f.close()
+	f = FileAccess.open_compressed("res://baked/grid2.dat", FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD); f.store_buffer(FileAccess.get_file_as_bytes(out.path_join("grid2.raw"))); f.close(); ok(true, "ray grids stored")
 
 func t_options() -> void: # every button in Settings and the wardrobe that steps through choices: it changes, says so, takes effect and is saved
 	var m := G.main; fresh(); m.save_path = "user://probe_test.cfg"; m.bot = false; var applied := [0]; var n := 0

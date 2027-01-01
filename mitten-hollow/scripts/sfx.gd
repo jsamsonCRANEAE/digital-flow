@@ -139,9 +139,10 @@ func _process(dt: float) -> void:
 	var still := get_tree().paused
 	for q in G.players: # one room, one pair of speakers: the loudest of you is what you hear
 		if House.here(q): want.wind = maxf(want.wind, 0.05 + 0.03 * G.world.air.wind); continue      # the storm stays outside
-		want.wind = maxf(want.wind, 0.22 + 0.12 * G.world.air.wind + clampf((q.position.y - 3.0) * 0.045, 0.0, 0.5))
+		want.wind = maxf(want.wind, 0.22 + 0.12 * G.world.air.wind + clampf((q.position.y - 3.0) * 0.045, 0.0, 0.34))
 		if still: continue      # nothing glides while the game waits
 		if q.mode == "sled" and q.sled: want.slide = maxf(want.slide, clampf(absf(q.sled.vel) / 15.0, 0.0, 1.0) * (0.15 if q.sled.air else 0.9)); quick = maxf(quick, q.vel.length())
+		if q.mode == "glide" and q.ride: want.slide = maxf(want.slide, clampf(q.ride.speed() / 17.0, 0.0, 1.0) * (0.12 if q.ride.air else 0.9)); quick = maxf(quick, q.ride.speed()); want.wind = maxf(want.wind, 0.2 + q.ride.speed() * 0.035)
 		if q.mode == "roll": want.roll = maxf(want.roll, clampf(q.vel.length() / 3.0, 0, 1) * 0.6)
 		if q.skating: want.skate = maxf(want.skate, clampf((q.vel.length() - 0.5) / 5.0, 0, 1) * 0.8)
 	for k: String in loops: level[k] = lerpf(level.get(k, 0.0), want[k], 1.0 - exp(-7.0 * dt)); _vol(k, level[k])

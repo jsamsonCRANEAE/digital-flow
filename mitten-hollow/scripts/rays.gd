@@ -4,8 +4,8 @@ extends Node
 
 const GRID := Vector3i(512, 128, 512)
 const ORIGIN := Vector3(-64, -4, -70)
-const DAT := "res://baked/grid.dat"
-var vox: ImageTexture3D; var pal: ImageTexture; var dyn: ImageTexture; var lampt: ImageTexture; var grid: ImageTexture
+const DAT := "res://baked/grid.dat"; const DAT2 := "res://baked/grid2.dat"; const PEAK := Vector3i(192, 64, 896)      # the second one is the mountain: see rt_trace2
+var vox: ImageTexture3D; var vox2: ImageTexture3D; var pal: ImageTexture; var dyn: ImageTexture; var lampt: ImageTexture; var grid: ImageTexture
 var _dyn_im: Image; var _lamp_im: Image; var ready_ok := false
 var tier := Vector4(4, 2, 1, 0); var lens: Lens; var twins: Array[Lens] = []; var fancy := false       # fancy: running on Vulkan or Direct3D 12
 
@@ -14,7 +14,7 @@ static func put(n: String, v: Variant) -> void: RenderingServer.global_shader_pa
 
 func setup() -> void:
 	process_priority = 50; fancy = RenderingServer.get_rendering_device() != null and DisplayServer.get_name() != "headless"
-	_dyn_im = Image.create(32, 2, false, Image.FORMAT_RGBAF); _lamp_im = Image.create(64, 2, false, Image.FORMAT_RGBAF)
+	_dyn_im = Image.create(32, 2, false, Image.FORMAT_RGBAF); _lamp_im = Image.create(128, 2, false, Image.FORMAT_RGBAF)
 	dyn = ImageTexture.create_from_image(_dyn_im); lampt = ImageTexture.create_from_image(_lamp_im)
 	var pim := Image.create(256, 1, false, Image.FORMAT_RGBAF)
 	var slices: Array[Image] = []; var size := GRID
@@ -29,11 +29,15 @@ func setup() -> void:
 	if ready_ok: pane_id = _what(slices, House.O + HouseBuild.WINDOWS[0][0] - HouseBuild.WINDOWS[0][3] * 0.24); tv_id = _what(slices, House.O + Vector3(-3.33, 1.5, -2.5))
 	_pim = pim; vox = ImageTexture3D.new(); vox.create(Image.FORMAT_RG8, size.x, size.y, size.z, false, slices)
 	pal = ImageTexture.create_from_image(pim)
+	var up: Array[Image] = []; var f2 := FileAccess.open_compressed(DAT2, FileAccess.READ, FileAccess.COMPRESSION_ZSTD) if ready_ok and FileAccess.file_exists(DAT2) else null; var s2 := PEAK if f2 else Vector3i(2, 2, 2)
+	if f2: for z in PEAK.z: up.append(Image.create_from_data(PEAK.x, PEAK.y, false, Image.FORMAT_RG8, f2.get_buffer(PEAK.x * PEAK.y * 2)))
+	else: var im := Image.create(2, 2, false, Image.FORMAT_RG8); im.fill(Color(0, 1, 0)); up = [im, im]
+	vox2 = ImageTexture3D.new(); vox2.create(Image.FORMAT_RG8, s2.x, s2.y, s2.z, false, up)
 	# which four lamps matter in each 8 m square
-	var g := Image.create(16, 16, false, Image.FORMAT_RGBA8); var L: Array = G.world.lamps
-	for j in 16: for i in 16:
-		var c := Vector2(ORIGIN.x + i * 8 + 4, ORIGIN.z + j * 8 + 4); var near := []
-		for k in mini(L.size(), 64):
+	var g := Image.create(16, 72, false, Image.FORMAT_RGBA8); var L: Array = G.world.lamps
+	for j in 72: for i in 16:
+		var c := Vector2(ORIGIN.x + i * 8 + 4, ORIGIN.z + j * 8 + 4) if j < 16 else Vector2(i * 8 - 4, -74 - (j - 16) * 8); var near := []
+		for k in mini(L.size(), 128):
 			var d := maxf(0.0, Vector2(L[k].p.x, L[k].p.z).distance_to(c) - 4.0)
 			if d < L[k].r: near.append([L[k].e * pow(1.0 - pow(d / L[k].r, 4.0), 2.0) / (1.0 + 0.55 * d * d), k + 1])
 		near.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
@@ -41,9 +45,9 @@ func setup() -> void:
 		for k in mini(4, near.size()): id[k] = near[k][1]
 		g.set_pixel(i, j, Color8(id[0], id[1], id[2], id[3]))
 	grid = ImageTexture.create_from_image(g)
-	put("g_vox", vox); put("g_pal", pal); put("g_dyn", dyn); put("g_lamps", lampt); put("g_lampgrid", grid); set_tier(tier)
+	put("g_vox", vox); put("g_vox2", vox2); put("g_lean", float(Peak.info.get("slope", 0.19))); put("g_pal", pal); put("g_dyn", dyn); put("g_lamps", lampt); put("g_lampgrid", grid); set_tier(tier)
 	if fancy:
-		lens = Lens.new(); if ready_ok: lens.vox_rid = RenderingServer.texture_get_rd_texture(vox.get_rid()); lens.lamp_rid = RenderingServer.texture_get_rd_texture(lampt.get_rid()); lens.noise_rid = RenderingServer.texture_get_rd_texture(G.noise_tex.get_rid())
+		lens = Lens.new(); if ready_ok: lens.vox_rid = RenderingServer.texture_get_rd_texture(vox.get_rid()); lens.vox2_rid = RenderingServer.texture_get_rd_texture(vox2.get_rid()); lens.lean = Peak.info.get("slope", 0.19); lens.lamp_rid = RenderingServer.texture_get_rd_texture(lampt.get_rid()); lens.noise_rid = RenderingServer.texture_get_rd_texture(G.noise_tex.get_rid())
 		var c := Compositor.new(); c.compositor_effects = [lens]; G.world.wenv.compositor = c
 
 ## The palette entry of whatever stands at p. Windows and the television have one to themselves, so their light can change.
@@ -58,12 +62,12 @@ func _process(dt: float) -> void:
 	var L: Array = G.world.lamps; var k := lerpf(0.30, 1.9, smoothstep(0.0, 0.7, G.world.night))
 	_tone_t -= dt; if _tone_t < 0.0 and not _tones.is_empty(): _tone_t = 0.10; for id: int in _tones: _pim.set_pixel(id, 0, _tones[id])
 	if _tone_t == 0.10: pal.update(_pim); _tones.clear()
-	for i in mini(L.size(), 64):
+	for i in mini(L.size(), 128):
 		var o: Dictionary = L[i]; var e: float = o.e * (1.0 if o.has("own") else k if not o.has("fire") else (1.0 + 1.1 * G.world.night) * G.world.flicker)
 		var c: Color = o.col.srgb_to_linear()
 		_lamp_im.set_pixel(i, 0, Color(o.p.x, o.p.y, o.p.z, o.r)); _lamp_im.set_pixel(i, 1, Color(c.r * e, c.g * e, c.b * e, 1))
 	lampt.update(_lamp_im)
-	if lens: lens.pace = clampf((1.0 / 60.0) / maxf(dt, 0.001), 0.3, 2.4); lens.lamp_count = mini(L.size(), 64); lens.sun_dir = G.world.sun.basis.z; lens.sun_col = G.world.sun.light_color * G.world.sun.light_energy; lens.haze = lerpf(0.35, 1.0, G.world.night); lens.time = fmod(lens.time + dt, 3600.0); lens.lamp_rid = RenderingServer.texture_get_rd_texture(lampt.get_rid())
+	if lens: lens.pace = clampf((1.0 / 60.0) / maxf(dt, 0.001), 0.3, 2.4); lens.lamp_count = mini(L.size(), 128); lens.lamp_peak = G.world.peak.lamp0 if Peak.nx > 0 else lens.lamp_count; lens.sun_dir = G.world.sun.basis.z; lens.sun_col = G.world.sun.light_color * G.world.sun.light_energy; lens.haze = lerpf(0.35, 1.0, G.world.night); lens.time = fmod(lens.time + dt, 3600.0); lens.lamp_rid = RenderingServer.texture_get_rd_texture(lampt.get_rid())
 	for q in twins: q.like(lens)
 	if not twins.is_empty(): for i in mini(twins.size(), G.players.size()): _indoors(twins[i], G.players[i])
 	elif lens: _indoors(lens, G.players[0])

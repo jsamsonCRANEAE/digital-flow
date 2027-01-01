@@ -108,6 +108,11 @@ func make_banner(a: int, b: int, pad: int) -> Array:
 	var p := panel(Color(PAPER, 0.95), 18, pad); var v := BoxContainer.new(); v.add_theme_constant_override("separation", 12); p.add_child(v); var o: Array = [p, label("", a, ROSE, 700), label("", b, INK, 500)]
 	for i in 2: (o[i + 1] as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; (o[i + 1] as Label).vertical_alignment = VERTICAL_ALIGNMENT_CENTER; v.add_child(o[i + 1])
 	return o
+## On the mountain that corner says how fast you are, and in a run together how long it has been, and where you lie.
+func _dial(c: Control, who: Player) -> void:
+	if who.ride == null: return
+	var f := font(700); var say := func(t: String, y: float, sz: int, col: Color) -> void: var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x; c.draw_string_outline(f, Vector2(-24 - w, y), t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, 8, Color(INK, 0.8)); c.draw_string(f, Vector2(-24 - w, y), t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, col)
+	say.call("%d km/h" % roundi(who.ride.speed() * 3.6), -24.0, 25, Color.WHITE); var s: String = G.peak_game.dial(who); if s != "": say.call(s, -54.0, 21, Color("ffe08a"))
 ## A button and what it does, twice if need be: [panel, key, text, second half, key, text].
 func make_prompt() -> Array:
 	var p := panel(PAPER, 20, 9); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 10); p.add_child(h)
@@ -250,6 +255,7 @@ func draw_dot(dot: Control, who: Player, hit: float) -> void:
 		for a: float in [PI / 4, 3 * PI / 4, 5 * PI / 4, 7 * PI / 4]: for i in 3: dot.draw_rect(Rect2(Vector2(cos(a), sin(a)) * (13 + i * 5 + 10 * (1 - hit)) - Vector2(2, 2), Vector2(4, 4)), Color(ROSE, hit))
 
 func draw_ammo(ammo: Control, who: Player, pop: float) -> void:
+	if who.mode == "glide": _dial(ammo, who); return
 	var n := who.ammo; var m := who.max_ammo()
 	for i in m:
 		var c := Vector2(-44 - (m - 1 - i) * 33, -42); var u := 3.0 + (pop if i == n - 1 else 0.0)
@@ -311,7 +317,7 @@ func _process(dt: float) -> void:
 	ban.modulate.a = move_toward(ban.modulate.a, 1.0 if _ban > 0 else 0.0, dt * 4.0); if _ban < -0.5: ban.visible = false
 	if G.player.ammo != _last_ammo: if G.player.ammo > _last_ammo: _ammo_pop = 1.0
 	_last_ammo = G.player.ammo; _ammo_pop = maxf(0.0, _ammo_pop - dt * 4.0)
-	var solo := not G.split.on; dot.queue_redraw(); ammo.queue_redraw(); ammo.visible = solo and G.player.mode == "free"; dot.visible = ammo.visible; if not solo: prompt.visible = false
+	var solo := not G.split.on; dot.queue_redraw(); ammo.queue_redraw(); ammo.visible = solo and G.player.mode in ["free", "glide"]; dot.visible = solo and G.player.mode == "free"; if not solo: prompt.visible = false
 	_wave += dt; place_signs(signs, hud, playing and solo and G.fight.state == "off" and G.main._guide != 1, G.cam, Vector2.ONE, bubbles.values().map(func(q: Dictionary) -> Control: return q.p))
 	hint.visible = solo and G.cfg.get("hints", true); _pin_list(solo); if G.goods: _purse(dt)
 	if G.fight.state != "off": var s := ceili(G.fight.time); s_t.text = ("%d left" % G.fight.waves.left if G.fight.waves and G.fight.waves.left > 0 else "") if G.fight.kind == "waves" else ("Next!" if G.fight.last else "%d:%02d" % [s / 60, s % 60])
@@ -391,6 +397,7 @@ func show_pause(note := "") -> void:
 		h.add_child(button("Log off %s" % G.party.asked().kname, func() -> void: G.party.leave(G.party.asked()); G.main.resume(), false, 19)); h.add_child(button("Who is playing", G.party.pages.list.bind(show_pause), false, 19)); for c: Control in h.get_children(): c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if G.fight.state != "off": v.add_child(button("Leave the fight", func() -> void: G.fight.leave(); G.main.resume()))
 	if G.house and G.house.tv.tube.music() and G.house.tv.web(): v.add_child(button("Music: pause" if G.house.tv.tube.playing() else "Music: play", func() -> void: G.house.tv.tube.play(); show_pause()))
+	if G.peak_game and Peak.on(G.party.asked()): v.add_child(button("Tricks", func() -> void: G.turn(G.party.asked(), G.peak_game.help.bind(show_pause))))
 	v.add_child(button("Diary", func() -> void: show_diary(show_pause))); v.add_child(button("Your things", func() -> void: Shelf.who = G.party.asked(); Shelf.things(show_pause))); v.add_child(button("Play together", func() -> void: show_together(show_pause))); v.add_child(button("Controls", func() -> void: show_controls(show_pause))); v.add_child(button("Settings", func() -> void: show_settings(show_pause)))
 	v.add_child(button("Title screen", G.main.to_title)); v.add_child(button("Quit", G.main.quit)); _focus(b)
 

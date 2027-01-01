@@ -185,6 +185,25 @@ toys, things for the house, a flower cart and a book cart. Every shop has a keep
 - **Nothing is ever sold out,** no price goes up, and nothing is for today only. Everything can be earned by playing. There is no real money in this game.
 - In a group you share one purse.
 
+### Grandfather Hill
+
+The mountain stands in the north-east, behind the snowball arena. The lift starts in the yard at its foot.
+
+- **Up:** E (X) at the lift. Four fit on a chair. Look round with the right stick, or press E (X) again to doze off until the top.
+- **Down:** F (Y) changes what you ride on: sled, snowboard, skis. E (X) puts it on. Steer with the left stick, forward is fast, back or B (Ctrl) brakes.
+- **The Long Way Down:** E (X) at the gate starts a run for everybody who is up there. Between the flags you get faster. Your best time is kept for each of you and for each kind.
+- **Stuck between the pines?** E (X) puts you back on the run.
+- Animals don't take the lift. They wait for you at the bottom.
+
+| Tricks | Xbox | Keyboard & mouse |
+|---|---|---|
+| Hop, or go off a ramp high | Hold A, let go (on a ramp: just hold) | Space |
+| Spin / flip, in the air | Left stick left, right / forward, back | A, D / W, S |
+| Grabs, in the air. Two at once are another one | RT, LT, X, Y | Left click, right click, E, F |
+| Butter, on the snow (board and skis) | Hold LT. Stick forward: nose, back: tail, left and right: turn | Right click with W, S, A, D |
+
+A flip or a spin starts when you push the stick in the air, or when you lean before you hop. Leaning forward to go fast does not turn you over, and a light push to the side only steers. Let go of the stick before the snow comes, and you land straight.
+
 ### Your home
 
 The cabin with the mailbox is yours. E (X on an Xbox controller) at the door takes you in, and the same button at the door takes you out.
@@ -332,6 +351,9 @@ test harness, starts it, installs and uninstalls it, and only then packs. `--fro
 | `scripts/kid.gd`, `player.gd`, `npc.gd`, `dog.gd` | Characters, camera, friends and rivals |
 | `scripts/lane.gd`, `keeper.gd` | Lantern Lane: twelve shops, the stable, and the animals behind the counters |
 | `scripts/goods.gd`, `shelf.gd` | What the shops sell, the purse, what everything does, and the pages for it |
+| `tools/peak.py`, `scripts/peak.gd`, `peak_build.gd` | Grandfather Hill: sculpted in Python, built in the game; what stands on it |
+| `scripts/lift.gd` | The chairlift |
+| `scripts/glide.gd`, `tricks.gd`, `downhill.gd` | Sled, board and skis; what the tricks are called and worth; the run together |
 | `scripts/house_build.gd`, `house.gd` | Your home: every wall, chair and mug, and what you can do in it |
 | `scripts/telly.gd`, `tube.gd` | The television and its remote; the browser behind it |
 | `scripts/pet.gd`, `pets.gd` | The six small ones: how they look and walk, who comes along and who stays |

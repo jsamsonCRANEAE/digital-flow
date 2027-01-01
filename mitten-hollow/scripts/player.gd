@@ -52,7 +52,7 @@ var _dash := false; var _ducked := false; var turning := 0.0      # how long a k
 const MEMORY := 0.15
 var _late := 0.0; var _hop := 0.0; var _grab := 0.0; var _still := false
 ## Back from a menu: the button that closed it must not make you duck.
-func let_go() -> void: _ducked = on("crouch"); _dash = false; _want_throw = false; _late = 0.0; _hop = 0.0; _grab = 0.0; _still = false
+func let_go() -> void: _ducked = InputMap.has_action(act("crouch")) and on("crouch"); _dash = false; _want_throw = false; _late = 0.0; _hop = 0.0; _grab = 0.0; _still = false
 
 func control(dt: float) -> void:
 	_late = maxf(0.0, _late - dt); _hop = maxf(0.0, _hop - dt); _grab = maxf(0.0, _grab - dt)
@@ -77,10 +77,11 @@ func control(dt: float) -> void:
 			var good := _air > 2.2; get_up()
 			if good: G.main.task("angel")
 		return
-	if mode == "sled": return
+	if mode in ["sled", "glide", "queue"]: charge = -1.0 if mode != "sled" else charge; return
 	if mode == "sleigh": G.visit.hands(self); return
 	if mode == "pillion": return
-	if hit("jump"): _hop = MEMORY
+	if mode == "lift": _hop = 0.0
+	elif hit("jump"): _hop = MEMORY
 	if _hop > 0.0 and grounded and can_act(): _hop = 0.0; hop()
 	if House.here(self): charge = -1.0; pack_t = -1.0; _want_throw = false; return      # no snow in the house
 	if mode == "roll":
@@ -168,6 +169,7 @@ func after(dt: float) -> void:
 	if skating: skated += vel.length() * dt; G.days.tally("skated", vel.length() * dt); if skated > 60.0: skated = 0.0; G.main.task("skate")
 	idle += dt
 	if mode in ["sit", "rest"]: cozy += dt
+	if mode == "glide" and ride: _chase(dt)
 	# dotted arc
 	var show := charge >= 0.0
 	dots.visible = show; land.visible = show; _aim_mat.albedo_color = Color(1.0, 0.86, 0.25, 1.0) if golden() else Color(1.0, 0.62, 0.35, 0.85)
@@ -204,7 +206,7 @@ func clear_view(y: float, pitch: float) -> bool:
 func _camera(dt: float) -> void:
 	var seated := mode == "sit"
 	if _swing > 0.0: _swing -= dt; cam_yaw = G.damp_ang(cam_yaw, _swing_to, _swing_k, dt); cam_pitch = G.damp(cam_pitch, clampf(cam_pitch, -0.30, -0.06) if is_nan(_swing_p) else _swing_p, _swing_k, dt)
-	var want: float = {"sled": 5.2, "ride": 5.0, "pillion": 7.0, "sleigh": 6.4 if G.visit.act != "up" else 7.2}.get(mode, 4.1)
+	var want: float = {"glide": 4.9 + minf(vel.length() * 0.09, 1.7), "lift": 5.4, "queue": 4.6, "sled": 5.2, "ride": 5.0, "pillion": 7.0, "sleigh": 6.4 if G.visit.act != "up" else 7.2}.get(mode, 4.1)
 	if charge >= 0.0: want = 2.9
 	elif mode == "roll": want = 4.7
 	elif seated: want = 5.0 if lap == 0 else 2.9
@@ -216,9 +218,11 @@ func _camera(dt: float) -> void:
 	if mode == "angel": eye_h = 0.5; want = 3.6
 	var indoors := House.here(self); if indoors: want = {"sit": 3.9, "rest": 3.3}.get(mode, 3.7); eye_h = {"sit": 1.05, "rest": 0.55}.get(mode, 1.22); if mode == "sit" and House.at_tv(self): eye_h = 1.55; want = 3.4      # over your own hat, so that you see the screen
 	if mode == "ride": eye_h = 1.12
+	if mode == "glide": eye_h = 1.22
+	if mode == "lift": eye_h = 1.05
 	if mode in ["ride", "pillion"] and mount is Dragon: eye_h = 1.35; want = 6.2 if not mount.air else 7.4 + clampf(vel.length() * 0.08, 0.0, 1.0)
 	if mode == "sleigh": eye_h = 1.55 if G.visit.act != "up" else 1.9
-	_side = G.damp(_side, 0.62 if charge >= 0.0 else ((0.0 if G.visit.act != "up" else 1.7 * signf(G.visit.aboard.get(self, {"at": Vector3.RIGHT}).at.x)) if mode == "sleigh" else 0.0 if seated or mode in ["sled", "angel"] else (0.38 if mode != "ride" else 0.85)), 7.0, dt)
+	_side = G.damp(_side, 0.62 if charge >= 0.0 else ((0.0 if G.visit.act != "up" else 1.7 * signf(G.visit.aboard.get(self, {"at": Vector3.RIGHT}).at.x)) if mode == "sleigh" else 0.0 if seated or mode in ["sled", "angel", "glide", "lift"] else (0.38 if mode != "ride" else 0.85)), 7.0, dt)
 	if seated and idle > 5.0 and lap == 0: cam_yaw += dt * 0.05; cam_pitch = G.damp(cam_pitch, -0.14, 0.4, dt)
 	if Group.last > 0 and G.fight.state == "end": _side = G.damp(_side, -1.95, 14.0, dt)      # the prizes hang on the left
 	if mode == "angel": cam_pitch = G.damp(cam_pitch, -1.0, 2.0, dt)
@@ -238,13 +242,18 @@ func _camera(dt: float) -> void:
 	cam.global_position = cp + b * Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * (shake * 0.12 if not G.cfg.calm else 0.0)
 	cam.basis = b
 	var sp := vel.length()
-	_fov = G.damp(_fov, 58.0 + (6.0 if run and sp > 4 else 0.0) + (clampf(sp * 1.1, 0, 16) if mode == "sled" else 0.0) + (clampf(sp * 0.9 - 4.0, 0, 6) if mode == "ride" else 0.0) - (7.0 if charge >= 0.0 else 0.0) - (6.0 if seated else 0.0), 5.0, dt)
+	_fov = G.damp(_fov, 58.0 + (6.0 if run and sp > 4 else 0.0) + (clampf(sp * 1.1, 0, 16) if mode in ["sled", "glide"] else 0.0) + (clampf(sp * 0.9 - 4.0, 0, 6) if mode == "ride" else 0.0) - (7.0 if charge >= 0.0 else 0.0) - (6.0 if seated else 0.0), 5.0, dt)
 	if G.cfg.calm: _fov = 58.0
 	cam.fov = _fov
 	_lean = move_toward(_lean, 1.0 if G.house.tv.holder == self else 0.0, dt * 1.6); if _lean > 0.0: # a seat in the front row
 		var s: Array = G.house.tv.seat(self); var k := smoothstep(0.0, 1.0, _lean); cam.global_transform = cam.global_transform.interpolate_with(s[0], k); cam.fov = lerpf(cam.fov, s[1], k)
 	Chat.shoot(self, dt)
 
+## On the way down the camera looks where you are going, and a little further down the steeper it gets. Touch it, and for a moment it is yours.
+func _chase(dt: float) -> void:
+	_looked = maxf(0.0, _looked - dt); if _looked > 1.6 or ride.held and _looked > 0.0: return
+	var to := ride.yaw if ride.speed() < 2.0 else G.yaw_of(ride.v); cam_yaw = G.damp_ang(cam_yaw, to, 3.4 if not ride.air else 2.0, dt); var ahead := G.fwd(to); var fall := (G.world.ground(position.x + ahead.x * 9.0, position.z + ahead.z * 9.0) - G.world.ground(position.x, position.z)) / 9.0
+	cam_pitch = G.damp(cam_pitch, clampf(atan(fall) * 0.85 - 0.16 - (0.10 if ride.air else 0.0), -0.75, 0.10), 2.4, dt)
 func _cam_hit(p: Vector3) -> bool:
 	for b: Dictionary in G.world.boxes:
 		if p.y > b.h or b.kind == "wall": continue

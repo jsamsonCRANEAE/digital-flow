@@ -38,7 +38,7 @@ func _process(dt: float) -> void:
 	_hit = maxf(0.0, _hit - dt * 3.0); G.ui.news(who, self).tick(dt, show); ban.modulate.a = move_toward(ban.modulate.a, 1.0 if _ban > 0.0 and show else 0.0, dt * 4.0); ban.visible = ban.modulate.a > 0.0 or _ban > 0.0
 	toast_p.modulate.a = move_toward(toast_p.modulate.a, 1.0 if _toast > 0.0 and show else 0.0, dt * 5.0); toast_p.visible = toast_p.modulate.a > 0.0
 	if who.ammo > _had: _pop = 1.0
-	_had = who.ammo; _pop = maxf(0.0, _pop - dt * 4.0); tag.position.x = size.x - tag.size.x - 14.0 if position.x > 1.0 else 14.0; dot.visible = free; ammo.visible = free; dot.queue_redraw(); ammo.queue_redraw(); tag.visible = show; above.visible = show; if not show: ask[0].visible = false
+	_had = who.ammo; _pop = maxf(0.0, _pop - dt * 4.0); tag.position.x = size.x - tag.size.x - 14.0 if position.x > 1.0 else 14.0; dot.visible = free; ammo.visible = free or show and who.mode == "glide"; dot.queue_redraw(); ammo.queue_redraw(); tag.visible = show; above.visible = show; if not show: ask[0].visible = false
 	if who.dev == Player.LOST and show: G.ui.news(who, self).post("%s's controller is off.\nAny button on it brings it back." % who.kname, 0.5, true)
 	# the same words over the same heads, seen from here
 	var eye := G.split.eyes[who.seat]; var zoom := size / Vector2(G.split.ports[who.seat].size)

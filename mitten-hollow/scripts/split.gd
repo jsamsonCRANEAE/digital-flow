@@ -64,6 +64,7 @@ func _switch(to: bool) -> void:
 	elif to: G.ui.list_open = G.players.size() == 3; G.ui.refresh_list()
 	on = to; visible = to; var root := get_tree().root; root.disable_3d = to; root.audio_listener_enable_3d = not to; G.ui.panes.visible = to
 	for v: SubViewport in ports: v.render_target_update_mode = SubViewport.UPDATE_ALWAYS if to else SubViewport.UPDATE_DISABLED; v.audio_listener_enable_3d = to      # everyone hears what is near them
+	if G.world.peak: G.world.peak.reach([1.0, 1.0, 0.8, 0.62, 0.62][ports.size()] if to else 1.0)
 	_size = Vector2i.ZERO; G.pace.apply(); if to: _follow()
 
 func _lay() -> void:
@@ -75,7 +76,8 @@ func _follow() -> void:
 	var now := get_tree().root.size.max(Vector2i(64, 64)); if now != _size: _size = now; _lay()
 	for i in eyes.size():
 		var c := G.players[i].cam; if not c.is_inside_tree(): continue
-		eyes[i].global_transform = c.global_transform; eyes[i].far = c.far; eyes[i].set_cull_mask_value(9, c.get_cull_mask_value(9)); eyes[i].fov = fov_for(c.fov, float(ports[i].size.x) / ports[i].size.y)
+		eyes[i].global_transform = c.global_transform; eyes[i].far = c.far; eyes[i].environment = c.environment; for l: int in [9, 10, 15]: eyes[i].set_cull_mask_value(l, c.get_cull_mask_value(l))
+		eyes[i].fov = fov_for(c.fov, float(ports[i].size.x) / ports[i].size.y)
 
 func _process(_dt: float) -> void:
 	var want := wanted(); if want != on: _switch(want)
