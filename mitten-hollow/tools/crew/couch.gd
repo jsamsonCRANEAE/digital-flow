@@ -524,13 +524,14 @@ func t_couch_fit() -> void:
 	print("    the window the other checks run in: ", T.get_tree().root.size, ", drawn as ", T.get_viewport().get_visible_rect().size); T.get_tree().root.size = Vector2i(1280, 720); await T.frames(4); print("    this check: ", T.get_tree().root.size, ", drawn as ", T.get_viewport().get_visible_rect().size)
 	for q: Array in [[2, false, "side by side"], [2, true, "stacked"], [3, false, "three"], [4, false, "four"]]:
 		await start(q[0]); G.cfg.stacked = q[1]; G.split.rebuild(); T.spread(0, 30); await T.sim(0.2); var p := G.players[1]; _asked(p); await T.sim(0.4); var v := G.split.panes[1]; G.turn(p, func() -> void: G.ui.toast("Warm mittens! You pack and wind up faster for a while", 9.0)); await T.sim(0.5)
-		var here := v.get_global_rect(); var ask: Rect2 = (v.ask[0] as Control).get_global_rect(); var said: Control = v.talk.values()[0].p if not v.talk.is_empty() else null; var t := v.toast_p.get_global_rect(); var parts := {"prompt": ask, "message": t, "name": v.tag.get_global_rect()}; if said and said.visible: parts["bubble"] = said.get_global_rect()
+		var here := v.get_global_rect(); var ask: Rect2 = (v.ask[0] as Control).get_global_rect(); var said: Control = v.talk.values()[0].p if not v.talk.is_empty() else null; var t := v.toast_p.get_global_rect(); var parts := {"prompt": ask, "name": v.tag.get_global_rect()}; if Tray.up(v.toast_p): parts["message"] = t
+		if said and said.visible: parts["bubble"] = said.get_global_rect()
 		parts["snowballs"] = Rect2(here.end - Vector2(150, 58), Vector2(150, 58)); var clash := []
 		for k: String in parts: if not here.grow(1).encloses(parts[k]): clash.append("%s sticks out (%d of %d wide)" % [k, parts[k].size.x, here.size.x])
 		for k: String in parts: for l: String in parts: if k < l and (parts[k] as Rect2).intersects(parts[l]): clash.append("%s on %s" % [k, l])
 		T.ok(v.ask[0].visible and clash.is_empty(), "%s, view %d x %d, prompt '%s' / '%s': %s (gap)" % [q[2], here.size.x, here.size.y, v.ask[2].text, v.ask[5].text, clash]); G.friends.stop()
 		G.fight.begin(); await T.sim(4.2); G.ui.banner("This round goes to the Snowcaps", "0 - 1\nTry this: right click just before a snowball lands, and you catch it", 9.0); await T.sim(0.4); var over := []
-		for w: Pane in G.split.panes: for c: Control in [G.ui.score_p, G.ui.ban]: if c.get_global_rect().intersects(w.tag.get_global_rect()): over.append("%s under the %s" % [w.tag_l.text, "score" if c == G.ui.score_p else "banner"])
+		for w: Pane in G.split.panes: for c: Control in [G.ui.score_p, G.ui.ban]: if Tray.up(c) and c.get_global_rect().intersects(w.tag.get_global_rect()): over.append("%s under the %s" % [w.tag_l.text, "score" if c == G.ui.score_p else "banner"])
 		T.ok(over.is_empty(), "%s, in a match: every name can be read %s (gap)" % [q[2], over]); G.fight.leave(); G.cfg.stacked = false; await end()
 func _pose(n: int) -> void:
 	await T.crew(n); T._cap(true); G.world.set_time(0.12); var P := G.players; for i in n: T._look(P[i], 24.0 + i * 3.0, 35.0 + i, -PI / 2 + 0.3 * i)

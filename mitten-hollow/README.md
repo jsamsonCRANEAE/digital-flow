@@ -31,6 +31,7 @@ is not needed. Without either, the game starts with a simpler picture and no ray
 | Match the screen, Frame limit | Vsync on or off; none, 120, 60 or 30 frames a second. 60 or 30 keeps a laptop cool and quiet |
 | Music, Sounds, Voices, Wind and fire, Menu | Five volumes. Half way sounds half as loud |
 | Friends' words stay | Quick, Comfortable, Long, or Until I press |
+| Friends' words show | At the bottom, or Over their heads |
 
 If it still feels slow, choose **Measure this PC**, then set Picture to **Light**. If motion bothers you, switch on **Calm picture**.
 Press F3 to see frames a second.

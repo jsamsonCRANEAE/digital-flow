@@ -155,12 +155,12 @@ func t_art_talk() -> void:
 	for n in ["Juniper", "Bram", "Wren", "Otis", "Pip"]:
 		var x: Npc = await T._meet(n, 1); await T._go_on(x, 1); await T.wait(1.8); var c: Camera3D = G.player.cam; p = G.player
 		var a := c.global_transform.affine_inverse() * (x.position + Vector3.UP * 0.7 * x.size); var fr := 1.35 * x.size / (2.0 * -a.z * tan(deg_to_rad(c.fov / 2.0))); var y := absf(a.y) + 0.65 * x.size
-		var wide := G.ui.get_viewport().get_visible_rect().size; var b := G.ui.bubbles[x].p as Control; var top := c.unproject_position(x.position + Vector3.UP * 1.30 * x.size).y
+		var wide := G.ui.get_viewport().get_visible_rect().size; var b := G.ui.bubbles[x].p as Control; var chin := c.unproject_position(x.position + Vector3.UP * 0.62 * x.size).y
 		var seen := not G.world.blocked(c.global_position, x.position + Vector3.UP * x.size); var gap := ((p.position - c.global_position).cross(-c.global_basis.z)).length()
-		if not seen or b.position.y + b.size.y > top + 14.0 or b.position.y < 0.0: hidden += 1
-		print("    %-8s %.0f%% of the picture's height, %.1f m from the camera, words end %.0f px above the hat, %s" % [n, fr * 100.0, -a.z, top - b.position.y - b.size.y, "in plain sight" if seen else "SOMETHING IN BETWEEN"]); least = minf(least, fr); G.friends.stop(); await T.wait(1.0)
+		if not seen or b.position.y < chin or b.position.y + b.size.y > wide.y: hidden += 1
+		print("    %-8s %.0f%% of the picture's height, %.1f m from the camera, words begin %.0f px below the chin, %s" % [n, fr * 100.0, -a.z, b.position.y - chin, "in plain sight" if seen else "SOMETHING IN BETWEEN"]); least = minf(least, fr); G.friends.stop(); await T.wait(1.0)
 		if n == "Pip": T.ok(Chat.of(p) == 0.0 and absf(c.fov - 58.0) < 3.0, "after the talk it is your own view again (%.0f degrees)" % c.fov)
-	T.ok(least > 0.40, "whoever tells you a story fills at least 40%% of the picture's height (%.0f%%)" % (least * 100.0)); T.ok(hidden == 0, "nothing in between, and the words stand clear of the hat (%d wrong)" % hidden)
+	T.ok(least > 0.40, "whoever tells you a story fills at least 40%% of the picture's height (%.0f%%)" % (least * 100.0)); T.ok(hidden == 0, "nothing in between, and the words stand clear of the face (%d wrong)" % hidden)
 	# your own hand on the camera, a calm picture, and the others at the table
 	var j: Npc = await T._meet("Juniper", 1); await T._go_on(j, 1); await T.wait(1.4); T.ok(Chat.of(G.player) > 0.99, "the camera is there"); for i in 12: G.player.look_input(Vector2(0.04, 0.0)); await T.frames(1)
 	await T.wait(1.2); T.ok(Chat.of(G.player) == 0.0 and G.friends.who == j, "look round, and it is yours again while the friend goes on talking"); G.friends.stop()

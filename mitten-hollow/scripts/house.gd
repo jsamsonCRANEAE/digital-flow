@@ -72,7 +72,7 @@ func go(p: Player, into: bool) -> void:
 func _through(p: Player, into: bool) -> void:
 	p.mode = "free"; p.vel = Vector3.ZERO; p.vy = 0.0; p.grounded = true; p.crouch = false
 	if into: p.position = O + Vector3(3.4 + [0.0, -0.7, 0.7, 0.0][p.seat], 0, 3.7 + [0.0, 0.3, 0.3, 0.7][p.seat]); p.yaw = 0.35; p.cam_pitch = -0.22
-	else: var q := G.world.push_out(G.days.step_out() + Basis(Vector3.UP, G.days.out_yaw()) * Vector3([0.0, 1.0, -1.0, 0.4][p.seat], 0, 0), 0.27); p.position = G.world.at(q.x, q.z); p.yaw = G.days.out_yaw(); p.cam_pitch = -0.12
+	else: var q := G.world.push_out(G.days.step_out() + Basis(Vector3.UP, G.days.out_yaw()) * Vector3([0.0, 1.0, -1.0, 2.0][p.seat], 0, 0), 0.27); p.position = G.world.at(q.x, q.z); p.yaw = G.days.out_yaw(); p.cam_pitch = -0.12
 	if not G.dog.home and House.here(G.dog) != into and G.dog.mode != "sleigh" and (G.dog.pal == p or not into and not G.players.any(func(o: Player) -> bool: return o != p and here(o))): var q := G.world.push_out(p.position + Basis(Vector3.UP, p.yaw) * Vector3(-0.8, 0, 0.2), 0.22); G.dog.position = G.world.at(q.x, q.z); G.dog.mode = "follow"; G.dog.vel = Vector3.ZERO; G.dog.reset_physics_interpolation()
 	G.pets.follow(p, into); p.cam_yaw = p.yaw; p._focus = Vector3.ZERO; p.reset_physics_interpolation(); p._was_at = p.position
 	if into and not been: been = true; G.days.note("Went inside and hung my coat on the third peg. Nobody was in a hurry."); G.main.save_game()

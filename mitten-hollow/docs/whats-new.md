@@ -2,6 +2,15 @@
 
 The newest version first. tools/release.sh wants a part for the version it builds, and puts all of this into README.txt.
 
+## New in 5.0.1
+
+- **A free view.** Everything that pops up now lies along the bottom edge: which button does what, messages, news, and what your friends say. Nothing stands in the
+  middle of the picture any more, and on a split screen there is never more than the button and one line. Whoever is speaking has a small sign over their head. If you
+  liked the words up there better: Settings > Playing > Friends' words show.
+- When four of you start together, you stand in a row. Nobody fills anybody else's picture.
+
+Your game from 5.0 carries on where it was.
+
 ## New in 5.0
 
 **Your home**

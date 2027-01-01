@@ -47,7 +47,7 @@ func _clock(x: float) -> void:
 	else: host._toast = x
 func _draw() -> void:
 	if up.big == "": host.toast_l.text = host.fit(up.t, 38); G.ui.redock(host.toast_p)
-	else: host.ban_a.text = host.fit(up.big, 24); host.ban_b.text = host.fit(up.t, 44); host.ban.visible = true; host.ban.modulate.a = 0.0; G.ui.redock(host.ban)
+	else: host.ban_a.text = host.fit(up.big, 34); host.ban_b.text = host.fit(up.t, 46); host.ban.visible = true; host.ban.modulate.a = 0.0; G.ui.redock(host.ban)
 
 ## Whose picture is it on now? When the screen is split or whole again, the words move along.
 func at(to: Node) -> News:

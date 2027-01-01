@@ -4,7 +4,7 @@ extends Node
 ## The first is whoever lives here. The others come and go whenever they like, and nothing they did in the snow goes with them.
 
 const MOST := 4
-const SIDE := [Vector2.ZERO, Vector2(1.1, 0.2), Vector2(-1.1, 0.2), Vector2(0.2, 1.3)]      # where they stand when they come in, next to the first
+const SIDE := [Vector2.ZERO, Vector2(1.1, 0.2), Vector2(-1.1, 0.2), Vector2(2.2, 0.35)]      # where they stand when they come in, next to the first: in a row, because whoever stood behind would fill the picture of everybody else
 var _held := {}                  # which way each stick is pushed on the "Play together" page: one push, one step
 var from := Callable()           # where that page goes back to
 const GRACE := 4.0               # seconds a controller may be quiet before its child goes in: batteries and Bluetooth hiccup, people switch off
@@ -240,7 +240,7 @@ func _ask(d: int) -> void:
 	for c in _card.get_children(): c.free()
 	var k: Dictionary = Pad.NAMES[G.pad.brand_for(d)]; var nin := G.pad.brand_for(d) == Pad.NINTENDO; var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 4); _card.add_child(v)
 	for q: Array in [["Hello, %s!" % ("phone" if Phones.has(d) else "controller"), 24, UI.ROSE], ["%s   I'm somebody else: a view of my own" % (k.b if nin else k.a), 19, UI.INK], ["%s   It's still me, with a controller now" % (k.a if nin else k.b), 19, UI.INK]]: v.add_child(G.ui.label(q[0], q[1], q[2], 600))
-	_card.visible = true; _card.reset_size(); _card.position = Vector2((G.ui.root.size.x - _card.size.x) / 2, G.ui.root.size.y * 0.30); G.sfx.ui("pickup", -6.0, 1.1)
+	_card.visible = true; _card.reset_size(); _card.position = Vector2((G.ui.root.size.x - _card.size.x) / 2, G.ui.root.size.y - _card.size.y - 18.0); G.sfx.ui("pickup", -6.0, 1.1)
 func _answer(e: InputEvent) -> bool:
 	if not (e is InputEventJoypadButton and e.pressed) or _now - _asked[e.device] < 0.25: return true
 	var nin := G.pad.brand_for(e.device) == Pad.NINTENDO; if e.button_index == (JOY_BUTTON_B if nin else JOY_BUTTON_A): _hush_ask(); _wait[e.device] = _now; G.players[0].cool = 0.25

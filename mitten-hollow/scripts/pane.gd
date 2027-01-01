@@ -4,7 +4,7 @@ extends Control
 
 var who: Player; var frost: ColorRect; var frost_mat: ShaderMaterial; var _frost := 0.0; var lines: ColorRect; var lines_mat: ShaderMaterial; var _strain := 0.0
 var dot: Control; var ammo: Control; var ask: Array = []; var tag: PanelContainer; var tag_l: Label; var toast_p: PanelContainer; var toast_l: Label; var _toast := 0.0; var _hit := 0.0; var _pop := 0.0; var _had := 0
-var talk := {}; var signs := {}; var above: Control
+var tray: Tray; var talk := {}; var signs := {}; var above: Control
 
 func setup(p: Player) -> void:
 	who = p; clip_contents = true; mouse_filter = Control.MOUSE_FILTER_IGNORE; var ui := G.ui; _had = p.ammo
@@ -13,9 +13,10 @@ func setup(p: Player) -> void:
 	above = Control.new(); above.set_anchors_preset(Control.PRESET_FULL_RECT); above.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(above)
 	dot = Control.new(); dot.set_anchors_preset(Control.PRESET_CENTER); dot.mouse_filter = Control.MOUSE_FILTER_IGNORE; dot.draw.connect(func() -> void: ui.draw_dot(dot, who, _hit)); add_child(dot)
 	ammo = Control.new(); ammo.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); ammo.mouse_filter = Control.MOUSE_FILTER_IGNORE; ammo.scale = Vector2.ONE * 0.8; ammo.draw.connect(func() -> void: ui.draw_ammo(ammo, who, _pop)); add_child(ammo)
-	ask = ui.make_prompt(); ui.dock(ask[0], Control.PRESET_CENTER_BOTTOM, Vector2(0, -58), self); ask[0].visible = false
-	toast_p = ui.panel(Color(UI.INK, 0.86), 20, 8); toast_l = ui.label("", 18, Color.WHITE, 500); toast_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; toast_p.add_child(toast_l); ui.dock(toast_p, Control.PRESET_CENTER_BOTTOM, Vector2(0, -112), self); toast_p.modulate.a = 0.0
-	var bn := ui.make_banner(28, 16, 12); ban = bn[0]; ban_a = bn[1]; ban_b = bn[2]; ui.dock(ban, Control.PRESET_CENTER_TOP, Vector2(0, 48), self); ban.visible = false
+	tray = Tray.make(self); tray.balls = ammo; tray.who = func() -> Player: return who
+	ask = ui.make_prompt(); tray.ask = tray.put(ask[0]); ask[0].visible = false; for i: int in [1, 2, 4, 5]: (ask[i] as Label).add_theme_font_size_override("font_size", 19 if i % 3 == 1 else 21)
+	toast_p = ui.panel(Color(UI.INK, 0.86), 16, 6); toast_l = ui.label("", 16, Color.WHITE, 500); toast_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; toast_p.add_child(toast_l); tray.toast = tray.put(toast_p); toast_p.modulate.a = 0.0
+	var bn := ui.make_banner(23, 15, 8); ban = bn[0]; ban_a = bn[1]; ban_b = bn[2]; tray.ban = tray.put(ban); ban.visible = false
 	tag = PanelContainer.new(); tag.mouse_filter = Control.MOUSE_FILTER_IGNORE; tag_l = ui.label("", 17, Color.WHITE, 600); tag.add_child(tag_l); add_child(tag); tag.position = Vector2(14, 12); name_tag()
 
 func name_tag() -> void:
@@ -35,7 +36,7 @@ func _process(dt: float) -> void:
 	_frost = maxf(0.0, _frost - dt * 0.55); frost.visible = _frost > 0.0 and playing; frost_mat.set_shader_parameter("amount", _frost)
 	_strain = G.damp(_strain, G.ink.rush(who), 9.0, minf(dt, 0.05)); lines.visible = _strain > 0.02; lines_mat.set_shader_parameter("amount", _strain); lines_mat.set_shader_parameter("frame", float(G.ink._n)); lines_mat.set_shader_parameter("size", size)
 	_hit = maxf(0.0, _hit - dt * 3.0); G.ui.news(who, self).tick(dt, show); ban.modulate.a = move_toward(ban.modulate.a, 1.0 if _ban > 0.0 and show else 0.0, dt * 4.0); ban.visible = ban.modulate.a > 0.0 or _ban > 0.0
-	toast_p.modulate.a = move_toward(toast_p.modulate.a, 1.0 if _toast > 0.0 and show else 0.0, dt * 5.0)
+	toast_p.modulate.a = move_toward(toast_p.modulate.a, 1.0 if _toast > 0.0 and show else 0.0, dt * 5.0); toast_p.visible = toast_p.modulate.a > 0.0
 	if who.ammo > _had: _pop = 1.0
 	_had = who.ammo; _pop = maxf(0.0, _pop - dt * 4.0); tag.position.x = size.x - tag.size.x - 14.0 if position.x > 1.0 else 14.0; dot.visible = free; ammo.visible = free; dot.queue_redraw(); ammo.queue_redraw(); tag.visible = show; above.visible = show; if not show: ask[0].visible = false
 	if who.dev == Player.LOST and show: G.ui.news(who, self).post("%s's controller is off.\nAny button on it brings it back." % who.kname, 0.5, true)
@@ -43,6 +44,7 @@ func _process(dt: float) -> void:
 	var eye := G.split.eyes[who.seat]; var zoom := size / Vector2(G.split.ports[who.seat].size)
 	for k: Node3D in talk.keys(): if not G.ui.bubbles.has(k) or G.ui.bubbles[k] != talk[k].b: talk[k].p.queue_free(); talk.erase(k)
 	for k: Node3D in G.ui.bubbles:
-		if not talk.has(k): talk[k] = {"b": G.ui.bubbles[k], "p": G.ui.bubble(k, G.ui.bubbles[k].s)}; above.add_child(talk[k].p)
+		if not talk.has(k): talk[k] = {"b": G.ui.bubbles[k], "p": G.ui.bubble(k, G.ui.bubbles[k].s)}; if UI.low(): tray.put(talk[k].p); tray.said.append(talk[k].p)
+		if talk[k].p.get_parent() == null: above.add_child(talk[k].p)
 		G.ui.place_bubble(k, talk[k].p, talk[k].b, eye, zoom, size, position)
 	G.ui.place_signs(signs, above, show and G.fight.state == "off" and G.main._guide != 1, eye, zoom, talk.values().map(func(q: Dictionary) -> Control: return q.p))

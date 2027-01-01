@@ -145,7 +145,7 @@ func _rings(n: int) -> void:
 		if absf(v.off[h] - Visit.AHEAD - v.z.s) > 2.9: continue
 		for p in G.players:
 			var ask: Control = G.split.panes[p.seat].ask[0] if n > 1 else G.ui.prompt; var see := Vector2(640, 360) if n > 1 else Vector2(1280, 720); var free := 0      # as on a television: without a screen the window here is a square
-			var y: float = ask.get_meta("off").y; var r := Rect2(see.x / 2 - ask.size.x / 2, see.y + y - ask.size.y, ask.size.x, ask.size.y); var f := see.y / 2 / tan(deg_to_rad(p.cam.fov) / 2)
+			var r := Rect2(see.x / 2 - ask.size.x / 2, see.y - Tray.EDGE - ask.size.y, ask.size.x, ask.size.y); var f := see.y / 2 / tan(deg_to_rad(p.cam.fov) / 2)
 			for i in 8:
 				var e := i * TAU / 8.0; var w := p.cam.global_transform.affine_inverse() * (v._ring.position + Vector3(cos(e), 0, sin(e)) * 0.95 * v._ring.scale.x); var q := see / 2 + Vector2(w.x, -w.y) / maxf(0.01, -w.z) * f; if w.z < 0.0 and Rect2(Vector2.ZERO, see).has_point(q) and not (ask.visible and r.has_point(q)): free += 1
 			var k := [p.seat, h]; all[k] = int(all.get(k, 0)) + 1; good[k] = int(good.get(k, 0)) + int(free >= 5)
