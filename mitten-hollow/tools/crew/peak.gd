@@ -1,6 +1,6 @@
 extends RefCounted
 ## Grandfather Hill: the land, the lift, riding down, and the mini game.
-## groups: peak_land peak_lift peak_ride peak_tricks peak_butter,peak_names peak_race peak_four
+## groups: peak_land peak_lift peak_ride peak_tricks peak_butter,peak_names peak_race peak_four peak_steer
 var T: Node
 func t_peak_land() -> void: # one piece with the hollow, a way down without holes, and nobody gets lost
 	T.fresh(); var w := G.world; T.ok(Peak.nx > 0 and Peak.H.size() == Peak.nx * Peak.nz, "the mountain is there"); var worst := 0.0; for x in range(-7, 87): worst = maxf(worst, absf(w.height(x, Peak.SEAM - 0.002) - w.height(x, Peak.SEAM + 0.002)))

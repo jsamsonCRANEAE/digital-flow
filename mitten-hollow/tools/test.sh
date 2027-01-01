@@ -3,6 +3,8 @@
 # Usage: GODOT=/path/to/godot tools/test.sh [test ...]
 cd "$(dirname "$0")/.." || exit 1
 GODOT="${GODOT:-godot}"; LOG="$(mktemp -d)"
+# a fresh copy, or a new kind of thing in the code: Godot has to write its list of classes first
+{ [ -f .godot/global_script_class_cache.cfg ] && ! grep -lhoE '^class_name [A-Za-z0-9_]+' -r scripts | xargs sed -nE 's/^class_name ([A-Za-z0-9_]+).*/\1/p' | while read -r c; do grep -q "&\"$c\"" .godot/global_script_class_cache.cfg || echo "$c"; done | grep -q .; } || timeout -s KILL 300 "$GODOT" --headless --path . --import > "$LOG/import.txt" 2>&1 < /dev/null
 # compile check first, so a typo fails in seconds instead of hanging every test
 timeout -s KILL 40 "$GODOT" --headless --path . --quit-after 3 > "$LOG/compile.log" 2>&1 < /dev/null
 if grep -qE 'SCRIPT ERROR|Parse Error|SHADER ERROR' "$LOG/compile.log"; then grep -A2 -E 'SCRIPT ERROR|SHADER ERROR' "$LOG/compile.log" | awk '!s[$0]++' | head -40; echo "did not compile"; exit 1; fi
