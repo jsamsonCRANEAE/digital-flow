@@ -10,9 +10,10 @@ func end() -> void: G.naughty.restore({}); G.cfg.mischief = true; T.tidy(); T.pl
 func pal(name_: String) -> Npc: return G.friends.npc(name_)
 ## A real snowball, from two steps away, straight at somebody.
 func bonk(p: Player, k: Node3D) -> void:
-	var had: int = G.main.stats.hits
-	for again in 4: # they do walk about
-		p.position = G.world.at(k.position.x + 2.0, k.position.z + 0.4); var to := k.position + Vector3.UP * 0.7; var from := p.position + Vector3.UP * 0.9 + (to - p.position).normalized() * 0.6
+	var had: int = G.main.stats.hits; G.balls.clear(); await T.sim(0.32)      # two hits within a blink count as one, and nobody throws that fast
+	for again in 8: # they do walk about, and there are benches: from whichever side is free
+		var side := Vector3(2.0, 0, 0.4).rotated(Vector3.UP, again * TAU / 8.0); p.position = G.world.at(k.position.x + side.x, k.position.z + side.z); var to := k.position + Vector3.UP * 0.7; var from := p.position + Vector3.UP * 0.9 + (to - p.position).normalized() * 0.6
+		if again < 7 and G.world.blocked(from, to): continue
 		G.balls.spawn(p, from, (to - from).normalized() * 12.0); await T.sim(0.36); if G.main.stats.hits > had: return
 func t_naughty_stars() -> void:
 	await start(); var p := G.player; var q := G.naughty; var n := pal("Pip"); T.ok(q.stars(p) == 0, "nobody starts with a star"); var l := [0]
