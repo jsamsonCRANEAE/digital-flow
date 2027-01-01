@@ -15,7 +15,7 @@ const COAL := Vector3(-6.56, House.LOFT + 0.50, -2.76)
 
 var of := {}                                # Player: {by: {name: snowballs}, stars, quiet, last, pop, show}
 var who: Player; var act := ""; var t := 0.0; var hits := 0; var crowd: Array[Dictionary] = []; var times := 0
-var _leaving: Array[Dictionary] = []; var _t := 0.0; var _rang := 0; var _said := {}; var _stuck: Array[MeshInstance3D] = []; var _heap: MeshInstance3D; var _heap_t := 0.0; var _lid: ColorRect; var _word: Label; var _coal: MeshInstance3D; var _flinch := 0.0; var _mound: ArrayMesh
+var _leaving: Array[Dictionary] = []; var _t := 0.0; var _rang := 0; var _said := {}; var _stuck: Array[MeshInstance3D] = []; var _heap: MeshInstance3D; var _heap_t := 0.0; var _lid: ColorRect; var _word: Label; var _coal: MeshInstance3D; var _flinch := 0.0
 
 func _ready() -> void: process_mode = Node.PROCESS_MODE_PAUSABLE
 
@@ -48,7 +48,6 @@ func _rate(p: Player, k: Node3D = null) -> void:
 	q.pop = 1.0; G.days.peak("naughty", s, p); G.sfx.ui("tattle", -5.0, 0.88 + 0.08 * s); G.pad.buzz(0.3, 0.5, 0.18, p)
 	if s < 5: G.turn(p, func() -> void: G.ui.toast((SAY[s] as String).replace("{n}", k.kname), 3.6, true))
 	if s >= 2: _rouse(p, k, s)
-	if s >= 3: mound()
 	if s == 4: G.sfx.play("hoho", p.position + Vector3(0, 6, -14), -2.0, 0.92); G.sfx.ui("jingle", -12.0, 0.8)
 ## With two stars somebody helps, with three it is whoever is near, with four all of them.
 func _rouse(p: Player, k: Node3D, s: int) -> void:
@@ -98,7 +97,9 @@ func step(dt: float) -> void:
 			_dim(OPEN if t > 5.2 else SHUT); _word.modulate.a = smoothstep(3.9, 4.4, t) * smoothstep(6.4, 6.0, t); if t > 7.9: _awake()
 func _ready_for(p: Player) -> bool: return G.fight.state == "off" and G.visit.act == "" and not p.in_fight and not House.here(p) and p.mode not in ["sleigh", "lift", "queue"]
 func begin(p: Player) -> void:
-	stop(); who = p; act = "come"; t = 0.0; hits = 0; _rang = 0; _said = {}; mound(); if G.friends.talker == p: G.friends.stop()
+	stop(); who = p; act = "come"; t = 0.0; hits = 0; _rang = 0; _said = {}; if G.friends.talker == p: G.friends.stop()
+	if _heap: _heap.queue_free()
+	_heap = MK.soon(_pile); _heap.visible = false; add_child(_heap)
 	if p.mode in ["sled", "glide", "ride", "pillion"]: G.main._drop(p)
 	elif p.mode == "sit": p.stand_up()
 	G.turn(p, func() -> void: G.ui.hush(); G.ui.banner("Five stars", "The whole village is coming. Santa too.", 4.0)); G.pad.buzz(0.5, 0.8, 0.5, p)
@@ -173,17 +174,15 @@ func _stick(p: Player) -> void:
 func _shake_off() -> void:
 	for n: Variant in _stuck: if is_instance_valid(n): n.queue_free()
 	_stuck.clear()
-func mound() -> ArrayMesh:
-	if _mound == null:
-		var m := MK.new().ball(Vector3(0, -0.02, 0.05), Vector3(0.58, 0.46, 0.66), G.SNOW, 20).ball(Vector3(0.42, -0.06, 0.22), Vector3(0.36, 0.25, 0.34), G.SNOW, 14).ball(Vector3(-0.40, -0.06, -0.10), Vector3(0.38, 0.28, 0.36), G.SNOW, 14); var r := RandomNumberGenerator.new(); r.seed = 3
-		for i in 15: var a := i * 2.4; m.ball(Vector3(sin(a) * r.randf_range(0.5, 1.0), 0.05, cos(a) * r.randf_range(0.5, 1.0)), Vector3.ONE * r.randf_range(0.07, 0.13), G.SNOW, 8)
-		_mound = Vox.new().sample(m, 0.05).mesh(0.05, G.snow_mat, true)
-	return _mound
+## The pile you will lie under. It takes a moment to model, so spare processor cores start on it when the first of them come running.
+func _pile() -> MeshInstance3D:
+	var m := MK.new().ball(Vector3(0, -0.02, 0.05), Vector3(0.58, 0.46, 0.66), G.SNOW, 20).ball(Vector3(0.42, -0.06, 0.22), Vector3(0.36, 0.25, 0.34), G.SNOW, 14).ball(Vector3(-0.40, -0.06, -0.10), Vector3(0.38, 0.28, 0.36), G.SNOW, 14); var r := RandomNumberGenerator.new(); r.seed = 3
+	for i in 15: var a := i * 2.4; m.ball(Vector3(sin(a) * r.randf_range(0.5, 1.0), 0.05, cos(a) * r.randf_range(0.5, 1.0)), Vector3.ONE * r.randf_range(0.07, 0.13), G.SNOW, 8)
+	return m.cubes(0.05, G.snow_mat)
 func _down() -> void:
 	var p := who; act = "down"; t = 0.0; if p.mode == "roll": G.be(p); G.builds.set_down(p); G.home()
 	p.mode = "angel"; p._air = 0.0; p.vel = Vector3.ZERO; p.vy = 0.0; p.grounded = true; p.position = G.world.at(p.position.x, p.position.z); p.heavy = 1.0; p.charge = -1.0; p.pack_t = -1.0; p.stun = 0.0; p.plop = 0.0
-	if _heap: _heap.queue_free()
-	_heap = MeshInstance3D.new(); _heap.mesh = mound(); _heap.layers = 3; add_child(_heap); _heap.position = p.position + G.fwd(p.yaw) * 0.05 + Vector3.DOWN * 0.05; _heap.rotation.y = p.yaw; _heap.scale = Vector3.ONE * 0.2; _heap_t = 25.0; _heap.create_tween().tween_property(_heap, "scale", Vector3.ONE, 0.30).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_heap.visible = true; _heap.position = p.position + G.fwd(p.yaw) * 0.05 + Vector3.DOWN * 0.05; _heap.rotation.y = p.yaw; _heap.scale = Vector3.ONE * 0.2; _heap_t = 25.0; _heap.create_tween().tween_property(_heap, "scale", Vector3.ONE, 0.30).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	for i in 6: var a := TAU * i / 6.0; G.fx.burst(p.position + Vector3(sin(a) * 0.7, 0.2, cos(a) * 0.7), Vector3(sin(a), 0.9, cos(a)), 0.8)
 	G.sfx.play("whump", p.position, 4.0); G.trails.dab(p.position, 1.1, 1.0); p.shake = maxf(p.shake, 0.4); G.pad.buzz(1.0, 1.0, 0.5, p); times += 1
 	for m in crowd: if m.k is Npc: m.k.giggle = 1.8; m.k.cheer = 1.4
@@ -210,8 +209,10 @@ func _awake() -> void:
 ## Santa's idea of a joke. It stays there.
 func coal() -> void:
 	if times < 1 or _coal: return
+	_coal = MK.soon(_lump); _coal.position = House.O + COAL; add_child(_coal)
+func _lump() -> MeshInstance3D:
 	var m := MK.new().of(MK.PLAIN).ball(Vector3(0, 0.045, 0), Vector3(0.075, 0.055, 0.065), Color("2b2733"), 7).ball(Vector3(0.03, 0.07, 0.02), Vector3(0.045, 0.035, 0.04), Color("3b3646"), 6).of(MK.CLOTH).box(Transform3D(Basis(), Vector3(0, 0.05, 0)), Vector3(0.082, 0.012, 0.072), 0.004, Color("cf3a36"), 0.1).ball(Vector3(-0.025, 0.115, 0), Vector3(0.030, 0.020, 0.014), Color("cf3a36"), 6, 0.1).ball(Vector3(0.025, 0.115, 0), Vector3(0.030, 0.020, 0.014), Color("cf3a36"), 6, 0.1)
-	_coal = m.cubes(0.014, G.lined(0.6), true, true); _coal.position = House.O + COAL; add_child(_coal)
+	return m.cubes(0.014, G.lined(0.6), true, true)
 
 # ---------------------------------------------------------------- and back to what they were doing
 func _send_home() -> void:

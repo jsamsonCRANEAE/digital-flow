@@ -228,7 +228,7 @@ func _camera(dt: float) -> void:
 	if Group.last > 0 and G.fight.state == "end": _side = G.damp(_side, -1.95, 14.0, dt)      # the prizes hang on the left
 	if G.naughty.busy(self) and G.naughty.act != "dark": # from further off and above, so that you can see all of them, and yourself in the middle
 		if G.naughty.act == "come": want = 7.4; eye_h = 0.8
-		else: want = 5.6; eye_h = 0.35
+		else: want = 4.5; eye_h = 0.35
 		_side = G.damp(_side, 0.0, 5.0, dt); if G.naughty.act == "down" or G.naughty.t < 2.5: cam_pitch = G.damp(cam_pitch, -0.38 if G.naughty.act == "come" else -0.66, 3.0, dt)
 	elif mode == "angel": cam_pitch = G.damp(cam_pitch, -1.0, 2.0, dt)
 	var b := Basis(Vector3.UP, cam_yaw) * Basis(Vector3.RIGHT, cam_pitch)

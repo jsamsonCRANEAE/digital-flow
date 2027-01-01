@@ -104,6 +104,7 @@ func t_speed_wave12x4() -> void: await _wave(4, 12); T.tidy()
 func _ms(f: Callable, times := 5) -> Array:
 	var a := []; for i in times: var t := Time.get_ticks_usec(); f.call(); a.append((Time.get_ticks_usec() - t) / 1000.0); await T.frames(2)
 	var first: float = a[0]; a.sort(); return [a[a.size() / 2], a[-1], first]
+func _first_ball() -> float: var t := Time.get_ticks_usec(); G.balls.spawn(G.player, G.player.position + Vector3.UP * 20.0, Vector3.ZERO); return (Time.get_ticks_usec() - t) / 1000.0
 const MOST := 8.0      # milliseconds one thing that happens in the middle of play may take out of a single picture, on the machine that runs the checks
 func t_speed_stalls() -> void:
 	T.fresh(); T.at(2, 12, 0.0); await T.sim(1.5); var p := G.player; var m := G.main; var f := G.fight; var out := {}
@@ -112,7 +113,10 @@ func t_speed_stalls() -> void:
 	out["cocoa game set up"] = await _ms(func() -> void: var w := Waves.new(); f.add_child(w); w.setup(); w.queue_free())
 	for k: String in Waves.KIND: await _until(func() -> bool: return G.builds._casts.has("%s %d" % [Waves.KIND[k][0], Waves.KIND[k][3]])); out["cocoa snowman: " + k] = await _ms(func() -> void: G.builds.figure(0, -300, 0, Waves.KIND[k][0], Waves.KIND[k][3]).queue_free())
 	var w2 := Waves.new(); f.add_child(w2); w2.setup(); await _until(func() -> bool: return w2.find_children("*", "MeshInstance3D", true, false).all(_whole)); T.ok(w2._cups.size() == Waves.MUGS and w2.find_children("*", "MeshInstance3D", true, false).size() == Waves.MUGS + 1 and w2.find_children("*", "MeshInstance3D", true, false).all(_whole), "a kettle and five mugs"); w2.queue_free()
-	out["new coat"] = await _ms(func() -> void: G.cfg.coat = (int(G.cfg.coat) + 1) % 8; m.dress_player(), 1); await _until(func() -> bool: return p._job < 0); G.cfg.coat = 0; m.dress_player(false)
+	out["first snowball"] = [await _first_ball()]; out["first snowball"].append_array([0.0, 0.0]); G.naughty.restore({})
+	out["five stars"] = await _ms(func() -> void: G.naughty.begin(p)); await _until(func() -> bool: return _whole(G.naughty._heap)); T.ok(_whole(G.naughty._heap), "a pile of snow, ready when it is needed"); G.naughty.stop(); out["a lump of coal"] = await _ms(func() -> void: G.naughty._coal = null; G.naughty.times = 1; G.naughty.coal(), 1); await _until(func() -> bool: return _whole(G.naughty._coal)); G.naughty.restore({})
+	var sewn := []; for i in 3: sewn.append((await _ms(func() -> void: G.cfg.coat = (int(G.cfg.coat) + 1) % 8; m.dress_player(), 1))[0]); await _until(func() -> bool: return p._job < 0)
+	sewn.sort(); out["new coat"] = [sewn[1], sewn[2], sewn[0]]; G.cfg.coat = 0; m.dress_player(false)
 	G.santa.position = G.world.at(4, 20); G.santa.drop = G.world.at(4, 21); out["Santa's parcel"] = await _ms(func() -> void: G.santa._vanish()); await _until(func() -> bool: return G.santa._boxes.all(_whole)); T.ok(G.santa._boxes.size() == 5 and G.santa._boxes.all(_whole), "parcels with something in them"); G.santa.morning()
 	for i in 3:
 		var took := []; for again in 3: # controllers that do not exist: two complaints a child, which would take longer than the child
