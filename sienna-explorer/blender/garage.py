@@ -9,7 +9,7 @@ LIFT_X, POST_Y = 1.45, 1.66
 TRUSS = (-4.9, -2.05, .75, 3.55, 6.4)                                      # roof beams stand between the windows
 LAMP_X, LAMP_Y, LAMP = (-2.4, .3, 3.0, 5.7), (-2.55, 0, 2.55), (2.34, .13)      # light lines: middles, and length and width of one. LIGHT in world.js and export_unreal.py say the same
 WIN_X = (-4.4, -1.6, 1.2, 4.0)
-# One quiet palette, so that the van is the only strong color: graphite, warm white, wood, and the van's own red and tan
+# One quiet palette, so that the van is the only strong color: graphite, warm white, wood, and the van's own red
 GM = {  # name: (colour, roughness, emission strength)
     'g_floor': ((.143, .143, .141), .30, 0), 'g_wall': ((.575, .555, .520), .8, 0), 'g_dado': ((.046, .050, .056), .5, 0), 'g_ceil': ((.034, .036, .040), .9, 0),
     'g_truss': ((.050, .053, .058), .55, 0), 'g_lamp': ((1, .965, .91), .5, 42), 'g_dim': ((1, .965, .91), .5, 13), 'g_sky': ((.58, .75, 1.0), .5, 3.0), 'g_red': ((.270, .013, .008), .32, 0), 'g_dark': ((.026, .028, .031), .5, 0),

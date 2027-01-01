@@ -187,3 +187,46 @@ def emboss(m, s, p, d, up, size, h=.0008):
     y = y - z * (y @ z)
     y /= np.linalg.norm(y)
     return m + place(t.extrude(h + .001).translate([0, 0, -.001]), p, np.column_stack([np.cross(y, z), y, z]))
+
+
+def mark(w, base, high, dome=0., foot=-.003, n=96):
+    """Toyota's three ovals, w wide, as rounded strokes. base: height of the edges, high: how much the middle of a stroke stands above them; dome: how much the whole mark bulges"""
+    q = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    s = np.array([0, .05, .13, .26, .40, .60, .74, .87, .95, 1])
+    out = []
+    for up, (a, b, c), (a1, b1, c1) in ((1, (.500, .3140, 0), (.434, .2680, 0)), (.88, (.392, .1530, .1500), (.336, .0990, .1610)), (.72, (.116, .2900, .0100), (.060, .2320, .0130))):
+        o, i_ = [np.column_stack([x * np.cos(q), z + y * np.sin(q)]) * w for x, y, z in ((a, b, c), (a1, b1, c1))]
+        rows = []
+        for k in s:
+            p = o + (i_ - o) * k
+            rows.append(np.column_stack([p, base + high * up * np.minimum(1, 1.2 * np.sqrt(1 - (2 * k - 1)**2)) - dome * (p**2).sum(1)]))
+        rows = [np.column_stack([o, np.full(n, foot)])] + rows + [np.column_stack([i_, np.full(n, foot)])]
+        m = len(rows)
+        g = np.arange(m * n).reshape(m, n)
+        A, B, C, D = [x.ravel() for x in (g, np.roll(g, -1, 1), np.roll(np.roll(g, -1, 0), -1, 1), np.roll(g, -1, 0))]
+        f = np.vstack([np.column_stack([A, B, C]), np.column_stack([A, C, D])])
+        e = solid(np.vstack(rows), f)
+        out.append(e if e.volume() > 0 else solid(np.vstack(rows), f[:, ::-1]))
+    return U(out)
+
+
+def lite(m, n):
+    """Bring a soft shape down to about n triangles. Collapses edges by quadric error, which keeps curves round where simplify() leaves dents."""
+    import bpy
+    v, f = arrays(m)
+    if len(f) <= n:
+        return m
+    me = bpy.data.meshes.new('lite')
+    me.from_pydata(v.tolist(), [], f.tolist())
+    ob = bpy.data.objects.new('lite', me)
+    bpy.context.scene.collection.objects.link(ob)
+    d = ob.modifiers.new('d', 'DECIMATE')
+    d.ratio, d.use_collapse_triangulate = n / len(f), True
+    q = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+    q.calc_loop_triangles()
+    v, f = np.empty(len(q.vertices) * 3), np.empty(len(q.loop_triangles) * 3, int)
+    q.vertices.foreach_get('co', v)
+    q.loop_triangles.foreach_get('vertices', f)
+    bpy.data.objects.remove(ob)
+    bpy.data.meshes.remove(me)
+    return solid(v.reshape(-1, 3), f.reshape(-1, 3))

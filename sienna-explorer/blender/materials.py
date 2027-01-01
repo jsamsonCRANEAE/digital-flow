@@ -5,7 +5,8 @@ MATS = {
     'paint': ((.220, .0085, .0022), .35, .30, dict(coat=1.0, coat_rough=.03)),
     'paint_in': ((.150, .0070, .0062), .2, .5, {}),
     'primer': ((.165, .0080, .0070), .1, .5, {}),
-    'tan': ((.262, .240, .178), .55, .34, dict(coat=1.0, coat_rough=.05)),
+    'clad': ((.090, .106, .122), 0, .50, {}),                                   # molded gray of bumpers and side panels on a CE and LE: 0.25, 0.30 and 0.37 of the silver paint beside it, in two photos. That silver is a little warm
+    'silver': ((.55, .56, .57), .40, .38, {}),                                  # silver-painted plastic of the wheel covers
     'black': ((.018, .018, .019), 0, .55, {}),
     'trim': ((.030, .048, .070), 0, .5, {}),
     'chrome': ((.82, .83, .84), 1, .08, {}),
@@ -376,17 +377,6 @@ def _turned(t, axis='Y', face=(.076, .1405), ring=900., hat=(.112, .068, .046)):
              **{'Anisotropic': t.mul(swept, .75), 'Tangent': t.n('Tangent', direction_type='RADIAL', axis=axis)}, flat=(.45, .42, .40))
 
 
-def _spun(t, c, me, r, x, ring=1500.):
-    """Bright machined centre cap: fine lathe rings under clear lacquer, a radial sheen, a little road film."""
-    X, Y, Z = t.xyz(t.O)[:3]
-    rad = t.n('VectorMath', 'Value', {0: t.vec(X, 0., Z)}, operation='LENGTH')
-    g = t.n('TexNoise', 0, {'W': t.mul(rad, ring), 'Scale': 1., 'Detail': 2, 'Roughness': .6}, noise_dimensions='1D')
-    w = t.noise(22, 4, .66)
-    d = t.ramp(w, .45, .80, 0., .16)
-    t.finish(t.col(d, t.col(t.ramp(g, .3, .7), (.76, .76, .76), (.86, .86, .85)), (.20, .185, .16)), .90, t.add(t.ramp(g, .25, .75, .30, .40), t.mul(d, .9)), [(g, .00001)], bevel=.0008,
-             **{'Anisotropic': .85, 'Tangent': t.n('Tangent', direction_type='RADIAL', axis='Y'), 'Coat Weight': .25, 'Coat Roughness': .05}, flat=(.62, .62, .61))
-
-
 def _alloy(t, c, me, r, x, bright=1.):
     """Painted road wheel: silver flake under lacquer, brake dust settled near the hub and in the corners."""
     w = t.noise(16, 4, .66)
@@ -565,8 +555,8 @@ def _shop_card(t, c):
 
 
 RECIPE = {  # flat material -> (recipe, options)
-    'paint': (_paint, {}), 'tan': (_paint, dict(flake=.045, dust=.05, deep=1.05)), 'paint_in': (_enamel, {}), 'primer': (_enamel, dict(dust=.5)), 'undercoat': (_plastic, dict(grain=6, grime=.3)),
-    'black': (_plastic, {}), 'trim': (_plastic, {}), 'plastic': (_plastic, {}), 'panel': (_plastic, dict(dust=.6, grain=1.4)), 'loom': (_plastic, dict(dust=.4, grain=2)),
+    'paint': (_paint, {}), 'paint_in': (_enamel, {}), 'primer': (_enamel, dict(dust=.5)), 'undercoat': (_plastic, dict(grain=6, grime=.3)),
+    'clad': (_plastic, dict(dust=.12, grain=.7, grime=.2)), 'silver': (_alloy, {}), 'black': (_plastic, {}), 'trim': (_plastic, {}), 'plastic': (_plastic, {}), 'panel': (_plastic, dict(dust=.6, grain=1.4)), 'loom': (_plastic, dict(dust=.4, grain=2)),
     'rubber': (_rubber, {}), 'belt': (_rubber, {}), 'chrome': (_chrome, {}), 'mirror': (_plain, {}), 'reflector': (_chrome, {}),
     'steel': (_bare, dict(rust=.14)), 'dark_steel': (_ecoat, dict(rust=.8)), 'iron': (_iron, {}), 'rust': (_rust, {}), 'heat': (_heat, {}), 'machined': (_machined, {}), 'oiled': (_oiled, {}), 'oiled_dark': (_oiled, dict(varnish=.25, wet=1.)), 'gasket': (_gasket, {}),
     'alu': (_cast, dict(oil=.35, grime=.6)), 'alu_rough': (_cast, {}), 'plenum': (_cast, dict(oil=.12, grime=.5)), 'copper': (_patina, {}), 'brass': (_patina, {}), 'shield': (_shield, {}),
@@ -577,7 +567,7 @@ RECIPE = {  # flat material -> (recipe, options)
     'trim_tan': (_soft, {}), 'trim_dark': (_soft, {}), 'screen': (_plain, {'Coat Weight': 1.}), 'dial': (_plain, {})}
 
 # parts whose metal looks different from the shared material: (part id prefix, flat material, recipe, options)
-SPECIAL = [('tire_', 'rubber', _tire, {}), ('spare', 'rubber', _tire, {}), ('wheel_', 'alu', _alloy, {}), ('cap_', 'machined', _spun, {}), ('rotor_', 'machined', lambda t, *a: _turned(t), {}),
+SPECIAL = [('tire_', 'rubber', _tire, {}), ('spare', 'rubber', _tire, {}), ('rotor_', 'machined', lambda t, *a: _turned(t), {}),
            ('drum_', 'iron', _rust, dict(dark=.6)), ('hub_', 'machined', _rust, dict(dark=.7)), ('dust_', 'dark_steel', _rust, dict(dark=.6)), ('caliper_', 'alu_rough', _bare, dict(rust=.22)),
            ('center_pipe', 'steel', _rust, dict(dark=.9)), ('muffler', 'steel', _bare, dict(rust=.3)), ('catalyst', 'steel', _rust, dict(dark=.8)), ('crank_pulley', 'dark_steel', _ecoat, dict(rust=1.)), ('door_s_', 'chrome', lambda t, *q: t.finish((.86, .86, .87), 1., .26), {}),
            ('flexplate', 'steel', _bare, dict(rust=.25))]

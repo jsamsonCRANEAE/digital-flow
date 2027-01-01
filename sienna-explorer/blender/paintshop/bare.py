@@ -12,7 +12,7 @@ import voxels
 from blocks import blocks, unkey
 from bricks import CELL, merge
 
-ZONE = dict(paint='skin', paint_in='skin', tan='tan', primer='inner', undercoat='under')
+ZONE = dict(paint='skin', paint_in='skin', clad='tan', primer='inner', undercoat='under')
 MID = (1.53, 0., .30)                                                                      # the point the line carries: middle of the underside
 HANGS = ('door_f_r', 'door_f_l', 'door_s_r', 'door_s_l', 'hood', 'hatch', 'hood_hinges')
 ORDER = ('tan', 'skin', 'front', 'inner', 'under')

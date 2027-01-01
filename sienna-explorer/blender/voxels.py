@@ -90,7 +90,7 @@ def main():
     def skin(m, g):
         """The color of a cell: the outer paint wins where it shares a cell with the layer behind it."""
         if g in ('shell', 'doors_r', 'doors_l', 'hood', 'hatch'):
-            for k in ('paint', 'tan'):
+            for k in ('paint', 'clad'):
                 if m.get(k, 0) > .22 * CELL * CELL:
                     return k
         return max(m, key=m.get)

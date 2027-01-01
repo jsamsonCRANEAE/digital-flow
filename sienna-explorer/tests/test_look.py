@@ -128,8 +128,8 @@ for k, i in M.items():
     sets = set(i._v) - {'parent'}
     if sets - have:
         check(f'{k} sets only what its parent knows', False, str(sets - have))
-check('every material has the parent that fits it', {k: M[k]._v['parent']._path.split('/')[-1] for k in ('paint', 'tan', 'alu', 'tank', 'glass', 'privacy', 'g_floor', 'g_wall', 'g_lamp')} ==
-      dict(paint='M_TwinPaint_1', tan='M_TwinPaint_1', alu='M_Twin_8', tank='M_TwinThin_3', glass='M_TwinClear', privacy='M_TwinGlass', g_floor='M_TwinRoom', g_wall='M_TwinRoom', g_lamp='M_TwinGlow'))
+check('every material has the parent that fits it', {k: M[k]._v['parent']._path.split('/')[-1] for k in ('paint', 'clad', 'alu', 'tank', 'glass', 'privacy', 'g_floor', 'g_wall', 'g_lamp')} ==
+      dict(paint='M_TwinPaint_1', clad='M_Twin_3', alu='M_Twin_8', tank='M_TwinThin_3', glass='M_TwinClear', privacy='M_TwinGlass', g_floor='M_TwinRoom', g_wall='M_TwinRoom', g_lamp='M_TwinGlow'))
 n = len(U.A(L.ROOT + '/M_Twin_5')._v['nodes'])
 L.BUILT.clear()
 L.materials(D, S)

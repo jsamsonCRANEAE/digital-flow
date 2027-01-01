@@ -49,6 +49,7 @@ s('bumper_r', 'trim x4 +z top; phillips x4 -z; ratchet 10 x2 +x', d='+x')
 s('bumper_r_bar', 'ratchet 12 x6 +x', first=('+x', .010), d='.19,-.09,-.98', r=.25)      # back off its bolts, then down past the lip of the body
 s('grille', 'trim x5 +z top', d='-x')
 s('fender', 'ratchet 10 x5 +z top; ratchet 10 x2 -z', d='+y', needs='liner_f~ headlight~ bumper_f')
+s('fender_r', 'ratchet 10 x5 +z top; ratchet 10 x2 -z', d='+y', needs='liner_f_r headlight_r bumper_f antenna')      # the antenna goes through the passenger's fender
 s('liner_f', 'trim x8 -z', d='-z', needs='wheel_f~', r=.15, skip='bumper_f fender~ strut_f~')
 s('door_f door_s', 'ratchet 12 x4 -x; hand plug x1 -x', d='+y')
 s('door_f_glass', 'ratchet 10 x2 -y', d='+z', rides='door_f~', needs='door_f_trim~')
@@ -82,7 +83,8 @@ s('license_lamp', 'ratchet nut 10 x3 -x', d='+x', rides='hatch', needs='hatch_tr
 s('hatch_lamp', 'ratchet nut 10 x3 -x; hand plug x1 -y', d='+x', rides='hatch', needs='hatch_trim')
 s('headlight', 'ratchet 10 x3 +z; hand plug x2 +x', d='-x', needs='grille turn_signal~')
 s('turn_signal', 'phillips x1 +z; hand plug x1 +x', d='-.719,.695,0', note='The owner’s manual takes the lamp off with one Phillips screw to change its bulb.')
-s('fog', 'phillips x2 +x; hand plug x1 +x', d='-x', rides='bumper_f')
+s('fog_cover', 'trim x2 +x', d='-x', rides='bumper_f')
+s('antenna', 'hand x1 +z', d='+z', flex=1, needs='liner_f_r', note='Turn the pole counterclockwise and take it off first. The nut on top holds the foot; holder and cable come out from below, with the wheel liner off.')
 s('taillight', 'phillips x2 +x; hand plug x1 -x', d='+x')
 s('stoplight', 'phillips x2 -x; hand plug x1 -x', d='-x', rides='hatch', needs='hatch_trim')
 WELD = 'The shell is spot-welded. A body shop would drill or grind the welds, and nobody does this for a repair.'
@@ -191,7 +193,7 @@ for c in ('fr', 'fl', 'rr', 'rl'):
     o = '+y' if c[1] == 'r' else '-y'
     i = '-y' if c[1] == 'r' else '+y'
     q = 1 if c[1] == 'r' else -1
-    s('cap_' + c, f'prybar x1 {o}', d=o, at=[(CORNERS[c][0] - .051, q * (abs(CORNERS[c][1]) + .0615), WZ + .051)])
+    s('cap_' + c, f'prybar x1 {o}', d=o, at=[(CORNERS[c][0] - .144, q * (abs(CORNERS[c][1]) + .0940), WZ + .144)], note='Pry gently at the edge with the flat end of the wheel wrench: the plastic breaks when it is cold. Going back on, its cutout goes over the valve.')
     s('lugs_' + c, f'impact 21 x5 {o}', own=1, d=o, needs='cap_' + c)
     s('wheel_' + c, f'hand x1 {o}', d=o, needs='lugs_' + c)
     s('tire_' + c, f'prybar x2 {o}', d=o, rides='wheel_' + c, bench=1)

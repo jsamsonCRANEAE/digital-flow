@@ -37,9 +37,9 @@ cluster
 4 | Hubs and trip button | The caps of the needles. The button at the lower right sets the trip meter to zero.
 5 | Turn arrows | Blink with the lamps outside.
 6 | High beam lamp | Blue, so that you notice it at once.
-7 | Warning lamps | Dark as long as all is well. They all light up for a moment when you turn the key, to show that they work.
-2 | Dial markings | The scales for engine speed, road speed, temperature and fuel.
-1 | Dials | The window at the bottom right shows the miles.
+7 | Warning lamps and gear windows | Dark as long as all is well. They all light up for a moment when you turn the key, to show that they work.
+2 | Dial markings | The scales for speed, temperature and fuel, and the letters of the gears.
+1 | Dials | One large dial for the speed. The window in it shows the miles.
 8 | White housing | Spreads the light of the bulbs evenly behind the dials.
 0 | Front frame | Shades the dials from the sun.
 
@@ -271,7 +271,7 @@ hood_prop
 0 | Rod | Its bent end goes into a hole in the hood.
 
 bumper_f
-1 | Dark inserts | One behind the five ribs of the air intake, one round each fog lamp.
+1 | Dark insert | Behind the five ribs of the air intake.
 0 | Bumper cover | Flexible plastic with the ribs of the intake and the flat for a license plate molded in. It gives way and springs back in a slow bump.
 
 bumper_f_bar
@@ -285,7 +285,7 @@ grille
 
 fender_r
 2 | Corner cover | Black triangle that carries on the line of the window in front of the mirror.
-1 | Lower tan panel | Goes on with the two-tone line of the van.
+1 | Lower gray panel | Molded plastic, gray all the way through, so a scratch does not show at once.
 0 | Fender | Thin steel, held with bolts so that it can be changed after a scrape.
 
 liner_f_r
@@ -295,7 +295,7 @@ liner_f_r
 door_f_r
 3 | Key lock | Turns the lock inside the door through a rod.
 2 | Window frame | Black rubber that wipes the glass as it goes down. It also closes the corner where the mirror is bolted on.
-1 | Lower tan panel | Takes the stones that the tire throws up.
+1 | Lower gray panel | Molded plastic. It takes the stones that the tire throws up.
 0 | Door | Outer skin, inner panel and frame, welded into one hollow box. Glass, lock and speaker sit inside.
 
 door_f_glass_r
@@ -311,7 +311,7 @@ door_f_trim_r
 door_s_r
 3 | SIENNA letters | Molded into the lower panel; shown apart here.
 2 | Window seal | Closes the gap round the glass.
-1 | Lower tan panel | Goes on with the two-tone line.
+1 | Lower gray panel | Molded plastic, gray on every CE, whatever the color of the van.
 0 | Door | Hollow box like the front door, but it hangs on three rollers.
 
 door_s_glass_r
@@ -327,7 +327,7 @@ door_s_trim_r
 mirror_r
 2 | Mirror glass | On the passenger side it is curved, so things look farther away than they are.
 3 | Glass holder | A joint that lets the glass tilt. With power mirrors, two small motors sit here.
-0 | Housing | Painted shell. It folds back when it is hit.
+0 | Housing | Black plastic shell. It folds back when it is hit.
 1 | Foot | Bolted to the door with three nuts.
 
 roof
@@ -339,7 +339,7 @@ side_r
 4 | Lower edge | Black trim where stones hit.
 5 | Wheel arch lip | Closes the gap between the panel and the wheel housing.
 3 | Glass frame | Holds the rear side glass.
-1 | Lower tan panel | Goes on with the two-tone line.
+1 | Lower gray panel | Molded plastic, gray on every CE, whatever the color of the van.
 0 | Body side | One large pressing from the windshield pillar to the tail light, spot-welded to the frame behind it.
 
 fuel_door
@@ -482,12 +482,16 @@ turn_signal_r
 2 | Reflector | Throws the light forward and to the side.
 1 | Housing | One Phillips screw holds the lamp, says the owner's manual.
 
-fog_r
-1 | Lens | Clear front of the lamp.
-3 | Shield | Hides the bulb, so that it does not dazzle.
-4 | Bulb | Sits behind the shield, in the middle of the reflector.
-2 | Reflector | Makes a low, wide beam that stays under the fog.
-0 | Bezel | Fills the opening in the bumper.
+fog_cover_r
+= One molded piece.
+0 | Cover | Snaps into the bumper where an XLE has its fog light.
+
+antenna
+0 | Pole | Steel whip with a small ball at its tip. It screws off by hand, and it must come off before an automatic car wash.
+1 | Nut | Clamps the foot to the fender.
+2 | Foot | Black plastic that follows the curve of the fender and keeps water out of the hole.
+4 | Cable | Shielded, so that the ignition does not crackle in the radio. It runs under the dash to the back of the radio.
+3 | Holder | Tube under the fender that carries the pole and grounds the shield of the cable.
 
 taillight_r
 4 | Mirror behind the clear band | Throws the light of its bulb out to the rear.
@@ -682,12 +686,12 @@ tire_fr
 0 | Tire | Rubber over steel belts. The air in it carries the van, not the rubber.
 
 cap_fr
-= One piece.
-0 | Center cap | Snaps over the wheel nuts and keeps dirt and water off them.
+1 | Wire ring | Springs outward and holds the cover in the rim.
+0 | Wheel cover | Silver plastic in front of the black steel wheel. Its openings let air reach the brake.
 
 wheel_fr
-= One casting.
-0 | Rim | Aluminum. The openings let air cool the brake.
+1 | Valve | Rubber, pulled into its hole from inside. A new tire should get a new one.
+0 | Steel wheel | A pressed disc welded into a rolled rim, painted black. The holes let air cool the brake.
 
 lugs_fr
 0 | Nuts | Their cone centers the wheel. The owner’s manual gives 104 newton meters, 77 foot-pounds, tightened in a star.

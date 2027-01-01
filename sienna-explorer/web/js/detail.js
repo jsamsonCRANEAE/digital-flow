@@ -2,16 +2,16 @@
 // The live view and the ray tracer run the same GLSL, so a part looks like the same material in both.
 export const KIND = {};
 const set = (n, s) => s.split(' ').forEach(k => { KIND[k] = n; });
-set(1, 'paint tan');
+set(1, 'paint');
 set(2, 'alu_rough plenum shield l_steel');                                 // cast aluminum
-set(3, 'black trim plastic panel loom undercoat trim_tan trim_dark white aged tank yellow blue green pale_green w_blue w_black w_orange w_brown w_gray w_pink purple orange red_plastic l_dark');
+set(3, 'clad black trim plastic panel loom undercoat trim_tan trim_dark white aged tank yellow blue green pale_green w_blue w_black w_orange w_brown w_gray w_pink purple orange red_plastic l_dark');
 set(4, 'rubber belt l_rubber');
 set(5, 'iron friction');                                                   // things that rust
 set(12, 'rust');                                                           // hot or bare steel, long since rusted: gray-brown scale with orange where it is fresh
 set(13, 'heat');                                                           // exhaust steel that runs hot: tan to copper with worn gray patches, straw where it leaves the engine, road rust further down
 set(6, 'cloth cloth_dark cloth_light carpet filter');
 set(7, 'steel machined copper brass');
-set(8, 'alu cover_silver');                                                // smooth painted aluminum
+set(8, 'alu cover_silver silver');                                                // smooth painted aluminum
 set(9, 'g_floor');
 set(10, 'oiled oiled_dark gasket');                                         // lives in oil inside the engine or gearbox, so it never rusts
 set(11, 'dark_steel');                                                     // black painted steel: rust only where the paint is chipped

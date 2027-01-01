@@ -270,16 +270,28 @@ def split_long(v, t, longest):
     return v, t
 
 
-def exact_normals(v, t, nrm, f, h=.0012):
-    """Directions of a part drawn as its own field f (one half, mirrored), taken from that field wherever a face lies on it"""
+def exact_normals(v, t, nrm, f, h=.0012, near=None, calm=()):
+    """Directions of a part drawn as its own field f (one half, mirrored), taken from that field wherever a face lies on it.
+    near: for forms with many crisp edges. A corner follows the field only within this many degrees of its face, or else the face: so a long flat triangle does not bend where one corner touches an edge.
+    calm: smoother fields of the broad faces alone, without the openings cut into them. A face that runs along one of them takes its directions"""
     q = np.array(v, float)
     s = np.where(q[:, 1] < 0, -1., 1.)
     q[:, 1] *= s
-    g = np.column_stack([f(q + e) - f(q - e) for e in np.eye(3) * h])
-    g[:, 1] *= s
-    g /= np.maximum(np.linalg.norm(g, axis=1), 1e-12)[:, None]
+
+    def dirs(f):
+        g = np.column_stack([f(q + e) - f(q - e) for e in np.eye(3) * h])
+        g[:, 1] *= s
+        return g / np.maximum(np.linalg.norm(g, axis=1), 1e-12)[:, None]
+    g = dirs(f)
     fn = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]])
     fn /= np.maximum(np.linalg.norm(fn, axis=1), 1e-20)[:, None]
+    if near:
+        n = np.where((np.einsum('ij,ikj->ik', fn, g[t]) > np.cos(np.radians(near)))[..., None], g[t], fn[:, None])
+        for c in calm[::-1]:
+            k = dirs(c)[t]
+            along = np.einsum('ij,ikj->ik', fn, k).min(1) > np.cos(np.radians(11))
+            n[along] = k[along]
+        return n
     c = np.einsum('ij,ikj->ik', nrm.mean(1) if nrm.ndim == 3 else fn, g[t])
     ok = c > .80
     nrm[ok] = g[t][ok]

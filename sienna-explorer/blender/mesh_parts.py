@@ -26,7 +26,7 @@ def fit(meshes, size):
 def run(mod):
     t = time.time()
     importlib.import_module(mod)
-    if mod in SKIN_MODULES:
+    if mod in SKIN_MODULES or any(p.get('true') for p in PARTS.values() if p['mod'] == mod):
         import skin
     measured = json.loads(MEASURED.read_text()) if MEASURED.exists() else {}
     out = []
@@ -39,11 +39,14 @@ def run(mod):
             v, f = arrays(m)
             assert len(f), f"{p['id']} has an empty piece ({mat})"
             own = true.get(i)
-            if isinstance(own, tuple):                              # (its field, how long an edge may be at a point)
+            near, calm = None, ()
+            if isinstance(own, tuple) and callable(own[1]):         # (its field, how long an edge may be at a point)
                 (v, f), own = skin.split_long(v, f, own[1]), own[0]
+            elif isinstance(own, tuple):                            # (its field, how many degrees a corner may lean away from its face, fields of its broad faces)
+                own, near, calm = own
             n = corner_normals(v, f)
             if own:
-                n = skin.exact_normals(v, f, n, own)
+                n = skin.exact_normals(v, f, n, own, near=near, calm=calm)
             elif mod in SKIN_MODULES:
                 n = skin.smooth_normals(v, f, n)
             meshes.append((v.astype('f4'), f.astype('i4'), n.astype('f4'), mat))

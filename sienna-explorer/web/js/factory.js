@@ -159,7 +159,7 @@ export class Factory {
     scene.add(hall, root, sun, fill);
 
     // the van, in the loads the line fits
-    const raw = {}, body = /^(shell|doors_|hood|hatch)/, own = { paint: 1, tan: 2, paint_in: 3, primer: 3 }, late = /glass|privacy|trim|cloth|plastic|white|lens|chrome|mirror/;
+    const raw = {}, body = /^(shell|doors_|hood|hatch)/, own = { paint: 1, clad: 2, paint_in: 3, primer: 3 }, late = /glass|privacy|trim|cloth|plastic|white|lens|chrome|mirror/;
     const loose = van.mats.map(([k, r, g, b]) => [r, g, b, own[k] ?? 0]), fixed = van.mats.map(([k, r, g, b]) => [r, g, b, own[k] ?? (late.test(k) ? 5 : 4)]), isBody = new Set();
     for (const [g, s] of Object.entries(van.groups)) {
       const a = Uint8Array.from(atob(s), c => c.charCodeAt(0));

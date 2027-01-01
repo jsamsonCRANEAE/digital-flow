@@ -287,12 +287,10 @@ cf = front_(.0021)
 seam_ = lambda line, x0, x1, h=.0036: ext([(x, z + h / 2) for x, z in line if x0 <= x <= x1] + [(x, z - h / 2) for x, z in line[::-1] if x0 <= x <= x1], 0, 1.3, 'xz')          # the groove itself, in the corner of the step
 cover_f = both((lite(cast(cf, .0020, .00012), 46000) ^ box((-.6, .75, .4), (1, 1.5, 1))) - (seam_([(x, z - .0003) for x, z in GRF.T.tolist()], -1.1, -.366) ^ (skin.bumper('f', .012) - skin.bumper('f', -.0026))))
 void_ = lambda q, a, b, e: (skin.bumper('f', -a) - skin.bumper('f', -b)) ^ frontv(q, *FX, 0, e)
-FOGL_ = [(.6060, .4020), (.7220, .4035), (.7290, .3960), (.7280, .3760), (.7200, .3560), (.7060, .3440), (.6800, .3400), (.6420, .3400), (.6240, .3450), (.6130, .3580), (.6070, .3780)]          # outline of the fog lamp
-FOGV = [(.5400, .4070), (.7230, .4080), (.7340, .4000), (.7360, .3850), (.7300, .3580), (.7180, .3430), (.7000, .3360), (.5980, .3330), (.5830, .3400), (.5665, .3705)]          # the black insert of the recess: it ends at the slanted edge of the ramp
-finsert = slim(void_(FOGV, .0330, .0365, -.0006) ^ box((-.7, .66, .37), (.5, .4, .2)) ^ (box((-.7, .66, .37), (.5, .4, .2)) - frontv(FOGL_, *FX, 0, .0032)), 700)          # with an opening for the lamp
+FOGV = [(.5400, .4070), (.7230, .4080), (.7340, .4000), (.7360, .3850), (.7300, .3580), (.7180, .3430), (.7000, .3360), (.5980, .3330), (.5830, .3400), (.5665, .3705)]          # the opening for a fog lamp: it ends at the slanted edge of the ramp
 arc_ = lambda d: [(skin.front_x(abs(y), .345, d), y) for y in np.linspace(-.545, .545, 45)]
 dark_f = ext(arc_(.0850) + arc_(.0890)[::-1], .28, .46, 'xy') ^ frontv(INTAKE, *FX, 0, .006)          # back wall of the intake
-P('bumper_f', 'Front bumper cover', 'Body', [(cover_f, 'tan'), (dark_f + both(finsert), 'black')],
+P('bumper_f', 'Front bumper cover', 'Body', [(cover_f, 'clad'), (dark_f, 'black')],
   true={0: (front_(0.), lambda p: np.where((np.abs(p[:, 1]) < .185) & (np.abs(p[:, 2] - .4715) < .064) & (p[:, 0] < -.905), .0080, 1.))}, ex=(-1.35, 0, 0), src='pho', fn='Flexible outer skin. It shapes the airflow; the metal bar behind it takes the load.', note='Shape, groove, openings and the pad for the plate are measured in large photos of the same model; the five ribs, their depth too. The overall length is the published one.')
 def beam(front, back, z0, z1, wall=.0026):
     """Rolled bumper beam: two closed cells with a groove along the face, open ends, height drawn in where it meets the body. front and back are (x, y) lines, y rising."""
@@ -369,27 +367,6 @@ def oval_(u, v, a, b, c=0.):
     return q * (q - 1) / np.maximum(np.hypot(u / a**2, (v - c) / b**2), 1e-6)
 
 
-def mark(w, base, high, dome=0., foot=-.003, n=96):
-    """Toyota's three ovals, w wide, as rounded strokes. base: height of the edges, high: how much the middle of a stroke stands above them; dome: how much the whole mark bulges"""
-    q = np.linspace(0, 2 * np.pi, n, endpoint=False)
-    s = np.array([0, .05, .13, .26, .40, .60, .74, .87, .95, 1])
-    out = []
-    for up, (a, b, c), (a1, b1, c1) in ((1, (.500, .3140, 0), (.434, .2680, 0)), (.88, (.392, .1530, .1500), (.336, .0990, .1610)), (.72, (.116, .2900, .0100), (.060, .2320, .0130))):
-        o, i_ = [np.column_stack([x * np.cos(q), z + y * np.sin(q)]) * w for x, y, z in ((a, b, c), (a1, b1, c1))]
-        rows = []
-        for k in s:
-            p = o + (i_ - o) * k
-            rows.append(np.column_stack([p, base + high * up * np.minimum(1, 1.2 * np.sqrt(1 - (2 * k - 1)**2)) - dome * (p**2).sum(1)]))
-        rows = [np.column_stack([o, np.full(n, foot)])] + rows + [np.column_stack([i_, np.full(n, foot)])]
-        m = len(rows)
-        g = np.arange(m * n).reshape(m, n)
-        A, B, C, D = [x.ravel() for x in (g, np.roll(g, -1, 1), np.roll(np.roll(g, -1, 0), -1, 1), np.roll(g, -1, 0))]
-        f = np.vstack([np.column_stack([A, B, C]), np.column_stack([A, C, D])])
-        e = solid(np.vstack(rows), f)
-        out.append(e if e.volume() > 0 else solid(np.vstack(rows), f[:, ::-1]))
-    return U(out)
-
-
 EZ, EW, EB = .7085, .1060, .0085                                 # emblem: height above the ground, width, how far its base stands out
 eu = V(skin.front_x(0, EZ + .035) - skin.front_x(0, EZ - .035), 0, .070)
 eu = eu / np.linalg.norm(eu)
@@ -435,7 +412,22 @@ fclad = (band(-.0015, .012) ^ fz ^ below ^ box((.40, .9, .45), (.40, 1, .5))) - 
 STEP = [(x, z) for x, z in every('step_line', 5)]
 STEP = [(STEP[0][0] - .10, STEP[0][1] - .003)] + STEP + [(STEP[-1][0] + .02, STEP[-1][1] + .001)]
 fclad -= slit(STEP)
-LR('fender', 'Front fender', 'Body', [(fender ^ above, 'paint'), (fclad, 'tan'), (band(-.0010, .010) ^ sail_f, 'black')], ex=(-.35, 1.15, .1), src='pho', fn='Bolted outer panel over the front wheel. Replaceable without cutting.', note='Outline and wheel opening are measured in large photos of the same model.')
+# pole antenna on the passenger's fender. Two photos show it, one from the front and one over the roof from behind, so its foot, its tip and its lean are worked out from both
+AC, AT = V(.1840, .8150, 1.0980), V(.3477, .7426, 1.8908)                       # the collar on its foot, and the tip
+AD = (AT - AC) / np.linalg.norm(AT - AC)
+AL = float(np.linalg.norm(AT - AC))
+AROUTE = [(.150, .812, .885), (.200, .812, .858), (.300, .812, .842), (.350, .808, .826), (.430, .755, .780), (.470, .730, .700), (.560, .660, .640), (.640, .560, .640), (.662, .400, .650), (.664, .220, .650), (.672, .120, .700), (.696, .060, .745)]          # to the back of the radio
+ahole = cyl(AC - AD * .127, AC + AD * .02, .0074, n=24)
+LR('fender', 'Front fender', 'Body', [(fender ^ above, 'paint'), (fclad, 'clad'), (band(-.0010, .010) ^ sail_f, 'black')], ex=(-.35, 1.15, .1), src='pho', fn='Bolted outer panel over the front wheel. Replaceable without cutting.', note='Outline and wheel opening are measured in large photos of the same model.')
+PARTS['fender_r']['geo'][0] = (PARTS['fender_r']['geo'][0][0] - ahole, 'paint')              # only the passenger's fender has the hole
+afoot = turn([(0, -.0600), (.0082, -.0600), (.0082, -.0060), (.0078, -.0050), (0, -.0050)], AC, AD, 32)
+afoot += band(-.0034, -.0002) ^ side([(.1735 + .0125 * math.cos(q) + .0085 * math.sin(q), 1.0665 + .0325 * math.sin(q)) for q in np.linspace(0, 2 * np.pi, 33)[:-1]], 0) ^ box((.17, .8, 1.07), (.1, .3, .12))
+afoot -= level(-.0002)
+apole = turn([(0, .0002), (.0036, .0002), (.0036, .0190), (.0028, .0215), (.0018, .0230), (.0010, AL - .0010), (0, AL - .0010)], AC, AD, 14) + ball(AT, .0028, 14)
+aunder = turn([(0, -.1500), (.0050, -.1500), (.0064, -.1470), (.0064, -.0055), (0, -.0055)], AC, AD, 24)
+awire = pipe([tuple(AC - AD * .150), tuple(AC - AD * .170), *AROUTE], .0026, 8)
+P('antenna', 'Antenna', 'Electrical', [(apole, 'black'), (turn([(.0030, -.0050), (.0086, -.0050), (.0086, -.0010), (.0074, 0), (.0030, 0)], AC, AD, 32), 'chrome'), (afoot, 'black'), (aunder, 'steel'), (awire, 'loom')], ex=(-.10, .55, .75), src='pho',
+  fn='Catches AM and FM for the radio. Unscrew the pole before an automatic car wash, says the owner’s manual.', note='A CE has this pole on the passenger’s fender; dearer trims have the antenna in the rear glass. Its place, its lean and its length of 81 cm are measured in two photos of the same model. The parts under the fender follow Toyota’s drawing of 86300-08010; the way of the cable to the radio is estimated.')
 liner = (cyl((0, .60, .334), (0, .885, .334), .402, n=64) - cyl((0, .5, .334), (0, 1.0, .334), .394, n=64)) ^ box((0, .75, .72), (1, .5, .92))
 ring = lambda i: (lambda x, z, e: (cyl((x, .6, z), (x, 1.2, z), e + .017, n=96) - cyl((x, .5, z), (x, 1.3, z), e + .0005, n=96)))(*skin.ARCH[i]) ^ band(.0162, .0450) ^ box((skin.ARCH[i][0], .9, .75), (1.1, 1, .86))
 inner = (cyl((0, .600, .334), (0, .604, .334), .402, n=96) - cyl((0, .5, .334), (0, .7, .334), .300, n=96)) ^ box((0, .75, .72), (1, .5, .92))
@@ -515,14 +507,14 @@ for pid, nm, line, win, rr, hx, exx, hg, pv, a, b in (
         shell -= cyl((SPF[0], .60, SPF[1]), (SPF[0], float(skin.half_width(np.array(SPF[0]), np.array(SPF[1]))) - .0150, SPF[1]), .0700, n=40) + cyl((SPF[0], .60, SPF[1]), (SPF[0], float(skin.half_width(np.array(SPF[0]), np.array(SPF[1]))) - .0440, SPF[1]), .0920, n=40)      # room for the speaker in the door's frame, its rim let in
     pocket = (band(.013, .020) ^ zone ^ cyl((hx[0], .7, hx[1]), (hx[0], 1.1, hx[1]),   .070, n=32))
     frame_ = (band(-.0010, .0120) ^ zone ^ side(WIN_F, 0)) - win_f - (slab(LIFT, .0032, .0475)) if pid == 'door_f' else (band(.0040, .0120) ^ zone ^ (side(BAND, 0) - win_s)) + (band(.0068, .0120) ^ (win_s - side(BAND, 0, -.030)))
-    geo = [(U(shell, pocket, pull), 'paint'), (clad, 'tan'), (frame_, 'black')]
+    geo = [(U(shell, pocket, pull), 'paint'), (clad, 'clad'), (frame_, 'black')]
     if pid == 'door_f':
         geo.append((key, 'steel'))
     fnt = 'Swings on two hinges at the A-pillar.' if pid == 'door_f' else 'Rides on three rollers: top, bottom and the track under the rear side glass.'
     nt = 'Shut lines, glass, handle and the line between the two colors are measured in two large photos of the same model, one from each side; they agree within a few millimeters.'
     ex_ = (0, exx, 0)
-    P(pid + '_r', nm + ', right', 'Body', geo + ([(script(1), 'tan')] if pid == 'door_s' else []), src='pho', ex=ex_, hinge=hg + '_r', pivot=pv, fn=fnt, note=nt)
-    P(pid + '_l', nm + ', left', 'Body', [(mirror(m), t) for m, t in geo] + ([(script(-1), 'tan')] if pid == 'door_s' else []), src='pho', ex=(0, -exx, 0), hinge=hg + '_l', pivot=(pv[0], -pv[1], pv[2]), fn=fnt, note=nt)
+    P(pid + '_r', nm + ', right', 'Body', geo + ([(script(1), 'clad')] if pid == 'door_s' else []), src='pho', ex=ex_, hinge=hg + '_r', pivot=pv, fn=fnt, note=nt)
+    P(pid + '_l', nm + ', left', 'Body', [(mirror(m), t) for m, t in geo] + ([(script(-1), 'clad')] if pid == 'door_s' else []), src='pho', ex=(0, -exx, 0), hinge=hg + '_l', pivot=(pv[0], -pv[1], pv[2]), fn=fnt, note=nt)
     LR(pid + '_glass', nm + ' glass', 'Glass & lights', [(glass(win + side(rec(.800, 1.420, 1.031, 1.120), .012)) if pid == 'door_f' else glass(win, .0016), 'glass' if pid == 'door_f' else 'privacy')], src='pho', ex=(0, exx + .28, .12), hinge=hg, pivot=pv, seats={0: [dp(x, 1.0400, .0128) for x in (.905, 1.265)]} if pid == 'door_f' else None,
        fn='Tempered side glass.' if pid == 'door_f' else 'Tempered privacy glass in the sliding door.')
     trim = (band(.052, .072) ^ side([(x, min(z, 1.070)) for x, z in line], .02, -.045)) - box((1.5, .85, (SILL_TOP + .004) / 2), (4, 1, SILL_TOP + .004)) - ext(off(outline(toe_), .004), *SIDE_Y, 'xz')
@@ -574,7 +566,7 @@ stalk -= level(.0005)
 mglass = rbox((.6560, .9920, 1.1395), (.0040, .1980, .1220), .0018, 3) ^ ext(outline([(.8950, 1.0800), (1.0890, 1.0800), (1.0890, 1.1990), (.8950, 1.1990)], .028), .6, .7, 'yz')
 mhold = cyl((.6460, .9920, 1.1395), (.6535, .9920, 1.1395), .0300, n=36)
 up = lambda m: m
-LR('mirror', 'Door mirror', 'Body', [(up(mirror_g), 'paint'), (up(stalk), 'black'), (up(mglass), 'mirror'), (up(mhold), 'plastic')], ex=(0, .92, .20), hinge='door', pivot=(.42, .90, .9), src='pho', fn='Outside mirror, mounted on the door sail panel.', note='Width, height and outline are measured in three photos of the same model.')
+LR('mirror', 'Door mirror', 'Body', [(up(mirror_g), 'black'), (up(stalk), 'black'), (up(mglass), 'mirror'), (up(mhold), 'plastic')], ex=(0, .92, .20), hinge='door', pivot=(.42, .90, .9), src='pho', fn='Outside mirror, mounted on the door sail panel.', note='Width, height and outline are measured in three photos of the same model. Its shell is black: the 2003 brochure lists mirrors in the color of the van only for the Symphony and the XLE.')
 
 # ---- fixed outer shell ------------------------------------------------------------------------------------------
 outer = paint - door_zone - hood_zone - cowl_zone - ws_zone - hatch_zone - wheel_cut - bumper_f_zone - bumper_r_zone - both(tail_zone) - both(side(BAND, 0, .0012)) - frontv(WIN_H, *RX, 0, .0015)
@@ -606,7 +598,7 @@ for k in ('right', 'left'):
     shell_q = (uni_r ^ above) - side(slot, .004) - slit(seam, .0030) - slit(seam2, .0026) - (fpock if k == 'left' else M())
     chan = band(.0140, .0225) ^ side(slot, .004, .004)
     lips = band(.0008, .0160) ^ (side(slot, .004, .0002) - side(slot, .003, -.0030))
-    q_geo[k] = [(shell_q, 'paint'), (qclad, 'tan'), (U(chan, lips) - door_zone, 'black'), (band(.0068, .0120) ^ (side(BAND, 0) - side(BAND, 0, -.030)) ^ gap_line(.0050), 'black'), (sillp, 'black'), (ring(1), 'black')]
+    q_geo[k] = [(shell_q, 'paint'), (qclad, 'clad'), (U(chan, lips) - door_zone, 'black'), (band(.0068, .0120) ^ (side(BAND, 0) - side(BAND, 0, -.030)) ^ gap_line(.0050), 'black'), (sillp, 'black'), (ring(1), 'black')]
 SN = 'One-piece outer side: pillars, roof rail, rocker and rear quarter. The slot below the glass carries the sliding door.'
 QN = 'Window line, door track, seams and wheel opening are measured in large photos of the same model, each side from its own photo.'
 P('side_r', 'Body side and rear quarter, right', 'Body', q_geo['right'], src='pho', ex=(0, 1.0, .45), fn=SN, note=QN)
@@ -883,7 +875,7 @@ cover_r = both((lite(cast(cr_, .0020, .00012), 30000) ^ box((3.5, .75, .5), (1.2
 shelf_z = skin.SHELF                                                  # the shelf is flat: the pad lies on it, 3 mm thick, with long grooves
 pad_r = hull_plate(PAD, shelf_z - .0008, shelf_z + .0026, .0010)
 pad_r -= U([ext(off(outline(PAD), -e) - off(outline(PAD), -e - .0030), shelf_z + .0012, .7, 'xy') for e in (.0080, .0165, .0250, .0335, .0420)])
-P('bumper_r', 'Rear bumper cover', 'Body', [(cover_r, 'tan'), (pad_r, 'black')], true={0: rear_(0.)}, ex=(1.35, 0, 0), src='pho', note='Shape, groove and step pad are measured in large photos of the same model; the overall length is the published one.', fn='Flexible outer skin over the rear impact beam, with a step pad on top.')
+P('bumper_r', 'Rear bumper cover', 'Body', [(cover_r, 'clad'), (pad_r, 'black')], true={0: rear_(0.)}, ex=(1.35, 0, 0), src='pho', note='Shape, groove and step pad are measured in large photos of the same model; the overall length is the published one.', fn='Flexible outer skin over the rear impact beam, with a step pad on top.')
 rbar = beam([(3.80, -.60), (3.86, -.35), (3.875, 0), (3.86, .35), (3.80, .60)], [(3.76, -.60), (3.82, -.35), (3.835, 0), (3.82, .35), (3.76, .60)], .43, .53)
 rft, rsp = foot_(3.8045, 1, .540, .480, .072, .104)
 rbar -= both(U(box((3.70, .575, .48), (.201, .14, .2)), box((3.80, .640, .48), (.3, .128, .2))))
@@ -964,16 +956,10 @@ LR('headlight', 'Headlight', 'Glass & lights', [(glass_h, 'lens'), (house_h, 're
    true={2: mir_h}, src='pho', ex=(-1.5, .30, .25), fn='High and low beam in one lamp.', note='Outline, the seam to the turn signal and the bulb shield are measured in a large photo of the same model. The curve and depth of the mirror are worked out so that it fits between them.')
 LR('turn_signal', 'Front turn signal', 'Glass & lights', [(U(glass_t, ribs_t), 'lens'), (house_t, 'reflector'), (cup_t, 'chrome'), (U(leaf_, cover_t), 'amber'), (U(seal_t, bar_h), 'black')],
    true={2: mir_t}, src='pho', ex=(-1.35, .55, .25), fn='Amber turn signal, parking light and side marker in one lamp.', note='Outline, amber reflector and ribs are measured in a large photo of the same model; the amber cover behind the ribs is by eye. A lamp of its own: Toyota lists it as 81510-08020, and the owner’s manual takes it off with one Phillips screw to change the bulb.')
-# fog lamp 81210-08010: flat on top, rounded below, upright flutes on both sides of a shield over the bulb, as Toyota draws it. It stands in the black insert of the recess
-FOGL = soft(once(FOGL_), .3)
-FOG_Y, FOG_Z = .6680, .3730
-fz_ = lambda e: frontv(FOGL, *FX, 0, e) ^ box((-.70, .667, .37), (.24, .2, .2))
-fbw = lambda a, b: skin.bumper('f', -a) - skin.bumper('f', -b)               # a layer behind the bumper's skin
-fx = skin.front_x(FOG_Y, FOG_Z, .030)
-flutes = U([box((-.75, y, .37), (.3, .0022, .1)) for y in (*np.arange(.614, .645, .0062), *np.arange(.692, .728, .0062))])
-LR('fog', 'Fog light', 'Glass & lights', [(slim(fbw(.0150, .0360) ^ (fz_(.0016) - fz_(-.0030)), 700) - cover_f, 'black'), (slim(fbw(.0165, .0200) ^ fz_(-.0026), 700), 'lens'),
-   (slim(U(fbw(.0430, .0465) ^ fz_(-.0030), fbw(.0205, .0440) ^ (fz_(-.0030) - fz_(-.0055)), fbw(.0400, .0440) ^ fz_(-.0050) ^ flutes), 2400), 'reflector'), (U(rbox((fx, FOG_Y, FOG_Z + .0020), (.0100, .0300, .0190), .0045, 8)), 'chrome'), (U(ball((fx + .0100, FOG_Y, FOG_Z), .0060, 14)), 'bulb')],
-   src='pho', ex=(-1.55, .2, -.05), fn='Low, wide beam for poor visibility.', note='Its form is Toyota’s drawing of the lamp, 81210-08010; its place and the shape of its recess are measured in photos of the same model. The 2003 brochure lists fog lamps for the XLE only.')
+# where an XLE has its fog lamps, the other vans have a plain black cover (52127-08010) with one fine rib across it, as the photo shows
+insert_ = box((-.7, .66, .37), (.5, .4, .2))
+LR('fog_cover', 'Cover in place of a fog light', 'Body', [(slim((void_(FOGV, .0330, .0365, -.0006) + (void_(FOGV, .0285, .0340, -.0006) ^ box((-.7, .66, .3715), (.5, .4, .0036)))) ^ insert_, 900) - cover_f, 'black')],
+   src='pho', ex=(-1.55, .2, -.05), fn='Closes the opening in the bumper. Only the XLE had fog lights here.', note='Toyota lists it as 52127-08010. Its outline and the rib are measured in a photo of the same model; how deep it sits is estimated.')
 tl_ = lambda d: corner(TAILL, TAIL_N, d=d) - (hatch_zone if d >= 0 else frontv(HATCH, *RX, .01, G * 2 - d))
 tz = tl_(-.0042)
 tw = corner([(x, y, z) for x, y, z in LN['clear_side'][::2]], TAIL_N) ^ tz
@@ -1205,4 +1191,4 @@ P('rockers', 'Inner rocker beams', 'Body', [(sills, 'undercoat')], ex=(0, 0, .12
 # the measured outlines are dense: merge everything flatter than an eighth of a millimeter
 for q in PARTS.values():
     if q['mod'] == __name__:
-        q['geo'] = [(m.simplify(.00012).refine_to_length(.055) if t_ in ('paint', 'tan', 'glass', 'privacy') and q['id'] != 'body_shell' else m.simplify(.00012), t_) for m, t_ in q['geo']]      # glossy skins keep short edges: lamps mirror cleanly in them
+        q['geo'] = [(m.simplify(.00012).refine_to_length(.055) if t_ in ('paint', 'clad', 'glass', 'privacy') and q['id'] != 'body_shell' else m.simplify(.00012), t_) for m, t_ in q['geo']]      # glossy skins keep short edges: lamps mirror cleanly in them

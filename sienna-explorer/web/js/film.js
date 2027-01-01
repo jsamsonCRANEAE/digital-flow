@@ -12,7 +12,7 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = t => t * 
 const span = (q, a, b) => clamp((q - a) / Math.max(1e-6, b - a));
 const GRADE = 'contrast(1.14) saturate(1.18)';                       // the photo style is graded in CSS, a saved video has to do it itself
 const BLOCK = new Set(['block', 'head_f', 'head_r', 'valve_cover_f', 'valve_cover_r', 'plenum', 'oil_pan', 'trans_case']);      // enough of the engine to see where things sit
-const FONT = '"Barlow Semi Condensed",Barlow,sans-serif', TEXT = 'Barlow,sans-serif', RED = '#c22b22', TAN = '#cbb994';
+const FONT = '"Barlow Semi Condensed",Barlow,sans-serif', TEXT = 'Barlow,sans-serif', RED = '#c22b22', GRAY = '#8b98a4';
 
 // A camera lens: what is not in focus blurs, by the optics of a full-frame camera
 class Lens extends Pass {
@@ -400,7 +400,7 @@ export class Film {
       x.shadowColor = 'transparent';
       return { h: L.length * size * 1.22, w: Math.max(...L.map(l => x.measureText(l).width)) };
     };
-    const tone = (px, py, w, k = 1) => { const h = Math.max(4, 9 * u); x.fillStyle = RED; x.fillRect(px, py, w * k, h * .64); x.fillStyle = TAN; x.fillRect(px, py + h * .64, w * k, h * .36); };      // red over tan, like the van
+    const tone = (px, py, w, k = 1) => { const h = Math.max(4, 9 * u); x.fillStyle = RED; x.fillRect(px, py, w * k, h * .64); x.fillStyle = GRAY; x.fillRect(px, py + h * .64, w * k, h * .36); };      // red over gray, like the van
     const seen = (a = 0, b = s.d, i = .45, o = .35) => ease(span(q, a, a + i)) * (1 - ease(span(q, b - o, b)));
     x.save();
     x.save();

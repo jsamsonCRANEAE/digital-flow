@@ -2,7 +2,7 @@
 @font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(vendor/fonts/barlow-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(vendor/fonts/barlow-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"Barlow Semi Condensed";font-weight:600;font-display:swap;src:url(vendor/fonts/barlow-semi-condensed-latin-600-normal.woff2) format("woff2")}
-:root{color-scheme:light;--paper:#f8f8f6;--well:#ecece8;--line:#d6d6d0;--ink:#1c1f22;--mute:#5b6167;--red:#a3211a;--red-d:#84170f;--tan:#b3a78c;--off:#8a9096;--hud:rgba(22,25,28,.78);--lift:0 1px 2px rgba(20,22,24,.10),0 1px 5px rgba(20,22,24,.08);--w:376px;--gap:14px}
+:root{color-scheme:light;--paper:#f8f8f6;--well:#ecece8;--line:#d6d6d0;--ink:#1c1f22;--mute:#5b6167;--red:#a3211a;--red-d:#84170f;--band:#7f8b96;--off:#8a9096;--hud:rgba(22,25,28,.78);--lift:0 1px 2px rgba(20,22,24,.10),0 1px 5px rgba(20,22,24,.08);--w:376px;--gap:14px}
 .ic{display:inline-flex;flex:none}.ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden;background:#2a2d30;color:var(--ink);font:400 16px/1.45 Barlow,system-ui,sans-serif;-webkit-text-size-adjust:100%}
@@ -16,7 +16,7 @@ button{cursor:pointer;touch-action:manipulation}
 #view.photo{filter:contrast(1.14) saturate(1.18)}
 header{position:fixed;left:max(var(--gap),env(safe-area-inset-left));top:max(var(--gap),env(safe-area-inset-top));display:flex;gap:10px;align-items:stretch}
 h1,.name{font:600 22px/1 "Barlow Semi Condensed",Barlow,sans-serif}
-h1{display:flex;align-items:center;padding:0 15px 7px;background:linear-gradient(var(--red) 0 calc(100% - 7px),var(--tan) 0);color:#fff;border-radius:8px;min-height:44px}
+h1{display:flex;align-items:center;padding:0 15px 7px;background:linear-gradient(var(--red) 0 calc(100% - 7px),var(--band) 0);color:#fff;border-radius:8px;min-height:44px}
 .seg{display:flex;background:var(--hud);color:#fff;border-radius:8px;padding:3px;gap:2px}
 .seg button{flex:1;border:0;background:none;border-radius:6px;min-height:44px;padding:0 14px;font-weight:500;white-space:nowrap;transition:background .15s,color .15s}
 .seg button[aria-pressed=true]{background:var(--paper);color:var(--ink);font-weight:600}
@@ -130,7 +130,7 @@ a{color:var(--red-d)}
 #load{position:fixed;inset:0;background:var(--paper);display:grid;place-items:center;transition:opacity .4s;z-index:5}
 #load>div{width:min(300px,80vw)}#load.done{opacity:0;pointer-events:none}
 .name{font-size:30px}
-.bar{height:8px;border-radius:4px;background:var(--line);margin:14px 0 10px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(var(--red) 0 62%,var(--tan) 62%)}
+.bar{height:8px;border-radius:4px;background:var(--line);margin:14px 0 10px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(var(--red) 0 62%,var(--band) 62%)}
 #cinema{border:0;border-radius:8px;padding:12px;background:var(--ink);width:min(1100px,94vw);margin:auto}#cinema::backdrop{background:rgba(0,0,0,.7)}
 #cinema video{width:100%;display:block;border-radius:4px;background:#000;max-height:76vh}#cinema form{display:flex;justify-content:flex-end;padding-top:10px}
 .clip{display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:center;padding:8px}.clip img{width:104px;height:59px;object-fit:cover;border-radius:4px;background:var(--well);display:block}

@@ -132,7 +132,7 @@ def look(out, cell, width=960, spp=32):
             G.setdefault(vr.group(vr.PART[name]), []).append((m, t.astype('f8')))
     body = [q for g in ('shell', 'cabin', 'seats', 'bay', 'under', 'glass', 'lamps', 'hatch') for q in G[g]]
     up = snap((0, 0, 1.02))
-    n = show(body, up, win=('paint', 'tan'))
+    n = show(body, up, win=('paint', 'clad'))
     n += show(G['power'], snap((0, 0, .36)))
     # hanger: two uprights beside the body, arms under the sills, runners on the rail above
     R = lambda *a: rbox(*a)

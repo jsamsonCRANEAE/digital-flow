@@ -14,28 +14,6 @@ FL = .405                                   # top of floor pan
 hull = lambda *a: M.batch_hull(list(a))
 
 
-def lite(m, n):
-    """Bring a soft shape down to about n triangles. Collapses edges by quadric error, which keeps curves round where simplify() leaves dents."""
-    import bpy
-    v, f = arrays(m)
-    if len(f) <= n:
-        return m
-    me = bpy.data.meshes.new('lite')
-    me.from_pydata(v.tolist(), [], f.tolist())
-    ob = bpy.data.objects.new('lite', me)
-    bpy.context.scene.collection.objects.link(ob)
-    d = ob.modifiers.new('d', 'DECIMATE')
-    d.ratio, d.use_collapse_triangulate = n / len(f), True
-    q = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
-    q.calc_loop_triangles()
-    v, f = np.empty(len(q.vertices) * 3), np.empty(len(q.loop_triangles) * 3, int)
-    q.vertices.foreach_get('co', v)
-    q.loop_triangles.foreach_get('vertices', f)
-    bpy.data.objects.remove(ob)
-    bpy.data.meshes.remove(me)
-    return solid(v.reshape(-1, 3), f.reshape(-1, 3))
-
-
 def thin(geo, tol=.0007, n=0):
     """Drop detail nobody can see. A third entry in a (solid, material) pair is a triangle count for lite(), or 0 to leave the solid as it is. n shares that many triangles among the other solids."""
     g = [(m if k else m.simplify(tol), t, k) for m, t, *k in geo]
@@ -163,34 +141,44 @@ def word(s, y, z, size, x=.0, h=.0005):
 
 
 XF = .8000                                                                                # face of the dials
-TACH, SPEED = V(XF, cy_(487), cz_(295)), V(XF, cy_(1018), cz_(295))
-RD = 217 * KC
-round_ = lambda c: ext(outline([(c[1] + RD * math.cos(q), c[2] + RD * math.sin(q)) for q in np.radians(np.linspace(-57.4, 237.4, 60))], .0012), XF - .0012, XF, 'yz')      # a disk with its foot cut off
-ear_in = lambda s: ext(outline([(YC + s * (x - 752) * KC, cz_(y)) for x, y in ((50, 290), (62, 215), (110, 160), (200, 132), (245, 121), (266, 140), (246, 215), (234, 300), (236, 400), (248, 455), (238, 473), (110, 473), (72, 440), (58, 390))], .002), XF - .0012, XF, 'yz')
-face_ = U(round_(TACH), round_(SPEED), ear_in(1), ear_in(-1))
+# the cluster without tachometer, page 6 of the owner's manual. Its picture is read off in units of its own: .691 of the other's, its middle at 1092
+pic = lambda x, y: (cy_(752 + (x - 1092) * .691), cz_(12 + (y - 27) * .691))
+KP = .691 * KC
+SPEED, TEMP, FUEL = [V(XF, *pic(x, 384.5)) for x in (1092, 544, 1638)]
+SA = [211.3, 198.7, 176.7, 154.4, 132.5, 110.4, 90, 69.6, 47.5, 25.6, 3.3, -18.7]                 # where the marks stand, 0 to 110
+_oval = lambda q: (1092 + 410 * math.cos(q), min(395 - (317 if math.sin(q) > 0 else 345) * math.sin(q), 685))
+DIAL = [pic(*_oval(q)) for q in np.radians(np.arange(0, 360, 4))]
+EAR = [(655, 200), (640, 250), (620, 312), (613, 385), (620, 460), (639, 540), (645, 590), (631, 629), (605, 640), (250, 640), (205, 630), (175, 600), (157, 545), (146, 480), (142, 412), (155, 350), (200, 297), (285, 243), (400, 200), (520, 166), (600, 155), (638, 168)]
+OUTS = [outline(DIAL, .0012), *(outline([pic(1092 + s * (1092 - x), y) for x, y in EAR], .0015) for s in (-1, 1))]
+face_ = U([ext(q, XF - .0012, XF, 'yz') for q in OUTS])
 frame_c = ext(outline(CLP, .012), .7890, XF - .0004, 'yz') + (ext(outline(CLP, .012), XF - .0006, .8090, 'yz') - ext(off(outline(CLP, .012), -.0050), XF - .001, .82, 'yz'))
-edge = U([(ext(off(q, .0011), XF - .0006, XF + .0030, 'yz') - ext(q, XF - .01, XF + .01, 'yz')) for q in (outline([(c[1] + RD * math.cos(a), c[2] + RD * math.sin(a)) for a in np.radians(np.linspace(-57.4, 237.4, 60))], .0012) for c in (TACH, SPEED))],
-         [(ext(off(q, .0011), XF - .0006, XF + .0030, 'yz') - ext(q, XF - .01, XF + .01, 'yz')) for q in (outline([(YC + s * (x - 752) * KC, cz_(y)) for x, y in ((50, 290), (62, 215), (110, 160), (200, 132), (245, 121), (266, 140), (246, 215), (234, 300), (236, 400), (248, 455), (238, 473), (110, 473), (72, 440), (58, 390))], .002) for s in (1, -1))])
+edge = U([ext(off(q, .0011), XF - .0006, XF + .0030, 'yz') - ext(q, XF - .01, XF + .01, 'yz') for q in OUTS])
 tick = lambda c, a, r0, r1, w: place(box((0, (r0 + r1) / 2, 0), (.0006, r1 - r0, w)), c + V(.0002, 0, 0), rot('x', a))
-TA, SA = [208] + [183.8 - 30.1 * i for i in range(8)], [207] + [199 - 22.6 * i for i in range(11)]      # where the marks of the drawing stand, 0 to 8 and 0 to 110
-TEMP, FUEL = V(XF, cy_(107), cz_(276)), V(XF, cy_(1397), cz_(276))
-arc_in = lambda c, s: U([place(box((0, .0215, 0), (.0006, .0009, .0022)), c + V(.0002, 0, 0), rot('x', a if s > 0 else 180 - a)) for a in np.linspace(-36, 36, 12)])
+def rim_(a):
+    """From the hub of the speedometer out to the edge of its oval, in the direction a"""
+    q = np.radians(np.linspace(0, 360, 1441))
+    p = np.array([_oval(x) for x in q]) - (1092, 384.5)
+    return float(np.linalg.norm(p[np.argmin(np.abs((np.degrees(np.arctan2(-p[:, 1], p[:, 0])) - a + 180) % 360 - 180))])) * KP
+
+
 at_ = lambda c, a, k: (c[1] + math.cos(math.radians(a)) * k, c[2] + math.sin(math.radians(a)) * k)
-marks_ = U([tick(TACH, a, RD - .0068, RD - .0010, .0016) for a in TA], [tick(TACH, (a + b) / 2, RD - .0040, RD - .0010, .0009) for a, b in zip(TA[1:-1], TA[2:])], [tick(SPEED, a, RD - .0068, RD - .0010, .0016) for a in SA], [tick(SPEED, (a + b) / 2, RD - .0040, RD - .0010, .0009) for a, b in zip(SA[1:-1], SA[2:])],
-           [word(str(i), *at_(TACH, a, RD - .0125), .0062, XF) for i, a in enumerate(TA) if i], [word(str(i * 10), *at_(SPEED, a, RD - .0125), .0050, XF) for i, a in enumerate(SA) if i and not i % 2], word('x1000 rpm', TACH[1], TACH[2] + .0150, .0034, XF), word('MPH', SPEED[1], SPEED[2] + .0150, .0036, XF),
-           arc_in(TEMP, 1), arc_in(FUEL, -1), word('H', TEMP[1] + .0175, TEMP[2] + .0190, .0048, XF), word('C', TEMP[1] + .0175, TEMP[2] - .0190, .0048, XF), word('F', FUEL[1] - .0175, FUEL[2] + .0190, .0048, XF), word('E', FUEL[1] - .0175, FUEL[2] - .0190, .0048, XF))
+arc_in = lambda c, s: U([place(box((0, 118 * KP, 0), (.0006, .0007, .0030)), c + V(.0002, 0, 0), rot('x', a if s > 0 else 180 - a)) for a in np.linspace(-46, 46, 10)], [tick(c, a if s > 0 else 180 - a, 118 * KP, 145 * KP, .0012) for a in ((-46, -28, 0, 28, 46) if s > 0 else (-46, 42, 48))])
+gear_ = [(x, 648) for x in (920, 994, 1067, 1140, 1213, 1286)]
+marks_ = U([tick(SPEED, a, 268 * KP, rim_(a) - .0012, .0016) for a in SA], [tick(SPEED, (a + b) / 2, rim_((a + b) / 2) - .0052, rim_((a + b) / 2) - .0012, .0009) for a, b in zip(SA[1:-1], SA[2:])],
+           [word(str(i * 10), *at_(SPEED, a, 236 * KP), .0062, XF) for i, a in enumerate(SA) if i and not i % 2], word('MPH', SPEED[1], SPEED[2] + .0155, .0036, XF), [word(s, *pic(*p), .0040, XF + .0006) for s, p in zip('PRND2L', gear_)],
+           arc_in(TEMP, -1), arc_in(FUEL, 1), word('H', *pic(478, 262), .0046, XF), word('C', *pic(478, 508), .0046, XF), word('F', *pic(1704, 262), .0046, XF), word('E', *pic(1704, 508), .0046, XF))
 hand = lambda c, a, L, w: place(hull(rbox((.0030, 0, 0), (.0018, .0060, w * 1.5), .0006, 6), rbox((.0030, L, 0), (.0016, .0030, w * .55), .0004, 6)), c, rot('x', a))
-hands = [hand(TACH, 208, RD - .0100, .0024), hand(SPEED, 207, RD - .0100, .0024), hand(TEMP, -36, .0195, .0020), hand(FUEL, 180 + 8, .0195, .0020)]
+hands = [hand(SPEED, 211.3, 276 * KP, .0026), hand(TEMP, 180, 144 * KP, .0020), hand(FUEL, -11.8, 146 * KP, .0020)]
 cap_ = lambda c, q: turn([(0, .0010), (q, .0010), (q * .92, .0056), (0, .0062)], c, (1, 0, 0), 24)
-odo = rbox((XF + .0002, SPEED[1], cz_(393)), (.0012, 180 * KC, 32 * KC), .0004, 4)
-lampbox = [rbox((XF + .0002, cy_(752), cz_(y)), (.0014, 34 * KC, 27 * KC), .0004, 4) for y in (152, 198, 245, 291, 338, 385, 432)]
-lamprow = [rbox((XF + .0002, cy_(x), cz_(y)), (.0010, 40 * KC, 24 * KC), .0003, 4) for x, y in [(x, 424) for x in (352, 407, 461, 515, 570, 625)] + [(x, 396) for x in (96, 150, 204, 1300, 1354, 1408)] + [(x, 449) for x in (150, 204, 1300, 1354)]]
-arrow = lambda s: ext([(cy_(752 + s * a), cz_(b)) for a, b in ((104, 75), (80, 52), (80, 64), (60, 64), (60, 87), (80, 87), (80, 98))], XF - .0004, XF + .0010, 'yz')
-strip_ = ext(off(outline([(cy_(a), cz_(b)) for a, b in ((730, 136), (775, 136), (775, 448), (730, 448))], .001), .0012), XF - .0004, XF + .0004, 'yz') 
-cl_ = [(U(frame_c, edge), 'black'), (U(face_, odo, strip_), 'screen'), (marks_, 'dial'), (U(hands), 'orange'), (U(cap_(TACH, .0072), cap_(SPEED, .0072), cap_(TEMP, .0058), cap_(FUEL, .0058), cyl((XF - .001, cy_(1228), cz_(432)), (XF + .0085, cy_(1228), cz_(432)), .0030, n=18)), 'plastic'),
-       (U(arrow(1), arrow(-1)), 'green'), (rbox((XF + .0002, cy_(752), cz_(75)), (.0014, 50 * KC, 34 * KC), .0010, 4), 'blue'), (U(lampbox, lamprow), 'plastic'),
+odo = rbox((XF + .0002, *pic(1092.5, 531)), (.0012, 265 * KP, 48 * KP), .0004, 4)
+lampbox = [rbox((XF + .0002, *pic(*p)), (.0010, 46 * KP, 42 * KP), .0004, 4) for p in gear_]
+BEAM = (564, 225)
+lamprow = [rbox((XF + .0002, *pic(x, y)), (.0010, 63 * KP, 42 * KP), .0003, 4) for x, y in [(207, 372), (207, 461), (207, 551), (320, 282), (320, 372), (320, 461), (320, 551), (438, 570), (1864, 282), (1864, 372), (1864, 461), (1976, 372), (1976, 461), (1976, 551), (839, 617)]]
+arrow = lambda s: ext([pic(1092 + s * a, b) for a, b in ((410, 118), (367, 84), (367, 102), (342, 102), (342, 133), (367, 133), (367, 152))], XF - .0004, XF + .0010, 'yz')
+cl_ = [(U(frame_c, edge), 'black'), (U(face_, odo), 'screen'), (marks_, 'dial'), (U(hands), 'orange'), (U(cap_(SPEED, 49 * KP), cap_(TEMP, 39 * KP), cap_(FUEL, 39 * KP), cyl((XF - .001, *pic(1400, 579)), (XF + .0085, *pic(1400, 579)), .0030, n=18)), 'plastic'),
+       (U(arrow(1), arrow(-1)), 'green'), (rbox((XF + .0002, *pic(*BEAM)), (.0014, 63 * KP, 42 * KP), .0006, 4), 'blue'), (U(lamprow, lampbox), 'plastic'),
        (U(rbox((.778, YC, .936), (.022, .282, .086), .008), [rbox((.7655, YC + y, .945), (.012, .060, .034), .003, 6) for y in (-.085, .085)], [turn([(0, 0), (.0070, 0), (.0070, .003), (0, .003)], (.7670, YC + y, .912), (-1, 0, 0), 12) for y in (-.11, -.05, 0, .05, .11)]), 'white')]
-N('cluster', 'Instrument cluster', cl_, (-.05, 0, 1.24), tol=.0002, fn='Engine speed, road speed, fuel, temperature, and the warning lamps.', note='Shape, dials, marks and lamps after the drawing of the cluster with tachometer in Toyota’s 2003 owner’s manual, page 5. The drawing has no numbers: ours are worked out from its marks. Its width is estimated. The CE has one without tachometer.')
+N('cluster', 'Instrument cluster', cl_, (-.05, 0, 1.24), tol=.0002, fn='Road speed, fuel, temperature, gear position and the warning lamps. A CE has no tachometer.', note='The CE’s own cluster: shape, dials, marks and windows after the drawing of the cluster without tachometer in Toyota’s 2003 owner’s manual, page 6. The drawing has no numbers: ours are worked out from its marks. Its width is estimated, and which window is the high beam lamp is a guess.')
 # radio with CD and cassette (type 1-1, page 165), and the manual climate controls (page 188) with the rear fan knob beside them (page 201). The LE and CE have manual controls, the XLE automatic ones
 KR, KA = .200 / 1350, .207 / 1350
 RT = rot('y', -9.6)

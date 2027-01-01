@@ -81,7 +81,7 @@ def drift(f, seed, amp):
     return V([amp * sum(math.sin(f * w + seed * 7.1 + k * 2.3 + j) / (j + 1.5) for j, w in enumerate((.071, .163, .31))) for k in range(3)])
 
 
-MOUNT = {'fog_l': 'bumper_f', 'fog_r': 'bumper_f', 'hood_prop': 'rad_support', 'fuse_box': 'rad_support'}                   # bolted to these, though the service order does not say so
+MOUNT = {'fog_cover_l': 'bumper_f', 'fog_cover_r': 'bumper_f', 'hood_prop': 'rad_support', 'fuse_box': 'rad_support'}                   # bolted to these, though the service order does not say so
 
 
 def riders(out, inner=()):
@@ -454,7 +454,7 @@ def shot_wheel(st):
     P = [V(p) for p in x['p']]
     star = sorted(range(len(P)), key=lambda j: math.atan2(P[j].z, P[j].x))
     nuts = st.pieces('lugs_fr')
-    st.off(['cap_fr'])                                                                      # the centre cap has been pried off already
+    st.off(['cap_fr'])                                                                      # the cover has been pried off already
     d = V((0, 1, 0))
     t = [7.]
     for w in (13.5, 11.5, 10.5, 10):
@@ -1507,7 +1507,7 @@ def scatter(st, clock=lambda f: f):
     """Every part hangs in the air around the shell, then flies home in reverse order of service. clock maps the frames of the shot onto that flight."""
     hold = 7
     ids = [p['id'] for p in st.parts]
-    order = sorted(ids, key=lambda i: (i.startswith('cap_'), -PARTS[i]['o']))                # the wheel caps go on last of all
+    order = sorted(ids, key=lambda i: (i.startswith('cap_'), -PARTS[i]['o']))                # the wheel covers go on last of all
     n = len(order)
     land = lambda f: ring(f, 60, -.016, 11, 6)                                               # the body drops onto its springs when the last panel closes
     still = ('tire_', 'wheel_', 'lugs_', 'hub_', 'rotor_', 'drum_', 'caliper_', 'pads_', 'shoes_', 'dust_', 'knuckle_', 'cap_')

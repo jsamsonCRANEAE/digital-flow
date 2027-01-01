@@ -18,11 +18,11 @@ Upload the start and end frame, paste the prompt, then run a cheap draft before 
 
 ### 1. Apart
 
-> Locked-off workshop shot. The red and tan minivan separates into its real parts, which glide straight outward along clean lines and stop, floating. Rigid metal and plastic. No part bends, melts, splits or appears from nowhere. Dust drifts through soft ceiling light. Very slow drift to the left. Photorealistic, 35 mm lens, natural contrast.
+> Locked-off workshop shot. The red minivan with gray lower panels separates into its real parts, which glide straight outward along clean lines and stop, floating. Rigid metal and plastic. No part bends, melts, splits or appears from nowhere. Dust drifts through soft ceiling light. Very slow drift to the left. Photorealistic, 35 mm lens, natural contrast.
 
 ### 2. Up
 
-> A red and tan minivan rises smoothly and vertically on a blue two-post lift. The posts and arms stay fixed to the floor. The wheels hang slightly as the weight comes off. The van settles with one small bounce. Fixed camera. Photorealistic workshop, soft overhead light.
+> A red minivan with gray lower panels rises smoothly and vertically on a blue two-post lift. The posts and arms stay fixed to the floor. The wheels hang slightly as the weight comes off. The van settles with one small bounce. Fixed camera. Photorealistic workshop, soft overhead light.
 
 ### 3. Hood
 
@@ -30,11 +30,11 @@ Upload the start and end frame, paste the prompt, then run a cheap draft before 
 
 ### 4. Evening
 
-> A red and tan minivan parked in a quiet workshop at dusk. Rain runs down the high windows. The ceiling lights flicker on one row at a time and slide as reflections across the hood. The van does not move. Slow push in. Photorealistic, calm.
+> A red minivan with gray lower panels parked in a quiet workshop at dusk. Rain runs down the high windows. The ceiling lights flicker on one row at a time and slide as reflections across the hood. The van does not move. Slow push in. Photorealistic, calm.
 
 ### 5. Morning
 
-> A red and tan minivan with its doors, hood and hatch open in a bright workshop. Morning sun moves slowly across the floor. Camera arcs gently to the right. Nothing on the van moves. Photorealistic.
+> A red minivan with gray lower panels with its doors, hood and hatch open in a bright workshop. Morning sun moves slowly across the floor. Camera arcs gently to the right. Nothing on the van moves. Photorealistic.
 
 **Negative prompt for all five:** extra wheels, extra doors, changed grille, changed badge, melted metal, bent panels, text, watermark, people, warped lift posts, flicker, cartoon
 

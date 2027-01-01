@@ -201,12 +201,12 @@ export const BODY = [
     note: 'The times are typical for front airbags, not measured on this van. Bags are drawn as plain shapes.'
   },
   {
-    for: ['headlight', 'turn_signal', 'fog', 'taillight', 'hatch_lamp', 'license_lamp', 'stoplight', 'dome', 'door_lamp'], name: 'Lamps', dir: s => /^(tail|hatch|lic|stop)/.test(s.id) ? [1, -.55, .35] : /^(dome|door)/.test(s.id) ? [.7, -.8, .5] : [-1, -.6, .35], room: 1.05,
+    for: ['headlight', 'turn_signal', 'taillight', 'hatch_lamp', 'license_lamp', 'stoplight', 'dome', 'door_lamp'], name: 'Lamps', dir: s => /^(tail|hatch|lic|stop)/.test(s.id) ? [1, -.55, .35] : /^(dome|door)/.test(s.id) ? [.7, -.8, .5] : [-1, -.6, .35], room: 1.05,
     about: 'Every lamp is a bulb, a mirror that aims it and a lens that colors it. The stalk, the pedal and the gear lever switch them.',
-    solid: ['headlight_r', 'headlight_l', 'turn_signal_r', 'turn_signal_l', 'fog_r', 'fog_l', 'taillight_r', 'taillight_l', 'hatch_lamp_r', 'hatch_lamp_l', 'license_lamp', 'stoplight', 'dome', 'door_lamp_r', 'door_lamp_l'],
+    solid: ['headlight_r', 'headlight_l', 'turn_signal_r', 'turn_signal_l', 'taillight_r', 'taillight_l', 'hatch_lamp_r', 'hatch_lamp_l', 'license_lamp', 'stoplight', 'dome', 'door_lamp_r', 'door_lamp_l'],
     ghost: ['hood', 'side_r', 'side_l', 'fender_r', 'fender_l', 'bumper_f', 'bumper_r', 'hatch', 'door_f_r', 'door_f_l', 'door_s_r', 'door_s_l', 'roof', 'windshield'],
-    inputs: [{ k: 'main', type: 'pick', name: 'Light switch', of: [[0, 'Off'], [1, 'Parking'], [2, 'Low beam'], [3, 'High beam']], v: 2 }, { k: 'turn', type: 'pick', name: 'Turn signal', of: [[0, 'Off'], [-1, 'Left'], [1, 'Right'], [2, 'Hazard']] }, { k: 'fog', type: 'switch', name: 'Fog lights' }, { k: 'brake', type: 'switch', name: 'Brake pedal' }, { k: 'rev', type: 'switch', name: 'Reverse gear' }, { k: 'door', type: 'switch', name: 'A door is open' }],
-    init(r, s) { for (const [i, y] of [[0, 1], [1, -1]]) { s['b' + i] = r.beam('low' + i, [-.80, y * .64, .738], [-1, 0, -.06], 2.6, .55, '#fff1cf'); s['f' + i] = r.beam('fog' + i, [-.90, y * .672, .361], [-1, 0, -.05], 1.3, .5, '#fff1cf'); s['r' + i] = r.beam('rev' + i, [3.86, y * .53, .945], [1, 0, -.12], 1.2, .4, '#ffffff'); } },
+    inputs: [{ k: 'main', type: 'pick', name: 'Light switch', of: [[0, 'Off'], [1, 'Parking'], [2, 'Low beam'], [3, 'High beam']], v: 2 }, { k: 'turn', type: 'pick', name: 'Turn signal', of: [[0, 'Off'], [-1, 'Left'], [1, 'Right'], [2, 'Hazard']] }, { k: 'brake', type: 'switch', name: 'Brake pedal' }, { k: 'rev', type: 'switch', name: 'Reverse gear' }, { k: 'door', type: 'switch', name: 'A door is open' }],
+    init(r, s) { for (const [i, y] of [[0, 1], [1, -1]]) { s['b' + i] = r.beam('low' + i, [-.80, y * .64, .738], [-1, 0, -.06], 2.6, .55, '#fff1cf'); s['r' + i] = r.beam('rev' + i, [3.86, y * .53, .945], [1, 0, -.12], 1.2, .4, '#ffffff'); } },
     live: s => !!s.turn,
     pose(r, s) {
       const blink = (s.t % .7) < .36, g = (id, c, k) => r.glow(r.p(id), c, k), tail = s.main ? .28 : 0, stop = s.brake ? 1.1 : 0;
@@ -214,26 +214,24 @@ export const BODY = [
         const w = blink && (s.turn === 2 || s.turn === y);
         g('headlight_' + q, '#fff0cc', s.main === 3 ? 1.5 : s.main === 2 ? .9 : 0);
         g('turn_signal_' + q, '#ff8a00', w ? 1.2 : s.main ? .22 : 0);
-        g('fog_' + q, '#fff0cc', s.fog && s.main ? .9 : 0);
         g('taillight_' + q, '#ff1a10', w ? 1.3 : Math.max(tail, stop));
         g('hatch_lamp_' + q, s.rev ? '#ff8a80' : '#ff1a10', Math.max(tail, stop, s.rev ? .5 : 0));
         g('door_lamp_' + q, '#fff0cc', s.door ? 1 : 0);
         const i = y > 0 ? 0 : 1;
         s['b' + i].o.material.opacity = s.main === 3 ? .20 : s.main === 2 ? .11 : 0;
-        s['f' + i].o.material.opacity = s.fog && s.main ? .10 : 0;
         s['r' + i].o.material.opacity = s.rev ? .12 : 0;
       }
       g('stoplight', '#ff1a10', stop); g('license_lamp', '#fff0cc', s.main ? .5 : 0); g('dome', '#fff0cc', s.door ? .8 : 0);
       if (s.main === 3) for (const i of [0, 1]) s['b' + i].turn([-.80, 0, .738], RIGHT, .05);
     },
     changed(s, k) { s.last = k; },
-    tell: s => s.last === 'brake' && s.brake ? 'The pedal lets go of a small switch. Both rear lamps, the pair on the hatch and the high lamp come on, even without the key.' : s.last === 'rev' && s.rev ? 'The gear lever’s switch lights the white window low in the hatch lamps.' : s.turn === 2 ? 'Hazard: a relay clicks all four corners on and off together.' : s.turn ? 'A relay clicks the lamps of one side on and off. If it clicks twice as fast, one bulb is out.' : s.last === 'door' && s.door ? 'A switch in the door frame lights the cabin and the ground.' : s.fog && !s.main ? 'Fog lights only come on with the other lights.' : ['All off.', 'Parking lights: small bulbs in front, tail and plate lamps behind.', 'Low beam reaches the road ahead and drops off to the left, out of oncoming eyes.', 'High beam uses the second wire in the same bulb and throws the light far and level.'][s.main],
+    tell: s => s.last === 'brake' && s.brake ? 'The pedal lets go of a small switch. Both rear lamps, the pair on the hatch and the high lamp come on, even without the key.' : s.last === 'rev' && s.rev ? 'The gear lever’s switch lights the white window low in the hatch lamps.' : s.turn === 2 ? 'Hazard: a relay clicks all four corners on and off together.' : s.turn ? 'A relay clicks the lamps of one side on and off. If it clicks twice as fast, one bulb is out.' : s.last === 'door' && s.door ? 'A switch in the door frame lights the cabin and the ground.' : ['All off.', 'Parking lights: small bulbs in front, tail and plate lamps behind.', 'Low beam reaches the road ahead and drops off to the left, out of oncoming eyes.', 'High beam uses the second wire in the same bulb and throws the light far and level.'][s.main],
     note: 'Which lamps come on together follows the owner’s manual and US practice. The front turn signal also serves as parking light and side marker.'
   },
   {
-    for: ['speaker_f', 'speaker_r', 'radio'], name: 'Sound', dir: s => [-.3, -s.side, .3],
-    about: 'The radio sends a changing current through a coil on the cone. The magnet pushes that coil in and out, and the cone pushes the air.',
-    split: s => s.id.startsWith('speaker_r') ? ['speaker_r'] : ['speaker_f'], solid: s => s.id === 'radio' ? ['radio'] : [], ghost: s => s.id.startsWith('speaker_r') ? ['quarter_trim'] : ['door_f'],
+    for: ['speaker_f', 'speaker_r', 'radio', 'antenna'], name: 'Sound', dir: s => [-.3, -s.side, .3],
+    role: { antenna: 'feels the radio waves as a voltage of a few millionths of a volt. The radio picks one station out of them and makes it strong.' }, about: 'The radio sends a changing current through a coil on the cone. The magnet pushes that coil in and out, and the cone pushes the air.',
+    split: s => s.id.startsWith('speaker_r') ? ['speaker_r'] : ['speaker_f'], solid: s => s.id === 'radio' ? ['radio'] : s.id === 'antenna' ? ['antenna', 'radio'] : [], ghost: s => s.id.startsWith('speaker_r') ? ['quarter_trim'] : ['door_f'],
     inputs: [{ k: 'hz', type: 'range', name: 'Tone', min: 30, max: 400, v: 60, step: 1, say: v => `${Math.round(v)} Hz` }, { k: 'vol', type: 'range', name: 'Volume', min: 0, max: 1, v: .6, say: v => `${Math.round(v * 100)}%` }, { k: 'hear', type: 'switch', name: 'Let me hear it' }],
     live: s => s.vol > 0,
     init(r, s) { s.sp = s.two(s.id.startsWith('speaker_r') ? 'speaker_r' : 'speaker_f'); const c = r.box(s.sp).c; s.wave = [0, 1, 2].map(i => r.extra('wave' + i, () => r.torus([0, 0, 0], 1, .012))); s.c = c; },
@@ -293,7 +291,7 @@ export const BODY = [
     tell: s => s.id === 'glovebox' ? 'Turn the lock, pull the catch, and the bin swings down with the door.' : DRAWER(s) ? s.id === 'ashtray' ? 'It slides out like a small drawer. Lift it over the stop to empty it.' : 'The box at the bottom pulls out by its notch.' : s.cap > .5 ? 'Off. If it hisses, wait until it stops: that is vapor pressure from the tank.' : s.cap > .01 ? 'A short turn is enough. When you close it, turn until it clicks, or the check engine light may come on.' : s.v > .5 ? 'A lever by the driver’s seat releases the door. A spring pushes it out a little.' : 'Flush with the side.'
   },
   {
-    for: ['bumper_f', 'bumper_f_bar', 'rails', 'body_shell', 'floor', 'rockers', 'firewall', 'apron', 'rad_support', 'roof', 'wheelhouses', 'bumper_r_bar', 'fender', 'grille'], name: 'Where the force goes', dir: [-.75, -1, .55],
+    for: ['bumper_f', 'bumper_f_bar', 'rails', 'body_shell', 'floor', 'rockers', 'firewall', 'apron', 'rad_support', 'roof', 'wheelhouses', 'bumper_r_bar', 'fender', 'grille', 'fog_cover'], name: 'Where the force goes', dir: [-.75, -1, .55],
     about: 'This van has no separate frame. The whole body carries every load, and in a crash the front folds up so that the cabin does not have to.',
     role: { bumper_f: 'is only a skin. It springs back after a slow bump.', bumper_f_bar: 'is the first to push back and hands the force to both rails.', rails: 'fold like an accordion. That uses up the energy.', rockers: 'carry the force along below the doors.', floor: 'ties the two sides together.', firewall: 'spreads the force and keeps the engine out.', roof: 'carries part of the force above the doors.', apron: 'is the upper way for the force, over the wheel.', body_shell: 'its pillars pass the force up to the roof and down to the sill.', bumper_r_bar: 'does the same job for a crash from behind.', fender: 'only a skin. It is bolted on and carries nothing.', grille: 'only a skin. It carries nothing.', wheelhouses: 'take the push of the rear shocks.', rad_support: 'ties the two rails together at the front.' },
     solid: ['bumper_f_bar', 'rails', 'rockers', 'bumper_r_bar'], glass: ['floor', 'firewall', 'apron_r', 'apron_l', 'rad_support', 'body_shell', 'wheelhouses'], ghost: ['bumper_f', 'grille', 'fender_r', 'fender_l', 'roof', 'subframe', 'side_r', 'side_l', 'bumper_r'],

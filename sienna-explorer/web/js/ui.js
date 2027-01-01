@@ -45,7 +45,7 @@ const torque = (shop, id) => {
 };
 const mm = v => Math.round(v * 1000).toLocaleString('en-US');
 const KEY = 'sienna-measurements';
-const PAINTS = [['Red over tan, as in your photo', [.220, .0085, .0022], .35, 1], ['Red', [.220, .0085, .0022], .35, 0], ['White', [.72, .72, .70], 0, 0], ['Silver', [.46, .47, .48], .75, 0], ['Dark blue', [.018, .045, .12], .45, 0], ['Dark green', [.018, .075, .045], .4, 0]];
+const PAINTS = [['Red, as in your photo', [.220, .0085, .0022], .35], ['White', [.72, .72, .70], 0], ['Silver', [.46, .47, .48], .75], ['Dark blue', [.018, .045, .12], .45], ['Dark green', [.018, .075, .045], .4]];
 const SOURCES = [['Length, width, height, wheelbase', 'https://www.truedelta.com/Toyota-Sienna/specs-275-2003', 'TrueDelta'], ['Track widths, ground clearance', 'https://www.thecarconnection.com/specifications/toyota_sienna_2003', 'The Car Connection'], ['Engine bore, stroke, layout', 'https://en.wikipedia.org/wiki/Toyota_MZ_engine', 'Wikipedia, Toyota MZ engine'], ['Wheel nut torque, center caps, fluids', 'https://assets.sia.toyota.com/publications/en/om-s/OM45410U/pdf/OM45410U.pdf', '2003 Sienna owner’s manual'], ['Engine sizes, bolt counts and torques', 'https://gitlab.com/ToyotaManuals/camryjun2004', 'Toyota RM917E and RM915E, copies on GitLab'], ['Wheel bolt circle', 'https://wheel-sizes.com/bolt-pattern/toyota/sienna/2003/', 'Wheel-Sizes'], ['Radiator size', 'https://www.mishimoto.com/2001-2003-toyota-sienna-replacement-radiator.html', 'Mishimoto'], ['Fuse box positions', 'https://www.autogenius.info/toyota-sienna-first-generation-mk1-xl10-2001-2003-fuse-box-diagram/', 'AutoGenius']];
 
 export class UI {
@@ -473,7 +473,7 @@ export class UI {
       h('div', { class: 'slide' }, h('label', { for: 'wear' }, 'Age', h('output', { id: 'wearo' }, this.wearText())),
         h('input', { type: 'range', id: 'wear', min: '0', max: '1', step: '0.01', value: String(this.app.wear), style: `--v:${this.app.wear * 100}%`, oninput: e => { this.app.setWear(+e.target.value); e.target.style.setProperty('--v', e.target.value * 100 + '%'); $('#wearo').textContent = this.wearText(); } }),
         h('p', { class: 'sub' }, 'Dirt, fade and rust are painted by a formula, not copied from your van.')),
-      !lab.on && h('div', {}, h('h3', {}, 'Paint'), h('div', { class: 'sw' }, PAINTS.map(([n, c, m, two], i) => h('button', { type: 'button', 'aria-label': n, title: n, 'aria-pressed': String(this.app.paint === i), style: `background:${two ? `linear-gradient(${css(c)} 0 62%,#b3a78c 62%)` : css(c)}`, onclick: () => { this.app.paint = i; van.paint(c, m, two); this.draw(); } }))))
+      !lab.on && h('div', {}, h('h3', {}, 'Paint'), h('div', { class: 'sw' }, PAINTS.map(([n, c, m], i) => h('button', { type: 'button', 'aria-label': n, title: n, 'aria-pressed': String(this.app.paint === i), style: `background:linear-gradient(${css(c)} 0 62%,#59626b 62%)`, onclick: () => { this.app.paint = i; van.paint(c, m); this.draw(); } }))))
     ];
   }
   wearText() { const y = Math.round(this.app.wear * 23); return y ? `${y} year${y > 1 ? 's' : ''} of hard use` : 'Clean, lightly used'; }

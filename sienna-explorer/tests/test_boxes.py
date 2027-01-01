@@ -8,7 +8,7 @@ os.chdir(R); sys.path.insert(0, 'blender')
 many = 'ours is several of Toyota’s pieces, the box holds one'
 soft = 'bends or folds into its box'
 WHY = {**dict.fromkeys('''shoes_rr shoes_rl valves_f valves_r cams_f cams_r cam_valves injectors planetary thermostat plenum water_outlet throttle_body fuel_rail fuel_lines af_sensors brake_lines bracket_alt cluster control_rod
-           cruise_actuator differential dipstick fog_l fog_r hatch_struts hood_hinges horns hvac intake_flap intake_hose master_cyl mount_front mount_strut_r mount_strut_l parking_cable ps_pump seat_belts throttle_cables visors
+           cruise_actuator differential dipstick antenna fog_cover_l fog_cover_r hatch_struts hood_hinges horns hvac intake_flap intake_hose master_cyl mount_front mount_strut_r mount_strut_l parking_cable ps_pump seat_belts throttle_cables visors
            washer_nozzles wipers crank_sprocket trans_pump tensioner rear_wiper ac_receiver'''.split(), many),
        **dict.fromkeys('ac_lines belt_alt belt_ps timing_belt bumper_f liner_f_l liner_f_r hose_lower ps_hoses'.split(), soft),
        'timing_cover_u': 'the box must be wrong: the cover spans both camshaft pulleys', 'cam_pulley_f': 'the box must be wrong: a round pulley of 5.1 in, 4.5 in wide', 'cam_pulley_r': 'the same',

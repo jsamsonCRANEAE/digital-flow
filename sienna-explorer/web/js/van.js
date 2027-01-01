@@ -377,12 +377,11 @@ export class Van {
     this.dirty = true;
   }
 
-  paint(rgb, metal, twoTone = 1) {
-    const M = this.mats, t = this.data.materials.tan;
+  // bumpers and side panels are gray through and through on a CE, whatever the color of the van
+  paint(rgb, metal) {
+    const M = this.mats;
     M.paint.color.setRGB(...rgb);
     M.paint.metalness = metal;
-    M.tan.color.setRGB(...(twoTone ? t.c : rgb));
-    M.tan.metalness = twoTone ? t.m : metal;
     M.paint_in.color.setRGB(...rgb.map(c => c * .7));
     M.primer.color.setRGB(...rgb.map(c => c * .77));
     this.look();

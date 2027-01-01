@@ -4,12 +4,15 @@ from cast import *
 from hardware import *
 from gearbox import DX, DY, DZ, FMC, LEG, LMC, RMY, SINK, SLIP, d0
 from engine_van import outlet, port as eport
+import skin                                    # mesh_parts.py takes the light directions of the wheel covers from their formula with it
+import wheels as WL
+from wheels import OFF, RD, RG, RW, SEAT
 from front import AF, AR, FB, RB_, REY, REZ, T0, TOWER as tower
 
 TRF, TRR, WB = 1.565 / 2, 1.610 / 2, 2.900    # published track widths and wheelbase
 RT = (.70 * .205 * 2 + 15 * .0254) / 2        # 205/70R15 -> 334 mm radius
 WZ = RT
-OFF = .0380                                   # wheel offset: from the middle of the rim out to its bolting face. Worked out from the lengths of Toyota's drive shafts (ACRM033V2 30-2) between this gearbox and this track; agrees with shop tables of 34 to 42 mm, not published by Toyota
+assert OFF == .0380                            # wheel offset: from the middle of the rim out to its bolting face. Worked out from the lengths of Toyota's drive shafts (ACRM033V2 30-2) between this gearbox and this track; agrees with shop tables of 34 to 42 mm, not published by Toyota
 HO = OFF - .0165                              # hubs and brakes are drawn round their own middle, 16.5 mm behind the bolting face
 TH, THR = TRF + HO, TRR + HO                  # that middle, front and rear
 both = lambda m: U(m, mirror(m))
@@ -45,7 +48,6 @@ def ruff(p0, p1, r0, r1, folds, n=18, depth=.28):
 # ---- wheel and tire (axis = +Y outboard, centred at origin) -----------------------------------------------------
 hw = .1025
 # Rim 15 x 6.5 JJ (Toyota 42611-08010, 42611-AE010): 165.1 mm between the flanges, 380.2 mm across the bead seats (Petlas tire guide), flanges 17.3 mm high (Tire Rack, bead seat contours), seats falling 5 degrees inward
-RW, RD, RG = .1651 / 2, .3802 / 2, .0173
 # the tire's bead from its toe, over the seat, up the flange and out over its lip, .4 mm clear of the metal
 BEAD = [(RD - .0011, RW - .0170), (RD - .0001, RW - .0040), (RD + .0016, RW - .0013), (RD + .0046, RW - .0004), (RD + .0125, RW - .0002), (RD + .0152, RW + .0010), (RD + .0170, RW + .0034), (RD + .0178, RW + .0070)]
 prof = [(q, -y) for q, y in BEAD] + [(.2150, -.0935), (.225, -.099), (.262, -hw), (.300, -.097), (.322, -.084), (RT - .002, -.070), (RT, -.045)]
@@ -82,28 +84,12 @@ def raised(s, a, r0=.2424, h=.0145):
 
 
 mark = U([raised(s, a + b) for a in (0, 180) for s, b in (('205/70R15', 0),)])
-LIP = [(RD - .0015, RW - .0165), (RD - .0005, RW - .0040), (RD + .0012, RW - .0009), (RD + .0045, RW), (RD + .0122, RW + .0002), (RD + .0148, RW + .0013), (RD + .0166, RW + .0037), (RD + RG, RW + .0070), (RD + .0169, RW + .0102), (RD + .0150, RW + .0115), (RD + .0130, RW + .0104), (RD + .0090, RW + .0062), (.1880, RW + .0050), (.1795, .0750)]      # seat, flange with its rolled lip, and back underneath
-rim_o = [(.1720, .0300), (.1868, .0580), *LIP, (.1768, .0600), (.1650, .0340)]
-rim_i = [(.1720, -.0400), (.1868, -.0550), *[(q, -y) for q, y in LIP], (.1768, -.0610), (.1650, -.0450)]
-rim = rev(rim_o + rim_i[::-1], d=(0, 1, 0), n=72)
-face = rev([(.0755, .0790), (.100, .0785), (.150, .0755), (.180, .0715), (.1855, .0735), (.1855, .0610), (.180, .0590), (.150, .0630), (.100, .0660), (.0755, .0640)], d=(0, 1, 0), n=84)
-polar = lambda r, deg: (r * math.sin(math.radians(deg)), r * math.cos(math.radians(deg)))
-# one vent, read off the photo: inner tip, leading outer corner, then a tail that sweeps along the rim
-vp = [polar(.128, -31), polar(.150, -27), polar(.177, -19), polar(.1815, -12), polar(.1815, 0), polar(.179, 11), polar(.166, 3), polar(.151, -8), polar(.138, -20)]
-vent = off(off(CS([vp[::-1]]), -.004), .004)
-vent = vent if vent.area() > 0 else off(off(CS([vp]), -.004), .004)
-N_VENT = 6
-vents = U([place(ext(vent, -.1, .2, 'xz'), R=rot('y', 360 / N_VENT * i)) for i in range(N_VENT)])
+# steel wheel and full cover of the CE: wheels.py. The nuts seat on its thin disc and show through the holes of the cover
 lug_a = [math.radians(72 * i + 36) for i in range(5)]
-# The nuts sit in a bowl under a snap-on cap, as drawn on pages 262 and 267 of the 2003 owner's manual.
-PCD, SEAT = .1143 / 2, OFF + .0135             # published 5 x 114.3 mm bolt circle; how far out the nuts seat
+PCD = .1143 / 2                                # published 5 x 114.3 mm bolt circle
 lugs = [(PCD * math.sin(a), PCD * math.cos(a)) for a in lug_a]
-hubm = rev([(.0302, OFF), (.0840, OFF), (.0840, .0700), (.0800, .0800), (.0745, .0790), (.0745, .0755), (.0725, .0755), (.0725, SEAT + .0030), (.0695, SEAT), (.0400, SEAT), (.0370, SEAT + .0030), (.0302, SEAT + .0030)], d=(0, 1, 0), n=96)
-hubm -= U([U(cyl((x, OFF - .0065, z), (x, SEAT + .0100, z), .0072, n=24), cyl((x, SEAT - .0086, z), (x, SEAT + .0001, z), .0084, .0126, 28)) for x, z in lugs])
-wheel = U(rim, face - vents, hubm)
 # closed-end nut, 21 mm across the flats, on a cone seat; same shape as fx_lug in tools.py
-nuts = U([U(cyl((x, SEAT - .0084, z), (x, SEAT + .0042, z), .0084, .0122, 28), cyl((x, SEAT + .0021, z), (x, SEAT + .0200, z), .01212, n=6), ball((x, SEAT + .0179, z), .0097, 16)) for x, z in lugs])
-cap = rev([(r, y + .0200) for r, y in [(0, .0668), (.026, .0662), (.050, .0648), (.066, .0626), (.0722, .0606), (.0738, .0590), (.0738, .0562), (.0720, .0562), (.0720, .0470), (.0706, .0470), (.0704, .0580), (.0650, .0606), (.050, .0628), (0, .0646)]], d=(0, 1, 0), n=96)
+nuts = U([U(cyl((x, SEAT - .0062, z), (x, SEAT + .0042, z), .0091, .0122, 28), cyl((x, SEAT + .0021, z), (x, SEAT + .0200, z), .01212, n=6), ball((x, SEAT + .0179, z), .0097, 16)) for x, z in lugs])
 TOP, X_HOLE = [0, 144], .0595                  # two threaded holes between the studs, to push a stuck rotor or drum off its hub
 ring_at = lambda r, degs: [(r * math.sin(math.radians(a)), r * math.cos(math.radians(a))) for a in degs]
 holes = U([cyl((x, -.02, z), (x, .04, z), .0066, n=14) for x, z in lugs])                    # the wheel studs pass through rotor and drum
@@ -250,8 +236,10 @@ for c, (x, y, s) in CORNERS.items():
     fr = c[0] == 'f'
     o = (0, .75 * s if fr else .85 * s, 0)
     P(f'tire_{c}', f'Tire, {cname[c]}', W, [(at(tire), 'rubber'), (at(mark if s > 0 else mark.mirror([1, 0, 0])), 'rubber')], src='pub', ex=(0, 1.30 * s, 0), tag='spin', fn='The only part that touches the road. Drawn to the published 205/70R15 size.', note='The size on the sidewall is published. The ribs are typical, not read from this van.')
-    P(f'cap_{c}', f'Wheel center cap, {cname[c]}', W, [(at(cap), 'machined')], src='der', ex=(0, 1.80 * s, 0), tag='spin', fn='Snaps over the wheel nuts to keep dirt and water off them. It has to come off first.', note='The owner’s manual shows this cap hiding the nuts and being pried off. Its size is worked out from the nut circle, so measure yours.')
-    P(f'wheel_{c}', f'Wheel, {cname[c]}', W, [(at(wheel), 'alu')], src='der', ex=(0, 1.02 * s, 0), tag='spin', fn='15-inch rim with six swept vents.', note='15 × 6.5 JJ, from Toyota’s catalog: 165 mm between the flanges, which stand 17.3 mm above the tire’s seat. Bolt circle published. The bolting face stands 38 mm outside the middle of the rim: worked out from the lengths of Toyota’s drive shafts, and in line with shop tables of 34 to 42 mm. The face is drawn from the owner’s reference photo. The right-hand wheels are assumed to mirror the left.')
+    out_ = (lambda m: at(m)) if s > 0 else (lambda m: at(m.mirror([1, 0, 0])))                # wheels and covers are the same part on both sides: turned round, not mirrored
+    here = lambda f, x=x, y=abs(y), s=s: lambda p: f(np.column_stack([(p[:, 0] - x) * s, p[:, 1] - y, p[:, 2] - WZ]))          # a field of the cover, moved to its corner
+    P(f'cap_{c}', f'Wheel cover, {cname[c]}', W, [(U(out_(WL.cover), out_(WL.tabs), out_(WL.logo)), 'silver'), (out_(WL.ring), 'steel')], true={0: (here(WL.face), 16, [here(f) for f in WL.broad])}, src='pho', ex=(0, 1.80 * s, 0), tag='spin', fn='Plastic cover over the whole steel wheel. It only snaps on, and it comes off before the nuts.', note='The full cover that every 2003 CE left the factory with, Toyota 42621-AE020. Outline and openings are Toyota’s own drawing, checked against four photos of the real cover: about 41 cm across. Its thickness and the wire ring behind it are estimated. If your van has other wheels, tell us.')
+    P(f'wheel_{c}', f'Wheel, {cname[c]}', W, [(out_(WL.steel), 'dark_steel'), (out_(WL.valve), 'rubber')], src='der', ex=(0, 1.02 * s, 0), tag='spin', fn='15-inch steel wheel: a pressed disc welded into a rolled rim.', note='15 × 6.5 JJ, Toyota 42611-08010: 165 mm between the flanges, which stand 17.3 mm above the tire’s seat. Bolt circle published. The disc with its 14 holes follows Toyota’s drawing; its depth and the thickness of the sheet are estimated. The bolting face stands 38 mm outside the middle of the rim: worked out from the lengths of Toyota’s drive shafts, and in line with shop tables of 34 to 42 mm.')
     P(f'lugs_{c}', f'Lug nuts, {cname[c]}', W, [(at(nuts), 'chrome')], src='pub', ex=(0, 1.58 * s, 0), tag='spin', fn='Five nuts clamp the wheel to the hub.', note='Drawn on the published 5 × 114.3 mm bolt circle. The shape of the nut is typical.')
     P(f'hub_{c}', f'Wheel hub and bearing, {cname[c]}', S_, fix(hub_f if fr else hub_r), ex=(0, (.42 if fr else .40) * s, 0), tag='spin', src='pub', fn='Carries the wheel on a sealed bearing.', note=HUB_NOTE[fr], seats=spots([(0, NUT, 0)]) if fr else spots(hub_seats))
     if fr:

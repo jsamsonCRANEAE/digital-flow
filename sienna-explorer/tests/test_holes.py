@@ -8,7 +8,7 @@ sys.path.insert(0, str(ROOT / 'blender'))
 from geo import solid
 
 WANT = {'hood': (0, 'a closed sheet'), 'bumper_f': (6, 'the air intake, parted by five ribs'), 'bumper_r': (0, 'a closed cover'), 'grille': (3, 'two halves of the middle gap and the lower gap; the upper one is open to the hood'),
-        'fender_r': (0, 'a closed sheet'), 'fender_l': (0, 'a closed sheet')}
+        'fender_r': (1, 'the hole of the antenna'), 'fender_l': (0, 'a closed sheet')}
 parts = {p['id']: p for p in pickle.load(open(ROOT / 'blender' / 'cache' / 'body.pkl', 'rb'))}
 bad = []
 for n, (g, why) in WANT.items():

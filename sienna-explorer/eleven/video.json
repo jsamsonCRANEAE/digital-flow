@@ -16,18 +16,18 @@
    "id": "shop_light",
    "title": "Evening light in the shop",
    "end": "kling/frames/still_hero.png",
-   "prompt": "A parked red and tan minivan in a quiet brick workshop. The van and the camera do not move at all. Warm evening light slides slowly across the floor and over the paint, then returns to where it began. Fine dust drifts through the light. Photorealistic, calm, natural contrast."
+   "prompt": "A parked red minivan with gray lower panels in a quiet brick workshop. The van and the camera do not move at all. Warm evening light slides slowly across the floor and over the paint, then returns to where it began. Fine dust drifts through the light. Photorealistic, calm, natural contrast."
   },
   {
    "id": "weather",
    "title": "Rain outside",
    "end": "kling/frames/still_hero.png",
-   "prompt": "A parked red and tan minivan in a quiet brick workshop on a rainy day. The van and the camera do not move at all. Rain runs down the high window and its soft moving shadows ripple over the wall and the hood. Cool grey daylight. Photorealistic, calm, natural contrast."
+   "prompt": "A parked red minivan with gray lower panels in a quiet brick workshop on a rainy day. The van and the camera do not move at all. Rain runs down the high window and its soft moving shadows ripple over the wall and the hood. Cool grey daylight. Photorealistic, calm, natural contrast."
   },
   {
    "id": "driving",
    "title": "Driving out",
-   "prompt": "A red and tan minivan in a brick workshop. Its headlights come on, then it rolls slowly and smoothly straight ahead and leaves the picture on the left. The wheels turn at the speed of the van. The camera is locked off. The van stays rigid and exactly the same shape. Photorealistic, natural contrast.",
+   "prompt": "A red minivan with gray lower panels in a brick workshop. Its headlights come on, then it rolls slowly and smoothly straight ahead and leaves the picture on the left. The wheels turn at the speed of the van. The camera is locked off. The van stays rigid and exactly the same shape. Photorealistic, natural contrast.",
    "care": "No frame of the empty shop exists to end on, so only the first frame can be checked by check_drift.py. Watch the rest at quarter speed."
   }
  ]

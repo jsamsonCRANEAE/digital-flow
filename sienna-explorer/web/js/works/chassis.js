@@ -161,9 +161,9 @@ export const CHASSIS = [
   {
     for: ['tire', 'wheel', 'cap', 'lugs', 'hub', 'jack', 'spare', 'spare_carrier'], name: 'Change a wheel', plain: true, dir: s => [.5, s.side, .3],
     about: 'Five nuts press the wheel on the hub. Tighten them in a star, never round the circle, so the wheel sits flat.',
-    role: { cap: 'comes off first. The nuts are under it.', jack: 'lifts the corner by the edge of the sill.', spare: 'is narrow. Drive no faster than 50 mph with it, says the owner’s manual.', spare_carrier: 'lowers the spare from under the floor.' },
+    role: { cap: 'comes off first. It only snaps on.', jack: 'lifts the corner by the edge of the sill.', spare: 'is narrow. Drive no faster than 50 mph with it, says the owner’s manual.', spare_carrier: 'lowers the spare from under the floor.' },
     split: s => [`lugs_${wheelOf(s.id) ?? 'rr'}`], solid: s => { const c = wheelOf(s.id) ?? 'rr'; return [`tire_${c}`, `wheel_${c}`, `cap_${c}`, `hub_${c}`, c[0] === 'f' ? `rotor_${c}` : `drum_${c}`]; }, ghost: s => { const c = wheelOf(s.id) ?? 'rr'; return c[0] === 'f' ? [`fender_${c[1]}`, `liner_f_${c[1]}`] : [`side_${c[1]}`]; }, room: 1.35,
-    inputs: s => [{ k: 'at', type: 'range', name: 'The job', min: 0, max: 1, auto: .10, step: .005, say: v => v < .08 ? 'On the ground' : v < .16 ? 'Pry off the cap' : v < .3 ? 'Loosen the nuts' : v < .42 ? 'Jack it up' : v < .55 ? 'Nuts off' : v < .7 ? 'Wheel off' : v < .82 ? 'Wheel on' : 'Tighten in a star' }],
+    inputs: s => [{ k: 'at', type: 'range', name: 'The job', min: 0, max: 1, auto: .10, step: .005, say: v => v < .08 ? 'On the ground' : v < .16 ? 'Pry off the cover' : v < .3 ? 'Loosen the nuts' : v < .42 ? 'Jack it up' : v < .55 ? 'Nuts off' : v < .7 ? 'Wheel off' : v < .82 ? 'Wheel on' : 'Tighten in a star' }],
     init(r, s) { const c = s.c = wheelOf(s.id) ?? 'rr', y = s.y = c[1] === 'r' ? 1 : -1, w = s.w = s.J.wheel[c], L = r.find('lugs_' + c, () => true); L.sort((a, b) => Math.atan2(a.c[2] - w[2], a.c[0] - w[0]) - Math.atan2(b.c[2] - w[2], b.c[0] - w[0])); s.nuts = [0, 2, 4, 1, 3].map(i => L[i]); },
     pose(r, s) {
       const v = s.at, c = s.c, y = s.y, u = (a, b) => clamp((v - a) / (b - a)), up = .055 * ease(u(.30, .42)) * (1 - ease(u(.80, .84)));
@@ -175,7 +175,7 @@ export const CHASSIS = [
       for (const id of all) r.p(id).move([0, 0, up]);
       r.p(`lugs_${c}`).move([0, 0, up]);
     },
-    tell: s => s.at < .08 ? 'Flat ground, parking brake on, the other wheels blocked.' : s.at < .16 ? 'The cap only snaps on. Pry it off with the flat end of the wrench.' : s.at < .3 ? 'Half a turn each, while the tire still stands on the ground and cannot spin.' : s.at < .42 ? 'Now lift, until the tire just clears the ground. Never put any part of you under the van.' : s.at < .55 ? 'The nuts come off by hand.' : s.at < .7 ? 'Pull it straight toward you.' : s.at < .82 ? 'Wheel on, nuts on by hand, cone side to the wheel. Then let the van down.' : 'In a star: every nut across from the last one. 104 N·m, that is 77 ft·lbf.',
+    tell: s => s.at < .08 ? 'Flat ground, parking brake on, the other wheels blocked.' : s.at < .16 ? 'The cover only snaps on. Pry it off with the flat end of the wrench. Going back on, its cutout goes over the valve.' : s.at < .3 ? 'Half a turn each, while the tire still stands on the ground and cannot spin.' : s.at < .42 ? 'Now lift, until the tire just clears the ground. Never put any part of you under the van.' : s.at < .55 ? 'The nuts come off by hand.' : s.at < .7 ? 'Pull it straight toward you.' : s.at < .82 ? 'Wheel on, nuts on by hand, cone side to the wheel. Then let the van down.' : 'In a star: every nut across from the last one. 104 N·m, that is 77 ft·lbf.',
     note: 'Torque from the 2003 owner’s manual.'
   },
   {

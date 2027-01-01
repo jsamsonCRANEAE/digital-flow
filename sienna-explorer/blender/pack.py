@@ -16,8 +16,8 @@ CACHE, WEB = ROOT / 'blender' / 'cache', ROOT / 'web' / 'assets'
 TOOL = shlex.split(os.environ.get('GLTF_TRANSFORM', 'npx --yes @gltf-transform/cli@4'))
 
 
-GLOSSY = 'paint', 'tan', 'glass', 'privacy'
-OWN = dict(bumper_f='tan', bumper_r='tan', grille='paint', hood='paint')                                                # these bring exact directions of their own (body.py, true=)
+GLOSSY = 'paint', 'clad', 'glass', 'privacy'
+OWN = dict(bumper_f='clad', bumper_r='clad', grille='paint', hood='paint')                                                # these bring exact directions of their own (body.py, true=)
 
 
 def fine(raw):
