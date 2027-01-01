@@ -4,20 +4,22 @@ extends RefCounted
 var T: Node
 
 func start(n := 1) -> void:
-	T.fresh(); T._hands(); G.cfg.naughty = true; G.naughty.restore({}); await T.crew(n); T.play(); G.main.using_pad = false; await T.sim(0.2)
+	T.fresh(); T._hands(); G.cfg.mischief = true; G.naughty.restore({}); await T.crew(n); T.play(); G.main.using_pad = false; await T.sim(0.2)
 	for i in G.players.size(): var p := G.players[i]; p.position = G.world.at(2.0 + i * 2.0, 12.0); p.mode = "free"
-func end() -> void: G.naughty.restore({}); G.cfg.naughty = true; T.tidy(); T.play(); await T.sim(0.3); T._hands_off()
+func end() -> void: G.naughty.restore({}); G.cfg.mischief = true; T.tidy(); T.play(); await T.sim(0.3); T._hands_off()
 func pal(name_: String) -> Npc: return G.friends.npc(name_)
 ## A real snowball, from two steps away, straight at somebody.
 func bonk(p: Player, k: Node3D) -> void:
-	p.position = G.world.at(k.position.x + 2.0, k.position.z + 0.4); var to := k.position + Vector3.UP * 0.7; var from := p.position + Vector3.UP * 0.9 + (to - p.position).normalized() * 0.6
-	G.balls.spawn(p, from, (to - from).normalized() * 12.0); await T.sim(0.36)
+	var had: int = G.main.stats.hits
+	for again in 4: # they do walk about
+		p.position = G.world.at(k.position.x + 2.0, k.position.z + 0.4); var to := k.position + Vector3.UP * 0.7; var from := p.position + Vector3.UP * 0.9 + (to - p.position).normalized() * 0.6
+		G.balls.spawn(p, from, (to - from).normalized() * 12.0); await T.sim(0.36); if G.main.stats.hits > had: return
 func t_naughty_stars() -> void:
 	await start(); var p := G.player; var q := G.naughty; var n := pal("Pip"); T.ok(q.stars(p) == 0, "nobody starts with a star"); var l := [0]
 	for i in 9: n.mode = "free"; n.stun = 0.0; await bonk(p, n); l.append(q.stars(p)); if q.stars(p) == 1: T.ok("cheeky" in G.ui.toast_l.text and "Pip" in G.ui.toast_l.text, "you are told (%s)" % G.ui.toast_l.text.replace("\n", " "))
 	T.ok(l.slice(0, 9) == [0, 1, 2, 2, 3, 3, 4, 4, 4], "one, two, three, four (%s)" % str(l)); T.ok(l[9] == 5 or q.on(), "and five"); await T.sim(0.1); T.ok(q.on() and q.who == p, "then they come"); await end()
 	# what does not count
-	await start(); n = pal("Bram"); G.cfg.naughty = false; await bonk(G.player, n); T.ok(G.naughty.stars(G.player) == 0, "switched off, nobody counts"); G.cfg.naughty = true; G.main._guide = 1; G.naughty.hit(G.player, n); T.ok(G.naughty.stars(G.player) == 0, "nor in the first lesson"); G.main._guide = 0
+	await start(); n = pal("Bram"); G.cfg.mischief = false; await bonk(G.player, n); T.ok(G.naughty.stars(G.player) == 0, "switched off, nobody counts"); G.cfg.mischief = true; G.main._guide = 1; G.naughty.hit(G.player, n); T.ok(G.naughty.stars(G.player) == 0, "nor in the first lesson"); G.main._guide = 0
 	# it fades
 	for i in 2: await bonk(G.player, n)
 	T.ok(G.naughty.stars(G.player) == 2, "two stars"); n.position = G.world.at(-30, 20); G.player.position = G.world.at(10, 14); for x: Npc in G.main.npcs: x.rascal = 0.0
@@ -77,7 +79,7 @@ func t_naughty_stop() -> void: # whatever gets in between, nothing is left lying
 
 # ---------------------------------------------------------------- pictures
 func storm_to(secs: float, tod := 0.14, n := 1) -> void:
-	T.fresh(); G.cfg.naughty = true; G.naughty.restore({}); if n > 1: await T.crew(n)
+	T.fresh(); G.cfg.mischief = true; G.naughty.restore({}); if n > 1: await T.crew(n)
 	T.play(); G.world.set_time(tod); var p := G.players[n - 1]; for i in G.players.size(): G.players[i].position = G.world.at(3.0 - i * 2.6, 13.0 + i * 0.8); G.players[i].cam_yaw = 0.25
 	p.cam_pitch = -0.20; await T.sim(0.3); G.naughty.book(p).by = {"Pip": 9}; G.naughty._rate(p); await T.sim(secs); G.ui.list_open = false; G.ui.refresh_list(); await T.frames(5)
 func s_naughty_ring() -> void: await storm_to(8.2)

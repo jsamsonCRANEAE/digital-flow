@@ -34,7 +34,7 @@ func _mine(k: Node3D) -> Dictionary:
 	for m in _leaving: if m.k == k: return m
 	return {}
 ## Only what you do on purpose, to somebody who is not in the middle of a fight, a visit or an evening by the fire.
-func counts(p: Player) -> bool: return G.cfg.naughty and G.main.state == "play" and G.main._guide != 1 and G.fight.state == "off" and not p.in_fight and G.visit.act == "" and not G.friends.eve.on() and not busy(p)
+func counts(p: Player) -> bool: return G.cfg.mischief and G.main.state == "play" and G.main._guide != 1 and G.fight.state == "off" and not p.in_fight and G.visit.act == "" and not G.friends.eve.on() and not busy(p)
 func hit(p: Player, k: Node3D) -> void:
 	if not counts(p): return
 	var q := book(p); if _t - q.last < 0.30: return      # three at once were one idea
