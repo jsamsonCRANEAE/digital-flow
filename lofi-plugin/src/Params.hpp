@@ -17,14 +17,16 @@ enum ParamId : uint32_t {
     pTouch, pDouble, pWhammy, pEcho, pEchoTime, pEchoRepeats, pEchoSync,   // saved with presets, see kPlay
     pTunerOn, pTunerHz,                     // tuner switch, and the pitch it hears (output)
     pBurst, pGhost, pGlue, pSwell, pDrift,   // saved with presets, see kPedal
+    pGrains, pGrainSize, pGrainRate, pGrainPitch, pGrainScatter, pGrainReverse,   // saved with presets, see kGrain
+    pGrainFreeze,                           // played, not saved with presets
     kParamCount
 };
 constexpr uint32_t kGuitarSlots = 8;
-constexpr uint32_t kPlay = pTouch, kPlayCount = 7, kPedal = pBurst, kPedalCount = 5;
+constexpr uint32_t kPlay = pTouch, kPlayCount = 7, kPedal = pBurst, kPedalCount = 5, kGrain = pGrains, kGrainCount = 6;
 constexpr bool isOutput(uint32_t i) { return (i >= pMeterIn && i <= pMeterGr) || (i >= pHeard0 && i <= pLearned) || i == pTunerHz; }
 constexpr uint32_t kPresetParams = pBypass;    // presets store everything before the bypass switch
 
-enum class Kind { Toggle, Percent, Hertz, Semis, Db, Mode, Meter, Voice, Guitar, Time };
+enum class Kind { Toggle, Percent, Hertz, Semis, Db, Mode, Meter, Voice, Guitar, Time, GrainMs, GrainRate };
 
 struct ParamDef { const char* id; const char* name; Kind kind; float min, max, def; };
 
@@ -90,15 +92,24 @@ constexpr ParamDef kParams[kParamCount] = {
     {"glue", "Glue", Kind::Percent, 0, 100, 0},
     {"swell", "Swell", Kind::Toggle, 0, 1, 0},
     {"vibrato", "Drift", Kind::Toggle, 0, 1, 0},
+    {"grains", "Grains", Kind::Percent, 0, 100, 0},
+    {"grainSize", "Grain Size", Kind::GrainMs, 0, 100, 45},
+    {"grainRate", "Grain Density", Kind::GrainRate, 0, 100, 55},
+    {"grainPitch", "Grain Pitch", Kind::Semis, -12, 12, 0},
+    {"grainScatter", "Grain Scatter", Kind::Percent, 0, 100, 35},
+    {"grainReverse", "Grain Reverse", Kind::Percent, 0, 100, 0},
+    {"grainFreeze", "Grain Freeze", Kind::Toggle, 0, 1, 0},
 };
 
-struct Preset { const char* name; int voice; float v[kPresetParams]; float play[kPlayCount] = {50, 50, 0, 0, 62.5f, 35, 1}; float pedal[kPedalCount] = {}; };
+struct Preset { const char* name; int voice; float v[kPresetParams]; float play[kPlayCount] = {50, 50, 0, 0, 62.5f, 35, 1}; float pedal[kPedalCount] = {}; float grain[kGrainCount] = {0, 45, 55, 0, 35, 0}; };
 
 // Echo Time: note lengths when synced to the song, milliseconds when not.
 struct EchoStep { const char* name; float beats; };
 constexpr EchoStep kEchoSteps[] = {{"1/16", 0.25f}, {"1/8 T", 1 / 3.f}, {"1/16 D", 0.375f}, {"1/8", 0.5f}, {"1/4 T", 2 / 3.f}, {"1/8 D", 0.75f}, {"1/4", 1}, {"1/4 D", 1.5f}, {"1/2", 2}};
 constexpr int kEchoStepCount = sizeof(kEchoSteps) / sizeof(kEchoSteps[0]);
 inline int echoStep(float v) { return std::max(0, std::min(kEchoStepCount - 1, int(v * 0.01f * float(kEchoStepCount - 1) + 0.5f))); }
+inline float grainMs(float v) { return 20.f * std::pow(30.f, v * 0.01f); }      // 20 to 600 ms
+inline float grainRate(float v) { return std::pow(50.f, v * 0.01f); }             // 1 to 50 a second
 inline float echoMs(float v) { return 40.f * std::pow(30.f, v * 0.01f); }
 
 // When the pitch shifter, and with it its delay, is in the path. A host has to re-align everything when a
@@ -143,6 +154,9 @@ constexpr Preset kPresets[] = {
     {"Blown Room",         0, {0, 6000,  0, 0, 15, 0, 20, 0, 12, 0, 10,   0,  -3.2f,   1, 1, 7,  25,  78,  52,  30,   0,  25,  12, 100}, {60, 50, 0, 0, 62.5f, 35, 1}, {85, 0, 65}},
     {"Backwards",          0, {0, 6000,  0, 0, 15, 0, 20, 0, 12, 0, 10,   0,     0,   1, 1, 7,  20,  45,  50,  40,   0,  55,  55, 100}, {40, 65, 0, 0, 75, 35, 1}, {15, 85, 45}},
     {"Slow Gear",          0, {0, 6000,  0, 0, 15, 0, 20, 0, 12, 0, 10,   0,     0,   1, 1, 7,  30,  50,  52,  40,   0,  60,  60, 100}, {50, 70, 0, 0, 75, 35, 1}, {0, 35, 35, 1}},
+    {"Grain Cloud",        0, {0, 6000,  0, 0, 15, 0, 20, 1, 10, 0, 10,   0,     0,   1, 1, 7,   8,  52,  52,  33,   8,  60,  50, 100}, {45, 60, 0, 0, 62.5f, 35, 1}, {0, 0, 0, 0, 1}, {60, 55, 62, 0, 70, 30}},
+    {"Octave Dust",        0, {0, 6000,  0, 0, 15, 0, 20, 1, 10, 0, 10,   0,     0,   1, 1, 7,   8,  52,  55,  33,   0,  60,  55, 100}, {50, 60, 0, 0, 62.5f, 35, 1}, {0, 20, 0, 0, 1}, {45, 32, 66, 12, 60, 15}},
+    {"Reverse Fog",        0, {0, 6000,  0, 0, 15, 0, 20, 1, 15, 0, 10,   0,     0,   1, 1, 7,  12,  48,  48,  36,  10,  60,  62, 100}, {40, 70, 0, 0, 75, 35, 1}, {0, 0, 25, 0, 1}, {70, 88, 45, 0, 55, 100}},
 };
 constexpr uint32_t kPresetCount = sizeof(kPresets) / sizeof(kPresets[0]);
 
@@ -162,6 +176,8 @@ inline lofi::EngineParams toEngine(const float* v, double bpm = 120.0) {
     for (uint32_t i = 0; i < kGuitarSlots; ++i) r.guitar[i] = v[pGuitar0 + i];
     r.touch = pc(pTouch); r.twice = pc(pDouble); r.whammy = v[pWhammy]; r.echo = pc(pEcho); r.echoRepeats = pc(pEchoRepeats);
     r.burst = pc(pBurst); r.ghost = pc(pGhost); r.glue = pc(pGlue); r.swell = on(pSwell) ? 1.f : 0.f; r.drift = on(pDrift) ? 1.f : 0.f;
+    r.grains.amount = pc(pGrains); r.grains.ms = grainMs(v[pGrainSize]); r.grains.rate = grainRate(v[pGrainRate]); r.grains.semis = v[pGrainPitch];
+    r.grains.scatter = pc(pGrainScatter); r.grains.reverse = pc(pGrainReverse); r.grains.freeze = on(pGrainFreeze);
     r.echoSec = on(pEchoSync) ? kEchoSteps[echoStep(v[pEchoTime])].beats * float(60.0 / std::max(20.0, bpm)) : 0.001f * echoMs(v[pEchoTime]);
     LagRule lag;
     r.lag = lag.update(v);                                   // the plugin replaces this with its own rule, which remembers
@@ -180,6 +196,8 @@ inline void formatValue(uint32_t i, float v, char* out, size_t n) {
         case Kind::Mode:    std::snprintf(out, n, "%s", v < 0.5f ? "CLEAN" : v < 1.5f ? "EDGE" : "DIST"); break;
         case Kind::Voice:   std::snprintf(out, n, "%s", lofi::kVoiceNames[std::max(0, std::min(lofi::kVoiceCount - 1, int(v + 0.5f)))]); break;
         case Kind::Time:    std::snprintf(out, n, "%s / %.0f ms", kEchoSteps[echoStep(v)].name, double(echoMs(v))); break;
+        case Kind::GrainMs: std::snprintf(out, n, "%.0f ms", double(grainMs(v))); break;
+        case Kind::GrainRate: std::snprintf(out, n, "%.3g / s", double(grainRate(v))); break;
         case Kind::Meter:   std::snprintf(out, n, "%.2f", v); break;
     }
 }

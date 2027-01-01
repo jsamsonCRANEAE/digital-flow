@@ -32,6 +32,7 @@ int main() {
         double ph = 0;
         for (int b = 0; b < int(20 * sr / 256); ++b) {
             for (int k = 0; k < 2; ++k) { const uint32_t i = uint32_t(U(g) * kPresetParams) % kPresetParams; q.v[i] = i == pOutput ? 0.f : kParams[i].min + U(g) * (kParams[i].max - kParams[i].min); }
+            for (uint32_t i = kGrain; i <= pGrainFreeze; ++i) if (U(g) < .1f) q.v[i] = kParams[i].min + U(g) * (kParams[i].max - kParams[i].min);
             for (uint32_t i = kPedal; i < kPedal + kPedalCount; ++i) if (U(g) < .1f) q.v[i] = kParams[i].min + U(g) * (kParams[i].max - kParams[i].min);
             for (uint32_t i = kPlay; i < kPlay + kPlayCount; ++i) if (U(g) < .1f) q.v[i] = kParams[i].min + U(g) * (kParams[i].max - kParams[i].min);
             if (b % 40 == 0) { q.v[pVoice] = std::floor(U(g) * float(kVoiceCount)); for (uint32_t i = pGuitar0; i <= pGuitar7; ++i) q.v[i] = kParams[i].min + U(g) * (kParams[i].max - kParams[i].min); }
@@ -239,6 +240,26 @@ int main() {
         std::snprintf(t, sizeof t, "Drop: a low E stays clean, %.0f Hz (dB)", sr); check(t, one < -40, one);
         std::snprintf(t, sizeof t, "Drop: low E and G stay apart, %.0f Hz (dB)", sr); check(t, third < -25, third);
         std::snprintf(t, sizeof t, "Drop: a low chord stays clean, %.0f Hz (dB)", sr); check(t, chord < -28, chord);
+    }
+    for (double sr : {44100.0, 48000.0, 192000.0}) {                   // the granular cloud, fed a steady tone
+        const auto cloud = [&](GrainSettings p, double secs, double stopAt, double freezeAt, std::vector<float>& l, std::vector<float>& r, double hz = 330) {
+            Grains c; c.prepare(sr); const int n = int(secs * sr); l.assign(size_t(n), 0.f); r = l;
+            for (int i = 0; i < n; ++i) { p.freeze = i / sr >= freezeAt; c.process(i / sr < stopAt ? .2f * float(std::sin(2 * kPi * hz * i / sr)) * std::min(1.f, float(i) / float(.02 * sr)) * std::min(1.f, std::max(0.f, float((stopAt * sr - i) / (.02 * sr)))) : 0.f, p, p.amount, l[size_t(i)], r[size_t(i)]); }
+        };
+        const auto rms = [&](const std::vector<float>& a, double t0, double t1) { double q = 0; int c = 0; for (int i = int(t0 * sr); i < int(t1 * sr); ++i, ++c) q += double(a[size_t(i)]) * a[size_t(i)]; return 10 * std::log10(q / c + 1e-15); };
+        const auto tone = [&](const std::vector<float>& a, double hz, double t0, double t1) { double re = 0, im = 0, w = 0; for (int i = int(t0 * sr); i < int(t1 * sr); ++i) { const double k = .5 - .5 * std::cos(2 * kPi * (i - t0 * sr) / ((t1 - t0) * sr)); re += k * a[size_t(i)] * std::cos(2 * kPi * hz * i / sr); im += k * a[size_t(i)] * std::sin(2 * kPi * hz * i / sr); w += k; } return 20 * std::log10(2 * std::hypot(re, im) / w + 1e-9); };
+        std::vector<float> l, r; char t[96]; GrainSettings p; p.amount = 1;
+        double lo = 1e9, hi = -1e9;
+        for (float rate : {6.f, 15.f, 50.f}) for (float ms : {60.f, 200.f, 600.f}) for (float sc : {0.f, .5f, 1.f}) { if (rate * ms < 900) continue; p.rate = rate; p.ms = ms; p.scatter = sc; cloud(p, 5, 9, 9, l, r); const double q = rms(l, 2.5, 5) + 16.99; lo = std::min(lo, q); hi = std::max(hi, q); }
+        std::snprintf(t, sizeof t, "grains: quietest and loudest setting, %.0f Hz (dB)", sr); check(t, lo > -9 && hi < 9, lo); check("   loudest", hi < 9, hi);
+        p = GrainSettings(); p.amount = 1; p.rate = 20; p.ms = 150; p.scatter = 0; p.semis = 12; cloud(p, 4, 9, 9, l, r);
+        const auto around = [&](double hz) { double e = 0; for (int k = -30; k <= 30; ++k) e += std::pow(10.0, tone(l, hz + 1.5 * k, 2, 4) / 10); return 10 * std::log10(e); };      // grains spread a tone into a cluster
+        const double oct = around(660) - around(330); std::snprintf(t, sizeof t, "grains an octave up, %.0f Hz (dB over the original)", sr); check(t, oct > 30, oct);
+        p.semis = 0; p.scatter = .5f; cloud(p, 9, 3, 2.9, l, r); const double held = rms(l, 7, 9) - rms(l, 2, 2.8); std::snprintf(t, sizeof t, "frozen grains keep sounding, %.0f Hz (dB)", sr); check(t, std::fabs(held) < 4, held);
+        cloud(p, 9, 3, 99, l, r); const double gone = rms(l, 6, 9); std::snprintf(t, sizeof t, "without freeze they end with the playing, %.0f Hz (dB)", sr); check(t, gone < -90, gone);
+        double click = 0;                                              // a smooth tone has no corners: any jump is the engine's own
+        for (float back : {0.f, 1.f}) for (float st : {-12.f, 0.f, 12.f}) { p.semis = st; p.reverse = back; p.rate = 30; p.ms = 90; p.scatter = 1; cloud(p, 6, 9, 3, l, r, 110); for (size_t i = 2; i < l.size(); ++i) click = std::max(click, std::fabs(double(l[i]) - 2 * l[i - 1] + l[i - 2]) * sr * sr / (48000.0 * 48000.0)); }
+        std::snprintf(t, sizeof t, "grains: sharpest corner, %.0f Hz", sr); check(t, click < 0.01, click);
     }
     for (double sr : {44100.0, 48000.0, 96000.0}) {                    // Drift: every overtone's pitch wanders, and not together
         const auto wander = [&](float on, double& cents, double& together) {

@@ -65,7 +65,7 @@ float snapValue(uint32_t p, float v, bool fine) {
     if (fine) return v;
     switch (kParams[p].kind) {
         case Kind::Percent: return std::round(v);
-        case Kind::Semis:   return p == pDrop ? std::round(v) : p == pWhammy ? v : std::round(v * 20.f) / 20.f;
+        case Kind::Semis:   return p == pDrop || p == pGrainPitch ? std::round(v) : p == pWhammy ? v : std::round(v * 20.f) / 20.f;
         case Kind::Db:      return std::round(v * 2.f) / 2.f;
         default:            return v;
     }
@@ -142,6 +142,7 @@ protected:
 
         if (menuOpen) {
             const int row = menuRow(x, y);
+            if (row == kSaveRow) { menuOpen = false; dying = -1; startNaming(); return true; }
             if (row >= int(kPresetCount) && ev.button == 3) {        // right-click twice deletes one of your own
                 if (dying == row) { user::remove(mine[size_t(row) - kPresetCount]); mine = user::load(); dying = -1; hoverRow = -1; findPreset(); }
                 else dying = row;
@@ -155,6 +156,7 @@ protected:
         const int chip = chipAt(x, y);
         if (naming && chip != layout::kChip_save) { naming = false; if (chip < 0) return true; }
 
+        if (grainsOpen && inside(layout::kHero, x, y)) { pressGrains(x, y, ev.button == 3 || (ev.mod & kModifierControl)); return true; }
         const int b = buttonAt(x, y);
         if (b >= 0) { pressButton(b); return true; }
         if (chip >= 0) { pressChip(chip, x, ev.button == 3 || (ev.mod & kModifierControl)); return true; }
@@ -192,6 +194,7 @@ protected:
             pendingScale = want;
             return true;
         }
+        if (grainDrag >= 0) { dragGrains(x, y); return true; }
         if (dragging >= 0) {
             const bool fine = (ev.mod & kModifierShift) != 0;
             const float d = ((dragY - y) + (x - dragX) * 0.6f) / (fine ? 1400.f : 190.f);
@@ -207,10 +210,12 @@ protected:
         const int hk = menuOpen ? -1 : knobAt(x, y), hb = menuOpen ? -1 : buttonAt(x, y);
         if (hk != hoverKnob || hb != hoverBtn) { hoverKnob = hk; hoverBtn = hb; dirty = true; }
         if (menuOpen) { const int r = menuRow(x, y); if (r != hoverRow) { hoverRow = r; dirty = true; } }
+        const int hg = grainsOpen && !menuOpen ? grainAt(x, y) : -1;
+        if (hg != hoverGrain) { hoverGrain = hg; dirty = true; }
         const int hc = menuOpen ? -1 : chipAt(x, y);
         if (hc != hoverChip) { hoverChip = hc; dirty = true; }
         const MouseCursor c = inGrip(x, y) ? kMouseCursorUpLeftDownRight : hk >= 0 ? kMouseCursorUpDown
-                            : (hb >= 0 || hc >= 0 || hoverRow >= 0 || inside(layout::kDisplay, x, y)) ? kMouseCursorHand : kMouseCursorArrow;
+                            : (hb >= 0 || hc >= 0 || hg >= 0 || hoverRow >= 0 || inside(layout::kDisplay, x, y)) ? kMouseCursorHand : kMouseCursorArrow;
         if (c != cursor) { cursor = c; setCursor(c); }
         return false;
     }
@@ -220,10 +225,11 @@ protected:
         const float dy = float(ev.delta.getY());
         if (dy == 0.f) return false;
         if (menuOpen) {
-            scrollRow = std::max(0, std::min(int(mine.size()) - int(kPresetCount) + 1, scrollRow - (dy > 0 ? 1 : -1)));
+            scrollRow = std::max(0, std::min(int(mine.size()) - int(kPresetCount) + 2, scrollRow - (dy > 0 ? 1 : -1)));
             dirty = true;
             return true;
         }
+        if (grainsOpen && scrollGrains(x, y, dy, (ev.mod & kModifierShift) != 0)) return true;
         const int k = knobAt(x, y);
         if (k < 0) {
             if (!inside(layout::kDisplay, x, y)) return false;
@@ -290,12 +296,17 @@ private:
     int preset = -1;
     bool presetEdited = false;
     std::vector<user::Preset> mine;                                // the player's own presets
-    std::array<float, kPresetParams + 1 + kPlayCount + kPedalCount> slotAB[2] = {};
+    std::array<float, kPresetParams + 1 + kPlayCount + kPedalCount + kGrainCount> slotAB[2] = {};
     int ab = 0, dying = -1, scrollRow = 0;
     bool naming = false, untouched = true, usedB = false;
     std::string newName;
     Spring cents;
     float tunerFade = 0, tunerHeard = 0;
+    bool grainsOpen = false;                                       // the granular screen over the picture
+    float grainFade = 0, grainDue = 0, freezeLamp = 0;
+    int grainDrag = -1, hoverGrain = -1;
+    struct Speck { float x = 0, y = 0, vx = 0, vy = 0, r = 0, age = 1, life = 1; bool back = false; } specks[72];
+    lofi::Noise dice;
     int tunerNote = 0;
     MouseCursor cursor = kMouseCursorArrow;
 
@@ -366,6 +377,7 @@ private:
     bool release() {
         bool used = false;
         if (sizing) { sizing = false; used = true; }
+        if (grainDrag >= 0) { for (uint32_t p : {grainParam(grainDrag, 0), grainParam(grainDrag, 1)}) if (p != kParamCount) editParameter(p, false); grainDrag = -1; used = true; }
         if (dragging >= 0) {
             const uint32_t p = kKnobParam[dragging];
             if (p == pWhammy) { setValue(p, 0.f); touch(dragging, 0.8f); }        // let go of the bar and it springs back
@@ -456,11 +468,18 @@ private:
             case layout::kChip_tuner:
                 editParameter(pTunerOn, true); setValue(pTunerOn, on(pTunerOn) ? 0.f : 1.f); editParameter(pTunerOn, false);
                 tunerHeard = 0;
+                grainsOpen = false;
                 show(layout::kHero_strings);
+                break;
+            case layout::kChip_grains:
+                grainsOpen = !grainsOpen;
+                if (grainsOpen && on(pTunerOn)) { editParameter(pTunerOn, true); setValue(pTunerOn, 0.f); editParameter(pTunerOn, false); }
+                show(layout::kHero_ripple); kick(0.5f);
                 break;
         }
     }
     void startNaming() {
+        grainsOpen = false;
         const std::string base = preset >= int(kPresetCount) && presetEdited ? "" : preset >= 0 ? presetName(preset) : "My Sound";
         if (base.empty()) newName = presetName(preset);              // editing one of your own: suggest overwriting it
         else for (int n = 2; n < 1000; ++n) {
@@ -496,15 +515,16 @@ private:
         } else formatValue(p, values[p], v, n);
     }
     void drawTools() {
-        static const char* names[] = {"", "", "", "", "SAVE", "TUNER"};
+        static const char* names[] = {"", "", "", "", "SAVE", "TUNER", "GRAINS"};
         save();
         fontFace("bold"); fontSize(10.f); textAlign(ALIGN_CENTER | ALIGN_MIDDLE);
         for (int c = layout::kChip_ab; c < layout::kChipCount; ++c) {
             const layout::Rect& r = layout::kChips[c];
-            const bool lit = (c == layout::kChip_tuner && on(pTunerOn)) || (c == layout::kChip_save && naming);
+            const bool lit = (c == layout::kChip_tuner && on(pTunerOn)) || (c == layout::kChip_save && naming) || (c == layout::kChip_grains && (grainsOpen || values[pGrains] > 0.f));
             const float cx = r.x + r.w * 0.5f, cy = r.y + r.h * 0.5f + 0.5f, h = chipHover[c];
-            drawChip(r, h, lit ? 1.f : 0.f);
-            const int a = int(255 * (0.62f + 0.38f * std::max(h, lit ? 1.f : 0.f)));
+            const float unsaved = c == layout::kChip_save && presetEdited && !naming ? 0.55f : 0.f;      // glows once there is something to keep
+            drawChip(r, h, lit ? 1.f : unsaved);
+            const int a = int(255 * (0.62f + 0.38f * std::max(h, lit ? 1.f : unsaved)));
             if (c == layout::kChip_ab) {
                 for (int k = 0; k < 2; ++k) {
                     const float q = r.w * 0.25f, x = cx + (k ? q : -q);
@@ -536,6 +556,146 @@ private:
         fontFace("ui"); fontSize(13.f); fillColor(rgba(236, 226, 214, 170));
         text(r.x + r.w * 0.5f, r.y + r.h * 0.5f + 44, "Type a name, then press Enter or click Done. Esc cancels.", nullptr);
     }
+    // ------------------------------------------------------------ the granular screen
+    // 0 the cloud itself (size across, density up), 1-4 sliders, 5 freeze, 6 close
+    enum { gCloud, gAmount, gPitch, gScatter, gReverse, gFreeze, gClose, gTotal };
+    static layout::Rect grainRect(int g) {
+        const layout::Rect& h = layout::kHero;
+        const float w = (h.w - 52) * 0.5f, x0 = h.x + 18, x1 = x0 + w + 16;
+        switch (g) {
+            case gCloud:   return {h.x + 18, h.y + 40, h.w - 36, 142};
+            case gAmount:  return {x0, h.y + 196, w, 28};
+            case gPitch:   return {x1, h.y + 196, w, 28};
+            case gScatter: return {x0, h.y + 232, w, 28};
+            case gReverse: return {x1, h.y + 232, w, 28};
+            case gFreeze:  return {x0, h.y + 270, h.w - 36, 30};
+            default:       return {h.x + h.w - 46, h.y + 8, 30, 26};
+        }
+    }
+    static uint32_t grainParam(int g, int axis) {
+        if (g == gCloud) return axis ? uint32_t(pGrainRate) : uint32_t(pGrainSize);
+        return axis || g < 0 ? uint32_t(kParamCount) : g == gAmount ? uint32_t(pGrains) : g == gPitch ? uint32_t(pGrainPitch) : g == gScatter ? uint32_t(pGrainScatter) : g == gReverse ? uint32_t(pGrainReverse) : uint32_t(kParamCount);
+    }
+    static int grainAt(float x, float y) { for (int g = 0; g < gTotal; ++g) if (inside(grainRect(g), x, y)) return g; return -1; }
+    void pressGrains(float x, float y, bool resetIt) {
+        const int g = grainAt(x, y);
+        lastTouch = clock;
+        if (g < 0) return;
+        if (g == gClose) { grainsOpen = false; return; }
+        if (g == gFreeze) {
+            toggle(pGrainFreeze);
+            if (on(pGrainFreeze) && values[pGrains] < 5.f) { editParameter(pGrains, true); setValue(pGrains, 60.f); editParameter(pGrains, false); }     // or there would be nothing to hear
+            return;
+        }
+        const double t = nowSec();
+        const bool twice = t - lastPress < 0.35 && grainLast == g;
+        grainLast = g; lastPress = t;
+        for (int a = 0; a < 2; ++a) {
+            const uint32_t p = grainParam(g, a);
+            if (p == kParamCount) continue;
+            editParameter(p, true);
+            if (twice || resetIt) { setValue(p, kParams[p].def); editParameter(p, false); }
+        }
+        if (twice || resetIt) { lastPress = 0; return; }
+        grainDrag = g;
+        dragGrains(x, y);
+    }
+    int grainLast = -1;
+    void dragGrains(float x, float y) {
+        const layout::Rect r = grainRect(grainDrag);
+        lastTouch = clock;
+        const float nx = clampf((x - r.x - 6) / (r.w - 12), 0.f, 1.f), ny = clampf(1.f - (y - r.y - 6) / (r.h - 12), 0.f, 1.f);
+        setValue(grainParam(grainDrag, 0), snapValue(grainParam(grainDrag, 0), fromNorm(grainParam(grainDrag, 0), nx), false));
+        if (grainDrag == gCloud) setValue(pGrainRate, fromNorm(pGrainRate, ny));
+    }
+    bool scrollGrains(float x, float y, float dy, bool fine) {
+        const int g = grainAt(x, y);
+        if (g < 0 || grainParam(g, 0) == kParamCount) return inside(layout::kHero, x, y);
+        const uint32_t p = grainParam(g, g == gCloud && !fine ? 1 : 0);
+        const float step = p == pGrainPitch ? 1.f / 24.f : 0.03f;
+        editParameter(p, true); setValue(p, snapValue(p, fromNorm(p, toNorm(p, values[p]) + (dy > 0 ? step : -step)), false)); editParameter(p, false);
+        return true;
+    }
+    void moveSpecks(float dt) {
+        const layout::Rect r = grainRect(gCloud);
+        const bool alive = on(pGrainFreeze) || inLevel > 0.004f || level > 0.004f;
+        const float rate = grainRate(values[pGrainRate]), sec = 0.001f * grainMs(values[pGrainSize]), sc = values[pGrainScatter] * 0.01f;
+        grainDue += dt * rate * (alive ? 1.f : 0.25f);                // idles gently when nothing plays
+        for (Speck& s : specks) {
+            if (s.age < 1.f) { s.age += dt / s.life; s.x += s.vx * dt; s.y += s.vy * dt; continue; }
+            if (grainDue < 1.f) continue;
+            grainDue -= 1.f;
+            s.age = 0.f; s.life = clampf(0.25f + sec * 1.6f, 0.25f, 1.3f);
+            s.back = dice.uni() * 100.f < values[pGrainReverse];
+            const float hx = r.x + 6 + toNorm(pGrainSize, values[pGrainSize]) * (r.w - 12), hy = r.y + 6 + (1.f - toNorm(pGrainRate, values[pGrainRate])) * (r.h - 12);
+            s.x = clampf(hx + dice.bi() * (10.f + sc * r.w * 0.55f), r.x + 4, r.x + r.w - 4);
+            s.y = clampf(hy + dice.bi() * (8.f + sc * r.h * 0.55f), r.y + 4, r.y + r.h - 4);
+            s.vx = (s.back ? -1.f : 1.f) * (on(pGrainFreeze) ? 6.f : 26.f); s.vy = -values[pGrainPitch] * 3.2f;
+            s.r = 2.5f + 15.f * toNorm(pGrainSize, values[pGrainSize]);
+        }
+        grainDue = std::min(grainDue, 3.f);
+    }
+    void drawGrains(const layout::Rect& h) {
+        const float a = smoothstep(grainFade), mix = values[pGrains] * 0.01f;
+        const auto warm = [&](int alpha) { return rgba(255, 158, 104, int(float(alpha) * a)); };
+        const auto pale = [&](int alpha) { return rgba(246, 236, 222, int(float(alpha) * a)); };
+        save();
+        beginPath(); rect(h.x, h.y, h.w, h.h); fillColor(rgba(8, 6, 10, int(196 * a))); fill();
+        char v[24], u[24];
+        fontFace("bold"); textAlign(ALIGN_LEFT | ALIGN_MIDDLE); fontSize(12.5f); textLetterSpacing(2.2f); fillColor(warm(255));
+        text(h.x + 20, h.y + 22, "GRAINS", nullptr);
+        textLetterSpacing(0.f); fontSize(12.f); fillColor(pale(190));
+        formatValue(pGrainSize, values[pGrainSize], v, sizeof v); formatValue(pGrainRate, values[pGrainRate], u, sizeof u);
+        char line[64]; std::snprintf(line, sizeof line, "%s long      %s", v, u);
+        textAlign(ALIGN_CENTER | ALIGN_MIDDLE); text(h.x + h.w * 0.5f, h.y + 22, line, nullptr);
+
+        const layout::Rect c = grainRect(gCloud);
+        const Color cold(150, 205, 255), hot(255, 138, 70);
+        beginPath(); roundedRect(c.x, c.y, c.w, c.h, 7); fillColor(rgba(0, 0, 0, int(120 * a))); fill();
+        strokeColor(warm(hoverGrain == gCloud || grainDrag == gCloud ? 130 : 60)); strokeWidth(1.f); stroke();
+        save(); intersectScissor(c.x + 1, c.y + 1, c.w - 2, c.h - 2);
+        for (const Speck& s : specks) {
+            if (s.age >= 1.f) continue;
+            const float e = std::sin(3.14159f * s.age);
+            Color k = freezeLamp > 0.5f ? cold : hot; if (s.back) k = Color(255, 92, 128);
+            glow(s.x, s.y, 0.5f, s.r * (0.7f + 0.5f * e), k, e * a * (0.25f + 0.75f * mix));
+            k.alpha = e * a * (0.35f + 0.65f * mix);
+            beginPath(); circle(s.x, s.y, 1.4f + 0.10f * s.r); fillColor(k); fill();
+        }
+        const float hx = c.x + 6 + toNorm(pGrainSize, values[pGrainSize]) * (c.w - 12), hy = c.y + 6 + (1.f - toNorm(pGrainRate, values[pGrainRate])) * (c.h - 12);
+        beginPath(); moveTo(hx, c.y); lineTo(hx, c.y + c.h); moveTo(c.x, hy); lineTo(c.x + c.w, hy); strokeColor(pale(36)); strokeWidth(1.f); stroke();
+        beginPath(); circle(hx, hy, 8.f); strokeColor(pale(235)); strokeWidth(2.f); stroke();
+        restore();
+        fontFace("ui"); fontSize(10.5f); fillColor(pale(120));
+        textAlign(ALIGN_RIGHT | ALIGN_BASELINE); text(c.x + c.w - 8, c.y + c.h - 7, "longer grains", nullptr);
+        textAlign(ALIGN_LEFT | ALIGN_TOP); text(c.x + 8, c.y + 6, "more grains", nullptr);
+
+        static const char* names[] = {"", "AMOUNT", "PITCH", "SCATTER", "REVERSE"};
+        for (int g = gAmount; g <= gReverse; ++g) {
+            const layout::Rect r = grainRect(g);
+            const uint32_t p = grainParam(g, 0);
+            const float n = toNorm(p, values[p]), x0 = r.x + 6, w = r.w - 12, zero = g == gPitch ? 0.5f : 0.f, yb = r.y + r.h - 6;
+            const bool live = hoverGrain == g || grainDrag == g;
+            fontFace("bold"); fontSize(10.5f); textAlign(ALIGN_LEFT | ALIGN_TOP); textLetterSpacing(1.2f); fillColor(warm(live ? 255 : 200)); text(x0, r.y + 2, names[g], nullptr);
+            textLetterSpacing(0.f); textAlign(ALIGN_RIGHT | ALIGN_TOP); fontSize(12.f); fillColor(pale(230));
+            if (g == gPitch) std::snprintf(v, sizeof v, std::fabs(values[p]) < 0.05f ? "as played" : "%+.3g st", double(values[p])); else formatValue(p, values[p], v, sizeof v);
+            text(x0 + w, r.y + 1, v, nullptr);
+            beginPath(); roundedRect(x0, yb - 1.5f, w, 3, 1.5f); fillColor(pale(50)); fill();
+            beginPath(); roundedRect(x0 + w * std::min(zero, n), yb - 1.5f, std::max(1.f, w * std::fabs(n - zero)), 3, 1.5f); fillColor(warm(255)); fill();
+            beginPath(); circle(x0 + w * n, yb, live ? 6.5f : 5.f); fillColor(pale(245)); fill();
+        }
+        const layout::Rect f = grainRect(gFreeze);
+        const float z = freezeLamp;
+        beginPath(); roundedRect(f.x, f.y, f.w, f.h, 7); fillColor(rgba(int(40 + 60 * z), int(34 + 110 * z), int(44 + 160 * z), int((120 + 60 * z) * a))); fill();
+        strokeColor(z > 0.5f ? rgba(170, 215, 255, int(220 * a)) : pale(hoverGrain == gFreeze ? 130 : 70)); strokeWidth(1.2f); stroke();
+        glow(f.x + f.w * 0.5f, f.y + f.h * 0.5f, 8, f.w * 0.5f, cold, 0.35f * z * a);
+        fontFace("bold"); fontSize(13.f); textLetterSpacing(2.f); textAlign(ALIGN_CENTER | ALIGN_MIDDLE); fillColor(pale(245));
+        text(f.x + f.w * 0.5f, f.y + f.h * 0.5f + 0.5f, z > 0.5f ? "FROZEN" : "FREEZE", nullptr);
+        const layout::Rect q = grainRect(gClose); const float qx = q.x + q.w * 0.5f, qy = q.y + q.h * 0.5f;
+        beginPath(); moveTo(qx - 6, qy - 6); lineTo(qx + 6, qy + 6); moveTo(qx + 6, qy - 6); lineTo(qx - 6, qy + 6); strokeColor(pale(hoverGrain == gClose ? 255 : 160)); strokeWidth(2.f); lineCap(ROUND); stroke();
+        restore();
+    }
+
     void drawTuner(const layout::Rect& r) {
         static const char* n12[] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
         const float a = smoothstep(tunerFade), cx = r.x + r.w * 0.5f, y = r.y + r.h - 62;
@@ -669,6 +829,7 @@ private:
         for (uint32_t n = 0; n < kPresetCount && exact >= 0 && n <= uint32_t(exact); ++n)
             if (int(n) == exact) for (uint32_t i = 0; i < kPlayCount; ++i) if (kPlay + i != pWhammy && std::fabs(values[kPlay + i] - kPresets[n].play[i]) > 0.1f) exact = -1;
         for (uint32_t i = 0; i < kPedalCount && exact >= 0; ++i) if (std::fabs(values[kPedal + i] - kPresets[exact].pedal[i]) > 0.1f) exact = -1;
+        for (uint32_t i = 0; i < kGrainCount && exact >= 0; ++i) if (std::fabs(values[kGrain + i] - kPresets[exact].grain[i]) > 0.1f) exact = -1;
         for (size_t n = 0; n < mine.size() && exact < 0; ++n) if (user::same(mine[n], values)) exact = int(kPresetCount + n);
         if (exact >= 0) { preset = exact; presetEdited = false; }
         else presetEdited = true;
@@ -685,8 +846,8 @@ private:
         syncKnob(i);
     }
     // Everything a preset holds: the sound, not bypass, the guitar match or the tuner.
-    using Sound = std::array<float, kPresetParams + 1 + kPlayCount + kPedalCount>;
-    static uint32_t soundParam(size_t k) { return k < kPresetParams ? uint32_t(k) : k == kPresetParams ? uint32_t(pVoice) : k <= kPresetParams + kPlayCount ? kPlay + uint32_t(k - kPresetParams - 1) : kPedal + uint32_t(k - kPresetParams - 1 - kPlayCount); }
+    using Sound = std::array<float, kPresetParams + 1 + kPlayCount + kPedalCount + kGrainCount>;
+    static uint32_t soundParam(size_t k) { return k < kPresetParams ? uint32_t(k) : k == kPresetParams ? uint32_t(pVoice) : k <= kPresetParams + kPlayCount ? kPlay + uint32_t(k - kPresetParams - 1) : k <= kPresetParams + kPlayCount + kPedalCount ? kPedal + uint32_t(k - kPresetParams - 1 - kPlayCount) : kGrain + uint32_t(k - kPresetParams - 1 - kPlayCount - kPedalCount); }
     Sound sound() const { Sound s; for (size_t k = 0; k < s.size(); ++k) s[k] = values[soundParam(k)]; return s; }
     void applySound(const Sound& s) { for (size_t k = 0; k < s.size(); ++k) if (soundParam(k) != pWhammy) put(soundParam(k), s[k], true); }
     void applyPreset(int n, bool tellHost) {
@@ -696,6 +857,7 @@ private:
             put(pVoice, float(pr.voice), tellHost);
             for (uint32_t i = 0; i < kPlayCount; ++i) put(kPlay + i, pr.play[i], tellHost);
             for (uint32_t i = 0; i < kPedalCount; ++i) put(kPedal + i, pr.pedal[i], tellHost);
+            for (uint32_t i = 0; i < kGrainCount; ++i) put(kGrain + i, pr.grain[i], tellHost);
         } else {
             const user::Preset& pr = mine[size_t(n) - kPresetCount];
             for (uint32_t i = 0; i < kParamCount; ++i) if (user::stored(i) && std::isfinite(pr.v[i])) put(i, clampf(pr.v[i], kParams[i].min, kParams[i].max), tellHost);
@@ -740,6 +902,9 @@ private:
         followLearning();
         if (followTuner(dt) || naming) moving = true;
         ease(tunerFade, on(pTunerOn) ? 1.f : 0.f, 0.08f);
+        ease(grainFade, grainsOpen ? 1.f : 0.f, 0.07f);
+        ease(freezeLamp, on(pGrainFreeze) ? 1.f : 0.f, 0.09f);
+        if (grainFade > 0.01f) { moveSpecks(dt); moving = true; }
         if (caption > 0.f) { caption -= dt; moving = true; }
         for (int i = 0; i < layout::kChipCount; ++i) ease(chipHover[i], hoverChip == i ? 1.f : 0.f, 0.06f);
         ease(voicePulse, 0.f, 0.25f);
@@ -926,7 +1091,7 @@ private:
         drawImage(scratched, r.x, r.y, r.w, r.h, 0.34f);
         nvgGlobalCompositeOperation(getContext(), NVG_SOURCE_OVER);
 
-        const float c = smoothstep(caption / 0.45f);
+        const float c = smoothstep(caption / 0.45f) * (1.f - grainFade);
         if (c > 0.01f) {
             beginPath();
             rect(r.x, r.y + r.h - 104, r.w, 104);
@@ -943,6 +1108,7 @@ private:
             fillColor(rgba(246, 236, 222, int(255 * c)));
             text(r.x + 19, r.y + r.h - 19, capValue, nullptr);
         }
+        if (grainFade > 0.01f) drawGrains(r);
         if (tunerFade > 0.01f) drawTuner(r);
         if (naming) drawNaming(r);
         glass(r);
@@ -1081,13 +1247,15 @@ private:
     }
 
     // ------------------------------------------------------------ preset menu
-    static constexpr float kRow = 20.f, kMenuW = 236.f, kMenuX = 72.f, kMenuY = 338.f;
+    static constexpr int kSaveRow = 1 << 20;
+    static constexpr float kRow = 18.f, kMenuW = 236.f, kMenuX = 72.f, kMenuY = 338.f;
     int menuRow(float x, float y) const {
         const float r = std::floor((y - kMenuY - 8.f) / kRow);
         if (r < 0 || r >= float(kPresetCount)) return -1;
         if (x >= kMenuX && x <= kMenuX + kMenuW) return int(r);
         if (x < kMenuX + kMenuW + 8 || x > kMenuX + 2 * kMenuW + 8 || r < 1) return -1;
-        const int m = int(r) - 1 + scrollRow;                         // second column: the player's own, below its heading
+        if (r < 2) return kSaveRow;                                   // second column: heading, "save this sound", then the player's own
+        const int m = int(r) - 2 + scrollRow;
         return m < int(mine.size()) ? int(kPresetCount) + m : -1;
     }
     void drawMenu() {
@@ -1106,12 +1274,13 @@ private:
                 fontFace("bold"); fontSize(11.f); textLetterSpacing(1.6f); fillColor(Color(255, 146, 84));
                 text(x0 + 20, y0 + 8 + kRow * 0.5f, "YOUR PRESETS", nullptr);
                 textLetterSpacing(0.f); fontSize(13.5f);
-                if (mine.empty()) { fontFace("ui"); fillColor(rgba(236, 226, 214, 130)); text(x0 + 20, y0 + 8 + kRow * 1.6f, "Save Preset puts them here", nullptr); }
+                if (hoverRow == kSaveRow) { beginPath(); roundedRect(x0 + 6, y0 + 9 + kRow, kMenuW - 12, kRow - 2, 5); fillColor(rgba(255, 122, 52, 52)); fill(); }
+                fontFace("bold"); fillColor(Color(255, 190, 140)); text(x0 + 20, y0 + 8 + kRow * 1.5f, "+  Save this sound", nullptr);
             }
-            const int first = col ? int(kPresetCount) + scrollRow : 0, count = col ? std::min(int(mine.size()) - scrollRow, int(kPresetCount) - 1) : int(kPresetCount);
+            const int first = col ? int(kPresetCount) + scrollRow : 0, count = col ? std::min(int(mine.size()) - scrollRow, int(kPresetCount) - 2) : int(kPresetCount);
             for (int k = 0; k < count; ++k) {
                 const int i = first + k;
-                const float y = y0 + 8 + kRow * float(k + col);
+                const float y = y0 + 8 + kRow * float(k + 2 * col);
                 if (i == hoverRow) { beginPath(); roundedRect(x0 + 6, y + 1, kMenuW - 12, kRow - 2, 5); fillColor(rgba(255, 122, 52, 52)); fill(); }
                 const bool cur = i == preset;
                 fontFace(cur ? "bold" : "ui");

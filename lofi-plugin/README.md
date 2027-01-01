@@ -2,7 +2,7 @@
 
 A lofi effect with a second, separate effect called **Rockman**: direct-recorded baritone guitar in the style of mk.gee. It comes as VST3, CLAP and VST2, 64-bit Windows.
 
-**Download the 1.6 beta:** [`dist/LofiFilter-Windows-VST3.zip`](dist/LofiFilter-Windows-VST3.zip). [`BETA.txt`](BETA.txt) says what to test and report. It passes Steinberg's validator and runs in Wine, but hasn't been tried in a real Windows DAW yet.
+**Download the 1.7 beta:** [`dist/LofiFilter-Windows-VST3.zip`](dist/LofiFilter-Windows-VST3.zip). [`BETA.txt`](BETA.txt) says what to test and report. It passes Steinberg's validator and runs in Wine, but hasn't been tried in a real Windows DAW yet.
 
 ![The plugin window](docs/screenshot.png)
 
@@ -78,7 +78,28 @@ Four effects from his reported rig that earlier versions didn't have. They start
 | Glue | One compressor over guitar and reverb together, so the room swells up between hits. The volume stays the same |
 | Swell (button) | Takes the pick off each note and fades it in over a quarter of a second, like a volume pedal. Works best when notes are left to ring |
 
-Presets that use them: **Full Rig** and the song presets (Ghost, with Drift and a faint Bowed Pad), **Blown Room** (mostly Burst), **Backwards** (mostly Ghost) and **Slow Gear** (Swell, with Ghost and Glue).
+### Grains
+
+The **GRAINS** button above the Glue knob turns the picture into a granular screen. It cuts the last few seconds of your playing into short pieces and plays them over each other.
+
+![The grain screen, frozen](docs/grains.png)
+
+| Control | What it does |
+| --- | --- |
+| Cloud | Drag in it. Left to right: how long each grain is, 20 to 600 ms. Up: how many there are, 1 to 50 a second |
+| Amount | How loud the cloud is. 0 is off |
+| Pitch | -12 to +12 semitones |
+| Scatter | At 0 all grains come from one spot, in the middle. Turned up, they come from the last second and a half, spread across left and right |
+| Reverse | The share of grains that play backwards |
+| Freeze | Stops recording and holds the cloud on what was just played, for as long as you like, while you play over it |
+
+Double-click or right-click resets a control, and the wheel works too (Shift for grain length). All seven can be automated or mapped to a pedal or key in your DAW, which is the best way to use Freeze. Presets to start from: **Grain Cloud**, **Octave Dust** and **Reverse Fog**. Freeze isn't saved with presets.
+
+Grains are off by default and haven't been measured against his records. They do fit his reported rig: the Chase Bliss Mood seen on his board is sold as a [granular micro-looper](https://www.andertons.co.uk/chase-bliss-mood-granular-micro-looper-delay-mood). This one is its own design, not a copy of it.
+
+### Presets that use the pedals
+
+**Full Rig** and the song presets (Ghost, with Drift and a faint Bowed Pad), **Blown Room** (mostly Burst), **Backwards** (mostly Ghost) and **Slow Gear** (Swell, with Ghost and Glue).
 
 Where the ideas come from: [Gearnews](https://www.gearnews.com/the-mk-gee-guitar-tone-perfect-match/) lists a distorted reverb (Rainger Reverb-X) and a micro-looper (Chase Bliss Mood) on photos of his board. Andrew Aged, who plays guitar in his band, [told Guitar World](https://www.guitarworld.com/artists/guitarists/andrew-aged-mkgee-interview) that his own board on that tour had a Mood, a 424-style box used "as a super bright EQ/limiter" and a "Slow Gear-type pedal". They're built from descriptions of what such boxes do, not from their circuits.
 Measured against his records, Ghost brings the sound closer. Burst makes no difference in small amounts, and Glue takes it slightly further away. See "How close" below. Burst, Glue and Swell are there as effects, not as part of the match.
@@ -90,7 +111,7 @@ Play, Echo and Pedals work while Rockman is on.
 The four buttons under the preset name:
 
 - **A / B** switches between two versions of your sound. **Copy** makes them the same.
-- **Save Preset** suggests a name. Type your own, then press Enter or click Done. Your presets are in the second column of the preset list. Right-click one twice to delete it. They're text files in `%APPDATA%\Lofi Filter\Presets`, so you can back them up or share them.
+- **Save** (or "Save this sound" at the top of Your Presets in the preset list) suggests a name. Type your own, then press Enter or click Done. Your presets are in the second column of the preset list. Right-click one twice to delete it. They're text files in `%APPDATA%\Lofi Filter\Presets`, so you can back them up or share them.
 - **Tuner** shows the note and how far off it is. It hears the guitar before Drop.
 
 Clean, Edge and Dist are the three clipping modes. **Voice** sets stereo width and tone balance: **Standard**, or one leaning towards a song. Everything else that was fitted is shared by all voices. The presets named after songs pick the matching voice. **Volume On 10** is the fully distorted version, and **Tape Vibrato** adds tape wobble and a small drop.
@@ -133,6 +154,20 @@ Every retune tried against it got closer on the songs it was tuned on and no clo
 
 One difference shows on all twelve songs: between 700 and 1100 Hz the plugin fills the gaps between partials more than his records do. The reverb and Drop both add to it. Playing low with Drop at 0 roughly halves it, but the overall score on the unseen songs stays the same.
 
+**What 1.7 measured: how much is the guitar?**
+
+The same notes went through the same Full Rig on seven sampled electric guitars, scored like the 1.5 table below (0 is identical).
+
+| | Distance |
+| --- | --- |
+| Full Rig on the test guitar, against his records | 48 |
+| Full Rig against itself: another guitar, notes transcribed | 54 on average (33 to 98) |
+| Full Rig on the other six guitars, against his records | 55 to 78 |
+
+- Two guitars through the identical plugin are, on average, further apart than this plugin is from his records. So this test can't find faults in the effect any more. What it still hears is guitar, strings, hands and transcription mistakes.
+- That doesn't show the effect is perfect. Two of the more alike guitars come as close as 33.
+- **Match My Guitar** closes the guitar part. It learned six guitars from one song and was judged on four others: 53.9 without it, 47.7 with it. A stronger correction was no better.
+
 **What changed in 1.6: Drift**
 
 1.5 found that his guitar moves in pitch, and guessed at a vibrato pedal. 1.6 measured it, by following single overtones through moments where little else plays:
@@ -148,7 +183,7 @@ One difference shows on all twelve songs: between 700 and 1100 Hz the plugin fil
 - The song presets now use the same recipe. Each is closer to its own song, seven out of seven (54.0 to 49.0 on average). Full Rig is still closer on five of the seven.
 - **Correction:** 1.5 gave 45.5 as the best score a perfect effect could reach. That was too high, because its target had been through the separation step. Without that it's about 28, so there is more left to close than 1.5 said.
 - Most of the clean moments come from three songs, so the table is a good hint and not the last word.
-- Four recordings of real players gain much less than the test guitar does. What they play matters most, and Match My Guitar made no difference when it learned from one part and was judged on another.
+- Four recordings of real players gain much less than the test guitar does. What they play matters most: in that test, where every player plays something else, Match My Guitar made no difference. Where the notes are the same, it does (see 1.7).
 
 **What changed in 1.5: a better judge, and a new Full Rig**
 

@@ -1,4 +1,4 @@
-LOFI FILTER 1.6 BETA - what's new and what to test
+LOFI FILTER 1.7 BETA - what's new and what to test
 ==================================================
 
 Install it as described in INSTALL.txt, replacing any older LofiFilter.vst3.
@@ -8,6 +8,17 @@ ABLETON LIVE
  Plug-In System Folders" > Rescan. If you set a Track Delay of -11 ms for the
  1.1 beta, put it back to 0: Live now lines the track up by itself.
  Automation and mappings made with 1.1 need to be made again. Settings are kept.
+
+NEW IN 1.7
+ - GRAINS: a granular effect with its own screen. Press GRAINS above the Glue
+   knob, then drag in the cloud. Size, density, pitch, scatter, reverse and a
+   FREEZE that holds a chord while you play over it. Map Freeze to a pedal.
+ - Presets: Grain Cloud, Octave Dust, Reverse Fog.
+ - Saving your own sounds is easier to find: click the preset name, then
+   "+ Save this sound". SAVE glows when you have changed something.
+ - Always press MATCH MY GUITAR once. In tests with six other guitars it
+   closed the whole gap to the guitar the presets were made with.
+ - Everything else sounds the same as 1.6.
 
 NEW IN 1.6
  - DRIFT replaces VIBRATO: every overtone wanders by itself, the way it was
