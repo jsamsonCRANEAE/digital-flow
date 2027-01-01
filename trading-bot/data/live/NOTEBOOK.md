@@ -1,22 +1,22 @@
 # Coolhead's notebook
 
-Day 2 of 90, practice money only. Last look: 2026-12-31 00:12 UTC.
+Day 3 of 90, practice money only. Last look: 2027-01-01 00:12 UTC.
 
 ## Three bots, three ways of handling risk
 
 | Bot | How it handles risk | Now | Put in | Simple mix | All bitcoin | Deepest dip | Trades | State |
 |---|---|---|---|---|---|---|---|---|
-| Careful | Small bets, no meme coins, and a long break after two losses | $1000.00 | $1000 | $1002.98 | $1020.09 | 0.0% | 0 | trading |
-| Balanced | Medium bets, a few meme coins, and a break after three losses | $1000.00 | $1000 | $1002.98 | $1020.09 | 0.0% | 0 | trading |
-| Bold | Large bets, meme coins, and more patience with losses | $1000.00 | $1000 | $1002.98 | $1020.09 | 0.0% | 0 | trading |
+| Careful | Small bets, no meme coins, and a long break after two losses | $1000.00 | $1000 | $999.95 | $1007.86 | 0.0% | 0 | trading |
+| Balanced | Medium bets, a few meme coins, and a break after three losses | $1000.00 | $1000 | $999.95 | $1007.86 | 0.0% | 0 | trading |
+| Bold | Large bets, meme coins, and more patience with losses | $1000.00 | $1000 | $999.95 | $1007.86 | 0.0% | 0 | trading |
 
 The simple mix is 25% bitcoin and 75% cash, evened out monthly.
 
 ## The scout
 
-585 coins checked, 25 studied closely besides the busiest. On the list today: BTC, ETH, ZEC, XRP, SOL, HYPE, NEAR, LTC, TAO, XMR, ALGO, SUI, LINK, XLM, DOGE, VVV, ADA, NIGHT, DGAI, ENA, STRK, PEPE, UNI, TRX, QNT, AVAX, AAVE, PUMP, BNB, ARB.
+585 coins checked, 25 studied closely besides the busiest. On the list today: BTC, ETH, ZEC, SOL, XRP, HYPE, NEAR, LTC, TAO, XMR, ALGO, SUI, LINK, XLM, VVV, DOGE, ADA, NIGHT, DGAI, ENA, STRK, PEPE, UNI, QNT, TRX, AAVE, AVAX, PUMP, BNB, ARB.
 
-Closest to joining: MON, INJ, CC, USELESS, HBAR, BCH.
+Closest to joining: MON, CC, INJ, USELESS, HBAR, ONDO.
 
 - **VVV** (2026-12-29): Token of Venice AI, a private AI chat service. Red flag: in late November a researcher disputed its privacy claims and it fell over 15% (KuCoin News).
 - **PUMP** (2026-12-29): Token of Pump.fun, a site for launching meme coins. Red flags: a class action accuses it of running an unlicensed casino (Cointelegraph), and its price depends on buybacks.
@@ -40,10 +40,10 @@ It runs beside the Balanced bot.
 
 | Verdict | Graded | Waiting | Move in 14 days | Against bitcoin |
 |---|---|---|---|---|
-| Passed every check | 0 | 10 | – | – |
-| Rejected: too far under its high | 0 | 5 | – | – |
-| Rejected: down over the month | 0 | 3 | – | – |
-| Rejected: no uptrend | 0 | 23 | – | – |
+| Passed every check | 0 | 11 | – | – |
+| Rejected: too far under its high | 0 | 7 | – | – |
+| Rejected: down over the month | 0 | 5 | – | – |
+| Rejected: no uptrend | 0 | 24 | – | – |
 | Rejected: rising too fast | 0 | 0 | – | – |
 
 ## Notes
