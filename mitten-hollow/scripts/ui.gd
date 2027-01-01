@@ -390,6 +390,7 @@ func show_pause(note := "") -> void:
 		var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 10); v.add_child(h)
 		h.add_child(button("Log off %s" % G.party.asked().kname, func() -> void: G.party.leave(G.party.asked()); G.main.resume(), false, 19)); h.add_child(button("Who is playing", G.party.pages.list.bind(show_pause), false, 19)); for c: Control in h.get_children(): c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if G.fight.state != "off": v.add_child(button("Leave the fight", func() -> void: G.fight.leave(); G.main.resume()))
+	if G.house and G.house.tv.tube.music() and G.house.tv.web(): v.add_child(button("Music: pause" if G.house.tv.tube.playing() else "Music: play", func() -> void: G.house.tv.tube.play(); show_pause()))
 	v.add_child(button("Diary", func() -> void: show_diary(show_pause))); v.add_child(button("Your things", func() -> void: Shelf.who = G.party.asked(); Shelf.things(show_pause))); v.add_child(button("Play together", func() -> void: show_together(show_pause))); v.add_child(button("Controls", func() -> void: show_controls(show_pause))); v.add_child(button("Settings", func() -> void: show_settings(show_pause)))
 	v.add_child(button("Title screen", G.main.to_title)); v.add_child(button("Quit", G.main.quit)); _focus(b)
 

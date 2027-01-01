@@ -2,6 +2,17 @@
 
 The newest version first. tools/release.sh wants a part for the version it builds, and puts all of this into README.txt.
 
+## New in 5.0.2
+
+- **YouTube plays on.** The game opened the browser in a way that is meant for automatic tests, and the browser told every website so. That is the most likely reason why
+  videos stopped after about half a minute. It is opened the ordinary way now. A video that hangs is asked for again from the same second, and if it ever stops again, the file
+  tv_log.txt next to your save says what the browser was doing. There are no titles or searches in it.
+- **Spotify** is on the TV, too. Your music goes on when you walk out into the snow, and the game's own music steps aside. Pause has a button for it.
+- **Signing in:** The TV > Sign in, with the keyboard. The browser's own window comes to the front; your password stays there and never goes through the game. Once you are
+  signed in, it goes back behind the television. The TV remembers it. For Spotify, Edge and Chrome both work; what you can choose depends on your Spotify account.
+
+Your game from 5.0 carries on where it was.
+
 ## New in 5.0.1
 
 - **A free view.** Everything that pops up now lies along the bottom edge: which button does what, messages, news, and what your friends say. Nothing stands in the

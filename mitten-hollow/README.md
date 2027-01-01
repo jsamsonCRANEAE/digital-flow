@@ -198,7 +198,11 @@ The cabin with the mailbox is yours. E (X on an Xbox controller) at the door tak
 
 Sit on the couch or stand in front of it, and press E (X). Fireplace, Fish, Night train and Snowfall are built in and need nothing.
 
-**YouTube** and **YouTube Kids** are the real websites. The game opens them in Edge, Chrome or Brave on your PC, out of sight, and shows the picture on the TV. So they need the internet, and what is on them is theirs: videos, ads, rules, and which countries they work in. The game goes online for this only when you choose one of the two. The browser has a drawer of its own (`tv` in the folder of your save), so it does not touch your own tabs or bookmarks. Turning the TV off closes it.
+**YouTube**, **YouTube Kids** and **Spotify** are the real websites. The game opens them in Edge, Chrome or Brave on your PC, out of sight, and shows the picture on the TV. So they need the internet, and what is on them is theirs: videos, ads, rules, and which countries they work in. The game goes online for this only when you choose one of the two. The browser has a drawer of its own (`tv` in the folder of your save), so it does not touch your own tabs or bookmarks. Turning the TV off closes it.
+
+**To sign in,** choose *Sign in, with the keyboard* on the TV's page. The browser's window comes to the front, you sign in there, and it goes back by itself. The game never sees a password. If the window does not show, it is one Alt + Tab away. Spotify keeps playing while you are out in the snow; the button to pause it is in the pause menu.
+
+If a video stops for no reason, look into `tv_log.txt` in the folder of your save. It says how far the video got and what the browser reported, without titles or searches.
 
 | With the remote | Keyboard & mouse | Xbox |
 |---|---|---|
@@ -210,7 +214,7 @@ Sit on the couch or stand in front of it, and press E (X). Fireplace, Fish, Nigh
 | Search, with letters on the screen | F | Y |
 | Whole screen | Right click, or R | RT |
 | Sound off and on | | LT |
-| Ten seconds back / on | Q for on | LB / RB |
+| Ten seconds back / on, or the song before / after | Q for on | LB / RB |
 | Put the remote down | Esc | Menu |
 
 ### Somebody small

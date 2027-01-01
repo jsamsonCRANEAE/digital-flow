@@ -4,7 +4,7 @@ extends Node3D
 
 const W := 2.90; const H := 1.63      # sixteen to nine
 const OWN := [["Fireplace", "A second fire. This one needs no logs."], ["Fish", "They swim. That's the whole story."], ["Night train", "Out of the window, through the snow."], ["Snowfall", "Like outside, but slower."]]
-const WEB := [["YouTube", "https://www.youtube.com/", "The real one. It needs the internet."], ["YouTube Kids", "https://www.youtubekids.com/", "Made for children. Not in every country."]]
+const WEB := [["YouTube", "https://www.youtube.com/", "The real one. It needs the internet."], ["YouTube Kids", "https://www.youtubekids.com/", "Made for children. Not in every country."], ["Spotify", "https://open.spotify.com/", "Music. Sign in once, and it remembers."]]
 const IDEAS := ["Crackling fire", "Cozy winter music", "Funny cats", "How to build an igloo"]
 const KEYS := ["abcdefghij", "klmnopqrst", "uvwxyz0123", "456789"]
 var on := false; var show_ := 0; var power := 0.0; var glow := Color("ffb060"); var _t := 0.0; var _m: MeshInstance3D; var _mat: ShaderMaterial
@@ -29,7 +29,7 @@ func _process(dt: float) -> void:
 	_mat.set_shader_parameter("dot_", Vector3(dot.x, dot.y, 1.0 if holder and web() else 0.0)); if not on: return
 	if show_ == 4:
 		if tube.pic != _pic: _pic = tube.pic; _mat.set_shader_parameter("pic", _pic); _look()
-		glow = tube.glow if tube.frames > 0 else Color("9fb4e8"); _alone = 0.0 if G.players.any(func(p: Player) -> bool: return House.here(p)) else _alone + dt; tube.rest(_alone > 1.5); return
+		glow = tube.glow if tube.frames > 0 else Color("9fb4e8"); _alone = 0.0 if G.players.any(func(p: Player) -> bool: return House.here(p)) else _alone + dt; tube.rest(_alone > 1.5 and not tube.music()); return      # music goes on while you are out in the snow
 	var c: Color = [Color("ff9040"), Color("3f8fd0"), Color("5a6fb8"), Color("9fb4e8")][show_]; glow = c * (1.0 + 0.12 * sin(_t * [9.0, 0.7, 1.3, 0.5][show_]) + 0.08 * sin(_t * [15.7, 1.9, 4.1, 0.9][show_]))
 
 # ---------------------------------------------------------------- the remote control
@@ -47,12 +47,12 @@ func hands(p: Player, dt: float, mv: Vector2, eye: Vector2) -> void:
 	if absf(eye.y) > 0.25: _roll += dt; if _roll > 0.05: _roll = 0.0; tube.wheel(dot, eye.y * 95.0)
 	var m := _mouse(p); if p.hit("jump") or m and p.hit("throw"): tube.point(dot); tube.press(dot); G.sfx.ui("click", -12.0, 1.2)
 	if p.hit("crouch"): tube.back()
-	if p.tap("interact"): tube.key("k")
+	if p.tap("interact"): tube.play()
 	if p.tap("roll"): G.main.hold(p, search)
 	if p.hit("pack") if m else p.hit("throw"): tube.key("f")
-	if not m and p.hit("pack"): tube.key("m")
-	if p.hit("wall"): tube.key("l")
-	elif p.hit("run") and not m and mv.length() < 0.2: tube.key("j")
+	if not m and p.hit("pack"): tube.hush()
+	if p.hit("wall"): tube.skip(true)
+	elif p.hit("run") and not m and mv.length() < 0.2: tube.skip(false)
 ## Where to look from, so that the screen fills your part of the television in front of you.
 func seat(p: Player) -> Array:
 	var a: Vector2 = G.split.panes[p.seat].size if G.split.on and p.seat < G.split.panes.size() else p.get_viewport().get_visible_rect().size; var asp := a.x / maxf(1.0, a.y); var f := 46.0; var real := Split.fov_for(f, asp) if G.split.on else f; var k := tan(deg_to_rad(real) / 2.0)
@@ -69,14 +69,16 @@ func page() -> void:
 	for q: Array in WEB + OWN:
 		var c := VBoxContainer.new(); c.add_theme_constant_override("separation", 0); c.size_flags_horizontal = Control.SIZE_EXPAND_FILL; g.add_child(c); var i := OWN.find(q); var here := on and (show_ == i if i >= 0 else show_ == 4 and tube._want.begins_with(q[1]))
 		var b := ui.button(q[0], (func() -> void: turn(i); G.main.resume()) if i >= 0 else (func() -> void: G.main.resume(); surf(q[1], who)), here, 20); c.add_child(b); c.add_child(ui.label(q[1] if i >= 0 else q[2], 15, UI.MUTE.darkened(0.15), 500)); if first == null or here: first = b
+	if web() and tube.state == Tube.ON: v.add_child(ui.button("Sign in, with the keyboard", func() -> void: G.main.resume(); sign_in(), false, 20)); var l := ui.label("The browser comes to the front for that. Your password stays there, the game never sees it.", 15, UI.MUTE.darkened(0.15), 500); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l)
 	if on: v.add_child(ui.button("Turn it off", func() -> void: turn(-1); G.main.resume()))
 	v.add_child(ui.button("Back", G.main.resume, true)); ui._back = G.main.resume; ui._focus(first)
+func sign_in() -> void: holder = null; tube.step_out()
 func search() -> void: _word = ""; _search()
 func _go(what: String) -> void:
 	if what.strip_edges() == "": return
-	var l: Array = G.cfg.tv_asked; l.erase(what); l.push_front(what); G.cfg.tv_asked = l.slice(0, 4); G.main.save_cfg(); var kids := (tube.url if tube.url != "" else tube._want).contains("youtubekids"); tube.go(("https://www.youtubekids.com/search?q=" if kids else "https://www.youtube.com/results?search_query=") + what.uri_encode()); G.main.resume()
+	var l: Array = G.cfg.tv_asked; l.erase(what); l.push_front(what); G.cfg.tv_asked = l.slice(0, 4); G.main.save_cfg(); tube.look_for(what); G.main.resume()
 func _search(at := "a") -> void:
-	var ui := G.ui; var who := G.player; var v := ui._open("tvsearch", Control.PRESET_CENTER, Vector2.ZERO, 640); v.add_theme_constant_override("separation", 8); v.add_child(ui.label("What shall we watch?", 28, UI.ROSE, 700)); ui._back = G.main.resume
+	var ui := G.ui; var who := G.player; var v := ui._open("tvsearch", Control.PRESET_CENTER, Vector2.ZERO, 640); v.add_theme_constant_override("separation", 8); v.add_child(ui.label("What shall we listen to?" if tube.music() else "What shall we watch?", 28, UI.ROSE, 700)); ui._back = G.main.resume
 	var box := LineEdit.new(); box.text = _word; box.placeholder_text = "..."; box.max_length = 60; box.add_theme_font_size_override("font_size", 24); box.add_theme_color_override("font_color", UI.INK); box.custom_minimum_size.y = 44; box.text_submitted.connect(_go); box.text_changed.connect(func(s: String) -> void: _word = s); v.add_child(box); var stay: Control
 	if _mouse(who): stay = box; box.caret_column = _word.length()
 	else:
