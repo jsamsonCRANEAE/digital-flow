@@ -230,7 +230,8 @@ func _grab() -> void:
 func wardrobe(on: bool) -> void: _ward_on = on; if on: G.players[0].wave = 1.0
 func _notification(w: int) -> void:
 	if w == NOTIFICATION_WM_CLOSE_REQUEST: save_game(); save_cfg()
-	elif w == NOTIFICATION_APPLICATION_FOCUS_IN: _focused = true; _stolen = false; if G.house and G.house.tv.tube.outside: G.house.tv.tube.inside()
+	elif w == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_focused = true; _stolen = false; if G.house and G.house.tv.tube.outside: G.house.tv.tube.inside()
 	elif w == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		var ours: bool = G.house != null and (G.house.tv.tube.opening() or G.house.tv.tube.outside)      # the browser for the television, which steps in front for a moment: see _back_in_front
 		_focused = false; _stolen = Time.get_ticks_msec() - _hand > 2000 and G.cfg.fullscreen or ours; if state == "play" and not bot and not ours and not Awake.goes_on(): G.party.by = Player.KEYS; pause()
