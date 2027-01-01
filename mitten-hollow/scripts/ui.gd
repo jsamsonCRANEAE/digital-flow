@@ -337,7 +337,7 @@ func set_prompt(k: String, t: String, k2 := "", t2 := "") -> void:
 var signs := {}
 func place_signs(signs: Dictionary, host: Control, on: bool, eye: Camera3D, zoom: Vector2, boxes: Array) -> void:
 	for n: Npc in G.main.npcs:
-		var red := G.friends.posted(n); var show := on and (red or G.friends.ready(n)) and G.friends.who != n and not bubbles.has(n) and not n.in_fight and n.mode not in ["sled", "sleigh"] and G.visit.act == ""; var talks := low() and bubbles.has(n) and G.main.state == "play"; show = show or talks
+		var red := G.friends.posted(n); var show := on and (red or G.friends.ready(n)) and G.friends.who != n and not bubbles.has(n) and not n.in_fight and n.mode not in ["sled", "sleigh"] and G.visit.act == ""; var talks := low() and bubbles.has(n) and not n.in_fight and G.main.state == "play"; show = show or talks
 		if show and not signs.has(n):
 			var c := Control.new(); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.size = Vector2(44, 32); host.add_child(c); host.move_child(c, 0); signs[n] = c
 			c.draw.connect(func() -> void:
