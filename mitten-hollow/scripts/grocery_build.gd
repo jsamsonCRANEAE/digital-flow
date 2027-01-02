@@ -19,9 +19,9 @@ const JARS := Vector2(-0.125, 3.375); const SHELF := [0.30, 0.72, 1.14, 1.56, 1.
 const LAMPS := [Vector3(2.55, 2.28, 1.62), Vector3(2.05, 2.28, -1.35), Vector3(-1.7, 2.28, 0.35), Vector3(-1.9, 2.28, -2.72)]
 
 static func _b(m: MK, x0: float, x1: float, y0: float, y1: float, z0: float, z1: float, c: Color, r := 0.02, glow := 0.0) -> MK: return HouseBuild._b(m, x0, x1, y0, y1, z0, z1, c, r, glow)
-## What it is called, how it is made, how large the cubes are, whether the light grid should know it, and whether it is made of boards one cube thick
-## (MK.thin: or some of them would have holes you can look through).
-static func parts() -> Array: return [["full_shell", shell, 0.0625, true], ["full_crates", crates, 0.0625, true, true], ["full_shelves", shelves, 0.0625, true, true], ["full_cold", cold, 0.0625, true, true], ["full_hot", hot, 0.0625, true], ["full_till", till, 0.0625, true], ["full_seats", seats, 0.0625, true], ["full_small", small, 0.03125, false], ["full_fine", fine, 0.03125, false], ["full_hang", hang, 0.02, false]]
+## What it is called, how it is made, how large the cubes are, and whether the light grid should know it. Whatever is made of boards one cube thick
+## says so at once (MK.thin), or some of them would have holes you can look through.
+static func parts() -> Array: return [["full_shell", shell, 0.0625, true], ["full_crates", crates, 0.0625, true], ["full_shelves", shelves, 0.0625, true], ["full_cold", cold, 0.0625, true], ["full_hot", hot, 0.0625, true], ["full_till", till, 0.0625, true], ["full_seats", seats, 0.0625, true], ["full_small", small, 0.03125, false], ["full_fine", fine, 0.03125, false], ["full_hang", hang, 0.02, false]]
 
 # ---------------------------------------------------------------- floor, walls, window, beams
 ## How much a board has been walked on: most of all from the door to the counter, and along the warm corner and the crates.
@@ -73,7 +73,7 @@ static func at_window(col: int, row: int) -> Transform3D: return Transform3D(Bas
 static func at_table(col: int, side: int) -> Transform3D: var z := TABLE.position.y + TABLE.size.y / 2; return Transform3D(Basis(Vector3.UP, PI * side) * Basis(Vector3.RIGHT, -TILT), Vector3(TABLE.position.x + 0.40 + 0.80 * (col if side == 0 else 2 - col), 0.66, z + (-0.25 if side == 0 else 0.25)))
 static func at_rack(col: int, row: int) -> Transform3D: return Transform3D(Basis(Vector3.UP, PI / 2) * Basis(Vector3.RIGHT, -TILT), Vector3(5.20 + 0.27 * row, 0.42 + 0.36 * row, RACK[col]))
 static func crates() -> MK:
-	var m := MK.new().of(MK.WOOD)
+	var m := MK.new(); m.thin = true; m.of(MK.WOOD)
 	_b(m, FRONT[0] - 0.47, FRONT[4] + 0.47, 0.0, 0.26, 3.44, 4.36, OAK, 0.01); _b(m, FRONT[0] - 0.47, FRONT[4] + 0.47, 0.20, 0.70, 3.86, 4.36, OAK, 0.01)
 	for c in 5: for r in 2: crate(m, at_window(c, r), 0.90, 0.48, Color("c79a68").darkened(0.05 * ((c + r) % 3)))
 	var t := TABLE; for x: float in [t.position.x + 0.08, t.end.x - 0.08]: for z: float in [t.position.y + 0.10, t.end.y - 0.10]: _b(m, x - 0.05, x + 0.05, 0.0, 0.62, z - 0.05, z + 0.05, OAK, 0.01)
@@ -87,7 +87,7 @@ static func crates() -> MK:
 
 # ---------------------------------------------------------------- shelves: the wall of jars, the low one in the middle, bread
 static func shelves() -> MK:
-	var m := MK.new().of(MK.WOOD); var x0 := JARS.x; var x1 := JARS.y; var zb := -Z
+	var m := MK.new(); m.thin = true; m.of(MK.WOOD); var x0 := JARS.x; var x1 := JARS.y; var zb := -Z
 	_b(m, x0, x1, 0.0, TOP, zb + 0.0625, zb + 0.125, OAK.darkened(0.12), 0.0)
 	for i in 5: var x := lerpf(x0, x1, i / 4.0); _b(m, x - 0.035, x + 0.035, 0.0, TOP - 0.02, zb, zb + 0.40, OAK, 0.01)
 	for y: float in SHELF: _b(m, x0, x1, y - 0.045, y, zb, zb + 0.40, OAK.lightened(0.10), 0.0)
@@ -107,7 +107,7 @@ static func at_bread(i: int) -> Transform3D: return Transform3D(Basis(Vector3.UP
 
 # ---------------------------------------------------------------- cold: the milk cupboard, and fish on ice
 static func cold() -> MK:
-	var m := MK.new().of(MK.GLAZE); var c := Color("a9d3c4")
+	var m := MK.new(); m.thin = true; m.of(MK.GLAZE); var c := Color("a9d3c4")
 	_b(m, 5.28, X, 0.0, 0.34, -3.15, -1.65, c.darkened(0.06), 0.03); _b(m, 5.28, X, 1.66, 1.86, -3.15, -1.65, c, 0.04); _b(m, 5.90, X, 0.3, 1.7, -3.15, -1.65, Color("e9f1ee"), 0.0, 0.10)
 	for z: float in [-3.11, -2.40, -1.69]: _b(m, 5.28, X, 0.3, 1.70, z - 0.04, z + 0.04, c, 0.01)
 	for y: float in [0.38, 0.80, 1.22]: _b(m, 5.40, X, y - 0.04, y, -3.1, -1.7, Color("e9f1ee"), 0.0, 0.06)

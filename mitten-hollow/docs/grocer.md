@@ -19,7 +19,7 @@ last table. Nothing of that is told to a player as a fact.
 | In the game | Source | Worked out, or our reading |
 |---|---|---|
 | Crates lean by 20 degrees | Slanted bins are sold with 20 or 30 degrees ([Marco, at Wasserstrom](https://www.wasserstrom.com/restaurant-supplies-equipment/display-produce-slant-top-2-shelves-6135952)) | |
-| Berries lie in punnets, never more than two deep | Delicate things are stacked two layers deep at most ([IATP handling guide](https://iatp.org/files/Produce_Handling_Guide_IATP%20_June_2010.pdf)) | |
+| Strawberries and raspberries lie in punnets, never more than two deep | Delicate things are stacked two layers deep at most ([IATP handling guide](https://iatp.org/files/Produce_Handling_Guide_IATP%20_June_2010.pdf)) | |
 | It rains a little on leeks, cabbage, carrots, beetroot, kale and herbs | Leafy greens, herbs, cabbages, roots and leeks are the ones that are misted ([Produce Business](https://producebusiness.com/successfully-merchandising-wet-rack-produce/)); carrots and beets lightly ([Penn State](https://news.psu.edu/story/185603/1999/10/07/getting-misty-not-good-all-types-produce)) | |
 | It never rains on onions, garlic, mushrooms or potatoes | Onions and garlic should never be misted (Penn State, as above); mushrooms cannot stand it, and garlic and potatoes do badly ([Produce Business](https://producebusiness.com/cutting-through-the-fog-of-produce-misting/)) | |
 | Potatoes, onions, garlic and tomatoes are never chilled | Kept in the pantry; tomatoes lose their taste in the cold ([UC Davis, at UCANR](https://homeorchard.ucanr.edu/files/115275.pdf)). One copy of the same chart (Texas A&M) puts potatoes, onions and garlic in the fridge | |
@@ -61,7 +61,7 @@ Everything the cook book needs is there all year, as it always was: from store, 
 | Eggs stand on the shelf, not in the cold | Eggs are not washed in Britain and keep the coat of the shell; in America they are washed and have to be cold ([NPR](https://www.npr.org/blogs/thesalt/2014/09/11/336330502/why-the-u-s-chills-its-eggs-and-most-of-the-world-doesnt)) | |
 | Cheese is cut with a wire, wrapped in paper | Wire for cheese that crumbles or sticks, waxed paper, because it has to breathe ([Speciality Food](https://www.specialityfoodmagazine.com/content/news/how_to_cut_cheese), [Saveur](https://www.saveur.com/techniques/article-techniques-how-to-cut-cheese)) | For the glass bell no source was found. It looks right, and it is lifted for you |
 | The scale hangs where you can read it, and is at nought before you start | The customer sees the weight before paying; scales are stamped, and checked every day ([Business Companion](https://www.businesscompanion.info/en/quick-guides/weights-and-measures/weights-and-measures-for-greengrocers), [Lewisham](https://lewisham.gov.uk/myservices/business/trading-standards/advice-for-businesses/advice-about-selling-fruits-and-vegetables)) | Real loose vegetables are priced by the kilogram. Here a bag is a pine cone, whatever it weighs, and the board says so. The grams are typical ones: see `Stock.GRAMS` |
-| Barley counts the drawer in the morning, and writes the number down | The float is counted and written down before the day starts, and counted again at the end ([Post Office](https://www.postoffice.co.uk/everydaybanking/guides/cash-management-small-businesses), [Epos Now](https://www.eposnow.com/uk/resources/how-to-balance-a-cash-register-till)) | |
+| The drawer opens with a bell when the sum is known, and not before | The float is counted and written down before the day starts, and counted again at the end ([Post Office](https://www.postoffice.co.uk/everydaybanking/guides/cash-management-small-businesses), [Epos Now](https://www.eposnow.com/uk/resources/how-to-balance-a-cash-register-till)) | You do not see Barley do that. That a bell rings as the drawer opens is how everybody remembers it; no source |
 
 ## Looked for, and not found
 
@@ -70,7 +70,7 @@ Everything the cook book needs is there all year, as it always was: from store, 
 - The size of a child's trolley, how sheets of paper are folded into a bag, and at what angle bruises are fewest.
 - A rule for how long a soup stays good at 63 °C. The British rule gives a temperature and no time, as long as it stays hot.
 
-## The plan
+## How it is made
 
 The room is a hole in the hill in the north-west corner of the map, with a light of its own, like the home and the railway carriage.
 
@@ -80,5 +80,5 @@ The room is a hole in the hill in the north-west corner of the map, with a light
 | `scripts/grocery_build.gd` | Every board, crate and shelf |
 | `scripts/stock.gd` | What lies where, what is in season, prices, grams, and one true sentence about each thing |
 | `scripts/basket.gd` | What you carry: a basket or a trolley, weighing, paying, the paper bag |
-| `scripts/hotcorner.gd` | The warm corner, Millet, and eating |
+| `scripts/hotcorner.gd`, `clerk.gd` | The warm corner and eating; Barley and Millet |
 | `scripts/shopper.gd`, `shop_talk.gd` | Who comes, when, what they do there, and what they say |

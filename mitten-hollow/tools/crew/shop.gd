@@ -1,6 +1,6 @@
 extends RefCounted
 ## The Full Basket from the inside: grocery.gd, grocery_build.gd, stock.gd, basket.gd, hotcorner.gd, shopper.gd
-## groups: sp_room,sp_in sp_buy,sp_four sp_ends sp_warm sp_folk sp_talk
+## groups: sp_room,sp_in sp_buy,sp_four sp_ends sp_warm sp_folk sp_talk sp_look
 var T: Node
 const S := Grocery.O
 

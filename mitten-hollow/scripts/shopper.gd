@@ -345,6 +345,13 @@ func morning() -> void: # yesterday is yesterday now
 	for n: String in met: var m: Dictionary = met[n]; if str(m.get("new", "")) != "": m.saw = m.new; m.day = int(m.get("at", G.days.n - 1)); m.new = ""
 	_came.clear()
 
+## For somebody with a camera: whoever is in here and not on the list of friends anyway.
+func faces(but: Player) -> Array:
+	var o := []; var here := Grocery.here(but)
+	for s in who: if s.k.visible and s.outside != here and (s.own or s.kp and here): o.append(["keeper", s.n, s.k.position + Vector3.UP * (0.80 * s.kid.size if s.kid else 0.35), 1.2 * s.kid.size if s.kid else 1.0, s.k])
+	if here: for c: Clerk in [shop.barley, shop.millet]: if c and c.visible: o.append(["keeper", c.kname, c.position + Vector3.UP * 0.75, 1.1, c])
+	return o
+
 # ---------------------------------------------------------------- out of the door, and along the Lane
 const LANE := [Vector3(48.6, 0, 37.7), Vector3(37.5, 0, 37.9), Vector3(24.0, 0, 37.7), Vector3(20.2, 0, 36.0), Vector3(13.0, 0, 30.5), Vector3(7.4, 0, 22.5)]
 func _leave(s: Shopper) -> void:

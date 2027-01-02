@@ -60,18 +60,23 @@ func _ready() -> void:
 	_street = ShaderMaterial.new(); _street.shader = preload("res://shaders/street.gdshader"); _street.set_shader_parameter("noise_tex", G.noise_tex); _street.set_shader_parameter("room", O); visible = false
 	carry = Basket.new(self); add_child(carry); warm = HotCorner.new(self); add_child(warm); folk = Shoppers.new(self); add_child(folk)
 	for q: Array in GroceryBuild.WINDOWS: _pane(q[0] + Vector3(0, 0, 0.10), Vector2(q[1], q[2]) * 2.0)
-	if OS.get_cmdline_user_args().has("--bake") or G.world.baked.has("full_shell"): begin()
+	if OS.get_cmdline_user_args().has("--bake") or G.world.baked.has("full_shell"): _room()
 func _pane(at: Vector3, size: Vector2) -> MeshInstance3D: var m := MeshInstance3D.new(); var u := QuadMesh.new(); u.size = size; m.mesh = u; m.position = at; m.rotation.y = PI; m.material_override = _street; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m); _panes.append(m); return m
 ## Everything is made the first time somebody comes near, on spare cores; or it comes with the bake.
 func begin() -> void:
 	if _begun: return
-	_begun = true; var w := G.world
-	for q: Array in GroceryBuild.parts():
-		if w.baked.has(q[0]) or OS.get_cmdline_user_args().has("--bake"): var mk: MK = q[1].call(); mk.tight = true; mk.thin = q.size() > 4; _all.append(w.part(q[0], mk, Transform3D(Basis(), O), q[2], q[3])); w.standing = w.standing.filter(func(s: Array) -> bool: return s[0] != _all.back()); _all.back().visible = visible; continue
-		_soon(self, func() -> MeshInstance3D: var mk: MK = q[1].call(); mk.tight = true; mk.thin = q.size() > 4; return mk.cubes(q[2], G.soft_mat, false))
+	_begun = true; _room()
 	_door = Node3D.new(); _door.position = Vector3(GroceryBuild.DOOR - 0.5, 0, Z + 0.05); add_child(_door); _soon(_door, func() -> MeshInstance3D: return _leaf().cubes(0.04, G.soft_mat, false)); var u := _pane(Vector3.ZERO, Vector2(0.62, 0.80)); u.reparent(_door, false); u.position = Vector3(0.5, 1.55, 0.035)
 	_bell = Node3D.new(); _bell.position = Vector3(GroceryBuild.DOOR + 0.30, 2.36, Z - 0.16); add_child(_bell); _soon(_bell, func() -> MeshInstance3D: return MK.new().of(MK.IRON).tube([Vector3(0, 0.0, 0.14), Vector3(0, 0.06, 0.05), Vector3(0, 0.02, 0.0)], 0.010, GroceryBuild.IRON, 5).of(MK.BRASS).lathe([Vector2(0.055, -0.10), Vector2(0.044, -0.06), Vector2(0.030, -0.02), Vector2(0.001, 0.0)], Transform3D(), GroceryBuild.BRASS, 14).ball(Vector3(0, -0.11, 0), Vector3.ONE * 0.016, GroceryBuild.BRASS, 7).cubes(0.0125, G.soft_mat, false))
 	_glass(); stock(); _floor_plan(); barley = _clerk("barley", Vector3(-1.95, 0, -3.56), 0.0); millet = _clerk("millet", Vector3(-5.10, 0, 0.10), -PI / 2); carry.begin(); warm.begin()
+## Floor, walls and shelves. From the bake they come right at the start, like every other house; what lies on them has to wait until there is a day.
+var _walls := false
+func _room() -> void:
+	if _walls: return
+	_walls = true; var w := G.world
+	for q: Array in GroceryBuild.parts():
+		if w.baked.has(q[0]) or OS.get_cmdline_user_args().has("--bake"): var mk: MK = q[1].call(); mk.tight = true; _all.append(w.part(q[0], mk, Transform3D(Basis(), O), q[2], q[3])); w.standing = w.standing.filter(func(s: Array) -> bool: return s[0] != _all.back()); _all.back().visible = visible; continue
+		_soon(self, func() -> MeshInstance3D: var mk: MK = q[1].call(); mk.tight = true; return mk.cubes(q[2], G.soft_mat, false))
 func _clerk(who: String, at: Vector3, y: float) -> Clerk: var c := Clerk.new(); c.shop = self; c.yaw = y + PI; add_child(c); _build += 1; MK.soon(c.make.bind(who, O + at), func() -> void: _build -= 1); c.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON; return c
 func _soon(to: Node3D, make: Callable) -> void: _build += 1; var m: MeshInstance3D = MK.soon(make, func() -> void: _build -= 1); m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; to.add_child(m); if to == self: _all.append(m)
 var _built := false
@@ -209,8 +214,8 @@ func _shine() -> void:
 ## Whoever is really out there in the Lane goes by behind the glass.
 func _passers() -> void:
 	var f := PackedVector4Array(); var c := PackedVector4Array(); f.resize(6); c.resize(6); var n := 0; var s := Lane.xf(Lane.shop(SHOP)).affine_inverse()
-	for k: Kid in G.kids:
-		if n > 5 or House.here(k) or Places.there(k): continue
+	for k: Kid in G.kids + folk.people.values():
+		if n > 5 or not k.visible or House.here(k) or Places.there(k): continue
 		var q := s * k.position; if q.z < Lane.D + 0.2 or q.z > Lane.D + 8.0 or absf(q.x) > 14.0: continue
 		f[n] = Vector4(q.x, q.z - Lane.D, k.size, 1.0 if k.vel.length() > 0.4 else 0.0); var col: Color = (k.look.get("coat", Color.WHITE) as Color).srgb_to_linear(); c[n] = Vector4(col.r, col.g, col.b, 1.0); n += 1
 	_street.set_shader_parameter("folk", f); _street.set_shader_parameter("coats", c)
@@ -232,10 +237,11 @@ func rise(p: Player) -> void:
 	var q := p.position - O; var a := push_out(O + Vector3(q.x, 0, 1.95 if q.z < 3.1 else 3.68), 0.24); p.mode = "free"; p.position = Vector3(a.x, O.y, a.z); p.vel = Vector3.ZERO; p.grounded = true; p.vy = 0.0; p._sqv += 3.0; p.reset_physics_interpolation(); p._was_at = p.position
 func offer(p: Player) -> Array:
 	if p.mode == "sit": var eat: Array = G.feast.offer(p); return eat if not eat.is_empty() else ["jump", "Stand up", p.stand_up] if p.cozy > 0.6 else []
-	if p.mode != "free" or not whole(): return []
+	if p.mode != "free": return []
 	if carry.cart(p).act != "": return carry.offer(p)
 	var q := p.position - O; if G.flat(q - Vector3(GroceryBuild.DOOR, 0, 4.15)).length() < 0.95: return ["interact", "Go outside", go.bind(p, false)]
 	if G.dog.position.distance_to(p.position) < 0.8 and G.dog.pet <= 0.0: return ["interact", "Pet Biscuit", G.dog.do_pet]
+	if not whole(): return []      # somebody was faster than the shelves
 	var one := folk.offer(p); var i := seat(p); if i >= 0: return ["interact", SEATS[i][2], use.bind(p, i)] + _and_talk(one)
 	var hot := warm.offer(p); if not hot.is_empty(): return hot + _and_talk(one)
 	var o := carry.offer(p); if not o.is_empty() and (one.is_empty() or not folk.before_all(p)): return o if o.size() > 3 else o + _and_talk(one)      # the shelf first, unless somebody stands right in front of you
