@@ -50,4 +50,6 @@ func _process(dt: float) -> void:
 	_blink -= dt; if _blink < 0.0: _blink = randf_range(2.0, 5.5)
 	eyes.scale.y = 0.15 if _blink < 0.12 else 1.0
 static func here_(p: Player) -> bool: return Grocery.here(p)
-func say(s: String, p: Player = null) -> void: eyes_on = p.position + Vector3.UP * p.height_now() * 0.8 if p else Vector3.INF; _looked = 2.0; joy = maxf(joy, 0.6); G.ui.say(self, s, Friends.stay(s) + 0.3); Said.keep(kname, s); G.sfx.play("hum", position, -11.0, 1.1 if id == "barley" else 1.35)
+func say(s: String, p: Player = null) -> void:
+	if not visible and id == "barley": shop.millet.say(s, p); return      # Barley is out. Millet minds everything
+	eyes_on = p.position + Vector3.UP * p.height_now() * 0.8 if p else Vector3.INF; _looked = 2.0; joy = maxf(joy, 0.6); G.ui.say(self, s, Friends.stay(s) + 0.3); Said.keep(kname, s); G.sfx.play("hum", position, -11.0, 1.1 if id == "barley" else 1.35)

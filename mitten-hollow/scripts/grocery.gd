@@ -7,7 +7,7 @@ extends Node3D
 const O := Vector3(-54.0, 0.0, -63.0); const CARVE := AABB(Vector3(-60.25, 0.0, -67.75), Vector3(12.5, 3.5, 9.5))      # where it is, and the hole in the hill for the light grid. The same numbers are in rt.gdshaderinc and make_grid.py
 const X := GroceryBuild.X; const Z := GroceryBuild.Z; const SHOP := "grocer"; const LAYER := 16
 ## What stands in the way: from x to x, from z to z, how high.
-const SOLID := [[0.91, 5.70, 3.44, 4.5, 1.15], [1.35, 3.75, 1.15, 2.10, 0.95], [4.98, 6.0, 0.02, 3.19, 1.45], [-0.20, 3.40, -4.5, -4.12, 3.0], [0.66, 3.44, -1.80, -0.93, 1.13], [5.36, 6.0, -1.52, 0.12, 1.70], [5.26, 6.0, -3.16, -1.64, 1.86], [3.60, 6.0, -4.5, -3.68, 0.95],
+const SOLID := [[0.91, 5.70, 3.44, 4.5, 1.15], [1.35, 3.75, 1.15, 2.10, 0.95], [4.98, 6.0, 0.02, 3.19, 1.45], [-0.20, 3.44, -4.5, -4.08, 3.0], [0.66, 3.44, -1.80, -0.93, 1.13], [5.36, 6.0, -1.52, 0.12, 1.70], [5.26, 6.0, -3.16, -1.64, 1.86], [3.60, 6.0, -4.5, -3.68, 0.95],
 	[-4.78, -3.86, -1.93, 1.53, 0.90], [-4.74, -4.18, -1.93, 0.05, 1.54], [-6.0, -5.44, -1.86, 1.58, 1.72], [-3.34, -0.26, -3.08, -2.36, 0.90], [-4.10, -0.70, -4.5, -4.12, 2.7], [-5.85, -3.10, 3.98, 4.5, 0.44], [-5.58, -3.27, 2.84, 3.22, 0.73], [-2.94, -2.36, 4.02, 4.5, 0.9],
 	[-5.28, -4.92, 2.30, 2.66, 0.43], [-4.60, -4.24, 2.30, 2.66, 0.43], [-3.92, -3.56, 2.30, 2.66, 0.43], [3.78, 3.95, 1.30, 1.95, 0.6]]
 ## Somewhere to sit: the place, which way you look, and what the button says.
@@ -67,8 +67,8 @@ func begin() -> void:
 	if _begun: return
 	_begun = true; var w := G.world
 	for q: Array in GroceryBuild.parts():
-		if w.baked.has(q[0]) or OS.get_cmdline_user_args().has("--bake"): var mk: MK = q[1].call(); mk.tight = true; _all.append(w.part(q[0], mk, Transform3D(Basis(), O), q[2], q[3])); w.standing = w.standing.filter(func(s: Array) -> bool: return s[0] != _all.back()); _all.back().visible = visible; continue
-		_soon(self, func() -> MeshInstance3D: var mk: MK = q[1].call(); mk.tight = true; return mk.cubes(q[2], G.soft_mat, false))
+		if w.baked.has(q[0]) or OS.get_cmdline_user_args().has("--bake"): var mk: MK = q[1].call(); mk.tight = true; mk.thin = q.size() > 4; _all.append(w.part(q[0], mk, Transform3D(Basis(), O), q[2], q[3])); w.standing = w.standing.filter(func(s: Array) -> bool: return s[0] != _all.back()); _all.back().visible = visible; continue
+		_soon(self, func() -> MeshInstance3D: var mk: MK = q[1].call(); mk.tight = true; mk.thin = q.size() > 4; return mk.cubes(q[2], G.soft_mat, false))
 	_door = Node3D.new(); _door.position = Vector3(GroceryBuild.DOOR - 0.5, 0, Z + 0.05); add_child(_door); _soon(_door, func() -> MeshInstance3D: return _leaf().cubes(0.04, G.soft_mat, false)); var u := _pane(Vector3.ZERO, Vector2(0.62, 0.80)); u.reparent(_door, false); u.position = Vector3(0.5, 1.55, 0.035)
 	_bell = Node3D.new(); _bell.position = Vector3(GroceryBuild.DOOR + 0.30, 2.36, Z - 0.16); add_child(_bell); _soon(_bell, func() -> MeshInstance3D: return MK.new().of(MK.IRON).tube([Vector3(0, 0.0, 0.14), Vector3(0, 0.06, 0.05), Vector3(0, 0.02, 0.0)], 0.010, GroceryBuild.IRON, 5).of(MK.BRASS).lathe([Vector2(0.055, -0.10), Vector2(0.044, -0.06), Vector2(0.030, -0.02), Vector2(0.001, 0.0)], Transform3D(), GroceryBuild.BRASS, 14).ball(Vector3(0, -0.11, 0), Vector3.ONE * 0.016, GroceryBuild.BRASS, 7).cubes(0.0125, G.soft_mat, false))
 	_glass(); stock(); _floor_plan(); barley = _clerk("barley", Vector3(-1.95, 0, -3.56), 0.0); millet = _clerk("millet", Vector3(-5.10, 0, 0.10), -PI / 2); carry.begin(); warm.begin()
@@ -110,9 +110,9 @@ static var _meshes := {}; static var _wait := {}
 func _model(id: String, then: Callable) -> void:
 	if _meshes.has(id): then.call(_meshes[id]); return
 	if _wait.has(id): _wait[id].append(then); return
-	_wait[id] = [then]; _build += 1; var box := []; box.append(MK.soon(_cubes.bind(id), func() -> void: _made(id, box[0])))
+	_wait[id] = [then]; _build += 1; var box := []; box.append(MK.soon(_cubes.bind(id), func() -> void: _made(id, box[0]))); (box[0] as Node3D).visible = false; add_child(box[0])      # in the tree, so that it goes when the game is closed in the middle
 func _cubes(id: String) -> MeshInstance3D: return (GroceryBuild.gear(id) if id.begins_with("w_") else HotCorner.food(id.substr(2)) if id.begins_with("f_") else HotCorner.model(id) if id.begins_with("h_") else Stock.heap(id.substr(4)) if id.begins_with("bin_") else (Foods.fish(Grocer.today(SHOP), 0.34) if id.begins_with("fish") else Stock.model(id))).cubes(fine(id), G.soft_mat, false)
-func _made(id: String, n: MeshInstance3D) -> void: _build -= 1; _meshes[id] = n.mesh; n.free(); var l: Array = _wait[id]; _wait.erase(id); for f: Callable in l: f.call(_meshes[id])
+func _made(id: String, n: MeshInstance3D) -> void: _build -= 1; _meshes[id] = n.mesh; n.queue_free(); var l: Array = _wait[id]; _wait.erase(id); for f: Callable in l: f.call(_meshes[id])
 static func fine(id: String) -> float: return 0.0118 if id == "apple" else float(GroceryBuild.FINE.get(id, 0.0125)) if id.begins_with("w_") else (0.0167 if id.begins_with("h_kettle") or id == "h_spit" else 0.0125) if id.begins_with("h_") or id.begins_with("f_") else 0.0140 if Foods.ROOT.has(id) or id in ["pear", "plum", "clementine", "newpotato", "chanterelle"] else (0.02 if id.begins_with("bin_") else 0.0125)
 func thing(id: String) -> MeshInstance3D: var n := MeshInstance3D.new(); n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.layers = 3; var me := n.get_instance_id(); _model(id, func(m: Mesh) -> void: var q := instance_from_id(me) as MeshInstance3D; if q: q.mesh = m); return n
 func _show(one: Stock.Spot) -> void: # the first ones in the list are gone, the others lie there. Where and what colour, always both and for the whole heap: with motion blur on, the engine forgets the colour of a thing that is only moved, and it turns black
@@ -143,21 +143,21 @@ static func _dot(m: MK, t: Transform3D, w: float, h: float, c: Color, glow: floa
 func _boards() -> MeshInstance3D:
 	var m := MK.new(); var done := {}
 	for s in spots:
-		var out := Basis(Vector3.UP, atan2(s.out.x, s.out.z)); var big := s.dept in ["window", "rack", "table"]; var n := Stock.cost(s.id)
+		var out := Basis(Vector3.UP, atan2(s.out.x, s.out.z)); var big: bool = s.dept in ["window", "table"] or s.dept == "rack" and s.t.origin.y > 1.0; var n := Stock.cost(s.id)
 		if big: # a slate on a stick, at the back of the crate
 			if done.has([s.id, s.dept]) and s.dept != "table": continue
-			done[[s.id, s.dept]] = true; var k := 0.0105; var word := Stock.named(s.id).to_upper(); if word.length() > 9: word = {"CLEMENTINES": "CLEMENTS", "STRAWBERRIES": "BERRIES", "PEAS IN THE POD": "PEAS", "SPRING ONIONS": "ONIONS", "RASPBERRIES": "RASPS", "NEW POTATOES": "NEW SPUDS", "CORN ON THE COB": "CORN", "WILD MUSHROOMS": "WILD", "A CABBAGE": "CABBAGE"}.get(word, word.substr(0, 9))
-			if word == "A CABBAGE": word = "CABBAGE"
-			var w := (word.length() * 6 + 5) * k; var at := s.t * Vector3(0, 0.0, s.size.y / 2 + 0.02) + Vector3(0, 0.262 if s.dept != "table" else 0.24, 0); var t := Transform3D(out * Basis(Vector3.RIGHT, -0.16), at); m.of(MK.PLAIN).box(t, Vector3(w / 2, 0.082, 0.008), 0.004, GroceryBuild.SLATE).of(MK.WOOD); for q: float in [-1.0, 1.0]: m.box(t * Transform3D(Basis(), Vector3(0, q * 0.086, 0.002)), Vector3(w / 2 + 0.01, 0.007, 0.011), 0.003, GroceryBuild.OAK.lightened(0.15)); m.box(t * Transform3D(Basis(), Vector3(q * (w / 2 + 0.004), 0, 0.002)), Vector3(0.007, 0.09, 0.011), 0.003, GroceryBuild.OAK.lightened(0.15))
+			done[[s.id, s.dept]] = true; var word: String = {"cabbage": "CABBAGE", "peapod": "PEA PODS", "cob": "CORN COBS"}.get(s.id, Stock.named(s.id).to_upper()); var k := minf(0.0105, 0.62 / (word.length() * 6))
+			var w := (word.length() * 6 + 5) * k if s.dept != "table" else 0.66; var at := s.t * Vector3(0, 0.0, s.size.y / 2 + 0.02) + Vector3(0, 0.262 if s.dept != "table" else 0.24, 0); var t := Transform3D(out * Basis(Vector3.RIGHT, -0.16), at); m.of(MK.PLAIN).box(t, Vector3(w / 2, 0.082, 0.008), 0.004, GroceryBuild.SLATE).of(MK.WOOD); for q: float in [-1.0, 1.0]: m.box(t * Transform3D(Basis(), Vector3(0, q * 0.086, 0.002)), Vector3(w / 2 + 0.01, 0.007, 0.011), 0.003, GroceryBuild.OAK.lightened(0.15)); m.box(t * Transform3D(Basis(), Vector3(q * (w / 2 + 0.004), 0, 0.002)), Vector3(0.007, 0.09, 0.011), 0.003, GroceryBuild.OAK.lightened(0.15))
 			m.cyl(t * Vector3(0, -0.08, -0.006), t * Vector3(0, -0.22, -0.006), 0.008, 0.008, GroceryBuild.OAK, 5).of(MK.PLAIN); write(m, word, t * Transform3D(Basis(), Vector3(0, 0.030, 0.011)), k, CHALK); for i in n: cone(m, t * Transform3D(Basis(), Vector3((i - (n - 1) * 0.5) * 0.075, -0.040, 0.011)), 0.0105, Color("e0a860"))
 		else: # a paper ticket on the edge of the shelf
-			var at: Vector3 = s.t.origin + s.out * {"jars": 0.172, "bins": 0.215, "cold": 0.27, "ice": 0.36, "till": 0.335, "bread": 0.305, "top": 0.22}[s.dept] + Vector3(0, {"jars": -0.024, "bins": -0.16, "cold": -0.022, "ice": -0.16, "till": -0.03, "bread": -0.10, "top": -0.03}[s.dept], 0); var t := Transform3D(out, at); var h := 0.020 if s.dept in ["jars", "cold", "till", "top"] else 0.032; var k := 0.0062 if h < 0.03 else 0.0092
-			var word := Stock.named(s.id).to_upper() if s.id != "fish" else "FISH"; word = {"BAKING POWDER": "POWDER", "JUNIPER BERRIES": "JUNIPER", "BREADCRUMBS": "CRUMBS", "BAKING PAPER": "PAPER", "CINNAMON BUNS": "BUNS", "BAY LEAVES": "BAY", "SOUR CREAM": "SOUR", "RYE FLOUR": "RYE"}.get(word, word); var w := (word.length() * 6 + 3 + 8 * n) * k
+			if s.dept == "rack" and done.has([s.id, ""]): continue
+			done[[s.id, ""]] = true; var at: Vector3 = s.t.origin + s.out * {"rack": 0.205, "jars": 0.205, "bins": 0.255, "cold": 0.27, "ice": 0.36, "till": 0.335, "bread": 0.305, "top": 0.22}[s.dept] + Vector3(0, {"rack": -0.045, "jars": -0.024, "bins": -0.16, "cold": -0.022, "ice": -0.16, "till": -0.03, "bread": -0.10, "top": -0.03}[s.dept], 0); var t := Transform3D(out, at); var h := 0.020 if s.dept in ["jars", "cold", "till", "top"] else 0.032; var k := 0.0062 if h < 0.03 else 0.0092
+			var word := Stock.named(s.id).to_upper() if s.id != "fish" else "FISH"; word = {"A CABBAGE": "CABBAGE", "BAKING POWDER": "POWDER", "JUNIPER BERRIES": "JUNIPER", "BREADCRUMBS": "CRUMBS", "BAKING PAPER": "PAPER", "CINNAMON BUNS": "BUNS", "BAY LEAVES": "BAY", "SOUR CREAM": "SOUR", "RYE FLOUR": "RYE"}.get(word, word); var w := (word.length() * 6 + 3 + 8 * n) * k
 			m.of(MK.CLOTH).box(t, Vector3(w / 2, h, 0.004), 0.002, Color("f6eeda")).of(MK.PLAIN); write(m, word, t * Transform3D(Basis(), Vector3(-4.0 * n * k, 0, 0.006)), k, Color("4a3f5a"), 0.0); for i in n: cone(m, t * Transform3D(Basis(), Vector3(w / 2 - (4.5 + 7.0 * i) * k, 0, 0.006)), k, Color("a8683a"))
 	m.work(); return _raw(m)
 ## Chalk is too fine for the grid of cubes: here the strokes are little boxes as they are.
 static func _raw(m: MK) -> MeshInstance3D:
-	var n := MeshInstance3D.new(); for i in m.u.size(): m.u[i].y = 0.0
+	var n := MeshInstance3D.new(); for i in m.u.size(): m.u[i] = Vector2(0.0125, m.u[i].x * 32768 + 1048576)      # as Vox.outward writes it: what it is made of, and no ink line
 	n.mesh = m.mesh(G.soft_mat); return n
 
 # ---------------------------------------------------------------- in and out
@@ -200,7 +200,7 @@ func _process(dt: float) -> void:
 	_shine(); _fill(dt); carry.draw(dt); warm.draw(dt); _folk -= dt; if _folk < 0.0: _folk = 0.1; _passers()
 	_mist -= dt; if _mist < 0.0: # a breath of it every few seconds, and a little all the time
 		_mist = 0.10 if fmod(_t, 14.0) < 2.6 else 0.9
-		for i in 6: G.fx.emit(Fx.SMOKE, O + Vector3(5.52, 1.44, 0.28 + i * 0.53), Vector3(randf_range(-0.30, -0.10), -0.28, randf_range(-0.05, 0.05)), 1.0, 0.03, 0.12, 0.7, 0.10, Color(0.92, 0.97, 1.0, 0.22))
+		for i in 6: G.fx.emit(Fx.SMOKE, O + Vector3(5.52, 1.64, 0.28 + i * 0.53), Vector3(randf_range(-0.30, -0.10), -0.28, randf_range(-0.05, 0.05)), 1.0, 0.03, 0.12, 0.7, 0.10, Color(0.92, 0.97, 1.0, 0.22))
 func _shine() -> void:
 	var w := G.world; var n := w.night; var sky := w.sky_low.lerp(w.sky_up, 0.4); var l := maxf(0.02, sky.get_luminance()); var day_ := lerpf(0.42, 0.04, smoothstep(0.0, 0.75, n)); var lit := lerpf(0.62, 1.0, smoothstep(0.1, 0.6, n))
 	_lamps.shopsky.col = sky.lightened(0.25); _lamps.shopsky.e = lerpf(1.9, 0.35, n); _lamps.shopsky2.col = _lamps.shopsky.col; _lamps.shopsky2.e = _lamps.shopsky.e * 0.7; for i in 4: _lamps["shop%d" % i].e = 1.35 * lit
@@ -216,7 +216,7 @@ func _passers() -> void:
 	_street.set_shader_parameter("folk", f); _street.set_shader_parameter("coats", c)
 func _physics_process(dt: float) -> void:
 	if G.main.state == "boot" or not _begun: return
-	if barley and barley.head: barley.step(dt); millet.step(dt)
+	if barley and barley.head: barley.step(dt); millet.step(dt); _out_for_supper()
 	G.home(); carry.step(dt); G.home(); warm.step(dt); G.home(); folk.step(dt); G.home(); _smell()
 	_stray -= dt; if _stray < 0.0: # nobody with paws is left behind in here
 		_stray = 0.5; for q: Node3D in [G.dog] + G.pets.all: if here(q) and not (is_instance_valid(q.pal) and q.pal in G.players and here(q.pal)): _put(q, G.world.push_out(step_out() + Vector3(0.6, 0, 0.5), 0.2) if not is_instance_valid(q.pal) or not q.pal in G.players or House.here(q.pal) else G.world.push_out(q.pal.position + Vector3(0.7, 0, 0.5), 0.2))
@@ -236,10 +236,14 @@ func offer(p: Player) -> Array:
 	if carry.cart(p).act != "": return carry.offer(p)
 	var q := p.position - O; if G.flat(q - Vector3(GroceryBuild.DOOR, 0, 4.15)).length() < 0.95: return ["interact", "Go outside", go.bind(p, false)]
 	if G.dog.position.distance_to(p.position) < 0.8 and G.dog.pet <= 0.0: return ["interact", "Pet Biscuit", G.dog.do_pet]
-	var one := folk.offer(p); if not one.is_empty(): return one
-	var i := seat(p); if i >= 0: return ["interact", SEATS[i][2], use.bind(p, i)]
-	var hot := warm.offer(p); if not hot.is_empty(): return hot
-	return carry.offer(p)
+	var one := folk.offer(p); var i := seat(p); if i >= 0: return ["interact", SEATS[i][2], use.bind(p, i)] + _and_talk(one)
+	var hot := warm.offer(p); if not hot.is_empty(): return hot + _and_talk(one)
+	var o := carry.offer(p); if not o.is_empty() and (one.is_empty() or not folk.before_all(p)): return o if o.size() > 3 else o + _and_talk(one)      # the shelf first, unless somebody stands right in front of you
+	if not one.is_empty(): return one + (["roll", o[1], o[2]] if not o.is_empty() and o[2] is Callable and (o[2] as Callable).is_valid() else [])
+	if G.flat(q - BOARD).length() < 0.9 and G.fwd(p.cam_yaw).z > 0.35: return ["interact", "Read a card" if carry.cart(p).note_t <= 0.0 else "The next one", read.bind(p)]
+	return []
+
+static func _and_talk(one: Array) -> Array: return [] if one.is_empty() else ["roll", one[1], one[2]]
 
 # ---------------------------------------------------------------- getting about: a net of squares, a quarter of a metre each
 func _floor_plan() -> void:
@@ -266,6 +270,20 @@ func way(from: Vector3, to: Vector3) -> PackedVector3Array:
 		while j > i + 1 and not line_free(l[i], l[j]): j -= 1
 		o.append(l[j]); i = j
 	return o
+
+## There is only one Barley. When supper is rung for, the place behind the till is empty.
+func _out_for_supper() -> void:
+	var out: bool = G.feast.guests.any(func(g: Feast.Guest) -> bool: return g.n == "Barley") and G.feast.act != ""; if barley.visible != out: return
+	barley.visible = not out; if out and not inside().is_empty(): millet.say("Barley's at the campfire, having supper. I'm minding everything.")
+const BOARD := Vector3(-0.08, 0, 3.55); var _card_ := -1
+## The cards on the board by the door. Each hangs there only as long as it is true.
+func cards() -> Array:
+	var o := []; var left := 8 - G.main.count("mittens"); if left > 0: o.append("LOST: %s. Red, yellow, green or blue. They glitter a little. - Otis" % ("one mitten" if left == 1 else "%s mittens" % Friends._count(left)))
+	var homes := Pet.KINDS.size() - G.pets.all.size(); if homes > 0: o.append("%s small %s looking for a home. Ask at Paws & Whiskers, in this street." % [Friends._cap(Friends._count(homes)), "somebody is" if homes == 1 else "somebodies are"])
+	o.append("Bread in this shop is by Crumb. Crumb is at the other end of the Lane, and up first."); o.append("The train to the sea goes when somebody tells the driver. Nobody is left behind."); if not G.uni.met: o.append("Seen in the round stable: somebody with a horn. Likes star apples.")
+	o.append("Snowball fight? Ring the bell. Everybody hears it." if G.season.now < Season.SUMMER else "A fight with whatever lies about? Ring the bell. Everybody hears it."); o.append("Hot food is kept at 63 degrees or more. We measure. - Millet"); if G.cook.book.size() > 0: o.append("Supper by the fire: strike the iron triangle, and we come. - Everybody")
+	return o
+func read(p: Player) -> void: var l := cards(); _card_ = (_card_ + 1) % l.size(); carry._note(carry.cart(p), l[_card_], 9.0); G.sfx.ui("hover", -8.0)
 
 # ---------------------------------------------------------------- who has bought what
 ## Somebody paid. The others in here have eyes as well.

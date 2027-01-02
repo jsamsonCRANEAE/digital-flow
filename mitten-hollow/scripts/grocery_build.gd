@@ -15,12 +15,13 @@ const FRONT := [1.40, 2.35, 3.30, 4.25, 5.20]                          # crates 
 const TABLE := Rect2(1.35, 1.15, 2.4, 0.95)                            # what is in season, from both sides
 const RACK := [0.45, 1.22, 1.99, 2.76]                                 # leafy things on the wall to the right, where it rains a little
 const HOT := Rect2(-4.75, -1.9, 0.75, 3.4); const TILL := Rect2(-3.3, -3.05, 3.0, 0.65); const MIDDLE := Rect2(0.7, -1.75, 2.7, 0.8)
-const JARS := Vector2(-0.15, 3.35); const SHELF := [0.30, 0.72, 1.14, 1.56, 1.98, 2.40]      # the wall of jars: from where to where, and its shelves
+const JARS := Vector2(-0.125, 3.375); const SHELF := [0.30, 0.72, 1.14, 1.56, 1.98, 2.40]      # the wall of jars: from where to where, and its shelves
 const LAMPS := [Vector3(2.55, 2.28, 1.62), Vector3(2.05, 2.28, -1.35), Vector3(-1.7, 2.28, 0.35), Vector3(-1.9, 2.28, -2.72)]
 
 static func _b(m: MK, x0: float, x1: float, y0: float, y1: float, z0: float, z1: float, c: Color, r := 0.02, glow := 0.0) -> MK: return HouseBuild._b(m, x0, x1, y0, y1, z0, z1, c, r, glow)
-## What it is called, how it is made, how large the cubes are, and whether the light grid should know it.
-static func parts() -> Array: return [["full_shell", shell, 0.0625, true], ["full_crates", crates, 0.0625, true], ["full_shelves", shelves, 0.0625, true], ["full_cold", cold, 0.0625, true], ["full_hot", hot, 0.0625, true], ["full_till", till, 0.0625, true], ["full_seats", seats, 0.0625, true], ["full_small", small, 0.03125, false], ["full_fine", fine, 0.03125, false], ["full_hang", hang, 0.02, false]]
+## What it is called, how it is made, how large the cubes are, whether the light grid should know it, and whether it is made of boards one cube thick
+## (MK.thin: or some of them would have holes you can look through).
+static func parts() -> Array: return [["full_shell", shell, 0.0625, true], ["full_crates", crates, 0.0625, true, true], ["full_shelves", shelves, 0.0625, true, true], ["full_cold", cold, 0.0625, true, true], ["full_hot", hot, 0.0625, true], ["full_till", till, 0.0625, true], ["full_seats", seats, 0.0625, true], ["full_small", small, 0.03125, false], ["full_fine", fine, 0.03125, false], ["full_hang", hang, 0.02, false]]
 
 # ---------------------------------------------------------------- floor, walls, window, beams
 ## How much a board has been walked on: most of all from the door to the counter, and along the warm corner and the crates.
@@ -87,10 +88,10 @@ static func crates() -> MK:
 # ---------------------------------------------------------------- shelves: the wall of jars, the low one in the middle, bread
 static func shelves() -> MK:
 	var m := MK.new().of(MK.WOOD); var x0 := JARS.x; var x1 := JARS.y; var zb := -Z
-	_b(m, x0, x1, 0.0, TOP - 0.02, zb, zb + 0.06, OAK.darkened(0.12), 0.0)
-	for i in 5: var x := lerpf(x0, x1, i / 4.0); _b(m, x - 0.035, x + 0.035, 0.0, TOP - 0.02, zb, zb + 0.36, OAK, 0.01)
-	for y: float in SHELF: _b(m, x0, x1, y - 0.045, y, zb, zb + 0.36, OAK.lightened(0.10), 0.0)
-	_b(m, x0, x1, 0.0, 0.10, zb, zb + 0.34, OAK, 0.0); _b(m, x0 - 0.06, x1 + 0.06, TOP - 0.14, TOP, zb, zb + 0.42, OAK.lightened(0.05), 0.01)
+	_b(m, x0, x1, 0.0, TOP, zb + 0.0625, zb + 0.125, OAK.darkened(0.12), 0.0)
+	for i in 5: var x := lerpf(x0, x1, i / 4.0); _b(m, x - 0.035, x + 0.035, 0.0, TOP - 0.02, zb, zb + 0.40, OAK, 0.01)
+	for y: float in SHELF: _b(m, x0, x1, y - 0.045, y, zb, zb + 0.40, OAK.lightened(0.10), 0.0)
+	_b(m, x0, x1, 0.0, 0.10, zb, zb + 0.38, OAK, 0.0); _b(m, x0 - 0.06, x1 + 0.06, TOP - 0.14, TOP, zb, zb + 0.46, OAK.lightened(0.05), 0.01)
 	# the low one in the middle: bins with scoops towards the window, shelves towards the jars
 	var q := MIDDLE; _b(m, q.position.x, q.end.x, 0.0, 0.12, q.position.y, q.end.y, OAK, 0.01); _b(m, q.position.x, q.end.x, 0.12, 1.06, q.position.y + 0.34, q.position.y + 0.40, OAK.darkened(0.08), 0.0)
 	for x: float in [q.position.x + 0.03, q.end.x - 0.03]: _b(m, x - 0.035, x + 0.035, 0.0, 1.08, q.position.y, q.end.y, OAK, 0.02)
@@ -115,7 +116,7 @@ static func cold() -> MK:
 	m.of(MK.WOOD); _b(m, 3.62, X, 0.0, 0.66, -Z, -3.72, SAGE2, 0.01); for i in 5: _b(m, 3.68 + i * 0.46, 4.08 + i * 0.46, 0.10, 0.58, -3.73, -3.69, SAGE, 0.01)
 	m.of(MK.GLAZE); _b(m, 3.60, X, 0.64, 0.78, -3.76, -3.68, Color("a9b4b8"), 0.01); _b(m, 3.60, 3.68, 0.64, 0.86, -Z, -3.70, Color("a9b4b8"), 0.01)
 	m.of(MK.SNOWY); m.box(at_ice() * Transform3D(Basis(), Vector3(0, -0.06, 0)), Vector3(1.14, 0.06, 0.44), 0.02, ICE, 0.02); var r := RandomNumberGenerator.new(); r.seed = 4; for i in 60: m.ball(at_ice() * Vector3(r.randf_range(-1.08, 1.08), 0.005, r.randf_range(-0.36, 0.40)), Vector3.ONE * r.randf_range(0.03, 0.055), ICE.lightened(r.randf() * 0.4), 6)
-	m.of(MK.GLAZE); for i in 15: for y in 3: _b(m, 3.64 + i * 0.158, 3.79 + i * 0.158, 1.06 + y * 0.158, 1.21 + y * 0.158, -Z + 0.02, -Z + 0.05, CREAM if (i + y) % 2 else Color("8fb4c4"), 0.0)
+	m.of(MK.GLAZE); for i in 13: for y in 3: _b(m, 3.5625 + i * 0.1875, 3.75 + i * 0.1875, 1.0625 + y * 0.1875, 1.25 + y * 0.1875, -Z - 0.06, -Z + 0.0625, CREAM if (i + y) % 2 else Color("8fb4c4"), 0.0)
 	return m
 static func at_ice() -> Transform3D: return Transform3D(Basis(Vector3.UP, PI) * Basis(Vector3.RIGHT, -TILT * 0.8), Vector3(4.80, 0.86, -4.10))
 
@@ -189,7 +190,7 @@ static func _more(m: MK, r: RandomNumberGenerator) -> MK:
 	m.of(MK.CLOTH); for i in 9: var u := i / 8.0; m.box(at_window(4, 1) * Transform3D(Basis(Vector3.RIGHT, 0.25 * sin(i * 1.9)), Vector3(0.0, 0.135 + 0.018 * sin(i * 2.3), 0.20 - 0.26 * u)), Vector3(0.43, 0.014, 0.022), 0.008, Color("c9a873").darkened(0.05 * (i % 2)))
 	for i in 5: m.box(at_window(4, 1) * Transform3D(Basis(Vector3.RIGHT, 0.5), Vector3(0.0, 0.10 - 0.05 * i, 0.235)), Vector3(0.43, 0.028, 0.012), 0.006, Color("c9a873").darkened(0.04 * (i % 2)))
 	# the mister: a pipe with six roses
-	m.of(MK.BRASS).cyl(Vector3(5.62, 1.52, 0.1), Vector3(5.62, 1.52, 3.1), 0.018, 0.018, BRASS, 6); for i in 6: m.cyl(Vector3(5.62, 1.52, 0.28 + i * 0.53), Vector3(5.56, 1.47, 0.28 + i * 0.53), 0.020, 0.028, BRASS, 7); for z: float in [0.15, 3.05]: m.cyl(Vector3(5.62, 1.52, z), Vector3(5.98, 1.52, z), 0.016, 0.016, BRASS, 5)
+	m.of(MK.BRASS).cyl(Vector3(5.62, 1.72, 0.1), Vector3(5.62, 1.72, 3.1), 0.018, 0.018, BRASS, 6); for i in 6: m.cyl(Vector3(5.62, 1.72, 0.28 + i * 0.53), Vector3(5.56, 1.67, 0.28 + i * 0.53), 0.020, 0.028, BRASS, 7); for z: float in [0.15, 3.05]: m.cyl(Vector3(5.62, 1.72, z), Vector3(5.98, 1.72, z), 0.016, 0.016, BRASS, 5)
 	# the notice board between the door and the window, and its cards
 	m.of(MK.WOOD); _b(m, -0.78, 0.62, 1.22, 2.06, Z - 0.05, Z, OAK, 0.01); m.of(MK.CLOTH); _b(m, -0.72, 0.56, 1.28, 2.00, Z - 0.07, Z - 0.03, Color("b9905a"), 0.0)
 	for q: Array in [[-0.52, 1.80, 0.13, 0.15, CREAM], [-0.20, 1.72, 0.14, 0.11, Color("ffe08a")], [0.14, 1.82, 0.12, 0.13, Color("bfe0d0")], [0.40, 1.66, 0.11, 0.15, CREAM], [-0.48, 1.44, 0.16, 0.10, Color("f4c6c0")], [-0.10, 1.46, 0.12, 0.10, CREAM], [0.24, 1.42, 0.10, 0.08, Color("bcd4ee")]]: m.of(MK.CLOTH); _b(m, q[0] - q[2], q[0] + q[2], q[1] - q[3], q[1] + q[3], Z - 0.095, Z - 0.07, q[4], 0.0); m.of(MK.GLAZE).ball(Vector3(q[0], q[1] + q[3] - 0.03, Z - 0.10), Vector3.ONE * 0.020, ROSE, 6); m.of(MK.PLAIN); for k in 3: _b(m, q[0] - q[2] * 0.7, q[0] + q[2] * (0.7 - 0.3 * (k % 2)), q[1] + q[3] * (0.30 - 0.38 * k) - 0.008, q[1] + q[3] * (0.30 - 0.38 * k) + 0.008, Z - 0.10, Z - 0.09, Color("7a7488"), 0.0)
@@ -198,7 +199,7 @@ static func _more(m: MK, r: RandomNumberGenerator) -> MK:
 	for y: float in [SHELF[4], SHELF[5]]:
 		for i in 17:
 			if (i * 7 + int(y * 10.0)) % 9 == 0: continue
-			var x := JARS.x + 0.13 + i * 0.203; var h := 0.13 + 0.04 * ((i * 5) % 3); m.of(MK.GLASS).cyl(Vector3(x, y, -Z + 0.19), Vector3(x, y + h, -Z + 0.19), 0.068, 0.062, jar[(i * 3 + int(y * 5.0)) % 8], 11).of(MK.CLOTH).cyl(Vector3(x, y + h - 0.01, -Z + 0.19), Vector3(x, y + h + 0.025, -Z + 0.19), 0.066, 0.050, [CREAM, ROSE, SAGE, MUSTARD][(i + int(y * 3.0)) % 4], 10)
+			var x := JARS.x + 0.13 + i * 0.203; var h := 0.13 + 0.04 * ((i * 5) % 3); m.of(MK.GLASS).cyl(Vector3(x, y, -Z + 0.24), Vector3(x, y + h, -Z + 0.24), 0.068, 0.062, jar[(i * 3 + int(y * 5.0)) % 8], 11).of(MK.CLOTH).cyl(Vector3(x, y + h - 0.01, -Z + 0.24), Vector3(x, y + h + 0.025, -Z + 0.24), 0.066, 0.050, [CREAM, ROSE, SAGE, MUSTARD][(i + int(y * 3.0)) % 4], 10)
 	# tea, tins and string behind the counter
 	for y: float in [1.42, 1.86, 2.30]:
 		var x := -3.92
@@ -210,7 +211,7 @@ static func _more(m: MK, r: RandomNumberGenerator) -> MK:
 	# the cushion on the counter. It is taken, now and then
 	m.of(MK.KNIT).ball(CUSHION + Vector3(0, 0.03, 0), Vector3(0.23, 0.055, 0.19), Color("8c4a5e"), 16).ball(CUSHION + Vector3(0, 0.065, 0), Vector3(0.13, 0.02, 0.11), Color("a8657a"), 12)
 	# the shop's own ladder leans on its rail: see Grocery. Here is the rail
-	m.of(MK.BRASS).cyl(Vector3(JARS.x, 2.08, -Z + 0.42), Vector3(JARS.y, 2.08, -Z + 0.42), 0.016, 0.016, BRASS, 6); for i in 4: var x := lerpf(JARS.x + 0.05, JARS.y - 0.05, i / 3.0); m.cyl(Vector3(x, 2.08, -Z + 0.34), Vector3(x, 2.08, -Z + 0.42), 0.012, 0.012, BRASS, 5)
+	m.of(MK.BRASS).cyl(Vector3(JARS.x, 2.08, -Z + 0.48), Vector3(JARS.y, 2.08, -Z + 0.48), 0.016, 0.016, BRASS, 6); for i in 4: var x := lerpf(JARS.x + 0.05, JARS.y - 0.05, i / 3.0); m.cyl(Vector3(x, 2.08, -Z + 0.38), Vector3(x, 2.08, -Z + 0.48), 0.012, 0.012, BRASS, 5)
 	return m
 const SCALE := Vector3(3.95, 1.34, 1.62)
 

@@ -46,7 +46,7 @@ static func spots(season: int) -> Array[Spot]:
 	for i in 12: o.append(_spot(w[i], "rack", how(w[i]), B.at_rack(i / 3, i % 3), Vector2(0.70, 0.30), Vector3(-1, 0, 0)))
 	var q: Array = SEASON[season]; for i in 6: o.append(_spot(q[[0, 1, 0, 2, 3, 2][i]], "table", how(q[[0, 1, 0, 2, 3, 2][i]]), B.at_table(i % 3, 1 - i / 3), Vector2(0.68, 0.40), Vector3(0, 0, 1 if i < 3 else -1)))
 	w = ["soda", "corn", "honey", "bay", "paper", "pea", "mustard", "juniper", "soda", "stock", "salt", "cinnamon", "paper", "oil", "pepper", "stock"]
-	for i in 16: var x := lerpf(B.JARS.x, B.JARS.y, (i / 4 + 0.5) / 4.0); o.append(_spot(w[i], "jars", how(w[i]), Transform3D(Basis(Vector3.UP, PI), Vector3(x, B.SHELF[i % 4], -B.Z + 0.20)), Vector2(0.76, 0.26), Vector3(0, 0, 1)))
+	for i in 16: var x := lerpf(B.JARS.x, B.JARS.y, (i / 4 + 0.5) / 4.0); o.append(_spot(w[i], "jars", how(w[i]), Transform3D(Basis(Vector3.UP, PI), Vector3(x, B.SHELF[i % 4], -B.Z + 0.24)), Vector2(0.76, 0.26), Vector3(0, 0, 1)))
 	w = ["flour", "rye", "oats", "sugar", "lentil", "crumbs"]; for i in 6: o.append(_spot(w[i], "bins", "bin", Transform3D(Basis(Vector3.UP, PI), Vector3(B.MIDDLE.position.x + 0.265 + i * 0.43, 0.605, B.MIDDLE.end.y - 0.185)), Vector2(0.30, 0.28), Vector3(0, 0, 1)))
 	w = ["milk", "cream", "sour", "butter", "yeast", "berry"]; for i in 6: o.append(_spot(w[i], "cold", how(w[i]), Transform3D(Basis(Vector3.UP, PI / 2), Vector3(5.66, [0.38, 0.80, 1.22][i % 3], -2.05 if i < 3 else -2.75)), Vector2(0.60, 0.34), Vector3(-1, 0, 0)))
 	o.append(_spot("fish", "ice", "fish", B.at_ice(), Vector2(2.0, 0.7), Vector3(0, 0, 1))); o.append(_spot("cheese", "till", "one", Transform3D(Basis(), B.CHEESE + Vector3(0, 0.02, 0)), Vector2(0.3, 0.3), Vector3(0, 0, 1)))
@@ -65,7 +65,7 @@ static func lay(id: String, how_: String, size: Vector2, sd := 1) -> Array[Trans
 	var o: Array[Transform3D] = []; var r := RandomNumberGenerator.new(); r.seed = hash(id) + sd; var k: float = {"potato": 1.15, "mushroom": 1.25, "garlic": 1.3, "plum": 1.0}.get(id, 1.1)
 	var grid := func(dx: float, dz: float, y: float, inset: float, turn: Callable) -> void:
 		var nx := maxi(1, int((size.x - inset) / dx)); var nz := maxi(1, int((size.y - inset) / dz))
-		for j in nz: for i in nx: o.append(Transform3D(turn.call() as Basis, Vector3((i - (nx - 1) * 0.5) * dx + r.randf_range(-0.05, 0.05) * dx, y, (j - (nz - 1) * 0.5) * dz + r.randf_range(-0.05, 0.05) * dz)))
+		for j in nz: for i in nx: o.append(Transform3D(turn.call() as Basis, Vector3((i - (nx - 1) * 0.5) * dx + r.randf_range(-0.05, 0.05) * dx, y, (j - (nz - 1) * 0.5) * dz + r.randf_range(-0.05, 0.05) * minf(dz, 0.3))))
 	match how_:
 		"pile": # two layers, the upper one a little smaller
 			var d: float = {"potato": 0.115, "onion": 0.10, "apple": 0.105, "lemon": 0.10, "mushroom": 0.085, "garlic": 0.062, "beet": 0.105, "pear": 0.105, "plum": 0.075, "clementine": 0.088, "newpotato": 0.078, "chanterelle": 0.07}.get(id, 0.10)
@@ -75,6 +75,7 @@ static func lay(id: String, how_: String, size: Vector2, sd := 1) -> Array[Trans
 			var d: float = {"carrot": 0.052, "leek": 0.060, "rhubarb": 0.050, "cob": 0.078, "springonion": 0.050, "radish": 0.105, "ramsons": 0.090, "peapod": 0.045}[id]
 			var along := func() -> Basis: return Basis(Vector3.UP, (PI / 2 if r.randf() < 0.5 or id in ["leek", "radish", "springonion", "ramsons"] else -PI / 2) + r.randf_range(-0.12, 0.12)).scaled(Vector3.ONE * r.randf_range(0.92, 1.06))
 			grid.call(d, 9.0, d * 0.75, d * 2.0, along); grid.call(d, 9.0, 0.0, 0.0, along)
+			if id in ["leek", "carrot", "springonion"]: for i in o.size(): o[i].origin.z += 0.05      # the green ends look out over the edge, but not far
 		"glass": grid.call(0.125, 0.145, 0.0, 0.0, func() -> Basis: return Basis(Vector3.UP, r.randf() * TAU).scaled(Vector3.ONE * r.randf_range(1.05, 1.2)))
 		"punnet": grid.call(0.155, 0.125, 0.0, 0.0, func() -> Basis: return Basis(Vector3.UP, r.randf_range(-0.05, 0.05)))
 		"heads": grid.call(0.17, 0.16, 0.0, 0.0, func() -> Basis: return Basis(Vector3.UP, r.randf() * TAU).scaled(Vector3.ONE * r.randf_range(0.95, 1.08)))
@@ -85,7 +86,7 @@ static func lay(id: String, how_: String, size: Vector2, sd := 1) -> Array[Trans
 			var d: float = {"paper": 0.24, "butter": 0.10, "oil": 0.105, "milk": 0.105, "cream": 0.10, "salt": 0.095, "pepper": 0.095, "yeast": 0.095, "soda": 0.095, "cinnamon": 0.095, "bay": 0.115, "juniper": 0.115}.get(id, 0.122)
 			grid.call(d, 0.115 if id != "paper" else 0.13, 0.0, 0.0, func() -> Basis: return Basis(Vector3.UP, r.randf_range(-0.10, 0.10)))
 			if id in ["butter"]: grid.call(d, 0.115, 0.048, 0.1, func() -> Basis: return Basis(Vector3.UP, r.randf_range(-0.10, 0.10)))
-		"fish": for i in 6: o.append(Transform3D(Basis(Vector3.UP, 0.95 + r.randf_range(-0.05, 0.05)), Vector3(-0.78 + 0.31 * i, 0.03, 0.02 * (i % 2))))
+		"fish": for i in 6: o.append(Transform3D(Basis(Vector3.UP, 0.95 + r.randf_range(-0.05, 0.05)).scaled(Vector3.ONE * 1.3), Vector3(-0.85 + 0.34 * i, 0.03, 0.02 * (i % 2))))
 		"nest": for i in 3: o.append(Transform3D(Basis(Vector3.UP, 0.25 * (i - 1)), Vector3((i - 1) * 0.155, 0.0, 0.0)))
 		_: o.append(Transform3D())
 	return o
@@ -113,7 +114,7 @@ static func model(id: String) -> MK:
 		return m
 	var m := MK.new(); match id:
 		"knob": m.of(MK.BRASS).ball(Vector3(0, 0.222, 0), Vector3.ONE * 0.020, GroceryBuild.BRASS, 8)
-		"pear": m.of(MK.GLAZE).lathe([Vector2(0.001, 0.0), Vector2(0.034, 0.006), Vector2(0.044, 0.034), Vector2(0.030, 0.068), Vector2(0.018, 0.088), Vector2(0.001, 0.096)], Transform3D(), _c("b9b04a"), 14).ball(Vector3(0.026, 0.04, 0.022), Vector3(0.016, 0.022, 0.018), _c("c98a4a"), 8).of(MK.PLAIN).ball(Vector3(-0.030, 0.045, -0.026), Vector3(0.006, 0.008, 0.006), _c("a08a40"), 5).of(MK.WOOD).cyl(Vector3(0, 0.09, 0), Vector3(0.008, 0.120, 0), 0.005, 0.005, _c("5a4030"), 5)
+		"pear": m.of(MK.GLAZE).lathe([Vector2(0.001, 0.0), Vector2(0.034, 0.006), Vector2(0.044, 0.034), Vector2(0.030, 0.068), Vector2(0.018, 0.088), Vector2(0.001, 0.096)], Transform3D(), _c("b9b04a"), 14).ball(Vector3(0.026, 0.04, 0.022), Vector3(0.016, 0.022, 0.018), _c("c98a4a"), 8).of(MK.WOOD).cyl(Vector3(0, 0.09, 0), Vector3(0.006, 0.112, 0), 0.004, 0.004, _c("8a6a3a"), 5)
 		"plum": m.of(MK.GLAZE).ball(Vector3(0, 0.027, 0), Vector3(0.027, 0.027, 0.031), _c("5a3060"), 12).ball(Vector3(0.008, 0.040, 0.006), Vector3(0.016, 0.014, 0.018), _c("7f5a90"), 8)
 		"clementine": m.of(MK.GLAZE).ball(Vector3(0, 0.032, 0), Vector3(0.037, 0.031, 0.037), _c("ee8a2c"), 13).of(MK.NEEDLE).ball(Vector3(0.012, 0.064, 0), Vector3(0.022, 0.005, 0.011), _c("4f8a3f"), 7).ball(Vector3(0, 0.063, 0), Vector3(0.007, 0.006, 0.007), _c("3f6a34"), 5)
 		"strawberry", "raspberry": # a punnet, two deep

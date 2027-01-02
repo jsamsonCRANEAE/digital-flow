@@ -44,10 +44,7 @@ func _pick() -> String: # whoever has not been here for the longest time, in an 
 func invite(n: String, already := false) -> Shopper:
 	var s := Shopper.new(); s.n = n; s.was = Transform3D(); var f: Array = FOLK.get(n, [])
 	if not f.is_empty():
-		if not people.has(n):
-			var k := Kid.new(); k.kname = n; k.size = f[7]; add_child(k); k.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON; people[n] = k; var c := Color(f[0] as String)
-			k.dress({"coat": c, "scarf": Color(f[1] as String), "skin": f[2], "hair": Color(f[3] as String), "hair_style": f[4], "hat": f[5], "hat_col": Color(f[6] as String), "mitt": Color(f[1] as String).darkened(0.12), "pants": Color("4b4a63"), "boots": Color("5d4236"), "pitch": f[8]}, true)
-		s.k = people[n]; s.kid = s.k; s.own = true; s.speed = 1.15 * float(f[9]); s.recipe = f[10][(G.days.n + count) % 3]; s.kid.visible = true
+		_dress(n); s.k = people[n]; s.kid = s.k; s.own = true; s.speed = 1.15 * float(f[9]); s.recipe = f[10][(G.days.n + count) % 3]; s.kid.visible = true
 	elif G.friends.npc(n): s.kid = G.friends.npc(n); s.k = s.kid; s.recipe = _dish(n); var x := s.kid as Npc; x.mode = "free"; x.seat = -1; x.mug = 0.0; x.charge = -1.0; x.pack_t = -1.0; x.act = "stroll"
 	else:
 		for k: Keeper in G.main.keepers.values(): if k.kname == n: s.kp = k; s.k = k; s.was = k.transform; s.told = k._told; k._told = G.days.n
@@ -58,6 +55,11 @@ func invite(n: String, already := false) -> Shopper:
 	else: _put(s, DOOR + Vector3(0, 0, 0.15), 0.0); s.todo.push_front(["hello"])
 	if n == "Mo" and _can_tansy(): var c := invite("Tansy", already); c.pair = s; s.pair = c; if not already: c.late = 0.9
 	return s
+## Their clothes are made one after the other while nobody is waiting for them: a whole outfit in the middle of a step would be seen.
+func _dress(n: String) -> void:
+	if people.has(n): return
+	var f: Array = FOLK[n]; var k := Kid.new(); k.kname = n; k.size = f[7]; add_child(k); k.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON; people[n] = k; k.visible = false; k.position = Grocery.O + Vector3(0, -40.0, 0)
+	k.dress({"coat": Color(f[0] as String), "scarf": Color(f[1] as String), "skin": f[2], "hair": Color(f[3] as String), "hair_style": f[4], "hat": f[5], "hat_col": Color(f[6] as String), "mitt": Color(f[1] as String).darkened(0.12), "pants": Color("4b4a63"), "boots": Color("5d4236"), "pitch": f[8]}, true)
 func _can_tansy() -> bool: return not who.any(func(s: Shopper) -> bool: return s.n == "Tansy")
 func _dish(n: String) -> String: var l: Array = Feast.TASTE.get(n, {"fav": ["soup"]}).fav; return l[(G.days.n + count) % l.size()]
 ## What they came for: three to five things of a dish, in the order of the walk round the shop.
@@ -323,6 +325,7 @@ func close(p: Player) -> Shopper:
 	var best: Shopper = null; var far := 1.35; var f := G.fwd(p.cam_yaw)
 	for s in about(): var d := G.flat(s.k.position - p.position); if d.length() < far and d.normalized().dot(f) > 0.80 and s.seat < 0 or d.length() < 0.9 and d.normalized().dot(f) > 0.6: far = d.length(); best = s
 	return best
+func before_all(p: Player) -> bool: var s := close(p); return s != null and G.flat(s.k.position - p.position).length() < 1.1 and G.flat(s.k.position - p.position).normalized().dot(G.fwd(p.cam_yaw)) > 0.93
 func offer(p: Player) -> Array: var s := close(p); return ["interact", "Talk to %s" % s.n, talk.bind(p, s)] if s and shop.carry.cart(p).act == "" else []
 func talk(p: Player, s: Shopper) -> void:
 	var l := ShopTalk.lines(self, s, p); var m: Dictionary = met.get(s.n, {}); var t := ""
@@ -373,9 +376,11 @@ func clear() -> void: # a fight, supper, the night: everybody is somewhere else 
 	_queue.clear(); chats.clear(); awake = false; _next = 2.0
 
 # ---------------------------------------------------------------- every step
+var _wardrobe := 0.0; var closed := false      # closed: nobody else comes in (for checks)
 func step(dt: float) -> void:
+	_wardrobe -= dt; if _wardrobe < 0.0 and people.size() < FOLK.size(): _wardrobe = 0.35; _dress(FOLK.keys().filter(func(n: String) -> bool: return not people.has(n))[0])
 	var inside := shop.inside(); var near := not inside.is_empty() and shop.whole() and G.main.state == "play"
-	if near and not awake: # somebody has come in: most of them are here already
+	if near and not awake and not closed: # somebody has come in: most of them are here already
 		awake = true; shop.warm.lay() if shop.warm.today.is_empty() else null; for i in maxi(1, wanted() - 2): var n := _pick(); if n != "" and who.size() < MOST: invite(n, true)
 		_next = randf_range(6.0, 12.0)
 	elif not near and awake:

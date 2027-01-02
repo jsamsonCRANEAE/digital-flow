@@ -4,8 +4,8 @@ extends RefCounted
 var T: Node
 const S := Grocery.O
 
-func start(n := 1) -> void:
-	T.fresh(); T._hands(); G.larder.restore({}); G.goods.cones = 40; await T.crew(n); T.play(); G.main.using_pad = false; G.grocery.begin()
+func start(n := 1, alone := true) -> void:
+	T.fresh(); T._hands(); G.larder.restore({}); G.goods.cones = 40; await T.crew(n); T.play(); G.main.using_pad = false; G.grocery.begin(); G.grocery.folk.closed = alone; G.grocery.folk.clear()
 	var t0 := Time.get_ticks_msec(); while not G.grocery.whole(): await T.frames(1)
 	if Time.get_ticks_msec() - t0 > 300: print("    the shop was built after another %d ms" % (Time.get_ticks_msec() - t0))
 	await T.sim(0.2)
@@ -151,7 +151,7 @@ func run(secs: float, each := Callable()) -> Dictionary:
 		if i % 90 == 0: await T.get_tree().process_frame
 	return o
 func t_sp_folk() -> void: # customers, for an hour of their time
-	await start(); var g := G.grocery; var f := g.folk; G.world.set_time(0.05); g._through(G.player, true); at(G.player, 0.0, 1.9, 0.4); var secs := float(OS.get_environment("SECS")) if OS.has_environment("SECS") else 900.0
+	await start(1, false); var g := G.grocery; var f := g.folk; G.world.set_time(0.05); g._through(G.player, true); at(G.player, 0.0, 1.9, 0.4); var secs := float(OS.get_environment("SECS")) if OS.has_environment("SECS") else 900.0
 	var o := await run(secs); print("    %d s: %s" % [secs, {"most": o.most, "mean": snappedf(float(o.sum) / o.n, 0.1), "ms": snappedf(o.us / 1000.0 / o.n, 0.001), "worst ms": snappedf(o.worst / 1000.0, 0.1), "close %": snappedf(100.0 * o.close / maxf(1.0, o.pairs), 0.01), "in walls": o.wall, "longest visit": o.max, "stats": f.stats, "who": o.who.keys()}])
 	T.ok(o.most >= 4 and o.most <= 8, "never more than %d at once" % o.most); T.ok(f.stats.paid > secs / 60.0, "%d paid" % f.stats.paid); T.ok(o.still.is_empty(), "nobody is stuck: %s" % [o.still]); T.ok(float(o.close) / maxf(1.0, o.pairs) < 0.004, "nobody stands in anybody (%.2f %%)" % (100.0 * o.close / maxf(1.0, o.pairs))); T.ok(o.wall == 0, "nor in a shelf (%d)" % o.wall); T.ok(o.max < 420.0, "the longest visit took %.0f s" % o.max)
 	f.clear(); f._came.clear(); f.awake = true; f._next = 999.0; f.invite("Mo"); var b := {}; o = await run(70.0, func(t: float) -> void:
@@ -162,7 +162,7 @@ func t_sp_folk() -> void: # customers, for an hour of their time
 func t_sp_talk() -> void: # what they say is so, and you always go first
 	await start(); var g := G.grocery; var f := g.folk; var p := G.player; g._through(p, true); at(p, 0.0, 0.0); f.awake = true; f._next = 999.0; G.cook.plan = ""; g.carry.basket(p, "basket"); await fetch(p, "leek")
 	var s := f.invite("Linnea", true); at(p, 0.0, 1.0); f._put(s, Vector3(0.0, 0, 0.0), 0.0); s.todo = [["take", g.carry.spot_of("honey")]]; await T.sim(0.1); var o := says(p); T.ok(o.size() > 2 and o[1] == "Talk to Linnea", "somebody to talk to: %s" % [o.slice(0, 2)]); does(p); await T.sim(0.2); T.ok(Said.lines.back() == ["Linnea", ShopTalk.FIRST.Linnea], "first they say who they are: %s" % [Said.lines.back()])
-	var here := s.k.position; await T.sim(1.5); T.ok(G.flat(s.k.position - here).length() < 0.15 and s.hush > 0.0, "and stand still for it"); G.larder.cooked("beetsoup"); await T.sim(0.1); var l := ShopTalk.lines(f, s, p); print("    ", l.map(func(q: Array) -> String: return q[1])); T.ok(l.any(func(q: Array) -> bool: return q[1].contains("beetroot soup")), "they know what you cooked"); T.ok(l.any(func(q: Array) -> bool: return q[1].contains("leeks")), "and what is in your basket"); T.ok(l.any(func(q: Array) -> bool: return q[1].contains(HotCorner.said(g.warm.today[6]))), "and what is in the pan")
+	var here := s.k.position; await T.sim(1.5); T.ok(G.flat(s.k.position - here).length() < 0.15 and s.hush > 0.0, "and stand still for it"); G.larder.cooked("beetsoup"); await T.sim(0.1); var l := ShopTalk.lines(f, s, p); print("    ", l.map(func(q: Array) -> String: return q[1])); T.ok(l.any(func(q: Array) -> bool: return q[1].contains("beetroot soup")), "they know what you cooked"); T.ok(l.any(func(q: Array) -> bool: return (q[1] as String).to_lower().contains("leeks")), "and what is in your basket"); T.ok(l.any(func(q: Array) -> bool: return q[1].contains(HotCorner.said(g.warm.today[6]))), "and what is in the pan")
 	for season in 4: G.season.set_(season); g.stock(); g.warm.lay(); for n: String in Shoppers.FOLK.keys() + ["Pip", "Merino"]: s.n = n; for i in 3: for q: Array in ShopTalk.lines(f, s, p): if (q[1] as String).length() > 120 or (q[1] as String).contains("{"): T.ok(false, "%s: %s" % [n, q[1]])
 	G.season.set_(0); g.stock(); g.warm.lay(); s.n = "Linnea"; s.hush = 0.0; f.chats.clear(); var sh := f.invite("Runa", true); sh.todo = [["pay"], ["out"]]; sh.stage = 0; f._put(sh, Vector3(-1.9, 0, -0.9), 0.0); s.todo = [["pay"], ["out"]]; s.stage = 0; await T.sim(0.8); till(p); p.position.z += 0.5; await T.sim(2.5); till(p); await T.sim(0.1); o = says(p); T.ok(o[1].begins_with("Pay"), "two are at the till, and you can pay: %s" % o[1]); does(p); var t := 0.0
 	while p.mode == "till" and t < 15.0: await T.sim(0.25); t += 0.25
@@ -170,12 +170,33 @@ func t_sp_talk() -> void: # what they say is so, and you always go first
 	g._through(p, false); await T.sim(0.3); T.ok(f.met.Linnea.new == "leek", "they saw the leeks go out of the door"); f.clear(); G.days.n += 1; f.morning(); g._through(p, true); f.awake = true; f._next = 999.0; s = f.invite("Linnea", true); l = ShopTalk.lines(f, s, p); T.ok(l[0][1].contains("leeks"), "the next day: %s" % l[0][1]); T.ok(Friends.facts({"shopped": {"Pip": 1.0}}, "Pip").has("shop") and not Friends.facts({"shopped": {"Pip": 1.0}}, "Otis").has("shop"), "Pip remembers as well, if Pip was there")
 	var d: Dictionary = JSON.parse_string(JSON.stringify(g.dump())); g.restore(d); T.ok(f.met.Linnea.saw == "leek" and g.last.id == "beetsoup", "and it is in the save"); G.main.keepers.grocer.visible = true; await end()
 
+func t_sp_look() -> void: # does everything lie in its crate?
+	await start(); var g := G.grocery
+	for season in 4:
+		G.season.set_(season); g.stock(); await T.sim(0.1); while g._build > 0: await T.frames(1)
+		for s in g.spots:
+			var n: MultiMeshInstance3D = g.heaps[s.id]; var l: Array = n.get_meta("lie"); var box := n.multimesh.mesh.get_aabb()
+			for i in s.n:
+				var b: AABB = s.t.affine_inverse() * (l[s.first + i] as Transform3D) * box
+				if s.how == "bin": break
+				if b.position.y < -0.06 or b.end.y > 0.42 or absf(b.get_center().x) > s.size.x * 0.5 + 0.06 or absf(b.get_center().z) > s.size.y * 0.5 + 0.10: T.ok(false, "%s in %s: %s of %s" % [s.id, s.dept, b, box]); break
+	T.ok(true, "looked at everything"); G.season.set_(0); await end()
+
 # ---------------------------------------------------------------- pictures
 func eye(from: Vector3, to: Vector3, fov := 60.0) -> void: G.main.state = "x"; G.cam.global_transform = Transform3D(Basis(), S + from).looking_at(S + to); G.cam.fov = fov; G.cam.far = 34.0
-func look(from: Vector3, to: Vector3, fov := 60.0, tod := 0.19) -> void: await start(); G.main.photo = true; G.world.set_time(tod); at(G.player, 0.2, 2.6); G.grocery._process(0.016); await T.sim(0.6); G.player.visible = false; G.ui.hud.visible = false; eye(from, to, fov); await T.frames(3)
+func look(from: Vector3, to: Vector3, fov := 60.0, tod := 0.19, season := 0) -> void: await start(); G.season.set_(season); await T.sim(0.1); await T.wait(1.5); G.main.photo = true; G.world.set_time(tod); at(G.player, 0.2, 2.6); G.grocery._process(0.016); await T.sim(0.6); G.player.visible = false; G.ui.hud.visible = false; eye(from, to, fov); await T.frames(3)
 func s_sp_all() -> void: await look(Vector3(-1.3, 2.35, 4.1), Vector3(0.8, 0.5, -2.0), 78.0)
 func s_sp_back() -> void: await look(Vector3(0.9, 2.2, -2.6), Vector3(0.6, 0.6, 4.5), 80.0)
 func s_sp_crates() -> void: await look(Vector3(2.3, 1.45, 2.1), Vector3(2.9, 0.75, 4.2), 60.0)
+func s_sp_jars() -> void: await look(Vector3(1.9, 1.5, -2.5), Vector3(1.3, 1.05, -4.5), 62.0)
+func s_sp_cold() -> void: await look(Vector3(3.9, 1.65, -1.9), Vector3(5.2, 0.85, -4.0), 62.0)
+func s_sp_summer() -> void: await look(Vector3(2.4, 1.6, -0.1), Vector3(2.6, 0.6, 1.9), 60.0, 0.19, Season.SUMMER)
+func s_sp_autumn() -> void: await look(Vector3(-0.9, 1.9, 0.6), Vector3(3.4, 0.5, 3.3), 62.0, 0.33, Season.AUTUMN)
+func s_sp_night() -> void:
+	await start(1, false); G.world.set_time(0.64); G.cfg.time = 3; var p := G.player; G.grocery._through(p, true); at(p, -0.4, 0.6, 0.5); p.cam_pitch = -0.2; await T.sim(9.0); at(p, -0.4, 0.6, 0.5); await T.sim(0.5)
+func s_sp_split() -> void:
+	await start(4, false); G.world.set_time(0.19); var P := G.players; for p in P: G.grocery._through(p, true)
+	await T.sim(8.0); at(P[0], 2.9, 2.75, PI + 0.2); at(P[1], HotCorner.FRONT, 0.1, PI / 2); at(P[2], Basket.DESK.x, Basket.DESK.z, 0.0); G.grocery.carry.basket(P[2], "basket"); G.grocery.use(P[3], 1); await T.sim(1.0)
 func s_sp_rack() -> void: await look(Vector3(3.9, 1.5, 1.2), Vector3(5.6, 0.85, 1.9), 62.0)
 func s_sp_play() -> void: await start(); G.world.set_time(0.19); at(G.player, 2.9, 2.75, PI + 0.25); await T.sim(0.8)
 func filled(ids: Array) -> Player:
@@ -189,6 +210,6 @@ func s_sp_pay() -> void:
 func s_sp_order() -> void:
 	await start(); G.world.set_time(0.19); var p := G.player; at(p, HotCorner.FRONT, 0.1, PI / 2); await T.sim(0.3); G.grocery.warm.order(p, G.grocery.warm.today[4]); await T.sim(2.5)
 func s_sp_folk() -> void:
-	await start(); G.world.set_time(0.19); var p := G.player; G.grocery._through(p, true); at(p, -1.1, 3.1, -0.35); await T.sim(14.0); at(p, -1.1, 3.1, -0.35); p.cam_pitch = -0.28; await T.sim(0.4)
+	await start(1, false); G.world.set_time(0.19); var p := G.player; G.grocery._through(p, true); at(p, -1.1, 3.1, -0.35); await T.sim(14.0); at(p, -1.1, 3.1, -0.35); p.cam_pitch = -0.28; await T.sim(0.4)
 func s_sp_hot() -> void: await look(Vector3(-1.2, 1.75, 1.6), Vector3(-5.2, 0.9, -0.5), 62.0)
 func s_sp_till() -> void: await look(Vector3(-1.2, 1.6, 0.6), Vector3(-1.6, 0.9, -4.0), 62.0)
