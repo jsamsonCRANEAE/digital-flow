@@ -18,6 +18,8 @@ const PLACE := {
 const DAY := {
 	"marit": [[7.0, "chowder"], [8.5, "board"], [18.0, "lime"], [21.0, "home"]], "anker": [[6.5, "potatoes"], [10.0, "kitchen"], [19.0, "band"], [22.0, "home"]], "tove": [[7.0, "home"], [10.0, "tea"], [13.0, "view"], [16.5, "lamp"]],
 	"ida": [[7.0, "ferry"], [12.0, "chowder"], [13.0, "ferry"], [18.0, "lookout"], [21.5, "home"]], "nils": [[8.0, "buns"], [9.5, "crabs"], [11.0, "castle"], [12.0, "crabs2"], [13.5, "swings"], [15.0, "pools"], [17.0, "crabs"], [18.5, "run"], [20.0, "home"]]}
+## Ways only they need: along the pier, to the telescope on Top Street, into the bandstand, and to three front doors.
+const ALSO := [[Vector2(-22.5, 4.7), Vector2(-23.7, -0.6), Vector2(-23.7, -25.4)], [Vector2(-10.6, 28.5), Vector2(-17.0, 28.4), Vector2(-23.6, 27.0), Vector2(-24.2, 25.7)], [Vector2(-17.0, 28.4), Vector2(-18.2, 30.6)], [Vector2(17.2, 2.9), Vector2(18.65, 3.3), Vector2(18.75, 4.9), Vector2(20.2, 5.9)], [Vector2(-20.0, 4.6), Vector2(-20.2, 1.3)], [Vector2(37.2, -41.4), Vector2(39.6, -44.6), Vector2(44.2, -46.7)]]
 const SEES := 46.0; const NEAR := 1.95; const STAIRS := 29      # further away than this nobody is drawn; close enough to talk; from the water to the station
 
 var pl: Place; var all := {}; var ways := AStar3D.new(); var ready_ok := false
@@ -26,11 +28,13 @@ var _greeted := {}; var _hush := 0.0; var _hosts := {}; var _host := ""; var _ho
 
 static func begin(place: Place) -> void: var f := HarbourFolk.new(); f.name = "Folk"; f.pl = place; f.top_level = true; place.things.folk = f; place.add_child(f); f._settle()
 func _ready() -> void: process_mode = Node.PROCESS_MODE_PAUSABLE
+func _exit_tree() -> void: for o: Variant in all.values(): if G.ui and G.ui.bubbles.has(o): G.ui.bubbles[o].p.queue_free(); G.ui.bubbles.erase(o)      # nobody finishes a sentence in a town that has been put away
 ## Whom you have met, and what they have told you already: kept with the places you have been to, so an older save simply has met nobody.
 func book() -> Dictionary: return G.places.been.get_or_add("harbour folk", {})
 
 func _settle() -> void:
-	_map(); MK.soon(func() -> void: for id: String in WHO: if id != "nils": var n := Neighbour.new(); n.folk = self; all[id] = n; n.be_(id); add_child(n))
+	await _map(); if not is_inside_tree(): return
+	MK.soon(func() -> void: for id: String in WHO: if id != "nils": var n := Neighbour.new(); n.folk = self; all[id] = n; n.be_(id); add_child(n))
 	var k := Small.new(); k.folk = self; k.id = "nils"; k.kname = "Nils"; k.size = 0.82; add_child(k); all.nils = k
 	k.dress({"coat": Color("f0c63e"), "scarf": Color("c8433f"), "skin": 0, "hair": Color("d8a95a"), "hair_style": 1, "hat": 3, "hat_col": Color("3f6f9c"), "mitt": Color("c8433f"), "pants": Color("3c4f78"), "boots": Color("c8433f"), "pitch": 1.38}, true); k.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON
 	for id: String in all: all[id].round_ = Round.new(self, id); _put(id, _now(id))
@@ -38,7 +42,7 @@ func _settle() -> void:
 	ready_ok = true
 ## Every way in town as one net: points a step and a half apart, tied to the next one, and to those of other ways close by.
 func _map() -> void:
-	var at := []; var R: Dictionary = Harbour.routes()
+	var at := []; var R: Dictionary = Harbour.routes().duplicate(); for i in ALSO.size(): R[str(i)] = Harbour._up(ALSO[i])
 	for n: String in R:
 		var l: PackedVector3Array = R[n]; var was := -1
 		for i in l.size() - 1:
@@ -47,9 +51,19 @@ func _map() -> void:
 				var q := l[i].lerp(l[i + 1], float(s) / m); var id := at.size(); at.append(q); ways.add_point(id, q); if was >= 0: ways.connect_points(was, id)
 				was = id
 	var sq := {}; for i in at.size(): sq.get_or_add(Vector2i(floori(at[i].x / 2.0), floori(at[i].z / 2.0)), []).append(i)
-	for i in at.size(): for dx in range(-1, 2): for dz in range(-1, 2): for j: int in sq.get(Vector2i(floori(at[i].x / 2.0) + dx, floori(at[i].z / 2.0) + dz), []): if j > i and at[i].distance_to(at[j]) < 1.7 and not ways.are_points_connected(i, j): ways.connect_points(i, j)
-func way(from: Vector3, to: Vector3) -> PackedVector3Array:
-	var o := ways.get_point_path(ways.get_closest_point(from), ways.get_closest_point(to)); o.append(to); return o
+	for i in at.size():
+		for dx in range(-1, 2): for dz in range(-1, 2): for j: int in sq.get(Vector2i(floori(at[i].x / 2.0) + dx, floori(at[i].z / 2.0) + dz), []): if j > i and at[i].distance_to(at[j]) < 1.7 and not ways.are_points_connected(i, j) and _clear(at[i], at[j]): ways.connect_points(i, j)
+		if i % 24 == 23: await get_tree().process_frame; if not is_inside_tree(): return      # a little in every picture
+## Nothing between two places that one of them would bump into?
+func _clear(a: Vector3, b: Vector3) -> bool:
+	var was := pl.dyn; pl.dyn = []; var n := ceili(a.distance_to(b) / 0.3); var ok := true
+	for i in range(1, n + 1): var q := pl.O + a.lerp(b, float(i) / n); if G.flat(pl.push_out(q, 0.25) - q).length() > 0.06: ok = false; break
+	pl.dyn = was; return ok
+func _near(p: Vector3) -> int: # the nearest point of the net that can be reached in a straight line
+	var l := Array(ways.get_point_ids()).map(func(i: int) -> Array: return [ways.get_point_position(i).distance_squared_to(p), i]); l.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	for q: Array in l.slice(0, 14): if _clear(p, ways.get_point_position(q[1])): return q[1]
+	return l[0][1]
+func way(from: Vector3, to: Vector3) -> PackedVector3Array: var o := ways.get_point_path(_near(from), _near(to)); o.append(to); return o
 
 # ---------------------------------------------------------------- where somebody is at this hour
 static func spot(n: String, id := "") -> Array: return PLACE[n if n != "home" else "home " + id]
@@ -80,7 +94,7 @@ func _rounds() -> void: # time to go somewhere else?
 func _meet_train(dt: float) -> void:
 	var coming: bool = G.line != null and G.line.act == "go" and G.line.at == 0
 	if coming and _host == "":
-		var h := Station.hour(); var l := ["ida", "nils", "marit", "anker"].filter(func(id: String) -> bool: return id != _hosts.get("last", "") and (id == "ida" or h > 8.0 and h < 19.5)); _host = l[G.line.rides % l.size()] if not l.is_empty() else "tove"; _hosts.last = _host; _host_t = 30.0
+		var h := Station.hour(); var l := ["ida", "nils", "marit", "anker"].filter(func(id: String) -> bool: return id != _hosts.get("last", "") and (id == "ida" or h > 8.0 and h < 19.5)); _host = l[(G.line.rides + G.days.n) % l.size()] if not l.is_empty() else "tove"; _hosts.last = _host; _host_t = 30.0
 	elif not coming and _host != "": _host_t -= dt; if _host_t < 0.0: _host = ""
 func _arrivals() -> void:
 	for p: Variant in _there.keys(): if not is_instance_valid(p) or not p in G.players: _there.erase(p)
@@ -166,8 +180,8 @@ func _talks(id: String, p: Player) -> Array:
 			if known.is_empty(): l.append(["none", "You haven't met a fish out here yet.", "You can throw a line in from the quay, the mole, the pier, or the rocks by the lighthouse."])
 			else: l.append(["met", "You've met %s %s of fish in this sea so far." % [Friends._count(known.size()), "kind" if known.size() == 1 else "kinds"], "And %s %s never heard of you." % [Friends._count(left), "has" if left == 1 else "have"] if left > 0 else "That's all of them. I'd have to draw a bigger board."])
 			if not known.is_empty(): var top: String = known.reduce(func(a: String, b: String) -> String: return a if float(G.fish.seen[a].cm) >= float(G.fish.seen[b].cm) else b); l.append(["top", "The longest from this sea is %s. %s." % [Fish.a(top), Fish.long(float(G.fish.seen[top].cm))], "I had to start the drawing on the next page." if float(G.fish.seen[top].cm) > 45.0 else "I drew it life-size. It didn't take long."])
-			if at == "board": l.append(["rosie", "The red boat behind the stalls is Rosie. Ten and a half metres, and she creaks in every one of them."])
-			l.append(["stalls", "Three stalls. Red's mine, with the scales. Blue is for vegetables.", "The last one has rain hats. They go faster than the vegetables."]); l.append(["bench", "There are two benches by the water.", "One of them is for waiting, and the other one is for not waiting. I forget which."])
+			if at == "board": l.append(["rosie", "The red boat behind the stalls is Rosie.", "Ten and a half metres, and she creaks in every one."])
+			l.append(["stalls", "Three stalls. Red's mine, with the scales. Blue is for vegetables.", "The last one has rain hats. They go faster than the vegetables."]); l.append(["bench", "There are two benches by the water.", "One of them is for waiting, and the other one is for not waiting. I forget which."]); l.append(["home", "I live up on Top Street, under the straw roof next to the boat.", "It's dry, and it tickles."])
 		"anker":
 			l.append(["pot", "My chowder is potatoes and corn. I know too many fish to put one in."]); l.append(["feet", "There's a room over the stairs, next to the tackle shop.", "You can hear everybody's feet through the floor. I know yours by now."]); l.append(["clock", "It's %s. I go by the clock on the quay." % Station.oclock(), "All the clocks in town agree. It took a while."])
 			l.append(["band", "When the pot's empty I go over to the bandstand and hum.", "Eight posts, and every one of them has heard it."]); if here > 1: l.append(["many", "%s of you. I'd need the big pot." % Friends._cap(Friends._count(here))]); l.append(["houses", "Sixteen houses, and no two of them straight. They lean on each other. So do we."])
@@ -283,5 +297,5 @@ class Small extends Kid:
 		if p.position.distance_to(position) < 5.0: look_at_p = p.position + Vector3.UP * p.height_now() * 0.8
 		if d == Vector3.ZERO:
 			face = G.yaw_of(p.position - position) if _eye_t > 0.0 else round_.looks(); _still -= dt
-			if _still < 0.0: _still = randf_range(5.0, 11.0); act_out("point", true) if round_.to in ["crabs", "crabs2", "pools"] else act_out("look", true)
+			if _still < 0.0: _still = randf_range(5.0, 11.0); act_out("point", true) if round_.to in ["crabs", "crabs2", "pools"] else act_out("idle_look", true)
 		step(dt)
