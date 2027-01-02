@@ -1,6 +1,6 @@
 extends RefCounted
 ## Cameras, lenses and films: gear.gd, glass.gd, darkroom.gd
-## groups: cam_sums,cam_names cam_take,cam_each cam_four,cam_join,cam_errands cam_pages,cam_save
+## groups: cam_sums,cam_names cam_take,cam_each cam_four,cam_join cam_errands,cam_wild cam_pages,cam_save
 var T: Node
 
 func near(a: float, b: float, by: float) -> bool: return absf(a - b) <= by
@@ -100,6 +100,16 @@ func s_cam_big() -> void:
 	G.dark.glass.samples = 160.0; var xf: Transform3D = await stage(0.16); await T.frames(3); await shoot("big_nikon", xf, "nikon", "kchrome", 2.5, 2.8); await shoot("big_leica", xf.rotated_local(Vector3.UP, 0.08), "leica", "trix", 2.8, 2.8)
 func s_cam_big2() -> void:
 	G.dark.glass.samples = 160.0; var xf: Transform3D = await stage(0.62); await T.frames(3); await shoot("big_canon", xf, "canon", "cine", 1.4, 2.8); await shoot("big_hassel", xf, "hassel", "portra", 4.0, 2.8)
+func t_cam_wild() -> void: # a day like any other: somebody hides in the pines, somebody has come home, and everybody else is out as well
+	await start(1, ["insta"]); var p := G.player; var s := G.snap; var H := G.herd; G.days.n = 5; H.restore({"found": ["rosehip"], "about": ["fern"], "day": 5}); H.morning(); var was := [G.uni.met, G.dragon.met]; G.uni.met = true; G.dragon.met = true; G.pets.add("fox", "Pepper")
+	T.ok(H.out.size() == 2, "one stranger and one friend among the pines (%s)" % [H.out.map(func(w: Wild) -> String: return w.id)]); T.key(KEY_H, true); await T.frames(2); T.key(KEY_H, false); await T.sim(0.4); T.ok(s.up(p) and s.views.has(p) and is_instance_valid(s.views[p]), "up comes the camera, with a finder in front of it")
+	var all: Array = s.everybody(p); var names: Array = all.map(func(q: Array) -> String: return q[1]); T.ok("a unicorn" in names and Herd.KINDS.rosehip.name in names and "Pepper" in names and "Biscuit" in names and not "" in names, "who is about: %s" % [names]); T.ok(all.all(func(q: Array) -> bool: return Errands.doing(q[4]) is Array), "and what each of them is doing")
+	for w: Wild in H.out: # right in front of the lens, one after the other
+		for n: Npc in G.main.npcs: n.position = G.world.at(-30, 20)
+		w.position = p.position + G.fwd(p.cam_yaw) * 4.0; w.vel = Vector3.ZERO; w.yaw = PI / 2; var l: Array = s.seen(p, s.place(p)); T.ok(l.any(func(q: Dictionary) -> bool: return q.kind == "wild" and q.name == ("a unicorn" if not w.met else w.title)), "in the picture: %s" % [l.map(func(q: Dictionary) -> String: return q.name)]); w.position = G.world.at(-30, 24)
+	s.lower(p); G.uni.met = was[0]; G.dragon.met = was[1]; G.pets.restore({}); H.found = []; H.about = []; for w: Wild in H.out.duplicate(): H._send_off(w)
+	H.day = 0; await end()
+
 # ---------------------------------------------------------------- pictures: the same moment through every lens, and on every film
 func stage(tod := 0.14) -> Transform3D:
 	T.fresh(); T.play(); G.world.set_time(tod); var w := G.world; var k: Array = G.main.npcs; G.main.bot = true; G.player.position = w.at(9, 18); await T.sim(0.6)
