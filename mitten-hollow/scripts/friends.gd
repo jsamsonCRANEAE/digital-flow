@@ -242,8 +242,8 @@ func _remember(log: Dictionary, peg: String) -> void:
 	for q: Array in all:
 		var key: String = q[2]; if mem.has(q[1]) or used.get(key, 0) >= (2 if key in ["won", "lost", "won2", "lost2", "waves", "waves2"] else (5 if key.begins_with("me") or key == "evening" else 1)): continue
 		var v: Array = MEM[q[1]][key].filter(func(l: String) -> bool: return _since(l) >= WAIT and not (SeasonSays.wintry(l) and G.season.now != Season.WINTER)); if v.is_empty(): continue      # said that not long ago
-		used[key] = int(used.get(key, 0)) + 1; var line: String = v[r.randi() % v.size()]; var id := _id(q[1], peg)
-		mem[q[1]] = _cap(line.replace("{x}", str(q[3])).replace("{cat}", G.cat.called(q[1])).replace("{uni}", G.uni.called()).replace("{drag}", G.dragon.called())); last[id] = ([key] + last.get(id, [])).slice(0, 2); src[id] = line
+		used[key] = int(used.get(key, 0)) + 1; var line: String = v[r.randi() % v.size()]; var told := Stuff.as_of(line, G.days.book[-1].get("season", "") if not G.days.book.is_empty() else ""); var id := _id(q[1], peg)
+		mem[q[1]] = _cap(told.replace("{x}", str(q[3])).replace("{cat}", G.cat.called(q[1])).replace("{uni}", G.uni.called()).replace("{drag}", G.dragon.called())); last[id] = ([key] + last.get(id, [])).slice(0, 2); src[id] = line
 	if peg == "0": recall = mem
 	else: others[peg] = mem
 func _of(peg: String) -> Dictionary: return recall if peg == "0" else others.get(peg, {})
@@ -328,7 +328,7 @@ func _pick(a: Array, days: int, n := "") -> String:
 		var v := w * 1000.0 - int(tired.get(_key(l), [0])[0]); if v > most: most = v; best = l
 	if best != "": _tire(best); _latest[n] = best
 	return best
-func _fill(l: String, n: String) -> String: return _cap(l.replace("{cat}", G.cat.called(n)).replace("{uni}", G.uni.called()).replace("{drag}", G.dragon.called()))
+func _fill(l: String, n: String) -> String: return _cap(Stuff.re(l).replace("{cat}", G.cat.called(n)).replace("{uni}", G.uni.called()).replace("{drag}", G.dragon.called()))
 func choose(a: Array, n: String) -> String: return _fill(_pick(SeasonSays.sift(a, npc(n).position), 0, n), n)
 ## Is that so right now? See lines.gd.
 func _so(c: String) -> bool:
@@ -389,9 +389,10 @@ func talk(n: Npc) -> void:
 	elif n.kname == "Juniper" and eve.s == "open": kind = "invite"; lines = Lines.INVITE.duplicate()
 	elif s.s == "open":
 		kind = "story"; var c: Dictionary = STORY[n.kname][s.i]; lines = (c.get("say", c.get(choice, [])) as Array).duplicate()
+		if n.kname == "Wren": lines.assign(lines.map(Stuff.re))      # (the bell is rung with whatever there is to throw)
 		if s.has("by") and int(s.by) != G.player.peg and Lines.OTHER.has(n.kname + str(s.i)): lines = Lines.OTHER[n.kname + str(s.i)].map(func(l: String) -> String: return l.replace("{who}", s.get("name", "Your friend")))
 	elif hello_waits(n.kname): kind = "chat"; lines = [hello(n.kname)]
-	elif s.s == "want" and not aired.has(n.kname + "?") and _since(STORY[n.kname][s.i - 1].nag) >= 6: kind = "chat"; aired[n.kname + "?"] = true; _tire(STORY[n.kname][s.i - 1].nag); lines = [STORY[n.kname][s.i - 1].nag]
+	elif s.s == "want" and not aired.has(n.kname + "?") and _since(STORY[n.kname][s.i - 1].nag) >= 6: kind = "chat"; aired[n.kname + "?"] = true; _tire(STORY[n.kname][s.i - 1].nag); lines = [Stuff.re(STORY[n.kname][s.i - 1].nag)]
 	else: kind = "chat"; lines = [_chat(n)]
 	next()
 func hello_waits(n: String) -> bool:
