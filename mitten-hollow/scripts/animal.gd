@@ -48,7 +48,7 @@ static func part(on: Node3D, key: String, v: float, form: Callable, shadow := tr
 	if shapes.has(key) or asked.has(key): m = MeshInstance3D.new(); m.layers = 3 if shadow else 1; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if shapes.has(key): m.mesh = shapes[key]
 	elif asked.has(key): waiting.append([m, key])
-	else: m = (form.call() as MK).cubes(v, fur(), shadow, shadow); asked[key] = m      # eyes and whiskers get no ink line: they would be nothing but line
+	else: m = (form.call() as MK).cubes(v, fur(), shadow, shadow and v > 0.0135); asked[key] = m      # eyes, whiskers and crabs get no ink line: they would be nothing but line
 	on.add_child(m); return m
 ## The cubes are there: everybody gets theirs.
 static func handed_out() -> void:

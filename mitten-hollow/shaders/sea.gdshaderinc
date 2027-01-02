@@ -170,7 +170,7 @@ void fragment() {
 
 	// 8. Far out it pales into haze, and where the eye ends it is the sky itself, in the colour the sky has in just this direction: there is no edge.
 	// The last stretch is a thin strip however long it is, so it goes by how flat you look across it and not only by metres
-	float far = clamp(dist / reach, 0.0, 1.0); col = mix(col, heaven(vec3(rd.x, 0.0, rd.z)), (1.0 - exp(-far * 1.1)) * 0.55);
-	float flat_ = 1.0 - clamp((-rd.y - 0.006) / 0.060, 0.0, 1.0); col = mix(col, heaven(rd), max(smoothstep(0.45, 0.90, far), flat_ * (0.35 + 0.65 * flat_) * smoothstep(40.0, 220.0, dist)));
+	float far = clamp(dist / reach, 0.0, 1.0); col = mix(col, heaven(vec3(rd.x, 0.0, rd.z)), (1.0 - exp(-far * 2.0)) * 0.62);
+	float flat_ = 1.0 - clamp((-rd.y - 0.006) / 0.085, 0.0, 1.0); col = mix(col, heaven(rd), max(smoothstep(0.45, 0.90, far), flat_ * (0.35 + 0.65 * flat_) * smoothstep(40.0, 220.0, dist)));
 	ALBEDO = col;
 }

@@ -2,6 +2,11 @@ class_name Sea
 extends Node3D
 ## The sea of a place: the sheet of water (shaders/sea.gdshaderinc), how high it stands anywhere, and the rings where something fell in.
 ## It hangs on the middle of the place, its own height is that of the still water, and everything is reckoned from there. One at a time.
+## From outside (p is a spot in the world, and without a sea all of it says nothing):
+##   Sea.at(p)                     how high the water stands there now          Sea.lie(p, yaw, long, wide)   how a boat lies: x nose up, y height, z heel
+##   Sea.depth(p), Sea.land_at(p)  how deep, and how far to the land            Sea.ring(p, 0.3), Sea.splash(p, 1.0, vel)
+##   Sea.me.under[thing] = [p, yaw, long]   a dark shape below the surface: a fish, a seal. erase(thing) takes it away. Ten at once
+##   Sea.me.stir = 1.0             how much wind there is: the waves, in the picture and in the sums
 
 ## The five waves, the same as in the shader: kx, kz, how fast (whole turns in 600 seconds), how high.
 const WAVE := [[0.1106, 0.3527, 1.183333, 0.085], [-0.2855, 0.4945, 1.476549, 0.100], [0.6180, 0.5990, 1.801180, 0.060], [-1.1020, 0.9600, 2.345723, 0.034], [0.5100, -2.2710, 2.963569, 0.018]]
@@ -26,7 +31,7 @@ static func make(at: Vector3, ground: Callable, o := {}) -> Sea:
 	s.sheet = MeshInstance3D.new(); s.sheet.mesh = _mesh(); s.sheet.material_override = s.mat; s.sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; s.sheet.custom_aabb = AABB(Vector3(-2200, -1, -2200), Vector3(4400, 2, 4400)); s.sheet.visible = false; s.add_child(s.sheet)
 	s._w = int(s.rect.size.x / s.cell); s._d = int(s.rect.size.y / s.cell); var work := Sea._survey.bind(ground, s.rect, s.cell, s._w, s._d, o.get("calm", []))
 	if o.get("now", false): s._mapped(work.call())
-	else: G.dark.aside(work, func(r: Variant) -> void: if is_instance_valid(s): s._mapped(r))
+	else: G.dark.aside(work, s._mapped)
 	return s
 func _enter_tree() -> void: me = self
 func _exit_tree() -> void: if me == self: me = null
