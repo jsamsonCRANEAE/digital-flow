@@ -1,6 +1,6 @@
 extends RefCounted
 ## Cooking: heat.gd, foods.gd, recipes.gd, craft.gd, cook.gd, grocer.gd, feast.gd
-## groups: ck_pan,ck_supper ck_a ck_b ck_c ck_d
+## groups: ck_pan,ck_supper ck_shop,ck_stop ck_four ck_a ck_b ck_c ck_d
 var T: Node
 
 func stock() -> void:
@@ -91,3 +91,28 @@ func s_ck_steps() -> void:
 		var a := h.act; var late: bool = a.verb in ["fry", "grill", "roast", "bake", "plank", "smoke", "toast", "simmer"]; var key := "%02d_%s_%s" % [a.i, a.verb, a.what if a.what is String else a.names[mini(int(a.hit) / (3 if a.verb == "rub" else 1), a.names.size() - 1)]]
 		if shot.has(a.i) or (a.t < 9.0 and not a.st.get("soft", false) and not a.st.has("said") if late else a.hit < a.want * 0.45): continue
 		shot[a.i] = true; T._cap(false); await T.frames(2 + int(n > 1)); await T.snap("st_%s_%s" % [id, key]); T._cap(true)
+
+# ---------------------------------------------------------------- the shop, the book
+func t_ck_shop() -> void:
+	await start(); var g := G.goods; G.larder.restore({}); g.cones = 30; G.cook.plan = "soup"; var k: Keeper = G.main.keepers.grocer; T.ok(k.kname == "Barley" and G.flat(Lane.front(Lane.shop("grocer")) - k.position).length() < 2.5, "Barley stands behind the counter"); var l := Grocer.list(); T.ok(l.size() == 8 and "fish" in l and Grocer.cost(l) == 10, "the list for the soup wrote itself: %s, %d cones" % [l, Grocer.cost(l)])
+	var said := Grocer.buy_all("grocer"); T.ok(Grocer.list().is_empty() and g.cones == 20 and G.larder.fish.size() == 1, "all of it for ten (\"%s\")" % said); g.cones = 0; said = Grocer.buy("grocer", "honey"); T.ok(G.larder.have("honey") == 4 and g.cones == 0 and "plate" in said, "and nobody is sent away with an empty purse: \"%s\"" % said)
+	var lost: Array = []; for id: String in Recipes.BOOK: for q: String in Recipes.of(id).need: if not Foods.LIST.has(q): lost.append([id, q])
+	T.ok(lost.is_empty(), "everything in the book is in the shop %s" % [lost]); var dear := 0; for id: String in Recipes.BOOK: dear = maxi(dear, Recipes.of(id).need.reduce(func(a: int, q: String) -> int: return a + Foods.cost(q), 0) + (Grocer.ICE if Recipes.fishy(id) else 0))
+	T.ok(dear <= 13, "the dearest dish costs %d cones, and a pack lasts for more than one" % dear); for q: Callable in [Grocer.open.bind("grocer"), CookPage.open.bind("home"), CookPage.open.bind("fire"), CookPage.recipe.bind("perch", "home", G.main.resume), CookPage.people.bind(G.main.resume), CookPage.supper]: G.main.hold(G.player, q); await T.frames(3); T.ok(G.ui._menu_name != "", "a page opens: %s" % G.ui._menu_name); G.main.resume()
+	G.cook.known = {}; var o: Array = G.cook.drawer(G.player); o[2].call(); T.ok(G.cook.knows("shepherd") or not Recipes.BOOK.has("shepherd"), "a card in the drawer"); await end()
+# ---------------------------------------------------------------- nothing is lost
+func t_ck_stop() -> void:
+	await start(); G.main.drive = false; var p := G.player; var f0 := G.larder.fish.size(); var had := G.larder.have("potato"); to("home", "soup"); T.ok(G.larder.fish.size() == f0 - 1 and G.larder.have("potato") == had - 1, "the fish and the potatoes are on the counter"); G.cook.lose(p); T.ok(p.mode == "free" and G.cook.put_back("home") and G.larder.fish.size() == f0 and G.larder.have("potato") == had and G.cook.jobs.is_empty(), "and back on the shelf, if nobody has cut into anything")
+	to("home", "soup"); await robot(60.0, 3); var j: Cook.Job = G.cook.jobs.home; var n := j.ok.count(true); T.ok(n >= 3 and not G.cook.put_back("home"), "%d steps done" % n); G.cook.lose(p); await T.sim(0.5); T.ok(p.mode == "free" and p.grips.is_empty() and not G.cook.up(p) and j.open(), "step back: it stands there")
+	G.cook.join(p, "home"); await T.sim(0.5); G.fight.begin(); await T.sim(0.3); T.ok(p.in_fight and p.mode != "cook" and not G.cook.up(p), "the bell rings for a fight, and nobody is stuck at the stove (%s)" % p.mode); G.fight.leave(); await T.sim(0.3)
+	p.mode = "free"; G.house._through(p, true); G.cook.join(p, "home"); await T.sim(0.5); G.main._morning(); await T.sim(0.3); T.ok(not G.cook.up(p) and G.cook.jobs.has("home") and j.ok.count(true) >= n, "a night, and the soup is still there"); G.cook.join(p, "home"); G.main.to_title(); await T.sim(0.2); T.ok(not G.cook.up(p) and p.mode == "free", "the title page"); T.play()
+	var d: Dictionary = G.cook.dump(); var path := "user://cook_test.cfg"; var st := Store.new(); st.save(path, {"settings": G.cfg.duplicate(true), "day": {"days": G.days.dump(), "cook": d, "feast": {"heard": {"Pip": {"yes": ["pancakes"], "no": true}}, "suppers": 2}}}); var b: Dictionary = st.open(path).day; T.ok(st.odd == 0, "the save is well formed"); G.cook.restore({}); G.feast.restore({}); T.ok(G.cook.jobs.is_empty() and G.cook.book.is_empty() and G.feast.heard.is_empty(), "an older save has an empty kitchen")
+	G.cook.restore(b.cook); G.feast.restore(b.feast); j = G.cook.jobs.home; T.ok(j.ok.count(true) >= n and j.fish.size() == 1 and j.food.size() == 7 and G.feast.heard.Pip.no, "and in the evening everything is where it was"); G.house._through(p, true); G.cook.join(p, "home"); var i := await robot(200.0); T.ok(i > 0 and G.cook.dishes.size() == 1, "and the soup gets done (%d seconds)" % (i / 60))
+	G.cook.restore({"jobs": {"home": {"id": "nonsense"}, "moon": {"id": "soup"}, "fire": {"id": "soup", "ok": [true, 3]}}, "dishes": [{"id": "x"}], "book": {"y": {}}}); T.ok(G.cook.jobs.size() == 1 and G.cook.dishes.is_empty() and (G.cook.jobs.fire as Cook.Job).fish.size() == 1, "nonsense in a save does no harm"); DirAccess.remove_absolute(ProjectSettings.globalize_path(path)); st.free(); await end()
+func t_ck_four() -> void: # four at one pot
+	await start(4); G.main.drive = false; to("fire", "mushroom"); T.ok(G.cook.of.size() == 4, "four of you"); await robot(3.0); var at: Array = G.players.map(func(p: Player) -> Vector3: return p.position); var near := INF; for a in 4: for b in a: near = minf(near, (at[a] as Vector3).distance_to(at[b]))
+	T.ok(near > 0.3, "nobody stands in anybody (%.2f m)" % near)
+	var j: Cook.Job = G.cook.jobs.fire; await robot(150.0, 5); G.party.leave(G.players[3]); await T.sim(0.3); T.ok(G.cook.of.size() == 3, "one goes in, three go on"); var i := await robot(200.0); T.ok(i > 0 and G.cook.dishes.size() == 1 and G.cook.dishes[0].by.size() >= 4, "done, by %s" % [G.cook.dishes[0].by if not G.cook.dishes.is_empty() else []])
+	for p in G.players: p.position = (G.feast.tables.fire.plates[p.seat] as Node3D).global_position + Vector3(0, 0, 0.5); G.feast.sit_to(p, G.feast._free_plate(p))
+	T.ok(G.feast.eaters.size() == 3, "three plates on three knees"); await T.sim(26.0); T.ok(G.cook.book.mushroom["for"].size() == 3, "eaten: %s" % [G.cook.book.mushroom["for"]]); for p in G.players: p.stand_up()
+	G.feast.tables.fire.t = 80.0; await T.sim(12.0); T.ok(not G.feast.tables.has("fire") and G.players.all(func(p: Player) -> bool: return p.grips.is_empty()), "the plates are washed up"); j = null; await end()

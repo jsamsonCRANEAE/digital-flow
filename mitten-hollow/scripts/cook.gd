@@ -21,7 +21,7 @@ class Act:
 class Hand:
 	var p: Player; var job: Job; var act: Act; var slot := 0; var F := Transform3D(); var to := Transform3D(); var there := false; var s := -1.0; var did := false; var tool: MeshInstance3D; var tool_name := ""; var left: MeshInstance3D; var left_name := ""; var press := false; var hold := false; var stick := Vector2.ZERO; var idle := 9.0; var unit := -1; var ang := 0.0; var k := 0.0; var eye := Vector3.ZERO; var mid := Vector3.ZERO; var gl := Vector3.INF; var gr := Vector3.INF; var stool: MeshInstance3D; var rest := 0.0; var still := 0.0; var wave := 0.0; var busy := 0.0
 class Job:
-	var id := ""; var at := "home"; var steps: Array = []; var need: Array = []; var ok: Array = []; var fish: Array = []; var food: Array = []; var by := {}; var how := {}; var items := {}; var vs := {}; var acts := {}; var high := 0.84; var heaps := 0; var built := false; var boards := {}; var props: Array[Node3D] = []; var old := 0.0; var col: Array = []
+	var id := ""; var at := "home"; var steps: Array = []; var need: Array = []; var ok: Array = []; var fish: Array = []; var food: Array = []; var by := {}; var how := {}; var items := {}; var vs := {}; var acts := {}; var high := 0.84; var to_high := 0.0; var heaps := 0; var built := false; var boards := {}; var props: Array[Node3D] = []; var old := 0.0; var col: Array = []
 	func open() -> bool: return not ok.all(func(b: bool) -> bool: return b)
 	func left() -> Array: return range(steps.size()).filter(func(i: int) -> bool: return not ok[i] and need[i].all(func(j: int) -> bool: return ok[j]))
 
@@ -129,6 +129,7 @@ func _next(h: Hand) -> void:
 	if not j.acts.has(i): j.acts[i] = _start(j, i)
 	h.act = j.acts[i]; var place := _place(j, h.act); if place == "board": _plank(j, h.slot)
 	if place in ["pan", "pot"]: _v(j, place).lit = true
+	if place in ["pan", "grate", "pot"] and not j.acts[i].st.has("moved") and absf(j.high - (0.66 if place == "pot" else 0.84)) > 0.05: j.to_high = 0.66 if place == "pot" else 0.84      # somebody hangs the iron where it should be
 	h.F = frame(j, place, h.slot); h.to = stand(j, place, h.slot); h.ang = 0.0; h.idle = 9.0; h.did = false; h.busy = 0.0
 ## Does the fire do it, more than the hands?
 static func _waits(verb: String) -> bool: return verb in ["simmer", "roast", "bake", "plank", "smoke"]
@@ -173,6 +174,7 @@ func step(dt: float) -> void:
 			_step_vessel(v, dt, near)
 		if not crew.is_empty(): for a: Act in j.acts.values(): if not a.over: a.t += dt; _tick(j, a, dt)
 		for h: Hand in crew: if of.has(h.p): _walk(h, dt); _work(h, dt)
+		if j.to_high > 0.0: j.high = move_toward(j.high, j.to_high, dt * 0.25); if j.high == j.to_high: j.to_high = 0.0
 		j.old = 0.0 if not crew.is_empty() else j.old + dt
 	_rig(dt)
 	for i in range(gone.size() - 1, -1, -1): if not is_instance_valid(gone[i][0]): gone.remove_at(i)
@@ -563,7 +565,7 @@ func _cover_look(j: Job, v: Vessel, a: Act, u: float) -> void:
 	_take_out(from, u)
 func _take_out(v: Vessel, u: float) -> void: # so much of it has gone onto plates
 	if not v.has_meta("n"): v.set_meta("n", v.swim.size()); v.set_meta("l", v.level)
-	while v.swim.size() > ceili(float(v.get_meta("n")) * (1.0 - u)): var q: Dictionary = v.swim.pop_back(); if is_instance_valid(q.n): q.n.queue_free()
+	while v.swim.size() > ceili(float(v.get_meta("n")) * maxf(0.0, 1.0 - u)): var q: Dictionary = v.swim.pop_back(); if is_instance_valid(q.n): q.n.queue_free()
 	v.level = float(v.get_meta("l")) * (1.0 - u); if v.disc: _surface(v)
 func _h_pour(h: Hand, a: Act, dt: float) -> void:
 	var j := h.job; var v := _v(j, "pan"); h.F = Transform3D(h.F.basis, v.node.global_position); _left(h, ""); var s := _stroke(h, dt, 1.2, 0.45, func() -> void: a.hit = 1.0; hear("pour", v.node.global_position); _batter(j)); var t := _tool(h, "bowl"); var b: Vessel = j.vs.get("bowl"); if b: b.node.visible = false; if b.disc: b.disc.visible = false
@@ -594,7 +596,7 @@ func _h_fry(h: Hand, a: Act, dt: float) -> void:
 	var v: Vessel = null if grill else _v(j, "pan"); if a.what == "batter": _batter(j)
 	var it: Item = j.items[a.what]; var fire := j.at == "fire"; var mine: bool = h.slot == a.st.slot or not hands_at(j).any(func(o: Hand) -> bool: return o.act == a and o.slot == a.st.slot)
 	var P := frame(j, "grate" if grill else "pan", a.st.slot); h.F = Transform3D(h.F.basis, P.origin) if not grill else P
-	if fire and absf(h.stick.y) > 0.3: j.high = clampf(j.high - h.stick.y * dt * 0.16, 0.74, 1.08); a.st.moved = true      # the chain
+	if fire and absf(h.stick.y) > 0.3: j.to_high = 0.0; j.high = clampf(j.high - h.stick.y * dt * 0.16, 0.74, 1.08); a.st.moved = true      # the chain
 	elif v: v.up = G.damp(v.up, clampf(-h.stick.y, 0.0, 1.0) * 0.13, 7.0, dt) if mine else v.up
 	if not mine: _baste(h, a, it, dt); return
 	_left(h, "")
@@ -770,13 +772,14 @@ func _tick_wait(j: Job, a: Act, dt: float) -> void:
 
 # ---------------------------------------------------------------- on the plates
 func _h_lay(h: Hand, a: Act, dt: float) -> void:
-	var j := h.job; _tool(h, ""); _left(h, ""); var i := int(a.hit); var F := h.F; var s := _stroke(h, dt, 0.62, 0.5, func() -> void: a.hit += 1.0; _lay_plate(j, a, i, F); hear("plate", F.origin, 0.0, 0.95 + 0.06 * i))
+	var j := h.job; _tool(h, ""); _left(h, ""); var i := int(a.hit); var F := h.F; var s := _stroke(h, dt, 0.62, 0.5, func() -> void: a.hit += 1.0; _lay_plate(j, a, (a.st.get("plates", []) as Array).size(), F); hear("plate", F.origin, 0.0, 0.95 + 0.06 * i))
 	var at := F * Vector3(0.04, 0.17 - 0.10 * sin(s * PI), 0.36 - 0.22 * s); if s <= 0.0 or h.did: at = F * Vector3(0.10, 0.10, 0.30)
 	h.gr = at; h.gl = F * Vector3(-0.14, 0.10, 0.32)
 func plate_at(at: String, i: int) -> Transform3D:
 	if at == "home": var d: Vector3 = [Vector3.RIGHT, Vector3.LEFT, Vector3.BACK, Vector3.FORWARD][i % 4]; return Transform3D(Basis(Vector3.UP, atan2(d.x, d.z)), House.O + TABLE + d * 0.56)
 	var q := Vector3(BENCH.x + 0.30 + 0.36 * (i % 2), ground() + 0.55, 0.17 if i < 2 else -0.17); return Transform3D(Basis(Vector3.UP, 0.0 if i < 2 else PI), q)
 func _lay_plate(j: Job, a: Act, i: int, F: Transform3D) -> void:
+	if i > 3: return      # two of you at the same moment
 	if not a.st.has("plates"): a.st.plates = []; _clear_board(j)
 	var n := plate(j.id, it_kind(j)); add_child(n); n.global_transform = F * Transform3D(Basis(), Vector3(0, 0.02, 0.20)); n.reset_physics_interpolation(); send(n, plate_at(j.at, i), 0.42, 0.015); a.st.plates.append(n); _puff(n.global_position + Vector3.UP * 0.05, 3, 0.5)
 	for v: Vessel in j.vs.values(): if v.place != "scraps": _take_out(v, (i + 1) / 4.0)
@@ -838,7 +841,7 @@ func _finish(j: Job, a: Act) -> void:
 			else: lay_out(j, it, B, 0.5)
 			if a.verb == "fry" and j.vs.has("pan"): (j.vs.pan as Vessel).lit = false
 		"simmer":
-			var v := _v(j, a.at); j.how.caught = v.broth.caught; if fast: v.broth.t = 92.0; v.broth.soft = 1.0
+			var v := _v(j, a.at); v.lit = false; j.how.caught = v.broth.caught; if fast: v.broth.t = 92.0; v.broth.soft = 1.0
 			if a.what == "fish" and j.items.has("fish"): (j.items.fish as Item).tint("done", 1.0)
 		"roast", "bake", "plank", "smoke":
 			var l := _goods(j, a); if a.st.has("bit"): j.how.brown = maxf(float(j.how.get("brown", 0.0)), a.st.bit.brown[1] * float(a.st.get("tone", 0.8)))
@@ -962,7 +965,7 @@ func restore(d: Dictionary) -> void:
 	for q: Dictionary in d.get("dishes", []): if Recipes.BOOK.has(q.get("id", "")): dishes.append({"id": q.id, "by": (q.get("by", []) as Array).duplicate(), "day": int(q.get("day", 1)), "at": str(q.get("at", "home")), "how": (q.get("how", {}) as Dictionary).duplicate(), "fish": (q.get("fish", {}) as Dictionary).duplicate()})
 	for at: String in d.get("jobs", {}):
 		var q: Dictionary = d.jobs[at]; if not at in ["home", "fire"] or not Recipes.BOOK.has(q.get("id", "")): continue
-		var j := Job.new(); j.id = q.id; j.at = at; j.steps = Recipes.of(j.id)["do"]; j.need = Recipes.order(j.steps); var was: Array = q.get("ok", []); j.ok = range(j.steps.size()).map(func(i: int) -> bool: return i < was.size() and was[i] == true); j.fish = (q.get("fish", []) as Array).duplicate(true); j.food = (q.get("food", []) as Array).duplicate(); j.by = (q.get("by", {}) as Dictionary).duplicate(); j.how = {"brown": float(q.get("brown", 0.0))}; j.high = 0.66 if j.steps.any(func(s: Array) -> bool: return s.size() > 2 and s[2] is String and s[2] == "pot") else 0.84
+		var j := Job.new(); j.id = q.id; j.at = at; j.steps = Recipes.of(j.id)["do"]; j.need = Recipes.order(j.steps); var was: Array = q.get("ok", []); j.ok = range(j.steps.size()).map(func(i: int) -> bool: return i < was.size() and was[i] is bool and was[i]); j.fish = (q.get("fish", []) as Array).duplicate(true); j.food = (q.get("food", []) as Array).duplicate(); j.by = (q.get("by", {}) as Dictionary).duplicate(); j.how = {"brown": float(q.get("brown", 0.0))}; j.high = 0.66 if j.steps.any(func(s: Array) -> bool: return s.size() > 2 and s[2] is String and s[2] == "pot") else 0.84
 		if Recipes.fishy(j.id) and j.fish.is_empty(): j.fish.append({"kind": "white", "grams": 400, "cm": 34})
 		jobs[at] = j
 
