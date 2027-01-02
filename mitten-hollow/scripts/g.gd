@@ -16,7 +16,7 @@ static var pace: Pace
 static var near: Near
 static var ink: Ink
 static var pad: Pad
-static var days: Days
+static var days: Days; static var season: Season
 static var words: Words
 static var mirror: Mirror
 static var friends: Friends
@@ -28,8 +28,8 @@ static var acting := false                 # are we in the middle of one player'
 static var dog: Dog
 static var cat: Cat; static var santa: Santa; static var visit: Visit
 static var goods: Goods
-static var uni: Unicorn; static var dragon: Dragon; static var herd: Herd; static var house: House; static var lift: Lift; static var peak_game: Downhill; static var naughty: Naughty; static var dark: Darkroom; static var snap: Snap; static var places: Places; static var line: Line
-static var pets: Pets
+static var uni: Unicorn; static var dragon: Dragon; static var herd: Herd; static var house: House; static var lift: Lift; static var peak_game: Downhill; static var naughty: Naughty; static var dark: Darkroom; static var snap: Snap; static var places: Places; static var larder := Larder.new(); static var line: Line
+static var pets: Pets; static var fish: Fishing
 static var kids: Array[Kid] = []
 static var cam: Camera3D
 static var noise_tex: Texture2D

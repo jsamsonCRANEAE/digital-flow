@@ -99,6 +99,7 @@ func _after(id: String) -> String: var l := Gear.ORDER.filter(func(c: String) ->
 func next_cam(p: Player) -> void: bag(p).cam = _after(of[p].id); var t: float = of[p].t; lower(p); raise_(p); of[p].t = minf(t, 0.1); G.ui.toast("%s, %s. %s" % [Gear.named(of[p].cam), Gear.lens_of(of[p].cam), of[p].cam.say], 3.5, true)
 ## Where the eye is. With the one you look down into, the camera hangs in front of your coat.
 func place(p: Player) -> Transform3D:
+	if G.fish.posing(p): return G.fish.stand(p)
 	var h: float = {"sit": 0.74, "rest": 0.42, "lift": 0.80, "sleigh": 1.05, "pillion": 1.0}.get(p.mode, 1.02 if not p.crouch else 0.58); if of[p].cam.finder == "waist" and p.mode == "free": h = 0.74 if not p.crouch else 0.44
 	var b := Basis(Vector3.UP, p.cam_yaw) * Basis(Vector3.RIGHT, p.cam_pitch); return Transform3D(b, p.shown() + Vector3.UP * h * p.size + G.fwd(p.cam_yaw) * 0.34)
 func view_size(p: Player) -> Vector2: return (G.split.panes[p.seat] as Control).size if G.split.on and p.seat < G.split.panes.size() else get_viewport().get_visible_rect().size
@@ -139,7 +140,8 @@ func everybody(but: Player) -> Array:
 	if G.dragon.met and not inside: o.append(["animal", G.dragon.called(), G.dragon.position + Vector3.UP * 1.0, 1.8, G.dragon])
 	for w: Node3D in G.herd.out: if not inside: o.append(["wild", w.title if w.met else "a unicorn", w.position + Vector3.UP * 0.75, 1.3, w])
 	for q: Node3D in G.pets.all: if House.here(q) == inside: o.append(["animal", str(q.get("title") if q.get("title") else "somebody small"), q.position + Vector3.UP * 0.15, 0.3, q])
-	return o
+	if SeaLife.me and not inside: o.append_array(SeaLife.me.faces(but))      # seals, birds, a whale
+	return o + G.fish.subjects(but)
 
 # ---------------------------------------------------------------- click
 ## How much light there is, the way photographers count it: a sunny snowfield is 15, a room in the evening 6.

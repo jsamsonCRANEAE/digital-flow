@@ -137,4 +137,4 @@ func _animate(dt: float) -> void:
 	head.rotation.x = (0.20 if to != 0.0 else 0.0) * (1.0 - _go) - pitch * 0.6 - eat - 0.35 * _low
 	_wink -= dt; if _wink < 0.0: _wink = randf_range(1.8, 5.0)
 	eyes.scale.y = G.damp(eyes.scale.y, 0.12 if _wink < 0.1 or nap or pet > 0.0 else 1.0, 26.0, dt)
-	_step += v * dt; if _step > (0.62 if gait == "hop" else 0.26): _step = 0.0; if not House.here(self) and not G.world.on_ice(position.x, position.z): var r := Basis(Vector3.UP, yaw) * Vector3(0.05 * _side, 0, 0); _side = -_side; G.trails.dab(position + r, 0.045, 0.5)
+	_step += v * dt; if _step > (0.62 if gait == "hop" else 0.26): _step = 0.0; if not House.here(self) and not G.world.on_pond(position.x, position.z): var r := Basis(Vector3.UP, yaw) * Vector3(0.05 * _side, 0, 0); _side = -_side; G.trails.dab(position + r, 0.045, 0.5)

@@ -5,6 +5,7 @@ extends Control
 
 const EDGE := 10.0; const GAP := 6.0
 var ask: Control; var toast: Control; var ban: Control; var balls: Control; var hint: Control; var who := func() -> Player: return G.player
+var card: Control                # somebody you are holding up: see fishing.gd
 var said: Array = []             # what friends are saying, the newest last: see UI.place_bubble
 
 static func make(to: Control) -> Tray: var t := Tray.new(); t.set_anchors_preset(Control.PRESET_FULL_RECT); t.mouse_filter = Control.MOUSE_FILTER_IGNORE; to.add_child(t); return t
@@ -16,7 +17,7 @@ func lay() -> void:
 	# one thing to read besides the button, two on a big picture. What is said to you counts more than news, and news more than what you overhear
 	var room := 2 if size.y > 420.0 else 1; var me: Player = who.call(); var mine: Control = null
 	for c: Control in heard: if G.friends.talker == me and G.friends.who and c.get_meta("who", null) == G.friends.who: mine = c
-	var rows: Array = []; var order: Array = [ban, toast] + heard.filter(func(q: Control) -> bool: return q != mine).slice(-1); if mine: order.push_front(mine)
+	var rows: Array = []; var order: Array = [card, ban, toast] + heard.filter(func(q: Control) -> bool: return q != mine).slice(-1); if mine: order.push_front(mine)
 	for c: Control in order:
 		if not up(c): continue
 		if rows.size() < room: rows.append(c)

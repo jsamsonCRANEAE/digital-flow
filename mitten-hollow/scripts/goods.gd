@@ -43,7 +43,7 @@ const BOOKS := [
 	["What the Fox Carried", "A fox carried a very big parcel through the snow. A hare asked: heavy? No, said the fox. A badger asked: heavy? Not at all, said the fox, a little further down.\n\nThen came a mouse, who did not ask whether it was heavy. The mouse asked: which end shall I take?\n\nThe fox thought about that for a long time. The front, please, said the fox.\n\nThey say a mouse can't carry much. But the fox told everybody that from there on the parcel weighed almost nothing."],
 	["How the Unicorn Got Lost", "Everybody knows that unicorns never get lost. The horn points the way. So when a unicorn turned up in the hollow one winter with snow up to its knees, people were surprised.\n\nAre you lost? they asked.\n\nYes, said the unicorn, and lay down by the fire. In the morning they showed it the way out: past the pond, up the hill, left at the moon. The unicorn thanked them and walked round in a circle and came back at supper time.\n\nLost again? they said.\n\nHopelessly, said the unicorn, and moved over a little, so that there was room."]]
 ## What a day in the snow is worth: cones, and how many times a day. Enough for a treat every day, and no reason to do anything a hundred times.
-const PAY := {"trees": [1, 12], "snowman": [3, 3], "angel": [1, 2], "sled": [2, 4], "down": [4, 5], "skate": [2, 3], "fight": [4, 3], "mittens": [6, 8], "ding": [1, 2], "view": [2, 1], "stars": [2, 1], "line": [3, 9], "goodday": [8, 1], "photo": [1, 10], "errand": [8, 6], "gift": [4, 1], "story": [6, 5], "santa": [12, 9], "sleigh": [1, 8], "uni": [1, 2], "ride": [2, 2]}
+const PAY := {"trees": [1, 12], "snowman": [3, 3], "angel": [1, 2], "sled": [2, 4], "down": [4, 5], "skate": [2, 3], "fight": [4, 3], "mittens": [6, 8], "ding": [1, 2], "view": [2, 1], "stars": [2, 1], "line": [3, 9], "goodday": [8, 1], "photo": [1, 10], "errand": [8, 6], "gift": [4, 1], "fish": [2, 6], "story": [6, 5], "santa": [12, 9], "sleigh": [1, 8], "uni": [1, 2], "ride": [2, 2]}
 
 var cones := START; var own := {}; var use := {}; var paid := {}; var been := false; var posies := 0; var salted := false; var given := {}; var _hint := 80.0
 var wild: Array = []             # cones lying about under the pines this morning
@@ -152,7 +152,7 @@ func scatter() -> void:
 	for i in 200:
 		if wild.size() >= 10 or trees.is_empty(): break
 		var t: Dictionary = trees[r.randi() % trees.size()]; var a := r.randf() * TAU; var x: float = t.pos.x + cos(a) * (t.wide + 0.5); var z: float = t.pos.z + sin(a) * (t.wide + 0.5)
-		if not G.world.touch(G.world.at(x, z, 0.3), 0.4).is_empty() or G.world.on_ice(x, z) or World.within(x, z) != Vector2(x, z) or wild.any(func(q: Dictionary) -> bool: return Vector2(q.p.x - x, q.p.z - z).length() < 8.0): continue
+		if not G.world.touch(G.world.at(x, z, 0.3), 0.4).is_empty() or G.world.on_pond(x, z) or World.within(x, z) != Vector2(x, z) or wild.any(func(q: Dictionary) -> bool: return Vector2(q.p.x - x, q.p.z - z).length() < 8.0): continue
 		var n := MeshInstance3D.new(); n.mesh = _cone; n.layers = 3; n.position = Vector3(x, G.world.top(x, z) + 0.06, z); n.rotation = Vector3(1.2, a, 0.2); add_child(n); wild.append({"p": n.position, "node": n})
 static func cone(m: MK) -> void:
 	m.of(MK.WOOD); for k in 6: var y := k * 0.045; var r: float = [0.05, 0.085, 0.095, 0.085, 0.065, 0.035][k]; m.lathe([Vector2(0.001, y - 0.01), Vector2(r, y), Vector2(r * 0.6, y + 0.05), Vector2(0.001, y + 0.05)], Transform3D(), Color("8a5a3a") if k % 2 else Color("a26d45"), 10, 0, 0, 5, 0.12)

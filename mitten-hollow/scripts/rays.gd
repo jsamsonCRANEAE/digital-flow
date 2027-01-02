@@ -27,14 +27,14 @@ func setup() -> void:
 	else: # no grid: every ray simply finds the sky
 		size = Vector3i(2, 2, 2); var im := Image.create(2, 2, false, Image.FORMAT_RG8); im.fill(Color(0, 1, 0)); slices = [im, im]
 	if ready_ok: pane_id = _what(slices, House.O + HouseBuild.WINDOWS[0][0] - HouseBuild.WINDOWS[0][3] * 0.24); tv_id = _what(slices, House.O + Vector3(-3.33, 1.5, -2.5)); cab_cut = _what(slices, Carriage.O + Vector3(-7.0, 1.0, 0.0)) == 0
-	_pim = pim; vox = ImageTexture3D.new(); vox.create(Image.FORMAT_RG8, size.x, size.y, size.z, false, slices)
+	pim = Season.rows(pim); _pim = pim; vox = ImageTexture3D.new(); vox.create(Image.FORMAT_RG8, size.x, size.y, size.z, false, slices)
 	pal = ImageTexture.create_from_image(pim)
 	var up: Array[Image] = []; var f2 := FileAccess.open_compressed(DAT2, FileAccess.READ, FileAccess.COMPRESSION_ZSTD) if ready_ok and FileAccess.file_exists(DAT2) else null; var s2 := PEAK if f2 else Vector3i(2, 2, 2)
 	if f2: for z in PEAK.z: up.append(Image.create_from_data(PEAK.x, PEAK.y, false, Image.FORMAT_RG8, f2.get_buffer(PEAK.x * PEAK.y * 2)))
 	else: var im := Image.create(2, 2, false, Image.FORMAT_RG8); im.fill(Color(0, 1, 0)); up = [im, im]
 	vox2 = ImageTexture3D.new(); vox2.create(Image.FORMAT_RG8, s2.x, s2.y, s2.z, false, up)
 	_none = ImageTexture3D.new(); var air := Image.create(2, 2, false, Image.FORMAT_RG8); air.fill(Color(0, 1, 0)); _none.create(Image.FORMAT_RG8, 2, 2, 2, false, [air, air] as Array[Image]); vox3 = _none; pal3 = pal; _own = G.world.lamps.size()
-	_squares(); put("g_vox3", vox3); put("g_pal3", pal3); put("g_place", corner)
+	_squares(); put("g_vox3", vox3); put("g_pal3", pal3); put("g_away", corner)
 	put("g_vox", vox); put("g_vox2", vox2); put("g_lean", float(Peak.info.get("slope", 0.19))); put("g_pal", pal); put("g_dyn", dyn); put("g_lamps", lampt); put("g_lampgrid", grid); set_tier(tier)
 	if fancy:
 		lens = Lens.new(); lens.vox3_rid = RenderingServer.texture_get_rd_texture(vox3.get_rid()); lens.lamp_away = _own; if ready_ok: lens.vox_rid = RenderingServer.texture_get_rd_texture(vox.get_rid()); lens.vox2_rid = RenderingServer.texture_get_rd_texture(vox2.get_rid()); lens.lean = Peak.info.get("slope", 0.19); lens.lamp_rid = RenderingServer.texture_get_rd_texture(lampt.get_rid()); lens.noise_rid = RenderingServer.texture_get_rd_texture(G.noise_tex.get_rid())
@@ -63,7 +63,7 @@ func place(p: Place, d: Dictionary) -> void:
 	if p:
 		G.world.lamps.append_array(p.lamps); corner = Vector4(p.O.x - 64.0, p.O.y - 4.0, p.O.z - 64.0, 0.25)
 		if not d.is_empty(): corner = Vector4(d.at.x + p.O.x, d.at.y + p.O.y, d.at.z + p.O.z, d.at.w); vox3 = ImageTexture3D.new(); vox3.create(Image.FORMAT_RG8, d.n.x, d.n.y, d.n.z, false, d.slices); pal3 = ImageTexture.create_from_image(d.pal)
-	put("g_vox3", vox3); put("g_pal3", pal3); put("g_place", corner); _squares()
+	put("g_vox3", vox3); put("g_pal3", pal3); put("g_away", corner); _squares()
 	for l: Lens in ([lens] if lens else []) + twins: l.vox3_rid = RenderingServer.texture_get_rd_texture(vox3.get_rid()); l.corner = corner; l.lamp_away = _own
 
 ## The palette entry of whatever stands at p. Windows and the television have one to themselves, so their light can change.
@@ -76,7 +76,7 @@ func set_tier(v: Vector4) -> void:
 
 func _process(dt: float) -> void:
 	var L: Array = G.world.lamps; var k := lerpf(0.30, 1.9, smoothstep(0.0, 0.7, G.world.night))
-	_tone_t -= dt; if _tone_t < 0.0 and not _tones.is_empty(): _tone_t = 0.10; for id: int in _tones: _pim.set_pixel(id, 0, _tones[id])
+	_tone_t -= dt; if _tone_t < 0.0 and not _tones.is_empty(): _tone_t = 0.10; for id: int in _tones: for s in 4: _pim.set_pixel(id, s, _tones[id])
 	if _tone_t == 0.10: pal.update(_pim); _tones.clear()
 	for i in mini(L.size(), 128):
 		var o: Dictionary = L[i]; var e: float = o.e * (1.0 if o.has("own") else k if not o.has("fire") else (1.0 + 1.1 * G.world.night) * G.world.flicker)

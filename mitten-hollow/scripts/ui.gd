@@ -392,7 +392,7 @@ func show_pause(note := "") -> void:
 	var v := _open("pause", Control.PRESET_CENTER, Vector2.ZERO, 330); var t := label("Catching your breath", 30, INK, 700); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(t)
 	if note == "": note = G.party.pages.hint()
 	if note != "": var l := label(note, 17, INK, 500); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l)
-	var b := button("Back to the snow", G.main.resume, true); v.add_child(b)
+	var b := button(SeasonSays.outside(), G.main.resume, true); v.add_child(b)
 	if G.party.together():
 		var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 10); v.add_child(h)
 		h.add_child(button("Log off %s" % G.party.asked().kname, func() -> void: G.party.leave(G.party.asked()); G.main.resume(), false, 19)); h.add_child(button("Who is playing", G.party.pages.list.bind(show_pause), false, 19)); for c: Control in h.get_children(): c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -423,16 +423,16 @@ func show_fight(back: Callable) -> void:
 ## One page of the diary, as a column of labels.
 func _page(v: Control, p: Dictionary) -> void:
 	var h := HBoxContainer.new(); v.add_child(h); var a := label("Day %d" % p.n, 34, ROSE, 700); a.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(a)
-	var b := label(Days.sky_name(p.sky) + ("   ·   a good day" if p.good else ""), 18, PINE if p.good else MUTE.darkened(0.1), 500); b.size_flags_vertical = Control.SIZE_SHRINK_CENTER; h.add_child(b)
+	var b := label(Days.sky_name(p.sky, p.get("season", "")) + ("   ·   a good day" if p.good else ""), 18, PINE if p.good else MUTE.darkened(0.1), 500); b.size_flags_vertical = Control.SIZE_SHRINK_CENTER; h.add_child(b)
 	for s: String in p.lines: var l := label(s, 20, INK, 500); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 520; v.add_child(l)
 	if not p.did.is_empty():
 		var g := GridContainer.new(); g.columns = 2 if p.did.size() > 5 else 1; g.add_theme_constant_override("h_separation", 26); g.add_theme_constant_override("v_separation", 1); v.add_child(g)
 		for s: String in p.did: g.add_child(tick_row(s, true, false))
 
-func show_bed(back: Callable) -> void:
+func show_bed(back: Callable, pick := -1) -> void:
 	var v := _open("bed", Control.PRESET_CENTER, Vector2.ZERO, 560); _page(v, G.days.page())
-	v.add_child(label(Days.FORECAST[G.days.sky_of(G.days.n + 1)], 18, SKY.darkened(0.15), 500))
-	var b := button("Sleep until morning", G.party.pages.ask.bind("%s would like to sleep until morning.", G.main.sleep), true); v.add_child(b); v.add_child(button("Sleep, and stop for today", G.party.pages.ask.bind("%s would like to sleep, and stop for today.", G.main.sleep.bind(true)))); v.add_child(button("Not yet", back)); _back = back; _focus(b)
+	SeasonSays.page(v, func(i: int) -> void: show_bed(back, i), pick)
+	var b := button("Sleep until morning", SeasonSays.ask.bind(pick, false), true); v.add_child(b); v.add_child(button("Sleep, and stop for today", SeasonSays.ask.bind(pick, true))); v.add_child(button("Not yet", back)); _back = back; _focus(b)
 
 func show_diary(back: Callable, i := -1, held := 0) -> void:
 	var all := G.days.book + [G.days.page()]; if i < 0: i = all.size() - 1
@@ -445,6 +445,7 @@ func show_diary(back: Callable, i := -1, held := 0) -> void:
 		if i < all.size() - 1: l = button("Later", func() -> void: show_diary(back, i + 1, 1)); l.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(l)
 	var fr := HBoxContainer.new(); fr.add_theme_constant_override("separation", 12); v.add_child(fr); fr.add_child(button("Friends", func() -> void: show_friends(func() -> void: show_diary(back, i, 2)))); if held == 2: _focus(fr.get_child(0))
 	if not Said.lines.is_empty(): fr.add_child(button("What they said", func() -> void: Said.page(func() -> void: show_diary(back, i, 3)))); if held == 3: _focus(fr.get_child(-1))
+	if not G.fish.seen.is_empty(): fr.add_child(button("The fish book", func() -> void: FishPage.open(func() -> void: show_diary(back, i, 4)))); if held == 4: _focus(fr.get_child(-1))
 	for c: Control in fr.get_children(): c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_child(b); _back = back; if held < 2: _focus(b if held == 0 else (e if e and (held < 0 or not l) else l))
 
@@ -565,7 +566,7 @@ func show_together(back: Callable) -> void:
 	var sees := label(Seek.line(), 17, PINE, 600); sees.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(sees)
 	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 14); row.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_child(row)
 	var keys: Dictionary = Pad.NAMES[G.players[0].brand]; var pads := G.players[0].dev >= 0
-	var go := button(("Go outside" if G.main.state == "title" else "Back to the snow") + "   (%s)" % (keys.start if pads else "Enter"), G.party.go, true); row.add_child(go)
+	var go := button(("Go outside" if G.main.state == "title" else SeasonSays.outside()) + "   (%s)" % (keys.start if pads else "Enter"), G.party.go, true); row.add_child(go)
 	if G.players.size() == 2: row.add_child(button("Views: %s   (%s)" % ["stacked" if G.cfg.stacked else "side by side", keys.r1 if pads else "Tab"], func() -> void: G.cfg.stacked = not G.cfg.stacked; G.main.save_cfg(); G.split.rebuild(); show_together(back)))
 	row.add_child(button("Use a phone   (%s)" % ("LT or P" if pads else "P"), Phones.open.bind(show_together.bind(back)))); row.add_child(button("One is missing   (%s)" % (keys.back if pads else "click"), Seek.open.bind(show_together.bind(back)))); row.add_child(button("Back   (Esc)", G.party.away))
 	for b: Button in row.get_children(): b.focus_mode = Control.FOCUS_NONE      # for the mouse; everything else has its own button
