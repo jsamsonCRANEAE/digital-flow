@@ -1,6 +1,6 @@
 extends RefCounted
 ## The seasons: season.gd, and the shaders that ask it.
-## groups: season_year season_warm,season_stuff season_same,season_cover season_save season_turn,season_four,season_desk season_says season_games,season_flowers
+## groups: season_year season_warm,season_stuff season_same,season_cover season_save season_turn,season_four,season_desk season_says season_games,season_flowers season_ideas
 var T: Node
 
 func _in(n: String) -> void: T.fresh(); G.season.restore(n)
@@ -146,6 +146,17 @@ func t_season_stuff() -> void: # what is thrown, what it is called, and the heap
 	G.dog.position = G.world.at(0, 44); var q: Dictionary = h.all[2]; T.at(q.p.x + 1.9, q.p.z + 0.6, 0.0); p.yaw = 0.0; G.days.today = ["leaves"]; G.days.got = {}; await T.sim(0.3); var o: Array = G.main.options(); T.ok(o.size() > 2 and o[1] == "Jump into the leaves", "beside one you are asked"); G.turn(p, o[2]); await T.sim(1.0)
 	T.ok(G.flat(p.position - q.p).length() < 0.4 and q.full < 0.2 and p.plop > 0.0, "right into the middle, from any side"); T.ok(G.days.done("leaves"), "and the list has noticed"); await T.sim(3.0); T.ok(p.mode == "free" and p.plop == 0.0, "up again"); await T.sim(40.0); T.ok(q.full > 0.95, "a while later it is as high as before")
 	p.ammo = 2; var ball := G.balls.spawn(p, p.chest(), Vector3(0, 2, -9)); await T.sim(1.5); T.ok(not ball in G.balls.live, "leaf balls fly like snowballs"); G.season.restore("spring"); T.ok(not h.visible, "no heaps in spring"); await _out()
+
+## What the list suggests in summer can be done, and the list notices.
+func t_season_ideas() -> void:
+	_in("summer"); await T.sim(0.5); var p := G.player; G.main.drive = true; var s := Vector3.ZERO
+	for i in 60: var a := i * TAU / 60.0; var q := Vector3(-36.0 + cos(a) * 7.0, 0, 2.0 + sin(a) * 6.0); if G.world.on_water(q.x, q.z): s = q; break
+	T.ok(s != Vector3.ZERO, "the pond is open"); T.at(s.x, s.z, 0.0); G.days.today = ["paddle", "flies"]; G.days.got = {}; var u := 0.0
+	while u < 60.0 and not G.days.done("paddle"): p.cam_yaw += 0.03; Input.action_press(p.act("up"), 1.0); await T.sim(0.1); u += 0.1
+	Input.action_release(p.act("up")); T.ok(G.days.done("paddle"), "round and round through the water, and the list has noticed (%.0f s)" % u)
+	T.at(-6.0, 20.0, 0.0); G.world.set_time(0.62); await T.sim(1.0); u = 0.0
+	while u < 60.0 and not G.days.done("flies"): await T.sim(0.5); u += 0.5
+	T.ok(G.days.done("flies"), "standing still in the dark, among fireflies (%.0f s)" % u); await _out()
 
 # ---------------------------------------------------------------- pictures
 ## Where the camera stands for the pictures that are compared: [from, to, lens, time of day].

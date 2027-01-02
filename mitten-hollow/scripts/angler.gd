@@ -73,7 +73,7 @@ func _ready_(dt: float) -> void:
 		if not spot.down:
 			G.fish.teach(self, "throw"); pitch = move_toward(pitch, 0.35, dt * 3.0); yaw = move_toward(yaw, 0.0, dt * 2.0); s.hold_it(pitch, yaw); s.place(); s.pull = 0.0; s.bend = 0.0; if press: go("swing")
 			return
-		G.fish.teach(self, "sink"); if press or out_ and t > 0.25: go("down"); s.reset(); s.open = true; come = randf_range(3.5, 7.0); nobody = 0.0; deepest = 0.0; play("scoop", water(), -12.0, 1.9)
+		G.fish.teach(self, "sink"); if press or out_ and t > 0.25: go("down"); s.reset(); s.open = true; come = randf_range(3.5, 7.0); nobody = 0.0; deepest = 0.0; play("plop", water(), -12.0, 1.3)
 	elif press: go("aim"); power = 0.0; band = 0; side = 0.0
 
 # ---------------------------------------------------------------- work
@@ -84,14 +84,14 @@ func _drill(dt: float) -> void:
 	if on: by = maxf(by, dt * 1.25)
 	var old := turned; turned += by; cut += by * A_TURN * (1.0 if real else 1.6); var at_ := water()
 	if by > 0.0:
-		if int(turned * 2.0) != int(old * 2.0): play("crunch" if randf() < 0.5 else "scoop", at_, -13.0, randf_range(0.55, 0.75)); buzz(0.12, 0.10, 0.06)
+		if int(turned * 2.0) != int(old * 2.0): play("auger%d" % (randi() % 2), at_, -9.0, randf_range(0.55, 0.75)); buzz(0.12, 0.10, 0.06)
 		if randf() < dt * 30.0: G.fx.emit(Fx.CLUMP, at_ + Fx.rnd(0.08) + Vector3.UP * 0.08, Vector3(randf_range(-0.8, 0.8), randf_range(0.5, 1.3), randf_range(-0.8, 0.8)), 0.7, randf_range(0.02, 0.045), 7.0, 0.8, 0.0, Color("dcedf6"))
 	if mv.length() > 0.5 and not on and by < dt * 0.2 and t > 0.5: away += dt; if away > 0.8: G.fish.rise(p); return
 	if by >= dt * 0.2: away = 0.0
-	if cut >= ICE: go("skim"); scoops = 0; G.fish.drill(spot, i); G.fish.view.splash(at_, 0.7); play("scoop", at_, -2.0, 0.7); buzz(0.3, 0.6, 0.18); G.fish.teach(self, "skim")
+	if cut >= ICE: go("skim"); scoops = 0; G.fish.drill(spot, i); G.fish.view.splash(at_, 0.7); play("splash", at_, -7.0, 0.9); buzz(0.3, 0.6, 0.18); G.fish.teach(self, "skim")
 ## Chips and slush have to come out, or the bait lies on them. Three spoonfuls.
 func _skim(dt: float) -> void:
-	if t > 0.55 and (on or not real): scoops += 1; t = 0.0; var at_ := water(); play("scoop", at_, -7.0, randf_range(1.2, 1.5)); buzz(0.15, 0.0, 0.06); for k in 9: G.fx.emit(Fx.CLUMP, at_ + Fx.rnd(0.06) + Vector3.UP * 0.25, right() * randf_range(0.6, 1.3) + Vector3.UP * randf_range(0.8, 1.5), 0.8, randf_range(0.02, 0.04), 7.5, 0.5, 0.0, Color("d4e8f2"))
+	if t > 0.55 and (on or not real): scoops += 1; t = 0.0; var at_ := water(); play("ladle", at_, -6.0, randf_range(0.9, 1.15)); buzz(0.15, 0.0, 0.06); for k in 9: G.fx.emit(Fx.CLUMP, at_ + Fx.rnd(0.06) + Vector3.UP * 0.25, right() * randf_range(0.6, 1.3) + Vector3.UP * randf_range(0.8, 1.5), 0.8, randf_range(0.02, 0.04), 7.5, 0.5, 0.0, Color("d4e8f2"))
 	if scoops >= 3 and t > 0.3: play("done", at_hole(), -14.0, 1.3); _again()
 	var _d := dt
 func at_hole() -> Vector3: return water()
@@ -105,23 +105,23 @@ const BACK := 0.55; const OVER := 0.38      # seconds: until the rod is all the 
 ## Hold, and the rod goes back and then comes over by itself. Let go as it passes your ear: too early and it goes up like a lark, too late and it slaps the water.
 func _swing(dt: float) -> void:
 	var old := t - dt; var u := clampf((t - BACK) / OVER, 0.0, 1.0); pitch = lerpf(0.35, 2.35, smoothstep(0.0, BACK, t)) if t < BACK else lerpf(2.35, 0.15, u); yaw = move_toward(yaw, clampf(-wrapf(p.cam_yaw - p.yaw, -PI, PI) + mv.x * 0.35, -0.75, 0.75), dt * 2.5); s.hold_it(pitch, yaw); s.place(); s.bend = float(s.rod.long) * 0.30 * sin(PI * u)
-	if old < BACK and t >= BACK: play("throw", p.position, -10.0, 1.2)
+	if old < BACK and t >= BACK: play("swish", p.position, -10.0, 1.2)
 	if on and u < 1.0: return
 	var v := Tackle.leaves(s.rod, s.bait.g); var up := Tackle.lets_go(u) if t >= BACK else 0.6; v *= Tackle.swung(u) if t >= BACK else 0.20 + 0.45 * t / BACK      # before the rod comes over, it is only flicked out
-	s.who = null; s.broke = false; s.snag = false; s.leapt = 0; s.throw(v, up, yaw); _edge = _shore(); _wet = Vector3(0, 0, _edge); bail = true; look = {}; bare = false; come = randf_range(2.0, 5.0); nobody = 0.0; deepest = 0.0; stir = 0.0; still = 0.0; p.act_out("throw" if Moves.kid.has("throw") else "point"); play("throw", p.position, -7.0, 0.9); buzz(0.2, 0.0, 0.06); thrown = u; go("down")
+	s.who = null; s.broke = false; s.snag = false; s.leapt = 0; s.throw(v, up, yaw); _edge = _shore(); _wet = Vector3(0, 0, _edge); bail = true; look = {}; bare = false; come = randf_range(2.0, 5.0); nobody = 0.0; deepest = 0.0; stir = 0.0; still = 0.0; p.act_out("throw" if Moves.kid.has("throw") else "point"); play("swish", p.position, -7.0, 0.9); buzz(0.2, 0.0, 0.06); thrown = u; go("down")
 var bail := false; var thrown := 0.0; var landed := 0.0
 
 # ---------------------------------------------------------------- Real: nobody on it yet
 ## Where the rod goes. A push or a pull of the stick moves it as fast as the thumb does; keys move it at an even pace. A strike is a jerk.
 func _rod(dt: float) -> void:
 	var cam := Basis(Vector3.UP, p.cam_yaw - p.yaw) * Vector3(mv.x, 0, mv.y); var back := clampf(cam.z, -1.0, 1.0); var aside := clampf(cam.x, -1.0, 1.0); var quick := 7.0 if p.dev >= 0 or p.dev == Player.ANY and G.main.using_pad else 3.0; if not spot.down: quick *= 0.6      # a long rod
-	if strike and flick <= 0.0 and (act != "fight" or spot.down and _low <= 0.0): flick = 0.26; play("throw", p.position, -13.0, 1.5)
+	if strike and flick <= 0.0 and (act != "fight" or spot.down and _low <= 0.0): flick = 0.26; play("swish", p.position, -13.0, 1.5)
 	flick = maxf(0.0, flick - dt); var want := 0.15 + (back * 1.05 if back > 0.0 else back * 1.43) if spot.down else 0.35 + back * 0.95; var calm := 1.0 - 0.65 * float(act == "fight" and s.pull < 1.0 and want < pitch)      # nobody drops the rod on a slack line
 	pitch = move_toward(pitch, minf(1.25, pitch + 1.0) if flick > 0.0 else want, dt * (9.0 if flick > 0.0 else quick * calm)); yaw = move_toward(yaw, aside * (0.8 if spot.down else 1.15), dt * quick * 0.7); s.hold_it(clampf(pitch, -1.30, 1.25), yaw)
 	s.crank = Input.get_action_strength(p.act("throw")) * (0.6 if act == "down" and not spot.down else 1.0) if on else (1.0 if flick > 0.0 and not spot.down and act == "down" else 0.0); s.open = out_ or s.flying or bail; if s.crank > 0.0 and not s.flying: bail = false
-	if click != 0: s.drag = clampf(s.drag + click * s.new_ * 0.04, s.new_ * 0.04, s.new_ * 0.9); play("clink", p.position, -16.0, 1.9 + 0.1 * click); buzz(0.1, 0.0, 0.02); helped = 2.0
+	if click != 0: s.drag = clampf(s.drag + click * s.new_ * 0.04, s.new_ * 0.04, s.new_ * 0.9); play("ratchet", p.position, -9.0, 1.0 + 0.12 * click); buzz(0.1, 0.0, 0.02); helped = 2.0
 func _wind(dt: float) -> void: # the handle turns as fast as line comes in
-	var old := crank; crank += s.wound / maxf(float(s.rod.gain), 0.01) * TAU * dt if s.wound > 0.01 else s.crank * dt * 3.0; if int(crank / 1.6) != int(old / 1.6): play("clink", p.position, -23.0, 1.8)
+	var old := crank; crank += s.wound / maxf(float(s.rod.gain), 0.01) * TAU * dt if s.wound > 0.01 else s.crank * dt * 3.0; if int(crank / 1.6) != int(old / 1.6): play("ratchet", p.position, -14.0, randf_range(0.96, 1.04))
 func _down(dt: float, own: bool) -> void:
 	if own: _rod(dt)
 	var was_up := s.flying; var y0 := s.at.y; s.tug = Vector3.ZERO; var tug := _visit(dt); if act != "down": return
@@ -143,7 +143,7 @@ func _out_there(dt: float, was_up: bool) -> void:
 	_bed(dt)
 	if was_up and not s.flying:
 		while Sea.me and Sea.me.ready_ok and Sea.depth(w(s.at)) < 0.4 and Vector2(s.at.x, s.at.z).length() > 3.0: s.at = s.at.move_toward(Vector3(0, s.at.y, 0), 0.5); s.flt = Vector3(s.at.x, 0, s.at.z)      # on the stones over there? It slides in
-		landed = Vector2(s.at.x, s.at.z).length(); G.fish.view.splash(w(Vector3(s.at.x, 0, s.at.z)), 0.45 if rig_ != "lead" else 0.9); play("scoop", p.position, -14.0 if landed > 15.0 else -8.0, 1.5); if rig_ == "float": bail = false; s.out = maxf(s.out, 0.0) + 0.6
+		landed = Vector2(s.at.x, s.at.z).length(); G.fish.view.splash(w(Vector3(s.at.x, 0, s.at.z)), 0.45 if rig_ != "lead" else 0.9); play("plop", p.position, -14.0 if landed > 15.0 else -8.0, 0.9); if rig_ == "float": bail = false; s.out = maxf(s.out, 0.0) + 0.6
 		G.fish.teach(self, "cast_early" if thrown > 0.0 and thrown < 0.22 else ("cast_late" if thrown > 0.86 else {"lure": "count", "float": "float", "lead": "lead"}[rig_]))
 	if s.flying: return
 	if rig_ == "lure" and s.at.y < -1.0: G.fish.teach(self, "move")
@@ -183,7 +183,7 @@ func _visit(dt: float) -> Vector3:
 			if fast: look.like -= 0.5; look.phase = "look"; look.t = 0.0; G.fish.teach(self, "early"); return Vector3.ZERO if look.like > -0.3 else _leaves()
 			look.gap -= dt; look.tap = maxf(0.0, look.tap - dt); if look.gap <= 0.0:
 				if look.taps > 0: if s.bait.get("rig", "") == "float": G.fish.view.ripple(w(s.flt), 0.25, 0.7)
-				if look.taps > 0: look.taps -= 1; look.tap = 0.09; look.gap = randf_range(b[2][0], b[2][1]); play("clink", p.position, -26.0, 0.7); buzz(0.12 + 0.2 * minf(1.0, float(b[1])), 0.0, 0.04)
+				if look.taps > 0: look.taps -= 1; look.tap = 0.09; look.gap = randf_range(b[2][0], b[2][1]); play("nibble", p.position, -14.0, randf_range(0.95, 1.1)); buzz(0.12 + 0.2 * minf(1.0, float(b[1])), 0.0, 0.04)
 				else: _takes(q); return Vector3.ZERO
 			if look.tap > 0.0: return Vector3.DOWN * float(b[1]) if b[3] <= 0 else Vector3.UP * 0.02
 		"take":
@@ -205,7 +205,7 @@ func _fight(dt: float, own: bool) -> void:
 	fight += dt; var o := s.who; o.think(s, dt); s.step(dt); _bed(dt); _wind(dt); var e := o.hooked(s, dt); var load_ := s.pull / maxf(s.strong, 0.1); strain = lerpf(strain, load_, 1.0 - exp(-10.0 * dt)); hush = 0.0
 	if e == "set": hooked_well = o.hold; if o.hold < 0.4: G.fish.teach(self, "weak")
 	# what you hear and feel: the drag sings, the tip knocks when it shakes its head
-	_ticks += s.run * dt * 9.0 + o.shake * dt * 7.0; if _ticks > 1.0: _ticks = fmod(_ticks, 1.0); if s.run > 0.02: play("clink", p.position, -15.0 + minf(6.0, s.run * 2.0), 1.5 + minf(0.9, s.run * 0.3))
+	_ticks += s.run * dt * 9.0 + o.shake * dt * 7.0; if _ticks > 1.0: _ticks = fmod(_ticks, 1.0); if s.run > 0.02: play("dragtick", p.position, -13.0 + minf(6.0, s.run * 2.0), 0.9 + minf(0.45, 0.5 * s.run * 0.3))
 	if fmod(took, 0.10) < dt: buzz(clampf(s.run * 0.25 + o.shake * 0.5, 0.0, 0.7), clampf(load_ * 0.9, 0.0, 0.8), 0.11)
 	if s.run > 0.3: G.fish.teach(self, "runs")
 	elif s.rub > 0.0 and fight > 3.0: G.fish.teach(self, "edge")
@@ -217,8 +217,8 @@ func _fight(dt: float, own: bool) -> void:
 	if e == "off": _lost("hook"); return
 	if o.air: G.fish.teach(self, "leap")
 	elif not spot.down and fight > 8.0 and absf(s.at.x) > 4.0: G.fish.teach(self, "side")
-	if o.air and not _aloft: G.fish.view.splash(w(Vector3(s.at.x, 0, s.at.z)), 0.9); play("scoop", p.position, -5.0, 0.9); buzz(0.5, 0.3, 0.14)
-	elif _aloft and not o.air: G.fish.view.splash(w(Vector3(s.at.x, 0, s.at.z)), 1.0); play("scoop", p.position, -4.0, 0.75)
+	if o.air and not _aloft: G.fish.view.splash(w(Vector3(s.at.x, 0, s.at.z)), 0.9); play("splash", p.position, -6.0, 0.95); buzz(0.5, 0.3, 0.14)
+	elif _aloft and not o.air: G.fish.view.splash(w(Vector3(s.at.x, 0, s.at.z)), 1.0); play("splash", p.position, -4.0, 0.8)
 	_aloft = o.air
 	# its head comes up in the hole, or it comes alongside, and it lets itself be led
 	if o.tame(not spot.down) and (s.at.y > -0.12 if spot.down else Vector2(s.at.x, s.at.z).length() < _edge and s.at.y > -0.7): G.fish.teach(self, "land" if spot.down else "net"); _low += dt
@@ -228,12 +228,12 @@ func _fight(dt: float, own: bool) -> void:
 	if _low > 0.35 and (press or strike or _net or _low > 1.6): kind = o.kind; cm = o.cm; art = int(hooked_well >= 0.7) + int(o.loose < 1.2 and s.strong > s.new_ * 0.85); _out_of_water(); if fight > 60.0: play("yay", p.position, -6.0, p.look.get("pitch", 1.0))
 var _aloft := false; var _net := false
 func _lost(how: String) -> void:
-	var o := s.who; G.fish.got_away(self, o, how); play("throw" if how == "hook" else "clink", p.position, -5.0, 0.7 if how == "hook" else 0.6); buzz(0.0, 0.0, 0.01); p._sqv -= 4.0; var far := s.at; s.who = null; kind = ""
+	var o := s.who; G.fish.got_away(self, o, how); play("swish" if how == "hook" else "snap", p.position, -5.0, 0.7 if how == "hook" else 0.6); buzz(0.0, 0.0, 0.01); p._sqv -= 4.0; var far := s.at; s.who = null; kind = ""
 	G.fish.teach(self, "broke" if how == "line" else "off"); look = {}; come = randf_range(7.0, 12.0); G.fish.view.bare(self)
 	if how == "line": s.broke = true; go("tie"); tied = 0.0; was = true
 	else: s.at = far; s.flt = Vector3(far.x, 0, far.z); s.leapt = 0; bail = false; s.broke = false; pitch = 0.6; go("down"); deepest = -1.0
 func _out_of_water() -> void:
-	G.fish.view.dress(self); from = water() if spot.down or not real else w(Vector3(s.at.x, 0, maxf(s.at.z, 1.0))); G.fish.view.splash(from, 0.9); play("scoop", from, -2.0, 1.0); G.fish.view.find_room(self); air = 0.0; stays = false; free_ = not real; go("up")
+	G.fish.view.dress(self); from = water() if spot.down or not real else w(Vector3(s.at.x, 0, maxf(s.at.z, 1.0))); G.fish.view.splash(from, 0.9); play("splash", from, -4.0, 1.0); G.fish.view.find_room(self); air = 0.0; stays = false; free_ = not real; go("up")
 
 # ---------------------------------------------------------------- in your mittens
 func may_keep() -> String: return G.fish.may_keep(kind, cm)
@@ -248,14 +248,14 @@ func _hold(dt: float, own: bool) -> void:
 	elif t > 30.0: _let_go()      # nobody is there. Then it helps itself
 func _let_go() -> void:
 	G.fish.view.hide_card(self); rest = 1.1 + (1.6 if real else 0.0) + clampf((air - AIR) * 0.06, 0.0, 2.0) + clampf(fight * 0.012, 0.0, 2.0); go("water" if sitting() and spot.down else "free"); from = water() + Vector3.UP * 0.55; to = water() if spot.down else Fishing.seat(spot, i) + fwd() * 1.35; to.y = Fishing.hole(spot, i).y; p.look_in(p.yaw + (G.fish.view.BESIDE if spot.down else 0.15), -0.55 if spot.down else -0.3, 1.2, 4.5); G.fish.teach(self, "home")
-	if act == "free": play("throw", p.position, -12.0, 1.2)
+	if act == "free": play("swish", p.position, -12.0, 1.2)
 ## You hold it in the water, head down, until it goes by itself.
 func _water(_dt: float) -> void:
 	if t > 0.5 and fmod(t, 0.55) < _dt: G.fish.view.ripple(water(), 0.22, 0.5)
 	if t > rest + 0.6: go("free"); t = 0.62; to = water(); G.fish.view.swims_off(self)
 ## Quick and kind, and behind the lid. Then rinsed, wrapped in paper, laid on ice, and the lid goes on.
 func _pack() -> void:
-	if t > 2.55 and stays: stays = false; if G.larder.pack(kind, grams if grams > 0.0 else Tackle.weight(kind, cm) * 1000.0, cm, p.kname, spot.name): G.days.about("kept", kind, 1.0, p); play("cushion", p.position, -4.0, 0.8); G.fish.carrier = p; say("In the box, on ice. %s" % ("That was the last place." if G.larder.room() == 0 else "Room for %d more." % G.larder.room()), 3.0, true); G.main.save_game()
+	if t > 2.55 and stays: stays = false; if G.larder.pack(kind, grams if grams > 0.0 else Tackle.weight(kind, cm) * 1000.0, cm, p.kname, spot.name): G.days.about("kept", kind, 1.0, p); play("lid", p.position, -5.0, 1.0); G.fish.carrier = p; say("In the box, on ice. %s" % ("That was the last place." if G.larder.room() == 0 else "Room for %d more." % G.larder.room()), 3.0, true); G.main.save_game()
 	if t > 3.2: G.fish.view.bare(self); _again()
 
 # ---------------------------------------------------------------- Calm
@@ -265,12 +265,12 @@ func _calm(dt: float, own: bool) -> void:
 		"aim":
 			power = minf(1.0, power + dt / 1.5); side = G.damp(side, _stick_to(r), 6.0, dt); var b := clampi(int(power * 3.0), 0, 2)
 			if b != band: band = b; play("clink", p.position, -17.0, 1.3 + 0.2 * b); buzz(0.10, 0.0, 0.03)
-			if not on and own: from = G.fish.view.tip(self); to = Fishing.land(self); go("fly"); p.act_out("tell_open"); play("throw", from, -12.0, 1.35)
+			if not on and own: from = G.fish.view.tip(self); to = Fishing.land(self); go("fly"); p.act_out("tell_open"); play("swish", from, -12.0, 1.35)
 		"fly":
 			var long := 0.42 + from.distance_to(to) * 0.06; var u := minf(1.0, t / long); f = from.lerp(to, u) + Vector3.UP * sin(PI * u) * (0.34 + from.distance_to(to) * 0.14); if u >= 1.0: _dropped()
 		"wait":
-			if press and t < due - 2.6 and jigs < 5: jigs += 1; due = maxf(t + 2.7, due - 0.55); G.fish.view.ripple(to, 0.22, 0.5); play("clink", to, -20.0, 0.9)
-			var left := due - t; var n := (1 if left < 2.0 else 0) + (1 if left < 1.45 else 0); if n > nibs: nibs = n; G.fish.view.ripple(to, 0.30, 0.8); buzz(0.18, 0.0, 0.05); play("clink", to, -15.0, 0.62 + 0.08 * n)
+			if press and t < due - 2.6 and jigs < 5: jigs += 1; due = maxf(t + 2.7, due - 0.55); G.fish.view.ripple(to, 0.22, 0.5); play("nibble", to, -12.0, 1.2)
+			var left := due - t; var n := (1 if left < 2.0 else 0) + (1 if left < 1.45 else 0); if n > nibs: nibs = n; G.fish.view.ripple(to, 0.30, 0.8); buzz(0.18, 0.0, 0.05); play("nibble", to, -7.0, 0.85 + 0.08 * n)
 			if left < 1.0: G.sfx._dip_t = maxf(G.sfx._dip_t, 0.2)
 			if left <= 0.0 and own: go("bite"); G.fish.view.splash(to, 0.45); play("gold", to, -3.0, 0.75); buzz(0.25, 0.85, 0.30); p._sqv -= 2.0
 		"bite": # holding the button all along is as good as pressing it
@@ -280,7 +280,7 @@ func _calm(dt: float, own: bool) -> void:
 		"reel": _reel(dt, r, wa)
 		"leap": # it leaps, or under the ice it bolts. Let go for a moment
 			var u := t / 1.5; if u > 0.12 and u < 0.90 and not on and not slack: slack = true; art += 1; G.sfx.ui("gold", -2.0, 1.1); G.sfx.ui("shimmer", -8.0, 1.2); buzz(0.35, 0.1, 0.10); G.fx.sparkle(wa + Vector3.UP * 0.25 if spot.down else G.fish.view.eyes_at(self), 14)
-			if u >= 1.0: G.fish.view.splash(f, 1.0 if not spot.down else 0.5); play("scoop", f, -2.0, 0.8); buzz(0.15, 0.6, 0.16); G.fish.view.bare(self); go("reel")
+			if u >= 1.0: G.fish.view.splash(f, 1.0 if not spot.down else 0.5); play("splash", f, -4.0, 0.85); buzz(0.15, 0.6, 0.16); G.fish.view.bare(self); go("reel")
 func _stick_to(r: Vector3) -> float: return (Basis(Vector3.UP, p.cam_yaw) * Vector3(mv.x, 0, mv.y)).dot(r)
 ## Holding the button always gets there, in a quarter of a minute; the stick against the pull halves it. Let go, and it rests, and swims off a little.
 func _reel(dt: float, r: Vector3, wa: Vector3) -> void:
@@ -289,11 +289,11 @@ func _reel(dt: float, r: Vector3, wa: Vector3) -> void:
 	var k := (1.0 + 1.25 * maxf(0.0, lean) - 0.25 * maxf(0.0, -lean)) / 13.2; d = clampf(d - dt * k, 0.0, 1.0) if late > 0.0 else minf(1.0, d + dt * 0.03); strain = G.damp(strain, (0.75 + 0.25 * absf(pull)) if late > 0.0 else 0.25, 6.0, dt)
 	if spot.down: f = wa + r * pull * 0.05
 	else: f = to.lerp(Fishing.seat(spot, i) * Vector3(1, 0, 1) + fwd() * float(spot.near) * 0.55 + Vector3.UP * wa.y, 1.0 - d) + r * pull * 0.9 * (0.4 + 0.6 * d)
-	f.y = wa.y; var old := crank; crank += dt * (9.0 + 7.0 * maxf(0.0, lean)) * (1.0 if late > 0.0 else -0.25); if int(crank / 1.3) != int(old / 1.3) and late > 0.0: play("clink", p.position, -21.0, 1.9 + 0.2 * lean)
+	f.y = wa.y; var old := crank; crank += dt * (9.0 + 7.0 * maxf(0.0, lean)) * (1.0 if late > 0.0 else -0.25); if int(crank / 1.3) != int(old / 1.3) and late > 0.0: play("ratchet", p.position, -13.0, 1.0 + 0.1 * lean)
 	if int(t * 3.0) != int((t - dt) * 3.0): G.fish.view.ripple(f, 0.30, 0.6); buzz(0.10 + 0.10 * absf(pull), 0.14, 0.08); if randf() < 0.6: G.fish.view.splash(f, 0.22)
 	if leap < LEAPS.size() and d < LEAPS[leap] and t > 0.5: leap += 1; slack = false; from = f; go("leap"); _bolts()
 	elif d <= 0.0: grams = Tackle.weight(kind, cm) * 1000.0; fight = 12.0; _out_of_water()
 func _bolts() -> void:
-	G.fish.view.splash(f, 1.0 if not spot.down else 0.5); play("scoop", f, -1.0, 1.15); play("throw", f, -8.0, 0.8); buzz(0.5, 0.3, 0.14); if not spot.down: G.fish.view.dress(self)
+	G.fish.view.splash(f, 1.0 if not spot.down else 0.5); play("splash", f, -3.0, 1.05); play("throw", f, -8.0, 0.8); buzz(0.5, 0.3, 0.14); if not spot.down: G.fish.view.dress(self)
 func _dropped() -> void:
-	f = to; G.fish.view.ripple(to, 0.45, 1.0); G.fish.view.splash(to, 0.3); play("scoop", to, -9.0, 1.7); go("wait"); kind = G.fish.pick(spot, band, p); cm = Fishing.size_of(kind); FishBuild.soon(kind); due = randf_range(4.6, 7.2); nibs = 0; jigs = 0; miss = 0; gone = to + Vector3(randf_range(-1.0, 1.0), 0, randf_range(-1.0, 1.0)).normalized() * 4.6
+	f = to; G.fish.view.ripple(to, 0.45, 1.0); G.fish.view.splash(to, 0.3); play("plop", to, -8.0, 1.0); go("wait"); kind = G.fish.pick(spot, band, p); cm = Fishing.size_of(kind); FishBuild.soon(kind); due = randf_range(4.6, 7.2); nibs = 0; jigs = 0; miss = 0; gone = to + Vector3(randf_range(-1.0, 1.0), 0, randf_range(-1.0, 1.0)).normalized() * 4.6

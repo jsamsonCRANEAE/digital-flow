@@ -69,7 +69,7 @@ func drop(a: Angler) -> void:
 func body(a: Angler) -> FishBuild.Body: var k := kit(a); return k.fish if k and is_instance_valid(k.fish) else null
 func dress(a: Angler) -> void: bare(a); var k := kit(a); k.fish = FishBuild.body(a.kind, a.cm); k.root.add_child(k.fish)
 func bare(a: Angler) -> void: var k := kit(a); if k and k.fish: k.fish.queue_free(); k.fish = null
-func swims_off(a: Angler) -> void: var k := kit(a); splash(a.to, 0.55); G.sfx.play("scoop", a.to, -5.0, 1.1); a.p.wave = 1.2; a.gone = a.to + a.right() * (1.0 if randf() < 0.5 else -1.0) * 3.0 + a.fwd() * 2.4; if k.fish: k.fish.visible = false
+func swims_off(a: Angler) -> void: var k := kit(a); splash(a.to, 0.55); G.sfx.play("splash", a.to, -5.0, 1.1); a.p.wave = 1.2; a.gone = a.to + a.right() * (1.0 if randf() < 0.5 else -1.0) * 3.0 + a.fwd() * 2.4; if k.fish: k.fish.visible = false
 
 # ---------------------------------------------------------------- every picture
 func tip(a: Angler) -> Vector3: var k := kit(a); return k.joints[3].global_position if k and k.joints[3].is_inside_tree() else a.p.position + Vector3.UP
@@ -219,7 +219,7 @@ func _fish(a: Angler, k: Kit, dt: float) -> void:
 		"free":
 			if a.spot.down: return
 			if a.t < 0.05: a.to.y = _top(a, a.to)
-			if a.t > 0.62: if fish.visible: fish.visible = false; splash(a.to, 0.9); G.sfx.play("scoop", a.to, -3.0, 0.9); p.wave = 1.4; a.gone = a.to + r * (1.0 if randf() < 0.5 else -1.0) * 3.0 + a.fwd() * 2.4
+			if a.t > 0.62: if fish.visible: fish.visible = false; splash(a.to, 0.9); G.sfx.play("splash", a.to, -3.0, 0.9); p.wave = 1.4; a.gone = a.to + r * (1.0 if randf() < 0.5 else -1.0) * 3.0 + a.fwd() * 2.4
 			var u := clampf(a.t / 0.62, 0.0, 1.0); var at_ := a.from.lerp(a.to + Vector3.DOWN * 0.1, u) + Vector3.UP * 1.3 * u * (1.0 - u); var v := (a.to - a.from) + Vector3.UP * 1.3 * (1.0 - 2.0 * u); fish.global_transform = Transform3D(Basis.looking_at(v.normalized(), Vector3.UP if absf(v.normalized().y) < 0.97 else r), at_); fish.wag(dt, 1.4, 20.0)
 		"pack": var u := smoothstep(0.0, 0.6, a.t); var in_ := k.box.global_position + Vector3.UP * lerpf(0.42, 0.10, smoothstep(0.45, 0.8, a.t)); fish.global_transform = Transform3D(held.basis, held.origin.lerp(in_, u)); fish.wag(dt, 0.1, 6.0); if a.t > 0.75: fish.visible = false
 func _drip(at_: Vector3, chance: float) -> void: if randf() < chance: G.fx.emit(Fx.CLUMP, at_ + Fx.rnd(0.10), Fx.rnd(0.3) + Vector3.UP * 0.2, 0.5, 0.025, 7.0, 0.4, 0.0, DROP)

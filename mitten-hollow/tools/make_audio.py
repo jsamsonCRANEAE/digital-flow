@@ -514,7 +514,29 @@ def underfoot(): # what you walk on when it is not snow, and what hangs about in
     for o, m in seq: hz[int(o*SR):] = f(m)
     hz = lp(np.concatenate([np.full(SR, hz[0]), hz]), 7)[SR:]*(1+.011*np.sin(2*np.pi*4.6*t)); ph = 2*np.pi*np.cumsum(hz)/SR; y = sum(np.sin(ph*h)*a for h, a in [(1, 1), (2, .5), (3, .22), (4, .1)]); g = np.minimum(1, t/.12)*np.clip((d-t)/.5, 0, 1)*(.8+.2*np.cos(2*np.pi*t/.6))
     save('walrus', norm(fade(lp(y*g, 900) + bp(N(396, d), 200, 700)*g*.06, .01, .2), .4))
+def angling(): # a hole in the ice, a rod, a reel, and somebody at the other end
+    N = lambda seed, d: np.random.default_rng(seed).normal(size=int(d*SR))
+    r = np.random.default_rng(420)
+    for i in range(2): # half a turn of the auger: it shaves, and squeaks a little
+        d = .46; t = t_(d); y = np.zeros(len(t))
+        for _ in range(150): k = r.integers(0, int(.38*SR)); L = int(r.integers(60, 700)); y[k:k+L] += r.normal(size=L)*np.exp(-np.linspace(0, 6, L))*r.uniform(.1, 1)*np.sin(np.pi*k/(.38*SR))
+        save(f'auger{i}', norm(fade(bp(y, 380, 5200) + .10*np.sin(2*np.pi*np.cumsum(1480+260*np.sin(2*np.pi*3.1*t+i))/SR)*np.sin(np.pi*t/d)**3, .02, .08), .42))
+    d = .34; t = t_(d); hz = 260 + 760*np.clip((t-.02)/.075, 0, 1)**1.7; save('plop', norm(fade(np.sin(2*np.pi*np.cumsum(hz)/SR)*np.exp(-((t-.055)/.032)**2) + .35*bp(N(421, d), 600, 3000)*np.exp(-t*60), .001, .08), .42))
+    d = .09; t = t_(d); save('nibble', norm(fade(np.sin(2*np.pi*410*t)*np.exp(-t*70) + .5*np.sin(2*np.pi*930*t)*np.exp(-t*110), .001, .02), .3))
+    d = .07; t = t_(d); save('ratchet', norm(fade(hp(N(422, d), 2200)*np.exp(-t*190) + .6*np.sin(2*np.pi*2650*t)*np.exp(-t*120) + .3*np.sin(2*np.pi*640*t)*np.exp(-t*90), .0004, .01), .26))
+    y = np.zeros(int(.115*SR))
+    for k in range(6): u = t_(.03); g = (np.sin(2*np.pi*3150*u) + .5*np.sin(2*np.pi*4700*u) + .5*hp(N(423+k, .03), 2500))*np.exp(-u*170); i = int(k*.0155*SR); y[i:i+len(g)] += g[:len(y)-i]*(1 - .07*k)
+    save('dragtick', norm(fade(y, .0005, .02), .3)) # zrrt: a few of these in a row, and the reel sings
+    d = .3; t = t_(d); save('snap', norm(fade(hp(N(430, d), 1500)*np.exp(-t*150)*1.2 + np.sin(2*np.pi*np.cumsum(1900*np.exp(-t*16)+240)/SR)*np.exp(-t*17)*.5, .0003, .08), .5))
+    d = .34; t = t_(d); k = t/d; x = N(431, d); save('swish', norm(fade(bp(x, 500, 1700)*np.exp(-((k-.42)/.2)**2) + .8*bp(x, 1700, 6500)*np.exp(-((k-.5)/.13)**2), .02, .06), .36))
+    d = .42; t = t_(d); y = np.zeros(len(t))
+    for _ in range(60): k = r.integers(0, int(.3*SR)); L = int(r.integers(100, 900)); y[k:k+L] += r.normal(size=L)*np.exp(-np.linspace(0, 5, L))*r.uniform(.1, .8)
+    save('ladle', norm(fade(bp(y, 300, 2600) + .6*lp(N(432, d), 600)*np.exp(-((t-.1)/.06)**2), .004, .08), .4))
+    d = .4; t = t_(d); y = (sum(a*np.sin(2*np.pi*q*t)*np.exp(-t*k) for q, a, k in [(128, 1, 20), (274, .6, 27), (610, .25, 40)]) + lp(N(433, d), 1100)*np.exp(-t*80)); i = int(.11*SR); z = y.copy(); z[i:] += .35*y[:len(y)-i]; save('lid', norm(fade(z, .0008, .08), .5))
+    d = .5; t = t_(d); y = np.zeros(len(t))
+    for k, v in [(0, 1), (.085, .8), (.18, .9), (.3, .5)]: u = t_(.12); g = (lp(N(434+int(k*100), .12), 900)*np.exp(-u*55) + bp(N(440+int(k*100), .12), 900, 4200)*np.exp(-u*95)*.7)*v; i = int(k*SR); y[i:i+len(g)] += g[:len(y)-i]
+    save('flap', norm(fade(y, .001, .06), .46))
 w = sys.argv[1] if len(sys.argv) > 1 else 'all'
-jobs = {'day': music_day, 'night': music_night, 'fight': music_fight, 'sfx': sfx, 'seaside': seaside, 'rails': rails, 'kitchen': kitchen, 'underfoot': underfoot, 'lane': tune_lane, 'waltz': tune_waltz, 'lullaby': tune_lullaby, 'sleigh': tune_sleigh, 'dragon': dragon, 'home': home, 'little': little, 'lift': lift, 'naughty': naughty, 'cameras': cameras, 'more': more, 'cues': cues}
+jobs = {'day': music_day, 'night': music_night, 'fight': music_fight, 'sfx': sfx, 'seaside': seaside, 'rails': rails, 'kitchen': kitchen, 'underfoot': underfoot, 'angling': angling, 'lane': tune_lane, 'waltz': tune_waltz, 'lullaby': tune_lullaby, 'sleigh': tune_sleigh, 'dragon': dragon, 'home': home, 'little': little, 'lift': lift, 'naughty': naughty, 'cameras': cameras, 'more': more, 'cues': cues}
 for k, fn in jobs.items():
     if w in ('all', k): fn()

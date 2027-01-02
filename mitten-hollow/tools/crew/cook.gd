@@ -33,13 +33,13 @@ func t_ck_pan() -> void:
 
 ## Every recipe, alone, with one button.
 func all(ids: Array, n := 1) -> void:
-	await start(n); G.main.drive = false; var slow := []
+	await start(n); G.main.drive = false; var slow := []; G.days.today = ["cook"]; G.days.got = {}
 	for id: String in ids:
 		for at: String in Recipes.of(id)["at"]:
 			stock(); var had := G.cook.dishes.size(); to(at, id); var i := await robot(260.0); slow.append("%s %s %d s" % [id, at, i / 60]); var good: bool = i > 0 and G.cook.jobs.is_empty() and (G.cook.dishes.size() == had + 1 or had == 9); T.ok(good, "%s at the %s: %d seconds, %s" % [Recipes.named(id), at, i / 60, G.cook.dishes.back().how if good else "no"]); if not good: for p in G.players: G.cook.lose(p)
 			if not good: for j: Cook.Job in G.cook.jobs.values(): G.cook._put_away(j)
 			G.cook.jobs.clear(); await T.sim(0.2)
-	await end()
+	T.ok(G.days.done("cook"), "and the daily list has noticed"); await end()
 func t_ck_a() -> void: await all(Recipes.BOOK.keys().slice(0, 3))
 func t_ck_b() -> void: await all(Recipes.BOOK.keys().slice(3, 6))
 func t_ck_c() -> void: await all(Recipes.BOOK.keys().slice(6, 9))
