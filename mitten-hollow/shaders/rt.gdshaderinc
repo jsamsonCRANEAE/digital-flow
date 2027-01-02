@@ -144,14 +144,11 @@ vec3 rt_gi(vec3 p, vec3 n, float b, float dist) {
 	if (dist > 45.0) { cnt = max(1, cnt / 2); }
 	vec3 a; vec3 c; rt_basis(n, a, c); vec3 acc = vec3(0.0);
 	vec3 open = rt_sky(normalize(n + vec3(0.0, 0.35, 0.0)));      // rays that escape all share one smooth answer: far less grain
-	bool calm = rt_away(p);
 	for (int i = 0; i < cnt; i++) {
 		float u = (float(i) + b) / float(cnt); float ph = (float(i) * 0.618034 + b * 5.0) * 6.2832;
 		vec3 d = normalize((a * cos(ph) + c * sin(ph)) * sqrt(u) + n * sqrt(max(0.02, 1.0 - u)));
 		int id; vec3 hn; float t = rt_trace(p + n * 0.03, d, 16.0, 30, id, hn);
-		vec3 h = t < 0.0 ? open : rt_hit_light(p + n * 0.03 + d * t, hn, id, b);
-		// Snow throws as much light about as the sky does, cobbles and timber do not: there, four rays that find sky, sun and shade would leave every cube with a colour of its own
-		acc += calm && t >= 0.0 ? mix(h, open * 0.42, 0.5) : h;
+		acc += t < 0.0 ? open : rt_hit_light(p + n * 0.03 + d * t, hn, id, b);
 	}
 	return acc / float(cnt);
 }

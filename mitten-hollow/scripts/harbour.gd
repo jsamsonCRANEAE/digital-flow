@@ -296,7 +296,7 @@ static func meshes() -> Array:
 	var o := []; for j in 4: for i in 4: o.append(["harbour_ground_%d%d" % [i, j], HarbourBuild.ground.bind(i, j), HarbourBuild.paving])
 	o.append(["harbour_far", HarbourBuild.far, HarbourBuild.paving]); return o
 const CUBE := {"station": 0.075, "lighthouse": 0.09, "canopy": 0.0625, "trawler": 0.07, "ferry": 0.075, "sailboat": 0.07, "bush": 0.075, "bed": 0.0625, "tree": 0.15, "limetree": 0.15, "whale": 0.0833, "rails": 0.0625, "tunnel": 0.125, "archroom": 0.0625, "keeper": 0.0625, "bandstand": 0.08, "gardenwall": 0.0625, "rocks": 0.125, "pots": 0.0625, "crane": 0.0625, "pile": 0.0625, "buoy": 0.0625, "stall": 0.05, "hut": 0.0625, "gate": 0.0625}
-const LIT := ["station", "lighthouse", "canopy", "tunnel", "archroom", "keeper", "bandstand", "gardenwall", "rocks", "stall", "hut", "crates", "fountain", "pots", "barrels", "castle", "anchor", "slide", "tub", "bed"]      # thick enough for the light grid; everything else uses the sun's shadow map
+const LIT := ["station", "lighthouse", "canopy", "tunnel", "archroom", "keeper", "gardenwall", "rocks", "hut", "crates", "fountain", "pots", "barrels", "castle", "anchor", "slide", "tub", "bed"]      # thick enough for the light grid; everything else uses the sun's shadow map
 static func thing(q: Array) -> Transform3D: var p: Vector3 = q[2]; return Transform3D(Basis(Vector3.UP, q[3]), Vector3(p.x, top(p.x, p.z) if p.y == ON else p.y, p.z))
 static func _make(what: String, which := -1) -> MK: return Callable(HarbourThings, what).callv([] if which < 0 else [which])
 static func parts() -> Array:
