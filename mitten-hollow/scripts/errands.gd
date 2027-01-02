@@ -28,6 +28,7 @@ static func doing(k: Node3D) -> Array:
 		if k.mode == "free" and k.vel.length() > 3.6: o.append("run")
 	elif k is Dragon:
 		if k.air: o.append("air")
+	elif k is Animal: o.append_array(k.doing())
 	elif "vel" in k and (k.get("vel") as Vector3).length() > 2.2: o.append("run")
 	return o
 ## Which place a picture shows, if it shows one: in the frame, near enough, and nothing much in front of it.
