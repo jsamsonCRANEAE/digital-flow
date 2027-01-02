@@ -80,7 +80,7 @@ static func inside(line: Array, x: float, z: float) -> float:
 	return sqrt(d) if odd else -sqrt(d)
 
 static func park(x: float, z: float) -> float:
-	var y := 3.75 + 1.9 * smoothstep(19.0, 2.0, Vector2(x - 50.0, (z - 8.0) * 1.1).length()) + nz.get_noise_2d(x * 1.6, z * 1.6) * 0.55 * smoothstep(28.0, 34.0, x)
+	var y := 3.75 + 1.9 * smoothstep(19.0, 2.0, Vector2(x - 50.0, (z - 8.0) * 1.1).length()) + nz.get_noise_2d(x * 1.6, z * 1.6) * 0.40 * smoothstep(28.0, 34.0, x)
 	return y + maxf(0.0, z - 31.0) * 0.34
 
 ## Everything nobody has built: x height, y height as drawn, z what it is made of.
@@ -296,18 +296,19 @@ static func meshes() -> Array:
 	var o := []; for j in 4: for i in 4: o.append(["harbour_ground_%d%d" % [i, j], HarbourBuild.ground.bind(i, j), HarbourBuild.paving])
 	o.append(["harbour_far", HarbourBuild.far, HarbourBuild.paving]); return o
 const CUBE := {"station": 0.075, "lighthouse": 0.09, "canopy": 0.0625, "trawler": 0.07, "ferry": 0.075, "sailboat": 0.07, "bush": 0.075, "bed": 0.0625, "tree": 0.15, "limetree": 0.15, "whale": 0.0833, "rails": 0.0625, "tunnel": 0.125, "archroom": 0.0625, "keeper": 0.0625, "bandstand": 0.08, "gardenwall": 0.0625, "rocks": 0.125, "pots": 0.0625, "crane": 0.0625, "pile": 0.0625, "buoy": 0.0625, "stall": 0.05, "hut": 0.0625, "gate": 0.0625}
-const LIT := ["station", "lighthouse", "canopy", "tree", "limetree", "whale", "tunnel", "archroom", "keeper", "bandstand", "gardenwall", "rocks", "stall", "hut", "crates", "fountain", "pots", "barrels", "castle", "anchor", "slide", "bush", "tub", "bed"]      # thick enough for the light grid; everything else uses the sun's shadow map
+const LIT := ["station", "lighthouse", "canopy", "tunnel", "archroom", "keeper", "bandstand", "gardenwall", "rocks", "stall", "hut", "crates", "fountain", "pots", "barrels", "castle", "anchor", "slide", "tub", "bed"]      # thick enough for the light grid; everything else uses the sun's shadow map
 static func thing(q: Array) -> Transform3D: var p: Vector3 = q[2]; return Transform3D(Basis(Vector3.UP, q[3]), Vector3(p.x, top(p.x, p.z) if p.y == ON else p.y, p.z))
 static func _make(what: String, which := -1) -> MK: return Callable(HarbourThings, what).callv([] if which < 0 else [which])
 static func parts() -> Array:
 	var o := []; for id: String in HOUSES: o.append(["harbour_" + id, HarbourBuild.house.bind(id), house(id).rotated_local(Vector3.BACK, HarbourBuild.STYLE[id][7]), 0.075, true])
+	if HarbourBuild.snowy: for id: String in HOUSES: o.append(["harbour_snow_" + id, HarbourBuild.snow_on.bind(id), house(id).rotated_local(Vector3.BACK, HarbourBuild.STYLE[id][7]), 0.125, true])
 	for q: Array in THINGS: o.append(["harbour_%s%s" % [q[0], "" if q[1] < 0 else "_%d" % q[1]], _make.bind(q[0], q[1]), thing(q), CUBE.get(q[0], 0.05), q[0] in LIT])
 	for p: Vector2 in POSTS: o.append(["harbour_lamp", HarbourThings.lamp, Transform3D(Basis(), Vector3(p.x, top(p.x, p.y), p.y)), 0.07, false])
 	for i in STAIRS.size(): var s: Array = STAIRS[i]; var n := roundi((s[3] - s[2]) / 0.75); o.append(["harbour_cheeks_%d_%d" % [roundi((s[1] - s[0]) * 50.0), n], HarbourThings.cheeks.bind((s[1] - s[0]) * 0.5, n), Transform3D(Basis(), Vector3((s[0] + s[1]) * 0.5, s[4], s[2])), 0.0625, true])
 	var l := rails(); for i in l.size(): o.append(["harbour_rail_%d" % i, HarbourThings.along.bind(l[i][0], l[i][1]), Transform3D(), 0.0625 if l[i][0] != "hedge" else 0.125, l[i][0] in ["stone", "dry", "hedge"]])
 	o.append(["harbour_pier", HarbourThings.pier, Transform3D(Basis(), Vector3(-23.75, QUAY, -2.0)), 0.0625, true])
-	for q: Array in grove(): o.append(["harbour_grove_%d" % q[2], HarbourThings.tree.bind(q[2]), Transform3D(Basis(Vector3.UP, q[3]).scaled(Vector3.ONE * q[4]), Vector3(q[0], nature(q[0], q[1]).x - 0.15, q[1])), 0.375, absf(q[0]) < 62.0 and q[1] < 62.0])
-	for i in DUNES.size(): o.append(["harbour_tufts_%d" % (8 + i % 3 * 3), HarbourThings.tufts.bind(8 + i % 3 * 3), Transform3D(Basis(Vector3.UP, i * 1.3), at(DUNES[i].x, DUNES[i].y)), 0.0625, false])
+	for q: Array in grove(): o.append(["harbour_grove_%d" % q[2], HarbourThings.tree.bind(q[2]), Transform3D(Basis(Vector3.UP, q[3]).scaled(Vector3.ONE * q[4]), Vector3(q[0], nature(q[0], q[1]).x - 0.15, q[1])), 0.375, false])
+	for i in DUNES.size(): o.append(["harbour_tufts_%d" % (8 + i % 3 * 3), HarbourThings.tufts.bind(8 + i % 3 * 3), Transform3D(Basis(Vector3.UP, i * 1.3), at(DUNES[i].x, DUNES[i].y)), 0.035, false])
 	for q: Array in LIVELY: o.append(["harbour_" + q[0], _make.bind(q[0]), thing(q) if q[0] != "swing" else thing(["", 0, Vector3(45.5, ON, 19.9), 0.35]) * Transform3D(Basis(), q[2]), 0.05, false])
 	for c: Array in _clocks(): for long in 2: o.append(["harbour_hand_%d" % long, _make.bind("hand", long), (c[0] as Transform3D).translated_local(Vector3(0, 0, 0.03 + 0.03 * long)) * Transform3D(Basis().scaled(Vector3(c[1], c[1], 1.0)), Vector3.ZERO), 0.05, false])
 	for q: Array in o.duplicate(): # and the twins

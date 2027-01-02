@@ -12,7 +12,7 @@ var beams: Node3D; var _t := 0.0; var _tick := 0.0; var _puff := 0.0; var _taken
 static func begin(pl: Place) -> void:
 	var me := HarbourLive.new(); me.name = "Live"; var l: Array = Harbour.parts(); var k: Array = pl.get_children().filter(func(n: Node) -> bool: return n is MeshInstance3D).slice(Harbour.meshes().size())
 	for i in mini(l.size(), k.size()): me._note((l[i][0] as String).trim_prefix("harbour_"), k[i])
-	pl.add_child(me); pl.things.live = me; me._light(); me._chimneys()
+	pl.add_child(me); pl.things.live = me; me._light(); me._chimneys(); me._ponds()
 func _note(n: String, m: MeshInstance3D) -> void:
 	var w := n.rstrip("0123456789").trim_suffix("_")
 	if n.ends_with("_far"): m.visibility_range_begin = NEAR; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.layers = 1; return
@@ -30,6 +30,9 @@ func _light() -> void: # two beams, seen in the haze after dusk
 	for s in 2: for i in 16: var q := s * 34 + i * 2; I.append_array([q, q + 1, q + 2, q + 1, q + 3, q + 2])
 	var arr := []; arr.resize(Mesh.ARRAY_MAX); arr[Mesh.ARRAY_VERTEX] = V; arr[Mesh.ARRAY_TEX_UV] = U; arr[Mesh.ARRAY_INDEX] = I; var me := ArrayMesh.new(); me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	var mat := ShaderMaterial.new(); mat.shader = load("res://shaders/beam.gdshader"); me.surface_set_material(0, mat); var m := MeshInstance3D.new(); m.mesh = me; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; beams.add_child(m); beams.visible = false
+func _ponds() -> void: # still water: the duck pond, the tide pools
+	var mat := ShaderMaterial.new(); mat.shader = load("res://shaders/pond.gdshader")
+	for q: Array in Harbour.waters(): var m := MeshInstance3D.new(); var d := PlaneMesh.new(); d.size = Vector2.ONE * q[1] * 2.3; m.mesh = d; m.material_override = mat; m.position = q[0]; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m)
 func _chimneys() -> void:
 	for id: String in ["inn", "chowder", "bakery", "wool", "cottage"]:
 		var h: Array = Harbour.HOUSES[id]; var W: float = h[2]; var D := Harbour.DEEP * 0.5; var E: float = 0.3 + h[3] * Harbour.FLOOR; var kind: String = HarbourBuild.STYLE[id][3]

@@ -6,10 +6,11 @@ extends RefCounted
 const WHITE := Color("f4eee2"); const CREAM := Color("efe0c4"); const DARK := Color("4d3a30"); const OAK := Color("8a6242"); const PINE := Color("b98a5c"); const STONE := Color("a39b92"); const STONE2 := Color("877f79"); const IRON := Color("343a46"); const BRASS := Color("dcae52")
 const RED := Color("c4473b"); const CORAL := Color("e07c5c"); const ROSE := Color("e39a9c"); const BUTTER := Color("f0cd78"); const OCHRE := Color("d79a43"); const SAGE := Color("8fb08c"); const MINT := Color("a5cfb8"); const TEAL := Color("3f8a8a"); const SKY := Color("86b7d3"); const NAVY := Color("34496d"); const LILAC := Color("a99ac6"); const STRAW := Color("cfae6b"); const LEAF := Color("5d8a45"); const LEAF2 := Color("7aa653")
 const PANE := Color("f3b656"); const DUSK := Color("54788f")      # somebody is at home; nobody is
-static var snowy := false                          # snow on the roofs. Set it before anything is built: HarbourBuild.snowy = true
+static var snowy := false                          # a white blanket on roofs and streets. Set it before the town is built; the houses stay the same, the blankets are parts of their own (snow_on)
 
 # ---------------------------------------------------------------- the workshop: plain boards and blocks, quick to make
 class Kit:
+	var white: MK                                  # where snow would lie, if somebody asks for it
 	var m := MK.new(); var k := MK.WOOD; var r := RandomNumberGenerator.new()
 	func _init() -> void: r.seed = 7
 	func face(a: Vector3, b_: Vector3, c: Vector3, d: Vector3, col: Color, out: Vector3) -> Kit: # one skin, whichever way round its corners were named
@@ -134,7 +135,7 @@ static func window(q: Kit, t: Transform3D, w: float, h: float, o := {}) -> void:
 	if o.has("box"): flowers(q, t * Transform3D(Basis(), Vector3(0, -h - 0.20, 0.20)), w + 0.08, o.box)
 ## A box of geraniums, as wide as the window.
 static func flowers(q: Kit, t: Transform3D, w: float, c: Color) -> void:
-	q.of(MK.WOOD).t(t, Vector3(w, 0.09, 0.11), OAK).of(MK.NEEDLE).t(t * Transform3D(Basis(), Vector3(0, 0.12, 0)), Vector3(w - 0.02, 0.06, 0.12), LEAF).of(MK.CLOTH)
+	q.of(MK.WOOD).t(t, Vector3(w, 0.09, 0.11), OAK).of(MK.NEEDLE).t(t * Transform3D(Basis(), Vector3(0, 0.12, 0)), Vector3(w - 0.02, 0.06, 0.12), LEAF).of(MK.SKIN)
 	var n := int(w * 9.0); for i in n: q.t(t * Transform3D(Basis(), Vector3(lerpf(-w, w, (i + 0.5) / n), 0.19 + 0.075 * (i * 7 % 3), 0.02 + 0.075 * (i * 5 % 3))), Vector3.ONE * 0.036, c if i % 3 else c.lightened(0.5))
 	for i in int(w * 5.0): q.of(MK.NEEDLE).t(t * Transform3D(Basis(), Vector3(q.r.randf_range(-w, w), -0.06 - q.r.randf() * 0.10, 0.12)), Vector3(0.04, 0.10, 0.03), LEAF2)
 ## A front door, its step, and a lantern beside it.
@@ -199,7 +200,7 @@ static func roof(q: Kit, prof: Array, l0: float, l1: float, along_x: bool, c: Co
 				if how != "tile": for w: float in [-1.0, 1.0]: q.face(p0 + e0 * w, p0 + e0 * w + o, p1 + e0 * w + o, p1 + e0 * w, shade.darkened(0.2), long * w)
 				q.thin(false)
 				if how == "tile": for j in int(hl * 0.55): var l := q.r.randf_range(-hl, hl); q.t(Transform3D(Basis(long, y, z), (p0 + p1) * 0.5 + long * l + o * 0.5), Vector3(0.14, hh, 0.055), shade.lightened(0.14) if j % 2 else shade.darkened(0.14))
-			if HarbourBuild.snowy: var p: Vector3 = at.call(s * (a.x + e.x) * 0.5, (a.y + e.y) * 0.5, mid); var y := (at.call(s * e.x, e.y, 0.0) - at.call(s * a.x, a.y, 0.0) as Vector3).normalized(); q.m.of(MK.SNOWY).box(Transform3D(Basis(long, y, long.cross(y)), p + Vector3.UP * 0.16), Vector3(hl + 0.03, d * 0.5 + 0.06, 0.12), 0.10, G.SNOW, 0.0, 0.0, 5, 0.06)
+			if q.white: var p: Vector3 = at.call(s * (a.x + e.x) * 0.5, (a.y + e.y) * 0.5, mid); var y := (at.call(s * e.x, e.y, 0.0) - at.call(s * a.x, a.y, 0.0) as Vector3).normalized(); q.white.of(MK.SNOWY).box(Transform3D(Basis(long, y, long.cross(y)), p + Vector3.UP * 0.20), Vector3(hl + 0.04, d * 0.5 + 0.06, 0.13), 0.10, G.SNOW, 0.0, 0.0, 5, 0.06)
 	var top: Vector2 = prof[-1]; if top.x < 0.3: q.of(MK.STONE if how == "tile" else MK.FUR).t(Transform3D(Basis(), at.call(0.0, top.y + 0.04, mid)), (Vector3(hl + 0.02, 0.08, 0.13) if along_x else Vector3(0.13, 0.08, hl + 0.02)), c.darkened(0.24))
 	if how == "thatch": for i in int(hl * 5.0): var l := mid - hl + (i + 0.5) * 0.4; if l < l1: q.t(Transform3D(Basis(), at.call(0.0, top.y + 0.10, l)), (Vector3(0.10, 0.07, 0.24) if along_x else Vector3(0.24, 0.07, 0.10)), c.darkened(0.30 if i % 2 else 0.10))
 static func across(prof: Array, y: float) -> float: # how wide the roof is, this high up
@@ -219,10 +220,10 @@ static func gable(q: Kit, prof: Array, y0: float, at: float, out: float, along_x
 static func chimney(q: Kit, x: float, z: float, y0: float, y1: float, c: Color, pots := 2) -> void:
 	walls(q, x - 0.34, x + 0.34, y0, y1, z - 0.28, z + 0.28, "brick", c); q.of(MK.STONE).b(x - 0.42, x + 0.42, y1 - 0.02, y1 + 0.13, z - 0.36, z + 0.36, STONE)
 	for i in pots: q.turn([Vector2(0.11, 0), Vector2(0.10, 0.30), Vector2(0.13, 0.34), Vector2(0.08, 0.34), Vector2(0.07, 0.1)], Vector3(x + (i - (pots - 1) * 0.5) * 0.32, y1 + 0.12, z), Color("b5694a"), 9)
-	if snowy: q.m.of(MK.SNOWY).box(Transform3D(Basis(), Vector3(x, y1 + 0.20, z)), Vector3(0.42, 0.09, 0.36), 0.08, G.SNOW)
+	if q.white: q.white.of(MK.SNOWY).box(Transform3D(Basis(), Vector3(x, y1 + 0.20, z)), Vector3(0.42, 0.09, 0.36), 0.08, G.SNOW)
 ## A little house on the roof with a window in it.
 static func dormer(q: Kit, x: float, y: float, z: float, deep: float, c: Color, trim: Color, tile: Color, lit := true) -> void:
-	walls(q, x - 0.55, x + 0.55, y - 0.5, y + 0.95, z - deep, z, "clap", c); var p := [Vector2(0.78, y + 0.88), Vector2(0.0, y + 1.62)]; var moved := Kit.new(); moved.r = q.r; roof(moved, p, z - deep, z + 0.24, false, tile); gable(moved, p, y + 0.90, z - 0.06, 1.0, false, "clap", c, trim, 0.22); q.m.append(moved.m, Transform3D(Basis(), Vector3(x, 0, 0)))
+	walls(q, x - 0.55, x + 0.55, y - 0.5, y + 0.95, z - deep, z, "clap", c); var p := [Vector2(0.78, y + 0.88), Vector2(0.0, y + 1.62)]; var moved := Kit.new(); moved.r = q.r; moved.white = MK.new() if q.white else null; roof(moved, p, z - deep, z + 0.24, false, tile); gable(moved, p, y + 0.90, z - 0.06, 1.0, false, "clap", c, trim, 0.22); q.m.append(moved.m, Transform3D(Basis(), Vector3(x, 0, 0))); if q.white: q.white.append(moved.white, Transform3D(Basis(), Vector3(x, 0, 0)))
 	window(q, Transform3D(Basis(), Vector3(x, y + 0.42, z)), 0.30, 0.36, {"frame": trim, "lit": lit})
 static func finial(q: Kit, p: Vector3, c: Color) -> void: q.of(MK.WOOD).rod(p, p + Vector3.UP * 0.5, 0.05, c).ball(p + Vector3.UP * 0.55, Vector3.ONE * 0.10, c)
 
@@ -235,8 +236,11 @@ const STYLE := {
 	"cottage": ["rubble", Color("c9bda9"), WHITE, "thatch", STRAW, Color("7c9a5e"), ROSE, 0.0], "boat": ["clap", Color("f0e9da"), RED, "boat", Color("3e6f96"), RED, CORAL, 0.0], "clocks": ["beam", OCHRE, DARK, "gable", Color("7b4b3d"), DARK, CREAM, -0.020], "stars": ["plaster", Color("4a5f8f"), BUTTER, "side", Color("3c435c"), BUTTER, WHITE, 0.014]}
 const SHOPS := {"inn": "INN", "ropes": "ROPES", "chowder": "CHOWDER", "toys": "TOYS", "tackle": "TACKLE", "bakery": "BAKERY", "books": "BOOKS", "wool": "WOOL", "paint": "PAINT", "tea": "TEA", "post": "POST", "clocks": "CLOCKS", "stars": "STARS"}
 const BEHIND := [2.5, 2.75, 2.0]                   # how much higher the street behind is
-static func house(id: String) -> MK:
-	var h: Array = Harbour.HOUSES[id]; var s: Array = STYLE[id]; var q := Kit.new(); q.r.seed = hash(id); var W: float = h[2]; var D := Harbour.DEEP * 0.5; var F: int = h[3]; var E := 0.3 + F * Harbour.FLOOR; var wall: Color = s[1]; var trim: Color = s[2]; var tile: Color = s[4]; var bloom: Color = s[6]; var up: float = BEHIND[h[1]]; var front := D
+static func house(id: String) -> MK: return _house(id, Kit.new()).m
+static func snow_on(id: String) -> MK:
+	var q := Kit.new(); q.white = MK.new(); return _house(id, q).white
+static func _house(id: String, q: Kit) -> Kit:
+	var h: Array = Harbour.HOUSES[id]; var s: Array = STYLE[id]; q.r.seed = hash(id); var W: float = h[2]; var D := Harbour.DEEP * 0.5; var F: int = h[3]; var E := 0.3 + F * Harbour.FLOOR; var wall: Color = s[1]; var trim: Color = s[2]; var tile: Color = s[4]; var bloom: Color = s[6]; var up: float = BEHIND[h[1]]; var front := D
 	var jut := 0.22 if s[0] == "beam" else 0.0
 	q.of(MK.STONE).ring(-W - 0.10, W + 0.10, -0.6, 0.34, -D - 0.10, D + 0.10, STONE).b(-W - 0.10, W + 0.10, 0.28, 0.36, -D - 0.10, D + 0.10, STONE.lightened(0.08))
 	for i in F: front = D + jut * i; walls(q, -W, W, 0.3 + i * Harbour.FLOOR, 0.3 + (i + 1) * Harbour.FLOOR, -D, front, s[0] if i > 0 or s[0] != "beam" else "plaster", wall)
@@ -251,10 +255,10 @@ static func house(id: String) -> MK:
 		_goods(q, id, Vector3(wx, 0.86, D + 0.14), ww)
 		if id not in ["ropes", "stars", "clocks", "post"]: awning(q, Transform3D(Basis(), Vector3(wx, 2.62 - (0.25 if F == 1 else 0.0), D + jut + 0.02)), ww + 0.16, 0.85, s[5], WHITE)
 		var text: String = SHOPS[id]; var low := E < 3.0; var bw := text.length() * 0.15 + 0.14
-		if not low: q.of(MK.WOOD).b(wx - bw, wx + bw, 2.62, 3.10, front - 0.02, front + 0.07, (s[5] as Color).darkened(0.12)); word(q.of(MK.GLAZE), text, Vector3(wx, 2.86, front + 0.095), Vector3.RIGHT, 0.075, Color("fff2d6"))
+		if not low: q.of(MK.WOOD).b(wx - bw, wx + bw, 2.62, 3.10, front - 0.02, front + 0.07, (s[5] as Color).darkened(0.58)); word(q.of(MK.GLAZE), text, Vector3(wx, 2.86, front + 0.095), Vector3.RIGHT, 0.075, Color("fff2d6"))
 		sign_(q, Transform3D(Basis(), Vector3(dx + sd * 0.55, 2.72 if not low else 2.3, front)), id, NAVY if s[5] != NAVY else Color("8a3f3a"))
 	else: for x: float in ([-0.55] if W < 3.05 and id != "inn" else [-sd * 0.15, -sd * (W - 0.75)]): window(q, Transform3D(Basis(), Vector3(-absf(x) * sd if absf(x) > 0.3 else x, 1.55, D)), 0.40, 0.55, {"frame": trim, "shut": s[5], "box": bloom, "ny": 3})
-	if id == "inn": q.of(MK.WOOD).b(-1.0, 1.0, 2.60, 3.06, D - 0.02, D + 0.08, RED.darkened(0.1)); word(q.of(MK.GLAZE), "INN", Vector3(0, 2.83, D + 0.11), Vector3.RIGHT, 0.075, Color("fff2d6")); sign_(q, Transform3D(Basis(), Vector3(dx - sd * 0.85, 2.72, D)), "inn", NAVY)
+	if id == "inn": q.of(MK.WOOD).b(-1.0, 1.0, 2.60, 3.06, D - 0.02, D + 0.08, RED.darkened(0.45)); word(q.of(MK.GLAZE), "INN", Vector3(0, 2.83, D + 0.11), Vector3.RIGHT, 0.075, Color("fff2d6")); sign_(q, Transform3D(Basis(), Vector3(dx - sd * 0.85, 2.72, D)), "inn", NAVY)
 	# the floors above
 	for i in range(1, F): _upstairs(q, id, i, W, D + jut * i, trim, s[5], bloom, F)
 	# the sides you can see past the next roof, and the back, where the next street runs
@@ -263,7 +267,7 @@ static func house(id: String) -> MK:
 	while by < E - 0.3: for x: float in ([-W * 0.6, W * 0.6] if n == 0 else [-W * 0.55, 0.0, W * 0.55]): window(q, Transform3D(Basis(Vector3.UP, PI), Vector3(x, by, -D)), 0.34, 0.48, {"frame": trim, "box": bloom} if n == 0 else {"frame": trim, "shut": s[5]}); by += Harbour.FLOOR; n += 1
 	if E - up > 2.35: door(q, Transform3D(Basis(Vector3.UP, PI), Vector3(0, up + 0.06, -D)), (s[5] as Color).darkened(0.06), trim, {"lamp": false, "w": 0.38})
 	_top(q, id, s, W, D, front, E, trim, tile, wall, bloom)
-	return q.m
+	return q
 ## What is behind the glass of a shop.
 static func _goods(q: Kit, id: String, p: Vector3, w: float) -> void:
 	var n := int(w * 4.4); q.of(MK.WOOD).t(Transform3D(Basis(), p + Vector3(0, -0.06, 0.06)), Vector3(w + 0.1, 0.03, 0.16), PINE)
@@ -337,7 +341,7 @@ static func _top(q: Kit, id: String, s: Array, W: float, D: float, front: float,
 			for k in 11: var x := -1.4 + k * 0.28; for z: float in [-1.2, 1.2]: q.of(MK.WOOD).b(x - 0.025, x + 0.025, E + 1.68, E + 2.0, z - 0.025, z + 0.025, WHITE)
 			for z: float in [-1.2, 1.2]: q.b(-1.45, 1.45, E + 2.0, E + 2.07, z - 0.04, z + 0.04, NAVY)
 			finial(q, Vector3(0, E + 3.6, 0), WHITE); for x: float in [-W * 0.62, W * 0.62]: chimney(q, x, -0.9, E + 0.4, E + 2.3, Color("a8604a"), 1)
-			if snowy: for k in 4: q.m.of(MK.SNOWY).box(Transform3D(Basis(), Vector3(0, E + 0.18 + k * 0.38, 0)), Vector3(lerpf(W + 0.4, 1.6, k / 4.0), 0.11, lerpf(D + 0.4, 1.4, k / 4.0)), 0.10, G.SNOW)
+			if q.white: for k in 4: q.white.of(MK.SNOWY).box(Transform3D(Basis(), Vector3(0, E + 0.18 + k * 0.38, 0)), Vector3(lerpf(W + 0.4, 1.6, k / 4.0), 0.11, lerpf(D + 0.4, 1.4, k / 4.0)), 0.10, G.SNOW)
 		"boat": _hull_roof(q, W, D, E, tile)
 ## She sailed for forty years. Then somebody turned her over and moved in.
 static func _hull_roof(q: Kit, W: float, D: float, E: float, c: Color) -> void:
@@ -349,4 +353,4 @@ static func _hull_roof(q: Kit, W: float, D: float, E: float, c: Color) -> void:
 	for s: float in [-1.0, 1.0]: for i in 12: var y := E - 0.1 + i * 0.16; var w := (D - 0.1) * (1.0 - pow(i / 13.0, 2.0)); q.b(s * W - 0.05, s * W + 0.05, y, y + 0.17, -w, w, Color("f0e9da") if i % 2 else Color("e2dac8"))
 	for x: float in [-1.5, 0.0, 1.5]: q.m.of(MK.GLASS).lathe([Vector2(0.001, 0.05), Vector2(0.27, 0.05), Vector2(0.27, -0.3)], Transform3D(Basis(Vector3.RIGHT, PI / 2 - 0.62), Vector3(x, E + 1.02, D - 0.10)), PANE, 14, 0.7); q.m.of(MK.BRASS).torus(Vector3(x, E + 1.05, D - 0.07), 0.30, 0.06, BRASS, 16, 6, 0.0, 0.0, Vector3(PI / 2 - 0.62, 0, 0))
 	q.of(MK.IRON).rod(Vector3(-W + 0.9, E + 1.8, -0.9), Vector3(-W + 0.9, E + 3.3, -0.9), 0.14, IRON).turn([Vector2(0.26, 0), Vector2(0.001, 0.2)], Vector3(-W + 0.9, E + 3.35, -0.9), IRON, 10)
-	if snowy: for i in n: q.m.of(MK.SNOWY).ball((pt.call(i, rows / 2) as Vector3) + Vector3(0, 0.12, 0), Vector3(0.3, 0.16, 1.1), G.SNOW, 10)
+	if q.white: for i in n: q.white.of(MK.SNOWY).ball((pt.call(i, rows / 2) as Vector3) + Vector3(0, 0.12, 0), Vector3(0.3, 0.16, 1.1), G.SNOW, 10)
