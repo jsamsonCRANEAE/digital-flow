@@ -9,6 +9,7 @@ const ROUND := 600.0             # seconds until the clock may begin again witho
 const RINGS := 10; const LAMPS := 12; const NEAR := 700.0      # rings and lamps at once; how near somebody has to be for the sea to do anything
 
 static var me: Sea; static var clock := 0.0
+var O := Vector3.ZERO            # the middle of the place, in the world
 var mat: ShaderMaterial; var sheet: MeshInstance3D; var ready_ok := false; var stir := 1.0
 var lamps: Array = []            # {p (from the middle), col, e, r}, like World.lamps. The twelve nearest to somebody's eye are mirrored
 var rings: Array = []            # [x, z, how old, how strong]
@@ -20,8 +21,8 @@ var _plain := -1; var _look := 0.0; var _sky := []
 ## it may only reckon. `o`: rect (what part is worth a map, Rect2), cell (metres a square), calm ([[Rect2, how free the waves are in it, how wide the
 ## seam], ...]), lamps, wall and sand (colours), now (do not use a spare core: for checks).
 static func make(at: Vector3, ground: Callable, o := {}) -> Sea:
-	var s := Sea.new(); s.name = "Sea"; s.position = at; s.rect = o.get("rect", s.rect); s.cell = o.get("cell", s.cell); s.lamps = o.get("lamps", [])
-	s.mat = ShaderMaterial.new(); s._dress(); for k: String in ["wall", "sand", "deep", "shallow", "traced"]: if o.has(k): s.mat.set_shader_parameter(k, o[k])
+	var s := Sea.new(); s.name = "Sea"; s.O = at; s.top_level = true; s.position = at; s.rect = o.get("rect", s.rect); s.cell = o.get("cell", s.cell); s.lamps = o.get("lamps", [])
+	s.mat = ShaderMaterial.new(); s._dress(); for k: String in ["wall", "sand", "deep", "shallow"]: if o.has(k): s.mat.set_shader_parameter(k, o[k])
 	s.sheet = MeshInstance3D.new(); s.sheet.mesh = _mesh(); s.sheet.material_override = s.mat; s.sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; s.sheet.custom_aabb = AABB(Vector3(-2200, -1, -2200), Vector3(4400, 2, 4400)); s.sheet.visible = false; s.add_child(s.sheet)
 	s._w = int(s.rect.size.x / s.cell); s._d = int(s.rect.size.y / s.cell); var work := Sea._survey.bind(ground, s.rect, s.cell, s._w, s._d, o.get("calm", []))
 	if o.get("now", false): s._mapped(work.call())
@@ -38,14 +39,14 @@ static func level(x: float, z: float, t: float) -> float:
 	for w: Array in WAVE: h += w[3] * sin(x * w[0] + z * w[1] + t * w[2])
 	return h * (me.stir * me.loose(x, z) if me else 1.0)
 ## The same for a spot in the world, now: as high as something floats there.
-static func at(p: Vector3) -> float: return me.position.y + level(p.x - me.position.x, p.z - me.position.z, clock) if me else 0.0
+static func at(p: Vector3) -> float: return me.O.y + level(p.x - me.O.x, p.z - me.O.z, clock) if me else 0.0
 ## How something lies on the water that is `long` and `wide` metres: the height, and how it leans (x: nose up, y: to its left).
 static func lie(p: Vector3, yaw: float, long: float, wide: float) -> Vector3:
 	var f := G.fwd(yaw) * long * 0.5; var s := Vector3(-f.z, 0, f.x).normalized() * wide * 0.5; var a := at(p + f); var b := at(p - f); var l := at(p - s); var r := at(p + s)
 	return Vector3(atan2(a - b, long), (a + b + l + r) * 0.25, atan2(r - l, wide))
 ## Water here, and how deep? How far to the land?
-static func depth(p: Vector3) -> float: return -me._pick(me._land, p.x - me.position.x, p.z - me.position.z) if me else 0.0
-static func land_at(p: Vector3) -> float: return me._pick(me._far, p.x - me.position.x, p.z - me.position.z) if me else 0.0
+static func depth(p: Vector3) -> float: return -me._pick(me._land, p.x - me.O.x, p.z - me.O.z) if me else 0.0
+static func land_at(p: Vector3) -> float: return me._pick(me._far, p.x - me.O.x, p.z - me.O.z) if me else 0.0
 ## How freely the waves may run at (x, z): 1 outside, less in a harbour and near a beach.
 func loose(x: float, z: float) -> float: return _pick(_free, x, z) if ready_ok else 1.0
 func _pick(a: PackedFloat32Array, x: float, z: float) -> float:
@@ -113,14 +114,14 @@ func _dress() -> void:
 	_plain = p; mat.shader = preload("res://shaders/sea_light.gdshader") if p else preload("res://shaders/sea.gdshader")
 
 func _process(dt: float) -> void:
-	var near := INF; var eye: Array[Vector3] = []; var far := 0.0; for c in G.eyes(): if c.is_inside_tree(): var l := c.global_position.distance_to(position); near = minf(near, l); if l < NEAR * 2.0: eye.append(c.global_position - position); far = maxf(far, c.far)
+	var near := INF; var eye: Array[Vector3] = []; var far := 0.0; for c in G.eyes(): if c.is_inside_tree(): var l := c.global_position.distance_to(O); near = minf(near, l); if l < NEAR * 2.0: eye.append(c.global_position - O); far = maxf(far, c.far)
 	sheet.visible = ready_ok and near < NEAR * 2.0; if near > NEAR * 2.0: rings.clear(); return
-	clock = fposmod(clock + dt, ROUND); _dress(); mat.set_shader_parameter("clock", clock); mat.set_shader_parameter("stir", stir); mat.set_shader_parameter("reach", far * 0.96)
+	clock = fposmod(clock + dt, ROUND); _dress(); mat.set_shader_parameter("clock", clock); mat.set_shader_parameter("stir", stir); mat.set_shader_parameter("reach", far * 0.96); mat.set_shader_parameter("traced", G.rays.vox3 != G.rays._none)
 	var sm: ShaderMaterial = G.world.sky_mat; var sky := ["low", "mid", "top", "orb"].map(func(k: String) -> Variant: return sm.get_shader_parameter(k)); if sky != _sky: _sky = sky; for i in 4: mat.set_shader_parameter(["low", "mid", "top", "orb"][i], sky[i])
 	for r: Array in rings: r[2] += dt
 	rings = rings.filter(func(r: Array) -> bool: return r[2] < 1.6 + r[3]); _hand("ring", rings.map(func(r: Array) -> Vector4: return Vector4(r[0], r[1], r[2], r[3])), "rings", RINGS)
 	for k: Variant in under.keys(): if not is_instance_valid(k): under.erase(k)
-	_hand("under", under.values().map(func(q: Array) -> Vector4: return Vector4(q[0].x - position.x, q[0].z - position.z, q[1], q[2])), "under", RINGS)
+	_hand("under", under.values().map(func(q: Array) -> Vector4: return Vector4(q[0].x - O.x, q[0].z - O.z, q[1], q[2])), "under", RINGS)
 	_look -= dt; if _look <= 0.0 and not eye.is_empty(): _look = 0.5; _light(eye)
 ## Which lamps are mirrored? Those nearest to somebody, and that changes slowly.
 func _light(eye: Array[Vector3]) -> void:
@@ -143,7 +144,7 @@ static func _fill(a: Array, n: int) -> PackedVector4Array:
 static func ring(p: Vector3, strong := 1.0) -> void:
 	if me == null: return
 	if me.rings.size() >= RINGS: me.rings.pop_front()
-	me.rings.append([p.x - me.position.x, p.z - me.position.z, 0.0, strong])
+	me.rings.append([p.x - me.O.x, p.z - me.O.z, 0.0, strong])
 ## Rings, drops, and a sound.
 static func splash(p: Vector3, strong := 1.0, along := Vector3.ZERO) -> void:
 	if me == null: return

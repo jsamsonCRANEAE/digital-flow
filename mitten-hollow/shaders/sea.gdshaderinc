@@ -7,7 +7,7 @@
 //                                       up to 5 more beside a quay
 //   steps through the cubes             6, nearer than 30 m (each five sines)    none
 //   a lamp at night                     one short sum, 12 lamps at most          the same, 6 at most
-// No ray walks through the town's own grid, unless the place asks for it (traced).
+// Where the place has a light grid, and the setting is High or more, one ray of at most 40 steps looks for houses in it (traced): nearer than 70 m.
 render_mode unshaded, fog_disabled, shadows_disabled;
 #include "res://shaders/matter.gdshaderinc"
 
@@ -149,7 +149,7 @@ void fragment() {
 			vec4 m = land(p.xz + rn * (t + 0.35)); float y = p.y + up * t;
 			if (t < 12.0 && m.r > y) { vec3 stone = mix(wall, sand, M.a) * (0.80 + 0.25 * step(0.5, fract(y * 2.0 + hash3(vec3(floor((p.xz + rn * t) * 1.5), 1.0))))); seen = stone * (g_ambient.rgb * 0.50 + L * 0.75 * max(dot(vec3(-rn.x, 0.15, -rn.y), g_sun_dir), 0.0)); }
 		}
-		if (traced && g_rt.y > 0.5) { int id; vec3 hn; vec3 ro = MODEL_MATRIX[3].xyz + vec3(p.x, p.y + 0.05, p.z); float t = rt_trace(ro, R, 50.0, 40, id, hn); if (t > 0.0) { seen = rt_hit_light(ro + R * t, hn, id, 0.5); } }
+		if (traced && g_rt.y > 0.5) { int id; vec3 hn; vec3 ro = MODEL_MATRIX[3].xyz + vec3(p.x, max(p.y, 0.0) + 0.05, p.z); float t = rt_trace(ro, R, 50.0, 40, id, hn); if (t > 0.0) { seen = rt_hit_light(ro + R * t, hn, id, 0.5); } }
 	}
 #endif
 	col = mix(col, seen, fr * (1.0 - 0.45 * side));
