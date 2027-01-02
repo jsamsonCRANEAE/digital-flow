@@ -148,7 +148,7 @@ func _process(dt: float) -> void:
 		var up := 0.35 + 0.85 * absf(sin(_t * (17.0 if flap > 0.5 else 2.2) + q.ph)) if flap > 0.5 else 1.0 + 0.3 * sin(_t * 1.6 + q.ph)
 		(q.wings[0] as Node3D).rotation.z = -up; (q.wings[1] as Node3D).rotation.z = up
 ## Fireflies, as soon as it gets dark: each glows, goes out, and glows again a little further on.
-var _flies: Array = []; var _stood := {}
+var _flies: Array = []; var _stood := {}; var _calm := {}
 func _sparks(dt: float) -> void:
 	var n := G.world.night; if n < 0.42 or G.main.state != "play": _flies.clear(); return
 	while _flies.size() < 16: _flies.append([Vector3.INF, randf() * TAU, randf() * 2.0])
@@ -158,8 +158,12 @@ func _sparks(dt: float) -> void:
 			var a := randf() * TAU; var d := randf_range(3.0, 13.0); var x := c.global_position.x + cos(a) * d; var z := c.global_position.z + sin(a) * d; if z > Places.FAR or House.has(x, z) or G.season.snow(x, z) or not G.world.touch(G.world.at(x, z, 0.5), 0.2).is_empty(): continue
 			q[0] = G.world.at(x, z, randf_range(0.3, 1.4))
 		q[0] += Vector3(sin(_t * 0.7 + q[1]), 0.5 * sin(_t * 1.1 + q[1] * 3.0), cos(_t * 0.6 + q[1] * 2.0)) * dt * 0.45
+		for p: Player in _calm: # whoever stands still gets company: they come closer, one by one, and stay an arm's length away
+			var e := G.flat(p.position - q[0]); var l := e.length(); if float(_calm[p]) > 1.0 and l > 1.6 + fmod(q[1], 1.0) * 2.0 and l < 15.0: q[0] += e / l * dt * (0.55 + 0.25 * fmod(q[1] * 7.0, 1.0)); break
 		if q[2] < 0.0: q[2] = randf_range(0.9, 2.6); G.fx.emit(Fx.FLY, q[0], Vector3(sin(q[1]), 0.15, cos(q[1])) * 0.25, randf_range(1.2, 2.0), randf_range(0.13, 0.19), 0.0, 0.3, 0.0, Color(0.72, 0.95, 0.22))
+	for p: Variant in _calm.keys(): if not is_instance_valid(p) or not p in G.players: _calm.erase(p)
 	for p in G.players: # standing still among them for a while
+		_calm[p] = float(_calm.get(p, 0.0)) + dt if p.mode == "free" and p.vel.length() < 0.2 else 0.0
 		_stood[p] = float(_stood.get(p, 0.0)) + dt if p.mode == "free" and p.vel.length() < 0.2 and _flies.filter(func(q: Array) -> bool: return q[0] != Vector3.INF and (q[0] as Vector3).distance_to(p.position) < 7.0).size() >= 3 else 0.0
 		if _stood[p] > 4.0: _stood[p] = -60.0; G.turn(p, G.main.task.bind("flies"))
 func _next(from: Vector3) -> Vector3:
