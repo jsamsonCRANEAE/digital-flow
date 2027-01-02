@@ -7,7 +7,7 @@ extends Node
 
 enum {WINTER, SPRING, SUMMER, AUTUMN}
 const NAMES := ["winter", "spring", "summer", "autumn"]
-const READY := [WINTER, SPRING, AUTUMN]                   # the ones that can be asked for
+const READY := [WINTER, SPRING, SUMMER, AUTUMN]                   # the ones that can be asked for
 const EVERYWHERE := 1.0e4                         # it has been all over the place
 const FRONT := 7.0; const PATCH := 0.0185; const SIZE := 256; const WIDE := 176.0       # as in season.gdshaderinc
 var now := WINTER; var was := WINTER; var reach := EVERYWHERE; var next := -1           # next: what has been asked for, and comes in the morning
