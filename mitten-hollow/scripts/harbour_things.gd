@@ -97,7 +97,7 @@ static func tub(kind := 0) -> MK: # half a barrel full of flowers
 static func stall(kind := 0) -> MK: # 3.3 m wide, open to the street (+z); behind it is the sea
 	var q := kit(); q.r.seed = 40 + kind; var a: Color = [RED, NAVY, TEAL][kind]; var b: Color = [WHITE, WHITE, BUTTER][kind]; q.of(MK.WOOD)
 	for x: float in [-1.6, 1.6]: q.b(x - 0.05, x + 0.05, 0, 2.65, -0.95, -0.85, WHITE).b(x - 0.05, x + 0.05, 0, 2.2, 0.85, 0.95, WHITE).bar(Vector3(x, 2.6, -0.95), Vector3(x, 2.12, 1.25), 0.07, 0.07, WHITE)
-	q.b(-1.55, 1.55, 0.78, 0.86, -0.1, 0.85, PINE).b(-1.55, 1.55, 0.1, 0.78, 0.74, 0.80, a.darkened(0.08)); for i in 11: q.b(-1.55 + i * 0.3, -1.50 + i * 0.3, 0.1, 0.78, 0.80, 0.83, a.darkened(0.25))
+	q.b(-1.55, 1.55, 0.78, 0.86, -0.1, 0.85, PINE).b(-1.55, 1.55, 0.1, 0.78, 0.74, 0.80, a.darkened(0.08)); for i in 8: q.b(-1.5 + i * 0.4, -1.3 + i * 0.4, 0.1, 0.75, 0.80, 0.84, a.lightened(0.10))
 	q.of(MK.CLOTH); var tilt := Basis(Vector3.RIGHT, 0.215); for i in 11: var x := -1.72 + (i + 0.5) * 3.44 / 11.0; var c := a if i % 2 == 0 else b; q.t(xf(Vector3(x, 2.43, 0.14), tilt), Vector3(0.157, 0.03, 1.24), c).t(xf(Vector3(x, 2.06, 1.34)), Vector3(0.155, 0.11, 0.03), c).t(xf(Vector3(x, 1.94, 1.34)), Vector3(0.09, 0.03, 0.03), c).t(xf(Vector3(x, 2.62, -1.07)), Vector3(0.155, 0.10, 0.03), c)
 	q.of(MK.GLASS).b(-0.08, 0.08, 1.95, 2.15, 0.2, 0.36, GLOW, 1.6).of(MK.IRON).b(-0.10, 0.10, 2.15, 2.19, 0.18, 0.38, IRON)
 	match kind:
@@ -118,8 +118,8 @@ static func stall(kind := 0) -> MK: # 3.3 m wide, open to the street (+z); behin
 static func fish_(q: HarbourBuild.Kit, t: Transform3D, c: Color, s: float) -> void: q.of(MK.GLAZE).t(t, Vector3(0.11, 0.03, 0.055) * s, c).t(t * xf(Vector3(0.02, 0, 0) * s), Vector3(0.07, 0.03, 0.075) * s, c).t(t * xf(Vector3(-0.15, 0, 0) * s), Vector3(0.035, 0.03, 0.065) * s, c.darkened(0.12)).t(t * xf(Vector3(0.08, 0.02, 0.02) * s), Vector3(0.015, 0.025, 0.015) * s, Color("20242e"))
 static func marketsign() -> MK: # over the stalls, from post to post: 11 m
 	var q := kit().of(MK.WOOD); for x: float in [-5.5, 5.5]: q.b(x - 0.09, x + 0.09, 0, 4.0, -0.09, 0.09, WHITE).of(MK.BRASS).ball(Vector3(x, 4.08, 0), Vector3.ONE * 0.13, BRASS).of(MK.WOOD)
-	q.b(-1.55, 1.55, 3.15, 3.75, -0.05, 0.05, NAVY).b(-1.62, 1.62, 3.72, 3.81, -0.08, 0.08, BRASS).b(-1.62, 1.62, 3.09, 3.18, -0.08, 0.08, BRASS); q.of(MK.CLOTH).rope(q.hang(Vector3(-5.5, 3.9, 0), Vector3(-1.5, 3.7, 0), 0.20, 8), 0.02, STRAW).rope(q.hang(Vector3(1.5, 3.7, 0), Vector3(5.5, 3.9, 0), 0.20, 8), 0.02, STRAW); q.of(MK.GLAZE)
-	for s: float in [-1.0, 1.0]: HarbourBuild.word(q, "MARKET", Vector3(0, 3.45, s * 0.075), Vector3(s, 0, 0), 0.0875, Color("fff2d6"))
+	q.b(-1.45, 1.45, 3.05, 3.85, -0.05, 0.05, NAVY).b(-1.5, 1.5, 3.82, 3.91, -0.08, 0.08, BRASS).b(-1.5, 1.5, 2.99, 3.08, -0.08, 0.08, BRASS); q.of(MK.CLOTH).rope(q.hang(Vector3(-5.5, 3.9, 0), Vector3(-1.5, 3.7, 0), 0.20, 8), 0.02, STRAW).rope(q.hang(Vector3(1.5, 3.7, 0), Vector3(5.5, 3.9, 0), 0.20, 8), 0.02, STRAW); q.of(MK.GLAZE)
+	for s: float in [-1.0, 1.0]: HarbourBuild.word(q, "MARKET", Vector3(0, 3.45, s * 0.075), Vector3(s, 0, 0), 0.1, Color("fff2d6"))
 	flags_(q, q.hang(Vector3(-5.5, 3.9, 0), Vector3(-1.5, 3.7, 0), 0.20, 12)); flags_(q, q.hang(Vector3(1.5, 3.7, 0), Vector3(5.5, 3.9, 0), 0.20, 12)); return q.m
 static func flags_(q: HarbourBuild.Kit, pts: Array) -> void: # little flags on a line
 	q.of(MK.CLOTH); for i in pts.size() - 1: var p: Vector3 = (pts[i] as Vector3).lerp(pts[i + 1], 0.5); var u := G.flat(pts[i + 1] - pts[i]).normalized(); var c: Color = [RED, WHITE, BUTTER, SKY, CORAL, MINT][i % 6]; var b := Basis(u, Vector3.UP, u.cross(Vector3.UP)); for k in 3: q.t(xf(p + Vector3(0, -0.06 - k * 0.085, 0), b), Vector3(0.12 - k * 0.04, 0.044, 0.015), c)
@@ -142,11 +142,11 @@ static func bandstand() -> MK: # eight posts, a striped roof, and the way up on 
 		for k in 7: var u := p.lerp(n, (k + 0.5) / 7.0); var drop := 0.14 + 0.12 * absf(k - 3.0) / 3.0; q.b(u.x - 0.03, u.x + 0.03, h - 0.16 - drop, h - 0.12, u.z - 0.03, u.z + 0.03, WHITE)
 		if i != 7: # open towards +z
 			q.bar(p + Vector3.UP * 0.88, n + Vector3.UP * 0.88, 0.07, 0.07, TEAL).bar(p + Vector3.UP * 0.16, n + Vector3.UP * 0.16, 0.05, 0.05, WHITE); for k in 9: var u := p.lerp(n, (k + 0.5) / 9.0); q.b(u.x - 0.022, u.x + 0.022, 0.16, 0.86, u.z - 0.022, u.z + 0.022, WHITE)
-	q.of(MK.CLOTH)
+	q.of(MK.CLOTH); q.thin(true)
 	for i in 32:
 		var a := i * TAU / 32.0; var b := (i + 1) * TAU / 32.0; var c := RED if (i / 2) % 2 == 0 else CREAM; var prof := [Vector2(2.95, 2.62), Vector2(2.6, 2.98), Vector2(1.7, 3.35), Vector2(0.95, 3.75), Vector2(0.5, 4.3), Vector2(0.0, 4.55)]
-		for k in 5: var o: Vector2 = prof[k]; var e: Vector2 = prof[k + 1]; q.face(Vector3(sin(a) * o.x, o.y, cos(a) * o.x), Vector3(sin(b) * o.x, o.y, cos(b) * o.x), Vector3(sin(b) * e.x, e.y, cos(b) * e.x), Vector3(sin(a) * e.x, e.y, cos(a) * e.x), c, Vector3(sin(a), 0.6, cos(a))).face(Vector3(sin(a) * o.x, o.y - 0.07, cos(a) * o.x), Vector3(sin(b) * o.x, o.y - 0.07, cos(b) * o.x), Vector3(sin(b) * e.x, e.y - 0.07, cos(b) * e.x), Vector3(sin(a) * e.x, e.y - 0.07, cos(a) * e.x), CREAM.darkened(0.1), -Vector3(sin(a), 0.6, cos(a)))
-	q.of(MK.BRASS).rod(Vector3(0, 4.5, 0), Vector3(0, 5.1, 0), 0.04, BRASS).ball(Vector3(0, 4.62, 0), Vector3.ONE * 0.13, BRASS).t(xf(Vector3(0.12, 5.02, 0)), Vector3(0.22, 0.03, 0.02), BRASS)
+		for k in 5: var o: Vector2 = prof[k]; var e: Vector2 = prof[k + 1]; q.face(Vector3(sin(a) * o.x, o.y, cos(a) * o.x), Vector3(sin(b) * o.x, o.y, cos(b) * o.x), Vector3(sin(b) * e.x, e.y, cos(b) * e.x), Vector3(sin(a) * e.x, e.y, cos(a) * e.x), c, Vector3(sin(a), 0.6, cos(a)))
+	q.thin(false); q.of(MK.BRASS).rod(Vector3(0, 4.5, 0), Vector3(0, 5.1, 0), 0.04, BRASS).ball(Vector3(0, 4.62, 0), Vector3.ONE * 0.13, BRASS).t(xf(Vector3(0.12, 5.02, 0)), Vector3(0.22, 0.03, 0.02), BRASS)
 	return q.of(MK.IRON).b(-0.02, 0.02, 2.5, 3.3, -0.02, 0.02, IRON).of(MK.GLASS).ball(Vector3(0, 2.40, 0), Vector3.ONE * 0.16, GLOW, 10, 1.7).m
 static func fountain() -> MK: # a stone fish that stands on its tail and has been surprised for two hundred years
 	var q := kit().of(MK.STONE).turn([Vector2(1.10, 0), Vector2(1.10, 0.42), Vector2(1.18, 0.46), Vector2(1.18, 0.56), Vector2(0.96, 0.56), Vector2(0.94, 0.30), Vector2(0.001, 0.30)], Vector3.ZERO, STONE, 20).of(MK.GLAZE).turn([Vector2(0.95, 0.42), Vector2(0.001, 0.42)], Vector3.ZERO, Color("5fa3b3"), 18).of(MK.STONE).turn([Vector2(0.32, 0.3), Vector2(0.24, 0.9), Vector2(0.34, 1.0)], Vector3.ZERO, STONE2, 12)
@@ -164,16 +164,17 @@ static func archroom() -> MK: # a room over the stairs: somebody can hear everyb
 static func cheeks(w: float, n: int) -> MK:
 	var q := kit().of(MK.STONE); var l := n * 0.75
 	for s: float in [-1.0, 1.0]:
-		for i in n: var z := (i + 0.5) * 0.75; var y := (i + 1) * 0.25; q.of(MK.STONE).b(minf(s * w, s * (w + 0.42)), maxf(s * w, s * (w + 0.42)), y - 0.55, y + 0.16, z - 0.375, z + 0.375, STONE.darkened(0.05 * (i % 2))).b(minf(s * (w - 0.04), s * (w + 0.46)), maxf(s * (w - 0.04), s * (w + 0.46)), y + 0.14, y + 0.24, z - 0.39, z + 0.39, STONE.lightened(0.12))
+		for i in n: var z := (i + 0.5) * 0.75; var y := (i + 0.5) * 0.25; q.of(MK.STONE).b(minf(s * w, s * (w + 0.42)), maxf(s * w, s * (w + 0.42)), y - 0.55, y + 0.14, z - 0.375, z + 0.375, STONE.darkened(0.05 * (i % 2)))
+		q.bar(Vector3(s * (w + 0.21), 0.26, 0.0), Vector3(s * (w + 0.21), 0.26 + l / 3.0, l), 0.50, 0.14, STONE.lightened(0.12))
 		q.of(MK.IRON); for i in range(0, n + 1, 2): var z := minf(i * 0.75 + 0.2, l - 0.1); var y := z / 3.0; q.b(s * (w + 0.2) - 0.03, s * (w + 0.2) + 0.03, y + 0.1, y + 1.02, z - 0.03, z + 0.03, GREEN)
-		q.bar(Vector3(s * (w + 0.2), 1.02, 0.1), Vector3(s * (w + 0.2), 1.02 + (l - 0.2) / 3.0, l - 0.1), 0.06, 0.05, GREEN).of(MK.BRASS).ball(Vector3(s * (w + 0.2), 1.06, 0.14), Vector3.ONE * 0.08, BRASS)
+		q.bar(Vector3(s * (w + 0.2), 1.02, 0.1), Vector3(s * (w + 0.2), 1.02 + (l - 0.2) / 3.0, l - 0.1), 0.07, 0.10, GREEN).of(MK.BRASS).ball(Vector3(s * (w + 0.2), 1.06, 0.14), Vector3.ONE * 0.08, BRASS)
 		q.of(MK.STONE).b(minf(s * (w - 0.08), s * (w + 0.50)), maxf(s * (w - 0.08), s * (w + 0.50)), -0.4, 0.62, -0.36, 0.16, STONE.lightened(0.04)).b(minf(s * (w - 0.12), s * (w + 0.54)), maxf(s * (w - 0.12), s * (w + 0.54)), 0.60, 0.72, -0.40, 0.20, STONE.lightened(0.16))
 	return q.m
 ## Along a line of points (x, height, z): "iron" rails, a "stone" parapet, a white "picket" fence, posts with "rope", a low "dry" wall, a "hedge".
 static func along(kind: String, pts: Array) -> MK:
 	var q := kit(); q.r.seed = hash(kind) + pts.size()
 	for i in pts.size() - 1:
-		var a: Vector3 = pts[i]; var b: Vector3 = pts[i + 1]; var l := G.flat(b - a).length(); var n := maxi(1, roundi(l / {"iron": 1.5, "stone": 1.1, "picket": 1.6, "rope": 2.0, "dry": 0.5, "hedge": 0.8}[kind])); var u := G.flat(b - a).normalized(); var bs := Basis(u, Vector3.UP, u.cross(Vector3.UP)); var hl := l / n * 0.5; var tilt := Basis(Vector3.UP.cross(u).normalized(), 0.0)
+		var a: Vector3 = pts[i]; var b: Vector3 = pts[i + 1]; var l := G.flat(b - a).length(); var n := maxi(1, roundi(l / {"iron": 1.5, "stone": 1.1, "picket": 1.6, "rope": 2.0, "dry": 0.5, "hedge": 1.1}[kind])); var u := G.flat(b - a).normalized(); var bs := Basis(u, Vector3.UP, u.cross(Vector3.UP)); var hl := l / n * 0.5; var tilt := Basis(Vector3.UP.cross(u).normalized(), 0.0)
 		for k in n:
 			var p := a.lerp(b, float(k) / n); var e := a.lerp(b, (k + 1.0) / n); var m := (p + e) * 0.5; var up := Vector3.UP
 			match kind:
@@ -182,11 +183,11 @@ static func along(kind: String, pts: Array) -> MK:
 				"stone": q.of(MK.STONE).t(xf(m + up * 0.32, bs), Vector3(hl - 0.01, 0.50, 0.20), STONE.darkened(0.10 * q.r.randf())).t(xf(m + up * 0.87, bs), Vector3(hl - 0.01, 0.07, 0.27), STONE.lightened(0.10 + 0.06 * q.r.randf()))
 				"picket":
 					q.of(MK.WOOD).t(xf(p + up * 0.45, bs), Vector3(0.06, 0.55, 0.06), WHITE); for y: float in [0.32, 0.74]: q.bar(p + up * y, e + up * y, 0.04, 0.07, WHITE)
-					for j in 6: var w := p.lerp(e, (j + 0.5) / 6.0); q.t(xf(w + up * (0.46 + 0.05 * (j % 2)), bs), Vector3(0.05, 0.42, 0.025), WHITE.darkened(0.03 * (j % 2)))
+					for j in 5: var w := p.lerp(e, (j + 0.5) / 5.0); q.t(xf(w + up * (0.46 + 0.05 * (j % 2)), bs), Vector3(0.06, 0.42, 0.025), WHITE.darkened(0.03 * (j % 2)))
 				"rope":
 					q.of(MK.WOOD).rod(p - up * 0.2, p + up * 0.86, 0.08, OAK).of(MK.PLAIN).t(xf(p + up * 0.90, bs), Vector3(0.085, 0.05, 0.085), WHITE); if k < n: q.of(MK.CLOTH).rope(q.hang(p + up * 0.72, e + up * 0.72, 0.14, 6), 0.035, STRAW)
 				"dry": for j in 2: q.of(MK.STONE).t(xf(m + up * (0.14 + j * 0.27) + u * (0.12 * (j % 2)), bs * Basis(up, q.r.randf_range(-0.1, 0.1))), Vector3(hl, 0.14, 0.20 - 0.03 * j), STONE2.lightened(0.22 * q.r.randf()))
-				"hedge": q.of(MK.NEEDLE).m.of(MK.NEEDLE).ball(m + up * 0.5, Vector3(hl * 1.7, 0.72, 0.42), LEAF.darkened(0.12 * q.r.randf()), 9).ball(m + up * 0.85 + u * 0.2, Vector3(hl * 1.1, 0.40, 0.36), LEAF2.darkened(0.25 * q.r.randf()), 8)
+				"hedge": var dark := LEAF.darkened(0.04 + 0.10 * (k % 2)); q.of(MK.NEEDLE).t(xf(m + up * 0.5, bs), Vector3(hl + 0.05, 0.62, 0.36), dark).t(xf(m + up * (1.08 + 0.05 * (k % 3)), bs), Vector3(hl + 0.02, 0.16, 0.27), dark.lightened(0.06))
 		if i == pts.size() - 2: match kind:
 			"iron": q.of(MK.IRON).t(xf(b + Vector3.UP * 0.5, bs), Vector3(0.04, 0.55, 0.04), GREEN).of(MK.BRASS).ball(b + Vector3.UP * 1.08, Vector3.ONE * 0.06, BRASS, 6)
 			"picket": q.of(MK.WOOD).t(xf(b + Vector3.UP * 0.45, bs), Vector3(0.06, 0.55, 0.06), WHITE)
@@ -217,7 +218,7 @@ static func station() -> MK: # two rooms and an archway between them: you get of
 		for s: float in [-1.0, 1.0]: q.of(MK.STONE).b(s * (a + 0.22) - 0.26, s * (a + 0.22) + 0.26, 0, 3.0, z * (D + 0.12) - 0.22, z * (D + 0.12) + 0.22, CREAM).b(s * (a + 0.22) - 0.32, s * (a + 0.22) + 0.32, 2.9, 3.06, z * (D + 0.12) - 0.27, z * (D + 0.12) + 0.27, WHITE)
 		for i in 11: var b := PI * (i + 0.5) / 11.0; q.t(xf(Vector3(cos(b) * 1.92, 3.0 + sin(b) * 0.95, z * (D + 0.12)), Basis(Vector3.BACK, b - PI / 2)), Vector3(0.29, 0.20, 0.22), CREAM if i % 2 else WHITE.darkened(0.04))
 		for k in 16: var y := 3.0 + k * 0.125; var w := 2.25 * minf(1.0, (5.9 - y) / 1.9); var hole := 1.74 * sqrt(maxf(0.0, 1.0 - pow((y + 0.06 - 3.0) / 0.84, 2.0))) if y < 3.84 else 0.0; var c := BRICK.lerp(CREAM, 0.26) if k % 3 == 0 else BRICK; q.b(hole, w, y, y + 0.126, z * (D + 0.05) - 0.10, z * (D + 0.05) + 0.10, c).b(-w, -hole, y, y + 0.126, z * (D + 0.05) - 0.10, z * (D + 0.05) + 0.10, c)
-		q.of(MK.WOOD).b(-1.75, 1.75, 4.05, 4.62, z * (D + 0.20) - 0.04, z * (D + 0.20) + 0.04, NAVY).b(-1.82, 1.82, 4.58, 4.66, z * (D + 0.20) - 0.07, z * (D + 0.20) + 0.07, BRASS).b(-1.82, 1.82, 4.00, 4.08, z * (D + 0.20) - 0.07, z * (D + 0.20) + 0.07, BRASS); HarbourBuild.word(q.of(MK.GLAZE), "HARBOUR", Vector3(0, 4.34, z * (D + 0.27)), Vector3(z, 0, 0), 0.0875, Color("fff2d6"))
+		q.of(MK.WOOD).b(-2.25, 2.25, 3.98, 4.98, z * (D + 0.58) - 0.04, z * (D + 0.58) + 0.04, NAVY).b(-2.32, 2.32, 4.94, 5.04, z * (D + 0.58) - 0.07, z * (D + 0.58) + 0.07, BRASS).b(-2.32, 2.32, 3.92, 4.02, z * (D + 0.58) - 0.07, z * (D + 0.58) + 0.07, BRASS); HarbourBuild.word(q.of(MK.GLAZE), "HARBOUR", Vector3(0, 4.48, z * (D + 0.66)), Vector3(z, 0, 0), 0.15, Color("fff2d6"))
 	for s: float in [-1.0, 1.0]: q.of(MK.WOOD).b(s * a - 0.04, s * a + 0.04, 0.35, 1.3, -D, D, GREEN).b(s * a - 0.05, s * a + 0.05, 1.28, 1.38, -D, D, CREAM)
 	q.b(-a, a, 3.84, 3.94, -D, D, WHITE).of(MK.IRON).b(-0.02, 0.02, 3.3, 3.9, -0.02, 0.02, IRON); HarbourBuild.lantern(q, xf(Vector3(0, 3.18, -0.14)))
 	HarbourBuild.roof(q, [Vector2(2.5, 3.95), Vector2(0.0, 6.1)], -D - 0.5, D + 0.5, false, slate); HarbourBuild.walls(q, -1.05, 1.05, 4.9, 8.0, -1.05, 1.05, "clap", WHITE); for x: float in [-1.05, 1.05]: for z: float in [-1.05, 1.05]: q.of(MK.WOOD).b(x - 0.09, x + 0.09, 4.9, 8.0, z - 0.09, z + 0.09, GREEN)
@@ -252,8 +253,8 @@ static func lighthouse() -> MK: # 16 m from the rock to the whale on top
 	var q := kit(); var r := func(y: float) -> float: return lerpf(2.75, 1.72, pow(y / 11.4, 0.85)); q.of(MK.STONE).turn([Vector2(3.15, -0.4), Vector2(3.15, 0.45), Vector2(2.95, 0.55)], Vector3.ZERO, STONE, 28)
 	for i in 5: var y0 := 0.5 + i * 2.18; var c := WHITE if i % 2 else RED; q.of(MK.STONE).turn([Vector2(r.call(y0), y0), Vector2(r.call(y0 + 1.09), y0 + 1.09), Vector2(r.call(y0 + 2.19), y0 + 2.19)], Vector3.ZERO, c, 32)
 	for k in 30: var a := q.r.randf() * TAU; var y := q.r.randf_range(0.9, 11.0); var rr: float = r.call(y); q.t(xf(Vector3(sin(a) * rr, y, cos(a) * rr), Basis(Vector3.UP, a)), Vector3(0.16, 0.07, 0.03), (WHITE if int((y - 0.5) / 2.18) % 2 else RED).darkened(0.12))
-	for i in 4: var a := 0.5 + i * 1.9; var y := 2.9 + i * 2.3; var rr: float = r.call(y); HarbourBuild.window(q, xf(Vector3(sin(a) * rr, y, cos(a) * rr), Basis(Vector3.UP, a)), 0.24, 0.40, {"frame": CREAM, "arch": CREAM, "lit": true})
-	HarbourBuild.door(q, xf(Vector3(0, 0.50, 2.72)), NAVY, CREAM, {"round": true}); for i in 7: var a := PI * (i + 0.5) / 7.0; q.of(MK.STONE).t(xf(Vector3(cos(a) * 0.62, 2.62 + sin(a) * 0.36, 2.76), Basis(Vector3.BACK, a - PI / 2)), Vector3(0.13, 0.10, 0.10), CREAM)
+	for i in 4: var a := 0.5 + i * 1.9; var y := 2.9 + i * 2.3; var rr: float = r.call(y) + 0.05; HarbourBuild.window(q, xf(Vector3(sin(a) * rr, y, cos(a) * rr), Basis(Vector3.UP, a)), 0.24, 0.40, {"frame": CREAM, "arch": CREAM, "lit": true})
+	q.of(MK.STONE).b(-0.72, 0.72, 0.5, 2.75, 2.3, 2.80, CREAM); HarbourBuild.door(q, xf(Vector3(0, 0.50, 2.80)), NAVY, WHITE, {"round": true}); for i in 7: var a := PI * (i + 0.5) / 7.0; q.of(MK.STONE).t(xf(Vector3(cos(a) * 0.62, 2.62 + sin(a) * 0.36, 2.82), Basis(Vector3.BACK, a - PI / 2)), Vector3(0.13, 0.10, 0.10), CREAM)
 	q.of(MK.STONE).b(-0.8, 0.8, -0.3, 0.25, 2.9, 3.9, STONE).b(-0.75, 0.75, 0.2, 0.45, 2.8, 3.4, STONE.lightened(0.08))
 	q.turn([Vector2(1.72, 11.0), Vector2(2.35, 11.55), Vector2(2.45, 11.55), Vector2(2.45, 11.72), Vector2(1.3, 11.74)], Vector3.ZERO, WHITE, 30).of(MK.IRON); for i in 20: var a := i * TAU / 20.0; q.rod(Vector3(sin(a) * 2.34, 11.7, cos(a) * 2.34), Vector3(sin(a) * 2.34, 12.66, cos(a) * 2.34), 0.03, IRON, 0.03, 5)
 	for y: float in [12.18, 12.66]: q.hoop(Vector3(0, y, 0), 2.34, 0.04, IRON, Vector3.ZERO, 40)
@@ -375,7 +376,7 @@ static func rocks(kind := 0) -> MK:
 	var q := kit(); q.r.seed = 60 + kind; for i in 6: var a := i * 1.3 + kind; var l := q.r.randf_range(0.2, 1.3); var s := q.r.randf_range(0.35, 0.95); q.of(MK.STONE).m.of(MK.STONE).ball(Vector3(cos(a) * l, s * 0.2, sin(a) * l), Vector3(s, s * 0.72, s * 0.85), Color("7f7770").lightened(0.16 * q.r.randf()), 10, 0.0, 0.0, Vector3(q.r.randf() * 0.5, a, 0))
 	return q.m
 static func tufts(n := 24) -> MK: # hard grass that holds the dunes together: blades within a circle of 1.6 m
-	var q := kit(); q.r.seed = n; for i in n: var a := q.r.randf() * TAU; var l := sqrt(q.r.randf()) * 1.6; var p := Vector3(cos(a) * l, -0.05, sin(a) * l); for k in 5: var b := q.r.randf() * TAU; var h := q.r.randf_range(0.35, 0.75); q.of(MK.NEEDLE).rope([p, p + Vector3(cos(b) * 0.06, h * 0.6, sin(b) * 0.06), p + Vector3(cos(b) * (0.1 + h * 0.25), h, sin(b) * (0.1 + h * 0.25))], 0.016, Color("a3a866").lerp(Color("c9bb7c"), q.r.randf()))
+	var q := kit(); q.r.seed = n; for i in n: var a := q.r.randf() * TAU; var l := sqrt(q.r.randf()) * 1.6; var p := Vector3(cos(a) * l, -0.05, sin(a) * l); for k in 4: var b := q.r.randf() * TAU; var h := q.r.randf_range(0.35, 0.75); q.of(MK.NEEDLE).rope([p, p + Vector3(cos(b) * 0.06, h * 0.6, sin(b) * 0.06), p + Vector3(cos(b) * (0.1 + h * 0.25), h, sin(b) * (0.1 + h * 0.25))], 0.016, Color("a3a866").lerp(Color("c9bb7c"), q.r.randf()))
 	return q.m
 
 # ---------------------------------------------------------------- boats, and what stands in the water
@@ -387,7 +388,7 @@ static func trawler() -> MK: # the red one: Rosie. 10.5 m, older than the lighth
 	q.of(MK.WOOD).rod(Vector3(0, 0.7, -0.6), Vector3(0, 6.2, -0.4), 0.11, OAK, 0.07).bar(Vector3(0, 1.9, -0.6), Vector3(0, 4.0, -3.9), 0.09, 0.09, OAK).bar(Vector3(0, 3.4, -0.4), Vector3(0, 4.7, 3.9), 0.08, 0.08, OAK).of(MK.CLOTH); for r: Array in [[Vector3(0, 6.1, -0.4), Vector3(0, 1.75, -5.2)], [Vector3(0, 6.1, -0.4), Vector3(0, 4.0, -3.9)], [Vector3(0, 6.1, -0.4), Vector3(0, 4.7, 3.9)], [Vector3(0, 6.0, -0.4), Vector3(1.6, 1.3, 0.3)], [Vector3(0, 6.0, -0.4), Vector3(-1.6, 1.3, 0.3)]]: q.rope(r, 0.025, DARK)
 	q.of(MK.CLOTH); for i in 8: q.b(-0.03 + 0.05 * sin(i * 1.3), 0.03 + 0.05 * sin(i * 1.3), 3.05, 4.3 + 0.03 * i, 1.0 + i * 0.3 - 0.02, 1.02 + i * 0.3, NET) if false else q.b(-0.10, 0.10, 3.25 + 0.05 * i, 4.1 + i * 0.07, 2.2 + i * 0.16, 2.3 + i * 0.16, NET if i % 2 else NET.darkened(0.15))
 	flags_(q, q.hang(Vector3(0, 6.0, -0.45), Vector3(0, 2.0, -5.0), 0.1, 10)); q.of(MK.WOOD).b(-0.75, 0.75, 0.72, 1.15, -2.4, -1.2, TEAL).b(-0.8, 0.8, 1.13, 1.2, -2.45, -1.15, WHITE); _crate(q, xf(Vector3(0.9, 0.92, -0.3), Basis(Vector3.UP, 0.2)), Vector3(0.3, 0.2, 0.3), PINE); pot_(q, xf(Vector3(-0.85, 0.72, 4.1), Basis(Vector3.UP, 0.3)), CORAL); q.of(MK.CLOTH).hoop(Vector3(0.0, 0.80, -3.3), 0.28, 0.06, STRAW)
-	for s: float in [-1.0, 1.0]: q.of(MK.GLAZE).m.torus(Vector3(s * 1.20, 1.95, 2.45), 0.24, 0.07, RED, 16, 6, 0.0, 0.0, Vector3(0, 0, PI / 2)); HarbourBuild.word(q.of(MK.GLAZE), "ROSIE", Vector3(s * 1.62, 1.02, -2.55), Vector3(-s * 0.18, 0, -s * 0.98) * -1.0, 0.078, WHITE)
+	for s: float in [-1.0, 1.0]: q.of(MK.GLAZE).m.torus(Vector3(s * 1.20, 1.95, 2.45), 0.24, 0.07, RED, 16, 6, 0.0, 0.0, Vector3(0, 0, PI / 2)); HarbourBuild.word(q.of(MK.GLAZE), "ROSIE", Vector3(s * 1.66, 0.98, -2.3), Vector3(0, 0, -s), 0.07, WHITE)
 	for s: float in [-1.0, 1.0]: for z: float in [-1.6, 0.4, 2.4]: q.of(MK.LEATHER).m.torus(Vector3(s * 1.90, 0.55, z), 0.22, 0.09, Color("2c2e36"), 12, 6, 0.0, 0.0, Vector3(0, 0, PI / 2))
 	return q.of(MK.GLASS).ball(Vector3(0, 5.0, -0.52), Vector3.ONE * 0.12, GLOW, 8, 1.6).m
 static func sailboat(kind := 0) -> MK: # 6.5 m, sails furled or up
@@ -409,7 +410,7 @@ static func ferry() -> MK: # Ida, 12 m. You go on board at the side, and there i
 	for i in 20: var z := -0.8 + (i + 0.5) * 0.285; q.of(MK.CLOTH).b(-1.75, 1.75, 3.2, 3.28, z - 0.143, z + 0.143, WHITE if i % 2 else SKY)
 	for s: float in [-1.0, 1.0]: for i in 2: q.of(MK.WOOD).b(s * 1.72 - 0.05, s * 1.72 + 0.05, 2.98, 3.22, -0.8, 4.9, WHITE) if i == 0 else q.b(s * 1.25 - 0.22, s * 1.25 + 0.22, 1.35, 1.42, -0.2, 4.4, OAK).b(s * 1.25 - 0.18, s * 1.25 + 0.18, 0.95, 1.35, 0.1, 0.2, DARK).b(s * 1.25 - 0.18, s * 1.25 + 0.18, 0.95, 1.35, 3.9, 4.0, DARK).b(s * 1.44 - 0.03, s * 1.44 + 0.03, 1.5, 1.85, -0.2, 4.4, PINE)
 	q.of(MK.IRON).rod(Vector3(0, 3.0, -1.7), Vector3(0, 4.5, -1.5), 0.36, RED, 0.36, 16).rod(Vector3(0, 3.9, -1.58), Vector3(0, 4.2, -1.54), 0.375, WHITE, 0.375, 16).rod(Vector3(0, 4.45, -1.5), Vector3(0, 4.6, -1.48), 0.39, NAVY, 0.39, 16); for z: float in [-3.9, -4.7]: q.of(MK.WOOD).b(-0.3, 0.3, 0.95, 1.25, z - 0.2, z + 0.2, OAK) if z > -4.5 else q.of(MK.CLOTH).hoop(Vector3(0, 1.02, z), 0.24, 0.06, STRAW)
-	for s: float in [-1.0, 1.0]: q.of(MK.GLAZE).m.torus(Vector3(s * 1.15, 1.75, -1.45), 0.24, 0.07, CORAL, 16, 6, 0.0, 0.0, Vector3(0, 0, PI / 2)); HarbourBuild.word(q.of(MK.GLAZE), "IDA", Vector3(s * 2.02, 1.22, -2.6), Vector3(s * 0.12, 0, s * 0.99), 0.10, WHITE)
+	for s: float in [-1.0, 1.0]: q.of(MK.GLAZE).m.torus(Vector3(s * 1.15, 1.75, -1.45), 0.24, 0.07, CORAL, 16, 6, 0.0, 0.0, Vector3(0, 0, PI / 2)); HarbourBuild.word(q.of(MK.GLAZE), "IDA", Vector3(s * 2.10, 0.95, -2.2), Vector3(0, 0, -s), 0.15, WHITE)
 	q.of(MK.WOOD).rod(Vector3(0, 1.9, -5.2), Vector3(0, 3.6, -5.4), 0.04, WHITE).rod(Vector3(0, 1.3, 5.6), Vector3(0, 3.0, 5.9), 0.04, WHITE).of(MK.CLOTH).b(-0.02, 0.02, 2.5, 3.0, 5.9, 6.6, RED).b(-0.025, 0.025, 2.68, 2.82, 5.9, 6.6, WHITE); flags_(q, q.hang(Vector3(0, 3.6, -5.35), Vector3(0, 3.5, -2.9), 0.15, 7)); return q.m
 static func gangway() -> MK:
 	var q := kit().of(MK.WOOD).b(-0.5, 0.5, -0.06, 0.02, -0.2, 1.9, PINE); for i in 6: q.b(-0.5, 0.5, 0.02, 0.05, i * 0.3, 0.05 + i * 0.3, OAK)
