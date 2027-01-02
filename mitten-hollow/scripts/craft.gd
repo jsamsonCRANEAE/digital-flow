@@ -28,11 +28,13 @@ var fast := false                # putting a dish back together from a save: eve
 var _t := 0.0
 
 # ---------------------------------------------------------------- small helpers
+## How loud each of them is in a kitchen: what goes on and on stays in the background.
+const OWN := {"sizzle": -12.0, "bubble": -13.0, "stir": -9.0, "drop_in": -6.0, "turn": -7.0, "oven": -6.0, "munch": -7.0, "pinch": 0.0, "gong": -2.0}
 ## Plays a sound if the game has it, and the closest one it has if not.
 static func hear(n: String, at: Vector3, db := 0.0, pitch := 1.0) -> void:
 	var q: Array = {"chop": ["board1", 1.7, -6.0], "slice": ["scoop", 1.9, -10.0], "peel": ["scoop", 2.2, -8.0], "sizzle": ["crumble", 2.3, -18.0], "drop_in": ["crunch", 1.6, -8.0], "bubble": ["sip", 0.7, -16.0], "pour": ["sip", 0.9, -4.0], "stir": ["clink", 0.8, -18.0], "knead": ["pack", 0.75, -4.0], "pinch": ["scoop", 2.6, -14.0], "turn": ["whoof", 1.5, -8.0], "pan": ["clink", 0.55, -8.0], "plate": ["clink", 1.25, -6.0], "oven": ["door", 0.8, -10.0], "iron": ["clink", 0.42, -4.0], "wrap": ["crumble", 1.5, -8.0], "flakes": ["shimmer", 1.2, -10.0], "taste": ["sip", 1.0, -4.0], "munch": ["crunch", 1.2, -8.0], "gong": ["bell", 1.5, -2.0], "pop": ["click", 1.3, -18.0]}.get(n, ["click", 1.0, 0.0])
 	if G.sfx == null: return
-	if G.sfx.bank.has(n): G.sfx.play(n, at, db, pitch)
+	if G.sfx.bank.has(n): G.sfx.play(n, at, db + OWN.get(n, -4.0), pitch)
 	else: G.sfx.play(q[0], at, db + q[2], pitch * q[1] * randf_range(0.95, 1.05))
 func put(key: String, make: Callable, mat: Material = null, s := Foods.S) -> MeshInstance3D:
 	var n := Foods.put(key, make, s, mat); add_child(n); return n
