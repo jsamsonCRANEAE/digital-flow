@@ -22,6 +22,7 @@ var H := PackedFloat32Array(); var peak: Peak
 var nz := FastNoiseLite.new()
 var circles: Array = []          # {x,z,r,h,kind,ref}
 var boxes: Array = []            # {x,z,hx,hz,c,s,h,kind,ref}
+var roofs: Array = []            # what you can walk under, but nobody can fly through: boxes again
 var dyn: Array = []              # moving or breakable colliders, same shapes as circles
 var _grid := {}
 var tod := 0.19                  # time of day, 0..1

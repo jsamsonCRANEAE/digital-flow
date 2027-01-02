@@ -1,6 +1,6 @@
 extends RefCounted
 ## A second place in the same world: place.gd, places.gd, the third light grid.
-## groups: pl_stand,pl_walk pl_four,pl_again pl_night,pl_save pl_along,pl_fight
+## groups: pl_stand,pl_walk pl_four,pl_again pl_night,pl_save pl_along,pl_fight pl_roof
 var T: Node
 
 ## An empty test place: a square of 40 m, two steps up, a wall, a post, and the sea all round.
@@ -58,3 +58,12 @@ func t_pl_bake() -> void:
 func t_pl_store() -> void: var id := OS.get_environment("PLACE"); var f := FileAccess.open_compressed("res://baked/%s_grid.dat" % id, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD); f.store_buffer(FileAccess.get_file_as_bytes(T.out.path_join("place.raw"))); f.close(); T.ok(true, "its light is stored")
 func s_pl_look() -> void: await start(); await build(); G.world.set_time(0.22); var p := G.player; await over(p, Vector3(-1.0, 0, -3.0)); p.cam_yaw = PI + 0.5; await T.sim(1.0); await T.frames(6)
 func s_pl_split() -> void: await start(2); await build(); G.world.set_time(0.66); await over(G.players[1], Vector3(1.0, 0, -4.0)); G.players[1].cam_yaw = PI - 0.4; G.players[0].position = G.world.at(3.0, 12.0); await T.sim(1.0); await T.frames(6)
+func t_pl_roof() -> void: # over the roof of the lift's station, not through it, from every side
+	T.fresh(); T.play(); var d := G.dragon; d.restore({"met": true, "title": "Ember", "offered": true, "rides": 5}); var p := G.player; var c := G.lift.foot.origin; var box: AABB = (G.world.standing.filter(func(s: Array) -> bool: return Vector2((s[1] as AABB).get_center().x - c.x, (s[1] as AABB).get_center().z - c.z).length() < 2.0)[0][1] as AABB).grow(-1.0); var bad := 0; var over := 0
+	for i in 12: # towards it, level with the roof
+		var a := i * TAU / 12.0; d.position = G.world.at(c.x, c.z) + Vector3(sin(a) * 14.0, 0, cos(a) * 14.0); d.mount(p); d.position.y = c.y + 5.0; d.air = true; d.yaw = a; d.sp = 7.0; d.vy = 0.0; p.cam_yaw = a; Input.action_press("up")
+		for k in 200:
+			await T.sim(1.0 / 60.0); var q := d.position + Vector3(0, 0.75, 0); if box.grow(-0.25).has_point(q) and q.y > c.y + 4.9: bad += 1
+			if Vector2(d.position.x - c.x, d.position.z - c.z).length() < 2.0 and d.position.y > box.end.y: over += 1
+		Input.action_release("up")
+	T.ok(bad == 0 and over > 0, "twelve times at the station roof: %d moments inside it, %d above it" % [bad, over]); G.main._drop(p); d.restore({}); T.tidy(); T.play()
