@@ -38,3 +38,14 @@ func s_thaw() -> void: # the same places, in any season: --season=spring --tag=x
 	var t0 := Time.get_ticks_usec(); G.season.restore(s); print("    drawn in %.0f ms" % ((Time.get_ticks_usec() - t0) / 1000.0)); G.season.place.get_image().save_png(T.out.path_join("place.png"))
 	await T.wait(0.5)
 	for n in _list("green,pond,foot,roof,close,lane,bighill,dusk,night"): await _shot(n, "%s_%s" % [tag, n])
+func s_fseasoncost() -> void: # what a picture costs in winter and in spring, the same views by turns (`f`: no picture, only numbers). Here a processor draws it
+	_still(); await T.wait(0.5); var tiers := {"Light": Vector4(0, 0, 0, 0), "Medium": Vector4(2, 1, 0, 0), "High": Vector4(4, 2, 1, 0)}; T._cap(false)
+	G.season.set_(1); G.season.set_(0)
+	for q: String in tiers:
+		G.rays.set_tier(tiers[q]); G.world.shadow_everything(G.rays.tier.y < 0.5); var sum := [0.0, 0.0]
+		for v: String in _list("green,close,pond,foot,lane,air"):
+			var best := [INF, INF]
+			for k in 6:
+				G.season.set_(k % 2); _view(v); await T.frames(2); var t0 := Time.get_ticks_usec(); await T.frames(2); best[k % 2] = minf(best[k % 2], (Time.get_ticks_usec() - t0) / 2000.0)
+			sum[0] += best[0]; sum[1] += best[1]; print("    %s %s: winter %.0f ms, spring %.0f ms (%+.0f %%)" % [q, v, best[0], best[1], (best[1] / best[0] - 1.0) * 100.0])
+		print("    %s, all: %+.1f %%" % [q, (sum[1] / sum[0] - 1.0) * 100.0])

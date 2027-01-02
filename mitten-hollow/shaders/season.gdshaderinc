@@ -22,3 +22,13 @@ float season_new(vec2 p) {
 // How much of this place lies under snow. Which part of it, season_patch says: there is snow wherever that is lower.
 float season_cover(vec2 p, vec4 place, float k) { float hill = season_hill(p); return mix(season_white(g_season.x, place.g, hill), season_white(g_season.y, place.g, hill), k); }
 float season_patch(vec2 p) { return smoothstep(0.2, 0.8, textureLod(g_noise, p * PATCH, 0.0).r); }
+// What stands about loses its snow sooner than the ground does: a last bit of it here and there in spring, and none after that. Only on the hill it stays.
+float season_thing(float s, float hill) { return s < 0.5 ? 1.0 : max(hill, s < 1.5 ? 0.14 : 0.0); }
+float season_things(vec2 p) { float hill = season_hill(p); return mix(season_thing(g_season.x, hill), season_thing(g_season.y, hill), season_new(p)); }
+// A rougher answer without any pictures, for light that has bounced: how white is it about there?
+float season_far(vec2 p) {
+	float hill = season_hill(p); float rim = 0.30 + 0.64 * smoothstep(53.0, 82.0, distance(p, vec2(0.0, -6.0)));
+	return mix(season_white(g_season.x, rim, hill), season_white(g_season.y, rim, hill), season_new(p));
+}
+// How much of a spring, a summer and an autumn it is at p.
+vec3 season_parts(vec2 p) { float k = season_new(p); vec3 w = vec3(1.0, 2.0, 3.0); return mix(step(abs(w - g_season.x), vec3(0.5)), step(abs(w - g_season.y), vec3(0.5)), k); }

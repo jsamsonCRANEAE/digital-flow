@@ -71,6 +71,51 @@ func _tell() -> void:
 	if not idle() and _map.is_empty(): _draw()
 	Rays.put("g_season", Vector4(was, now, reach, 1.0)); Rays.put("g_turn", Vector4(door.x, 0.0, door.y, 0.0))
 
+# ---------------------------------------------------------------- light and colours
+## The sky of each season, in the same rows as World.KEYS: hour, top, middle, low, light, its strength, what comes from everywhere, its strength, haze, night.
+const KEYS := {
+	SPRING: [[0.00, "4a9be6", "a4d8f4", "fff1cc", "ffe0b2", 0.84, "9cc4e2", 0.50, "e0ecdf", 0.0], [0.22, "58a2e6", "f2d6c6", "ffdba2", "ffc888", 0.82, "94b6dc", 0.50, "ecdcca", 0.05], [0.36, "4458a8", "c48eb0", "ffac7c", "ff9c70", 0.52, "7c8ed0", 0.52, "b898b0", 0.45], [0.44, "24346e", "66609e", "d2889c", "c896c0", 0.05, "6272bc", 0.52, "76749e", 0.8],
+		[0.52, "0c1e48", "264482", "4e6aa0", "aac4ff", 0.36, "4c6ac0", 0.50, "365280", 1.0], [0.78, "0e224e", "2a4c8c", "5674a6", "aac4ff", 0.36, "4c6ac0", 0.50, "3a5888", 1.0], [0.86, "3e5e9e", "b6a6bc", "ffc6a2", "ffd0a4", 0.05, "7c94cc", 0.52, "b4a8b8", 0.55], [0.94, "56a0e6", "cee2ee", "ffeecc", "ffe6ba", 0.76, "9ac2e2", 0.52, "e2e8de", 0.05], [1.00, "4a9be6", "a4d8f4", "fff1cc", "ffe0b2", 0.84, "9cc4e2", 0.50, "e0ecdf", 0.0]],
+	AUTUMN: [[0.00, "4f8fd2", "c2d2e2", "ffe0a8", "ffc988", 0.82, "a4aed6", 0.50, "e8dcc8", 0.0], [0.22, "5f8ed6", "f0c8b0", "ffc07a", "ffae62", 0.80, "9a9ed0", 0.50, "e8c4a6", 0.05], [0.36, "40489a", "b87898", "ff9058", "ff8450", 0.52, "7c7ec4", 0.52, "b08898", 0.45], [0.44, "242c64", "5e5490", "cc7880", "c08ab0", 0.05, "626cb4", 0.52, "706690", 0.8],
+		[0.52, "0c1a46", "263a7c", "4c5c9a", "a6bcfa", 0.36, "4a60ba", 0.50, "34467a", 1.0], [0.78, "0e1c4c", "284088", "5468a0", "a6bcfa", 0.36, "4a60ba", 0.50, "384c84", 1.0], [0.86, "3e5694", "b096b0", "f6b690", "ffc090", 0.05, "7a88c4", 0.52, "b09cae", 0.55], [0.94, "5694d6", "d6d8de", "ffdcac", "ffd498", 0.74, "a0b0d6", 0.52, "e6dcce", 0.05], [1.00, "4f8fd2", "c2d2e2", "ffe0a8", "ffc988", 0.82, "a4aed6", 0.50, "e8dcc8", 0.0]]}
+const HIGHER := [0.0, 15.0, 27.0, 4.0]            # by so many degrees the sun climbs higher at noon than it does in winter
+## How far the whole sky has turned with the season on its way out there: nobody can have half a sky.
+func sky_turn() -> float: return smoothstep(0.0, 70.0, reach) if turning() else 1.0
+func higher() -> float: return lerpf(HIGHER[was], HIGHER[now], sky_turn())
+static func _key(s: int, c: Color, row: int, k: float, i: int) -> Color:
+	if s == WINTER: return c
+	var t: Array = KEYS.get(s, KEYS[SPRING]); return Color(t[row][i] as String).lerp(Color(t[row + 1][i] as String), k)
+## Column i of the sky, `k` of the way from that row to the next one; `c` is what it is in winter.
+func tone(c: Color, row: int, k: float, i: int) -> Color:
+	if idle(): return c
+	return _key(was, c, row, k, i).lerp(_key(now, c, row, k, i), sky_turn())
+
+## The colours of the light grid once more for every season: what was baked white becomes what lies under it. Nothing new has to be baked for that.
+static func rows(one: Image) -> Image:
+	var o := Image.create(256, 4, false, Image.FORMAT_RGBAF); var turf := [Color.WHITE, Color(0.190, 0.300, 0.072), Color(0.125, 0.285, 0.056), Color(0.330, 0.255, 0.075)]; var pine := Color(0.105, 0.225, 0.120)
+	for i in 256:
+		var c := one.get_pixel(i, 0); o.set_pixel(i, 0, c)
+		for s in range(1, 4):
+			var d := c; var pale := clampf((c.g - 0.26) / 0.55, 0.0, 1.0)
+			if i == 1: d = turf[s]
+			elif i > 2 and c.a < 0.2 and c.b >= c.g * 0.97 and c.g >= c.r * 0.97 and pale > 0.0: d = c.lerp(pine if c.g < 0.74 else turf[s], minf(1.0, 0.45 + pale)); d.a = c.a      # boughs with snow on them, all in one colour
+			o.set_pixel(i, s, d)
+	return o
+
+## What the things of the village are wrapped in: as in winter while there is snow, and after that whatever was under it.
+## [how: see `thaws` in soft.gdshaderinc, the colour under the snow, what that is made of, a chimney: x, z, half as wide, from how high up; below that height it is a window box]
+const COATS := {"cabin0": [1, "ffffff", 4, Vector4(1.5, -0.7, 0.55, 5.1), 1.9], "cabin1": [1, "ffffff", 4, Vector4(1.7, -0.7, 0.55, 5.1), 1.9], "cabin2": [1, "ffffff", 4, Vector4(1.45, -0.7, 0.55, 5.1), 1.9], "cabin3": [1, "ffffff", 4, Vector4(1.4, -0.7, 0.55, 5.1), 1.9],
+	"hut": [1], "liftfoot": [1], "stable": [3], "shop_flowers": [1, "ffffff", 4, Vector4(0, 0, -1, 99), 9.0], "shop_books": [2, "8a4f3a", 10], "lamp": [2, "3c4256", 8], "mailbox": [2, "d9534a", 9], "banners": [0], "shop": [1, "ffffff", 4, Vector4(-1.2, -0.7, 0.42, 4.36), -9.0]}
+var _coats := {}
+func coat(key: String) -> Material:
+	if key.begins_with("home_"): return G.soft_mat      # indoors there is none
+	var k := key if COATS.has(key) else ("shop" if key.begins_with("shop_") else ""); if _coats.has(k): return _coats[k]
+	var q: Array = COATS.get(k, [2, "7a5138", 1]); if q[0] == 0: _coats[k] = G.soft_mat; return G.soft_mat
+	var m: ShaderMaterial = G.soft_mat.duplicate(); m.set_shader_parameter("thaws", q[0]); _coats[k] = m
+	if q.size() > 1: m.set_shader_parameter("under", Color(q[1] as String)); m.set_shader_parameter("under_is", q[2])
+	if q.size() > 3: m.set_shader_parameter("pot", q[3]); m.set_shader_parameter("sill", q[4])
+	return m
+
 func dump() -> String: return NAMES[now]
 ## A save from before there were seasons does not say: winter, as it was.
 func restore(s: String) -> void: set_(maxi(0, NAMES.find(s)))
@@ -78,7 +123,7 @@ func restore(s: String) -> void: set_(maxi(0, NAMES.find(s)))
 # ---------------------------------------------------------------- the lie of the land
 ## The ways people take all winter. They are trodden into the snow (Main._paths), and when it goes, they are the first to be bare.
 const WAYS := [[Vector2(3, 3), Vector2(9, 1), Vector2(19, 0)], [Vector2(-3, 1), Vector2(-12, 2), Vector2(-20.5, 2)], [Vector2(0.5, 3.5), Vector2(0.8, 9), Vector2(1.2, 14.4)], [Vector2(-3, -2), Vector2(-5.6, -4)], [Vector2(1, -4), Vector2(3, -11), Vector2(5, -15)],
-	[Vector2(-4, 2.5), Vector2(-11, 7), Vector2(-14.0, 8.2)], [Vector2(4, 3.5), Vector2(12, 9.6), Vector2(14.4, 11.4)], [Vector2(-7, -8), Vector2(-13.5, -11.5)], [Vector2(4.2, 8.0), Vector2(7.0, 15.5), Vector2(7.4, 22.5), Vector2(13.0, 30.5), Vector2(20.0, 36.0)], [Vector2(13, -2.5), Vector2(25, -17), Vector2(34, -36), Vector2(37, -44)], [Vector2(0.9, 23), Vector2(0, 31), Vector2(1.5, 41)]]
+	[Vector2(-4, 2.5), Vector2(-11, 7), Vector2(-14.0, 8.2)], [Vector2(4, 3.5), Vector2(12, 9.6), Vector2(14.4, 11.4)], [Vector2(-7, -8), Vector2(-13.5, -11.5)], [Vector2(4.2, 8.0), Vector2(7.0, 15.5), Vector2(7.4, 22.5), Vector2(13.0, 30.5), Vector2(20.0, 36.0), Vector2(27.0, 35.0), Vector2(34.0, 34.2), Vector2(39.0, 37.4), Vector2(47.0, 36.0)], [Vector2(13, -2.5), Vector2(25, -17), Vector2(34, -36), Vector2(37, -44)], [Vector2(0.9, 23), Vector2(0, 31), Vector2(1.5, 41)]]
 const PUDDLES := [[Vector2(10.4, 2.6), 1.15], [Vector2(-9.4, 1.0), 0.95], [Vector2(1.9, 10.2), 1.0], [Vector2(6.3, 14.2), 0.85], [Vector2(3.6, -8.6), 0.9], [Vector2(22.0, -12.6), 1.3], [Vector2(-16.8, 3.2), 1.2], [Vector2(8.6, 25.2), 1.0], [Vector2(0.6, 33.5), 1.1], [Vector2(-10.6, -9.2), 0.85], [Vector2(31.2, -28.0), 1.2]]
 var _f := PackedFloat32Array()
 

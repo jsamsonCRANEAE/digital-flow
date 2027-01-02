@@ -292,7 +292,7 @@ func _mailbox() -> void:
 	var p := home * Vector3(1.95, 0, 4.4); var m := MK.new(); var red := Color("d9534a")
 	m.of(MK.WOOD).cyl(Vector3(0, 0, 0), Vector3(0, 0.82, 0), 0.05, 0.045, World.LOG, 8); m.of(MK.GLAZE).box(Transform3D(Basis(), Vector3(0, 0.94, 0)), Vector3(0.15, 0.12, 0.23), 0.05, red); m.cyl(Vector3(0, 1.0, -0.22), Vector3(0, 1.0, 0.22), 0.15, 0.15, red, 14)
 	m.box(Transform3D(Basis(), Vector3(0, 1.17, 0)), Vector3(0.15, 0.05, 0.22), 0.05, G.SNOW); m.box(Transform3D(Basis(), Vector3(0, 0.96, 0.235)), Vector3(0.09, 0.07, 0.012), 0.01, Color("fff3df"))
-	var n3 := m.cubes(0.04, G.soft_mat); n3.transform = Transform3D(home.basis, G.world.at(p.x, p.z)); add_child(n3); G.world.circle(p.x, p.z, 0.16, 1.2)
+	var n3 := m.cubes(0.04, G.season.coat("mailbox")); n3.transform = Transform3D(home.basis, G.world.at(p.x, p.z)); add_child(n3); G.world.circle(p.x, p.z, 0.16, 1.2)
 	flag = Node3D.new(); flag.position = Vector3(0.18, 1.0, -0.10); n3.add_child(flag); var f := MK.new().of(MK.BRASS); f.box(Transform3D(Basis(), Vector3(0, 0.15, 0)), Vector3(0.018, 0.16, 0.022), 0.01, Color("f0c050")); f.box(Transform3D(Basis(), Vector3(0, 0.27, 0.07)), Vector3(0.018, 0.06, 0.08), 0.01, Color("f0c050")); flag.add_child(f.cubes(0.03, G.soft_mat))
 	flag.rotation.x = 1.5
 

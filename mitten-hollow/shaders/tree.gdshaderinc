@@ -1,5 +1,6 @@
 // Shared by the pines you can shake (tree) and by everything planted in bulk (plant).
 #include "res://shaders/matter.gdshaderinc"
+#include "res://shaders/meadow.gdshaderinc"
 // snow left, shake, phase, tint
 #ifdef PER_TREE
 instance uniform vec4 inst = vec4(1.0, 0.0, 0.0, 0.5);
@@ -12,10 +13,17 @@ varying vec3 wp0;
 varying vec3 wn0;
 varying float sunny;
 varying float cast;
+varying flat float laden;        // how much snow this one carries today: all it can hold in winter, a little of it in a thaw
+varying flat vec3 green;         // how much of a spring, a summer and an autumn it is where it stands
 varying vec3 stem;               // from the trunk outwards: the round shape the needles stand for
 void vertex() {
 	wp0 = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn0 = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
 	stem = wp0 - MODEL_MATRIX[3].xyz; stem.y = 0.35 * length(stem.xz) + 0.02;
+	laden = 1.0; green = vec3(0.0);
+	if (!season_idle()) {
+		vec2 o = MODEL_MATRIX[3].xz; float dice = hash3(vec3(floor(o * 4.0), 5.0)); float hill = season_hill(o); float stays = clamp(season_place(o).g * 0.9 + (dice - 0.62) * 0.55, 0.0, 1.0);
+		laden = mix(season_white(g_season.x, stays, hill), season_white(g_season.y, stays, hill), season_new(o)); green = season_parts(o) * (1.0 - hill);
+	}
 	if (springy > 0.5) { // small plants lean out of the way of boots, paws and rolling snowballs
 		vec3 push = vec3(sin(TIME * 1.3 + MODEL_MATRIX[3].x), 0.0, cos(TIME * 1.1 + MODEL_MATRIX[3].z)) * VERTEX.y * VERTEX.y * 0.05;
 		for (int i = 0; i < 16; i++) {
@@ -30,6 +38,18 @@ void vertex() {
 		VERTEX.z += cos(TIME * 0.7 + ph * 1.7) * bend;
 	}
 }
+// Out of its winter coat: light green tips on the pines, green grass and reeds, blossom where the berries were.
+vec3 dressed(vec3 col, vec3 raw, float h, float h2, vec3 cell) {
+	float much = green.x + green.y + green.z;
+	if (raw.r > 0.55 && raw.g > 0.42 && raw.b < 0.52) { // straw
+		vec3 new_ = green.x * mix(DEEP_[1], LUSH[1], h) + green.y * mix(DEEP_[2], LUSH[2], h) + green.z * mix(DRY[3], LUSH[3], h); return mix(col, new_ * (0.9 + 0.5 * h2), much * (hash3(vec3(cell.xz, 3.0)) < 0.2 ? 0.15 : 0.9)); }
+	if (raw.r > 0.70 && raw.g < 0.30) { return mix(col, mix(vec3(0.90, 0.48, 0.64), vec3(0.94, 0.84, 0.88), step(0.5, h)), green.x * (springy > 0.5 ? 1.0 : 0.0)); }      // berries
+	if (raw.g > raw.r && raw.g > raw.b) {
+		float tip = step(0.62, h2); col = mix(col, col * mix(vec3(1.12, 1.12, 0.80), vec3(0.0), tip) + vec3(0.165, 0.275, 0.050) * tip * (0.8 + 0.5 * h), green.x);
+		col = mix(col, col * vec3(1.02, 1.06, 0.84), green.y); col = mix(col, col * vec3(1.14, 0.98, 0.74), green.z);
+	}
+	return col;
+}
 void fragment() {
 #ifdef VEIL
 	vec4 me = FOCUS(CAMERA_VISIBLE_LAYERS); if (PROJECTION_MATRIX[3][3] < 0.5 && rt_veil(VERTEX, (VIEW_MATRIX * vec4(me.xyz, 1.0)).xyz, me.w) <= grain(ivec2(FRAGCOORD.xy / 3.0))) { discard; }
@@ -39,7 +59,8 @@ void fragment() {
 	vec3 sp = face_snap(wp0, N, ts); vec3 cell = floor(sp / s - N * 0.5 + 0.01);
 	float h = hash3(cell); float h2 = hash3(floor(cell / 3.0) + 3.0) * 0.6 + hash3(cell + 3.0) * 0.4; float b = grain(face_px(sp, N, ts));
 	vec3 col = pow(COLOR.rgb, vec3(1.72)) * mix(vec3(0.82, 0.95, 1.05), vec3(1.15, 1.08, 0.85), inst.w) * (0.88 + 0.26 * floor(h * 4.0) / 3.0);
-	float want = UV2.y > 0.05 ? (N.y > 0.5 ? 0.92 : 0.36) * inst.x * UV2.y : 0.0;
+	if (green.x + green.y + green.z > 0.0) { col = dressed(col, COLOR.rgb, h, h2, cell); }
+	float want = UV2.y > 0.05 ? (N.y > 0.5 ? 0.92 : 0.36) * inst.x * UV2.y * laden : 0.0;
 	float far = smoothstep(14.0, 40.0, dist);                    // average the speckle out before it can shimmer
 	float sn = mix(step(h2, want), smoothstep(0.15, 0.85, want), far); h = mix(h, 0.5, far);
 	int W = words_at(SCREEN_UV.x); cast = 0.0; sunny = 0.0;

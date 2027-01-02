@@ -102,8 +102,14 @@ float rt_sun(vec3 p, vec3 n, float b) {
 	}
 	return v / float(cnt);
 }
+// What colour something in the grid is today. Row 0 is how it was baked, in winter; the others know what comes out from under the snow.
+vec4 rt_pal(int id, vec3 p) {
+	vec4 m = texelFetch(g_pal, ivec2(id, 0), 0); if (season_idle()) { return m; }
+	float k = season_new(p.xz); vec4 a = texelFetch(g_pal, ivec2(id, int(g_season.x + 0.5)), 0); if (k > 0.0) { a = mix(a, texelFetch(g_pal, ivec2(id, int(g_season.y + 0.5)), 0), k); }
+	return mix(a, m, season_far(p.xz));
+}
 vec3 rt_hit_light(vec3 hp, vec3 hn, int id, float b) {
-	vec4 m = texelFetch(g_pal, ivec2(id, 0), 0);
+	vec4 m = rt_pal(id, hp);
 	float s = max(dot(hn, g_sun_dir), 0.0);
 	if (s > 0.0 && g_rt.z > 0.5) { s *= rt_blocked(hp + hn * 0.06, g_sun_dir, 40.0, 28) ? 0.0 : 1.0; }
 	else { s *= 0.6; }

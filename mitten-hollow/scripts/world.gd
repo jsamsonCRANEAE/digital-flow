@@ -312,7 +312,7 @@ static func _round(v: PackedVector3Array) -> int:
 ## Register a static model. `rt` puts it in the ray grid; thin things use the sun's shadow map instead.
 func part(key: String, mk: MK, xf := Transform3D(), s := 0.0625, rt := true, mat: Material = null) -> MeshInstance3D:
 	parts.append({"key": key, "mk": mk, "xf": xf, "s": s, "rt": rt})
-	var mi := MeshInstance3D.new(); mi.mesh = _cubes(key, mk, s, mat if mat else G.soft_mat); mi.transform = xf
+	var mi := MeshInstance3D.new(); mi.mesh = _cubes(key, mk, s, mat if mat else G.season.coat(key)); mi.transform = xf
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if rt else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	mi.layers = 1 if rt else 3
 	if rt: chunky.append(mi)
@@ -795,10 +795,10 @@ const KEYS := [
 func set_time(t: float) -> void:
 	tod = fposmod(t, 1.0); var now := tod if stage < 0.0 else stage
 	var a: Array = KEYS[0]; var b: Array = KEYS[1]
-	for i in KEYS.size() - 1:
-		if now >= KEYS[i][0] and now <= KEYS[i + 1][0]: a = KEYS[i]; b = KEYS[i + 1]; break
+	var row := 0; for i in KEYS.size() - 1:
+		if now >= KEYS[i][0] and now <= KEYS[i + 1][0]: a = KEYS[i]; b = KEYS[i + 1]; row = i; break
 	var k: float = smoothstep(0.0, 1.0, (now - a[0]) / (b[0] - a[0]))
-	var mixc := func(i: int) -> Color: return Color(a[i]).lerp(Color(b[i]), k)
+	var mixc := func(i: int) -> Color: return G.season.tone(Color(a[i]).lerp(Color(b[i]), k), row, k, i)
 	night = lerpf(a[9], b[9], k); var dull: float = air.cloud * (1.0 - night)      # whatever the day was like, the nights are clear
 	var top: Color = mixc.call(1); var mid: Color = mixc.call(2); var low: Color = mixc.call(3); var lc: Color = mixc.call(4); var amb: Color = mixc.call(6); var fog: Color = mixc.call(8)
 	var blue: float = air.get("blue", 0.0) * (1.0 - night); if blue > 0.0: low = low.lerp(mid, blue); mid = mid.lerp(top, blue * 0.8); fog = fog.lerp(mid, blue * 0.7); lc = lc.lerp(Color(1.0, 0.95, 0.88), blue * 0.6)
@@ -810,7 +810,7 @@ func set_time(t: float) -> void:
 	if moon: el = lerpf(26, 40, sin((now - 0.44) / 0.42 * PI)); az = lerpf(-60, 30, (now - 0.44) / 0.42)
 	else:
 		var dt := now + 0.14 if now <= 0.44 else now - 0.86
-		el = lerpf(12, 31, sin(clampf(dt / 0.58, 0, 1) * PI)); az = lerpf(40, -62, dt / 0.58)
+		el = lerpf(12, 31.0 + G.season.higher(), sin(clampf(dt / 0.58, 0, 1) * PI)); az = lerpf(40, -62, dt / 0.58)
 	sun.rotation_degrees = Vector3(-el, az + 160.0, 0)
 	var dir := sun.basis.z
 	sun.light_color = lc; sun.light_energy = lerpf(a[5], b[5], k) * lerpf(2.6, 1.7, night) * (1.0 - 0.62 * dull)
