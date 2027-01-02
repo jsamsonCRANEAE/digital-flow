@@ -134,14 +134,14 @@ func faces(but: Player) -> Array:
 	return o
 
 # ---------------------------------------------------------------- true things
-const FACTS := {
-	"seal": ["A seal on land holds up its head and its tail. It likes to keep them dry.", "Seals can sleep upright in the water, with only the nose out. That is called bottling.", "This kind of seal has no ears you can see. Only a little hole on each side, and it hears very well."],
-	"otter": ["Sea otters hold paws so that they don't drift apart while they sleep.", "An otter has a pocket of loose skin under each arm. It keeps its stone in there.", "No other animal has fur as thick as a sea otter's. That is why it needs no blubber."],
-	"puffin": ["A puffin can carry ten little fish at once, crosswise in its beak.", "In winter a puffin's beak loses its bright colours. They come back in spring.", "To stay up in the air, a puffin beats its wings several times a second."],
-	"gull": ["Gulls can drink sea water. The salt runs out again through little holes in the beak.", "Gulls dance on the grass. The worms think it is raining and come up."],
-	"crab": ["A crab goes sideways because that is how its knees bend.", "A crab that has grown too large for its shell climbs out of it, and the next one is bigger."],
-	"dolphin": ["Every dolphin has a whistle of its own. The others use it like a name.", "A dolphin sleeps with one half of its brain at a time, so that it never forgets to breathe."],
-	"whale": ["The cloud over a whale is its breath. You can see it from miles away.", "Every humpback has its own pattern under its tail. That is how people tell them apart."]}
+const FACTS := { # each of them looked up: docs/animals.md
+	"seal": ["A seal on land often holds up its head and its tail, like a banana. People still argue whether that warms it or cools it.", "Seals can sleep upright in the water, with only the nose out. That is called bottling.", "This kind of seal has no ear flaps, so you can't see its ears."],
+	"otter": ["Sea otters are sometimes seen holding paws while they rest. Perhaps so as not to drift apart. Nobody has asked them yet.", "An otter has a pocket of loose skin under each arm, for food, and for its favourite stone.", "Sea otters have no blubber. What keeps them warm is fur, the thickest there is."],
+	"puffin": ["A puffin comes home with about ten little fish at once, crosswise in its beak. One in Britain had more than sixty.", "In winter a puffin's beak fades and even gets a little smaller. The bright colours come back for spring.", "A puffin can beat its wings four hundred times a minute."],
+	"gull": ["Gulls can drink sea water. The salt runs out again through the nose, and they shake off the drops.", "Gulls drum on the grass with their feet, and worms come up. Perhaps the worms think it is raining."],
+	"crab": ["Most crabs go sideways because that is how their knees bend.", "A crab's shell can't grow. When it gets too tight, the crab climbs out backwards, soft, and the new one stretches before it hardens."],
+	"dolphin": ["Every bottlenose dolphin has a whistle of its own. Close friends sometimes copy it, a little as if they were calling a name.", "A dolphin sleeps with one half of its brain at a time. The other half sees to the breathing."],
+	"whale": ["The cloud over a humpback is its breath. It stands three to five metres high.", "Every humpback has its own pattern under its tail. That is how people tell them apart."]}
 ## Somebody has stroked one. Now and then there is something to say about it that is true: one thing at a time, and nothing twice until all has been said.
 func told(a: Animal, p: Player) -> void:
 	var n := int(known.get(a.kind, 0)); var l: Array = FACTS.get(a.kind, []); if l.is_empty() or _told.get(a.kind, -99999) > Time.get_ticks_msec() - 90000: return
