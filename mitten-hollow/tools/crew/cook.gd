@@ -87,12 +87,13 @@ func s_ck_table() -> void: # the long table, when everybody has a plate
 	await start(); G.main.photo = true; G.world.set_time(0.64); G.cfg.time = 3; for id: String in ["soup", "grate", "ashes", "crumble"]: G.cook.dishes.append({"id": id, "by": ["You"], "day": 1, "at": "fire", "how": {"brown": 0.5}, "fish": {"kind": "trout"}})
 	G.player.mode = "free"; G.player.position = G.world.at(1.0, -2.5); G.feast.ring(G.player, true); await T.sim(1.0); for g: Feast.Guest in G.feast.guests: G.feast._sit(g); G.feast._pass_on()
 	G.feast._join(G.player, 15); await T.sim(7.5); var w := Feast.WEST; _cam(Vector3(w.x - 3.3, 2.35, w.z + 3.3), Vector3(w.x + 0.15, 0.85, w.z - 0.1)); await T.frames(3)
-## A strip of pictures, one for each step. CK=soup:home:1 (which, where, how many of you)
+## A strip of pictures, one for each step. CK=soup:home:1 (which, where, how many of you, and if you like: only this kind of step)
 func s_ck_steps() -> void:
 	var q := OS.get_environment("CK").split(":"); var id := q[0]; var at := q[1]; var n := int(q[2]) if q.size() > 2 else 1; await start(n); G.main.drive = false; G.world.set_time(0.19 if at == "home" else 0.64); G.cfg.time = 0 if at == "home" else 3; to(at, id); var j: Cook.Job = G.cook.jobs[at]; var shot := {}; var t := 0.0
 	while G.cook.jobs.has(at) and t < 260.0:
 		await robot(0.25); t += 0.25; var h: Cook.Hand = G.cook.of.get(G.players[0]); if h == null or h.act == null or not h.there or h.eye.distance_to(G.players[0].cam.global_position) > 0.25: continue
 		var a := h.act; var late: bool = a.verb in ["fry", "grill", "roast", "bake", "plank", "smoke", "toast", "simmer"]; var key := "%02d_%s_%s" % [a.i, a.verb, a.what if a.what is String else a.names[mini(int(a.hit) / (3 if a.verb == "rub" else 1), a.names.size() - 1)]]
+		if q.size() > 3 and a.verb != q[3]: continue
 		if shot.has(a.i) or (a.t < 9.0 and not a.st.get("soft", false) and not a.st.has("said") if late else a.hit < a.want * 0.45): continue
 		shot[a.i] = true; T._cap(false); await T.frames(2 + int(n > 1)); await T.snap("st_%s_%s" % [id, key]); T._cap(true)
 
@@ -120,3 +121,7 @@ func t_ck_four() -> void: # four at one pot
 	for p in G.players: p.position = (G.feast.tables.fire.plates[p.seat] as Node3D).global_position + Vector3(0, 0, 0.5); G.feast.sit_to(p, G.feast._free_plate(p))
 	T.ok(G.feast.eaters.size() == 3, "three plates on three knees"); await T.sim(26.0); T.ok(G.cook.book.mushroom["for"].size() == 3, "eaten: %s" % [G.cook.book.mushroom["for"]]); for p in G.players: p.stand_up()
 	G.feast.tables.fire.t = 80.0; await T.sim(12.0); T.ok(not G.feast.tables.has("fire") and G.players.all(func(p: Player) -> bool: return p.grips.is_empty()), "the plates are washed up"); j = null; await end()
+## Not a check: which models are not in baked/hollow.dat yet (they are made when the game starts), and which of those belong into the light grid.
+func t_ck_unbaked() -> void:
+	var f := FileAccess.open_compressed("res://baked/hollow.dat", FileAccess.READ, FileAccess.COMPRESSION_ZSTD); var b: Dictionary = f.get_var(); var new := []; var all := {}; for p: Dictionary in G.world.parts: all[p.key] = true; if not b.has(p.key): new.append("%s%s" % [p.key, " (and in the light grid)" if p.rt else ""])
+	T.ok(true, "not baked: %s" % [new]); T.ok(true, "baked, and not used any more: %s" % [b.keys().filter(func(k: Variant) -> bool: return not all.has(k) and not str(k).begins_with("ground") and not str(k).begins_with("_"))])

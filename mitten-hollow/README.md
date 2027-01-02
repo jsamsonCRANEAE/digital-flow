@@ -3,7 +3,7 @@
 A cozy snow-day game for Windows. Pack snowballs, start fights with your friends, build snowmen,
 sled down Big Hill, skate the pond, sit by the fire with cocoa, and pet Biscuit the dog,
 who follows you everywhere and digs for every snowball you throw. There is a cat, too. It does not follow anybody.
-Behind the pines is a street of thirteen little shops, in a round stable at the end of it somebody with a horn is waiting for an apple,
+Behind the pines is a street of fourteen little shops, in a round stable at the end of it somebody with a horn is waiting for an apple,
 now and then a red hat looks round a corner, and if you write to him, he comes himself, with a sleigh, four reindeer and something for everybody. Play alone, or up to four of you on one screen.
 
 The whole hollow is made of small voxels and lit by rays traced through them: sun shadows, light bouncing off
@@ -194,7 +194,7 @@ the brass bell, and the mist before sunrise.
 
 ### Lantern Lane
 
-Twelve small shops in a street behind the pines, a short walk east of the green: a bakery, hats, coats, sweets, coloured snowballs, things for the animals, sled paint, music boxes,
+Small shops in a street behind the pines, a short walk east of the green: a grocer, a bakery, hats, coats, sweets, coloured snowballs, things for the animals, sled paint, music boxes,
 toys, things for the house, a flower cart and a book cart. Every shop has a keeper, and none of them is a person.
 
 - **Pine cones are the money.** Ten lie under the pines each morning, and nearly everything you like doing in the snow is worth a few.
@@ -297,6 +297,17 @@ If a video stops for no reason, look into `tv_log.txt` in the folder of your sav
 | Sound off and on | | LT |
 | Ten seconds back / on, or the song before / after | Q for on | LB / RB |
 | Put the remote down | Esc | Menu |
+
+### Cooking, and supper
+
+**E (X)** by the campfire, or **F (Y)** at the stove in your kitchen (E is for the cocoa there), opens the cook book. Choose a dish. What is missing goes onto a list, and the grocer on Lantern Lane has all of it, also if you have no cones left.
+
+- **One button does it:** peel, cut, stir, turn. Keep it down, and it goes on by itself. With the stick you stir, lift the pan, hang the grate higher, or hold your own stick nearer to the embers. Hop steps back.
+- **Up to four of you** cook the same dish. Each gets the next thing nobody is doing, and where there is none, you help.
+- **Look at the food, not at a clock:** it dries, hisses, turns golden, then brown, then black. The button says when a fish comes apart in flakes.
+- **Nothing is lost.** Step back, go to bed or close the game: it stands there until somebody goes on.
+- **Ten dishes** are in the book from the beginning. The others come from old cards in the kitchen drawer, and from whoever brings something to supper.
+- **Ring for supper** at the iron triangle beside the fire once something is cooked. Take plates from the end of the table and give them to people. Each has something they love and some have something they never eat: listen, and the book keeps it.
 
 ### Somebody small
 
@@ -437,7 +448,7 @@ test harness, starts it, installs and uninstalls it, and only then packs. `--fro
 | `scripts/knit.gd` + `shaders/knit.gdshader` | The title: the knitted name, the mittens and their washing line |
 | `scripts/world.gd` | Terrain, village, trees, day and night, collisions |
 | `scripts/kid.gd`, `player.gd`, `npc.gd`, `dog.gd` | Characters, camera, friends and rivals |
-| `scripts/lane.gd`, `keeper.gd` | Lantern Lane: thirteen shops, the stable, and the animals behind the counters |
+| `scripts/lane.gd`, `keeper.gd` | Lantern Lane: fourteen shops, the stable, and the animals behind the counters |
 | `scripts/goods.gd`, `shelf.gd` | What the shops sell, the purse, what everything does, and the pages for it |
 | `tools/peak.py`, `scripts/peak.gd`, `peak_build.gd` | Grandfather Hill: sculpted in Python, built in the game; what stands on it |
 | `scripts/lift.gd` | The chairlift |
@@ -446,6 +457,10 @@ test harness, starts it, installs and uninstalls it, and only then packs. `--fro
 | `scripts/gear.gd` | The cameras, lenses and films: every number, and the sums. `REAL_NAMES` is here |
 | `scripts/darkroom.gd`, `glass.gd`, `shaders/glass*.glsl`, `film.glsl` | How a picture is taken: the lens, then the film |
 | `scripts/snap.gd`, `finder.gd`, `errands.gd`, `cam_page.gd`, `cam_build.gd`, `gallery.gd` | Cameras in your hands, what you see through them, how they are earned, their pages and models, and the photo wall |
+| `scripts/larder.gd`, `foods.gd`, `ware.gd` | What there is to eat and how it looks: 42 groceries, 19 kinds of fish, pots and spoons, and the little pictures on the pages |
+| `scripts/heat.gd` + `shaders/food.gdshader` | How food gets hot, dry and brown, in sums, and how it shows, cube by cube. Sources: docs/cooking.md |
+| `scripts/recipes.gd`, `cook.gd`, `craft.gd`, `cook_page.gd` | The book of 25 dishes; two kitchens with up to four cooks each; what hands do; the pages |
+| `scripts/grocer.gd`, `feast.gd` | The shop for food, and supper: who comes, what they like, what they say, and the long table |
 | `scripts/fishing.gd`, `angler.gd` | Fishing: the places, who is down there, what Otis knows; and one of you with a rod, Real or Calm |
 | `scripts/tackle.gd`, `line_sim.gd` | Every number about fishing; and the sums: a rod, a line, a fish on it |
 | `scripts/fish.gd`, `fish_build.gd`, `fish_gear.gd`, `fish_show.gd`, `fish_page.gd` | Who lives in the water; how they look, in cubes and on paper; rods, augers and the box; what you see; the fish book and the tackle page |

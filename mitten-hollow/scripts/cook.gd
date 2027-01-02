@@ -140,8 +140,10 @@ func _next(h: Hand) -> void:
 	if not j.acts.has(i): j.acts[i] = _start(j, i)
 	h.act = j.acts[i]; var place := _place(j, h.act); if place == "board": _plank(j, h.slot)
 	if place in ["pan", "pot"]: _v(j, place).lit = true
-	if place in ["pan", "grate", "pot"] and not j.acts[i].st.has("moved") and absf(j.high - (0.66 if place == "pot" else 0.84)) > 0.05: j.to_high = 0.66 if place == "pot" else 0.84      # somebody hangs the iron where it should be
+	if place in ["pan", "grate", "pot"] and not j.acts[i].st.has("moved") and absf(j.high - _hang(place)) > 0.05: j.to_high = _hang(place)      # somebody hangs the iron where it should be
 	h.F = frame(j, place, h.slot); h.to = stand(j, place, h.slot); h.ang = 0.0; h.idle = 9.0; h.did = false; h.busy = 0.0
+## How high the iron hangs for that: a pot sits low, and at the other height a fish of 2.5 cm is golden when it is done.
+static func _hang(place: String) -> float: return 0.66 if place == "pot" else 0.84
 ## Does the fire do it, more than the hands?
 static func _waits(verb: String) -> bool: return verb in ["simmer", "roast", "bake", "plank", "smoke"]
 ## Where somebody stands for that step.
@@ -641,7 +643,7 @@ func _flipped(at: Transform3D, it: Item, n: int, u := 0.0, high := 0.0) -> Trans
 	var t := _thick(it) * 0.5; return at * Transform3D(Basis(), Vector3(0, t + high * 4.0 * u * (1.0 - u), 0)) * Transform3D(Basis(Vector3.RIGHT, PI * (n + u)), Vector3.ZERO) * Transform3D(Basis(), Vector3(0, -t, 0))
 func _lay_in(j: Job, a: Act, it: Item, there: bool) -> void:
 	a.st["in"] = true; a.st.flips = 0; it.at = "pan" if a.verb == "fry" else "grate"; if it.bit == null: it.raw_()
-	if a.verb == "grill": it.bit.cm = float(Foods.FISH[Foods.kind(it.fish.get("kind", "white"))][1]) * 1.55; it.tint("bars", 0.050)
+	if a.verb == "grill": it.bit.cm = float(Foods.FISH[Foods.kind(it.fish.get("kind", "white"))][1]) * 1.3; it.bit.cm = minf(it.bit.cm, 2.6); it.tint("bars", 0.050)
 	if not there: for i in it.parts.size(): send(it.parts[i], _pan_spot(j, a, it, i), 0.22, 0.02, 0.10 * i, func() -> void: hear("sizzle", it.parts[i].global_position, 10.0, 0.75); _splash(it.parts[i].global_position, 9))
 func _splash(p: Vector3, n: int) -> void:
 	for i in n: G.fx.emit(Fx.SPARK if i % 3 == 0 else Fx.CLUMP, p + Fx.rnd(0.05), Vector3(randf_range(-0.5, 0.5), randf_range(0.5, 1.1), randf_range(-0.5, 0.5)), randf_range(0.25, 0.5), 0.010, 5.0, 0.5, 0.0, Color(1.0, 0.86, 0.5))
@@ -729,7 +731,7 @@ func _wait_place(j: Job, a: Act) -> String: return _place(j, a)
 func _wait_at(j: Job, a: Act, i: int, n: int) -> Transform3D:
 	var p := _wait_place(j, a); var F := frame(j, p, 0)
 	match p:
-		"oven": return F * Transform3D(Basis().scaled(Vector3(1.0, 1.0, 0.14)) * Basis(Vector3.RIGHT, 0.95), Vector3((i - (n - 1) * 0.5) * 0.12, 0.10, 0.004))
+		"oven": return F * Transform3D(Basis().scaled(Vector3(1.0, 1.0, 0.14)) * Basis(Vector3.RIGHT, 0.95), Vector3((i - (n - 1) * 0.5) * 0.12, 0.10, 0.062))
 		"ash": return F * Transform3D(Basis(Vector3.UP, 0.2 - 0.4 * (i % 2)), Vector3((i - (n - 1) * 0.5) * 0.15, 0.0, 0.05 * (i % 2)))
 		"plank": return F * Transform3D(Basis(Vector3.RIGHT, -0.62), Vector3(0, 0.10, 0.02)) * Transform3D(Basis(Vector3.UP, PI / 2), Vector3((i - (n - 1) * 0.5) * 0.11, 0.014, 0))
 	return F * Transform3D(Basis(Vector3.UP, 0.25), Vector3((i - (n - 1) * 0.5) * 0.12, 0.60, 0))
