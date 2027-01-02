@@ -6,7 +6,7 @@ extends Node
 const FAR := 1000.0              # from here on south, nothing belongs to the hollow
 const AT := Vector3(0, 0, 2048)
 const LATER := 60.0
-var away: Place; var maps := {}; var been := {}; var _empty := 0.0; var _env: Environment; var _seen := {}; var _share := 0.0
+var away: Place; var maps := {"harbour": Harbour}; var been := {}; var _empty := 0.0; var _env: Environment; var _seen := {}; var _share := 0.0
 
 func _ready() -> void: process_mode = Node.PROCESS_MODE_PAUSABLE
 static func out(z: float) -> bool: return z > FAR
