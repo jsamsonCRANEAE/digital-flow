@@ -213,16 +213,18 @@ func under_way(m: float, back := false) -> void:
 	for i in int(L.lasts() * 20.0): var d := absf(L.where(i * 0.05).x - goal); if d < best: best = d; L.t = i * 0.05
 func s_tr_day() -> void: await stage(0.16); var p := G.player; at(p, 4.0, -7.6, PI); p.yaw = PI + 0.5; await T.sim(0.4); eye(S(8.5, 3.6, -15.5), S(-0.5, 1.6, -2.0), 52.0); await T.frames(8)
 func s_tr_night() -> void: await stage(0.60); var p := G.player; at(p, -6.0, -3.2, 2.6); await T.sim(0.6); eye(S(-13.5, 2.6, -7.5), S(1.0, 1.5, -1.8), 50.0); await T.frames(8)
-func s_tr_engine() -> void: await stage(0.16); var p := G.player; at(p, 11.0, -2.6, -PI / 2 - 0.6); p.wave = 9.0; await T.sim(1.0); eye(S(17.3, 1.9, -4.2), S(10.6, 1.45, 0.1), 46.0); await T.frames(8)
+func s_tr_engine() -> void: await stage(0.16); var p := G.player; at(p, 11.0, -2.6, -PI / 2 - 0.6); p.wave = 9.0; await T.sim(1.0); eye(S(17.6, 1.75, -2.9), S(11.2, 1.35, 0.1), 46.0); await T.frames(8)
 func s_tr_in() -> void: await stage(0.16); await get_in(G.player); G.player.position = C(-0.2, 0, 0.3); await T.sim(0.5); eye(C(6.0, 1.95, 1.0), C(-3.0, 0.9, -0.5), 66.0); await T.frames(8)
 func s_tr_end() -> void: await stage(0.33); await get_in(G.player); G.player.position = C(-7.7, 0, 0.2); under_way(300.0); G.player.yaw = PI / 2; await T.sim(1.0); G.player.position = C(-7.7, 0, 0.2); eye(C(-5.6, 1.62, 0.1), C(-8.6, 1.15, 0.0), 62.0); await T.frames(8)
 func s_tr_sea() -> void: await stage(0.30); await get_in(G.player); var p := G.player; G.line.cab.use(p, 16); under_way(925.0); await T.sim(0.6); p.cam_yaw = 0.1; await T.sim(1.2); await T.frames(6)
 ## Nose against the glass, so many metres on the way, at some hour.
 func pane(m: float, t: float, i: int, yaw := 0.0, pitch := -0.06) -> void:
 	await stage(t); await get_in(G.player); var p := G.player; G.line.cab.use(p, i); under_way(m); await T.sim(0.3); G.line.cab.look(p); await T.sim(1.4); p._swing = 0.0; p.cam_yaw = G.line.cab.gaze[p].yaw + yaw; p.cam_pitch = pitch; G.ui.hud.visible = false; await T.sim(0.1); await T.frames(4)
+func s_tr_arrive() -> void: await stage(0.60); at(G.player, 3.5, -3.2, 1.9); under_way(Line.SEA - 15.0, true); await T.sim(0.5); eye(S(5.5, 2.1, -3.6), S(-9.0, 1.7, -0.4), 52.0); await T.frames(6)
+func s_tr_inside() -> void: await stage(0.62); await get_in(G.player); sit(G.player, 17); under_way(930.0); await T.sim(0.5); eye(C(5.3, 1.95, 1.0), C(-2.0, 1.0, -0.9), 64.0); await T.frames(8)
+func s_tr_town() -> void: await stage(0.16); town(); var p := G.player; G.line._call_far(); await ready_far(); G.line.land(p, 1); G.line.at = 1; G.line.along = Line.SEA; await T.sim(0.6); p.position = Places.AT + Vector3(-1.0, 8.5, 51.0); await T.sim(0.3); eye(Places.AT + Vector3(-13.5, 11.2, 50.2), Places.AT + Vector3(4.0, 9.3, 53.4), 56.0); await T.frames(8)
 func s_tr_pines() -> void: await pane(240.0, 0.16, 16)
 func s_tr_gulls() -> void: await pane(930.0, 0.10, 16, -0.25)
-func s_tr_seam() -> void: await stage(0.16); await get_in(G.player); G.player.position = C(-5.0, 0, 0.0); await T.sim(0.5); eye(C(1.0, 1.0, 0.5), C(0.3, 0.0, 0.05), 50.0); await T.frames(8)
 ## Cubes that can be looked through from one side: a sheet one cube thick whose two faces have cancelled each other out. Few is fine, a row of them is a slit.
 func t_tr_solid() -> void:
 	var all := []; for q: Array in CarriageBuild.parts(): all.append([q[0], q[1], q[2]])
