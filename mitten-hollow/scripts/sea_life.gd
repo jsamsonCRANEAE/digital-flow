@@ -36,7 +36,7 @@ func _add(a: Animal) -> void:
 func _enter_tree() -> void: me = self
 func _exit_tree() -> void:
 	for c: Dictionary in _cols.values(): solid.erase(c)
-	if me == self: me = null
+	if me == self: me = null; Animal.forget()
 func _ready() -> void: process_mode = Node.PROCESS_MODE_PAUSABLE
 
 # ---------------------------------------------------------------- every step
@@ -75,12 +75,12 @@ func calm(p: Player) -> float: return (_did.get(p, {}) as Dictionary).get("still
 # ---------------------------------------------------------------- company
 ## A boat goes out: the dolphins come. `boat` hands back [where it is, how fast it goes], or nothing when it is over.
 func follow(boat: Callable) -> void: _boat = boat
-func follow_node(n: Node3D) -> void:
-	var last := [n.global_position, Vector3.ZERO, Engine.get_physics_frames()]
-	follow(func() -> Array:
-		if not is_instance_valid(n) or not n.is_inside_tree(): return []
-		var f := Engine.get_physics_frames(); if f != last[2]: var v := (n.global_position - (last[0] as Vector3)) * float(Engine.physics_ticks_per_second) / maxf(1.0, f - int(last[2])); last[1] = (last[1] as Vector3).lerp(G.flat(v), 0.15); last[0] = n.global_position; last[2] = f
-		return [n.global_position, last[1]])
+func follow_node(n: Node3D) -> void: _node = weakref(n); _last = [n.global_position, Vector3.ZERO, Engine.get_physics_frames()]; _boat = _beside_node
+var _node: WeakRef; var _last := []      # where it was a moment ago, how fast it goes, and when that was
+func _beside_node() -> Array:
+	var n := _node.get_ref() as Node3D; if n == null or not n.is_inside_tree(): return []
+	var f := Engine.get_physics_frames(); if f != _last[2]: var v := (n.global_position - (_last[0] as Vector3)) * float(Engine.physics_ticks_per_second) / maxf(1.0, f - int(_last[2])); _last[1] = (_last[1] as Vector3).lerp(G.flat(v), 0.15); _last[0] = n.global_position; _last[2] = f
+	return [n.global_position, _last[1]]
 func unfollow() -> void: _boat = Callable()
 func _company() -> Array:
 	if _boat.is_valid(): return _boat.call()

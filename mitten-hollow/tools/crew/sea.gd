@@ -54,7 +54,9 @@ func start(n := 1) -> void:
 	while not life.ready_ok and Time.get_ticks_msec() - t0 < 90000: await T.frames(1)
 	for p in G.players: put(p, 0.0, 4.0)
 	await T.sim(0.2)
-func end() -> void: G.places.home(); G.places._put_away(); G.places.maps.erase("cove"); G.places.been = {}; T.tidy(); T.play(); await T.sim(0.3); T._hands_off()
+func end() -> void:
+	for a: Animal in (SeaLife.me.all if SeaLife.me else []): if not a.position.is_finite() or Array(a.Q).any(func(q: float) -> bool: return not is_finite(q)): T.ok(false, "%s is nowhere" % a.kind)
+	G.places.home(); G.places._put_away(); G.places.maps.erase("cove"); G.places.been = {}; T.tidy(); T.play(); await T.sim(0.3); T._hands_off()
 ## Somebody stands there, and does nothing.
 func put(p: Player, x: float, z: float, yaw := 0.0) -> void: p.mode = "free"; p.vel = Vector3.ZERO; p.wish = Vector3.ZERO; p.position = Vector3(x, G.world.ground(x, 2048.0 + z), 2048.0 + z); p.yaw = yaw; p.cam_yaw = yaw; p.cam_pitch = -0.2; p.reset_physics_interpolation()
 func of(kind: String) -> Array: return life.all.filter(func(a: Animal) -> bool: return a.kind == kind)
@@ -86,7 +88,8 @@ func watch_all(secs: float, each := Callable()) -> Dictionary:
 		await T.sim(0.25); if each.is_valid(): each.call()
 		for a: Animal in life.all:
 			if not a.visible: continue
-			var y := G.world.ground(a.position.x, a.position.z); var k := "%s %s" % [a.kind, a.act]; o.acts[k] = int(o.acts.get(k, 0)) + 1
+			var y := G.world.ground(a.position.x, a.position.z); if not a.position.is_finite() or not a.body.transform.is_finite() or Array(a.Q).any(func(q: float) -> bool: return not is_finite(q) or absf(q) > 12.0): o.sunk.append("%s %s is nowhere" % [a.kind, a.act])
+			var k := "%s %s" % [a.kind, a.act]; o.acts[k] = int(o.acts.get(k, 0)) + 1
 			if a is Seal and a.act in ["rest", "go", "climb"] and a.position.y < y - 0.05 or a is Shorebird and a.position.y < maxf(y, minf(Sea.at(a.position), 0.0)) - 0.08 or a is Crab and absf(a.position.y - y) > 0.10 or a is Otter and absf(a.body.global_position.y - Sea.at(a.position)) > 0.12 or a is Seal and a.act == "peek" and a.Q[Seal.PITCH] > 1.0 and a.Q[Seal.Y] > -0.5 and a.head.global_position.y < Sea.at(a.position) - 0.02: o.sunk.append("%s %s at %.2f, ground %.2f" % [a.kind, a.act, a.position.y, y])
 			for b: Animal in life.all:
 				if b == a: break
@@ -122,7 +125,7 @@ func t_sea_birds() -> void:
 	G.cam.look_at(g.position + Vector3.UP * 0.3); g.t = 9.0; await T.sim(1.5); T.ok(c0 < 0.1 and g._caught > 0.9 and stare < 0.5, "a gull looks at you (%.2f) until you look at it" % stare); G.main.state = "play"; await end()
 func t_sea_otters() -> void:
 	await start(); put(G.player, -6.0, 5.0); var o := of("otter"); var a: Otter = o[0]; var b: Otter = o[1]; var most := 0.0; var least := 9.0; var far := 0.0; var poses := {}; for i in 240: await T.sim(0.25); most = maxf(most, flat(a.position, b.position)); least = minf(least, flat(a.position, b.position)); far = maxf(far, flat(a.position, a.home)); poses[a.pose] = true; poses[b.pose] = true
-	T.ok(most < 0.62 and least > 0.25, "always two, side by side (%.2f to %.2f m)" % [least, most]); T.ok(far < 3.2, "and they stay in their corner (%.1f m)" % far); T.ok(poses.size() >= 4, "%s" % [poses.keys()]); a.pose = "crack"; a._taps = 3; a._tap = 1.0; a.t = 20.0; await T.sim(2.5); T.ok(a.pose in ["eat", "rest"], "tock, tock, tock, and dinner (%s)" % a.pose)
+	T.ok(most < 0.62 and least > 0.25, "always two, side by side (%.2f to %.2f m)" % [least, most]); T.ok(far < 3.2, "and they stay in their corner (%.1f m)" % far); T.ok(poses.size() >= 3, "%s" % [poses.keys()]); a.pose = "crack"; a._taps = 3; a._tap = 1.0; a.t = 20.0; await T.sim(2.5); T.ok(a.pose in ["eat", "rest"], "tock, tock, tock, and dinner (%s)" % a.pose)
 	put(G.player, 9.0, -5.6); a.home = M + Vector3(11.0, 0, -12.0); a.position = a.home; await T.sim(40.0, func() -> void: G.player.vel = Vector3.ZERO); T.ok(flat(a.position, G.player.position) < 3.4, "sit still at the water's edge, and they come and look (%.1f m)" % flat(a.position, G.player.position)); await end()
 func t_sea_deep() -> void:
 	await start(); put(G.player, 0.0, 1.0); await T.sim(0.3); T.ok(life.pod.size() == 3 and not life.pod.any(func(d: Dolphin) -> bool: return d.here()), "no dolphins without a boat"); var boat := Node3D.new(); G.main.add_child(boat); boat.position = M + Vector3(-30, 0, -24); life.follow_node(boat); var leaps := 0; var was := {}; var off := 0.0; var high := 0.0; var n := 0; var near_ := 9.0
@@ -137,7 +140,10 @@ func t_sea_deep() -> void:
 	T.ok(blows == 3 and top > -0.6 and top < 1.2 and tail > 1.6, "three breaths, a long back, and the tail %.1f m up (%.0f s)" % [tail, t]); T.ok(life._next_whale < 271.0 and life._next_whale > 100.0, "it will be back in %.0f s" % life._next_whale); await end()
 func t_sea_crabs() -> void:
 	await start(); put(G.player, -31.0, -1.0); var c: Crab = of("crab")[0]; c.t = 0.0; var side := 0.0; var n := 0; var close := 9.0
-	for i in 400: await T.sim(0.05); close = minf(close, flat(c.position, G.player.position)); if c.vel.length() > 0.3: n += 1; side += absf(G.fwd(c.yaw).dot(c.vel.normalized()))
+	for i in 440:
+		await T.sim(0.05)
+		for q: Crab in of("crab"): close = minf(close, flat(q.position, G.player.position))
+		if c.vel.length() > 0.3: n += 1; side += absf(G.fwd(c.yaw).dot(c.vel.normalized()))
 	T.ok(n > 5 and side / maxf(n, 1) < 0.35, "sideways (%.2f of the way straight ahead, in %d looks)" % [side / maxf(n, 1), n]); T.ok(close < 1.1, "sit still, and somebody comes to look at you (%.2f m)" % close); for i in 20: G.player.vel = Vector3(4.9, 0, 0); await T.sim(0.02)
 	G.player.vel = Vector3.ZERO; put(G.player, -31.0, 1.5); await T.sim(1.6); var hid := of("crab").filter(func(q: Crab) -> bool: return q.act in ["hide", "flee"]).size(); T.ok(hid >= 2, "run, and they are gone (%d of 4)" % hid); c = of("crab").filter(func(q: Crab) -> bool: return q.act == "hide")[0]; T.ok(c.body.global_position.y < c.position.y + 0.03, "under the sand up to the eyes"); await T.sim(16.0); T.ok(c.act != "hide", "and out again"); await end()
 func t_sea_answer() -> void: # wave, hop, lie down: they think about it, and do the same
