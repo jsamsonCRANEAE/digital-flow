@@ -63,7 +63,7 @@ func t_line_duels() -> void:
 		secs.sort(); T.ok(won >= q[3] - 1 and lost >= q[4], "%s of %.0f cm, %s: %d of 8 landed, in %.0f s or so%s" % [q[1], q[2], Tackle.gram(Tackle.weight(q[1], q[2])), won, secs[4], ". Drag closed and hauled: %d of 8 lost" % lost if q[4] > 0 else ""]); T.ok(absf(float(secs[4]) - Tackle.fight(Tackle.weight(q[1], q[2])) * float(Tackle.FISH[q[1]].get("lasts", 1.0))) < 14.0 + float(secs[4]) * 0.5, "about as long as the table says (%.0f s)" % (Tackle.fight(Tackle.weight(q[1], q[2])) * float(Tackle.FISH[q[1]].get("lasts", 1.0))))
 
 # ---------------------------------------------------------------- open water
-func shore(id: String, high := 1.0) -> LineSim: var q: Dictionary = Tackle.SETS[id]; var s := LineSim.new(); s.deep = 4.0; s.high = high; s.wide = 500.0; s.hold_it(0.3, 0.0); s.rig(q.rod, q.line, q.bait); return s
+func shore(id: String, high := 1.0) -> LineSim: var q: Dictionary = Tackle.SETS[id]; var s := LineSim.new(); s.deep = 4.0; s.high = high; s.wide = 500.0; s.hold_it(0.3, 0.0); s.rig(q.rod, q.line, q.bait); s.drag *= float(q.get("drag", 1.0)); return s
 ## How far it flies when somebody lets go at u.
 func flung(s: LineSim, u: float, wind := Vector3.ZERO) -> float:
 	s.wind = wind; s.hold_it(1.2, 0.0); s.reset(); s.throw(Tackle.leaves(s.rod, s.bait.g) * Tackle.swung(u), Tackle.lets_go(u), 0.0); var t := 0.0; while s.flying and t < 20.0: s.step(DT); t += DT

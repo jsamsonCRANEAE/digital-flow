@@ -473,7 +473,37 @@ def kitchen(): # knives and spoons, a pan, a pot, an oven door, and everybody ch
     for o, v in [(0, 1), (.2, .75), (.39, .6)]: u = t_(.15); g = (bp(r.normal(size=len(u)), 500, 3600)*np.exp(-((u-.03)/.022)**2) + lp(r.normal(size=len(u)), 420)*np.exp(-((u-.05)/.035)**2)*1.1)*v; i = int(o*SR); y[i:i+len(g)] += g[:len(y)-i]
     save('munch', norm(fade(y, .003, .05), .36))
     t = t_(.3); y = np.concatenate([fade(bp(N(359, .3), 800, 3400)*np.exp(-((t-.13)/.08)**2)*(1+.5*np.sin(2*np.pi*29*t))), voice([(64,69,.20,'u',.0),(69,67,.34,'a',.02)], 30, .6)*.9]); save('taste', norm(y, .32))      # slurp, and: mmh!
+def underfoot(): # what you walk on when it is not snow, and what hangs about in a harbour
+    N = lambda seed, d: np.random.default_rng(seed).normal(size=int(d*SR))
+    for i in range(3):
+        d = .17; t = t_(d); q = [1, 1.09, .93][i]; r = np.random.default_rng(370+i)
+        save(f'stone{i}', norm(fade(lp(N(373+i, d), 900*q)*np.exp(-t*62)*1.3 + bp(N(376+i, d), 1300*q, 4200)*(np.exp(-t*120)*.5 + .22*np.exp(-((t-.055)/.018)**2)), .001, .04), .42))
+        d = .24; t = t_(d); save(f'plank{i}', norm(fade(sum(a*np.sin(2*np.pi*hz*q*t)*np.exp(-t*k) for hz, a, k in [(118, 1, 24), (236, .5, 30), (415, .28, 42)]) + lp(N(379+i, d), 700)*np.exp(-t*55), .001, .06), .44))
+        d = .3; t = t_(d); y = bp(N(382+i, d), 500, 3000*q)*np.exp(-((t-.08)/.06)**2)*.8 + bp(N(385+i, d), 2500, 7000)*np.exp(-((t-.12)/.07)**2)*.3; save(f'sand{i}', norm(fade(y, .012, .08), .3))
+        d = .26; t = t_(d); y = np.zeros(len(t))
+        for _ in range(34): k = r.integers(0, int(.15*SR)); L = int(r.integers(80, 420)); y[k:k+L] += r.normal(size=L)*np.exp(-np.linspace(0, 5, L))*r.uniform(.2, 1)
+        save(f'grass{i}', norm(fade(bp(y, 900, 6000) + lp(N(388+i, d), 380)*np.exp(-t*34)*1.5, .004, .06), .3))
+        d = .34; t = t_(d); y = np.zeros(len(t)) # dry leaves, and a puddle
+        for _ in range(70): k = r.integers(0, int(.24*SR)); L = int(r.integers(20, 260)); y[k:k+L] += r.normal(size=L)*np.exp(-np.linspace(0, 6, L))*r.pareto(2.4)*.5
+        save(f'leaf{i}', norm(fade(np.tanh(bp(y, 1300, 9000)*1.4) + .25*bp(N(398+i, d), 1800, 7000)*np.exp(-((t-.12)/.08)**2), .003, .08), .32))
+        y = lp(N(401+i, d), 700)*np.exp(-t*26) + bp(N(404+i, d), 900, 4200)*np.exp(-((t-.05)/.04)**2)*.5
+        for _ in range(6): o = r.uniform(.05, .24); hz = r.uniform(700, 1700); u = t_(.06); g = np.sin(2*np.pi*np.cumsum(hz*(1+7*u))/SR)*np.exp(-u*70)*r.uniform(.15, .45); k = int(o*SR); y[k:k+len(g)] += g[:len(y)-k]
+        save(f'wet{i}', norm(fade(y, .002, .08), .4))
+    def creak(d, lo, hi, seed, v=1.0): # wood or rope under load: it sticks and lets go, some eighty times a second
+        t = t_(d); k = t/d; rate = lo + (hi-lo)*np.sin(np.pi*k); ph = np.cumsum(rate)/SR; saw = ph % 1; r = np.random.default_rng(seed); x = np.exp(-saw*7)*(1+.3*lp(r.normal(size=len(t)), 30)*8)
+        return (bp(x, 320, 900) + .7*bp(x, 1100, 2300))*np.sin(np.pi*k)**1.2*v
+    save('creak', norm(fade(np.concatenate([creak(.34, 52, 96, 391), np.zeros(int(.05*SR)), creak(.26, 84, 60, 392, .6)]), .01, .05), .3))
+    d = .24; t = t_(d); save('knock', norm(fade(sum(a*np.sin(2*np.pi*hz*t)*np.exp(-t*k) for hz, a, k in [(172, 1, 26), (391, .6, 34), (845, .25, 55)]) + lp(N(393, d), 1200)*np.exp(-t*110), .0008, .05), .48))
+    d = 1.3; t = t_(d); k = t/d; x = N(394, d); save('whoosh', norm(fade(bp(x, 300, 1500)*(1-k)*.8 + bp(x, 900, 4200)*k*.9 + .25*bp(x, 120, 300), .15, .25)*np.sin(np.pi*np.clip(k, 0, 1))**.6, .34))
+    n = 11.0; t = t_(n); y = np.zeros((len(t), 2)); r = np.random.default_rng(395) # ropes against masts: a thin, uneven tinkling
+    for _ in range(46):
+        o = r.uniform(0, n); hz = r.choice([1870, 2210, 2530, 3120]); u = t_(.5); g = (np.sin(2*np.pi*hz*u) + .4*np.sin(2*np.pi*hz*2.41*u))*np.exp(-u*r.uniform(9, 18))*r.uniform(.15, 1)**2; i = int(o*SR); p = r.uniform(.2, .8); e = min(len(t)-i, len(g)); y[i:i+e, 0] += g[:e]*(1-p); y[i:i+e, 1] += g[:e]*p
+    save('rigging', norm(loopify(y, .8), .22))
+    d = 3.4; t = t_(d); seq = [(0, 50), (.7, 53), (1.25, 55), (1.8, 53), (2.3, 50)]; hz = np.full(len(t), float(f(50))) # a walrus, humming to himself
+    for o, m in seq: hz[int(o*SR):] = f(m)
+    hz = lp(np.concatenate([np.full(SR, hz[0]), hz]), 7)[SR:]*(1+.011*np.sin(2*np.pi*4.6*t)); ph = 2*np.pi*np.cumsum(hz)/SR; y = sum(np.sin(ph*h)*a for h, a in [(1, 1), (2, .5), (3, .22), (4, .1)]); g = np.minimum(1, t/.12)*np.clip((d-t)/.5, 0, 1)*(.8+.2*np.cos(2*np.pi*t/.6))
+    save('walrus', norm(fade(lp(y*g, 900) + bp(N(396, d), 200, 700)*g*.06, .01, .2), .4))
 w = sys.argv[1] if len(sys.argv) > 1 else 'all'
-jobs = {'day': music_day, 'night': music_night, 'fight': music_fight, 'sfx': sfx, 'seaside': seaside, 'rails': rails, 'kitchen': kitchen, 'lane': tune_lane, 'waltz': tune_waltz, 'lullaby': tune_lullaby, 'sleigh': tune_sleigh, 'dragon': dragon, 'home': home, 'little': little, 'lift': lift, 'naughty': naughty, 'cameras': cameras, 'more': more, 'cues': cues}
+jobs = {'day': music_day, 'night': music_night, 'fight': music_fight, 'sfx': sfx, 'seaside': seaside, 'rails': rails, 'kitchen': kitchen, 'underfoot': underfoot, 'lane': tune_lane, 'waltz': tune_waltz, 'lullaby': tune_lullaby, 'sleigh': tune_sleigh, 'dragon': dragon, 'home': home, 'little': little, 'lift': lift, 'naughty': naughty, 'cameras': cameras, 'more': more, 'cues': cues}
 for k, fn in jobs.items():
     if w in ('all', k): fn()

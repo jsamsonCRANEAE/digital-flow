@@ -202,6 +202,8 @@ static func _ask(x: float, z: float) -> Vector3:
 	return lay(x, z)
 ## How far drawn steps stand above the slope you walk on: World.lift.
 static func lift(x: float, z: float) -> float: return 0.0 if Rect2(PIER).has_point(Vector2(x, z)) else top(x, z) - ground(x, z)
+static func underfoot(x: float, z: float) -> String:
+	return "plank" if PIER.has_point(Vector2(x, z)) else {SAND: "sand", GRASS: "grass", PLANK: "plank", PLANKX: "plank", BED: "sand", GRAVEL: "sand"}.get(made_of(x, z), "stone")
 static func at(x: float, z: float, up := 0.0) -> Vector3: return Vector3(x, ground(x, z) + up, z)
 
 # ---------------------------------------------------------------- where you can walk

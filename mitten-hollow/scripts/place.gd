@@ -16,6 +16,8 @@ func _can(f: String) -> bool: return map.has_method(f) or map.get_script_method_
 # ---------------------------------------------------------------- where is what. Everything from outside is asked in the world's metres
 func ground(x: float, z: float) -> float: return O.y + map.ground(x - O.x, z - O.z)
 func normal(x: float, z: float) -> Vector3: return Vector3(ground(x - 0.5, z) - ground(x + 0.5, z), 1.0, ground(x, z - 0.5) - ground(x, z + 0.5)).normalized()
+## "sand", "stone", "plank" or "grass": what it sounds like to walk there, if the map knows.
+func underfoot(x: float, z: float) -> String: return map.underfoot(x - O.x, z - O.z) if _can("underfoot") else "sand"
 func open(x: float, z: float) -> bool: return absf(x - O.x) < SIDE * 0.5 and absf(z - O.z) < SIDE * 0.5 and map.walkable(x - O.x, z - O.z)
 static func _sq(x: float, z: float) -> Vector2i: return Vector2i(floori(x / 8.0), floori(z / 8.0))
 func _add(o: Dictionary, wide: float) -> void:
@@ -44,6 +46,7 @@ func push_out(p: Vector3, r: float) -> Vector3:
 ## The nearest place you may be. Small steps back towards where there is ground: nobody walks into the sea by mistake, nor gets stuck at its edge.
 func within(x: float, z: float) -> Vector2:
 	if open(x, z): return Vector2(x, z)
+	if _can("within"): var w := Vector2(O.x, O.z) + (map.within(x - O.x, z - O.z) as Vector2); if open(w.x, w.y): return w      # a map that knows its edges lets you slide along them
 	for ring in range(1, 41): for i in 16:
 		var a := i * TAU / 16.0 + ring * 0.3; var q := Vector2(x + cos(a) * ring * 0.15, z + sin(a) * ring * 0.15); if open(q.x, q.y): return q
 	return Vector2(O.x, O.z) if not _can("home") else Vector2(O.x, O.z) + map.home()

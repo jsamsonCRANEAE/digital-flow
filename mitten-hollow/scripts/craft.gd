@@ -69,8 +69,8 @@ func _clear(it: Item) -> void:
 # ---------------------------------------------------------------- what swims in a pot
 func vessel(place: String, xf: Transform3D, fire: bool) -> Vessel:
 	var v := Vessel.new(); v.place = place; var what: String = {"pan": "pan", "pot": "cauldron" if fire else "pot", "bowl": "bowl", "bowl2": "deep", "dish": "dish"}[place]; v.node = ware(what); v.node.global_transform = xf; v.node.reset_physics_interpolation()
-	v.r = {"pan": 0.13, "pot": 0.235 if fire else 0.142, "bowl": 0.105, "bowl2": 0.07, "dish": 0.15}[place]; v.floor_ = {"pan": 0.009, "pot": 0.05 if fire else 0.02, "bowl": 0.018, "bowl2": 0.012, "dish": 0.014}[place]
-	if place in ["pan", "pot"] and not fire: v.glow = ware("plate_hot"); v.home = xf.origin + Vector3.UP * 0.004
+	v.r = {"pan": 0.13, "pot": 0.235 if fire else 0.142, "bowl": 0.105, "bowl2": 0.07, "dish": 0.15}[place]; v.floor_ = {"pan": 0.009, "pot": 0.05 if fire else 0.02, "bowl": 0.018, "bowl2": 0.012, "dish": 0.028}[place]
+	if place in ["pan", "pot"] and not fire: v.glow = ware("plate_hot"); v.home = xf.origin - Vector3.UP * 0.014
 	if place == "pan": v.pan = Heat.Pan.new()
 	elif place == "pot": v.broth = Heat.Broth.new()
 	return v
@@ -92,7 +92,7 @@ func _step_vessel(v: Vessel, dt: float, near: bool) -> void:
 	if v.disc and v.disc.visible: v.disc.global_transform = v.node.global_transform * Transform3D(Basis(Vector3.UP, v.bob * 0.1 + v.turn * 0.2) * Basis.from_scale(Vector3(v.r / 0.146, 1, v.r / 0.146) * Vector3(1.0 + 0.02 * v.level, 1, 1.0 + 0.02 * v.level)), Vector3(0, v.floor_ + v.level, 0)); v.disc_mat.set_shader_parameter("raw", v.col)
 	for n in v.more: if is_instance_valid(n) and not flying(n): n.global_transform = v.node.global_transform * (n.get_meta("rel", Transform3D()) as Transform3D)
 	if v.mash: v.mash.global_transform = v.node.global_transform * Transform3D(Basis(Vector3.UP, v.turn * 0.1).scaled(Vector3(v.r / 0.15, 1.0, v.r / 0.15)), Vector3(0, v.floor_, 0))
-	if v.glow: v.glow.visible = v.lit; v.glow.global_transform = Transform3D(v.node.global_basis.orthonormalized(), v.home); if near and v.lit: v.glow.scale.y = 1.0 + 0.15 * sin(_t * 9.0)
+	if v.glow: v.glow.visible = v.lit; v.glow.global_transform = Transform3D(v.node.global_basis.orthonormalized(), v.home)
 	if not near: return
 	var hot := v.broth.boils() if v.broth else (clampf((v.pan.t - 70.0) / 70.0, 0.0, 1.0) * (1.0 if not v.swim.is_empty() or v.level > 0.0 else 0.25) if v.pan else 0.0); if hot <= 0.02: return
 	v.pops -= dt * hot; if v.pops < 0.0:

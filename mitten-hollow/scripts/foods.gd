@@ -45,8 +45,9 @@ static var _have := {}; static var _hold := {}; static var _wait := {}
 static func put(key: String, make: Callable, s := S, mat: Material = null) -> MeshInstance3D:
 	var n := MeshInstance3D.new(); n.layers = 3; if mat: n.material_override = mat
 	if _have.has(key): n.mesh = _have[key]; return n
-	if not _wait.has(key): _wait[key] = []; _hold[key] = MK.soon(func() -> MeshInstance3D: return (make.call() as MK).cubes(s, G.soft_mat, true, true), _made.bind(key)); (_hold[key] as Node3D).visible = false; G.main.add_child(_hold[key])      # in the tree, so that it goes when the game is closed in the middle
+	if not _wait.has(key): _wait[key] = []; _hold[key] = MK.soon(_cubes.bind(make, s), _made.bind(key)); (_hold[key] as Node3D).visible = false; G.main.add_child(_hold[key])      # in the tree, so that it goes when the game is closed in the middle
 	(_wait[key] as Array).append(n); return n
+static func _cubes(make: Callable, s: float) -> MeshInstance3D: var m: MK = make.call(); m.thin = true; return m.cubes(s, G.soft_mat, true, true)      # plates and pancakes are one cube thick
 static func _made(key: String) -> void:
 	var h: MeshInstance3D = _hold.get(key); if h == null: return
 	_have[key] = h.mesh; _hold.erase(key); h.queue_free(); for n: Variant in _wait[key]: if is_instance_valid(n): (n as MeshInstance3D).mesh = _have[key]
@@ -97,13 +98,14 @@ static func whole(id: String) -> MK:
 			m.of(MK.PLAIN).ball(Vector3(0, 0.06, 0.048), Vector3(0.030, 0.030, 0.010), c, 10).of(MK.CLOTH).torus(Vector3(0, 0.126, 0), 0.036, 0.007, col("c8554a"), 11, 5, 0, 0, Vector3.ZERO, Vector3(1, 1, 0.8))
 	return m
 ## One slice out of n, standing upright; the cut side looks along x. Put side by side they make the whole thing again.
-static func slice(id: String, i: int) -> MK:
+static func slice(id: String, i: int, peeled := false) -> MK:
 	var q: Array = ROOT[id]; var n: int = q[4]; var l: float = q[1]; var w := l * 2.0 / n; var u := ((i + 0.5) / n) * 2.0 - 1.0; var r: float = q[0]
 	match id:
 		"carrot": r *= lerpf(0.5, 1.0, i / float(n - 1))
 		"leek": pass
 		_: r *= sqrt(maxf(0.16, 1.0 - u * u * 0.9))
-	var rim := col(q[2]) if id in ["lemon", "apple", "bread", "cabbage", "leek", "carrot"] else col(q[3]).darkened(0.08); var c := col(q[3]); if id == "leek" and i < 4: rim = col("e9efcf"); c = col("f4f4dc")
+	var rim := col(q[2]) if id in ["lemon", "apple", "bread", "cabbage", "leek", "carrot"] else col(q[3]).darkened(0.08); var c := col(q[3]); if peeled: rim = c.darkened(0.04)
+	if id == "leek" and i < 4: rim = col("e9efcf"); c = col("f4f4dc")
 	var m := MK.new().of(MK.SKIN if id != "bread" else MK.PLAIN).cyl(Vector3(-w * 0.48, 0, 0), Vector3(w * 0.48, 0, 0), r, r, rim, 14).cyl(Vector3(-w * 0.50 - 0.002, 0, 0), Vector3(w * 0.50 + 0.002, 0, 0), r * 0.84, r * 0.84, c, 14)
 	match id:
 		"onion", "leek": m.torus(Vector3(0, 0, 0), r * 0.52, r * 0.09, rim.lerp(c, 0.3), 14, 5, 0, 0, Vector3(0, 0, PI / 2), Vector3(1, maxf(1.0, w / (r * 0.18) * 1.06), 1))
@@ -175,9 +177,9 @@ static func form(f: String) -> MK:
 			for c in 54:
 				var i := c / 6; var j := c % 6; var p := Vector3((i - 4) * 0.036, 0.0, (j - 2.5) * 0.036); var k := (i * 5 + j * 3) % 7
 				match f:
-					"bake_mash": m.ball(p + Vector3(0, 0.052 + 0.007 * sin(i * 1.2 + j * 0.4), 0), Vector3(0.024, 0.014, 0.024), col("f8edc2").darkened(0.02 * (k % 2)), 7)
-					"bake_crumbs": m.ball(p + Vector3(0, 0.048 + 0.004 * (k % 3), 0), Vector3.ONE * (0.016 + 0.002 * (k % 3)), [col("efd59a"), col("e2bf80"), col("f5e4b4")][k % 3], 6)
-					"bake_stew": m.ball(p + Vector3(0, 0.026, 0), Vector3(0.024, 0.015, 0.024), [col("9a6a40"), col("8a5a36"), col("e08a3a"), col("a9784a")][k % 4], 7)
+					"bake_mash": m.ball(p + Vector3(0, 0.064 + 0.007 * sin(i * 1.2 + j * 0.4), 0), Vector3(0.024, 0.014, 0.024), col("f8edc2").darkened(0.02 * (k % 2)), 7)
+					"bake_crumbs": m.ball(p + Vector3(0, 0.060 + 0.004 * (k % 3), 0), Vector3.ONE * (0.016 + 0.002 * (k % 3)), [col("efd59a"), col("e2bf80"), col("f5e4b4")][k % 3], 6)
+					"bake_stew": m.ball(p + Vector3(0, 0.040, 0), Vector3(0.024, 0.015, 0.024), [col("9a6a40"), col("8a5a36"), col("e08a3a"), col("a9784a")][k % 4], 7)
 					"bake_apple": m.ball(p + Vector3(0, 0.026, 0), Vector3(0.024, 0.014, 0.020), [col("f2e2ae"), col("ecd494"), col("e6c884")][k % 3], 7)
 		"potato_ash": m.ball(Vector3(0, 0.040, 0), Vector3(0.056, 0.040, 0.043), col("b99a72"), 13)
 		"potato_open": m.ball(Vector3(0, 0.036, 0), Vector3(0.058, 0.036, 0.046), col("6a5238"), 13).ball(Vector3(0, 0.058, 0), Vector3(0.042, 0.020, 0.026), col("fbf0c4"), 10)
