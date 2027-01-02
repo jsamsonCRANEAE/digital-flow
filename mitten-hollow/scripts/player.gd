@@ -223,6 +223,7 @@ func _camera(dt: float) -> void:
 	if want == 2.9 and mode == "free" and charge < 0.0: eye_h = 0.72      # down where the cat is
 	if mode == "angel": eye_h = 0.5; want = 3.6
 	var indoors := House.here(self); if indoors: want = {"sit": 3.9, "rest": 3.3}.get(mode, 3.7); eye_h = {"sit": 1.05, "rest": 0.55}.get(mode, 1.22); if mode == "sit" and House.at_tv(self): eye_h = 1.55; want = 3.4      # over your own hat, so that you see the screen
+	if indoors and position.x > 0.0: var q := Carriage.view(mode); want = q.x; eye_h = q.y
 	if mode == "ride": eye_h = 1.12
 	if mode == "glide": eye_h = 1.22
 	if mode == "lift": eye_h = 1.05

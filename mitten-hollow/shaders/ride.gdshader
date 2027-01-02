@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, cull_disabled, shadows_disabled;
+render_mode unshaded, cull_back, shadows_disabled;
 // The way from the hollow to the sea, as it goes by outside the carriage (carriage.gd). It began as the "Night train" on the television (telly.gdshader)
 // and has room in it now: every ray walks over a small country of its own, so that what is near rushes, and what is far hardly moves.
 // One number says where the train is: `along`, metres round the ring. The hollow is at 0, the sea at SEA, and from there on it goes home the same way back.

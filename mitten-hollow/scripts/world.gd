@@ -138,7 +138,7 @@ func ground_arrays(ci: int, cj: int, cube := 0.0, skirt := 0.0) -> Array:
 	var x0 := ORG + ci * 16.0; var z0 := ORG + cj * 16.0; var mid := Vector2(x0 + 8.0 - HOME.x, z0 + 8.0 - HOME.y).length()
 	var c := cube if cube > 0.0 else (CELL if mid < 72.0 or Lane.off(x0 + 8.0, z0 + 8.0) < 12.0 else CELL * 4.0); var n := int(16.0 / c)
 	var h := PackedFloat32Array(); h.resize((n + 2) * (n + 2))
-	for j in n + 2: for i in n + 2: h[j * (n + 2) + i] = floorf((height(x0 + (i - 0.5) * c, z0 + (j - 0.5) * c) + 0.09) / RISE) * RISE
+	for j in n + 2: for i in n + 2: h[j * (n + 2) + i] = floorf((height(x0 + (i - 0.5) * c, z0 + (j - 0.5) * c) + 0.09) / RISE) * RISE if not Station.hole(x0 + (i - 0.5) * c, z0 + (j - 0.5) * c) else -99.0
 	return _steps(h, n, n, x0, z0, c, skirt)
 ## Any field of heights as steps: f has w x d cells of c metres, and may have holes (NAN).
 static func steps_of(f: PackedFloat32Array, w: int, d: int, x0: float, z0: float, c: float, rise: float, skirt: float) -> Array:
@@ -697,7 +697,7 @@ func _build_undergrowth() -> void:
 			if q[0] == "reed":        # on its own line: an elif after "if a: if b: ..." belongs to the inner if
 				if pond < 0.9 or pond > 1.3 or on_ice(x, z) or x > -23.0: continue
 			elif _tidy(x, z, 0.9 if q[0] == "grass" else 1.5) or pond < 1.25 or on_ice(x, z) or on_ice(x + 1.2, z) or on_ice(x - 1.2, z) or on_ice(x, z + 1.2) or on_ice(x, z - 1.2) or nz.get_noise_2d(x * 2.2 + 11, z * 2.2) < 0.02: continue
-			if Vector2(x - HOME.x, z - HOME.y).length() > 61.0 or Lane.clear(x, z, 0.7): continue
+			if Vector2(x - HOME.x, z - HOME.y).length() > 61.0 or Lane.clear(x, z, 0.7) or Station.trod(x, z): continue
 			var key := Vector2i(floori(x / 16.0), floori(z / 16.0)); if not by.has(key): by[key] = []
 			by[key].append(Transform3D(Basis(Vector3.UP, r.randi() % 4 * PI / 2), Vector3(x, snappedf(top(x, z), q[2]), z))); plants.append([q[0], by[key].back().origin]); n += 1
 		for key: Vector2i in by:

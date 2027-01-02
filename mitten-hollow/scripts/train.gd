@@ -3,36 +3,44 @@ extends Node3D
 ## Kettle, a small green steam engine, its tender, and two carriages with the lamps lit. Runs along +x; its nose is at x = 0 and everything else behind.
 ## It does not know where it is going: the line (line.gd) says where it stands and how fast it rolls, and it turns its wheels to match.
 
-const GREEN := Color("2f6a5e"); const RED := Color("b8332f"); const CHERRY := Color("a8342f"); const CREAM := Color("f4e6c8"); const BRASS := Color("e8b84e"); const IRON := Color("34363f"); const DARK := Color("2a2428"); const OAK := Color("7d5436")
+const GREEN := Color("2f6a5e"); const RED := Color("b8332f"); const CHERRY := Color("a8342f"); const CREAM := Color("f4e6c8"); const BRASS := Color("e8b84e"); const IRON := Color("5a5f70"); const DARK := Color("4a3f46"); const OAK := Color("7d5436")
 const R := 0.44; const CRANK := 0.20; const AXLES := [-1.95, -2.90, -3.85]; const ROD := 1.05       # the large wheels; how far out the pins sit; where the axles are; from the crosshead to the middle pin
 const TENDER := -5.75; const CAR := [-8.65, -16.25]; const TAIL := -23.9      # where the tender and the two carriages begin, and where it all ends
 const NOSE := 13.0                            # where the nose stands at a platform, from its middle
 const DOORS := [NOSE + CAR[0] - 3.6, NOSE + CAR[1] - 3.0]      # and where the doors are then
 var v := 0.0; var gone := 0.0; var whole := false      # metres a second; metres in all: the wheels remember them
-var body := Node3D.new(); var _wheels: Array = []; var _rods: Array = []; var _heads: Array = []; var _small: Array = []; var _guests: Array = []; var driver: Conductor; var _cars: Array = []
+var body := Node3D.new(); var _wheels: Array = []; var _rods: Array = []; var _heads: Array = []; var _small: Array = []; var _units: Array = []; var _guests: Array = []; var driver: Conductor
 var _puff := 0.0; var _t := 0.0; var _rock := 0.0; var _rockv := 0.0; var _was_v := 0.0; var _joint := 0.0; var blow := 0.0; var _hiss := 0.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE; physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON; add_child(body); MK.soon(_make, func() -> void: whole = true)
-	driver = Conductor.new(); body.add_child(driver); driver.be_("ember"); driver.position = Vector3(-4.55, 1.02, -0.38); driver.yaw = 0.35; driver.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	driver = Conductor.new(); body.add_child(driver); MK.soon(driver.be_.bind("ember")); driver.position = Vector3(-4.55, 1.02, -0.38); driver.yaw = 0.35; driver.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	for i in 4: # whoever rides with you can be seen from outside, a head at a window
 		var n: MeshInstance3D = MK.soon(_head_of); n.position = Vector3([-10.5, -9.6, -18.1, -17.2][i], 1.62, -0.72); n.visible = false; body.add_child(n); _guests.append(n)
+## What it is made of: read from the bake if it is in there, or else modelled now, on a spare core.
 func _make() -> void:
-	body.add_child(engine().cubes(0.05, G.lined(0.7))); var t := tender().cubes(0.05, G.lined(0.7)); t.position.x = TENDER; body.add_child(t)
-	for i in 2: var c := carriage(i == 1).cubes(0.05, G.lined(0.5)); c.position.x = CAR[i]; body.add_child(c); _cars.append(c)
-	var big := wheels(R, 0.60).cubes(0.04, G.soft_mat); var small := wheels(0.26, 0.58).cubes(0.04, G.soft_mat); var rod := rods().cubes(0.03, G.soft_mat); var con := link().cubes(0.03, G.soft_mat); var head := cross().cubes(0.03, G.soft_mat)
+	var big := _piece("rail_wheel", wheels.bind(R, 0.60), 0.04); var small := _piece("rail_wheel2", wheels.bind(0.26, 0.58), 0.04); var rod := _piece("rail_rod", rods, 0.03); var con := _piece("rail_link", link, 0.03); var head := _piece("rail_cross", cross, 0.03)
+	for q: Array in [["rail_engine", engine, 0.0], ["rail_tender", tender, TENDER], ["rail_car", carriage.bind(false), CAR[0]], ["rail_car2", carriage.bind(true), CAR[1]]]: var m := _piece(q[0], q[1], 0.05); m.position.x = q[2]; body.add_child(m)
 	for x: float in AXLES: var n := Node3D.new(); n.position = Vector3(x, R + 0.16, 0); body.add_child(n); _wheels.append(n)
 	for q: Array in [[-1.02, 0.26], [TENDER - 0.55, 0.26], [TENDER - 1.75, 0.26]] + [0, 1].reduce(func(o: Array, i: int) -> Array: return o + [[CAR[i] - 0.95, 0.26], [CAR[i] - 1.75, 0.26], [CAR[i] - 5.35, 0.26], [CAR[i] - 6.15, 0.26]], []): var n := Node3D.new(); n.position = Vector3(q[0], q[1] + 0.16, 0); body.add_child(n); _small.append(n)
 	for s: float in [-1.0, 1.0]: # the two sides are a quarter of a turn apart, or it could never start
 		var a := Node3D.new(); body.add_child(a); _rods.append([a, s, Node3D.new()]); body.add_child(_rods.back()[2]); var h := Node3D.new(); body.add_child(h); _heads.append(h)
+	for m: MeshInstance3D in [big, small, rod, con, head]: m.visible = false; add_child(m)      # the moulds wait in here, and are thrown away when everything has its wheels
 	_fill_in([[big, _wheels], [small, _small], [rod, _rods.map(func(q: Array) -> Node3D: return q[0])], [con, _rods.map(func(q: Array) -> Node3D: return q[2])], [head, _heads]])
+static func _piece(key: String, make: Callable, s: float) -> MeshInstance3D:
+	var w := G.world; if not w.baked.has(key) and not OS.get_cmdline_user_args().has("--bake"): return (make.call() as MK).cubes(s, G.soft_mat)
+	var m := MeshInstance3D.new(); m.mesh = w.shared(key, make.call(), s); m.layers = 3; return m
 ## The same wheel under every axle: made once.
 func _fill_in(l: Array) -> void:
 	while not whole: await get_tree().process_frame
 	for q: Array in l:
 		for n: Node3D in q[1]: var m := MeshInstance3D.new(); m.mesh = (q[0] as MeshInstance3D).mesh; m.layers = 3; n.add_child(m)
-		(q[0] as MeshInstance3D).free()
-	_turn()
+		(q[0] as MeshInstance3D).queue_free()
+	_turn(); var all := body.get_children(); _units = [[0.0, -5.7, []], [TENDER, TENDER - 2.5, []], [CAR[0], CAR[0] - 7.4, []], [CAR[1], CAR[1] - 7.6, []]]
+	for n: Node3D in all: var x := n.position.x - (0.1 if n.position.x < 0.0 else 0.0); var i := 3 if x < CAR[1] else (2 if x < CAR[0] else (1 if x < TENDER else 0)); _units[i][2].append(n)
+## What is deep in the tunnel is not there any more: `west` and `east` are where the covered part ends, measured from the nose.
+func within(west: float, east: float) -> void:
+	for q: Array in _units: var on: bool = q[0] < east and q[1] > west; for n: Node3D in q[2]: if not n in _guests: n.visible = on
 
 # ---------------------------------------------------------------- how it is made
 static func _b(m: MK, x0: float, x1: float, y0: float, y1: float, z0: float, z1: float, c: Color, r := 0.01, glow := 0.0) -> MK: return HouseBuild._b(m, x0, x1, y0, y1, z0, z1, c, r, glow)

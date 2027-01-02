@@ -14,9 +14,9 @@ static func here(k: Node3D) -> bool: return has(k.position.x, k.position.z)
 static func floor_at(_x: float, _z: float) -> float: return O.y
 ## What stands in the way: from x to x, from z to z, how high.
 static func solid() -> Array:
-	var o := [[-6.66, -6.46, -1.95, -0.50, 3.0], [-6.66, -6.46, 0.50, 1.95, 3.0], [-1.18, -0.38, -1.24, -0.46, 1.06], [0.38, 1.18, -1.24, -0.46, 1.06], [2.66, 4.92, 1.14, 1.9, 1.0], [5.20, 6.5, 1.02, 1.9, 1.1]]
-	for q: Array in CarriageBuild.BENCH: o.append([q[0] - 0.30, q[0] + 0.30, minf(q[1] * 0.60, q[1] * 1.9), maxf(q[1] * 0.60, q[1] * 1.9), 1.34])
-	for q: Array in CarriageBuild.TABLES: o.append([q[0] - 0.46, q[0] + 0.46, minf(q[1] * 0.86, q[1] * 1.9), maxf(q[1] * 0.86, q[1] * 1.9), 0.78])
+	var o := [[-6.66, -6.46, -1.95, -0.50, 3.0], [-6.66, -6.46, 0.50, 1.95, 3.0], [-1.18, -0.38, -1.32, -0.54, 1.06], [0.38, 1.18, -1.32, -0.54, 1.06], [2.66, 4.92, 1.14, 1.9, 1.0], [5.20, 6.5, 1.02, 1.9, 1.1]]
+	for q: Array in CarriageBuild.BENCH: o.append([q[0] - 0.30, q[0] + 0.30, minf(q[1] * 0.68, q[1] * 1.9), maxf(q[1] * 0.68, q[1] * 1.9), 1.34])
+	for q: Array in CarriageBuild.TABLES: o.append([q[0] - 0.46, q[0] + 0.46, minf(q[1] * 0.92, q[1] * 1.9), maxf(q[1] * 0.92, q[1] * 1.9), 0.78])
 	return o
 static var _solid: Array = []
 static func push_out(p: Vector3, r: float) -> Vector3:
@@ -39,6 +39,9 @@ static func clear(p: Vector3) -> bool:
 	if q.x > -6.74: return absf(q.z) < 0.40 and q.y < 1.96
 	return q.x > -10.0 and absf(q.z) < 3.2 and q.y < 4.2 and not (q.x > END - 0.3 and absf(q.z) < 1.65 and q.y > 2.10 and q.y < 2.85)
 
+## How far back the camera goes, and how high it looks over you: closer than at home, so that the window fills the picture.
+static func view(mode: String) -> Vector2: return {"sit": Vector2(2.35, 1.16), "rest": Vector2(2.6, 0.62)}.get(mode, Vector2(3.3, 1.24))
+
 # ---------------------------------------------------------------- put together
 ## Its lamps, before the light grid is laid out. The two on the walls are the sky in the windows.
 static func plan(w: World) -> void:
@@ -46,15 +49,15 @@ static func plan(w: World) -> void:
 		w.lamps.append({"p": O + q[1], "col": q[2], "e": q[3], "r": q[4], "own": true, "id": q[0]})
 func _init(l: Line) -> void:
 	line = l
-	for q: Array in CarriageBuild.BENCH: for z: float in [0.93, 1.53]: seats.append([Vector3(q[0] + q[2] * 0.03, 0.02, q[1] * z), Vector3(q[2], 0, 0), "sit", "Sit by the window", Vector3(0, 0, q[1])])
-	for x: float in [-0.78, 0.78]: seats.append([Vector3(x, 0.02, -0.93), Vector3.FORWARD, "sit", "Sit and look out", Vector3.FORWARD])
+	for q: Array in CarriageBuild.BENCH: for z: float in [0.99, 1.56]: seats.append([Vector3(q[0] + q[2] * 0.03, 0.02, q[1] * z), Vector3(q[2], 0, 0), "sit", "Sit by the window", Vector3(0, 0, q[1])])
+	for x: float in [-0.78, 0.78]: seats.append([Vector3(x, 0.02, -1.01), Vector3.FORWARD, "sit", "Sit and look out", Vector3.FORWARD])
 	for x: float in [3.13, 3.83, 4.53]: seats.append([Vector3(x, 0.02, 1.42), Vector3.FORWARD, "sit", "Sit down", Vector3.FORWARD])
 	seats.append([Vector3(3.84, 0.30, 1.42), Vector3.RIGHT, "rest", "Lie down", Vector3.FORWARD])
 func _ready() -> void:
 	position = O; process_mode = Node.PROCESS_MODE_PAUSABLE; process_priority = 20; for o: Dictionary in G.world.lamps: if o.has("id"): _lamps[o.id] = o
 	var sh: Shader = preload("res://shaders/ride.gdshader"); for i in 2: var s := ShaderMaterial.new(); s.shader = sh; s.set_shader_parameter("noise_tex", G.noise_tex); s.set_shader_parameter("room", O); s.set_shader_parameter("glass", 1.0 - i); _mats.append(s)
 	for s: float in [-1.0, 1.0]: for c: float in CarriageBuild.AT: var m := MeshInstance3D.new(); var u := QuadMesh.new(); u.size = Vector2(CarriageBuild.WIDE * 2.0 + 0.04, CarriageBuild.TALL * 2.0 + 0.04); m.mesh = u; m.position = Vector3(c, CarriageBuild.MID, s * (Z + 0.10)); m.rotation.y = PI if s > 0.0 else 0.0; m.material_override = _mats[0]; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m); _panes.append(m)
-	_shell = MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3(7.0, 6.5, 6.8); _shell.mesh = b; _shell.position = Vector3(-6.68 - 3.5 + 0.06, 1.3, 0); _shell.material_override = _mats[1]; _shell.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(_shell)
+	_shell = MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3(7.0, 6.5, 6.8); b.flip_faces = true; _shell.mesh = b; _shell.position = Vector3(-6.68 - 3.5 + 0.06, 1.3, 0); _shell.material_override = _mats[1]; _shell.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(_shell)
 	var w := G.world; var bake := w.baked.has("cab_shell") or OS.get_cmdline_user_args().has("--bake")
 	for q: Array in CarriageBuild.parts(): # baked with the hollow if it has been, or else made now, on a spare core
 		if bake: var mk: MK = q[1].call(); mk.tight = true; _all.append(w.part(q[0], mk, Transform3D(Basis(), O), q[2], q[3])); w.standing = w.standing.filter(func(s: Array) -> bool: return s[0] != _all.back()); continue
@@ -62,7 +65,7 @@ func _ready() -> void:
 	for x: float in CarriageBuild.LAMPS: var n := Node3D.new(); n.position = Vector3(x, CarriageBuild.RIDGE - 0.10, 0); add_child(n); n.add_child(MK.soon(func() -> MeshInstance3D: return CarriageBuild.lamp().cubes(0.04, G.soft_mat, false))); _hung.append(n)
 	_slide = MK.soon(func() -> MeshInstance3D: return CarriageBuild.slide().cubes(0.04, G.soft_mat, false)); _slide.position = Vector3(-X - 0.18, 0, 0); add_child(_slide)
 	_dot = MK.soon(func() -> MeshInstance3D: return MK.new().of(MK.GLASS).ball(Vector3.ZERO, Vector3.ONE * 0.03, Color("ffd36b"), 8, 1.8).cubes(0.02, G.soft_mat, false)); add_child(_dot)
-	punch = Conductor.new(); add_child(punch); punch.be_("punch"); punch.position = HOME; punch.yaw = PI / 2
+	punch = Conductor.new(); add_child(punch); MK.soon(punch.be_.bind("punch")); punch.position = HOME; punch.yaw = PI / 2
 	visible = false
 const HOME := Vector3(5.75, 0, -0.35)      # where Punch stands when nobody needs it
 func whole() -> bool: return _build == 0

@@ -11,6 +11,7 @@ const LEVEL := -0.05                                      # the snow round the p
 const LONG := 9.5; const EDGE := -2.0; const DEEP := -6.2; const HIGH := 0.75      # half its length; where it begins and ends, from the rails; how high it is
 const STAIRS := [[-8.0, -5.4], [5.4, 8.0]]; const FOOT := -8.4; const SNOW_AT := -0.30      # from x to x; where the lowest step lies, and how low
 const WEST := -22.0 if DUG else -13.5; const EAST := 25.0 if DUG else 21.0      # the two mouths of the tunnel: it comes out of one and goes into the other
+const DEPTH := 12.0      # so far it is covered: long enough for the longest carriage
 const SEAT := [Vector3(1.55, HIGH + 0.02, -5.30), Vector3(2.30, HIGH + 0.02, -5.30), Vector3(3.05, HIGH + 0.02, -5.30)]
 const BELL := Vector3(-4.9, HIGH, -3.1); const BOARD := Vector3(-2.3, HIGH, -5.35)
 const OAK := Color("7d5436"); const OAK2 := Color("936645"); const DARK := Color("4d3628"); const CREAM := Color("f2e4c8"); const RED := Color("b23b36"); const PINE := Color("3f6f66"); const BRASS := Color("e0b04a"); const IRON := Color("3a3d4a"); const STONE := Color("8d8a92")
@@ -32,7 +33,7 @@ static func up(x: float, z: float) -> float: return AT.y + rise(x - AT.x, z - AT
 static func solids() -> Array:
 	var o := [[-LONG, (EDGE + DEEP) / 2, 0.06, (EDGE - DEEP) / 2, HIGH - 0.06], [LONG, (EDGE + DEEP) / 2, 0.06, (EDGE - DEEP) / 2, HIGH - 0.06], [0.0, EDGE, LONG, 0.06, HIGH - 0.06], [0.0, DEEP, 5.4, 0.06, HIGH + 2.3], [-8.75, DEEP, 0.75, 0.06, HIGH - 0.06], [8.75, DEEP, 0.75, 0.06, HIGH - 0.06], [2.3, -5.75, 1.25, 0.24, HIGH + 0.5], [-3.75, -5.75, 0.55, 0.35, HIGH + 0.55]]
 	for s: Array in STAIRS: for x: float in s: o.append([x, (DEEP + FOOT) / 2, 0.06, (DEEP - FOOT) / 2, HIGH + 0.3])
-	for s: float in [-1.0, 1.0]: o.append([WEST - 2.9, s * 2.15, 3.0, 0.5, 4.0]); o.append([EAST + 2.9, s * 2.15, 3.0, 0.5, 4.0])
+	for s: float in [-1.0, 1.0]: o.append([WEST - DEPTH / 2, s * 2.15, DEPTH / 2, 0.5, 4.0]); o.append([EAST + DEPTH / 2, s * 2.15, DEPTH / 2, 0.5, 4.0])
 	return o
 const POSTS := [[-4.2, -3.2, 0.10, 3.2], [0.0, -3.2, 0.10, 3.2], [4.2, -3.2, 0.10, 3.2], [-8.7, -5.7, 0.12, 3.2], [8.7, -5.7, 0.12, 3.2], [-4.9, -3.1, 0.10, 2.0]]      # round ones: x, z, r, how high
 
@@ -53,12 +54,14 @@ static func level(x: float, z: float, h: float) -> float:
 static func hole(x: float, z: float) -> bool: return DUG and absf(z - AT.z) < 1.9 and (x < AT.x + WEST + 0.2 and x > AT.x + WEST - 5.6 or x > AT.x + EAST - 0.2 and x < AT.x + EAST + 5.6)
 ## No pines and no bushes here.
 static func cleared(x: float, z: float, m: float) -> bool: return DUG and x > AT.x + WEST - 6.0 - m and x < AT.x + EAST + 6.0 + m and absf(z - AT.z) < 2.6 + m or DUG and absf(x - AT.x) < LONG + 1.0 + m and z > AT.z + FOOT - 1.5 - m and z < AT.z + 2.6 + m
+## Nothing grows through the steps, or between the rails.
+static func trod(x: float, z: float) -> bool: return z > 42.0 and (absf(x - AT.x) < LONG + 0.5 and z > AT.z + FOOT - 0.5 and z < AT.z + 2.2 or absf(z - AT.z) < 2.2 and x > AT.x + WEST - 6.0 and x < AT.x + EAST + 6.0)
 ## Until the forest has been baked again, those that stand on the line just step aside.
 static func fell(w: World) -> void:
 	if DUG: return
 	for t: Dictionary in w.trees:
 		var x: float = t.pos.x - AT.x; var z: float = t.pos.z - AT.z
-		if absf(z) < 3.0 and x > WEST - 6.5 and x < EAST + 6.5 or absf(x) < LONG + 1.6 and z > FOOT - 1.2 and z < 0.0:
+		if absf(z) < 3.0 and x > WEST - DEPTH - 1.0 and x < EAST + DEPTH + 1.0 or absf(x) < LONG + 1.6 and z > FOOT - 1.2 and z < 0.0:
 			t.node.visible = false; t.pos = Vector3(t.pos.x, -500.0, t.pos.z)
 			for k: Vector2i in w._grid: w._grid[k] = (w._grid[k] as Array).filter(func(o: Dictionary) -> bool: return not (o.ref is Dictionary and is_same(o.ref, t)))
 			w.circles = w.circles.filter(func(o: Dictionary) -> bool: return not (o.ref is Dictionary and is_same(o.ref, t))); w.standing = w.standing.filter(func(s: Array) -> bool: return s[0] != t.node)
@@ -69,14 +72,15 @@ static func make(name_: String) -> Station: var s := Station.new(); s.title = na
 func parts() -> Array:
 	var o := [["rail_deck", deck, Transform3D(), 0.0625, true], ["rail_shed", shed, Transform3D(), 0.0625, true], ["rail_bits", bits, Transform3D(), 0.05, false], ["rail_bed", bed, Transform3D(), 0.125, true], ["rail_iron", iron, Transform3D(), 0.0625, false]]
 	o.append(["rail_mouth", mouth, Transform3D(Basis(), Vector3(WEST, 0, 0)), 0.0625, true]); o.append(["rail_mouth", mouth, Transform3D(Basis(Vector3.UP, PI), Vector3(EAST, 0, 0)), 0.0625, true])
-	o.append(["rail_name_" + title, board.bind(title), Transform3D(Basis(Vector3.UP, PI), Vector3(0, HIGH + 2.42, DEEP - 0.10)), 0.045, false]); o.append(["rail_name_" + title, board.bind(title), Transform3D(Basis(), Vector3(-7.0, HIGH + 1.5, -6.0)), 0.045, false]); return o
+	o.append(["rail_name_" + title, board.bind(title), Transform3D(Basis(Vector3.UP, PI), Vector3(0, HIGH + 1.92, DEEP - 0.08)), 0.045, false]); o.append(["rail_name_" + title, board.bind(title), Transform3D(Basis(), Vector3(-7.0, HIGH + 1.5, -6.0)), 0.045, false]); return o
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE; var w := G.world; var mine := position.is_equal_approx(AT); var seen := {}
 	for q: Array in parts():
+		if not mine and w.baked.has(q[0]): var m := MeshInstance3D.new(); m.mesh = w.cubes_of(q[0], G.soft_mat); m.transform = q[2]; m.layers = 3; add_child(m); continue
+		if _kept.has(q[0]): var m := MeshInstance3D.new(); m.mesh = _kept[q[0]]; m.transform = q[2]; m.layers = 3; add_child(m); continue
 		if mine and w.baked.has(q[0]) or mine and OS.get_cmdline_user_args().has("--bake"): w.part(q[0], q[1].call(), Transform3D(Basis(), AT) * q[2], q[3], q[4]); continue
-		var m := MeshInstance3D.new(); m.transform = q[2]; m.layers = 3; add_child(m)
-		if seen.has(q[0]): (seen[q[0]] as Array).append(m); continue
-		seen[q[0]] = [m]; _later(q, seen[q[0]], mine)
+		if seen.has(q[0]): var m := MeshInstance3D.new(); m.transform = q[2]; m.layers = 3; add_child(m); (seen[q[0]] as Array).append(m); continue
+		seen[q[0]] = []; _later(q, seen[q[0]], mine)
 	for s: float in [-8.7, 8.7]: var m := MeshInstance3D.new(); m.mesh = w.cubes_of("lamp", G.soft_mat); m.position = Vector3(s, HIGH, -5.7); m.layers = 3; add_child(m)
 	bell = Node3D.new(); bell.position = BELL + Vector3(0.34, 1.62, 0); add_child(bell); bell.add_child(MK.soon(func() -> MeshInstance3D: return MK.new().of(MK.BRASS).lathe([Vector2(0.19, -0.33), Vector2(0.16, -0.27), Vector2(0.12, -0.13), Vector2(0.09, -0.04), Vector2(0.001, 0.0)], Transform3D(), BRASS, 18, 0.10).ball(Vector3(0, -0.33, 0), Vector3.ONE * 0.045, DARK, 8).tube([Vector3(0, -0.34, 0), Vector3(0, -0.72, 0)], 0.016, RED, 5).cubes(0.03, G.soft_mat)))
 	for s: float in [-1.0, 1.0]: # the hands of the clock, on both sides
@@ -84,14 +88,15 @@ func _ready() -> void:
 			var h := Node3D.new(); h.position = CLOCK + Vector3(0, 0, s * 0.37 + s * 0.02 * k); h.rotation.y = 0.0 if s > 0.0 else PI; add_child(h); var q := Node3D.new(); h.add_child(q); _hands.append([q, k])
 			q.add_child(MK.soon(func() -> MeshInstance3D: var l: float = [0.20, 0.31][k]; var t: float = [0.040, 0.028][k]; return MK.new().of(MK.IRON).box(Transform3D(Basis(), Vector3(0, l / 2 - 0.03, 0)), Vector3(t, l / 2, 0.012), 0.004, Color("2a2630")).cubes(0.024, G.soft_mat, false)))
 	_set_hands()
+static var _kept := {}      # a second station is made of the same pieces
 ## Modelled on a spare core; then it joins the things that step out of the way when they stand between you and the camera.
-func _later(q: Array, to: Array, mine: bool) -> void:
-	var first: MeshInstance3D = to[0]; var got := [null]
+func _later(q: Array, others: Array, mine: bool) -> void:
+	var of := []
 	var done := func() -> void:
-		if not is_instance_valid(first): (got[0] as MeshInstance3D).queue_free(); return
-		for m: MeshInstance3D in to: m.mesh = (got[0] as MeshInstance3D).mesh; if mine: G.world.standing.append([m, (m.global_transform * m.mesh.get_aabb()).grow(0.6), false])
-		(got[0] as MeshInstance3D).queue_free()
-	got[0] = MK.soon(func() -> MeshInstance3D: var mk: MK = q[1].call(); mk.tight = true; return mk.cubes(q[3], G.soft_mat), done)
+		if not is_instance_valid(of[0]): return
+		_kept[q[0]] = (of[0] as MeshInstance3D).mesh
+		for m: MeshInstance3D in of + others: m.mesh = (of[0] as MeshInstance3D).mesh; if mine: G.world.standing.append([m, (m.global_transform * m.mesh.get_aabb()).grow(0.6), false])
+	of.append(MK.soon(func() -> MeshInstance3D: var mk: MK = q[1].call(); mk.tight = true; return mk.cubes(q[3], G.soft_mat), done)); var n: MeshInstance3D = of[0]; n.transform = q[2]; n.layers = 3; add_child(n)
 func _exit_tree() -> void: if G.world: G.world.standing = G.world.standing.filter(func(s: Array) -> bool: return not (is_instance_valid(s[0]) and (s[0] as Node).get_parent() == self))
 static func _b(m: MK, x0: float, x1: float, y0: float, y1: float, z0: float, z1: float, c: Color, r := 0.01, glow := 0.0) -> MK: return HouseBuild._b(m, x0, x1, y0, y1, z0, z1, c, r, glow)
 static func _snow(m: MK, x0: float, x1: float, y0: float, y1: float, z0: float, z1: float) -> void: m.of(MK.SNOWY).box(Transform3D(Basis(), Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)), Vector3((x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2), 0.05, G.SNOW, 0, 0, 5, 0.03)
@@ -108,7 +113,7 @@ static func deck() -> MK:
 			for z: float in [FOOT + 0.1, DEEP - 0.05]: var y := lerpf(SNOW_AT, HIGH, (z - FOOT) / (DEEP - FOOT)); _b(m, x - 0.06, x + 0.06, y - 0.4, y + 0.95, z - 0.06, z + 0.06, DARK, 0.02)
 			m.cyl(Vector3(x, SNOW_AT + 0.94, FOOT + 0.1), Vector3(x, HIGH + 0.94, DEEP - 0.05), 0.045, 0.045, OAK2, 7, 0, 0.6)
 	_snow(m, -LONG + 0.1, -8.1, HIGH - 0.02, HIGH + 0.10, DEEP + 0.1, DEEP + 0.9); _snow(m, 5.1, 5.7, HIGH - 0.02, HIGH + 0.07, DEEP + 0.05, DEEP + 0.45); _snow(m, 8.3, LONG - 0.1, HIGH - 0.02, HIGH + 0.11, DEEP + 0.1, DEEP + 1.2); return m      # swept into the corners
-const CLOCK := Vector3(0, HIGH + 3.75, -4.7)
+const CLOCK := Vector3(0, HIGH + 4.22, -4.35)
 static func shed() -> MK:
 	var m := MK.new().of(MK.WOOD); var r := RandomNumberGenerator.new(); r.seed = 15; var h := HIGH
 	for i in 22: # the wall at the back, with two windows through it
@@ -126,7 +131,7 @@ static func shed() -> MK:
 		var run := 2.25; var b := Basis(Vector3.RIGHT, s * atan2(0.85, run)); var c := Vector3(0, ridge - 0.42, mid + s * run * 0.5); m.of(MK.WOOD).box(Transform3D(b, c), Vector3(5.75, 0.05, 1.26), 0.01, RED.darkened(0.15)); m.of(MK.SNOWY).box(Transform3D(b, c + b.y * 0.17), Vector3(5.80, 0.14, 1.28), 0.12, G.SNOW, 0, 0, 9, 0.06)
 	m.of(MK.WOOD); for x in 15: var q := -5.6 + x * 0.8; _b(m, q - 0.10, q + 0.10, h + 2.38, h + 2.62, -2.34, -2.30, CREAM if x % 2 else RED, 0.0)      # little flags of wood along the eaves
 	# the clock has a small house of its own on the ridge, and looks both ways
-	var c0 := CLOCK; _b(m, -0.62, 0.62, c0.y - 0.62, c0.y + 0.55, c0.z - 0.32, c0.z + 0.32, PINE.darkened(0.1), 0.02); for s: float in [-1.0, 1.0]: m.box(Transform3D(Basis(Vector3.BACK, -s * 0.62), c0 + Vector3(s * 0.36, 0.72, 0)), Vector3(0.50, 0.05, 0.46), 0.01, RED.darkened(0.15)); m.of(MK.SNOWY).box(Transform3D(Basis(Vector3.BACK, -s * 0.62), c0 + Vector3(s * 0.34, 0.86, 0)), Vector3(0.50, 0.10, 0.47), 0.08, G.SNOW); m.of(MK.WOOD)
+	var c0 := CLOCK; _b(m, -0.62, 0.62, c0.y - 1.0, c0.y + 0.55, c0.z - 0.32, c0.z + 0.32, PINE.darkened(0.1), 0.02); for s: float in [-1.0, 1.0]: m.box(Transform3D(Basis(Vector3.BACK, -s * 0.62), c0 + Vector3(s * 0.36, 0.72, 0)), Vector3(0.50, 0.05, 0.46), 0.01, RED.darkened(0.15)); m.of(MK.SNOWY).box(Transform3D(Basis(Vector3.BACK, -s * 0.62), c0 + Vector3(s * 0.34, 0.86, 0)), Vector3(0.50, 0.10, 0.47), 0.08, G.SNOW); m.of(MK.WOOD)
 	for s: float in [-1.0, 1.0]:
 		m.of(MK.BRASS).torus(c0 + Vector3(0, 0, s * 0.33), 0.44, 0.05, BRASS, 26, 7, 0, 0, Vector3(PI / 2, 0, 0)).of(MK.GLAZE).cyl(c0 + Vector3(0, 0, s * 0.28), c0 + Vector3(0, 0, s * 0.355), 0.41, 0.41, CREAM.lightened(0.3), 26, 0.35)
 		m.of(MK.IRON); for i in 12: var a := i * TAU / 12.0; var l := 0.06 if i % 3 else 0.10; m.box(Transform3D(Basis(Vector3.BACK, a), c0 + Vector3(-sin(a) * 0.34, cos(a) * 0.34, s * 0.36)), Vector3(0.022 if i % 3 else 0.034, l / 2, 0.01), 0.003, Color("2a2630"))
@@ -143,9 +148,10 @@ static func bits() -> MK:
 	m.of(MK.LEATHER); _b(m, -4.25, -3.35, h, h + 0.46, -6.0, -5.5, Color("7b4a36"), 0.03); m.of(MK.BRASS); for x: float in [-4.05, -3.55]: _b(m, x - 0.04, x + 0.04, h - 0.01, h + 0.48, -6.01, -5.47, BRASS, 0.01)
 	m.of(MK.LEATHER); _b(m, -4.10, -3.55, h + 0.46, h + 0.78, -5.92, -5.68, Color("3f7f86"), 0.03); _b(m, -3.92, -3.74, h + 0.78, h + 0.86, -5.82, -5.78, DARK, 0.01); m.of(MK.CLOTH).cyl(Vector3(-3.0, h, -5.85), Vector3(-3.0, h + 0.26, -5.85), 0.21, 0.21, Color("c9728c"), 16).cyl(Vector3(-3.0, h + 0.24, -5.85), Vector3(-3.0, h + 0.31, -5.85), 0.23, 0.23, CREAM, 16)
 	m.of(MK.IRON).lathe([Vector2(0.001, h), Vector2(0.17, h), Vector2(0.18, h + 0.34), Vector2(0.10, h + 0.46), Vector2(0.12, h + 0.56), Vector2(0.001, h + 0.57)], Transform3D(Basis(), Vector3(4.7, 0, -5.8)), Color("b9bcc6"), 14); m.of(MK.WOOD); _b(m, 5.02, 5.10, h, h + 1.25, -6.08, -6.02, OAK, 0.01); m.of(MK.IRON); _b(m, 4.90, 5.22, h, h + 0.36, -6.07, -6.0, Color("6f7f9c"), 0.02)      # a shovel: somebody sweeps here
+	m.of(MK.WOOD); for x: float in [-8.45, -5.55]: _b(m, x - 0.06, x + 0.06, h, h + 1.85, -6.12, -6.0, DARK, 0.02)
 	m.of(MK.WOOD); _b(m, BELL.x - 0.07, BELL.x + 0.07, h, h + 1.95, BELL.z - 0.07, BELL.z + 0.07, RED, 0.02); m.of(MK.IRON).tube([Vector3(BELL.x, h + 1.70, BELL.z), Vector3(BELL.x + 0.20, h + 1.76, BELL.z), Vector3(BELL.x + 0.36, h + 1.66, BELL.z)], 0.028, IRON, 6); m.of(MK.BRASS).ball(Vector3(BELL.x, h + 1.99, BELL.z), Vector3.ONE * 0.085, BRASS, 9); return m
 static func bed() -> MK: # gravel, with snow on its shoulders, and the sleepers
-	var m := MK.new(); var r := RandomNumberGenerator.new(); r.seed = 2; var x0 := WEST - 5.0; var x1 := EAST + 5.0
+	var m := MK.new(); var r := RandomNumberGenerator.new(); r.seed = 2; var x0 := WEST - DEPTH; var x1 := EAST + DEPTH
 	m.of(MK.STONE); var x := x0; while x < x1: var l := minf(1.5, x1 - x); _b(m, x, x + l, -0.75, 0.0, -1.25, 1.25, STONE.darkened(0.16 + 0.10 * r.randf()), 0.0); x += l
 	for s: float in [-1.0, 1.0]: _snow(m, WEST + 0.3, EAST - 0.3, -0.9, 0.06, s * 1.55 - 0.35, s * 1.55 + 0.35)
 	return m
@@ -162,8 +168,8 @@ static func mouth() -> MK:
 	for i in 11: var a := PI * (i + 0.5) / 11.0; var b := Basis(Vector3.RIGHT, -(a - PI / 2)); m.box(Transform3D(b, Vector3(-0.22, 2.0 + sin(a) * 1.96, cos(a) * 1.96)), Vector3(0.36, 0.27, 0.29), 0.05, Color("b3aaa6").lerp(STONE, 0.5 * r.randf()) if i != 5 else CREAM.darkened(0.12))      # the arch
 	for s: float in [-1.0, 1.0]: for k in 4: _b(m, -0.5, 0.02, 2.35 + k * 0.4, 2.73 + k * 0.4, (1.15 + [0.75, 0.55, 0.25, -0.35][k]) * s if s > 0.0 else -2.75, 2.75 if s > 0.0 else -(1.15 + [0.75, 0.55, 0.25, -0.35][k]), STONE.lerp(Color("a49b98"), r.randf()), 0.04)
 	_b(m, -0.62, 0.14, top, top + 0.24, -2.95, 2.95, Color("9d9692"), 0.05); _snow(m, -0.66, 0.10, top + 0.22, top + 0.50, -2.95, 2.95)
-	m.of(MK.WOOD); for s: float in [-1.0, 1.0]: for i in 9: _b(m, -5.6, -0.5, -0.8 + i * 0.42, -0.42 + i * 0.42, s * 2.30 - 0.14, s * 2.30 + 0.14, DARK.lerp(OAK, r.randf() * 0.7), 0.0)
-	_b(m, -5.6, -0.5, 3.05, 3.40, -2.45, 2.45, DARK, 0.0); _snow(m, -5.7, -0.5, 3.35, 4.05, -2.55, 2.55); m.of(MK.PLAIN)
+	m.of(MK.WOOD); for s: float in [-1.0, 1.0]: for i in 9: _b(m, -DEPTH, -0.5, -0.8 + i * 0.42, -0.42 + i * 0.42, s * 2.30 - 0.14, s * 2.30 + 0.14, DARK.lerp(OAK, r.randf() * 0.7), 0.0)
+	_b(m, -DEPTH, -0.5, 3.05, 3.40, -2.45, 2.45, DARK, 0.0); _snow(m, -DEPTH - 0.1, -0.5, 3.35, 4.05, -2.55, 2.55); m.of(MK.PLAIN)
 	_b(m, -5.5, -0.5, -0.1, 3.1, -2.16, -2.08, Color("17141a"), 0.0); _b(m, -5.5, -0.5, -0.1, 3.1, 2.08, 2.16, Color("17141a"), 0.0); _b(m, -4.4, -4.3, -0.5, 3.2, -2.2, 2.2, Color(0.008, 0.007, 0.012), 0.0); _b(m, -4.3, -0.5, 2.98, 3.06, -2.2, 2.2, Color("17141a"), 0.0); return m      # and then it is dark
 static func board(t: String) -> MK:
 	var w := t.length() * 6 - 1; var s := 0.045; var m := MK.new().of(MK.WOOD); var hw := (w / 2.0 + 4.0) * s; _b(m, -hw, hw, -5.5 * s, 5.5 * s, -0.06, 0.0, PINE.darkened(0.25), 0.0); for q: float in [-5.0, 5.0]: _b(m, -hw, hw, (q - 0.5) * s, (q + 0.5) * s, -0.05, 0.03, CREAM, 0.0)

@@ -117,7 +117,7 @@ func _sleepers(dt: float) -> void:
 		d.t += dt
 		if d.up < 0.0 and d.t > 0.9:
 			if ready_(d.e): d.up = 0.0; G.turn(p, land.bind(p, d.e)); G.turn(p, func() -> void: G.ui.toast("%s. You slept all the way." % Friends._cap(name_of(d.e)), 3.0))
-			elif d.t > 60.0 or d.e == 1 and not _call_far(): d.up = 0.0; G.turn(p, func() -> void: G.ui.toast(CLOSED, 5.0))      # it did not work out: you wake up where you were
+			elif d.t > 45.0 or d.e == 1 and not _call_far(): d.up = 0.0; G.turn(p, func() -> void: G.ui.toast(CLOSED, 5.0))      # it did not work out: you wake up where you were
 		if d.up >= 0.0: d.up += dt
 		var r: ColorRect = d.r; r.color.a = smoothstep(0.0, 0.6, d.t) * (1.0 if d.up < 0.0 else smoothstep(0.75, 0.15, d.up)); var a: Control = G.split.panes[p.seat] if G.split.on and p.seat < G.split.panes.size() else G.ui.root; r.position = a.position if a != G.ui.root else Vector2.ZERO; r.size = a.size
 		if d.up > 0.8: wake(p)
@@ -159,7 +159,7 @@ func _going(on: Array[Player], dt: float) -> void:
 		if on.is_empty() and _quiet > 2.0 and metres(t) > SIGHT and not ready_(e): at = e; e = 1 - at; t = RIDE - 11.4; called[at] = false      # and where there is nowhere to come in, it turns back
 	else: _quiet = 0.0
 	if not ready_(e) and not on.is_empty() and metres(t) > HOLD and metres(t) < TUN1 - 20.0: # not built yet: another few metres of tunnel, as often as it takes
-		t -= LAMP / TOP; _held += LAMP / TOP; if _held > 45.0: at = e; t = RIDE - t; _held = -1e9; for p in on: G.turn(p, func() -> void: G.ui.toast("Punch looks at its watch. The line is closed today, so the train takes you home.", 6.0)); e = 1 - at
+		t -= LAMP / TOP; _held += LAMP / TOP; if _held > 30.0: at = e; t = RIDE - t; _held = -1e9; for p in on: G.turn(p, func() -> void: G.ui.toast("Punch looks at its watch. The line is closed today, so the train takes you home.", 6.0)); e = 1 - at
 	along = at * SEA + metres(t); if t < RIDE: return
 	act = "wait"; at = e; t = 0.0; v = 0.0; push = 0.0; along = at * SEA; called[at] = false; fresh = true; since = -1.0; told = false; if not on.is_empty(): rides += 1
 	noise("train_brake", train.global_position, -4.0); for p in on: if not dozing(p): G.turn(p, func() -> void: G.ui.banner(Friends._cap(name_of(at)), ["Home again. Mind the step.", "This is as far as the rails go. Mind the step."][at], 4.5) if real() else G.ui.banner("All the way round", "And there is the same platform. It looks pleased to see you.", 4.5))
@@ -175,6 +175,7 @@ func _build_far() -> void:
 func _put_train() -> void:
 	var s := station_at(along); var d := fposmod(along + SEA * 0.5, SEA) - SEA * 0.5; var near := s != null and is_instance_valid(s) and absf(d) < SIGHT; if near != train.visible: train.visible = near; train.reset_physics_interpolation()
 	if near: var g := s.global_transform; train.transform = g * Transform3D(Basis(), Vector3(Train.NOSE + d, 0, 0)); if train.position.distance_to(_last) > 4.0: train.reset_physics_interpolation()
+	if near: train.within(Station.WEST - Station.DEPTH - Train.NOSE - d, Station.EAST + Station.DEPTH - Train.NOSE - d)
 	_last = train.position; train.step(get_physics_process_delta_time(), v, near and G.eye_far(train.global_position) < 120.0); _glow(near, d)
 var _last := Vector3.INF; var _lit := {}
 ## Its windows light the platform they stand at.
