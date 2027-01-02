@@ -1,6 +1,6 @@
 extends RefCounted
 ## The railway to the sea: station.gd, train.gd, carriage.gd, line.gd, and the way outside the windows
-## groups: tr_sums,tr_truth,tr_solid tr_turn tr_platform tr_look tr_alone tr_doze tr_four tr_oneway tr_join tr_ends tr_save tr_closed tr_smooth
+## groups: tr_sums,tr_truth,tr_solid tr_turn tr_platform tr_look tr_alone tr_doze tr_four tr_oneway tr_join tr_ends tr_save tr_closed tr_smooth tr_town1 tr_town2 tr_town4
 var T: Node
 
 func start(n := 1) -> void: # without a place at the other end, unless the check brings one: see seaside() and town()
@@ -59,7 +59,7 @@ func t_tr_turn() -> void: # out of a terminus there is only one way
 		if absf(b.x - a.x) > 2.1: jump += 1; good = good and absf(a.y) < 0.01 and absf(b.y) < 0.01 and absf(Line.folded(a.x) - Line.folded(b.x)) < 0.01
 		else: good = good and absf((b.x - a.x) / 0.1 - (a.y + b.y) * 0.5) < 0.15 and absf(b.y - a.y) < 0.5
 	T.ok(good and jump == 1 and back < -15.0, "backwards to the tunnel, a rest, and forwards: %.1f seconds" % Line.HOME); T.ok("%d back" % roundi(Line.HOME) in L.journey() and "%d seconds there" % roundi(Line.RIDE) in L.journey(), L.journey()); L.at = 0
-	L.at = 1; L.along = Line.SEA; await get_in_far(p); T.ok(aboard(p) and L.at == 1, "in, at the far end"); sit(p, 0); L.tell(p); await until(func() -> bool: return L.act == "go", 20.0); var g := L.train.gone; var x := L.train.position.x; await T.sim(4.0); T.ok(L.v < -0.5 and L.train.gone < g - 1.0 and L.train.position.x < x - 1.0 and absf(angle_difference(L.train._wheels[0].rotation.z, -L.train.gone / Train.R)) < 0.1, "the wheels go back with it (%.1f m, %.1f m a second)" % [L.train.gone - g, L.v]); T.ok(L.truths(p).any(func(q: String) -> bool: return "backwards" in q) and not L.truths(p).any(func(q: String) -> bool: return "ring" in q), "and Punch says so")
+	L.at = 1; L.along = Line.SEA; await get_in_far(p); T.ok(aboard(p) and L.at == 1, "in, at the far end"); sit(p, 0); L.tell(p); await until(func() -> bool: return L.act == "go", 20.0); var g := L.train.gone; var x := L.train.position.x; await T.sim(4.0); L.train.step(0.0, L.v, true); T.ok(L.v < -0.5 and L.train.gone < g - 1.0 and L.train.position.x < x - 1.0 and absf(angle_difference(L.train._wheels[0].rotation.z, -L.train.gone / Train.R)) < 0.1, "the wheels go back with it (%.1f m, %.1f m a second)" % [L.train.gone - g, L.v]); T.ok(L.truths(p).any(func(q: String) -> bool: return "backwards" in q) and not L.truths(p).any(func(q: String) -> bool: return "ring" in q), "and Punch says so")
 	var s := await until(func() -> bool: return L.act == "wait", 110.0); T.ok(L.at == 0 and absf(s + 4.0 - Line.HOME) < 1.5 and L.train.position.x > Station.AT.x and aboard(p), "home after %.1f seconds, engine first" % (s + 4.0)); await end()
 ## In at the other end: somebody has to be there first.
 func get_in_far(p: Player) -> void:
@@ -110,6 +110,47 @@ func t_tr_oneway() -> void: # one goes, one stays, and then the other way round
 	await start(2); var P := G.players; var L := G.line; seaside(); await get_in(P[0]); at(P[1], 2.0, -14.0); sit(P[0], 0); L.tell(P[0]); await until(func() -> bool: return L.act == "go", 20.0); await T.sim(13.0); T.ok(not L.train.visible, "gone into the tunnel"); at(P[1], Station.BELL.x + 0.2, -3.6); await T.sim(0.1); T.ok(says(P[1])[1] == "Ring for the train", "%s" % says(P[1])[1]); does(P[1]); T.ok(L.called[0], "it will remember"); await until(func() -> bool: return L.act == "wait", 90.0); T.ok(L.at == 1, "the sea first"); L.off(P[0]); await T.sim(1.2); T.ok(away(P[0]), "one is off")
 	var s := await until(func() -> bool: return L.act == "wait" and L.at == 0, 60.0); T.ok(L.at == 0 and s < 30.0 and L.train.visible, "then it comes back for the other (%.0f s)" % s); await get_in(P[1]); sit(P[1], 4); L.tell(P[1]); await until(func() -> bool: return L.act == "go", 20.0); await T.sim(3.0); P[0].position = L.far.to_global(Station.BELL + Vector3(0.2, 0, -0.5)); await T.sim(0.1); T.ok(says(P[0])[1] == "Ring for the train", "%s" % [says(P[0])]); does(P[0]); await until(func() -> bool: return L.act == "wait", 90.0); T.ok(L.at == 1 and aboard(P[1]), "here comes the other one"); await T.sim(1.0); T.ok(says(P[1])[1] == "Get off: the sea", "%s" % [says(P[1])]); does(P[1]); await T.sim(1.0); P[0].position = L.far.to_global(Vector3(Train.DOORS[1], Station.HIGH, -2.5)); await T.sim(0.1); does(P[0]); await T.sim(1.0); T.ok(aboard(P[0]) and away(P[1]), "and they change places")
 	L.tell(P[0]); await until(func() -> bool: return L.act == "go", 20.0); await until(func() -> bool: return L.act == "wait", 90.0); L.off(P[0]); await T.sim(1.0); T.ok(out_here(P[0]) and away(P[1]) and L.at == 0, "one at home, one by the sea, as it was, only the other way round"); P[1].position = L.far.to_global(Station.BELL + Vector3(0.2, 0, -0.5)); await T.sim(0.1); does(P[1]); s = await until(func() -> bool: return L.act == "wait" and L.at == 1, 60.0); T.ok(s < 30.0, "called from there, it comes (%.0f s)" % s); await end()
+
+# ---------------------------------------------------------------- the real harbour, from end to end
+func town() -> void: G.places.maps.harbour = Harbour
+## Is somebody standing where nobody can stand: in something solid, off the edge, or in the train?
+func stuck(k: Node3D) -> String:
+	var at_ := k.position; if Places.there(k):
+		var o: Vector3 = at_ - Places.AT; if G.world.push_out(at_, 0.2).distance_to(at_) > 0.06: return "in something at %s" % o
+		if Harbour.room(o.x, o.z) < 0.15: return "off the edge at %s" % o
+		if absf(at_.y - G.world.ground(at_.x, at_.z)) > 0.35: return "not on the ground at %s" % o
+	if G.line.train.visible and not House.here(k): var q := G.line.train.to_local(at_); if q.x < 0.1 and q.x > Train.TAIL and absf(q.z) < 1.2 and q.y > -1.0 and q.y < 2.5: return "in the train at %s" % q
+	return ""
+func all_well(what: String) -> void:
+	var bad := []; for k: Node3D in G.players + [G.dog] + G.pets.all: var w := stuck(k); if w != "": bad.append([k, w])
+	T.ok(bad.is_empty(), "%s: nobody is stuck anywhere %s" % [what, bad])
+## Watches the train for as long as `what` is not so: is anything of it drawn where it should not be?
+func watch(what: Callable, most: float) -> Array:
+	var s := 0.0; var low := INF; var high := -INF; while s < most and not what.call():
+		await T.sim(0.1); s += 0.1; var t := G.line.train; if not t.visible or t.position.z < Places.FAR: continue
+		for q: Array in t._units: if (q[2][0] as Node3D).visible: low = minf(low, maxf(t.position.x + q[1], t._cut.x)); high = maxf(high, minf(t.position.x + q[0], t._cut.y))
+		for n: Node3D in t._guests + [t.driver]: if n.visible: low = minf(low, n.global_position.x); high = maxf(high, n.global_position.x)
+	return [s, low, high]
+func there_and_back(n: int) -> void:
+	await start(n); town(); var L := G.line; var P := G.players; G.dog.home = false; G.dog.pal = P[0]; await get_in(P[0]); for i in range(1, n): await get_in(P[i])
+	for i in n: sit(P[i], [0, 1, 16, 8][i])
+	await ready_far(); var lamps := G.world.lamps.size(); T.ok(L.far != null and L.far.bare() and L.far.get_child_count() == 3 and lamps <= 128, "a bell, its arm and a timetable, and nothing else (%d things, %d lamps altogether)" % [L.far.get_child_count(), lamps]); L.tell(P[0]); await until(func() -> bool: return L.act == "go", 20.0)
+	var w := await watch(func() -> bool: return L.act == "wait", 100.0); var mouth: float = Harbour.TRACK[0].x; T.ok(L.at == 1 and w[1] > mouth - 0.5 and w[2] < Harbour.TRACK[1].x - 0.9, "in it comes: drawn from %.2f to %.2f, between the mouth (%.0f) and the buffers (%.1f)" % [w[1], w[2], mouth, Harbour.TRACK[1].x - 0.85])
+	for p in P: L.off(p)
+	await T.sim(1.5); T.ok(P.all(away) and Places.there(G.dog), "everybody out, and the dog"); all_well("on the platform"); for i in n: for j in i: if P[i].position.distance_to(P[j].position) < 0.4: T.ok(false, "%d stands in %d" % [i, j])
+	var p := P[0]; var far := L.far; var go := func(at_: Vector3) -> void: p.mode = "free"; p.position = far.to_global(at_); p.position.y = G.world.ground(p.position.x, p.position.z); await T.sim(0.15)
+	await go.call(far.bell_at + Vector3(0.1, 0, -0.5)); T.ok(says(p).size() > 1 and says(p)[1] == "Ring the bell" and stuck(p) == "", "the bell: %s" % [says(p).slice(0, 2)]); does(p); T.ok(far.swing > 0.5, "ding"); await go.call(far.board_at + Vector3(0, 0, -0.6)); T.ok(says(p).size() > 1 and says(p)[1] == "Read the timetable" and stuck(p) == "", "the timetable: %s" % [says(p).slice(0, 2)]); await go.call(Vector3(Train.NOSE - 4.9, 0, -2.1)); T.ok(says(p).size() > 1 and says(p)[1] == "Say hello to Ember" and stuck(p) == "", "the driver: %s" % [says(p).slice(0, 2)])
+	var seat: Vector3 = far.seats[2]; await go.call(seat + Vector3(0, 0, 0.55)); T.ok(far.seats.size() == 6 and says(p).size() > 1 and says(p)[1] == "Sit on the bench" and stuck(p) == "", "three benches: %s" % [says(p).slice(0, 2)]); does(p); await T.sim(1.0); T.ok(p.mode == "sit" and says(p)[1] == "Doze off until Mitten Hollow", "%s" % [says(p).slice(0, 2)]); p.stand_up(); await T.sim(0.4); all_well("up again")
+	for q in P: q.mode = "free"; q.position = far.to_global(Vector3(Train.DOORS[1] + 0.2, 0, -2.4)); q.position.y = G.world.ground(q.position.x, q.position.z); await T.sim(0.1); T.ok(says(q).size() > 1 and says(q)[1] == "Get in", "%s" % [says(q).slice(0, 2)]); does(q); await T.sim(1.0)
+	T.ok(P.all(aboard) and House.room(G.dog) == 2, "all in again"); for i in n: sit(P[i], [0, 1, 16, 8][i])
+	L.tell(p); await until(func() -> bool: return L.act == "go", 20.0); var x := L.train.position.x; w = await watch(func() -> bool: return not L.train.visible or L.along > Line.SEA, 30.0); T.ok(w[1] > mouth - 0.5 and w[2] < Harbour.TRACK[1].x - 0.9 and L.train.position.x < x - 20.0, "out it goes, backwards, into the same tunnel: drawn from %.2f to %.2f" % [w[1], w[2]]); var s := await until(func() -> bool: return L.act == "wait", 100.0); T.ok(L.at == 0 and P.all(aboard), "home (%.0f s)" % (s + w[0]))
+	for q in P: L.off(q)
+	await T.sim(1.5); T.ok(P.all(out_here) and House.room(G.dog) == 0, "out"); all_well("back in the hollow"); await end()
+func t_tr_town1() -> void: await there_and_back(1)
+func t_tr_town4() -> void: await there_and_back(4)
+func t_tr_town2() -> void: # one goes and the other is called for; a nap each way; everybody home at night
+	await start(2); town(); var P := G.players; var L := G.line; at(P[0], Station.SEAT[1].x, Station.SEAT[1].z + 0.6); await T.sim(0.1); does(P[0]); await T.sim(1.0); does(P[0]); var t0 := Time.get_ticks_msec(); while not away(P[0]) and Time.get_ticks_msec() - t0 < 200000: await T.frames(1)
+	await ready_far(); await T.sim(1.2); T.ok(away(P[0]) and out_here(P[1]) and L.at == 0, "asleep on the bench in the hollow, awake by the sea"); all_well("one here, one there"); P[0].mode = "free"; P[0].position = L.far.to_global(L.far.bell_at + Vector3(0.1, 0, -0.5)); P[0].position.y = G.world.ground(P[0].position.x, P[0].position.z); await T.sim(0.1); T.ok(says(P[0])[1] == "Ring for the train", "%s" % [says(P[0]).slice(0, 2)]); does(P[0]); var s := await until(func() -> bool: return L.act == "wait" and L.at == 1, 60.0); T.ok(L.at == 1 and L.train.visible and L.train.position.z > Places.FAR, "rung for, and here it is (%.0f s)" % s); all_well("it came in"); G.main._morning(); await T.sim(0.5); T.ok(P.all(out_here) and L.at == 0 and L.train.visible and L.train.position.z < 100.0, "and in the morning everybody is at home, the train as well"); await end()
 
 # ---------------------------------------------------------------- coming and going in the middle of it all
 func t_tr_join() -> void:

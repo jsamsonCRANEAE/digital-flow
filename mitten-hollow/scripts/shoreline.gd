@@ -14,8 +14,10 @@ static func bed(x: float, z: float) -> float:
 		return Harbour.nature(x, z).x
 	return Harbour.ground(x, z)
 
+## The wheels stand on the rails (their tops are 13 cm above the sleepers, and 16 cm above the middle of a Station), the doors lie between two posts of the canopy,
+## and the nose stops two metres short of the buffers.
 static func stop() -> Array:
-	var s: Array = Harbour.spots().arrival; return [s[0], s[1], Transform3D(Basis(), Vector3(6.0, Harbour.STATION - Station.HIGH, Harbour.TRACK[0].z)), "THE HARBOUR", {"bare": true, "end": true}]
+	var s: Array = Harbour.spots().arrival; return [s[0], s[1], Transform3D(Basis(), Vector3(4.25, Harbour.TRACK[0].y - 0.03, Harbour.TRACK[0].z)), "THE HARBOUR", {"bare": true, "end": true}]
 
 static func begin(pl: Place) -> void:
 	var s := Sea.make(pl.O, bed, {"rect": Rect2(-80, -90, 160, 130), "calm": [[Rect2(-24, -42, 54, 42), 0.22, 14.0], [Rect2(-64, -18, 40, 22), 0.55, 10.0]], "lamps": Harbour.lamps()}); pl.add_child(s); pl.things.sea = s

@@ -45,7 +45,7 @@ var _cut := Vector2.INF
 func within(west: float, east: float) -> void:
 	var c := Vector2(west, east) + Vector2.ONE * global_position.x; if c != _cut and mat: _cut = c; mat.set_shader_parameter("cut", c)
 	for q: Array in _units: var on: bool = q[0] < east and q[1] > west; for n: Node3D in q[2]: if not n in _guests: n.visible = on
-	driver.visible = -4.0 < east and -5.2 > west; for i in _guests.size(): if _guests[i].position.x < west + 0.3 or _guests[i].position.x > east - 0.3: _guests[i].visible = false
+	driver.visible = -4.0 < east and -5.2 > west;
 
 # ---------------------------------------------------------------- how it is made
 static func _b(m: MK, x0: float, x1: float, y0: float, y1: float, z0: float, z1: float, c: Color, r := 0.01, glow := 0.0) -> MK: return HouseBuild._b(m, x0, x1, y0, y1, z0, z1, c, r, glow)
@@ -119,7 +119,7 @@ static func _head_of() -> MeshInstance3D:
 ## Who sits at which window.
 func guests(l: Array) -> void:
 	for i in _guests.size():
-		var n: MeshInstance3D = _guests[i]; n.visible = i < l.size(); if not n.visible or n.mesh == null or n.mesh.get_surface_count() == 0: continue
+		var n: MeshInstance3D = _guests[i]; n.visible = i < l.size() and position.x + n.position.x > _cut.x + 0.3 and position.x + n.position.x < _cut.y - 0.3; if not n.visible or n.mesh == null or n.mesh.get_surface_count() == 0: continue
 		(n.mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter("tint", (l[i] as Player).paint())
 
 # ---------------------------------------------------------------- rolling
