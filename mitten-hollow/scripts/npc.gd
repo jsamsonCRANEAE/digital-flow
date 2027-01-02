@@ -41,7 +41,7 @@ func think(dt: float) -> void:
 	if fr.who == self: act_t += dt; charge = -1.0; look_at_p = pl.position + Vector3.UP * pl.size; face = G.yaw_of(pl.position - position); return      # all yours
 	if G.visit.leads(self): G.visit.guide(self, dt); return      # tonight there is only one place to be
 	if fr._show > 0 and kname == "Wren": face = G.yaw_of(G.world.bell.position - position); look_at_p = G.world.bell.position; return
-	if mode == "free" and pl.mode != "sled" and (fr.near.has(self) or fr.ready(self) and position.distance_to(pl.position) < 3.4): act_t += dt; charge = -1.0; face = G.yaw_of(pl.position - position); _greet(); return      # stops to hear you out
+	if mode == "free" and pl.mode != "sled" and not (act == "post" and seat >= 0 and fr.eve.on()) and (fr.near.has(self) or fr.ready(self) and position.distance_to(pl.position) < 3.4): act_t += dt; charge = -1.0; face = G.yaw_of(pl.position - position); _greet(); return      # stops to hear you out, unless everybody is waiting at the fire: then you can be told there
 	if G.fight.fan == self: # four a side leaves one over: a front row seat by the bell
 		if _go(goal, 0.6, true): face = -PI / 2; look_at_p = Vector3(World.ARENA.x, 1.0, World.ARENA.y)
 		return
