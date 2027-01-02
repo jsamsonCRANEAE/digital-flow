@@ -28,7 +28,7 @@ static var acting := false                 # are we in the middle of one player'
 static var dog: Dog
 static var cat: Cat; static var santa: Santa; static var visit: Visit
 static var goods: Goods
-static var uni: Unicorn; static var dragon: Dragon; static var herd: Herd; static var house: House; static var lift: Lift; static var peak_game: Downhill; static var naughty: Naughty; static var dark: Darkroom; static var snap: Snap
+static var uni: Unicorn; static var dragon: Dragon; static var herd: Herd; static var house: House; static var lift: Lift; static var peak_game: Downhill; static var naughty: Naughty; static var dark: Darkroom; static var snap: Snap; static var places: Places
 static var pets: Pets
 static var kids: Array[Kid] = []
 static var cam: Camera3D
@@ -60,13 +60,15 @@ static func turn(p: Player, what: Callable) -> void:
 static func home() -> void: player = players[0]; cam = player.cam; acting = false
 static func nearest(at: Vector3) -> Player:
 	var o: Player = null; var inside := House.has(at.x, at.z)      # whoever is on the other side of a door is not near, however few metres it may be
-	for p in players: if House.here(p) == inside and (o == null or p.position.distance_squared_to(at) < o.position.distance_squared_to(at)): o = p
+	for p in players: if House.here(p) == inside and (p.position.z > Places.FAR) == (at.z > Places.FAR) and (o == null or p.position.distance_squared_to(at) < o.position.distance_squared_to(at)): o = p
 	return o if o else players[0]
 ## Where somebody is, for everybody out here: whoever has gone in is at the door.
 static func out(p: Player) -> Vector3:
 	if days and House.here(p): return days.step_out()
 	return lift.waiting() if lift and away(p) else p.position      # animals do not take the lift: they wait at the bottom of it
 static func away(p: Player) -> bool: return p.mode == "lift" or Peak.on(p) and p.mode not in ["ride", "pillion"]
+## Whoever is in the hollow or at home: the ones a bell, a fight or a knock on the door can reach.
+static func about() -> Array[Player]: return players.filter(func(p: Player) -> bool: return not Places.there(p)) if places and places.away else players
 ## How far away the nearest player is; how far the nearest eye; and whether anybody can see that spot.
 static func far(at: Vector3) -> float: return nearest(at).position.distance_to(at)
 static func eyes() -> Array[Camera3D]: return split.eyes if split and split.on else ([players[0].cam] as Array[Camera3D])

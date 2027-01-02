@@ -110,6 +110,18 @@ g_pal={
 "type": "sampler2D",
 "value": ""
 }
+g_vox3={
+"type": "sampler3D",
+"value": ""
+}
+g_pal3={
+"type": "sampler2D",
+"value": ""
+}
+g_place={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 1)
+}
 g_dyn={
 "type": "sampler2D",
 "value": ""
