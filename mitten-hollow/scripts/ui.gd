@@ -445,6 +445,7 @@ func show_diary(back: Callable, i := -1, held := 0) -> void:
 		if i < all.size() - 1: l = button("Later", func() -> void: show_diary(back, i + 1, 1)); l.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(l)
 	var fr := HBoxContainer.new(); fr.add_theme_constant_override("separation", 12); v.add_child(fr); fr.add_child(button("Friends", func() -> void: show_friends(func() -> void: show_diary(back, i, 2)))); if held == 2: _focus(fr.get_child(0))
 	if not Said.lines.is_empty(): fr.add_child(button("What they said", func() -> void: Said.page(func() -> void: show_diary(back, i, 3)))); if held == 3: _focus(fr.get_child(-1))
+	if not G.fish.seen.is_empty(): fr.add_child(button("The fish book", func() -> void: FishPage.open(func() -> void: show_diary(back, i, 4)))); if held == 4: _focus(fr.get_child(-1))
 	for c: Control in fr.get_children(): c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_child(b); _back = back; if held < 2: _focus(b if held == 0 else (e if e and (held < 0 or not l) else l))
 

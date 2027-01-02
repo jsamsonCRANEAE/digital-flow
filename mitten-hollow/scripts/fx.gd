@@ -22,7 +22,7 @@ func _ready() -> void:
 	var m := ShaderMaterial.new(); m.shader = preload("res://shaders/puff.gdshader"); m.render_priority = 2
 	material_override = m
 	cast_shadow = SHADOW_CASTING_SETTING_OFF
-	custom_aabb = AABB(Vector3(-200, -50, -200), Vector3(400, 200, 400))
+	custom_aabb = AABB(Vector3(-200, -50, -600), Vector3(400, 300, 2800))      # from the mountain to the other place
 
 func emit(k: int, p: Vector3, v: Vector3, lf: float, s: float, g := 0.0, dr := 1.0, gr := 0.0, c := Color.WHITE) -> void:
 	var i := head

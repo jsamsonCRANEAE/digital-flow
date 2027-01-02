@@ -59,7 +59,7 @@ func _live(dt: float) -> void:
 	_t += dt; happy = maxf(0.0, happy - dt * 0.6); pet = maxf(0.0, pet - dt); t -= dt; _bark -= dt
 	var pl := G.player
 	var want := Vector3.ZERO; var sp := 0.0; var sit := false
-	var inside := House.here(self); var gone := G.away(pl) and mode != "sleigh"; var same := House.here(pl) == inside and not gone; if home and not inside and pet <= 0.0 and mode != "sleigh": to_rug(); inside = true; same = House.here(pl)
+	var inside := House.here(self); var gone := G.away(pl) and mode != "sleigh"; var same := House.room(pl) == House.room(self) and not gone; if home and not inside and pet <= 0.0 and mode != "sleigh": to_rug(); inside = true; same = House.room(pl) == 1
 	if inside and not same and not G.players.any(func(q: Player) -> bool: return House.here(q)): return      # asleep on the rug, and nobody is there to see it
 	var dp := G.flat((pl.position if same else (House.O + Vector3(-1.75, 0, 0.95) if inside else (G.lift.waiting() if gone else G.days.door()))) - position); var far := dp.length()
 	if pet > 0.0: # on its own lines: a one-line "if" at the end would take the elif below for itself

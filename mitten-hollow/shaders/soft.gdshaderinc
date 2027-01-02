@@ -88,7 +88,7 @@ void fragment() {
 			if (metal || k == 9 || k == 11 || k == 15) {
 				float worn = smoothstep(0.46, 0.66, nz2(g * 1.6 + seed + 0.3)); if (metal) { r = mix(r, 0.72, worn); col = mix(col, col * vec3(0.66, 0.60, 0.56), worn * 0.8); } else { r = mix(r, r + 0.22, worn); }
 				mn = normalize(mix(mn, round_, 0.72)); vec3 R = reflect(-V, mn); vec3 F = metal ? col : vec3(0.04 + 0.5 * pow(1.0 - clamp(dot(mn, V), 0.0, 1.0), 5.0));
-				vec3 seen = rt_home(wp) ? g_home.rgb * 1.2 : (R.y > 0.0 ? rt_sky(R) : g_ambient.rgb * 0.5 + g_sun.rgb * 0.25);
+				vec3 seen = rt_home(wp) ? home_light(wp) * 1.2 : (R.y > 0.0 ? rt_sky(R) : g_ambient.rgb * 0.5 + g_sun.rgb * 0.25);
 				if (metal && dist < 24.0 && g_rt.y > 0.5) { int id; vec3 hn; vec3 o = wp + round_ * 0.05; float t = rt_trace(o, R, 24.0, 36, id, hn); if (t > 0.0) { seen = rt_hit_light(o + R * t, hn, id, b); } }
 				more = seen * F * (1.0 - 0.75 * r) * (metal ? 1.0 : 0.8) * mix(1.0, clamp(lum(gi) / (lum(rt_flat(wn)) + 0.02), 0.0, 1.0), 0.7);
 				if (metal) { col *= 0.45; more *= 1.25; }

@@ -67,9 +67,9 @@ func tick(dt: float) -> void:
 		if _late > 30.0: for n: Npc in G.main.npcs: if n.mode == "free" and n.act == "post" and not n.in_fight: n.position = n.goal
 		return
 	_wait += dt
-	if sat.size() == G.players.size() or _wait > 30.0: begin(sat)
+	if sat.size() == G.about().size() or _wait > 30.0: begin(sat)
 	elif not _asked and _wait > 1.0:
-		_asked = true; var up := G.players.filter(func(p: Player) -> bool: return not p in sat).map(func(p: Player) -> String: return p.kname)
+		_asked = true; var up := G.about().filter(func(p: Player) -> bool: return not p in sat).map(func(p: Player) -> String: return p.kname)
 		G.friends.npc("Juniper").say("There's a seat for %s, too. No hurry." % (up[0] if up.size() == 1 else ", ".join(up.slice(0, -1)) + " and " + up[-1]), 5.0)
 func words(cups: int) -> Array:
 	var o := []

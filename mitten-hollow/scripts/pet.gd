@@ -82,7 +82,7 @@ func step(dt: float) -> void:
 		elif t < 0.0: _next_nook()
 	elif G.away(pal) and not inside:
 		var d := G.flat(G.lift.waiting() + Vector3(0.7 * line - 1.0, 0, 0.8) - position); act = "sit"; if d.length() > 1.2: want = d.normalized(); sp = clampf(d.length(), 0.8, fast); act = "walk"
-	elif House.here(pal) != inside: act = "sit"      # you went in, or out. It will be with you in a moment: Pets.follow
+	elif House.room(pal) != House.room(self): act = "sit"      # you went in, or out. It will be with you in a moment: Pets.follow
 	else:
 		var to: Vector3 = G.pets.before(self); var d := G.flat(to - position); var far := d.length(); var busy := pal.in_fight or pal.mode in ["sleigh", "pillion"] or pal.mode == "ride" and pal.mount is Dragon
 		_far = _far + dt if G.flat(pal.position - position).length() > 26.0 and not busy else 0.0; if _far > 1.0: # round the next corner, and there it is

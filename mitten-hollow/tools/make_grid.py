@@ -28,6 +28,8 @@ for iy in range(NY):               # floor, never ceiling: the traced ground mus
     grid[:, iy][ys[iy] <= top + 1e-4] = 1; grid[:, iy][ice & (ys[iy] <= -.42)] = 2
 carve = np.array([[-61.25, -2.0, 44.75], [-46.75, 4.75, 56.25]])                # your home, a hole in the hill (House.CARVE)
 lo, hi = [((q - O) / C).round().astype(int) for q in carve]; grid[lo[2]:hi[2], lo[1]:hi[1], lo[0]:hi[0]] = 0
+carve = np.array([[43.25, -2.0, 50.75], [60.75, 4.75, 57.75]])                   # the railway carriage, another one (Carriage.CARVE)
+lo, hi = [((q - O) / C).round().astype(int) for q in carve]; grid[lo[2]:hi[2], lo[1]:hi[1], lo[0]:hi[0]] = 0
 def stamp(P, col, em, size, need, solid, grid=grid, dims=(NX, NY, NZ), O=O, C=C):
     c = np.floor((P - O) / C).astype(int); ok = ((c >= 0) & (c < list(dims))).all(1); c = c[ok]; col = col[ok]; em = em[ok]
     if not len(c): return

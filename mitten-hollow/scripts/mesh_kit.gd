@@ -13,6 +13,7 @@ var ix := PackedInt32Array()
 enum {PLAIN, WOOD, WOOD_Y, WOOD_Z, STONE, KNIT, FUR, BRASS, IRON, GLAZE, CLOTH, LEATHER, SNOWY, NEEDLE, SKIN, GLASS, EAR}
 const SNOW_WHITE := Color("e4eaf5")
 var stuff := 0; var _ax := 1
+var thin := false       # a rail, a flag, a sail: one cube through and no inside, so every side of it is drawn (Vox.sample)
 var tight := false      # long boards: every cube along the diagonal counts, or light comes through (Vox.sample)
 ## Everything after this is made of `s`, until told otherwise. For wood the grain runs along the length of each piece.
 func of(s: int) -> MK:
@@ -33,7 +34,7 @@ func _tri(a: int, b: int, d: int) -> void:
 		ix.append(a); ix.append(b); ix.append(d)
 
 func _vert(p: Vector3, nn: Vector3, xf: Transform3D, nb: Basis, col: Color, uv: Vector2, ex: Vector2) -> void:
-	v.append(xf * p); n.append((nb * nn).normalized()); c.append(col); u.append(Vector2(SNOWY if col == SNOW_WHITE else (WOOD + _ax if stuff == WOOD else stuff), 0.0)); u2.append(ex)
+	v.append(xf * p); n.append((nb * nn).normalized()); c.append(col); u.append(Vector2(SNOWY if col == SNOW_WHITE else (WOOD + _ax if stuff == WOOD else stuff), 1.0 if thin else 0.0)); u2.append(ex)
 
 static func _nb(xf: Transform3D) -> Basis:
 	return xf.basis.inverse().transposed()

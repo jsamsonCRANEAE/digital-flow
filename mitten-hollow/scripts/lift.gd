@@ -16,6 +16,7 @@ func build(w: World) -> void:
 	line = Curve3D.new(); line.add_point(foot.origin + Vector3.UP * PeakBuild.WHEEL); w.part("liftfoot", PeakBuild.station(false), foot * Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO), 0.0625); w.part("lifttop", PeakBuild.station(true), peak, 0.0625); var mast := PeakBuild.tower()
 	for q: Array in Peak.info.towers: var g := Vector3(q[0], w.height(q[0], q[1]), q[1]); w.part("lifttower", mast, Transform3D(side, g), 0.0625); line.add_point(g + Vector3.UP * PeakBuild.MAST); w.trunk(q[0], q[1], 0.75, 5.0)
 	line.add_point(peak.origin + Vector3.UP * PeakBuild.WHEEL)
+	for s: Transform3D in [foot, peak]: w.roofs.append({"x": s.origin.x, "z": s.origin.z, "hx": 3.4, "hz": 2.7, "c": cos(yaw), "s": sin(yaw), "h": s.origin.y + 6.6})
 	for s: Transform3D in [foot, peak]: for x: float in [-3.1, 3.1]: for z: float in [-2.4, 2.4]: var q := s * Vector3(x, 0, z); w.trunk(q.x, q.z, 0.22, 5.0)
 	# the rope itself, both ways, with a little slack between the masts
 	var m := MK.new().of(MK.IRON)
