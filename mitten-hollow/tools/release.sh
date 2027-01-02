@@ -42,13 +42,13 @@ _wine() {
 	if [ $code = 137 ]; then for f in /proc/[0-9]*; do tr '\0' '\n' < "$f/environ" 2>/dev/null | grep -qxF "MH_TAG=$D" && grep -aq "MittenHollow" "$f/cmdline" 2>/dev/null && kill -KILL "${f##*/}" 2>/dev/null; done; fi      # only the game this call started
 	return $code
 }
-# _group <names>: one group of checks. Leaves a file in green/ or in red/; 255 tells xargs to start no more
+# _group <names>: one group of checks. Leaves a file in green/ or in red/. One red is enough for no release, but the others still run, so that everything there is to mend is known at once (FAST=1: stop at the first)
 _group() {
 	local g=$1 l="$R/log/$1.log" n why=""; _wine "$g" "$R/check" "$LIMIT" MittenHollow.exe --headless --fixed-fps 60 --log-file "..\\log\\$g.log" -- "--test=$g"; local code=$?
 	touch "$l"; n=$(grep -ac '^  pass' "$l"); [ $code = 0 ] || why="exit $code"; [ $code = 137 ] && why="not done after $LIMIT s"
 	grep -aqE '^  FAIL|SCRIPT ERROR|Parse Error|Error calling deferred' "$l" && why="$(grep -aE '^  FAIL|SCRIPT ERROR|Parse Error|Error calling deferred' "$l" | head -3 | tr '\n' ';' | cut -c1-400)"
 	[ -z "$why" ] && { grep -aq '^RESULT ok' "$l" && [ "$n" -gt 0 ] || why="no result"; }
-	if [ -z "$why" ]; then echo "$n" > "$R/green/$g"; echo "  green  $g ($n)"; else echo "$why" > "$R/red/$g"; echo "  RED    $g: $why"; return 255; fi
+	if [ -z "$why" ]; then echo "$n" > "$R/green/$g"; echo "  green  $g ($n)"; else echo "$why" > "$R/red/$g"; echo "  RED    $g: $why"; [ "${FAST:-0}" = 0 ] || return 255; fi
 }
 case "${1:-}" in _wine|_group) "$@"; exit $?;; esac
 

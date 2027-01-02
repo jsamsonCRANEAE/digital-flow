@@ -555,8 +555,14 @@ func t_couch_control() -> void:
 
 ## Nothing but coming and going, as fast as it can be done, whatever is going on. The four seconds of grace are cut short.
 func t_couch_churn2() -> void: await t_couch_churn(22)
+## Until everything that is made once, in the background, has been made: the shop, its customers, whatever comes next. Then the counting can begin.
+func _settled() -> void:
+	var was := -1; var same := 0
+	for i in 90:
+		await T.sim(1.0); var n := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)); same = same + 1 if absi(n - was) < 3 else 0; was = n
+		if same >= 5 and MK._jobs.is_empty(): break
 func t_couch_churn(sd := 21) -> void:
-	r.seed = sd; seed(sd); var t0 := Time.get_ticks_msec(); var n := {"in": 0, "off": 0, "back": 0, "gone": 0, "events": 0}; var where := {}; T.fresh(); T._hands(); G.main.using_pad = false; bad = {}; gone = {}; await _home(); var n0 := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)); var o0 := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
+	r.seed = sd; seed(sd); var t0 := Time.get_ticks_msec(); var n := {"in": 0, "off": 0, "back": 0, "gone": 0, "events": 0}; var where := {}; T.fresh(); T._hands(); G.main.using_pad = false; bad = {}; gone = {}; T.play(); G.players[0].position = Lane.front(Lane.shop("grocer")); await _settled(); await _home(); await T.sim(1.0); var n0 := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)); var o0 := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
 	while n.gone <= 300 and Time.get_ticks_msec() - t0 < 160000:
 		n.events += 1; var m := G.main; var d := r.randi() % 7; var w := G.players.size(); var x := r.randf(); var what := ""
 		if gone.has(d): gone.erase(d); back(d); n.back += 1; what = "back %d" % d
