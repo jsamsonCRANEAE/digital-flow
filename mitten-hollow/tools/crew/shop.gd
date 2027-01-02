@@ -36,7 +36,7 @@ func t_sp_room() -> void:
 	var tri := 0; for n: MultiMeshInstance3D in g.heaps.values(): var q: int = (n.multimesh.mesh.surface_get_array_index_len(0) / 3); tri += q * n.multimesh.instance_count
 	var room := 0; for n: Node in g.get_children(): if n is MeshInstance3D and n.mesh is ArrayMesh: room += (n.mesh as ArrayMesh).surface_get_array_index_len(0) / 3
 	print("    triangles: %d on the shelves in %d heaps, %d the room itself" % [tri, g.heaps.size(), room])
-	await end()
+	T.ok(Grocery.unknown.is_empty(), "every sign can be written out %s" % [Grocery.unknown]); await end()
 
 func t_sp_in() -> void:
 	await start(); var p := G.player; var q := Grocery.porch(); p.mode = "free"; p.position = q; await T.sim(0.1); var o := says(p); T.ok(o[1] == "Go into The Full Basket" and o[4] == "Ask at the counter", "the door says %s" % [o.slice(0, 2)])

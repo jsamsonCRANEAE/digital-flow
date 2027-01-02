@@ -137,11 +137,14 @@ func _fill(dt: float) -> void:
 
 # ---------------------------------------------------------------- slates and tickets: chalk, in cubes
 const CHALK := Color("f4f1e6")
+static var unknown := {}      # signs somebody wanted to write and the lettering does not have: has to stay empty
 static func write(m: MK, text: String, t: Transform3D, s: float, c: Color, glow := 0.10) -> void:
 	var w := text.length() * 6 - 1
 	for i in text.length():
 		if text[i] == "'": for y in 2: _dot(m, t * Transform3D(Basis(), Vector3((i * 6 + 2 - w / 2.0 + 0.5) * s, (2 - y) * s, 0)), s * 0.5, s * 0.5, c, glow)
-		if not Station.ABC.has(text[i]): continue
+		if not Station.ABC.has(text[i]):
+			if text[i] != " ": unknown[text[i]] = text
+			continue
 		for y in 5: for x in 5: if int(Station.ABC[text[i]][y]) >> (4 - x) & 1: _dot(m, t * Transform3D(Basis(), Vector3((i * 6 + x - w / 2.0 + 0.5) * s, (2 - y) * s, 0)), s * 0.5, s * 0.5, c, glow)
 ## A pine cone, as it stands on every ticket.
 static func cone(m: MK, t: Transform3D, s: float, c: Color) -> void: for q: Array in [[0, 2, 1], [-1, 1, 3], [-2, 0, 5], [-1, -1, 3], [0, -2, 1]]: _dot(m, t * Transform3D(Basis(), Vector3((q[0] + (q[2] - 1) * 0.5) * s, q[1] * s, 0)), q[2] * s * 0.5, s * 0.42, c, 0.06)

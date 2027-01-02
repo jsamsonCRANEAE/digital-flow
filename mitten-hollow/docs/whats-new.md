@@ -24,6 +24,9 @@ The newest version first. tools/release.sh wants a part for the version it build
 **In season**
 - The table in the middle has what grows now: rhubarb and radishes, strawberries and peas, plums and wild mushrooms, clementines and kale. Everything for the cook book is there all year.
 
+**Small things**
+- In spring and summer there are more butterflies where you are. Whatever lies in your hands in the shop, on the scale and in the till has a sound of its own.
+
 What is real about the shop, from the slant of the crates to the 63 degrees of the soup, is written down in `docs/grocer.md`, with the sources.
 
 Your game from 6.0 carries on where it was.

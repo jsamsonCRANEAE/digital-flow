@@ -62,7 +62,7 @@ func _tickets() -> MeshInstance3D: # a card for each, and the one about the temp
 	var m := MK.new(); var x := -3.915
 	for i in today.size(): # name above, what is in it below
 		var z: float = AT[i]; var t := Transform3D(Basis(Vector3.UP, PI / 2), Vector3(x, 0.842, z)); m.of(MK.CLOTH).box(t, Vector3(0.20, 0.032, 0.004), 0.002, Color("f6eeda")).of(MK.PLAIN); var w: String = named(today[i]).to_upper(); var s := minf(0.0060, 0.37 / (w.length() * 6)); Grocery.write(m, w, t * Transform3D(Basis(), Vector3(0, 0.012, 0.006)), s, Color("4a3f5a"), 0.0); var l := in_it(today[i]); if not l.is_empty(): Grocery.write(m, " ".join(l).to_upper(), t * Transform3D(Basis(), Vector3(0, -0.016, 0.006)), minf(0.0040, 0.37 / (" ".join(l).length() * 6)), Color("a8403a"), 0.0)
-	var t := Transform3D(Basis(Vector3.UP, PI / 2), Vector3(-4.165, 1.50, -0.95)); m.of(MK.PLAIN); Grocery.write(m, "KEPT AT 63 DEGREES OR MORE", t * Transform3D(Basis(), Vector3(0, 0.012, 0)), 0.0068, Color("ffe2ae"), 0.25); Grocery.write(m, "135 F IN AMERICA", t * Transform3D(Basis(), Vector3(0, -0.020, 0)), 0.0042, Color("d8c8a8"), 0.2)
+	var t := Transform3D(Basis(Vector3.UP, PI / 2), Vector3(-4.165, 1.50, -0.95)); m.of(MK.PLAIN); Grocery.write(m, "KEPT AT 63 DEGREES OR MORE", t * Transform3D(Basis(), Vector3(0, 0.017, 0)), 0.0068, Color("ffe2ae"), 0.25); Grocery.write(m, "135 F IN AMERICA", t * Transform3D(Basis(), Vector3(0, -0.026, 0)), 0.0042, Color("d8c8a8"), 0.2)
 	return Grocery._raw(m.work())
 
 # ---------------------------------------------------------------- what they look like
