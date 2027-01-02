@@ -240,5 +240,5 @@ func t_tr_solid() -> void:
 				n += 1; var b := Vector3i((Vector3(v.pos[k]) / 8.0).floor()); bad[[b, d]] = int(bad.get([b, d], 0)) + 1
 		var l := bad.keys(); l.sort_custom(func(a: Array, b: Array) -> bool: return bad[a] > bad[b]); res[i] = [n, v.pos.size(), l.slice(0, 5).map(func(q: Array) -> String: return "%s %s: %d" % [Vector3(q[0]) * 8.0 * all[i][2], q[1], bad[q]])], all.size()))
 	for i in all.size(): print("    %s: %d of %d  %s" % [all[i][0], res[i][0], res[i][1], res[i][2]])
-	var least := {"cab_shell": 1000, "cab_seats": 120, "rail_bits": 250, "rail_deck": 1900, "rail_shed": 700, "slide": 20}; var bad := []; for i in all.size(): if least.has(all[i][0]) and res[i][0] > least[all[i][0]]: bad.append("%s: %d %s" % [all[i][0], res[i][0], res[i][2]])
+	var least := {"cab_shell": 330, "cab_seats": 120, "rail_bits": 250, "rail_deck": 1900, "rail_shed": 700, "slide": 20}; var bad := []; for i in all.size(): if least.has(all[i][0]) and res[i][0] > least[all[i][0]]: bad.append("%s: %d %s" % [all[i][0], res[i][0], res[i][2]])
 	T.ok(bad.is_empty(), "no slits in the floor, the ceiling or the benches %s" % [bad])
