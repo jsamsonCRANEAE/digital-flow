@@ -6,7 +6,7 @@ extends Node3D
 
 const AT := Vector3(-5.0, 0.25, 51.5)
 ## Has the ground been levelled, and the light grid baked with all this in it? See level() and "ground" in docs of the line. Until then everything stands on the snow as it is.
-const DUG := false
+const DUG := true
 const LEVEL := -0.05                                      # the snow round the platform, once it is level
 const LONG := 9.5; const EDGE := -2.0; const DEEP := -6.2; const HIGH := 0.75      # half its length; where it begins and ends, from the rails; how high it is
 const STAIRS := [[-8.0, -5.4], [5.4, 8.0]]; const FOOT := -8.4; const SNOW_AT := -0.30      # from x to x; where the lowest step lies, and how low
