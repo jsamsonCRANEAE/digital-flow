@@ -361,12 +361,14 @@ did not find comes back another day. Your snowmen stay (the twelve newest); smal
 
 ### The seasons
 
-It stays winter for as long as you like. When you would rather have something else, ask for it at bedtime: **Let spring come**.
+It stays winter for as long as you like. When you would rather have something else, ask for it at bedtime: spring, summer or autumn.
 
-- **In the morning it walks out of your door** and across the whole hollow, as fast as somebody running. You can stand there and watch the snow go, or run along. It waits for you if you are still indoors.
-- **First thaw:** the last snow lies in the shade behind the houses, grass and flowers stand between, the roofs turn green, and it drips from the eaves. There are puddles, petals in the air, and butterflies.
-- **Nothing is taken away.** The pond is still frozen, the run on Big Hill and all of Grandfather Hill stay white, and there is enough snow left for every snowball, snowman and wall.
-- **Winter comes back whenever you ask,** and so does spring, in any order, as often as you like. No season ever ends by itself. When several of you play, everybody is asked.
+- **In the morning it walks out of your door** and across the whole hollow, faster and faster. You can stand there and watch the snow go, or run along. It waits for you if you are still indoors.
+- **Spring** is the first thaw: the last snow lies in the shade behind the houses, flowers stand between, the roofs turn green, and it drips from the eaves. The pond is still frozen.
+- **Summer:** poppies and cornflowers, lily pads, and a pond you can paddle in. The evenings are long, and after dark there are fireflies. You throw and build with hay.
+- **Autumn:** golden trees, pumpkins by the doors, and heaps of leaves. **E (X)** beside one, and you jump right into it. You throw and build with leaves.
+- **Nothing is taken away.** The run on Big Hill and all of Grandfather Hill stay white, so there is always something to sled on. A snowman turns into a scarecrow or a leaf man, in the same hat, and back again with the snow.
+- **Winter comes back whenever you ask,** in any order, as often as you like. No season ever ends by itself. When several of you play, everybody is asked.
 
 ## Build
 
@@ -418,6 +420,7 @@ test harness, starts it, installs and uninstalls it, and only then packs. `--fro
 | `scripts/ink.gd` + `shaders/rt.gdshaderinc`, `hull.gdshader` | Pixel hatching, outlines, impact stars, speed lines |
 | `scripts/season.gd` + `shaders/season.gdshaderinc` | What time of year it is and where, the morning it changes, the light and the colours of each season |
 | `scripts/season_says.gd`, `meadow.gd` + `shaders/meadow.gdshaderinc` | What is said in a season that is not winter; grass, flowers and butterflies |
+| `scripts/stuff.gd`, `heaps.gd` | What you throw and build with: snow, hay or leaves, and what it is called then; heaps of leaves |
 | `scripts/days.gd` | A new day: weather, short list, surprises, diary |
 | `scripts/friends.gd` | Talking, the five stories, and what they say about yesterday |
 | `scripts/evening.gd`, `turning.gd`, `lines.gd` | An evening with everybody, the morning after, and what friends say about the day |
