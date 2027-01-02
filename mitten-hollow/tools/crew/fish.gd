@@ -154,7 +154,7 @@ func t_fish_real() -> void:
 	while t < 240.0 and ends.landed + ends.lost < 3:
 		real(p, 2 if int(ends.landed) % 3 != 1 else 1); await tick(); t += 1.0 / 60.0; var a := line(p); if a == null: T.ok(false, "fell off the stool"); break
 		if a.act == "down" and a.look.is_empty() and a.still > 0.5: a.come = minf(a.come, 0.4)      # nobody has to wait in here
-		if not a.look.is_empty() and a.look.cm > 30.0: a.look.cm = 30.0      # the large ones are in line_duels: there they cost no time
+		if not a.look.is_empty() and a.look.cm > 24.0: a.look.cm = 24.0; a.look.like = maxf(a.look.like, 0.4)      # the large ones are in line_duels: there they cost no time
 		if a.act != was:
 			if was == "drill": drill = t
 			if a.act == "fight": t0 = t
