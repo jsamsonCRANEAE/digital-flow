@@ -84,6 +84,7 @@ func _place(l: Track) -> void:
 ## Something that happens somewhere. The nearest ones win when there are too many; what nobody can hear is not played.
 func play(n: String, at: Vector3, db := 0.0, pitch := 1.0, wide := 0.406) -> void:
 	var far := G.eye_far(at); if quiet or far >= 48.0: return
+	if n.begins_with("step") and not G.season.snow(at.x, at.z): var q := G.season.tread(n, at); n = q[0]; db += q[1]; pitch *= q[2]
 	var f := n.rstrip("0123456789"); var told := f in TELL or f in SAY; var lanes := says if f in SAY else (tells if told else pool)
 	var rank := db - linear_to_db(maxf(far, 1.0)); var many := 0; var free: Track = null; var same: Track = null; var least: Track = null
 	for l in lanes:

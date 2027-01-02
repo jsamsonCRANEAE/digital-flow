@@ -114,7 +114,7 @@ func _live(dt: float) -> void:
 	if v > 0.4: yaw = G.damp_ang(yaw, G.yaw_of(vel), 9.0, dt)
 	var C := Moves.dog; var go := smoothstep(0.15, 1.2, v); var fast := smoothstep(3.6, 5.4, v); var u := fposmod(ph, 1.0)
 	ph += v * dt / lerpf(C.trot.metres, C.gallop.metres, fast); _stride += v * dt
-	if _stride > 0.34 and not G.world.on_ice(position.x, position.z):
+	if _stride > 0.34 and not G.world.on_pond(position.x, position.z):
 		_stride = 0.0; var side := Basis(Vector3.UP, yaw) * Vector3(0.08, 0, 0)
 		G.trails.dab(position + side, 0.06, 0.6); G.trails.dab(position - side + G.fwd(yaw) * 0.15, 0.06, 0.6)
 		if v > 4.0: G.fx.kick(position, -vel * 0.5, 2, 0.14); G.sfx.play("step%d" % (randi() % 5), position, -17.0, 1.4)

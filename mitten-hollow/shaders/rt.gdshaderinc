@@ -4,13 +4,14 @@
 // Rays leap through empty air with those jumps, so even long ones take only a dozen or so steps.
 // It runs in ordinary shader code: no RTX card needed, and no screen-space guesswork.
 // ---------------------------------------------------------------------------------------------
+#include "res://shaders/season.gdshaderinc"
 global uniform sampler3D g_vox;
 global uniform sampler3D g_vox2;      // the mountain behind the hollow: 192 x 64 x 896 cells of 50 cm, in a box that leans with the slope
 global uniform float g_lean;          // how steeply it leans
 global uniform sampler3D g_vox3;      // the other place, if somebody is there (Place): its own cells...
 global uniform sampler2D g_pal3;      // ...and its own colours
 global uniform vec4 g_place;          // the corner of that grid, and how large a cell is
-global uniform sampler2D g_pal;       // 256 x 1: albedo rgb, glow a
+global uniform sampler2D g_pal;       // 256 x 4: albedo rgb, glow a, a row for each season
 global uniform sampler2D g_dyn;       // 32 x 2: moving friends as spheres (xyz r) and their colours
 global uniform sampler2D g_lamps;     // 128 x 2: lamp position + range, colour * energy
 global uniform sampler2D g_lampgrid;  // 16 x 88: the four lamps that matter in each 8 m square; 56 rows are the mountain, the last 16 the other place
@@ -120,8 +121,14 @@ float rt_sun(vec3 p, vec3 n, float b) {
 	}
 	return v / float(cnt);
 }
+// What colour something in the grid is today. Row 0 is how it was baked, in winter; the others know what comes out from under the snow.
+vec4 rt_pal(int id, vec3 p) {
+	vec4 m = texelFetch(g_pal, ivec2(id, 0), 0); if (season_idle()) { return m; }
+	float k = season_new(p.xz); vec4 a = texelFetch(g_pal, ivec2(id, int(g_season.x + 0.5)), 0); if (k > 0.0) { a = mix(a, texelFetch(g_pal, ivec2(id, int(g_season.y + 0.5)), 0), k); }
+	return mix(a, m, season_far(p.xz));
+}
 vec3 rt_hit_light(vec3 hp, vec3 hn, int id, float b) {
-	vec4 m = rt_away(hp) ? texelFetch(g_pal3, ivec2(id, 0), 0) : texelFetch(g_pal, ivec2(id, 0), 0);
+	vec4 m = rt_away(hp) ? texelFetch(g_pal3, ivec2(id, 0), 0) : rt_pal(id, hp);
 	float s = max(dot(hn, g_sun_dir), 0.0);
 	if (s > 0.0 && g_rt.z > 0.5) { s *= rt_blocked(hp + hn * 0.06, g_sun_dir, 40.0, 28) ? 0.0 : 1.0; }
 	else { s *= 0.6; }

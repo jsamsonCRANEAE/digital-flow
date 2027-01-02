@@ -23,7 +23,7 @@ static func bough(seed_: int, lights: bool) -> MK:
 	return m
 
 func setup() -> void:
-	var mat := G.soft(0.3)
+	var mat := G.season.bough()
 	for i in 3:
 		var b := Node3D.new(); var mi := bough(4 + i * 3, i != 1).cubes(VS, mat, false); mi.scale.x = 1.0 if i != 1 else -1.0
 		b.add_child(mi); add_child(b); boughs.append(b)

@@ -16,7 +16,7 @@ static var pace: Pace
 static var near: Near
 static var ink: Ink
 static var pad: Pad
-static var days: Days
+static var days: Days; static var season: Season
 static var words: Words
 static var mirror: Mirror
 static var friends: Friends

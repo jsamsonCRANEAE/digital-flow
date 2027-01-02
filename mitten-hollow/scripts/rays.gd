@@ -27,7 +27,7 @@ func setup() -> void:
 	else: # no grid: every ray simply finds the sky
 		size = Vector3i(2, 2, 2); var im := Image.create(2, 2, false, Image.FORMAT_RG8); im.fill(Color(0, 1, 0)); slices = [im, im]
 	if ready_ok: pane_id = _what(slices, House.O + HouseBuild.WINDOWS[0][0] - HouseBuild.WINDOWS[0][3] * 0.24); tv_id = _what(slices, House.O + Vector3(-3.33, 1.5, -2.5))
-	_pim = pim; vox = ImageTexture3D.new(); vox.create(Image.FORMAT_RG8, size.x, size.y, size.z, false, slices)
+	pim = Season.rows(pim); _pim = pim; vox = ImageTexture3D.new(); vox.create(Image.FORMAT_RG8, size.x, size.y, size.z, false, slices)
 	pal = ImageTexture.create_from_image(pim)
 	var up: Array[Image] = []; var f2 := FileAccess.open_compressed(DAT2, FileAccess.READ, FileAccess.COMPRESSION_ZSTD) if ready_ok and FileAccess.file_exists(DAT2) else null; var s2 := PEAK if f2 else Vector3i(2, 2, 2)
 	if f2: for z in PEAK.z: up.append(Image.create_from_data(PEAK.x, PEAK.y, false, Image.FORMAT_RG8, f2.get_buffer(PEAK.x * PEAK.y * 2)))
@@ -76,7 +76,7 @@ func set_tier(v: Vector4) -> void:
 
 func _process(dt: float) -> void:
 	var L: Array = G.world.lamps; var k := lerpf(0.30, 1.9, smoothstep(0.0, 0.7, G.world.night))
-	_tone_t -= dt; if _tone_t < 0.0 and not _tones.is_empty(): _tone_t = 0.10; for id: int in _tones: _pim.set_pixel(id, 0, _tones[id])
+	_tone_t -= dt; if _tone_t < 0.0 and not _tones.is_empty(): _tone_t = 0.10; for id: int in _tones: for s in 4: _pim.set_pixel(id, s, _tones[id])
 	if _tone_t == 0.10: pal.update(_pim); _tones.clear()
 	for i in mini(L.size(), 128):
 		var o: Dictionary = L[i]; var e: float = o.e * (1.0 if o.has("own") else k if not o.has("fire") else (1.0 + 1.1 * G.world.night) * G.world.flicker)

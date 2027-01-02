@@ -523,7 +523,7 @@ func _animate(dt: float) -> void:
 	_breath -= dt
 	if _breath < 0.0:
 		_breath = randf_range(2.2, 3.4) / (1.0 + sp * 0.35)
-		if G.cam and G.eye_far(position) < 16.0 and mode != "angel" and not House.here(self):
+		if G.cam and G.eye_far(position) < 16.0 and G.season.breath(self) and mode != "angel" and not House.here(self):
 			var m := head.global_position + Basis(Vector3.UP, yaw + _look.y) * Vector3(0, -0.06, -0.3)
 			var tint := G.goods.breath_of(self); var thick := 0.34 if tint == Color.WHITE else 0.75
 			for i in 2: G.fx.emit(Fx.SMOKE, m, Basis(Vector3.UP, yaw + _look.y) * Vector3(0, 0.12, -0.45) + vel * 0.6, 1.1, 0.10, -0.1, 1.5, 0.28, Color(tint, thick))
