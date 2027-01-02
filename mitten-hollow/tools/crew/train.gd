@@ -1,15 +1,15 @@
 extends RefCounted
 ## The railway to the sea: station.gd, train.gd, carriage.gd, line.gd, and the way outside the windows
-## groups: tr_sums,tr_truth tr_platform tr_look tr_alone tr_doze tr_four tr_oneway tr_join tr_ends tr_save tr_closed tr_smooth
+## groups: tr_sums,tr_truth,tr_solid tr_turn tr_platform tr_look tr_alone tr_doze tr_four tr_oneway tr_join tr_ends tr_save tr_closed tr_smooth
 var T: Node
 
-func start(n := 1) -> void:
-	T.fresh(); T._hands(); G.places.home(); G.places._put_away(); G.line.home(); G.line.rides = 0; G.line.sold = 0; await T.crew(n); T.play(); G.main.using_pad = false
+func start(n := 1) -> void: # without a place at the other end, unless the check brings one: see seaside() and town()
+	T.fresh(); T._hands(); G.places.home(); G.places._put_away(); G.places.maps.erase("harbour"); G.line.home(); G.line.rides = 0; G.line.sold = 0; await T.crew(n); T.play(); G.main.using_pad = false
 	for i in G.players.size(): at(G.players[i], 2.0 + i * 1.2, -7.0 - 2.4)
 	var t0 := Time.get_ticks_msec(); while not (G.line.train.whole and G.line.cab.whole() and not Line.still()): await T.frames(1)
 	if Time.get_ticks_msec() - t0 > 300: print("    everything was modelled after another %d ms" % (Time.get_ticks_msec() - t0))
 	await T.sim(0.2)
-func end() -> void: G.places.maps.erase("harbour"); G.line.home(); G.places.home(); G.places._put_away(); G.places.been = {}; T.tidy(); T.play(); await T.sim(0.3); T._hands_off()
+func end() -> void: G.places.maps.harbour = Harbour; G.line.home(); G.places.home(); G.places._put_away(); G.places.been = {}; T.tidy(); T.play(); await T.sim(0.3); T._hands_off()
 ## Somewhere near the station, in its own metres.
 func at(p: Player, x: float, z: float, yaw := PI) -> void: p.mode = "free"; p.vel = Vector3.ZERO; p.position = G.world.at(Station.AT.x + x, Station.AT.z + z); p.yaw = yaw; p.cam_yaw = yaw; p.reset_physics_interpolation()
 func says(p: Player) -> Array: var o: Array = []; G.turn(p, func() -> void: o.assign(G.main.options())); return o
@@ -29,6 +29,9 @@ class Seaside:
 	static func lamps() -> Array: return []
 	static func parts() -> Array: return []
 	static func stop() -> Array: return [Vector3(-6.2, 1.0, 16.4), 0.0, Transform3D(Basis(), Vector3(0, 0.25, 20.0)), "SEASIDE"]
+## The same, but the rails end there.
+class Terminus extends Seaside:
+	static func stop() -> Array: return Seaside.stop() + [{"end": true}]
 func seaside() -> void: G.places._put_away(); G.places.maps.harbour = Seaside
 func sit(p: Player, i: int) -> void: G.line.cab.use(p, i); p.cozy = 1.0
 func away(p: Player) -> bool: return Places.there(p)
@@ -48,6 +51,20 @@ func t_tr_truth() -> void:
 	T.ok(say.call("Twelve arches") and int((number(sh, "GAP1") - number(sh, "GAP0")) / 13.0) == 12 and "mod(q - GAP0, 13.0)" in sh, "twelve arches, counted"); T.ok(say.call("Two hundred metres") and Line.TUN1 - Line.TUN0 == 200.0 and Line.LAMP == 16.0 and "mod(p.x + 8.0, 16.0)" in sh, "two hundred metres, a lamp every sixteen"); T.ok("vec2(262.0, -11.5)" in sh, "a deer on the left"); var tun := Line.SIGHTS.filter(func(q: Array) -> bool: return "Look to the left" in q[3])[0] as Array; T.ok(tun[2] < Line.TUN1 and tun[1] > Line.TUN0, "said just before it gets light")
 	L.cab.use(P[0], 0); await T.sim(0.2); var a := L.truths(P[0]); T.ok(a.any(func(s: String) -> bool: return "There are 2 of us" in s), "one of you and one tortoise: %s" % [a]); T.ok(not a.any(func(s: String) -> bool: return "Dogs" in s or "every one of them" in s or "cocoa" in s or "behind us" in s), "nothing that is not so yet"); L.rides = 1; P[0].mug = 20.0; L._beside(G.dog, P[0]); a = L.truths(P[0]); T.ok(a.any(func(s: String) -> bool: return "Dogs travel free" in s) and a.any(func(s: String) -> bool: return "1 time so far" in s) and a.any(func(s: String) -> bool: return "cocoa is hot" in s), "and what is, as soon as it is so")
 	under_way(200.0, true); await T.sim(0.2); a = L.truths(P[0]); T.ok(a.any(func(s: String) -> bool: return "sea is behind us" in s) and not a.any(func(s: String) -> bool: return "look to the left" in s), "on the way home"); var r := Station.rows(L); T.ok(r.any(func(q: Array) -> bool: return q[0] == "So far" and q[1] == "1 journey. All of them arrived.") and absf(Line.RIDE - 75.0) < 0.01, "the timetable: %s" % [r.map(func(q: Array) -> String: return q[0] + ": " + q[1])]); L.rides = 0; T.ok(not Station.rows(L).any(func(q: Array) -> bool: return q[0] == "So far"), "no journeys, nothing said about them"); await end()
+
+func t_tr_turn() -> void: # out of a terminus there is only one way
+	await start(); var L := G.line; var p := G.player; G.places.maps.harbour = Terminus; var sh := FileAccess.get_file_as_string("res://shaders/ride.gdshader"); T.ok(number(sh, "HILL0") == Line.HILL0 and number(sh, "HILL1") == Line.HILL1, "a small tunnel behind the harbour, in both"); T.ok(fmod(Line.SEA * 2.0 - Line.TURN * 2.0, Line.LAMP) == 0.0 and L.darkness(Line.TURN) > 0.99, "where it turns round, every lamp and every brick is where it was"); L.at = 1; var good := L.where(0.0).is_equal_approx(Vector2(Line.SEA, 0.0)) and L.where(Line.HOME).is_equal_approx(Vector2(Line.SEA * 2.0, 0.0)); var back := 0.0; var jump := 0
+	for i in int(Line.HOME * 10.0):
+		var a := L.where(i * 0.1); var b := L.where(i * 0.1 + 0.1); back = minf(back, a.y)
+		if absf(b.x - a.x) > 2.1: jump += 1; good = good and absf(a.y) < 0.01 and absf(b.y) < 0.01 and absf(Line.folded(a.x) - Line.folded(b.x)) < 0.01
+		else: good = good and absf((b.x - a.x) / 0.1 - (a.y + b.y) * 0.5) < 0.15 and absf(b.y - a.y) < 0.5
+	T.ok(good and jump == 1 and back < -15.0, "backwards to the tunnel, a rest, and forwards: %.1f seconds" % Line.HOME); T.ok("%d back" % roundi(Line.HOME) in L.journey() and "%d seconds there" % roundi(Line.RIDE) in L.journey(), L.journey()); L.at = 0
+	L.at = 1; L.along = Line.SEA; await get_in_far(p); T.ok(aboard(p) and L.at == 1, "in, at the far end"); sit(p, 0); L.tell(p); await until(func() -> bool: return L.act == "go", 20.0); var g := L.train.gone; var x := L.train.position.x; await T.sim(4.0); T.ok(L.v < -0.5 and L.train.gone < g - 1.0 and L.train.position.x < x - 1.0 and absf(angle_difference(L.train._wheels[0].rotation.z, -L.train.gone / Train.R)) < 0.1, "the wheels go back with it (%.1f m, %.1f m a second)" % [L.train.gone - g, L.v]); T.ok(L.truths(p).any(func(q: String) -> bool: return "backwards" in q) and not L.truths(p).any(func(q: String) -> bool: return "ring" in q), "and Punch says so")
+	var s := await until(func() -> bool: return L.act == "wait", 110.0); T.ok(L.at == 0 and absf(s + 4.0 - Line.HOME) < 1.5 and L.train.position.x > Station.AT.x and aboard(p), "home after %.1f seconds, engine first" % (s + 4.0)); await end()
+## In at the other end: somebody has to be there first.
+func get_in_far(p: Player) -> void:
+	G.line._call_far(); await ready_far(); G.line.land(p, 1); await T.sim(0.2); p.position = G.line.far.to_global(Vector3(Train.DOORS[1], 0.0, -2.4)); p.position.y = G.world.ground(p.position.x, p.position.z); await T.sim(0.1); does(p); await T.sim(1.0)
+func ready_far() -> void: var t0 := Time.get_ticks_msec(); while not (G.line.ready_(1) and G.line.far != null and not Line.still()) and Time.get_ticks_msec() - t0 < 400000: await T.frames(1); G.line._call_far()
 
 # ---------------------------------------------------------------- the platform
 func hold(p: Player, a: String, secs: float) -> void: Input.action_press(p.act(a), 1.0); await T.sim(secs); Input.action_release(p.act(a))
@@ -151,12 +168,8 @@ func S(x: float, y: float, z: float) -> Vector3: return Station.AT + Vector3(x, 
 func C(x: float, y: float, z: float) -> Vector3: return Carriage.O + Vector3(x, y, z)
 ## The train, so many metres on its way.
 func under_way(m: float, back := false) -> void:
-	var L := G.line; L._call_far(); L._begun = 9.0; L.at = 1 if back else 0; L.act = "go"; var a := 0.0; var b := Line.RIDE
-	for i in 30:
-		var c := (a + b) / 2.0
-		if Line.metres(c) < m: a = c
-		else: b = c
-	L.t = a; L._quiet = 0.0
+	var L := G.line; L._call_far(); L._begun = 9.0; L.at = 1 if back else 0; L.act = "go"; var goal := m + (Line.SEA if back else 0.0); var best := INF; L._quiet = 0.0; L.v = 0.0
+	for i in int(L.lasts() * 20.0): var d := absf(L.where(i * 0.05).x - goal); if d < best: best = d; L.t = i * 0.05
 func s_tr_day() -> void: await stage(0.16); var p := G.player; at(p, 4.0, -7.6, PI); p.yaw = PI + 0.5; await T.sim(0.4); eye(S(8.5, 3.6, -15.5), S(-0.5, 1.6, -2.0), 52.0); await T.frames(8)
 func s_tr_night() -> void: await stage(0.60); var p := G.player; at(p, -6.0, -3.2, 2.6); await T.sim(0.6); eye(S(-13.5, 2.6, -7.5), S(1.0, 1.5, -1.8), 50.0); await T.frames(8)
 func s_tr_engine() -> void: await stage(0.16); var p := G.player; at(p, 11.0, -2.6, -PI / 2 - 0.6); p.wave = 9.0; await T.sim(1.0); eye(S(17.3, 1.9, -4.2), S(10.6, 1.45, 0.1), 46.0); await T.frames(8)
@@ -184,4 +197,5 @@ func t_tr_solid() -> void:
 				n += 1; var b := Vector3i((Vector3(v.pos[k]) / 8.0).floor()); bad[[b, d]] = int(bad.get([b, d], 0)) + 1
 		var l := bad.keys(); l.sort_custom(func(a: Array, b: Array) -> bool: return bad[a] > bad[b]); res[i] = [n, v.pos.size(), l.slice(0, 5).map(func(q: Array) -> String: return "%s %s: %d" % [Vector3(q[0]) * 8.0 * all[i][2], q[1], bad[q]])], all.size()))
 	for i in all.size(): print("    %s: %d of %d  %s" % [all[i][0], res[i][0], res[i][1], res[i][2]])
-	T.ok(true, "looked")
+	var least := {"cab_shell": 1000, "cab_seats": 120, "rail_bits": 250, "rail_deck": 1900, "rail_shed": 700, "slide": 20}; var bad := []; for i in all.size(): if least.has(all[i][0]) and res[i][0] > least[all[i][0]]: bad.append("%s: %d %s" % [all[i][0], res[i][0], res[i][2]])
+	T.ok(bad.is_empty(), "no slits in the floor, the ceiling or the benches %s" % [bad])

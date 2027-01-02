@@ -8,7 +8,7 @@ const R := 0.44; const CRANK := 0.20; const AXLES := [-1.95, -2.90, -3.85]; cons
 const TENDER := -5.75; const CAR := [-8.65, -16.25]; const TAIL := -23.9      # where the tender and the two carriages begin, and where it all ends
 const NOSE := 13.0                            # where the nose stands at a platform, from its middle
 const DOORS := [NOSE + CAR[0] - 3.6, NOSE + CAR[1] - 3.0]      # and where the doors are then
-var v := 0.0; var gone := 0.0; var whole := false      # metres a second; metres in all: the wheels remember them
+var mat: ShaderMaterial; var v := 0.0; var gone := 0.0; var whole := false      # metres a second; metres in all: the wheels remember them
 var body := Node3D.new(); var _wheels: Array = []; var _rods: Array = []; var _heads: Array = []; var _small: Array = []; var _units: Array = []; var _guests: Array = []; var driver: Conductor
 var _puff := 0.0; var _t := 0.0; var _rock := 0.0; var _rockv := 0.0; var _was_v := 0.0; var _joint := 0.0; var blow := 0.0; var _hiss := 0.0
 
@@ -19,6 +19,7 @@ func _ready() -> void:
 		var n: MeshInstance3D = Line.soon(_head_of); n.position = Vector3([-10.5, -9.6, -18.1, -17.2][i], 1.62, -0.72); n.visible = false; body.add_child(n); _guests.append(n)
 ## What it is made of: read from the bake if it is in there, or else modelled now, on a spare core.
 func _make() -> void:
+	mat = G.soft_mat.duplicate(); mat.shader = preload("res://shaders/soft_cut.gdshader"); mat.set_shader_parameter("thaws", 2); mat.set_shader_parameter("under", Color("5a4a50")); mat.set_shader_parameter("under_is", MK.IRON)
 	var big := _piece("rail_wheel", wheels.bind(R, 0.60), 0.04); var small := _piece("rail_wheel2", wheels.bind(0.26, 0.58), 0.04); var rod := _piece("rail_rod", rods, 0.03); var con := _piece("rail_link", link, 0.03); var head := _piece("rail_cross", cross, 0.03)
 	for q: Array in [["rail_engine", engine, 0.0], ["rail_tender", tender, TENDER], ["rail_car", carriage.bind(false), CAR[0]], ["rail_car2", carriage.bind(true), CAR[1]]]: var m := _piece(q[0], q[1], 0.05); m.position.x = q[2]; body.add_child(m)
 	for x: float in AXLES: var n := Node3D.new(); n.position = Vector3(x, R + 0.16, 0); body.add_child(n); _wheels.append(n)
@@ -27,20 +28,24 @@ func _make() -> void:
 		var a := Node3D.new(); body.add_child(a); _rods.append([a, s, Node3D.new()]); body.add_child(_rods.back()[2]); var h := Node3D.new(); body.add_child(h); _heads.append(h)
 	for m: MeshInstance3D in [big, small, rod, con, head]: m.visible = false; add_child(m)      # the moulds wait in here, and are thrown away when everything has its wheels
 	_fill_in([[big, _wheels], [small, _small], [rod, _rods.map(func(q: Array) -> Node3D: return q[0])], [con, _rods.map(func(q: Array) -> Node3D: return q[2])], [head, _heads]])
-static func _piece(key: String, make: Callable, s: float) -> MeshInstance3D:
-	var w := G.world; if not w.baked.has(key) and not OS.get_cmdline_user_args().has("--bake"): return (make.call() as MK).cubes(s, G.soft_mat)
-	var was := MK.defer; MK.defer = false; var mk: MK = make.call(); MK.defer = was; var m := MeshInstance3D.new(); m.mesh = w.shared(key, mk, s); m.layers = 3; return m      # the shapes themselves are needed as well: the bake is checked against them
+func _piece(key: String, make: Callable, s: float) -> MeshInstance3D:
+	var w := G.world; if not w.baked.has(key) and not OS.get_cmdline_user_args().has("--bake"): return (make.call() as MK).cubes(s, mat)
+	var was := MK.defer; MK.defer = false; var mk: MK = make.call(); MK.defer = was; var m := MeshInstance3D.new(); m.mesh = w.shared(key, mk, s); m.material_override = mat; m.layers = 3; return m      # the shapes themselves are needed as well: the bake is checked against them
 ## The same wheel under every axle: made once.
 func _fill_in(l: Array) -> void:
 	while not whole: await get_tree().process_frame
 	for q: Array in l:
-		for n: Node3D in q[1]: var m := MeshInstance3D.new(); m.mesh = (q[0] as MeshInstance3D).mesh; m.layers = 3; n.add_child(m)
+		for n: Node3D in q[1]: var m := MeshInstance3D.new(); m.mesh = (q[0] as MeshInstance3D).mesh; m.material_override = mat; m.layers = 3; n.add_child(m)
 		(q[0] as MeshInstance3D).queue_free()
 	_turn(); var all := body.get_children(); _units = [[0.0, -5.7, []], [TENDER, TENDER - 2.5, []], [CAR[0], CAR[0] - 7.4, []], [CAR[1], CAR[1] - 7.6, []]]
 	for n: Node3D in all: var x := n.position.x - (0.1 if n.position.x < 0.0 else 0.0); var i := 3 if x < CAR[1] else (2 if x < CAR[0] else (1 if x < TENDER else 0)); _units[i][2].append(n)
-## What is deep in the tunnel is not there any more: `west` and `east` are where the covered part ends, measured from the nose.
+## What is in the tunnel is not there any more: `west` and `east` say from where to where there is anything to see, measured from the nose. It is cut off
+## clean at the mouth (soft_cut.gdshader), and whatever has gone in altogether takes its driver and its passengers with it.
+var _cut := Vector2.INF
 func within(west: float, east: float) -> void:
+	var c := Vector2(west, east) + Vector2.ONE * global_position.x; if c != _cut and mat: _cut = c; mat.set_shader_parameter("cut", c)
 	for q: Array in _units: var on: bool = q[0] < east and q[1] > west; for n: Node3D in q[2]: if not n in _guests: n.visible = on
+	driver.visible = -4.0 < east and -5.2 > west; for i in _guests.size(): if _guests[i].position.x < west + 0.3 or _guests[i].position.x > east - 0.3: _guests[i].visible = false
 
 # ---------------------------------------------------------------- how it is made
 static func _b(m: MK, x0: float, x1: float, y0: float, y1: float, z0: float, z1: float, c: Color, r := 0.01, glow := 0.0) -> MK: return HouseBuild._b(m, x0, x1, y0, y1, z0, z1, c, r, glow)
@@ -127,17 +132,19 @@ func _turn() -> void:
 		var c: Node3D = _rods[i][2]; var dy := R + 0.16 - pin.y; c.position = pin + Vector3(0, 0, s * 0.81); c.rotation.z = asin(clampf(dy / ROD, -1.0, 1.0)); (_heads[i] as Node3D).position = Vector3(pin.x + sqrt(ROD * ROD - dy * dy), R + 0.16, s * 0.81)
 ## One step: how fast it goes now, and how hard it works. Steam, smoke, and the weight of it all.
 func step(dt: float, speed: float, near: bool) -> void:
-	_t += dt; v = speed; gone += v * dt; var push := (v - _was_v) / maxf(dt, 0.001); _was_v = v; blow = maxf(0.0, blow - dt); driver.visible = near
-	_rockv += (-push * 0.012 - _rock * 22.0 - _rockv * 3.2) * dt; _rock += _rockv * dt; body.rotation.z = _rock * 0.10; body.position.y = absf(sin(gone * 1.7)) * 0.006 * minf(v, 4.0)
+	_t += dt; v = speed; gone += v * dt; var push := (v - _was_v) / maxf(dt, 0.001); var work := (absf(v) - absf(_was_v)) / maxf(dt, 0.001); _was_v = v; blow = maxf(0.0, blow - dt); if not near: driver.visible = false
+	_rockv += (-push * 0.012 - _rock * 22.0 - _rockv * 3.2) * dt; _rock += _rockv * dt; body.rotation.z = _rock * 0.10; body.position.y = absf(sin(gone * 1.7)) * 0.006 * minf(absf(v), 4.0)
 	if not near: return
 	_turn(); var at := func(p: Vector3) -> Vector3: return global_transform * p
 	if blow > 0.0: for i in 2: G.fx.emit(Fx.SMOKE, at.call(Vector3(-4.05, 2.28, 0.16)) + Fx.rnd(0.03), Vector3(randf_range(-0.3, 0.3), randf_range(2.6, 4.2), randf_range(-0.3, 0.3)), 0.9, 0.10, -0.1, 1.6, 0.7, Color(1, 1, 1, 0.65))
 	_puff += absf(v) * dt / (TAU * R / 4.0) # four beats to a turn of the wheels
 	if _puff >= 1.0:
-		_puff = fmod(_puff, 1.0); var hard := clampf(0.45 + push * 0.5, 0.15, 1.0); G.line.noise("train_chuff", at.call(Vector3(-0.95, 2.7, 0)), lerpf(-16.0, -4.0, hard), lerpf(0.55, 0.8, minf(v / 10.0, 1.0)) + 0.03 * (int(gone) % 2))
-		for i in 3 + int(hard * 5.0): G.fx.emit(Fx.SMOKE, at.call(Vector3(-0.95, 2.72, 0)) + Fx.rnd(0.06), Vector3(v * 0.35 + randf_range(-0.3, 0.3), randf_range(1.8, 3.4) * (0.5 + 0.5 * hard), randf_range(-0.35, 0.35)), randf_range(1.6, 3.2), randf_range(0.22, 0.40), -0.10, 0.75, randf_range(0.9, 1.9), Color(0.93, 0.93, 0.97, 0.50))
-		if v < 3.5: for s: float in [-1.0, 1.0]: for i in 2: G.fx.emit(Fx.SMOKE, at.call(Vector3(-0.8, 0.55, s * 0.95)), Vector3(randf_range(0.2, 0.9), 0.15, s * randf_range(0.7, 1.7)), randf_range(0.7, 1.3), 0.16, -0.05, 1.5, 0.9, Color(1, 1, 1, 0.42))
+		_puff = fmod(_puff, 1.0); var hard := clampf(0.45 + work * 0.5, 0.15, 1.0); G.line.noise("train_chuff", at.call(Vector3(-0.95, 2.7, 0)), lerpf(-16.0, -4.0, hard), lerpf(0.55, 0.8, minf(absf(v) / 10.0, 1.0)) + 0.03 * (int(gone) % 2))
+		if -0.95 > _cut.x - global_position.x and -0.95 < _cut.y - global_position.x: for i in 3 + int(hard * 5.0): G.fx.emit(Fx.SMOKE, at.call(Vector3(-0.95, 2.72, 0)) + Fx.rnd(0.06), Vector3(v * 0.35 + randf_range(-0.3, 0.3), randf_range(1.8, 3.4) * (0.5 + 0.5 * hard), randf_range(-0.35, 0.35)), randf_range(1.6, 3.2), randf_range(0.22, 0.40), -0.10, 0.75, randf_range(0.9, 1.9), Color(0.93, 0.93, 0.97, 0.50))
+		if absf(v) < 3.5: for s: float in [-1.0, 1.0]: for i in 2: G.fx.emit(Fx.SMOKE, at.call(Vector3(-0.8, 0.55, s * 0.95)), Vector3(randf_range(0.2, 0.9), 0.15, s * randf_range(0.7, 1.7)), randf_range(0.7, 1.3), 0.16, -0.05, 1.5, 0.9, Color(1, 1, 1, 0.42))
 	_hiss -= dt
-	if _hiss < 0.0 and v < 0.05: _hiss = randf_range(0.35, 0.7); G.fx.emit(Fx.SMOKE, at.call(Vector3(-0.95, 2.74, 0)), Vector3(0.05, 0.75, 0.05), 3.0, 0.20, -0.03, 0.4, 0.9, Color(0.93, 0.93, 0.97, 0.34)); G.fx.emit(Fx.SMOKE, at.call(Vector3(-1.4, 0.45, [-0.9, 0.9].pick_random())), Vector3(0, 0.25, 0), 1.3, 0.12, -0.05, 0.8, 0.6, Color(1, 1, 1, 0.28))
-	_joint += v * dt; if _joint > 7.3: _joint -= 7.3; if v > 0.6: G.line.noise("train_clack", at.call(Vector3(-12, 0.3, 0)), -12.0, 0.9); G.line.noise("train_clack", at.call(Vector3(-20, 0.3, 0)), -14.0, 0.8)
+	if _hiss < 0.0 and absf(v) < 0.05: _hiss = randf_range(0.35, 0.7); G.fx.emit(Fx.SMOKE, at.call(Vector3(-0.95, 2.74, 0)), Vector3(0.05, 0.75, 0.05), 3.0, 0.20, -0.03, 0.4, 0.9, Color(0.93, 0.93, 0.97, 0.34)); G.fx.emit(Fx.SMOKE, at.call(Vector3(-1.4, 0.45, [-0.9, 0.9].pick_random())), Vector3(0, 0.25, 0), 1.3, 0.12, -0.05, 0.8, 0.6, Color(1, 1, 1, 0.28))
+	_joint += absf(v) * dt; if _joint > 7.3: _joint -= 7.3; if absf(v) > 0.6: G.line.noise("train_clack", at.call(Vector3(-12, 0.3, 0)), -12.0, 0.9); G.line.noise("train_clack", at.call(Vector3(-20, 0.3, 0)), -14.0, 0.8)
+## Twice and short: it is about to go backwards.
+func backs() -> void: whistle(true); await get_tree().create_timer(0.55, false).timeout; if is_inside_tree(): whistle(true)
 func whistle(short := false) -> void: blow = 0.35 if short else 1.1; G.line.noise("whistle_short" if short else "whistle", global_transform * Vector3(-4.05, 2.3, 0.16), 2.0, 1.0)
