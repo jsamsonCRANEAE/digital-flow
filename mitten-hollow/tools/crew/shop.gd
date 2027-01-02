@@ -1,6 +1,6 @@
 extends RefCounted
 ## The Full Basket from the inside: grocery.gd, grocery_build.gd, stock.gd, basket.gd, hotcorner.gd, shopper.gd
-## groups: sp_room,sp_in sp_buy,sp_four sp_ends sp_warm
+## groups: sp_room,sp_in sp_buy,sp_four sp_ends sp_warm sp_folk sp_talk
 var T: Node
 const S := Grocery.O
 
@@ -132,6 +132,44 @@ func t_sp_warm() -> void: # the warm corner: order, carry, sit, eat; here, by th
 	T.ok(w.mine(p) == ["roast", "fishpie"], "one eaten on the couch"); var d := g.dump(); g.restore(JSON.parse_string(JSON.stringify(d))); T.ok(w.mine(p) == ["roast", "fishpie"], "the rest is still there tomorrow"); g.restore({}); T.ok(w.mine(p).is_empty() and not g.been, "an older save has never been here")
 	p.stand_up(); await T.sim(0.3); g._through(p, true); at(p, -3.55, 1.72, PI / 2); await T.sim(0.2); o = says(p); T.ok(o[1] == "Ask for a biscuit", "and a biscuit"); does(p); T.ok(w.mine(p) == ["biscuit"], "for nothing"); await end()
 
+## The shop alone, without the rest of the game, as fast as it goes. What everybody does is counted.
+func run(secs: float, each := Callable()) -> Dictionary:
+	var g := G.grocery; var f := g.folk; var dt := 1.0 / 30.0; var o := {"most": 0, "sum": 0, "n": 0, "close": 0, "inside": 0, "pairs": 0, "us": 0, "worst": 0, "still": {}, "long": 0.0, "who": {}, "says": 0, "wall": 0, "max": 0.0, "out": 0}; var n := int(secs / dt); var born := {}; var last := {}
+	for i in n:
+		g._t += dt; G.world.set_time(fmod(0.05 + 0.4 * i / n, 1.0)); for x: Npc in G.main.npcs: if f.has(x): G.be(G.players[0]); x.think(dt); x.step(dt)
+		G.home(); var t0 := Time.get_ticks_usec(); g._physics_process(dt); var us := Time.get_ticks_usec() - t0; o.us += us; o.worst = maxi(o.worst, us)
+		if each.is_valid(): each.call(i * dt)
+		var l := f.about(); o.most = maxi(o.most, l.size()); o.sum += l.size(); o.n += 1
+		for a in l:
+			o.who[a.n] = true; if not born.has(a): born[a] = i
+			if a.seat >= 0: continue
+			var q := Grocery.push_out(a.k.position, 0.10); if G.flat(q - a.k.position).length() > 0.02 or not Grocery.here(a.k): o.wall += 1
+			for b in l: if b != a and b.seat < 0: o.pairs += 1; var d := G.flat(a.k.position - b.k.position).length(); if d < 0.36: o.close += 1
+			if not last.has(a) or G.flat(last[a][0] - a.k.position).length() > 0.3 or a.todo.size() != last[a][2]: last[a] = [a.k.position, i, a.todo.size()]
+			elif (i - int(last[a][1])) * dt > 45.0: o.still[a.n] = [a.todo[0] if not a.todo.is_empty() else "", a.stage, a.k.position - S, a.stand]
+		for a: Variant in born.keys(): if not a in f.who: o.max = maxf(o.max, (i - int(born[a])) * dt); born.erase(a); last.erase(a)
+		if i % 90 == 0: await T.get_tree().process_frame
+	return o
+func t_sp_folk() -> void: # customers, for an hour of their time
+	await start(); var g := G.grocery; var f := g.folk; G.world.set_time(0.05); g._through(G.player, true); at(G.player, 0.0, 1.9, 0.4); var secs := float(OS.get_environment("SECS")) if OS.has_environment("SECS") else 900.0
+	var o := await run(secs); print("    %d s: %s" % [secs, {"most": o.most, "mean": snappedf(float(o.sum) / o.n, 0.1), "ms": snappedf(o.us / 1000.0 / o.n, 0.001), "worst ms": snappedf(o.worst / 1000.0, 0.1), "close %": snappedf(100.0 * o.close / maxf(1.0, o.pairs), 0.01), "in walls": o.wall, "longest visit": o.max, "stats": f.stats, "who": o.who.keys()}])
+	T.ok(o.most >= 4 and o.most <= 8, "never more than %d at once" % o.most); T.ok(f.stats.paid > secs / 60.0, "%d paid" % f.stats.paid); T.ok(o.still.is_empty(), "nobody is stuck: %s" % [o.still]); T.ok(float(o.close) / maxf(1.0, o.pairs) < 0.004, "nobody stands in anybody (%.2f %%)" % (100.0 * o.close / maxf(1.0, o.pairs))); T.ok(o.wall == 0, "nor in a shelf (%d)" % o.wall); T.ok(o.max < 420.0, "the longest visit took %.0f s" % o.max)
+	f.clear(); f._came.clear(); f.awake = true; f._next = 999.0; f.invite("Mo"); var b := {}; o = await run(70.0, func(t: float) -> void:
+		for s in f.about(): b[s.n] = [s.kind, s.todo[0] if not s.todo.is_empty() else []])
+	T.ok(b.has("Mo") and b.has("Tansy"), "Mo brings Tansy: %s" % [b])
+	g._through(G.player, false); await T.sim(0.5); T.ok(f.about().is_empty(), "when you have gone, the room is empty"); f.clear(); T.ok(f.who.is_empty() and G.main.npcs.all(func(x: Npc) -> bool: return not Grocery.here(x) and x.visible) and G.main.keepers.values().all(func(k: Keeper) -> bool: return k.id == "grocer" or k.position.distance_to(Lane.behind(Lane.shop(k.id))) < 0.1), "and everybody is where they belong"); await end()
+
+func t_sp_talk() -> void: # what they say is so, and you always go first
+	await start(); var g := G.grocery; var f := g.folk; var p := G.player; g._through(p, true); at(p, 0.0, 0.0); f.awake = true; f._next = 999.0; G.cook.plan = ""; g.carry.basket(p, "basket"); await fetch(p, "leek")
+	var s := f.invite("Linnea", true); at(p, 0.0, 1.0); f._put(s, Vector3(0.0, 0, 0.0), 0.0); s.todo = [["take", g.carry.spot_of("honey")]]; await T.sim(0.1); var o := says(p); T.ok(o.size() > 2 and o[1] == "Talk to Linnea", "somebody to talk to: %s" % [o.slice(0, 2)]); does(p); await T.sim(0.2); T.ok(Said.lines.back() == ["Linnea", ShopTalk.FIRST.Linnea], "first they say who they are: %s" % [Said.lines.back()])
+	var here := s.k.position; await T.sim(1.5); T.ok(G.flat(s.k.position - here).length() < 0.15 and s.hush > 0.0, "and stand still for it"); G.larder.cooked("beetsoup"); await T.sim(0.1); var l := ShopTalk.lines(f, s, p); print("    ", l.map(func(q: Array) -> String: return q[1])); T.ok(l.any(func(q: Array) -> bool: return q[1].contains("beetroot soup")), "they know what you cooked"); T.ok(l.any(func(q: Array) -> bool: return q[1].contains("leeks")), "and what is in your basket"); T.ok(l.any(func(q: Array) -> bool: return q[1].contains(HotCorner.said(g.warm.today[6]))), "and what is in the pan")
+	for season in 4: G.season.set_(season); g.stock(); g.warm.lay(); for n: String in Shoppers.FOLK.keys() + ["Pip", "Merino"]: s.n = n; for i in 3: for q: Array in ShopTalk.lines(f, s, p): if (q[1] as String).length() > 120 or (q[1] as String).contains("{"): T.ok(false, "%s: %s" % [n, q[1]])
+	G.season.set_(0); g.stock(); g.warm.lay(); s.n = "Linnea"; s.hush = 0.0; f.chats.clear(); var sh := f.invite("Runa", true); sh.todo = [["pay"], ["out"]]; sh.stage = 0; f._put(sh, Vector3(-1.9, 0, -0.9), 0.0); s.todo = [["pay"], ["out"]]; s.stage = 0; await T.sim(0.8); till(p); p.position.z += 0.5; await T.sim(2.5); till(p); await T.sim(0.1); o = says(p); T.ok(o[1].begins_with("Pay"), "two are at the till, and you can pay: %s" % o[1]); does(p); var t := 0.0
+	while p.mode == "till" and t < 15.0: await T.sim(0.25); t += 0.25
+	T.ok(p.mode == "free" and g.carry.cart(p).bag != null, "packed after %.1f s" % t); var near := INF; for q in f.about(): near = minf(near, G.flat(q.k.position - p.position).length()); T.ok(near > 0.4, "nobody stood in you (%.2f m)" % near)
+	g._through(p, false); await T.sim(0.3); T.ok(f.met.Linnea.new == "leek", "they saw the leeks go out of the door"); f.clear(); G.days.n += 1; f.morning(); g._through(p, true); f.awake = true; f._next = 999.0; s = f.invite("Linnea", true); l = ShopTalk.lines(f, s, p); T.ok(l[0][1].contains("leeks"), "the next day: %s" % l[0][1]); T.ok(Friends.facts({"shopped": {"Pip": 1.0}}, "Pip").has("shop") and not Friends.facts({"shopped": {"Pip": 1.0}}, "Otis").has("shop"), "Pip remembers as well, if Pip was there")
+	var d: Dictionary = JSON.parse_string(JSON.stringify(g.dump())); g.restore(d); T.ok(f.met.Linnea.saw == "leek" and g.last.id == "beetsoup", "and it is in the save"); G.main.keepers.grocer.visible = true; await end()
+
 # ---------------------------------------------------------------- pictures
 func eye(from: Vector3, to: Vector3, fov := 60.0) -> void: G.main.state = "x"; G.cam.global_transform = Transform3D(Basis(), S + from).looking_at(S + to); G.cam.fov = fov; G.cam.far = 34.0
 func look(from: Vector3, to: Vector3, fov := 60.0, tod := 0.19) -> void: await start(); G.main.photo = true; G.world.set_time(tod); at(G.player, 0.2, 2.6); G.grocery._process(0.016); await T.sim(0.6); G.player.visible = false; G.ui.hud.visible = false; eye(from, to, fov); await T.frames(3)
@@ -150,5 +188,7 @@ func s_sp_pay() -> void:
 	var p := await filled(["onion", "potato", "lemon", "carrot", "honey", "bread"]); till(p); await T.sim(0.6); G.grocery.carry.pay(p); await T.sim(1.9)
 func s_sp_order() -> void:
 	await start(); G.world.set_time(0.19); var p := G.player; at(p, HotCorner.FRONT, 0.1, PI / 2); await T.sim(0.3); G.grocery.warm.order(p, G.grocery.warm.today[4]); await T.sim(2.5)
+func s_sp_folk() -> void:
+	await start(); G.world.set_time(0.19); var p := G.player; G.grocery._through(p, true); at(p, -1.1, 3.1, -0.35); await T.sim(14.0); at(p, -1.1, 3.1, -0.35); p.cam_pitch = -0.28; await T.sim(0.4)
 func s_sp_hot() -> void: await look(Vector3(-1.2, 1.75, 1.6), Vector3(-5.2, 0.9, -0.5), 62.0)
 func s_sp_till() -> void: await look(Vector3(-1.2, 1.6, 0.6), Vector3(-1.6, 0.9, -4.0), 62.0)

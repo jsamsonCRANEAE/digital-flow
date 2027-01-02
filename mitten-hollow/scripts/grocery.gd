@@ -14,7 +14,7 @@ const SOLID := [[0.91, 5.70, 3.44, 4.5, 1.15], [1.35, 3.75, 1.15, 2.10, 0.95], [
 const SEATS := [[Vector3(-5.10, 0.02, 2.48), Vector3.BACK, "Sit on the stool"], [Vector3(-4.42, 0.02, 2.48), Vector3.BACK, "Sit on the stool"], [Vector3(-3.74, 0.02, 2.48), Vector3.BACK, "Sit on the stool"], [Vector3(-5.38, 0.02, 4.20), Vector3.FORWARD, "Sit in the window"], [Vector3(-4.47, 0.02, 4.20), Vector3.FORWARD, "Sit in the window"], [Vector3(-3.56, 0.02, 4.20), Vector3.FORWARD, "Sit in the window"]]
 const MATS := [Vector3(-2.35, 0, 3.55), Vector3(-0.75, 0, 3.75), Vector3(-0.45, 0, 3.40), Vector3(-2.65, 0, 3.20), Vector3(-0.90, 0, 3.25), Vector3(-2.35, 0, 3.10)]      # where somebody with paws waits for you
 
-var barley: Clerk; var millet: Clerk; var carry: Basket; var warm: HotCorner; var net := AStarGrid2D.new()
+var barley: Clerk; var millet: Clerk; var carry: Basket; var warm: HotCorner; var folk: Shoppers; var last := {}; var _made_ := {}; var net := AStarGrid2D.new()
 var been := false; var spots: Array[Stock.Spot] = []; var heaps := {}      # what lies where; and one heap of cubes for each kind of thing: id -> MultiMeshInstance3D
 var _lamps := {}; var _all: Array[Node3D] = []; var _build := 0; var _begun := false; var _season := -1; var _t := 0.0; var _panes: Array[MeshInstance3D] = []; var _street: ShaderMaterial; var _door: Node3D; var _bell: Node3D; var _ring := 0.0; var _open := 0.0; var _chalk: MeshInstance3D; var _folk := 0.0; var _mist := 0.0; var _stray := 0.0
 
@@ -58,7 +58,7 @@ static func plan(w: World) -> void:
 func _ready() -> void:
 	position = O; process_mode = Node.PROCESS_MODE_PAUSABLE; for o: Dictionary in G.world.lamps: if o.has("id"): _lamps[o.id] = o
 	_street = ShaderMaterial.new(); _street.shader = preload("res://shaders/street.gdshader"); _street.set_shader_parameter("noise_tex", G.noise_tex); _street.set_shader_parameter("room", O); visible = false
-	carry = Basket.new(self); add_child(carry); warm = HotCorner.new(self); add_child(warm)
+	carry = Basket.new(self); add_child(carry); warm = HotCorner.new(self); add_child(warm); folk = Shoppers.new(self); add_child(folk)
 	for q: Array in GroceryBuild.WINDOWS: _pane(q[0] + Vector3(0, 0, 0.10), Vector2(q[1], q[2]) * 2.0)
 	if OS.get_cmdline_user_args().has("--bake") or G.world.baked.has("full_shell"): begin()
 func _pane(at: Vector3, size: Vector2) -> MeshInstance3D: var m := MeshInstance3D.new(); var u := QuadMesh.new(); u.size = size; m.mesh = u; m.position = at; m.rotation.y = PI; m.material_override = _street; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m); _panes.append(m); return m
@@ -102,7 +102,7 @@ func stock() -> void:
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true; mm.instance_count = l.size(); var n := MultiMeshInstance3D.new(); n.multimesh = mm; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.set_meta("lie", l); add_child(n); heaps[id] = n
 		var tint := PackedColorArray(); for i in l.size(): var v := r.randf_range(0.90, 1.0); tint.append(Color(v, v * r.randf_range(0.97, 1.0), v * r.randf_range(0.95, 1.0)))
 		n.set_meta("tint", tint); _show(by[id][0])
-		var bin: bool = (by[id][0] as Stock.Spot).how == "bin"; _model("bin_" + id if bin else id, func(m: Mesh) -> void: if is_instance_valid(n): mm.mesh = m)
+		var bin: bool = (by[id][0] as Stock.Spot).how == "bin"; _model("bin_" + id if bin else id, func(m: Mesh) -> void: mm.mesh = m)
 	if _chalk: _chalk.queue_free()
 	_chalk = MK.soon(_boards); _chalk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(_chalk)
 ## The cubes of one thing, made once and then used by everybody: on the shelf, in a basket, in somebody's hand.
@@ -114,7 +114,7 @@ func _model(id: String, then: Callable) -> void:
 func _cubes(id: String) -> MeshInstance3D: return (GroceryBuild.gear(id) if id.begins_with("w_") else HotCorner.food(id.substr(2)) if id.begins_with("f_") else HotCorner.model(id) if id.begins_with("h_") else Stock.heap(id.substr(4)) if id.begins_with("bin_") else (Foods.fish(Grocer.today(SHOP), 0.34) if id.begins_with("fish") else Stock.model(id))).cubes(fine(id), G.soft_mat, false)
 func _made(id: String, n: MeshInstance3D) -> void: _build -= 1; _meshes[id] = n.mesh; n.free(); var l: Array = _wait[id]; _wait.erase(id); for f: Callable in l: f.call(_meshes[id])
 static func fine(id: String) -> float: return 0.0118 if id == "apple" else float(GroceryBuild.FINE.get(id, 0.0125)) if id.begins_with("w_") else (0.0167 if id.begins_with("h_kettle") or id == "h_spit" else 0.0125) if id.begins_with("h_") or id.begins_with("f_") else 0.0140 if Foods.ROOT.has(id) or id in ["pear", "plum", "clementine", "newpotato", "chanterelle"] else (0.02 if id.begins_with("bin_") else 0.0125)
-func thing(id: String) -> MeshInstance3D: var n := MeshInstance3D.new(); n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.layers = 3; _model(id, func(m: Mesh) -> void: if is_instance_valid(n): n.mesh = m); return n
+func thing(id: String) -> MeshInstance3D: var n := MeshInstance3D.new(); n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.layers = 3; var me := n.get_instance_id(); _model(id, func(m: Mesh) -> void: var q := instance_from_id(me) as MeshInstance3D; if q: q.mesh = m); return n
 func _show(one: Stock.Spot) -> void: # the first ones in the list are gone, the others lie there. Where and what colour, always both and for the whole heap: with motion blur on, the engine forgets the colour of a thing that is only moved, and it turns black
 	var n: MultiMeshInstance3D = heaps.get(one.id); if n == null: return
 	var l: Array = n.get_meta("lie"); var tint: PackedColorArray = n.get_meta("tint")
@@ -165,6 +165,7 @@ func go(p: Player, into: bool) -> void:
 	if p.in_fight or p.mode != "free": return
 	if not into and not carry.cart(p).items.is_empty(): carry.leaving(p); return
 	begin(); G.sfx.play("door", p.position, -4.0); G.house.veil(p, _through.bind(p, into)); if into: ring()
+func door() -> void: _open = 1.0; ring()
 func ring() -> void: _ring = 1.0; G.sfx.play("bell", O + Vector3(GroceryBuild.DOOR, 2.2, Z - 0.2), -16.0, 2.1)
 func _through(p: Player, into: bool) -> void:
 	p.mode = "free"; p.vel = Vector3.ZERO; p.vy = 0.0; p.grounded = true; p.crouch = false; var i := p.seat
@@ -216,12 +217,12 @@ func _passers() -> void:
 func _physics_process(dt: float) -> void:
 	if G.main.state == "boot" or not _begun: return
 	if barley and barley.head: barley.step(dt); millet.step(dt)
-	G.home(); carry.step(dt); G.home(); warm.step(dt); G.home()
+	G.home(); carry.step(dt); G.home(); warm.step(dt); G.home(); folk.step(dt); G.home(); _smell()
 	_stray -= dt; if _stray < 0.0: # nobody with paws is left behind in here
 		_stray = 0.5; for q: Node3D in [G.dog] + G.pets.all: if here(q) and not (is_instance_valid(q.pal) and q.pal in G.players and here(q.pal)): _put(q, G.world.push_out(step_out() + Vector3(0.6, 0, 0.5), 0.2) if not is_instance_valid(q.pal) or not q.pal in G.players or House.here(q.pal) else G.world.push_out(q.pal.position + Vector3(0.7, 0, 0.5), 0.2))
 
 # ---------------------------------------------------------------- sitting, and what the two buttons do
-func _free(i: int, but: Player) -> bool: return not G.kids.any(func(k: Kid) -> bool: return k != but and k.mode == "sit" and here(k) and (k.position - O - (SEATS[i][0] as Vector3)).length() < 0.4)
+func _free(i: int, but: Kid) -> bool: return not G.kids.any(func(k: Kid) -> bool: return k != but and k.mode == "sit" and here(k) and (k.position - O - (SEATS[i][0] as Vector3)).length() < 0.4)
 func seat(p: Player) -> int:
 	var best := -1; var far := 0.72; var q := p.position - O
 	for i in SEATS.size(): var d := Vector2(q.x - SEATS[i][0].x, q.z - SEATS[i][0].z).length(); if d < far and _free(i, p): far = d; best = i
@@ -235,6 +236,7 @@ func offer(p: Player) -> Array:
 	if carry.cart(p).act != "": return carry.offer(p)
 	var q := p.position - O; if G.flat(q - Vector3(GroceryBuild.DOOR, 0, 4.15)).length() < 0.95: return ["interact", "Go outside", go.bind(p, false)]
 	if G.dog.position.distance_to(p.position) < 0.8 and G.dog.pet <= 0.0: return ["interact", "Pet Biscuit", G.dog.do_pet]
+	var one := folk.offer(p); if not one.is_empty(): return one
 	var i := seat(p); if i >= 0: return ["interact", SEATS[i][2], use.bind(p, i)]
 	var hot := warm.offer(p); if not hot.is_empty(): return hot
 	return carry.offer(p)
@@ -267,12 +269,17 @@ func way(from: Vector3, to: Vector3) -> PackedVector3Array:
 
 # ---------------------------------------------------------------- who has bought what
 ## Somebody paid. The others in here have eyes as well.
-func bought(_p: Player, _ids: Array) -> void: pass
-func thanks(p: Player, _ids: Array) -> void: barley.say("Thank you%s. See you soon." % (", " + p.kname if p.kname != "You" else ""), p)
-func queue_waits(_p: Player) -> bool: return false
+func bought(_p: Player, ids: Array) -> void: folk.saw(ids.filter(func(k: String) -> bool: return Stock.has(k)))
+func thanks(p: Player, ids: Array) -> void: var n := ", " + p.kname if p.kname != "You" else ""; barley.say(["Thank you%s. See you soon." % n, "There you go%s. Mind the bag, %s on top." % [n, Stock.said(ids[-1]) + (" are" if ShopTalk._many(ids[-1]) else " is")] if not ids.is_empty() else "There you go.", "That's you%s. It's all in the bag." % n][(G.days.n + ids.size()) % 3], p)
+func queue_waits(_p: Player) -> bool: return false      # whoever plays goes first: Shoppers._till
+## What came off the stove last. In here they know.
+func _smell() -> void:
+	var m := G.larder.made; if m.hash() == _made_.hash(): return
+	for k: String in m: if int(m[k]) > int(_made_.get(k, 0)): last = {"id": k, "day": G.days.n}
+	_made_ = m.duplicate()
 
 # ---------------------------------------------------------------- night, the title, and remembering
-func dump() -> Dictionary: return {"been": been, "meals": warm.dump()}
-func restore(d: Dictionary) -> void: been = d.get("been", false); warm.restore(d.get("meals", {}))
+func dump() -> Dictionary: return {"been": been, "meals": warm.dump(), "met": folk.dump(), "last": last.duplicate()}
+func restore(d: Dictionary) -> void: been = d.get("been", false); warm.restore(d.get("meals", {})); folk.restore(d.get("met", {})); last = (d.get("last", {}) as Dictionary).duplicate(); _made_ = G.larder.made.duplicate()
 ## Good night, or back to the title: whoever worked puts things down.
-func morning() -> void: carry.clear(); warm.clear(); for c: Clerk in [barley, millet]: if c: c.position = c.post; c.way.clear(); c.goal = Vector3.INF; c.hands = [Vector3.INF, Vector3.INF]; c.eyes_on = Vector3.INF; c.reset_physics_interpolation()
+func morning() -> void: folk.clear(); folk.morning(); carry.clear(); warm.clear(); for c: Clerk in [barley, millet]: if c: c.position = c.post; c.way.clear(); c.goal = Vector3.INF; c.hands = [Vector3.INF, Vector3.INF]; c.eyes_on = Vector3.INF; c.reset_physics_interpolation()

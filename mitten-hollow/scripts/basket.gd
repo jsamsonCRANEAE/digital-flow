@@ -8,7 +8,7 @@ const DESK := Vector3(-2.15, 0, -2.05); const DIAL := Vector3(3.95, 0, 1.62); co
 class Cart:
 	var p: Player; var kind := ""; var node: MeshInstance3D; var items: Array = []; var flag: MeshInstance3D; var eye: Stock.Spot; var hot := ""; var show := 0.0; var note := ""; var note_t := 0.0; var act := ""; var t := 0.0; var k := 0; var sum := 0; var reach := Vector3.INF; var reach_t := 0.0; var bag: MeshInstance3D; var bag_t := 0.0; var weigh := {}; var card: PanelContainer; var yaw := 0.0; var said := {}; var fare := []; var key := ""; var how := {}; var rung := false
 	func size() -> int: return items.size()
-var shop: Grocery; var of := {}; var drawer: MeshInstance3D; var needle: Array[MeshInstance3D] = []; var pan: MeshInstance3D; var _drawer := 0.0; var _needle := 0.0; var _needle_v := 0.0; var _stack: Array[MeshInstance3D] = []; var _parked := {}; var marks: Array[MeshInstance3D] = []; var lists := {}; var _look := 0.0; var knife := {}; var _had: Array = []
+var shop: Grocery; var of := {}; var drawer: MeshInstance3D; var needle: Array[MeshInstance3D] = []; var pan: MeshInstance3D; var _drawer := 0.0; var _needle := 0.0; var _needle_v := 0.0; var _stack: Array[MeshInstance3D] = []; var _parked := {}; var lend := 0.0; var lend_t := 0.0; var marks: Array[MeshInstance3D] = []; var lists := {}; var _look := 0.0; var knife := {}; var _had: Array = []
 
 func _init(s: Grocery) -> void: shop = s
 func _ready() -> void: top_level = true; global_transform = Transform3D(); process_mode = Node.PROCESS_MODE_PAUSABLE; physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON
@@ -65,7 +65,7 @@ func basket(p: Player, kind: String) -> void:
 	c.kind = kind; if kind in ["", "arms"]: return
 	if _parked.has(kind): _parked[kind].visible = false
 	c.node = _thing("w_" + kind); c.yaw = p.yaw; _carry(c, 1.0); c.node.reset_physics_interpolation(); hear("plate", p.position, -12.0, 0.6); _drop_bag(c)
-func free_(kind: String) -> bool: return not of.values().any(func(c: Cart) -> bool: return c.kind == kind)
+func free_(kind: String) -> bool: return not of.values().any(func(c: Cart) -> bool: return c.kind == kind) and not shop.folk.who.any(func(s: Shoppers.Shopper) -> bool: return s.kind == kind)
 func _cheese(p: Player, s: Stock.Spot) -> void: # Barley comes and cuts it
 	var c := cart(p); if knife.has("p"): _note(c, "One after the other. Barley has only the one wire."); return
 	knife = {"p": p, "s": s, "t": 0.0, "n": null}; shop.barley.go(Grocery.O + Vector3(-0.95, 0, -3.62), Grocery.O + s.eye); _say_once(c, "cheese", "barley", "A piece of this one? With a wire, it doesn't crumble.")
@@ -85,7 +85,7 @@ func weigh(p: Player) -> void:
 	var q: Dictionary = l[-1]; c.weigh = {"q": q, "t": 0.0}; q["away"] = true; var at := Grocery.O + GroceryBuild.SCALE + Vector3(0, -0.28, 0); var all: Array = [q.n] + q.more; for i in all.size(): send(all[i], Transform3D(Basis(Vector3.UP, i * 1.3), at + Vector3(0.04 * (i % 2), 0.02 + 0.03 * (i / 2), 0.04 * ((i + 1) % 2) - 0.02)), 0.4, 0.15, 0.05 * i)
 func _on_scale() -> bool: return of.values().any(func(c: Cart) -> bool: return not c.weigh.is_empty())
 func _scale(dt: float) -> void:
-	var want := 0.0
+	lend_t -= dt; var want := TAU * lend if lend_t > 0.0 else 0.0      # (somebody else is weighing theirs)
 	for c: Cart in of.values():
 		if c.weigh.is_empty(): continue
 		var q: Dictionary = c.weigh.q; c.weigh.t += dt; var t: float = c.weigh.t; if not q in c.items: c.weigh = {}; continue
