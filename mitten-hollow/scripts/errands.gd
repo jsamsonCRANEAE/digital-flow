@@ -26,6 +26,8 @@ static func doing(k: Node3D) -> Array:
 		if k.plop > 0.0 or k.stun > 0.0: o.append("fall")
 		if k.wave > 0.0: o.append("wave")
 		if k.mode == "free" and k.vel.length() > 3.6: o.append("run")
+	elif k is FishBuild.Body:
+		if k.air: o.append("air")
 	elif k is Dragon:
 		if k.air: o.append("air")
 	elif k is Animal: o.append_array(k.doing())

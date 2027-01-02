@@ -364,7 +364,7 @@ func _build_village() -> void:
 		R.of(MK.STONE).ball(at(x, z, s * 0.15), Vector3(s, s * 0.7, s * 0.85), STONE.darkened(grey), 12, 0, 1, Vector3(0, a * 3, 0))
 		circle(x, z, s * 0.8, s * 0.8)
 	part("camp", S); part("rocks", R, Transform3D(), 0.125)
-	House.build(self); House.light_up(self)
+	House.build(self); House.light_up(self); Fishing.light_up(self)
 
 func _reserved(x: float, z: float, m: float) -> bool:
 	var p := Vector2(x, z)
