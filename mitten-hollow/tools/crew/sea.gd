@@ -1,6 +1,6 @@
 extends RefCounted
 ## The sea and who lives in it: sea.gd, sea_life.gd, animal.gd and the kinds. They have a place of their own to be tried out in: a quay, a slip, rocks, a beach.
-## groups: sea_level,sea_shore sea_rest,sea_seals sea_birds,sea_otters sea_deep,sea_crabs sea_answer,sea_far sea_hands,sea_cost
+## groups: sea_level,sea_shore sea_rest sea_seals sea_birds,sea_otters sea_deep,sea_crabs sea_answer,sea_far sea_hands,sea_cost
 var T: Node
 
 class Cove:

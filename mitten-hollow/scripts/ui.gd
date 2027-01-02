@@ -434,9 +434,11 @@ func _page(v: Control, p: Dictionary) -> void:
 	Stuff.plain = false
 
 func show_bed(back: Callable, pick := -1) -> void:
-	var v := _open("bed", Control.PRESET_CENTER, Vector2.ZERO, 560); _page(v, G.days.page())
+	var v := _open("bed", Control.PRESET_CENTER, Vector2.ZERO, 560); v.add_theme_constant_override("separation", 7); _page(v, G.days.page())      # the fullest page there is
 	var s := SeasonSays.page(v, func(i: int) -> void: show_bed(back, i), pick)
-	var b := button("Sleep until morning", SeasonSays.ask.bind(pick, false), true); v.add_child(b); v.add_child(button("Sleep, and stop for today", SeasonSays.ask.bind(pick, true))); v.add_child(button("Not yet", back)); _back = back; _focus(b if pick < 0 else s)
+	var b := button("Sleep until morning", SeasonSays.ask.bind(pick, false), true); v.add_child(b); var two := HBoxContainer.new(); two.add_theme_constant_override("separation", 10); v.add_child(two); two.add_child(button("Sleep, and stop for today", SeasonSays.ask.bind(pick, true))); two.add_child(button("Not yet", back)); _back = back
+	for c: Control in two.get_children(): c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_focus(b if pick < 0 else s)
 
 func show_diary(back: Callable, i := -1, held := 0) -> void:
 	var all := G.days.book + [G.days.page()]; if i < 0: i = all.size() - 1

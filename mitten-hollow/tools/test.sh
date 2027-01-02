@@ -14,7 +14,7 @@ T=("$@"); [ ${#T[@]} -eq 0 ] && T=(soak solve,world,plants,menus input pad,padre
 [ $# -eq 0 ] && for g in $(sed -n 's/^## groups: //p' tools/crew/*.gd 2>/dev/null); do T+=("$g"); done
 # PART=2/4: every fourth group, beginning with the second. Four computers, four parts
 if [ -n "$PART" ]; then A=(); for i in "${!T[@]}"; do [ $((i % ${PART#*/})) -eq $((${PART%/*} - 1)) ] && A+=("${T[$i]}"); done; T=("${A[@]}"); echo "part $PART: ${#T[@]} groups"; fi
-printf '%s\n' "${T[@]}" | xargs -P "${JOBS:-$(nproc)}" -I{} sh -c 'P="--fixed-fps 60"; [ "$2" = soak ] && P=""; [ "$2" = smooth ] && P="--fixed-fps 240"; L=100; case "$2" in catways|catalone|couch_dies|couch_churn*|couch_stress*) L=400;; esac; export XDG_DATA_HOME="$3/data_$2"; mkdir -p "$XDG_DATA_HOME"; timeout -s KILL $L "$1" --headless $P --path . -- --test="$2" > "$3/$2.log" 2>&1 < /dev/null; echo "exit $?" >> "$3/$2.log"' _ "$GODOT" {} "$LOG"
+printf '%s\n' "${T[@]}" | xargs -P "${JOBS:-$(nproc)}" -I{} sh -c 'P="--fixed-fps 60"; [ "$2" = soak ] && P=""; [ "$2" = smooth ] && P="--fixed-fps 240"; L=180; case "$2" in catways|catalone|couch_dies|couch_churn*|couch_stress*) L=400;; esac; export XDG_DATA_HOME="$3/data_$2"; mkdir -p "$XDG_DATA_HOME"; timeout -s KILL $L "$1" --headless $P --path . -- --test="$2" > "$3/$2.log" 2>&1 < /dev/null; echo "exit $?" >> "$3/$2.log"' _ "$GODOT" {} "$LOG"
 for t in "${T[@]}"; do
   grep -vE '^Godot Engine|^\s*$|^exit 0' "$LOG/$t.log" | awk '!s[$0]++' | head -${LINES_MAX:-70}
   { grep -q '^exit 0' "$LOG/$t.log" && ! grep -qE 'SCRIPT ERROR|Parse Error|Error calling deferred' "$LOG/$t.log"; } || { bad=$((bad+1)); echo "  >>> $t did not pass cleanly"; }

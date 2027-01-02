@@ -1,6 +1,6 @@
 extends RefCounted
 ## The seasons: season.gd, and the shaders that ask it.
-## groups: season_year season_warm,season_stuff season_same,season_cover season_save season_turn,season_four,season_desk season_says season_games,season_flowers season_ideas
+## groups: season_year season_warm season_stuff season_same,season_cover season_save season_turn,season_four,season_desk season_says season_games,season_flowers season_ideas
 var T: Node
 
 func _in(n: String) -> void: T.fresh(); G.season.restore(n)
@@ -48,8 +48,8 @@ func _push(n: String) -> bool:
 	return false
 func t_season_turn() -> void:
 	T.fresh(); var z := G.season; var d := G.days; var m := G.main; d.n = 3; m.pause(); G.ui.show_bed(m.resume); await T.frames(3)
-	var said: String = T._texts(); var kind := d.sky_of(4); T.ok(Days.FORECAST[kind] in said, "at bedtime: tomorrow's weather, as it is in winter"); T.ok(_push("Let spring come"), "and a button for spring"); await T.frames(3); said = T._texts(); T.ok(SeasonSays.forecast(kind, Season.SPRING) in said and z.now == Season.WINTER and z.next < 0, "a look at it changes the forecast, and nothing else")
-	T.ok(_push("Let winter stay"), "you can change your mind"); await T.frames(3); _push("Let spring come"); await T.frames(3); T.ok(_push("Sleep until morning"), "good night"); await T.sim(1.5); T.ok(m.state == "sleep", "eyes close"); await T.sim(4.6)
+	var said: String = T._texts(); var kind := d.sky_of(4); T.ok(Days.FORECAST[kind] in said, "at bedtime: tomorrow's weather, as it is in winter"); T.ok(_push("Spring"), "and a button for spring"); await T.frames(3); said = T._texts(); T.ok(SeasonSays.forecast(kind, Season.SPRING) in said and z.now == Season.WINTER and z.next < 0, "a look at it changes the forecast, and nothing else")
+	T.ok(_push("Winter"), "you can change your mind"); await T.frames(3); _push("Spring"); await T.frames(3); T.ok(_push("Sleep until morning"), "good night"); await T.sim(1.5); T.ok(m.state == "sleep", "eyes close"); await T.sim(4.6)
 	T.ok(m.state == "play" and d.n == 4 and z.now == Season.SPRING and z.was == Season.WINTER and z.turning(), "day 4 is a spring day, and it has only just set out (%.1f m)" % z.reach); T.ok(d.book[-1].season == "winter", "yesterday was winter"); var o := Vector2(d.door().x, d.door().z)
 	T.ok(z.at(o.x, o.y) == Season.SPRING or z.reach < 8.0, "first the doorstep"); T.ok(z.at(-20, -25) == Season.WINTER and z.cover(-20, -25) >= 1.0, "across the hollow it is still winter"); T.ok(d.log.get("came", "") == "spring" and "Spring went out of our door" in " ".join(d.story()), "the diary has noticed")
 	var was := z.reach; await T.sim(5.0); T.ok(z.reach > was + 10.0, "on it walks (%.0f m after five seconds)" % z.reach); var t := 5.0; while z.turning() and t < 90.0: await T.sim(1.0); t += 1.0
@@ -60,7 +60,7 @@ func t_season_turn() -> void:
 	d.turn(); T.ok(not z.turning() and z.idle(), "a night later it has arrived: winter, and no shader asks any further"); z.next = Season.WINTER; z.turn(); T.ok(z.idle() and not z.turning(), "asking for what is there changes nothing")
 	var start := Anew.new(); start = null; z.restore("spring"); Anew.wipe(); T.ok(z.idle(), "starting over starts in winter"); await _out()
 func t_season_four() -> void: # everybody is asked
-	T.fresh(); await T.crew(3); T.play(); var m := G.main; var z := G.season; G.ui.show_bed(m.resume); _push("Let spring come"); await T.frames(3); m.bot = false; m.state = "pause"; get_tree_().paused = true; _push("Sleep until morning"); await T.frames(3)
+	T.fresh(); await T.crew(3); T.play(); var m := G.main; var z := G.season; G.ui.show_bed(m.resume); _push("Spring"); await T.frames(3); m.bot = false; m.state = "pause"; get_tree_().paused = true; _push("Sleep until morning"); await T.frames(3)
 	T.ok(G.ui._menu_name == "ask" and "wake up in spring" in T._texts(), "the question names the season"); T.ok(z.now == Season.WINTER and z.next < 0, "nothing has happened yet"); G.party.pages._no(G.players[1]); m.bot = true; await T.frames(3); T.ok(z.next < 0 and z.now == Season.WINTER and m.state == "play", "one of them would rather not: it stays winter")
 	get_tree_().paused = false; await _out()
 func get_tree_() -> SceneTree: return T.get_tree()
@@ -70,7 +70,7 @@ func _btn(d: Desk, n: String) -> Button:
 	return null
 func t_season_desk() -> void: # in your own part of the screen, with your own buttons
 	T.fresh(); await T.crew(4); T.play(); var p := G.players[2]; G.main.hold(p, G.ui.show_bed.bind(G.main.resume)); await T.frames(4); var d := Desk.of(p); T.ok(d != null and d.page == "bed", "the page lies in their own view")
-	d.run(func() -> void: _btn(d, "Let spring come").pressed.emit()); await T.frames(4); T.ok(d.held() and (d.mine as Button).text == "Let spring come" and G.main.state == "play", "they stay on the button they pressed, and the others play on")
+	d.run(func() -> void: _btn(d, "Spring").pressed.emit()); await T.frames(4); T.ok(d.held() and (d.mine as Button).text == "Spring" and G.main.state == "play", "they stay on the button they pressed, and the others play on")
 	d.run(func() -> void: _btn(d, "Sleep until morning").pressed.emit()); await T.sim(6.0); T.ok(G.season.now == Season.SPRING and G.main.state == "play" and Desk.open_.is_empty(), "off to bed, and up in spring"); await _out()
 
 # ---------------------------------------------------------------- what is said
@@ -127,7 +127,7 @@ func t_season_warm() -> void:
 			T.at(-36.0, 2.0, 0.0); var d := Vector3(cos(a * TAU / 12.0), 0, sin(a * TAU / 12.0)); await T.sim(12.0, func() -> void: p.wish = d); p.wish = Vector3.ZERO; out = out and not w.on_water(p.position.x, p.position.z)
 		T.ok(out, "and out of it on every side"); var bank: Array = G.fish.spots.filter(func(s: Dictionary) -> bool: return s.id == "bank"); T.ok(bank.size() == 1 and (bank[0].seats as Array).all(func(s: Dictionary) -> bool: return not w.on_pond(s.at.x, s.at.z)), "whoever fishes stands on the bank")
 		var x: Npc = G.main.npcs[2]; x.act = "skate"; x.mode = "free"; x.act_t = 20.0; await T.sim(0.1); T.ok(x.act == "stroll", "friends find something better than skating"); var bad := []
-		for q: Npc in G.main.npcs: for l: String in G.friends._chats(q) + G.friends._weather(q.kname): if SeasonSays.cold(l) or SeasonSays.wintry(l): bad.append(l)
+		for q: Npc in G.main.npcs: for l: String in G.friends._chats(q) + G.friends._weather(q.kname): if SeasonSays.cold(l) and w.top(q.position.x, q.position.z) > -99.0 and G.season.cover(q.position.x, q.position.z) < 0.01 or SeasonSays.wintry(l): bad.append(l)      # up on the white run there is something to talk about
 		T.ok(bad.is_empty(), "nobody talks about snow %s" % [bad.slice(0, 4)]); var holes := []
 		for k: String in Days.SKY.keys() + Days.LATER.keys(): if SeasonSays.cold(SeasonSays.SKY[z.now].get(k, {}).get("name", "snow") + SeasonSays.FORECAST[z.now].get(k, "snow")) or SeasonSays.WEATHER[z.now].get(k, {}).size() != 5 or SeasonSays.SKY[z.now][k].size() < Days.SKY.soft.size(): holes.append(k)
 		T.ok(holes.is_empty() and SeasonSays.CAME[z.now].size() == 5 and SeasonSays.TALK[z.now].size() == 5, "six kinds of weather with everything that belongs to them %s" % [holes])
@@ -239,7 +239,7 @@ func s_springflowers() -> void: # the same places from close by, in any season: 
 func _stand(q: Array) -> void: G.cam.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; G.cam.fov = q[3]; var a: Vector3 = q[1]; var b: Vector3 = q[2]; a.y += G.world.ground(a.x, a.z); b.y += G.world.ground(b.x, b.z); G.cam.global_transform = Transform3D(Basis(), a).looking_at(b)
 func s_springbed4() -> void: # the page in a quarter of the screen
 	T.fresh(); await T.crew(4); G.days.n = 3; for i in 4: var p := G.players[i]; p.position = G.world.at(-2.0 + i * 2.0, 24.0); p.cam_yaw = 0.0
-	await T.wait(0.4); var p := G.players[1]; G.main.hold(p, func() -> void: G.ui.show_bed(G.main.resume)); await T.frames(3); var d := Desk.of(p); d.run(func() -> void: _btn(d, "Let spring come").pressed.emit()); await T.wait(0.8)
+	await T.wait(0.4); var p := G.players[1]; G.main.hold(p, func() -> void: G.ui.show_bed(G.main.resume)); await T.frames(3); var d := Desk.of(p); d.run(func() -> void: _btn(d, "Spring").pressed.emit()); await T.wait(0.8)
 func s_springquad() -> void: # four of you in the spring
 	T.fresh(); G.season.restore("spring"); await T.crew(4); var at := [[5.5, 7.0, 0.65], [-22.5, 5.0, 1.35], [21.5, 35.5, -PI / 2], [30.0, -26.0, -0.1]]; for i in 4: var p := G.players[i]; p.position = G.world.at(at[i][0], at[i][1]); p.cam_yaw = at[i][2]; p.cam_pitch = -0.14
 	G.world.set_time(0.12); await T.wait(1.5)
