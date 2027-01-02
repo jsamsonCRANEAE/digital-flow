@@ -73,6 +73,7 @@ const ABOUT := {"Juniper": "Always has a seat saved by the fire.", "Bram": "Coco
 ## Yesterday, in five voices. The keys are things the diary knows; {x} is how often, how far or what.
 const MEM := {
 	"Juniper": {
+		"supper": ["I can still smell the fire in my scarf. Thank you for supper yesterday."],
 		"me": ["You got me {x} yesterday. I found snow in my sock at bedtime.", "{x} yesterday! My hat has forgiven you. I'm still thinking."], "me1": ["That snowball yesterday! I've still got a cold ear."],
 		"won": ["We won yesterday! I told Biscuit. He told everyone."], "lost": ["We lost yesterday, and I laughed the whole way home."], "with": ["Yesterday was nice. Even the bits where nobody said anything."],
 		"cat": ["{cat} let you pet it yesterday. I'd call that a good reference."], "lap": ["{cat} fell asleep on you yesterday? That's better than a medal."],
@@ -89,6 +90,7 @@ const MEM := {
 		"sleigh": ["I watched the sleigh the whole way round last night. You looked very small, and very pleased."], "present": ["{x}! In your parcel! I'd guessed a hat."],
 		"gift:snowman": ["A snowman by your door? How very mysterious."], "gift:lanterns": ["All those lanterns last night. I made a wish for each of us."]},
 	"Bram": {
+		"supper": ["Supper yesterday. {x}. I lay awake thinking about it. Good thinking."],
 		"me": ["You got me {x} yesterday. My scarf is still drying.", "{x} yesterday. I'm not counting. The scarf is counting."], "me1": ["One snowball yesterday. Right in the cocoa hand."],
 		"won": ["We won yesterday. I've told three people. Two were snowmen."], "lost": ["We lost yesterday. The cocoa afterwards was excellent, though."], "with": ["Good company yesterday. Top five."],
 		"cat": ["You petted {cat} yesterday. I've been offering cream since autumn. Nothing."], "lap": ["{cat} asleep on your lap yesterday. I hope you didn't have plans."],
@@ -105,6 +107,7 @@ const MEM := {
 		"sleigh": ["You flew over my roof last night. I held my mug very still."], "present": ["{x}, from him? He knows his business, that one."],
 		"gift:cocoa": ["A warm mug by your door? Couldn't say. Was it hot enough?"]},
 	"Wren": {
+		"supper": ["I ate more of the {x} than anybody yesterday. I checked."],
 		"me": ["You got me {x} yesterday. I've been planning ALL NIGHT.", "{x} yesterday! I let you have the first one."], "me1": ["You got me once yesterday. ONCE. Enjoy it."],
 		"won": ["You won yesterday. Enjoy it. It's temporary."], "lost": ["We beat you yesterday! I'm being very modest about it!"], "with": ["You stuck around yesterday. Not everyone can keep up."],
 		"cat": ["You petted {cat} yesterday?! I'm the FASTEST here and I can't get near {cat}!"],
@@ -121,6 +124,7 @@ const MEM := {
 		"flew": ["We FLEW yesterday. I've checked. That was faster than Biscuit."], "sleigh": ["You went up in that sleigh without me yesterday. Next time I'm sitting in FRONT."],
 		"gift:fort": ["A fort by your door? Never seen it. Lovely corners, though."]},
 	"Otis": {
+		"supper": ["Everybody was quiet for a moment yesterday, over the {x}. That was the best part."],
 		"me": ["Snow down my neck {x} yesterday. It felt like being invited.", "{x} yesterday. The last one was beautiful, on its way over."], "me1": ["That snowball yesterday. I watched it all the way in."],
 		"won": ["You won yesterday. The clouds looked lovely from down there."], "lost": ["They tell me we won yesterday. I was watching a cloud."], "with": ["Thank you for yesterday. You're good company for a quiet person."],
 		"lap": ["{cat} slept on you yesterday. You must be quiet on the inside, too."],
@@ -137,6 +141,7 @@ const MEM := {
 		"flew": ["The clouds are softer from above. I thought so. Thank you for the seat."], "sleigh": ["You went past the moon last night. It looked up."],
 		"gift:tracks": ["Something hopped past my window with a parcel. I waved."], "gift:stars": ["All those shooting stars last night. I ran out of wishes and just watched."]},
 	"Pip": {
+		"supper": ["I had {x} yesterday! I'm STILL full! Is there any LEFT?"],
 		"me": ["You bonked me {x} yesterday! I told EVERYBODY!", "{x}! You got me {x}! My hat went BOING!"], "me1": ["You bonked me yesterday! Do it again! No, don't! Do!"],
 		"won": ["You only won yesterday because I LET you!"], "lost": ["We beat you yesterday! I did a dance about it! Want to see?"], "with": ["We did EVERYTHING yesterday! What are we doing today?"],
 		"cat": ["You petted {cat} yesterday! {cat} ran away from ME! I only screamed a LITTLE!"],
@@ -153,7 +158,7 @@ const MEM := {
 		"flew": ["WE FLEW! Over my HOUSE! I waved at MYSELF!"], "sleigh": ["You were in the SLEIGH yesterday! In the SKY! Did you see my HAT from up there?"], "present": ["You got {x}?! I got a BOX! Mine's BIGGER!"],
 		"gift:heap": ["Did you use my snowballs? Did you? DID YOU?"], "gift:angels": ["A ring of angels? By YOUR door? I don't know ANYTHING about that."]},
 }
-const WORTH := {"me": 5.0, "me1": 3.5, "won": 6.0, "lost": 6.0, "with": 4.5, "trinket": 5.0, "sled": 4.0, "skate": 4.2, "snowman": 4.2, "pets": 3.2, "walked": 2.2, "ding": 5.0, "bigpine": 4.0, "hiss": 4.7, "trees": 3.0, "angel": 3.8, "stars": 4.8, "view": 4.3, "photo": 4.4, "bench": 4.6, "fetch": 3.3, "wall": 3.6, "bigball": 4.4, "cocoa": 2.4, "mittens": 4.6, "cat": 5.1, "lap": 5.6, "uni": 5.2, "rode": 5.4, "santa": 6.4, "posy": 5.8, "bought": 4.4, "wish": 4.6, "won2": 6.0, "lost2": 6.0, "waves": 5.7, "waves2": 4.9, "caught": 4.7, "lane": 2.0, "evening": 12.0, "sleigh": 8.0, "flew": 9.0, "flown": 7.0, "down": 6.6, "buried": 7.4, "adopted": 7.6, "wild": 8.0, "present": 5.6}
+const WORTH := {"me": 5.0, "me1": 3.5, "won": 6.0, "lost": 6.0, "with": 4.5, "trinket": 5.0, "sled": 4.0, "skate": 4.2, "snowman": 4.2, "pets": 3.2, "walked": 2.2, "ding": 5.0, "bigpine": 4.0, "hiss": 4.7, "trees": 3.0, "angel": 3.8, "stars": 4.8, "view": 4.3, "photo": 4.4, "bench": 4.6, "fetch": 3.3, "wall": 3.6, "bigball": 4.4, "cocoa": 2.4, "mittens": 4.6, "cat": 5.1, "lap": 5.6, "uni": 5.2, "rode": 5.4, "santa": 6.4, "posy": 5.8, "bought": 4.4, "wish": 4.6, "won2": 6.0, "lost2": 6.0, "waves": 5.7, "waves2": 4.9, "caught": 4.7, "lane": 2.0, "evening": 12.0, "sleigh": 8.0, "flew": 9.0, "flown": 7.0, "down": 6.6, "buried": 7.4, "adopted": 7.6, "wild": 8.0, "present": 5.6, "supper": 8.5}
 ## The best day of a kind, a few days back or more.
 const OLD := {"Juniper": ["snowmen", "I still think about day {d}. {x} snowmen! It was like a meeting."], "Bram": ["pets", "Day {d}. You petted Biscuit {x} times. He's never been the same."], "Wren": ["Wren", "Day {d}. You got me {x} times in one day. I have it written down."],
 	"Otis": ["skated", "Do you remember day {d}? {x} metres on the ice. The pond does."], "Pip": ["sled", "Remember day {d}? {x} KILOMETRES AN HOUR! I drew a picture!"]}
@@ -235,7 +240,7 @@ func _remember(log: Dictionary, peg: String) -> void:
 	all.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
 	var used := {}
 	for q: Array in all:
-		var key: String = q[2]; if mem.has(q[1]) or used.get(key, 0) >= (2 if key in ["won", "lost", "won2", "lost2", "waves", "waves2"] else (5 if key.begins_with("me") or key == "evening" else 1)): continue
+		var key: String = q[2]; if mem.has(q[1]) or used.get(key, 0) >= (2 if key in ["won", "lost", "won2", "lost2", "waves", "waves2"] else (5 if key.begins_with("me") or key in ["evening", "supper"] else 1)): continue
 		var v: Array = MEM[q[1]][key].filter(func(l: String) -> bool: return _since(l) >= WAIT); if v.is_empty(): continue      # said that not long ago
 		used[key] = int(used.get(key, 0)) + 1; var line: String = v[r.randi() % v.size()]; var id := _id(q[1], peg)
 		mem[q[1]] = _cap(line.replace("{x}", str(q[3])).replace("{cat}", G.cat.called(q[1])).replace("{uni}", G.uni.called()).replace("{drag}", G.dragon.called())); last[id] = ([key] + last.get(id, [])).slice(0, 2); src[id] = line
@@ -294,6 +299,7 @@ static func facts(log: Dictionary, n: String) -> Dictionary:
 	if log.get("buried", 0.0) > 0.0: o.buried = 1
 	if log.get("down", 0.0) > 8.0: o.down = roundi(log.down * 3.6)
 	if log.has("adopted"): o.adopted = log.adopted
+	if log.get("supper", {}).has(n): o.supper = Recipes.said(str(log.supper[n]))      # only who was there, and what was on their plate
 	if log.has("santa"): o.santa = (log.santa as String).get_slice(".", 0)
 	if log.get("posy", "") == n or log.get("posies", {}).has(n): o.posy = 1
 	if log.has("bought"): o.bought = Goods.spoken(log.bought)

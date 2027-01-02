@@ -186,6 +186,7 @@ const DAY := {
 	"places": ["form", {"been": ["map", YES]}],
 	"larder": ["form", {"food": ["map", COUNT], "made": ["map", COUNT], "fish": ["list", FISH]}],
 	"cook": ["form", {"jobs": ["map", ["form", {"id": LINE, "ok": ["list", YES], "fish": ["list", FISH], "food": LINES, "by": ["map", COUNT], "brown": MUCH}]], "dishes": ["list", ["form", {"id": LINE, "by": LINES, "day": COUNT, "at": LINE, "how": ["open", {"brown": MUCH, "caught": MUCH}], "fish": FISH}]], "book": ["map", ["form", {"n": COUNT, "day": COUNT, "by": LINES, "for": LINES}]], "known": ["map", YES], "plan": LINE, "been": YES}],
+	"feast": ["form", {"heard": ["map", ["form", {"yes": LINES, "no": YES}]], "suppers": COUNT}],
 	"snap": ["form", {"cams": ["map", YES], "wall": ["list", COUNT], "bags": ["row", ["form", {"cam": LINE, "film": LINE}]], "taken": COUNT, "told": YES, "taught": YES, "news": YES, "errands": ["form", {"got": ["map", ["map", COUNT]]}],
 		"album": ["list", ["form", {"n": COUNT, "cam": LINE, "film": LINE, "f": MUCH, "t": MUCH, "by": LINE, "day": COUNT, "who": LINES, "where": LINE, "w": COUNT, "h": COUNT, "file": LINE, "home": YES}]]}],
 	"peak": ["form", {"best": ["map", MUCH], "gear": ["map", LINE], "runs": COUNT, "been": YES, "told": YES}],

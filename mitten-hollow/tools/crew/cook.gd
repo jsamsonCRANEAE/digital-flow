@@ -1,6 +1,6 @@
 extends RefCounted
 ## Cooking: heat.gd, foods.gd, recipes.gd, craft.gd, cook.gd, grocer.gd, feast.gd
-## groups: ck_heat ck_pan
+## groups: ck_pan,ck_supper ck_a ck_b ck_c ck_d
 var T: Node
 
 func stock() -> void:
@@ -57,3 +57,20 @@ func _shot_at(at: String, id: String, step: int, secs: float, n := 1) -> void:
 func s_ck_grill() -> void: await _shot_at("fire", "grate", 4, 8.0)
 func s_ck_fillet() -> void: await _shot_at("home", "perch", 0, 1.9)
 func s_ck_pan() -> void: await _shot_at("home", "perch", 4, 9.0)
+func t_ck_supper() -> void: # everybody comes, is served, eats, and remembers
+	await start(); G.main.drive = false; G.cook.known = {}; var p := G.player
+	for id: String in ["mushroom", "perch"]: G.cook.dishes.append({"id": id, "by": ["You"], "day": 1, "at": "fire", "how": {"brown": 0.5}, "fish": {"kind": "perch", "by": "You", "where": "the pond"}}); G.cook.book[id] = {"n": 1, "day": 1, "by": ["You"], "for": []}
+	p.mode = "free"; p.position = G.world.at(-3.0, -2.6); await T.sim(0.2); T.ok(G.feast.offer(p)[1] == "Ring for supper", "the triangle by the fire"); G.feast.ring(p, true); T.ok(G.feast.guests.size() == 11 and G.feast.menu.size() == 4, "eleven are on their way, and two of them bring something (%d, %s)" % [G.feast.guests.size(), G.feast.menu.map(func(d: Dictionary) -> String: return d.id)])
+	var given := 0; var t := 0.0; while G.feast.act in ["come", "serve"] and t < 90.0: # a player who carries plates
+		t += 0.5; await T.sim(0.5); if given >= 4: continue
+		var o: Array = []
+		if not G.feast.hold.has(p):
+			p.position = G.world.at(Feast.WEST.x + Feast.LONG + 1.7, Feast.WEST.z); o = G.feast.offer(p); if o.size() > 2 and o[1].begins_with("Take a plate"): o[2].call()
+		else:
+			var l: Array = G.feast._hungry(); if l.is_empty(): continue
+			l = [l[int(t * 2.0) % l.size()]]
+			p.position = G.world.at(l[0].k.global_position.x, l[0].k.global_position.z + 0.6 * signf(l[0].k.global_position.z - Feast.WEST.z)); o = G.feast.offer(p); if o.size() > 2 and o[1].begins_with("For "): o[2].call(); given += int(not G.feast.hold.has(p))
+	T.ok(given >= 3 and G.feast.act == "eat", "%d plates carried, everybody has one after %.0f seconds (%s)" % [given, t, G.feast.guests.filter(func(g: Feast.Guest) -> bool: return not g.here or g.plate == null).map(func(g: Feast.Guest) -> String: return "%s %s %s" % [g.n, g.here, g.k.position])]); T.ok(G.feast.guests.all(func(g: Feast.Guest) -> bool: return g.here and g.plate != null and Feast.likes(g.n, g.dish) >= 0), "and nobody got what they don't eat")
+	t = 0.0; while G.feast.act == "eat" and t < 120.0: t += 0.5; await T.sim(0.5)
+	T.ok(G.feast.act == "glow" and G.feast.guests.all(func(g: Feast.Guest) -> bool: return g.u >= 1.0 and g.said), "they ate it all up in %.0f seconds, and each of them said something" % t); T.ok(G.cook.dishes.is_empty() and G.cook.known.size() == 2, "two new recipes in the book: %s" % [G.cook.known.keys()]); T.ok((G.cook.book.mushroom["for"] as Array).size() > 1, "the book knows who had the mushrooms: %s" % [G.cook.book.mushroom["for"]])
+	var log: Dictionary = G.days.mine(p); T.ok(Friends.facts(log, "Pip").get("supper", "") != "" and Friends.facts({"supper": {}}, "Pip").get("supper", "") == "", "Pip will speak of the %s" % Friends.facts(log, "Pip").get("supper", "")); G.feast.over(); await T.sim(0.5); T.ok(not G.feast.busy() and G.main.npcs.all(func(n: Npc) -> bool: return n.grips.is_empty() and n.mode == "free") and G.main.keepers.grocer.position.distance_to(Lane.behind(Lane.shop("grocer"))) < 0.1, "and everybody is where they were"); await end()

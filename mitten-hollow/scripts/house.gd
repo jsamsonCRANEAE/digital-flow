@@ -141,9 +141,11 @@ func stoke(p: Player) -> void:
 	_log = 40.0; G.sfx.play("hiss", O + Vector3(-3, 0.5, 0.8), -10.0, 0.7); G.sfx.play("clink", O + Vector3(-3, 0.5, 0.8), -8.0, 0.5); for i in 26: G.fx.emit(Fx.SPARK, O + Vector3(-2.95, 0.5, 0.8) + Fx.rnd(0.25), Vector3(randf_range(0.0, 0.6), randf_range(0.8, 2.2), randf_range(-0.3, 0.3)), 1.2, 0.07, 0.4, 0.5, 0.0, Color("ffb35c"))
 	p.warm = maxf(p.warm, 60.0)
 func dim() -> void: mood = (mood + 1) % MOODS.size(); G.sfx.ui("click", -4.0, 0.9); G.ui.toast(MOODS[mood][0] + ".", 1.6, true); G.main.save_cfg()
-const SPOTS := [["door", Vector3(3.4, 0, 4.9), 1.25], ["dim", Vector3(2.5, 0, 4.9), 0.85], ["cocoa", Vector3(5.85, 0, -3.0), 0.95], ["cookie", Vector3(3.45, 0, -4.35), 0.85], ["log", Vector3(-2.05, 0, 0.85), 0.95], ["tv", Vector3(-2.45, 0, -2.5), 1.1], ["wall", Vector3(-0.1, 0, 4.35), 1.0]]
+const SPOTS := [["door", Vector3(3.4, 0, 4.9), 1.25], ["dim", Vector3(2.5, 0, 4.9), 0.85], ["cocoa", Vector3(5.85, 0, -3.0), 1.05], ["drawer", Vector3(5.85, 0, -1.35), 0.75], ["cookie", Vector3(3.45, 0, -4.35), 0.85], ["log", Vector3(-2.05, 0, 0.85), 0.95], ["tv", Vector3(-2.45, 0, -2.5), 1.1], ["wall", Vector3(-0.1, 0, 4.35), 1.0]]
 ## What the two buttons do where you stand.
 func offer(p: Player) -> Array:
+	if G.cook.up(p): return G.cook.offer(p)
+	var eat: Array = G.feast.offer(p); if not eat.is_empty(): return eat
 	if p.mode in ["sit", "rest"]:
 		if p.cozy < 0.6: return []
 		var up := ["jump", "Get up" if p.mode == "rest" else "Stand up", p.stand_up]; var q := p.position - O
@@ -159,7 +161,9 @@ func offer(p: Player) -> Array:
 	match what:
 		"door": return ["interact", "Go outside", go.bind(p, false)]
 		"dim": o = ["interact", "The lamps", dim]
-		"cocoa": if p.mug <= 0.0: o = ["interact", "Pour a cocoa", cocoa.bind(p)]
+		"cocoa": # both plates are for cooking, and the kettle is beside them
+			var c := ["Go on cooking" if G.cook.jobs.has("home") and G.cook.jobs.home.open() else "Cook something", G.main.hold.bind(p, CookPage.open.bind("home"))]; o = ["interact", "Pour a cocoa", cocoa.bind(p), "roll"] + c if p.mug <= 0.0 else ["interact"] + c
+		"drawer": o = G.cook.drawer(p)
 		"cookie": o = ["interact", "Take a cookie", cookie.bind(p)]
 		"log": o = ["interact", "Put a log on", stoke.bind(p)] if _log <= 0.0 else []
 		"tv": o = tv.offer(p)

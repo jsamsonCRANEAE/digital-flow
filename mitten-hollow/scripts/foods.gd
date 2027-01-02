@@ -201,10 +201,8 @@ static func pinch(id: String) -> MK:
 static func plated(q: Array, k := "white") -> MK:
 	var m := MK.new(); var on: String = q[0]
 	if on == "deep":
-		m = Ware.make("deep"); var c := col(q[1]); m.of(MK.GLAZE).cyl(Vector3(0, 0.030, 0), Vector3(0, 0.042, 0), 0.080, 0.082, c, 20); var l: Array = q[2]; m.of(MK.PLAIN)
+		var c := col(q[1]); m.of(MK.GLAZE).cyl(Vector3(0, 0.030, 0), Vector3(0, 0.042, 0), 0.080, 0.082, c, 20); var l: Array = q[2]; m.of(MK.PLAIN)
 		for i in l.size() * 3: var a := i * 2.4; var r := 0.062 * sqrt((i + 0.6) / maxf(1.0, l.size() * 3.0)); m.box(Transform3D(Basis.from_euler(Vector3(0.3, a, 0.2)), Vector3(cos(a) * r, 0.044, sin(a) * r)), Vector3(0.012, 0.007, 0.010), 0.004, col(l[i % l.size()]))
-	elif on == "board": _b(m.of(MK.WOOD), Vector3(0, 0.010, 0), Vector3(0.15, 0.010, 0.095), Ware.PALE)
-	else: m = Ware.make("plate")
 	var y := 0.020 if on == "board" else 0.012; var at := func(o: MK, x: float, z: float, r := 0.0, s := 1.0, up := 0.0) -> void: m.append(o, Transform3D(Basis(Vector3.UP, r).scaled(Vector3.ONE * s), Vector3(x, y + up, z)))
 	var gold := func(o: MK, c: Color, k2: float) -> MK:
 		o.work(); for i in o.c.size(): o.c[i] = o.c[i].lerp(c, k2)
@@ -234,3 +232,30 @@ static func plated(q: Array, k := "white") -> MK:
 			"swirl": for i in 14: m.of(MK.GLAZE).ball(Vector3(cos(i * 0.55) * 0.0042 * i, 0.0435, sin(i * 0.55) * 0.0042 * i), Vector3(0.007, 0.003, 0.007), col("fff4d8"), 5)
 			"mustard": m.of(MK.GLAZE).ball(Vector3(0.0, 0.045, 0.0), Vector3(0.016, 0.006, 0.013), col("c8962a"), 8)
 	return m
+
+# ---------------------------------------------------------------- little pictures for the pages
+static var _pics := {}
+## Seen from the front, or a plate from above, one square for each cube. Drawn on a spare core; until then the place is empty.
+static func icon(key: String, make: Callable, sz := 48, above := false) -> TextureRect:
+	var r := TextureRect.new(); r.custom_minimum_size = Vector2(sz, sz); r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; r.mouse_filter = Control.MOUSE_FILTER_IGNORE; r.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	if _pics.has(key): r.texture = _pics[key]; return r
+	G.dark.aside(_draw.bind(make, above), func(im: Image) -> void:
+		if im == null: return
+		_pics[key] = ImageTexture.create_from_image(im); if is_instance_valid(r): r.texture = _pics[key])
+	return r
+static func _draw(make: Callable, above: bool) -> Image:
+	var x := Vox.new().sample((make.call() as MK).work(), S if not above else 0.0105); if x.pos.is_empty(): return null
+	var lo := Vector2i(999, 999); var hi := Vector2i(-999, -999); var top := {}
+	for i in x.pos.size():
+		var p := x.pos[i]; var c := Vector2i(p.x, -p.y) if not above else Vector2i(p.x, p.z); var d := p.z if not above else p.y; lo = Vector2i(mini(lo.x, c.x), mini(lo.y, c.y)); hi = Vector2i(maxi(hi.x, c.x), maxi(hi.y, c.y))
+		if not top.has(c) or int(top[c][0]) < d: top[c] = [d, i]
+	var w := hi.x - lo.x + 3; var h := hi.y - lo.y + 3; var s := maxi(w, h); var off := Vector2i((s - w) / 2 + 1, (s - h) / 2 + 1); var im := Image.create(s, s, false, Image.FORMAT_RGBA8)
+	for c: Vector2i in top:
+		var i: int = top[c][1]; var q := Color.hex(x.col[i] & 0xffffffff); q.a = 1.0; var n := x.nrm[i].normalized(); q = q.lightened(0.12 * maxf(0.0, n.y if not above else n.z * -1.0)) if n.y > 0.0 or above else q.darkened(0.18 * -n.y)
+		im.set_pixelv(c - lo + off, q)
+	for y in s: for z in s: # a thin dark edge, so that flour shows on paper
+		if im.get_pixel(z, y).a == 0.0 and [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].any(func(d: Vector2i) -> bool: var q := Vector2i(z, y) + d; return q.x >= 0 and q.y >= 0 and q.x < s and q.y < s and im.get_pixelv(q).a == 1.0): im.set_pixel(z, y, Color(0.23, 0.2, 0.31, 0.55))
+	return im
+static func face(id: String, sz := 48) -> TextureRect: return icon("g_" + id, whole.bind(id), sz)
+static func served(id: String, sz := 96, k := "white") -> TextureRect:
+	var q: Array = Recipes.of(id).plate; return icon("d_" + id, func() -> MK: return Ware.make({"deep": "deep", "board": "small"}.get(q[0], "plate")).append(plated(q, k), Transform3D()), sz, true)

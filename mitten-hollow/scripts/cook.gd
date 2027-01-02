@@ -775,9 +775,11 @@ func plate_at(at: String, i: int) -> Transform3D:
 	var q := Vector3(BENCH.x + 0.30 + 0.36 * (i % 2), ground() + 0.55, 0.17 if i < 2 else -0.17); return Transform3D(Basis(Vector3.UP, 0.0 if i < 2 else PI), q)
 func _lay_plate(j: Job, a: Act, i: int, F: Transform3D) -> void:
 	if not a.st.has("plates"): a.st.plates = []; _clear_board(j)
-	var n := plate(j.id, it_kind(j)); n.global_transform = F * Transform3D(Basis(), Vector3(0, 0.02, 0.20)); n.reset_physics_interpolation(); send(n, plate_at(j.at, i), 0.42, 0.015); a.st.plates.append(n); _puff(n.global_position + Vector3.UP * 0.05, 3, 0.5)
+	var n := plate(j.id, it_kind(j)); add_child(n); n.global_transform = F * Transform3D(Basis(), Vector3(0, 0.02, 0.20)); n.reset_physics_interpolation(); send(n, plate_at(j.at, i), 0.42, 0.015); a.st.plates.append(n); _puff(n.global_position + Vector3.UP * 0.05, 3, 0.5)
 	for v: Vessel in j.vs.values(): if v.place != "scraps": _take_out(v, (i + 1) / 4.0)
-func plate(id: String, fish := "white") -> MeshInstance3D: return put("dish_%s_%s" % [id, Foods.kind(fish) if Recipes.fishy(id) else ""], Foods.plated.bind(Recipes.of(id).plate, fish), Foods.skin())
+## A plate or a bowl, and the food on it, which gets less when somebody eats: `plate.get_child(0)`.
+static func plate(id: String, fish := "white") -> MeshInstance3D:
+	var q: Array = Recipes.of(id).plate; var n := Ware.put({"deep": "deep", "board": "small"}.get(q[0], "plate")); n.add_child(Foods.put("dish_%s_%s" % [id, Foods.kind(fish) if Recipes.fishy(id) else ""], Foods.plated.bind(q, fish), Foods.S, Foods.skin())); return n
 func _clear_board(j: Job) -> void: for it: Item in j.items.values(): it.drop()
 
 # ---------------------------------------------------------------- how things are when a step is over
@@ -955,3 +957,9 @@ func restore(d: Dictionary) -> void:
 		var j := Job.new(); j.id = q.id; j.at = at; j.steps = Recipes.of(j.id)["do"]; j.need = Recipes.order(j.steps); var was: Array = q.get("ok", []); j.ok = range(j.steps.size()).map(func(i: int) -> bool: return i < was.size() and was[i] == true); j.fish = (q.get("fish", []) as Array).duplicate(true); j.food = (q.get("food", []) as Array).duplicate(); j.by = (q.get("by", {}) as Dictionary).duplicate(); j.how = {"brown": float(q.get("brown", 0.0))}; j.high = 0.66 if j.steps.any(func(s: Array) -> bool: return s.size() > 2 and s[2] is String and s[2] == "pot") else 0.84
 		if Recipes.fishy(j.id) and j.fish.is_empty(): j.fish.append({"kind": "white", "grams": 400, "cm": 34})
 		jobs[at] = j
+
+# ---------------------------------------------------------------- grandmother's cards
+const CARDS := ["shepherd", "gravlax", "ashes", "berrysoup"]
+func drawer(p: Player) -> Array:
+	var l := CARDS.filter(func(k: String) -> bool: return not knows(k)); if l.is_empty(): return []
+	return ["interact", "Look in the drawer", func() -> void: known[l[0]] = true; p.act_out("reach_l" if Moves.kid.has("reach_l") else "point"); hear("wrap", p.position); G.sfx.ui("pickup", -6.0); G.ui.toast("A card, in an old, round hand: %s. \"%s\"" % [Recipes.named(l[0]), Recipes.of(l[0]).say], 6.0); G.main.save_game()]
