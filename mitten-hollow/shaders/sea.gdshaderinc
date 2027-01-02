@@ -36,7 +36,11 @@ varying vec3 lp;
 
 float wave(vec2 p) { float h = 0.0; for (int i = 0; i < 5; i++) { h += WAVE[i].w * sin(dot(p, WAVE[i].xy) + clock * WAVE[i].z); } return h * stir; }
 vec2 lean(vec2 p) { vec2 s = vec2(0.0); for (int i = 0; i < 5; i++) { s += WAVE[i].xy * (WAVE[i].w * cos(dot(p, WAVE[i].xy) + clock * WAVE[i].z)); } return s * stir; }
-vec4 land(vec2 p) { return textureLod(shore, (p - shore_rect.xy) / shore_rect.zw, 0.0); }
+// Beyond the edge of the map there is open water. (A texture would go on with its last row for ever, and with the foam in it.)
+vec4 land(vec2 p) {
+	vec2 u = (p - shore_rect.xy) / shore_rect.zw; vec2 o = max(-u, u - 1.0) * shore_rect.zw;
+	return mix(textureLod(shore, u, 0.0), vec4(-4.6, 99.0, 1.0, 0.0), clamp(max(o.x, o.y) / 4.0, 0.0, 1.0));
+}
 
 // ------------------------------------------------------------------------------------------- the sheet
 float sheet(vec2 p, vec2 eye) { return wave(p) * land(p).b * (1.0 - smoothstep(80.0, 124.0, length(p - eye))); }
@@ -129,7 +133,7 @@ void fragment() {
 	}
 
 	// 5. Foam: a thin lace along walls and rocks, wider where the sea is rough; on a flat beach it runs up in lines; and outside, on the highest crests
-	float bub = textureLod(g_noise, q * 0.30 + vec2(-3.0, 2.0) * clock / 600.0, 0.0).r; float d = M.g; float speck = (bub - 0.5) * 1.5 + 0.5 + (h - 0.5) * 0.30;
+	float bub = textureLod(g_noise, q * 0.30 + vec2(-3.0, 2.0) * clock / 600.0, 0.0).r; float d = abs(M.g); float speck = (bub - 0.5) * 1.5 + 0.5 + (h - 0.5) * 0.30;
 	if (d < 9.0) {
 		float breath = 0.5 + 0.5 * sin(clock * TURN * 130.0 + dot(lp.xz, vec2(0.31, 0.23)));
 		float lace = d / (mix(0.16, 0.95, free * free) * (0.55 + 0.65 * breath)); foam = max(foam, (1.0 - smoothstep(0.35, 1.0, lace + (speck - 0.5) * 1.1)) * (1.0 - M.a * 0.5));

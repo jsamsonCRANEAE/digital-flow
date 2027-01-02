@@ -101,7 +101,7 @@ static func _steps(h: PackedFloat32Array, kind: PackedInt32Array, n: int, m: int
 			var l := 0.0; var u := 0.0; var k := 0
 			if s < long:
 				var o := (s + 1) * w2 + line + 1 if ax == 0 else (line + 1) * w2 + s + 1; l = h[o]; u = h[o + (1 if ax == 0 else w2)]; k = kind[o + (1 if ax == 0 else w2)] if u > l else kind[o]
-				if line < 0 and u >= l or minf(l, u) < -50.0: l = 0.0; u = 0.0      # a wall belongs to the square of its upper side
+				if line < 0 and l >= u or minf(l, u) < -50.0: l = 0.0; u = 0.0      # a wall belongs to the square of its upper side
 				if line == (n if ax == 0 else m) - 1 and u > l: l = 0.0; u = 0.0
 			if s == long or l != lo or u != hi or k != kk:
 				if lo != hi:

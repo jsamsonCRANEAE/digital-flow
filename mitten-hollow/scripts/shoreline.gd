@@ -12,13 +12,13 @@ static func bed(x: float, z: float) -> float:
 	if Harbour.PIER.grow(0.3).has_point(Vector2(x, z)) or maxf(absf(x), absf(z)) > Harbour.HALF - 0.5:
 		if Harbour.nz == null: Harbour.nz = Harbour._noise()
 		return Harbour.nature(x, z).x
-	return Harbour.ground(x, z)
+	return Harbour.top(x, z) - 0.03 if Harbour.SLIP.has_point(Vector2(x, z)) else Harbour.ground(x, z)      # on the ramp the water meets the steps, not the slope you walk on
 
 static func stop() -> Array:
 	var s: Array = Harbour.spots().arrival; return [s[0], s[1], Transform3D(Basis(), Vector3(6.0, Harbour.STATION - Station.HIGH, Harbour.TRACK[0].z)), "THE HARBOUR", {"bare": true, "end": true}]
 
 static func begin(pl: Place) -> void:
-	var s := Sea.make(pl.O, bed, {"rect": Rect2(-80, -90, 160, 130), "calm": [[Rect2(-24, -42, 54, 42), 0.22, 14.0], [Rect2(-64, -18, 40, 22), 0.55, 10.0]], "lamps": Harbour.lamps()}); pl.add_child(s); pl.things.sea = s
+	var s := Sea.make(pl.O, bed, {"rect": Rect2(-80, -90, 160, 130), "calm": [[Rect2(-24, -42, 54, 42), 0.22, 14.0], [Rect2(-64, -18, 40, 22), 0.55, 10.0]], "hard": [Harbour.SLIP.grow(2.0)], "lamps": Harbour.lamps()}); pl.add_child(s); pl.things.sea = s
 	var l := SeaLife.make(pl.O, animals(), pl.dyn); pl.add_child(l); pl.things.life = l
 	for q: Dictionary in waters(pl.O): G.fish.add(q)
 static func bye(_pl: Place) -> void: for k: String in SEATS: G.fish.drop("harbour_" + k)
