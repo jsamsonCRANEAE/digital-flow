@@ -92,14 +92,16 @@ static func greeting() -> String: return "Good morning" if not G.season.turning(
 const STAY := ["Let winter stay", "Let spring stay", "Let summer stay", "Let autumn stay"]; const COME := ["Let winter come back", "Let spring come", "Let summer come", "Let autumn come"]
 const HINT := ["It comes in the night, as snow does.", "It will walk out of your door in the morning. Winter comes back whenever you ask.", "", ""]
 ## The part of the bedtime page that is about the seasons: a button for each, and tomorrow's weather to go with it. Everybody is asked before anything happens.
-static func page(v: Control, again: Callable, pick: int) -> void:
+## Hands back the button of the season that is chosen.
+static func page(v: Control, again: Callable, pick: int) -> Button:
 	var ui := G.ui; var s := G.season; if pick < 0: pick = s.now
 	v.add_child(ui.label(forecast(G.days.sky_of(G.days.n + 1), pick), 18, UI.SKY.darkened(0.15), 500))
 	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 8); v.add_child(row); var at := 0
 	for i: int in Season.READY:
-		var b := ui.button(STAY[i] if i == s.now else COME[i], func() -> void: again.call(i); ui._focus.call_deferred(ui.menu.find_child("Season%d" % i, true, false)), i == pick, 17); b.name = "Season%d" % i; b.size_flags_horizontal = Control.SIZE_EXPAND_FILL; row.add_child(b); if i == pick: at = row.get_child_count() - 1
+		var b := ui.button(STAY[i] if i == s.now else COME[i], again.bind(i), i == pick, 17); b.name = "Season%d" % i; b.size_flags_horizontal = Control.SIZE_EXPAND_FILL; row.add_child(b); if i == pick: at = row.get_child_count() - 1
 	Edge.mark(row, at)
 	if pick != s.now and HINT[pick] != "": var l := ui.label(HINT[pick], 15, UI.MUTE.darkened(0.12), 500); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l)
+	return row.get_child(at)
 static func ask(pick: int, stop: bool) -> void:
 	var s := G.season; if pick < 0: pick = s.now
 	var line := "%s would like to sleep until morning." if not stop else "%s would like to sleep, and stop for today."

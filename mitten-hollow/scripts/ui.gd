@@ -431,8 +431,8 @@ func _page(v: Control, p: Dictionary) -> void:
 
 func show_bed(back: Callable, pick := -1) -> void:
 	var v := _open("bed", Control.PRESET_CENTER, Vector2.ZERO, 560); _page(v, G.days.page())
-	SeasonSays.page(v, func(i: int) -> void: show_bed(back, i), pick)
-	var b := button("Sleep until morning", SeasonSays.ask.bind(pick, false), true); v.add_child(b); v.add_child(button("Sleep, and stop for today", SeasonSays.ask.bind(pick, true))); v.add_child(button("Not yet", back)); _back = back; _focus(b)
+	var s := SeasonSays.page(v, func(i: int) -> void: show_bed(back, i), pick)
+	var b := button("Sleep until morning", SeasonSays.ask.bind(pick, false), true); v.add_child(b); v.add_child(button("Sleep, and stop for today", SeasonSays.ask.bind(pick, true))); v.add_child(button("Not yet", back)); _back = back; _focus(b if pick < 0 else s)
 
 func show_diary(back: Callable, i := -1, held := 0) -> void:
 	var all := G.days.book + [G.days.page()]; if i < 0: i = all.size() - 1

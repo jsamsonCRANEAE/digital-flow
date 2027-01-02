@@ -1,6 +1,6 @@
 extends RefCounted
 ## The seasons: season.gd, and the shaders that ask it.
-## groups: season_same,season_cover season_save season_turn,season_four season_says season_games,season_flowers
+## groups: season_same,season_cover season_save season_turn,season_four,season_desk season_says season_games,season_flowers
 var T: Node
 
 func _in(n: String) -> void: T.fresh(); G.season.restore(n)
@@ -64,6 +64,14 @@ func t_season_four() -> void: # everybody is asked
 	T.ok(G.ui._menu_name == "ask" and "wake up in spring" in T._texts(), "the question names the season"); T.ok(z.now == Season.WINTER and z.next < 0, "nothing has happened yet"); G.party.pages._no(G.players[1]); m.bot = true; await T.frames(3); T.ok(z.next < 0 and z.now == Season.WINTER and m.state == "play", "one of them would rather not: it stays winter")
 	get_tree_().paused = false; await _out()
 func get_tree_() -> SceneTree: return T.get_tree()
+
+func _btn(d: Desk, n: String) -> Button:
+	for b: Button in d.menu.find_children("*", "Button", true, false): if b.text == n and not b.is_queued_for_deletion(): return b
+	return null
+func t_season_desk() -> void: # in your own part of the screen, with your own buttons
+	T.fresh(); await T.crew(4); T.play(); var p := G.players[2]; G.main.hold(p, G.ui.show_bed.bind(G.main.resume)); await T.frames(4); var d := Desk.of(p); T.ok(d != null and d.page == "bed", "the page lies in their own view")
+	d.run(func() -> void: _btn(d, "Let spring come").pressed.emit()); await T.frames(4); T.ok(d.held() and (d.mine as Button).text == "Let spring come" and G.main.state == "play", "they stay on the button they pressed, and the others play on")
+	d.run(func() -> void: _btn(d, "Sleep until morning").pressed.emit()); await T.sim(6.0); T.ok(G.season.now == Season.SPRING and G.main.state == "play" and Desk.open_.is_empty(), "off to bed, and up in spring"); await _out()
 
 # ---------------------------------------------------------------- what is said
 func t_season_says() -> void:
@@ -182,3 +190,9 @@ func s_springflowers() -> void: # the same places from close by, in any season: 
 	var c: Vector3 = G.season.meadow._spots[20]
 	for q: Array in [["a", Vector3(4.6, 1.5, 11.6), Vector3(1.8, 0.5, 16.4), 48.0], ["b", Vector3(-9.0, 1.2, 9.8), Vector3(-14.6, 0.6, 9.6), 48.0], ["c", Vector3(21.0, 2.0, 12.0), Vector3(16.0, 0.8, 13.5), 52.0]]: _stand(q); T._cap(false); await T.frames(3); await T.snap("%s_flowers_%s" % [s, q[0]]); T._cap(true)
 func _stand(q: Array) -> void: G.cam.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; G.cam.fov = q[3]; var a: Vector3 = q[1]; var b: Vector3 = q[2]; a.y += G.world.ground(a.x, a.z); b.y += G.world.ground(b.x, b.z); G.cam.global_transform = Transform3D(Basis(), a).looking_at(b)
+func s_springbed4() -> void: # the page in a quarter of the screen
+	T.fresh(); await T.crew(4); G.days.n = 3; for i in 4: var p := G.players[i]; p.position = G.world.at(-2.0 + i * 2.0, 24.0); p.cam_yaw = 0.0
+	await T.wait(0.4); var p := G.players[1]; G.main.hold(p, func() -> void: G.ui.show_bed(G.main.resume)); await T.frames(3); var d := Desk.of(p); d.run(func() -> void: _btn(d, "Let spring come").pressed.emit()); await T.wait(0.8)
+func s_springquad() -> void: # four of you in the spring
+	T.fresh(); G.season.restore("spring"); await T.crew(4); var at := [[5.5, 7.0, 0.65], [-22.5, 5.0, 1.35], [21.5, 35.5, -PI / 2], [30.0, -26.0, -0.1]]; for i in 4: var p := G.players[i]; p.position = G.world.at(at[i][0], at[i][1]); p.cam_yaw = at[i][2]; p.cam_pitch = -0.14
+	G.world.set_time(0.12); await T.wait(1.5)
