@@ -172,7 +172,7 @@ func _read(p: String) -> Dictionary:
 
 # ---------------------------------------------------------------- what a save may hold
 const YES := ["yes"]; const COUNT := ["int", 0, 1000000000]; const MUCH := ["num", 0.0, 1e9]; const LINE := ["text", 4000]; const LINES := ["list", LINE]
-const LOG := ["open", {"did": ["map", COUNT], "by": ["map", MUCH], "near": ["map", MUCH], "walked": MUCH, "sled": MUCH, "snowmen": MUCH, "pets": MUCH, "skated": MUCH, "rode": MUCH, "flown": MUCH, "petted": MUCH, "down": MUCH, "naughty": MUCH, "buried": MUCH, "indoors": MUCH, "adopted": LINE, "strayed": MUCH, "wild": LINE, "height": MUCH, "watched": ["map", MUCH], "spent": MUCH, "strokes": MUCH, "gallop": MUCH, "fish": ["map", MUCH], "fish_cm": MUCH, "fish_top": LINE, "fish_new": LINES,
+const LOG := ["open", {"did": ["map", COUNT], "by": ["map", MUCH], "near": ["map", MUCH], "walked": MUCH, "sled": MUCH, "snowmen": MUCH, "pets": MUCH, "skated": MUCH, "rode": MUCH, "flown": MUCH, "petted": MUCH, "down": MUCH, "naughty": MUCH, "buried": MUCH, "indoors": MUCH, "adopted": LINE, "strayed": MUCH, "wild": LINE, "height": MUCH, "watched": ["map", MUCH], "spent": MUCH, "strokes": MUCH, "gallop": MUCH, "fish": ["map", MUCH], "fish_cm": MUCH, "kept": ["map", MUCH], "fish_top": LINE, "fish_new": LINES,
 	"waves": COUNT, "fight": ["list", COUNT], "heard": LINES, "gift": LINE, "trinket": LINE, "bought": LINE, "posy": LINE, "santa": LINE, "present": LINE, "sleigh": COUNT, "flew": LINES, "visit": YES, "lane": YES, "wish": YES, "us": YES, "mixed": YES}]
 const PAGE := ["open", {"n": COUNT, "sky": LINE, "did": LINES, "of": COUNT, "good": YES, "lines": LINES, "log": LOG}]
 const DAY := {
@@ -186,7 +186,7 @@ const DAY := {
 	"larder": ["form", {"food": ["map", COUNT], "made": ["map", COUNT], "fish": ["list", ["form", {"kind": LINE, "grams": COUNT, "cm": COUNT, "by": LINE, "day": COUNT, "where": LINE, "cut": YES}]]}],
 	"snap": ["form", {"cams": ["map", YES], "wall": ["list", COUNT], "bags": ["row", ["form", {"cam": LINE, "film": LINE}]], "taken": COUNT, "told": YES, "taught": YES, "news": YES, "errands": ["form", {"got": ["map", ["map", COUNT]]}],
 		"album": ["list", ["form", {"n": COUNT, "cam": LINE, "film": LINE, "f": MUCH, "t": MUCH, "by": LINE, "day": COUNT, "who": LINES, "where": LINE, "w": COUNT, "h": COUNT, "file": LINE, "home": YES}]]}],
-	"fish": ["form", {"seen": ["map", ["open", {"by": LINE, "day": COUNT, "n": COUNT, "cm": MUCH, "cm_by": LINE, "art": COUNT}]], "casts": COUNT, "told": YES, "full": LINES, "wait": ["map", COUNT]}],
+	"fish": ["form", {"seen": ["map", ["open", {"by": LINE, "day": COUNT, "n": COUNT, "cm": MUCH, "cm_by": LINE, "art": COUNT}]], "casts": COUNT, "told": YES, "full": LINES, "wait": ["map", COUNT], "gone": ["list", ["open", {"cm": MUCH, "by": LINE, "day": COUNT, "how": LINE, "secs": COUNT}]], "calm": ["map", YES], "gauge": ["map", YES], "sets": ["map", LINE], "learned": ["map", ["map", COUNT]], "holes": ["map", YES], "day": COUNT}],
 	"peak": ["form", {"best": ["map", MUCH], "gear": ["map", LINE], "runs": COUNT, "been": YES, "told": YES}],
 	"pets": ["form", {"own": ["map", ["text", 14]], "home": ["map", COUNT], "dog": COUNT, "cat": COUNT, "uni": COUNT, "dragon": COUNT, "told": COUNT}],
 	"house": ["form", {"been": YES, "mood": COUNT}],

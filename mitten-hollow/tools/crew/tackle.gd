@@ -21,13 +21,15 @@ func duel(id: String, kind: String, cm: float, how: String, seed_: int, say := f
 			var load_ := s.pull / s.most_pull()      # small ones are simply wound in. With the others: let it run, lift, and wind while the rod goes down
 			if s.rub > 0.0: edge = 1.2
 			edge -= DT; var lo := -1.28 if edge > 0.0 else 0.30; var hi := -0.95 if edge > 0.0 else 1.1      # the line touches the ice: tip into the water, and work from there
-			if s.run > 0.02 or f.act == "run" and load_ > 0.8: s.crank = 0.0; pitch = move_toward(pitch, lo, DT * 2.5); up = true
+			if s.run > 0.02 or f.act == "run" and load_ > 0.8: s.crank = 0.0; pitch = move_toward(pitch, lo, DT * 2.5 * clampf(load_ * 2.0, 0.0, 1.0)); up = true
 			elif load_ < 0.15: s.crank = 1.0; pitch = move_toward(pitch, hi, DT * 2.5)
-			elif pitch > hi: s.crank = 1.0; pitch = move_toward(pitch, lo, DT * 2.0)
+			elif pitch > hi: s.crank = 1.0; pitch = move_toward(pitch, lo, DT * 1.6 * clampf(load_ * 2.0, 0.0, 1.0))
 			elif up: s.crank = 0.3; pitch += DT * 0.7; if pitch > hi: up = false
-			else: s.crank = 1.0; pitch -= DT * 0.5; if pitch < lo + 0.02: up = true
+			else: s.crank = 1.0; pitch -= DT * 0.5 * clampf(load_ * 3.0, 0.0, 1.0); if pitch < lo + 0.02: up = true
 		s.hold_it(clampf(pitch, -1.3, 1.25), 0.0); s.step(DT); top = maxf(top, s.pull); f.think(s, DT); var e := f.hooked(s, DT); if e == "hooked": on = true
 		if say and f.act != was: log_ += " %s@%.0f(%.1fm %.1fN w%.2f)" % [f.act, t, -s.at.y, s.pull, f.will]
+		if OS.get_environment("TR") != "" and seed_ == int(OS.get_environment("TR")) and t > float(OS.get_environment("T0")) and int(t * 10.0) != int((t - DT) * 10.0): print("  %.1f %s w%.2f f%.2f pitch %.2f pull %.1f of %.1f ang %.2f out %.2f at (%.1f %.1f %.1f) v%.1f slack %.2f hold %.2f run %.1f rub %.2f strong %.0f crank %.0f tip %.2f" % [t, f.act, f.will, f.fuel, pitch, s.pull, s.most_pull(), s._angle, s.out, s.at.x, s.at.y, s.at.z, s.vel.length(), s.slack, f.hold, s.run, s.rub, s.strong, s.crank, s.tip.y])
+		if s.broke: if how == "right" and OS.get_environment("TR") != "": print("       broke: seed %d at %.1f s, strong %.0f, tip %.2f, out %.2f, at %s, pitch %.2f, slip %.1f" % [seed_, t, s.strong, s.tip.y, s.out, s.at, pitch, s.run])
 		if s.broke: return ["broke", t, top, f.hold, log_ + " strong %.0f of %.0f, %.1f m out" % [s.strong, s.new_, s.out]]
 		if e == "off": return ["off", t, top, f.hold, log_]
 		if s.at.y > -0.10 and f.tame(): return ["landed", t, top, f.hold, log_]
@@ -55,7 +57,7 @@ func t_line_sums() -> void:
 		else: T.ok(s.broke == (s.rod.winch > s.strong) or most < s.strong, "with the drag locked the reel winds until it can't: %.1f N" % most)
 
 func t_line_duels() -> void:
-	for q: Array in [["fine", "stickle", 6.0], ["fine", "roach", 22.0], ["all", "perch", 22.0], ["all", "perch", 38.0], ["all", "char", 42.0], ["all", "burbot", 50.0], ["all", "trout", 45.0], ["fine", "white", 36.0], ["all", "carp", 60.0], ["big", "pike", 78.0], ["big", "pike", 60.0], ["big", "pike", 95.0], ["fine", "pike", 70.0]]:
+	for q: Array in [["fine", "stickle", 6.0], ["fine", "roach", 22.0], ["all", "perch", 22.0], ["all", "perch", 38.0], ["all", "char", 42.0], ["all", "burbot", 50.0], ["all", "trout", 45.0], ["fine", "white", 36.0], ["all", "carp", 60.0], ["big", "pike", 78.0], ["big", "pike", 60.0], ["big", "pike", 95.0], ["fine", "pike", 70.0]] if OS.get_environment("ONE") == "" else [["big", "pike", 60.0], ["big", "pike", 78.0]]:
 		for how: String in ["right", "haul"]:
 			var ends := {}; var secs := []; var pulls := []; var n := 10
 			for i in n: var r := duel(q[0], q[1], q[2], how, i * 7 + 3, i == 0); ends[r[0]] = int(ends.get(r[0], 0)) + 1; secs.append(r[1]); pulls.append(r[2]); if i == 0 and how == "right" and OS.get_environment("SAY") != "": print("       ", r[-1])

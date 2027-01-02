@@ -53,7 +53,7 @@ const FISH := {
 	"trout": {"fat": [0.0100, 3.02], "fast": 13.0, "pull": 1.15, "mouth": "firm", "likes": {"worm": 1.0, "maggot": 0.8, "shiny": 0.8, "fish": 0.5}, "lively": 0.6, "rest": 1.2, "shy": 0.6, "run": [0.3, 1.0], "leaps": true, "turns": true, "bite": [[0, 2], 0.5, [0.25, 0.7], 0, 1.8, 1.4]},
 	"white": {"fat": [0.0070, 3.08], "fast": 11.0, "pull": 1.0, "mouth": "soft", "likes": {"maggot": 1.0, "worm": 0.4, "shiny": 0.3}, "lively": 0.35, "rest": 2.0, "shy": 0.6, "run": [0.6, 0.6], "bite": [[1, 3], 0.14, [0.25, 0.6], 1, 0.5, 1.1]},
 	"char": {"fat": [0.0083, 3.05], "fast": 11.0, "pull": 1.1, "mouth": "firm", "likes": {"shiny": 1.0, "maggot": 0.9, "worm": 0.8, "fish": 0.5}, "lively": 0.55, "rest": 1.6, "shy": 0.5, "run": [0.6, 0.8], "leaps": true, "bite": [[1, 2], 0.5, [0.4, 0.9], -1, 1.5, 1.4]},
-	"pike": {"fat": [0.0055, 3.06], "fast": 13.0, "pull": 1.1, "lasts": 0.5, "mouth": "hard", "likes": {"fish": 1.0, "shiny": 0.8, "worm": 0.2}, "lively": 0.5, "rest": 1.5, "shy": 0.2, "run": [0.25, 1.0], "teeth": true, "leaps": true, "cover": true, "bite": [[0, 1], 1.0, [0.5, 1.0], 0, 5.0, 5.0]},
+	"pike": {"fat": [0.0055, 3.06], "fast": 13.0, "pull": 1.1, "lasts": 0.36, "mouth": "hard", "likes": {"fish": 1.0, "shiny": 0.8, "worm": 0.2}, "lively": 0.5, "rest": 1.5, "shy": 0.2, "run": [0.25, 1.0], "teeth": true, "leaps": true, "cover": true, "bite": [[0, 1], 1.0, [0.5, 1.0], 0, 5.0, 5.0]},
 	"burbot": {"fat": [0.0062, 3.03], "fast": 6.0, "pull": 0.8, "mouth": "firm", "likes": {"fish": 1.0, "worm": 1.0, "shiny": 0.4}, "lively": 0.2, "rest": 1.5, "shy": 0.1, "run": [1.0, 0.2], "bite": [[1, 2], 0.6, [0.8, 1.8], -1, 2.0, 6.0]},
 	"carp": {"fat": [0.0170, 2.97], "fast": 7.0, "pull": 1.15, "lasts": 1.3, "mouth": "firm", "likes": {"bread": 1.0, "worm": 0.9, "maggot": 0.7}, "lively": 0.08, "rest": 4.0, "shy": 0.8, "run": [0.5, 0.9], "cover": true, "bite": [[1, 3], 0.25, [0.9, 2.2], -1, 1.8, 2.8]},
 	"tench": {"fat": [0.0140, 3.02], "fast": 6.0, "pull": 1.15, "mouth": "firm", "likes": {"worm": 1.0, "maggot": 0.9, "bread": 0.8}, "lively": 0.05, "rest": 4.0, "shy": 0.6, "run": [0.8, 0.6], "cover": true, "bite": [[1, 3], 0.2, [0.8, 2.0], 1, 1.2, 3.0]},
@@ -72,6 +72,13 @@ const FISH := {
 	"wrasse": {"fat": [0.0140, 3.04], "fast": 6.0, "pull": 1.4, "mouth": "firm", "likes": {"worm": 1.0, "fish": 0.3, "shiny": 0.3}, "lively": 0.15, "rest": 1.5, "shy": 0.3, "run": [1.0, 0.3], "cover": true, "bite": [[2, 5], 0.6, [0.25, 0.7], -1, 3.0, 1.5]},
 	"mullet": {"fat": [0.0105, 3.02], "fast": 11.0, "pull": 1.35, "mouth": "soft", "likes": {"bread": 1.0, "maggot": 0.4, "worm": 0.2}, "lively": 0.05, "rest": 3.0, "shy": 1.0, "run": [0.2, 1.0], "bite": [[2, 5], 0.1, [0.4, 1.1], 0, 0.5, 0.9]},
 	"letter": {"fat": [0.0050, 3.00], "fast": 8.0, "pull": 0.6, "mouth": "soft", "likes": {"shiny": 1.0, "bread": 0.8, "worm": 0.5, "fish": 0.5}, "lively": 0.5, "rest": 0.5, "shy": 0.3, "run": [0.1, 1.0], "bite": [[1, 2], 0.3, [0.3, 0.6], 0, 0.8, 2.0]}}
+
+# ---------------------------------------------------------------- what comes home
+## From how many cm on somebody may come home for dinner. S: sea bass 42 (the rule in Britain, 2026). All the others O: long enough to have had young once.
+const KEEP := {"perch": 20, "roach": 20, "trout": 30, "char": 30, "pike": 55, "burbot": 35, "carp": 40, "tench": 30, "grayling": 32, "herring": 20, "mackerel": 25, "pollack": 40, "flounder": 27, "bass": 42, "garfish": 45, "mullet": 42}
+## Who always goes back, and why. S: whitefish and cod are on the lists of those there are not enough of; a wrasse grows too slowly.
+const BACK := {"white": "There are not many whitefish left, so they always go home.", "cod": "There are not enough cod in the sea just now. So every one of them goes home.", "wrasse": "It took twenty years to get like this. It stays.", "stickle": "That wouldn't even be a mouthful. And it has eggs to mind."}
+const A_DAY := {"pollack": 3}    # S: three a day, from 2026 on
 
 # ---------------------------------------------------------------- worked out
 static func weight(kind: String, cm: float) -> float: var f: Array = FISH[kind].fat; return float(f[0]) * pow(cm, float(f[1])) / 1000.0      # kg

@@ -25,7 +25,8 @@ func reset() -> void: who = null; broke = false; pull = 0.0; most = 0.0; out = 0
 func place() -> void: tip = hand + point * float(rod.long)
 ## How somebody on a stool holds a short rod: up and down (radians above level), and to the side. All the way down they lean forward, and the tip goes through the hole.
 func hold_it(pitch: float, yaw: float) -> void:
-	var low := smoothstep(0.25, 1.1, -pitch); hand = Vector3(lerpf(0.10, 0.0, low), lerpf(0.66, 0.20, low), lerpf(-0.70, -0.16, low)); point = Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch))
+	point = Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)); hand = Vector3(0.10, 0.66, -0.70); if pitch > -0.25 or hole <= 0.0: return
+	var k := clampf((-0.25 - pitch) / 1.05, 0.0, 1.0); var over := Vector3(0.10 + sin(yaw) * 0.97 * float(rod.long), 0.66 - 0.247 * float(rod.long), -0.70 + cos(yaw) * 0.97 * float(rod.long)); var in_ := pow(k, 0.6); hand = Vector3(lerpf(over.x, sin(yaw) * hole * 0.6, in_), lerpf(over.y, -ice - 0.20, k), lerpf(over.z, 0.0, in_)) - point * float(rod.long)
 func worn(k: float) -> void: strong = maxf(new_ * 0.25, strong - new_ * k)
 
 # ---------------------------------------------------------------- the sums
@@ -88,7 +89,7 @@ func _fight(h: float) -> void:
 	if t > top: # the drag gives way. The spool has to get going first, so a sudden jerk is felt before it does
 		_slipping = true; top = most_pull(); var want := (float(p[0]) - give(top)) - out; var can := (run_speed + 260.0 * h) * h; var s := clampf(want, 0.0, can); out += s; run_speed = s / h; run += s; t = _pull_for(float(p[0]) - out)
 	else: _slipping = false; run_speed = 0.0
-	pull = t; most = maxf(most, t); if p[3] > 0.05: var v := vel.length(); var k: float = t * float(p[3]) * (0.25 + v); rub += k * h; worn(k * h * 0.00013 * float(line.get("thin", 1.0)))
+	pull = t; most = maxf(most, t); if p[3] > 0.05: var v := vel.length(); var k: float = t * float(p[3]) * (0.25 + v); rub += k * h; worn(k * h * 0.00009 * float(line.get("thin", 1.0)))
 	if t > strong: broke = true; return
 	bend = float(rod.long) * bent(t * sin(minf(_angle, PI * 0.5)), rod.third)
 	var f := who; var acc := (f.push() + _up * t - vel * vel.length() * f.slick) / (f.kg * 1.2); if f.air: acc = Vector3.DOWN * 9.8 + _up * t / f.kg
@@ -97,7 +98,7 @@ var run_speed := 0.0
 ## The bottom, the ice, and the sides of the hole.
 func _walls(f: Fighter) -> void:
 	if at.y < -deep + f.long * 0.2: at.y = -deep + f.long * 0.2; vel.y = maxf(0.0, vel.y)
-	var r := Vector2(at.x, at.z); if r.length() > room: var n := r.normalized(); at.x = n.x * room; at.z = n.y * room; var w := vel.x * n.x + vel.z * n.y; if w > 0.0: vel -= Vector3(n.x, 0, n.y) * w; f.goal = Vector3(-n.x, -0.2, -n.y).normalized().rotated(Vector3.UP, 0.9)
+	var r := Vector2(at.x, at.z); if r.length() > room: var n := r.normalized(); at.x = n.x * room; at.z = n.y * room; var w := vel.x * n.x + vel.z * n.y; if w > 0.0: vel -= Vector3(n.x, 0, n.y) * w; f.goal = Vector3(-n.y, 0, n.x) * (1.0 if f.goal.dot(Vector3(-n.y, 0, n.x)) > 0.0 else -1.0); if f.act == "run": f.go("rest", 2.2)      # the reeds. It stops to think
 	if hole <= 0.0: return
 	var lid := -ice - f.long * 0.10
 	if at.y > lid:
@@ -110,14 +111,14 @@ func _walls(f: Fighter) -> void:
 class Fighter:
 	var kind := ""; var cm := 20.0; var kg := 0.2; var long := 0.2; var force := 4.0; var top := 3.0; var slick := 1.0; var wind := 8.0; var lasts := 15.0
 	var fuel := 1.0; var will := 1.0; var act := "mouth"; var t := 0.0; var head := Vector3.DOWN; var goal := Vector3.DOWN; var work := 0.0; var air := false; var shown := false; var shake := 0.0; var runs := 0; var hold := 0.0; var best := 0.0; var set_t := 0.0; var age := 0.0; var loose := 0.0; var seen_t := 0.0
-	var need := 3.0; var tear := 8.0; var q: Dictionary; var r := RandomNumberGenerator.new(); var _ph := 0.0
+	var sip := Vector3.ZERO; var need := 3.0; var tear := 8.0; var q: Dictionary; var r := RandomNumberGenerator.new(); var _ph := 0.0
 	func _init(kind_: String, cm_: float, seed_ := 1, hook := 1.0) -> void:
 		kind = kind_; cm = cm_; q = Tackle.FISH[kind]; r.seed = seed_; kg = Tackle.weight(kind, cm); long = cm / 100.0; force = Tackle.force(kind, kg); top = maxf(0.25, Tackle.speed(kind, cm)); slick = force / (top * top); wind = Tackle.sprint(kg); lasts = Tackle.fight(kg) * float(q.get("lasts", 1.0)); kg = maxf(kg, 0.03)
 		var m: Array = Tackle.MOUTH["hard" if cm >= float(q.get("hard", 999.0)) else q.mouth]; need = float(m[0]) * (0.6 + 0.4 * hook) * clampf(0.45 + cm / 55.0, 0.5, 1.3); tear = float(m[1]) + float(m[2]) * kg
 	## Tired enough to be led by the nose. The very small ones always are.
 	func tame() -> bool: return will < 0.34 or kg < 0.06
 	## What its tail does right now.
-	func push() -> Vector3: return head * force * work + Vector3(sin(_ph), 0, cos(_ph * 0.7)) * force * shake * 0.8
+	func push() -> Vector3: return sip if act == "mouth" else head * force * work + Vector3(sin(_ph), 0, cos(_ph * 0.7)) * force * shake * 0.8
 	func _way(s: LineSim, down: float, side: float) -> Vector3:
 		var o := Vector3(s.at.x, 0, s.at.z); if o.length() < 0.25: o = Vector3(r.randf_range(-1, 1), 0, r.randf_range(-1, 1))
 		o = o.normalized().rotated(Vector3.UP, r.randf_range(-0.9, 0.9)); return (o * maxf(side, 0.05) + Vector3.DOWN * down * (1.0 if s.at.y > -s.deep + 0.5 else 0.05)).normalized()
@@ -133,10 +134,10 @@ class Fighter:
 				work = (0.35 + 0.65 * will) * clampf(fuel * 4.0, 0.0, 1.0); fuel = maxf(0.0, fuel - dt / wind * work); if t <= 0.0 or fuel <= 0.03: runs += 1; go(["shake", "rest"][int(r.randf() > 0.55)], r.randf_range(0.5, 1.4))
 			"shake": work = 0.25 * will; shake = 0.35 + 0.65 * will; fuel = maxf(0.0, fuel - dt / wind * 0.3); if t <= 0.0: go("rest", r.randf_range(0.8, 2.0) + (1.0 - will) * 1.5)
 			"rest":
-				work = 0.03 + minf(0.24 * will, held * 0.7); fuel = minf(1.0, fuel + dt / (wind * 1.6) * (0.25 + 0.75 * will))
+				work = 0.008 + minf(0.24 * will, held * 0.7); fuel = minf(1.0, fuel + dt / (wind * 1.6) * (0.25 + 0.75 * will))
 				if t <= 0.0 and fuel > 0.30 and will > 0.10: goal = _way(s, run_[0], run_[1]); go("run", r.randf_range(0.35, 1.0) * wind * (0.3 + 0.7 * will))
 				elif t <= 0.0: goal = _way(s, 0.1, 0.6); t = r.randf_range(1.0, 2.2); if will > 0.12 and r.randf() < 0.5: go("circle", r.randf_range(1.0, 2.4))
-			"circle": work = 0.06 + minf(0.30 * will, held * 0.8); goal = goal.rotated(Vector3.UP, dt * 2.2); fuel = minf(1.0, fuel + dt / (wind * 3.5)); if t <= 0.0: go("rest", r.randf_range(0.6, 1.5))
+			"circle": work = 0.018 + minf(0.30 * will, held * 0.8); goal = goal.rotated(Vector3.UP, dt * 2.2); fuel = minf(1.0, fuel + dt / (wind * 3.5)); if t <= 0.0: go("rest", r.randf_range(0.6, 1.5))
 		seen_t -= dt; if near and act != "run" and will > 0.22 and fuel > 0.22 and seen_t <= 0.0 and kg > 0.06: shown = true; goal = _way(s, run_[0] + 0.3, run_[1]); go("run", (0.20 + 0.5 * will) * wind); seen_t = 1.5 + 3.0 * (1.0 - will)      # it has seen the light, and you. Off again, a little shorter each time
 		if will <= 0.04: work = 0.05; shake = 0.0
 		if s.hole > 0.0 and s.at.y > -s.ice - 0.25 and act == "run": head = _turn(head, (goal * 0.2 + Vector3.DOWN).normalized(), dt * 9.0)      # out of the hole there is only one way
@@ -148,7 +149,7 @@ class Fighter:
 	## The hook: how well it sits comes from how hard the strike was. Then slack lets it fall out (there is no barb), and too much force tears a soft lip.
 	func hooked(s: LineSim, dt: float) -> String:
 		if act == "mouth":
-			if s.most > need * 0.45: best = s.most; set_t = 0.40; goal = _way(s, q.run[0], q.run[1]); head = goal; go("start", r.randf_range(0.3, 0.6)); return "hooked"
+			if s.most > maxf(need * 0.45, sip.length() * 1.7): best = s.most; set_t = 0.40; goal = _way(s, q.run[0], q.run[1]); head = goal; go("start", r.randf_range(0.3, 0.6)); return "hooked"
 			return ""
 		if set_t > 0.0:
 			set_t -= dt; best = maxf(best, s.most); hold = clampf(best / need, 0.15, 1.0) * (0.5 if best > tear * 1.5 else 1.0)
