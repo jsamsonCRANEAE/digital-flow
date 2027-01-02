@@ -7,9 +7,9 @@ The newest version first. tools/release.sh wants a part for the version it build
 **Silver & Light**
 - A thirteenth shop has opened on Lantern Lane. A magpie called Glint sells film there, and gives you your first camera, just like that: a Kodak Instamatic 100.
 - **H (D-pad right) brings the camera to your eye.** Left click (RT) takes the picture, right click (LT) holds the focus, Shift and Q (LB and RB) open and close the lens. F (Y) changes the
-  film, E (X) the camera. Keep H down for a moment, and everything on the screen goes away, as before.
+  film, E (X) the camera. Playing alone, keep H down for a moment, and everything on the screen goes away, as before.
 - **Six more to earn, with pictures:** Canon AE-1, Nikon F, Leica M4, Holga 120N, Hasselblad 500C/M, Polaroid SX-70. Glint would love to see somebody off the ground, five faces, lights after
-  dark, places with nobody there. No hurry, and any camera will do.
+  dark, places with nobody there. No hurry, and any camera will do. Point it at a friend for a while, and sooner or later somebody hops.
 - **The lenses are calculated, not painted on.** Angle of view, depth of field, the shape of blurred lights, dark corners and grain follow from the real focal length, opening, blades and film size. You look through the real kind
   of finder: two pictures to lay over each other in the Leica, a split one in the Canon, left and right swapped in the Hasselblad.
 - **Seven films** for pine cones, except the first, which is free: Gold 200, Portra 400, Ektar 100, Kodachrome 64, Velvia 50, Tri-X 400, CineStill 800T. The SX-70 has its own. They never run out.
@@ -18,6 +18,10 @@ The newest version first. tools/release.sh wants a part for the version it build
 **The photo wall**
 - At home, over the bookcase by the door, there is room for ten pictures. The first hangs itself up. Your cameras stand in a row below.
 - Every picture is also saved, large, in your own Pictures folder under *Mitten Hollow*. Nothing is ever printed over.
+
+**Also**
+- When somebody left the sofa, their small pet kept looking for them. Now it runs along with whoever is still there.
+- Closing the game waits for a picture that is still being saved.
 
 What is real about the cameras, what is worked out, and what is only our reading of it is written down in `docs/cameras.md`, with the sources.
 

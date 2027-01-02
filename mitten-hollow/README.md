@@ -214,12 +214,12 @@ The film shop on Lantern Lane. On your first visit Glint, the magpie, gives you 
 | Open / close the lens | Shift / Q | LB / RB |
 | Another film | F | Y |
 | Another camera | E | X |
-| Hide everything on the screen | Keep H down | Keep D-pad right down |
+| Hide everything on the screen (playing alone) | Keep H down | Keep D-pad right down |
 
 - **Six cameras to earn:** ask Glint what kind of pictures the shop would like. Everybody on the sofa works on the same list.
 - **Open** the lens (a small f-number), and only one thing is sharp. **Close** it, and everything is. What is in front of the lens decides what it focuses on.
 - **Film** changes colour, contrast and grain. Tri-X is black and white, Velvia loves evening skies, CineStill gives every lamp a red glow. They cost pine cones once.
-- **Pictures** go to your Pictures folder, under *Mitten Hollow*, 1620 dots wide, and into the album (pause menu, or the bookcase at home). Ten of them fit on the wall over the bookcase.
+- **Pictures** go to your Pictures folder, under *Mitten Hollow*, up to 1620 dots wide (fewer with Picture on Light or High), and into the album (pause menu, or the bookcase at home). Ten of them fit on the wall over the bookcase.
 - The lenses are calculated from the real ones. [docs/cameras.md](docs/cameras.md) says what comes from a source, what is arithmetic, and what is only our reading.
 
 ### Grandfather Hill
