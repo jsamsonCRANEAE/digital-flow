@@ -1,6 +1,6 @@
 extends RefCounted
 ## The harbour town: harbour.gd (the map) and harbour_build.gd (the models), on a stage of their own.
-## groups: town_map town_walk town_trap town_things town_time
+## groups: town_map town_walk town_trap town_things town_play
 var T: Node
 
 const COL := [Color("8f8c93"), Color("b3aeaa"), Color("e8cf98"), Color("7ea356"), Color("a87a4c"), Color("a87a4c"), Color("c9b48a"), Color("77706c"), Color("2f5f74"), Color("c8c2ba")]
@@ -94,6 +94,15 @@ func t_town_things() -> void: # the lists say what Place expects
 	var t0 := Time.get_ticks_usec(); for i in 20000: t += Harbour.ground(-20.0 + i * 0.002, i * 0.002)
 	var a := Time.get_ticks_usec(); for i in 200: t += Harbour.lay(-20.0 + i * 0.2, i * 0.2).x
 	print("    the ground answers in %.2f microseconds, %.0f while it is still thinking" % [(a - t0) / 20000.0, (Time.get_ticks_usec() - a) / 200.0])
+func t_town_play() -> void: # a real child gets off the train, walks down to the water, and everything that moves by itself does
+	T.fresh(); T._hands(); await T.crew(1); T.play(); G.main.using_pad = false; G.places.call_for("harbour"); var t0 := Time.get_ticks_msec(); while not G.places.ready_("harbour") and Time.get_ticks_msec() - t0 < 240000: await T.frames(1)
+	T.ok(G.places.ready_("harbour"), "there it is (%.1f s)" % ((Time.get_ticks_msec() - t0) / 1000.0)); Harbour.survey(); var p := G.player; var S: Dictionary = Harbour.spots(); var O := G.places.away.O; G.places.arrive(p, S.arrival); await T.sim(0.2); T.ok(Places.there(p) and absf(p.position.y - Harbour.STATION) < 0.1, "on the platform (%s)" % (p.position - O))
+	var l: PackedVector3Array = Harbour.routes().arrival; var secs := 0.0; var lift := 0.0; Input.action_press(p.act("up"), 1.0)
+	for q in l: while G.flat(q + O - p.position).length() > 0.5 and secs < 60.0: p.cam_yaw = G.yaw_of(q + O - p.position); await T.sim(0.1); secs += 0.1; lift = maxf(lift, absf(p.lift))
+	Input.action_release(p.act("up")); await T.sim(0.3); T.ok(p.position.z - O.z < 1.5 and absf(p.position.y - Harbour.QUAY) < 0.1, "down all the stairs to the water in %.0f seconds (%s)" % [secs, p.position - O])
+	var live: HarbourLive = G.places.away.things.live; T.ok(live.of.size() > 50 and live.of.ferry.size() == 1 and live.of.hand_0.size() == 9, "%d kinds of things have a name" % live.of.size()); var boat: MeshInstance3D = live.of.trawler[0]; var a := boat.transform; var lens: MeshInstance3D = live.of.lens[0]; var r := lens.rotation.y; await T.sim(1.0); T.ok(boat.transform != a and absf(lens.rotation.y - r) > 0.1, "boats rock, the lamp turns")
+	G.world.set_time(0.25); await T.sim(1.0); var h0: MeshInstance3D = live.of.hand_0[0]; var want := fposmod(Station.hour(), 12.0) * TAU / 12.0; T.ok(absf(wrapf(-(live._rest[h0].basis.inverse() * h0.transform.basis).orthonormalized().get_euler().z - want, -PI, PI)) < 0.2, "the clocks show what the sky shows"); T.ok(not live.beams.visible, "no beam by day"); G.world.set_time(0.62); await T.sim(0.3); T.ok(live.beams.visible, "and one at night")
+	var f := live.take("ferry"); var at := f.transform; await T.sim(0.5); T.ok(f.transform == at, "whoever takes the ferry has it to themselves"); live.give_back(f); G.places.home(); G.places._put_away(); T.tidy(); T.play(); await T.sim(0.3); T._hands_off()
 func t_town_time() -> void: # built from nothing, without the baked file, while the game goes on
 	T.fresh(); T.play(); G.places.maps.harbour_raw = Harbour; var t0 := Time.get_ticks_msec(); var worst := 0; var last := Time.get_ticks_usec(); G.places.call_for("harbour_raw"); print("    the first frame took %d ms" % ((Time.get_ticks_usec() - last) / 1000)); last = Time.get_ticks_usec(); var slow := 0
 	while not G.places.ready_("harbour_raw") and Time.get_ticks_msec() - t0 < 200000: await T.frames(1); var d := (Time.get_ticks_usec() - last) / 1000; worst = maxi(worst, d); slow += int(d > 50); last = Time.get_ticks_usec()
@@ -126,7 +135,7 @@ func eye(a: Vector3, b: Vector3, fov := 55.0) -> void:
 	var o := G.places.away.O; G.main.state = "x"; await T.frames(2); G.cam.attributes = null; G.cam.fov = fov; G.cam.global_transform = Transform3D(Basis(), a + o).looking_at(b + o); await T.sim(0.3); await T.frames(8); G.cam.global_transform = Transform3D(Basis(), a + o).looking_at(b + o); await T.frames(3)
 func s_town_over() -> void: await stage(); await eye(Vector3(-34, 27, -42), Vector3(4, 2, 18), 52.0)
 func s_town_over2() -> void: await stage(0.10); await eye(Vector3(60, 24, -38), Vector3(8, 0, 10), 55.0)
-func s_town_front() -> void: await stage(0.10); await eye(Vector3(3, 5.5, -22), Vector3(1, 7.0, 20), 62.0)
+func s_town_front() -> void: await stage(0.10); await eye(Vector3(-4, 5.5, -24), Vector3(-1, 7.0, 20), 62.0)
 func s_town_quay() -> void: await stage(); await eye(Vector3(-16.5, 3.2, 4.9), Vector3(6, 3.2, 3.0), 60.0)
 func s_town_market() -> void: await stage(0.10); await eye(Vector3(5.5, 2.9, 7.2), Vector3(12.0, 2.3, 0.5), 60.0)
 func s_town_up() -> void: await stage(); await eye(Vector3(-16.6, 2.9, 1.5), Vector3(-15.8, 6.0, 15), 62.0)
@@ -152,6 +161,10 @@ func s_town_dmiddle() -> void: await stage(0.40); await eye(Vector3(-12, 5.6, 16
 func s_town_band() -> void: await stage(0.10); await eye(Vector3(-15.8, 2.9, 7.6), Vector3(-20.5, 3.0, 1.4), 60.0)
 func s_town_boats() -> void: await stage(0.10); await eye(Vector3(-9.5, 2.6, -1.0), Vector3(-19.5, 1.6, -15), 62.0)
 func s_town_trawler() -> void: await stage(0.10); await eye(Vector3(3.0, 2.2, -9.5), Vector3(11, 2.2, -3.5), 60.0)
+func s_town_whale() -> void: await stage(0.10); await eye(Vector3(50.3, 7.0, 7.2), Vector3(46.3, 6.4, 13.2), 58.0)
+func s_town_pond() -> void: await stage(0.10); await eye(Vector3(35.2, 5.9, 21.6), Vector3(42.5, 4.0, 15.5), 60.0)
+func s_town_over3() -> void: await stage(0.05); await eye(Vector3(-46, 30, -30), Vector3(2, 0, 16), 55.0)
+func s_town_snow() -> void: HarbourBuild.snowy = true; await stage(0.10); await eye(Vector3(-16, 12, -18), Vector3(0, 5.0, 16), 60.0); HarbourBuild.snowy = false
 ## As the players see it: the camera behind a child.
 func s_town_walk() -> void: await stage(); var p := G.player; G.places.arrive(p, [Harbour.at(-0.5, 40.9), 0.0]); p.cam_pitch = -0.12; await T.sim(1.0); await T.frames(6)
 func s_town_child() -> void: await stage(); var p := G.player; G.places.arrive(p, [Harbour.at(-9.5, 6.4), 0.0]); p.cam_yaw = -PI / 2 + 0.15; p.yaw = p.cam_yaw; p.cam_pitch = -0.08; await T.sim(1.0); await T.frames(6)

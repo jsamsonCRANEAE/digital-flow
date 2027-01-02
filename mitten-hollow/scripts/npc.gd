@@ -37,6 +37,7 @@ func think(dt: float) -> void:
 	if G.naughty.has(self): G.naughty.drive(self, dt); return      # five stars: everybody has the same idea
 	if rascal > 0.0: _tease(dt); return
 	var fr := G.friends; var pl := fr.talker if fr.who == self and fr.talker else G.player
+	if G.feast.has(self) and not (fr.who == self and mode == "sit"): G.feast.drive(self, dt); return      # supper
 	if fr.who == self: act_t += dt; charge = -1.0; look_at_p = pl.position + Vector3.UP * pl.size; face = G.yaw_of(pl.position - position); return      # all yours
 	if G.visit.leads(self): G.visit.guide(self, dt); return      # tonight there is only one place to be
 	if fr._show > 0 and kname == "Wren": face = G.yaw_of(G.world.bell.position - position); look_at_p = G.world.bell.position; return

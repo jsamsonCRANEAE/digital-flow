@@ -64,13 +64,13 @@ func step(dt: float) -> void:
 		"flee", "walk":
 			show = "run"; if _scuttle(goal, 3.0 if act == "flee" else (0.55 if _bold <= 0.0 else 0.75), dt):
 				if act == "flee": act = "hide"; t = randf_range(7.0, 12.0); G.fx.kick(position, Vector3.UP * 0.4, 3, 0.10)
-				else: act = "stand"; pose = ["stand", "eat", "stand"].pick_random(); t = randf_range(1.5, 5.0); if _bold > 0.0: pose = "up"; t = 2.2; voice()
+				else: act = "stand"; pose = ["stand", "eat", "stand"].pick_random(); t = randf_range(1.5, 5.0); if _bold > 0.0: pose = "up"; t = 1.8; voice()
 		"hide":
 			show = "hide"; vel = Vector3.ZERO; if t < 0.0 and (far > 3.0 or calm > 1.5): act = "stand"; pose = "stand"; t = 1.5; G.fx.kick(position, Vector3.UP * 0.4, 2, 0.08)
 		_:
 			vel = Vector3.ZERO
 			if calm > 2.5 and far < 7.0 and far > 0.85 and t < 1.2: # somebody who sits still. Closer, a little at a time, and never straight
-				_bold = 6.0; var d := G.flat(position - p.position).normalized(); _way = -_way; var to := p.position + d.rotated(Vector3.UP, _way * 0.45) * maxf(0.62, far - randf_range(0.7, 1.4)); if _dry(to) and life.clear(self, to): goal = to; act = "walk"; t = 4.0
+				_bold = 6.0; var d := G.flat(position - p.position).normalized(); _way = -_way; var to := p.position + d.rotated(Vector3.UP, _way * 0.45) * maxf(0.62, far - randf_range(1.0, 1.9)); if _dry(to) and life.clear(self, to): goal = to; act = "walk"; t = 4.0
 				else: t = 2.0
 			elif t < 0.0:
 				_bold = 0.0; var a := randf() * TAU; var to := hole + Vector3(cos(a), 0, sin(a)) * randf_range(0.3, 1.0) * wide; if _dry(to) and life.clear(self, to): goal = to; act = "walk"; t = 5.0

@@ -3,6 +3,9 @@
 #include "res://shaders/matter.gdshaderinc"
 #include "res://shaders/meadow.gdshaderinc"
 uniform float fuzz = 0.5;
+#ifdef CUT
+uniform vec2 cut = vec2(-1e6, 1e6);      // from where to where it is drawn, in the world's metres (soft_cut.gdshader)
+#endif
 uniform float snowed = 0.0;
 uniform vec3 tint : source_color = vec3(1.0);
 // Things that stand outside all year (Season.coat): what comes out when their snow goes. 0 = it is not that kind of snow; 1 = a roof with grass on it, and boxes of
@@ -42,6 +45,9 @@ void fragment() {
 #ifdef VEIL
 	vec4 me = FOCUS(CAMERA_VISIBLE_LAYERS); if (PROJECTION_MATRIX[3][3] < 0.5 && rt_veil(VERTEX, (VIEW_MATRIX * vec4(me.xyz, 1.0)).xyz, me.w) <= grain(ivec2(FRAGCOORD.xy / 3.0))) { discard; }
 #endif
+#ifdef CUT
+	float along_ = (MODEL_MATRIX * vec4(lp, 1.0)).x; if (along_ < cut.x || along_ > cut.y) { discard; }
+#endif
 	vec3 N = normalize(ln); float dist = length(VERTEX); float s = max(UV.x, 0.005); float big = length(MODEL_MATRIX[1].xyz);
 	float ts = texel_for(s, dist / big, PROJECTION_MATRIX[1][1], VIEWPORT_SIZE.y);
 	vec3 sp = face_snap(lp, N, ts); vec3 cell = floor(sp / s - N * 0.5 + 0.01);
@@ -49,6 +55,9 @@ void fragment() {
 	float h = hash3(cell); float b = grain(face_px(sp, N, ts));
 	vec3 col = pow(COLOR.rgb, vec3(1.72)) * tint;
 	col = mix(vec3(dot(col, vec3(0.3, 0.6, 0.1))), col, 1.02) * (0.965 + 0.07 * floor(h * 3.0) / 2.0);
+#ifdef FOOD
+	col = cooked(col, cell, N, sp);
+#endif
 	bool lies = true; int stuff_ = made;      // is the snow that fell on this spot still there?
 	if (thaws == 4) {
 		if (!season_idle() && COLOR.r > 0.82 && COLOR.b > COLOR.r + 0.03 && tint.r + tint.g + tint.b > 2.9 && UV2.x < 0.05) {
@@ -108,6 +117,9 @@ void fragment() {
 		LIGHT_VERTEX = (VIEW_MATRIX * vec4(wp + wn * 0.004 + (thin > 0.4 && away ? g_sun_dir * 0.12 : vec3(0.0)), 1.0)).xyz;
 		IRRADIANCE = vec4(gi, 1.0);
 		EMISSION = col * lamps + pow(col, vec3(1.25)) * UV2.x * (0.55 + 2.4 * g_night) + more;
+#ifdef FOOD
+		EMISSION += col * fireside * (0.4 + 0.6 * g_night);
+#endif
 		if ((W & EDGE) != 0 && fuzz > 0.0) { // light caught in the fluff along the edge, most of it when the sun is behind
 			float edge = pow(1.0 - clamp(dot(round_, V), 0.0, 1.0), 3.0) * (k >= 7 && k <= 9 ? 0.2 : 1.0); vec3 pale = col * 0.6 + 0.10;
 			float back = edge * smoothstep(-0.25, 0.75, -dot(V, g_sun_dir)); vec3 glow = gi * 0.9;

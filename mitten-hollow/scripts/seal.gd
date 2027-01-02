@@ -35,21 +35,22 @@ func make(l: SeaLife, q: Dictionary) -> Animal:
 func _build(tone: int) -> void:
 	var c: Color = TONES[tone][0]; var spot: Color = TONES[tone][1]; var pale: Color = TONES[tone][2]; var v := 0.025; var k := "seal%d_" % tone; body.scale = Vector3.ONE * size
 	_mat = G.lined(1.0)
-	chest = joint(body, Vector3(0, 0, -0.02)); neck = joint(chest, Vector3(0, 0.02, -0.26)); head = joint(neck, Vector3(0, 0.055, -0.14)); belly = joint(body, Vector3(0, 0, 0.0)); rear = joint(belly, Vector3(0, -0.015, 0.26)); tail = joint(rear, Vector3(0, -0.02, 0.27)); eyes = joint(head, Vector3(0, 0.042, -0.112))
+	chest = joint(body, Vector3(0, 0, -0.02)); neck = joint(chest, Vector3(0, 0.02, -0.26)); head = joint(neck, Vector3(0, 0.055, -0.14)); belly = joint(body, Vector3(0, 0, 0.0)); rear = joint(belly, Vector3(0, -0.015, 0.26)); tail = joint(rear, Vector3(0, -0.02, 0.27)); eyes = joint(head, Vector3(0, 0.046, -0.119))
 	part(chest, k + "chest", v, func() -> MK: var m := MK.new().of(MK.LEATHER).ball(Vector3(0, 0, -0.09), Vector3(0.190, 0.180, 0.255), c, 18).ball(Vector3(0, -0.045, -0.11), Vector3(0.155, 0.140, 0.215), pale, 14); freckles(m, Vector3(0, 0, -0.09), Vector3(0.190, 0.180, 0.255), v, 16, 1, spot); return m)
 	part(belly, k + "belly", v, func() -> MK: var m := MK.new().of(MK.LEATHER).ball(Vector3(0, 0, 0.10), Vector3(0.205, 0.188, 0.265), c, 18).ball(Vector3(0, -0.045, 0.09), Vector3(0.168, 0.148, 0.225), pale, 14); freckles(m, Vector3(0, 0, 0.10), Vector3(0.205, 0.188, 0.265), v, 18, 5, spot); return m)
 	part(rear, k + "rear", v, func() -> MK: var m := MK.new().of(MK.LEATHER).ball(Vector3(0, 0, 0.07), Vector3(0.152, 0.140, 0.235), c, 15).ball(Vector3(0, -0.035, 0.06), Vector3(0.122, 0.108, 0.195), pale, 12); freckles(m, Vector3(0, 0, 0.07), Vector3(0.152, 0.140, 0.235), v, 11, 9, spot); return m)
 	part(tail, k + "tail", v, func() -> MK: return MK.new().of(MK.LEATHER).ball(Vector3(0, 0, 0.02), Vector3(0.082, 0.072, 0.115), c, 11).ball(Vector3(0, 0.012, 0.12), Vector3(0.024, 0.016, 0.040), spot, 7))
 	part(neck, k + "neck", v, func() -> MK: var m := MK.new().of(MK.LEATHER).ball(Vector3(0, 0.010, -0.035), Vector3(0.140, 0.138, 0.165), c, 15).ball(Vector3(0, -0.035, -0.055), Vector3(0.112, 0.105, 0.135), pale, 12); freckles(m, Vector3(0, 0.010, -0.035), Vector3(0.140, 0.138, 0.165), v, 7, 3, spot); return m)
 	part(head, k + "head", 0.021, func() -> MK:
-		var m := MK.new().of(MK.LEATHER).ball(Vector3(0, 0.012, -0.030), Vector3(0.118, 0.108, 0.118), c, 16).ball(Vector3(0, -0.028, -0.055), Vector3(0.092, 0.070, 0.090), pale, 12); freckles(m, Vector3(0, 0.012, -0.030), Vector3(0.118, 0.108, 0.118), 0.021, 5, 11, spot)
-		m.ball(Vector3(-0.030, -0.026, -0.138), Vector3(0.037, 0.031, 0.034), pale, 9).ball(Vector3(0.030, -0.026, -0.138), Vector3(0.037, 0.031, 0.034), pale, 9).ball(Vector3(0, 0.000, -0.132), Vector3(0.036, 0.022, 0.032), c, 8)
+		var fc := Color(c, 0.0); var fp := Color(pale, 0.0)      # alpha 0: no hatching on a face
+		var m := MK.new().of(MK.LEATHER).ball(Vector3(0, 0.012, -0.030), Vector3(0.118, 0.108, 0.118), fc, 16).ball(Vector3(0, -0.028, -0.055), Vector3(0.092, 0.070, 0.090), fp, 12); freckles(m, Vector3(0, 0.012, -0.030), Vector3(0.118, 0.108, 0.118), 0.021, 5, 11, spot)
+		m.ball(Vector3(-0.030, -0.026, -0.138), Vector3(0.037, 0.031, 0.034), fp, 9).ball(Vector3(0.030, -0.026, -0.138), Vector3(0.037, 0.031, 0.034), fp, 9).ball(Vector3(0, 0.000, -0.132), Vector3(0.036, 0.022, 0.032), fc, 8)
 		for s: float in [-1.0, 1.0]: m.ball(Vector3(s * 0.108, 0.018, 0.012), Vector3(0.012, 0.012, 0.012), spot, 5)      # no ears, only a little hole on each side
 		return m)
 	part(eyes, k + "eyes", 0.0085, func() -> MK:
 		var m := MK.new()
 		for s: float in [-1.0, 1.0]:
-			m.of(MK.GLAZE).ball(Vector3(s * 0.053, 0, -0.013), Vector3(0.030, 0.033, 0.022), Color("1a141d"), 12).of(MK.PLAIN).ball(Vector3(s * 0.053 + 0.008, 0.014, -0.033), Vector3(0.0075, 0.0085, 0.005), Color.WHITE, 6, 1.0).ball(Vector3(s * 0.053 - 0.008, -0.012, -0.033), Vector3(0.0045, 0.0045, 0.004), Color("a9b8d0"), 5, 0.5)
+			m.of(MK.GLAZE).ball(Vector3(s * 0.057, 0, -0.011), Vector3(0.030, 0.033, 0.022), Color("1a141d"), 12).of(MK.PLAIN).ball(Vector3(s * 0.057 + 0.008, 0.014, -0.033), Vector3(0.0075, 0.0085, 0.005), Color.WHITE, 6, 1.0)
 		return m, false)
 	part(head, k + "beard", 0.006, func() -> MK:
 		var m := MK.new()

@@ -15,7 +15,7 @@ const SHOPS := [
 	["bakery", Vector2(23.5, 30.2), 0.0, 2, 1, "d9736a", "f7e6c8", true], ["hats", Vector2(28.9, 30.2), 0.0, 0, 2, "7a5aa6", "f2d27a", false], ["coats", Vector2(34.3, 30.2), 0.0, 1, 0, "3f7f8c", "f4ead6", true],
 	["sweets", Vector2(39.7, 30.2), 0.0, 0, 1, "e07aa2", "fff3f0", false], ["balls", Vector2(45.1, 30.2), 0.0, 2, 2, "4f7fc4", "eaf4ff", false],
 	["pets", Vector2(23.5, 41.8), PI, 1, 1, "5d8a56", "f5e7c4", true], ["sleds", Vector2(28.9, 41.8), PI, 0, 0, "c8553f", "f0d9a8", false], ["music", Vector2(34.3, 41.8), PI, 2, 1, "35406e", "e8c25a", false],
-	["toys", Vector2(39.7, 41.8), PI, 0, 2, "d9973a", "f9efd6", true], ["home", Vector2(45.1, 41.8), PI, 1, 0, "2f6b62", "ffe0a0", false], ["film", Vector2(50.5, 30.2), 0.0, 2, 0, "8f2f3a", "f2d9a0", true],
+	["toys", Vector2(39.7, 41.8), PI, 0, 2, "d9973a", "f9efd6", true], ["home", Vector2(45.1, 41.8), PI, 1, 0, "2f6b62", "ffe0a0", false], ["film", Vector2(50.5, 30.2), 0.0, 2, 0, "8f2f3a", "f2d9a0", true], ["grocer", Vector2(50.5, 41.8), PI, 1, 1, "4f8a4a", "f6ecd0", true],
 	["flowers", Vector2(29.6, 36.2), 0.0, 9, 9, "d86a86", "eaf3dc", false], ["books", Vector2(42.4, 35.8), PI, 9, 9, "8a4f3a", "efe2c4", false]]
 const PLASTER := Color("efe3cd"); const BEAM := Color("6a4634"); const BRICK := Color("b77765")
 
@@ -100,8 +100,10 @@ static func _shop(w: World, s: Array) -> void:
 	# a stock of what they sell on the counter, and one as big as a barrel over the door of the shop
 	var on := MK.new(); icon(on, s[0]); for x: float in [x0 + 0.24, x1 - 0.24]: c.append(on, Transform3D(Basis.from_scale(Vector3.ONE * 0.36), Vector3(x, 1.05, D + 0.10)))
 	c.append(on, Transform3D(Basis.from_scale(Vector3.ONE * 1.12), Vector3(CX - 0.1, 2.52, D + 0.52)))
+	if s[0] == "grocer": Grocer.crates(c)
 	var at := xf(s); w.part("shop_" + s[0], c, at); w.obox(s[1].x, s[1].y, W + 0.14, D + 0.14, s[2], 4.6, "shop")
 	var step := at * Vector3(CX, 0, D + 0.12); w.obox(step.x, step.z, 1.34, 0.2, s[2], 1.05, "shop")
+	if s[0] == "grocer": for x: float in [-1.55, -2.35]: var q := at * Vector3(x, 0, D + 0.95); w.circle(q.x, q.z, 0.42, 0.8)
 	if s[7]: w.chimneys.append(at * Vector3(-1.2, 4.75, -0.7))
 
 static func _roof(c: MK, kind: int, a: Color, top: float, smoke: bool) -> void:
@@ -160,6 +162,9 @@ static func icon(c: MK, id: String) -> void:
 		"flowers":
 			c.of(MK.EAR); for i in 6: var a := i * TAU / 6.0; c.ball(Vector3(cos(a) * 0.25, 0.56 + sin(a) * 0.25, 0), Vector3(0.16, 0.16, 0.06), Color("ff9ec2") if i % 2 else Color("ffc0d8"), 10, 0.05)
 			c.ball(Vector3(0, 0.56, 0.03), Vector3(0.14, 0.14, 0.08), gold, 10, 0.1).of(MK.NEEDLE).cyl(Vector3(0, 0, 0), Vector3(0, 0.42, 0), 0.04, 0.035, Color("4f8a56"), 6).ball(Vector3(0.12, 0.17, 0), Vector3(0.12, 0.05, 0.05), Color("5f9a62"), 8, 0, 0, Vector3(0, 0, 0.5))
+		"grocer": # a basket, with everything looking out of it
+			c.of(MK.CLOTH).lathe([Vector2(0.001, 0), Vector2(0.26, 0), Vector2(0.36, 0.26), Vector2(0.38, 0.32), Vector2(0.33, 0.32), Vector2(0.001, 0.20)], Transform3D(), Color("c08a4e"), 16, 0, 0, 16, 0.05); var arc := []; for k in 11: var a := PI * k / 10.0; arc.append(Vector3(cos(a) * 0.35, 0.30 + sin(a) * 0.42, 0.0)); c.tube(arc, 0.032, Color("a8743c"), 7)
+			c.of(MK.GLAZE).ball(Vector3(-0.17, 0.40, 0.06), Vector3.ONE * 0.13, red, 12, 0.08).ball(Vector3(0.16, 0.38, 0.10), Vector3(0.14, 0.11, 0.11), gold, 12, 0.08).of(MK.NEEDLE).ball(Vector3(0.0, 0.44, -0.10), Vector3.ONE * 0.16, Color("7fb25a"), 12).of(MK.PLAIN).cyl(Vector3(0.05, 0.34, 0.12), Vector3(0.0, 0.66, 0.16), 0.06, 0.045, Color("f08a34"), 9)
 		"books":
 			for q: float in [-1.0, 1.0]: var t := Transform3D(Basis(Vector3.UP, 0.0) * Basis(Vector3.BACK, q * 0.28) * Basis(Vector3.RIGHT, 0.5), Vector3(q * 0.23, 0.42, 0)); c.of(MK.LEATHER).box(t * Transform3D(Basis(), Vector3(0, -0.03, 0)), Vector3(0.25, 0.03, 0.34), 0.015, red); c.of(MK.CLOTH).box(t * Transform3D(Basis(), Vector3(0, 0.03, 0)), Vector3(0.22, 0.04, 0.30), 0.02, cream)
 static func star(c: MK, p: Vector3, r: float, col: Color, e: float) -> void:

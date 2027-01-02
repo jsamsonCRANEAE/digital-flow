@@ -386,7 +386,94 @@ def cues(): # five things to know with your eyes closed, and a mug that rattles
     def horn(m, d): t = t_(d); q = f(m)*(1 - .03*np.exp(-t*30)); ph = 2*np.pi*np.cumsum(q)/SR; b = np.minimum(1, t/.09); return sum(np.sin(ph*h)*b**(h*.5)/h**.8 for h in range(1, 9))*np.minimum(1, t/.03)*np.clip((d-t)/.12, 0, 1)
     y = np.zeros(int(1.35*SR)); a, b = horn(55, .34), horn(62, .85); y[:len(a)] += a; o = int(.32*SR); y[o:o+len(b)] += b; save('wave', norm(fade(lp(y, 2200), .001, .2), .6))      # here they come: somebody blows a horn
     t = t_(.32); y = sum(a*np.sin(2*np.pi*q*t)*np.exp(-t*r) for q, a, r in [(1319, 1, 11), (1979, .55, 15), (2637, .3, 22)]); save('gold', norm(fade(y, .001, .1), .5))      # now!
+def seaside(): # everybody who lives by the sea, something that falls in, and the sea itself
+    N = lambda seed, d: np.random.default_rng(seed).normal(size=int(d*SR))
+    def throat(d, pitch, f1, f2, rough=0.0, rate=24.0, seed=300, air=.08, width=(190, 320)): # a voice: a pitch that moves, two places in the throat where it rings, and how much it creaks
+        t = t_(d); k = t/d; fr = np.interp(k, *pitch); ph = 2*np.pi*np.cumsum(fr)/SR; a1 = np.interp(k, *f1); a2 = np.interp(k, *f2); y = np.zeros_like(t)
+        for h in range(1, 26): q = fr*h; y += np.sin(ph*h + h*h*.7)*(np.exp(-((q-a1)/width[0])**2) + .5*np.exp(-((q-a2)/width[1])**2) + .03/h)/h**.25*(q < 9000)
+        y *= 1 - rough*(.5 + .5*np.sign(np.sin(2*np.pi*np.cumsum(rate*(1+.25*np.sin(2*np.pi*3.1*t)))/SR)))*.9; return lp(y + air*bp(N(seed, d)[:len(t)], 400, 3200), 7000)
+    d = .62; t = t_(d); g = np.minimum(1, t/.04)*np.exp(-np.maximum(t-.30, 0)*11)*(.55+.45*np.exp(-((t-.13)/.11)**2))      # somebody lay comfortably
+    save('seal', norm(fade(throat(d, ([0, .25, 1], [118, 132, 84]), ([0, .3, 1], [330, 480, 300]), ([0, 1], [1050, 800]), .55, 31, 301, .25)*g, .006, .08), .5))
+    y = np.zeros(int(.46*SR))
+    for o, l, a, b in [(0, .15, 1500, 2350), (.19, .20, 1700, 2700)]: t = t_(l); k = t/l; hz = a + (b-a)*np.sin(np.pi*k**.7); ph = 2*np.pi*np.cumsum(hz)/SR; g = (np.sin(ph) + .35*np.sin(2*ph) + .1*np.sin(3*ph))*np.sin(np.pi*k)**.7; i = int(o*SR); y[i:i+len(g)] += g
+    save('otter', norm(fade(y, .002, .03), .34))
+    d = .85; t = t_(d); g = np.sin(np.pi*np.clip(t/d, 0, 1)**.7)**.6
+    save('puffin', norm(fade(throat(d, ([0, .35, .7, 1], [150, 205, 190, 120]), ([0, .4, 1], [420, 720, 380]), ([0, .4, 1], [1000, 1350, 900]), .75, 27, 302, .12)*g, .01, .1), .42))
+    y = np.zeros(int(1.7*SR))
+    for i, (o, l, top) in enumerate([(0, .42, 1180), (.48, .46, 1120), (1.0, .55, 1010)]): g = throat(l, ([0, .12, .5, 1], [top*.72, top, top*.86, top*.55]), ([0, .2, 1], [1500, 2300, 1300]), ([0, 1], [3300, 2800]), .18, 60, 303+i, .05, (700, 900)); t = t_(l); g *= np.minimum(1, t/.02)*np.clip((l-t)/.18, 0, 1); k = int(o*SR); y[k:k+len(g)] += g*[1, .9, .75][i]
+    save('gull', norm(fade(y, .004, .15), .42))
+    y = np.zeros(int(.16*SR))
+    for o, q in [(0, 2900), (.07, 3500)]: t = t_(.07); g = (np.sin(2*np.pi*q*t) + .6*np.sin(2*np.pi*q*1.53*t) + .8*hp(N(306, .07), 2500))*np.exp(-t*130); i = int(o*SR); y[i:i+len(g)] += g
+    save('crab', norm(fade(y, .0005, .02), .3))
+    d = .78; t = t_(d); k = t/d; hz = 5200 + 4200*np.sin(np.pi*k**1.4)**2 + 1800*k; y = np.sin(2*np.pi*np.cumsum(hz)/SR)*np.sin(np.pi*k)**.6*.8; i = 0
+    while i < len(t): c = hp(N(307+i % 7, .004), 3000)*np.exp(-np.linspace(0, 6, int(.004*SR))); e = min(len(y)-i, len(c)); y[i:i+e] += .55*c[:e]*(1-k[i])**.5; i += int((.030 - .018*k[i])*SR)
+    save('dolphin', norm(fade(lp(y, 12000), .004, .08), .26))
+    d = 2.9; t = t_(d); g = np.minimum(1, t/.05)*np.exp(-t*1.5) + .42*np.exp(-((t-1.75)/.42)**2); x = N(308, d); y = bp(x, 90, 620)*g*1.5 + bp(x, 620, 2600)*g**1.7*.5 + .35*np.sin(2*np.pi*np.cumsum(62 - 9*t/d)/SR)*g      # out, and after a while in again
+    save('whale', norm(fade(y, .01, .4), .6))
+    d = .8; t = t_(d); y = bp(N(309, d), 250, 1700)*np.exp(-t*13)*np.minimum(1, t/.012)*1.2; hz = 210 + 430*np.clip((t-.06)/.10, 0, 1)**1.6; y += 1.3*np.sin(2*np.pi*np.cumsum(hz)/SR)*np.exp(-((t-.11)/.045)**2); r = np.random.default_rng(310)
+    for _ in range(11): o = r.uniform(.16, .62); q = r.uniform(900, 2600); i = int(o*SR); u = t_(.06); g = np.sin(2*np.pi*np.cumsum(q*(1+6*u))/SR)*np.exp(-u*75)*r.uniform(.08, .28)*(1.1-o); y[i:i+len(g)] += g[:len(y)-i]
+    save('splash', norm(fade(y, .001, .1), .62))
+    n = 14.0; t = t_(n); r = np.random.default_rng(311); y = np.zeros((len(t), 2)); low = np.stack([lp(r.normal(size=len(t)), 260) for _ in (0, 1)], 1)*.55      # waves: each comes, breaks, runs out over the sand, and is gone before you have counted to five
+    for o, v, p in [(.3, 1, .35), (3.5, .75, .7), (6.6, 1.1, .5), (9.9, .85, .25), (12.4, .7, .6)]:
+        u = (t-o) % n; g = np.clip(u/1.1, 0, 1)**2*np.exp(-np.maximum(u-1.1, 0)*1.25)*v; hiss = np.clip(u/1.5, 0, 1)**3*np.exp(-np.maximum(u-1.5, 0)*.85)*v
+        for c in (0, 1): y[:, c] += (bp(r.normal(size=len(t)), 160, 1100)*g*1.2 + bp(r.normal(size=len(t)), 1500, 6200)*hiss*.42)*(1-p if c == 0 else p)
+    save('waves', norm(loopify(y + low*.5, 1.5), .42))
+def rails(): # steam, iron, and a stamp on a ticket
+    N = lambda seed, d: np.random.default_rng(seed).normal(size=int(d*SR))
+    d = .46; t = t_(d); x = N(320, d); save('train_chuff', norm(fade((bp(x, 140, 900)*1.6 + bp(x, 900, 3800)*.5)*np.minimum(1, t/.018)*np.exp(-t*9.5) + .5*np.sin(2*np.pi*74*t)*np.exp(-t*16), .002, .08), .6))
+    y = np.zeros(int(.34*SR))
+    for o, v in [(0, 1), (.13, .8)]: u = t_(.2); g = (sum(a*np.sin(2*np.pi*q*u)*np.exp(-u*r) for q, a, r in [(310, 1, 32), (742, .5, 44), (1630, .22, 60)]) + .9*lp(N(321, .2), 900)*np.exp(-u*60))*v; i = int(o*SR); y[i:i+len(g)] += g[:len(y)-i]
+    save('train_clack', norm(fade(y, .001, .05), .5))
+    def steam(d, chord, seed): # three pipes of brass that take a moment to speak, with the steam that makes them
+        t = t_(d); e = np.clip(t/.16, 0, 1)**1.5*np.clip((d-t)/.28, 0, 1)**.8; bend = 1 - .055*np.exp(-t*9) - .03*np.clip((t-d+.3)/.3, 0, 1); y = np.zeros_like(t)
+        for m, a in chord: ph = 2*np.pi*np.cumsum(f(m)*bend*(1+.0035*np.sin(2*np.pi*5.3*t+m)))/SR; y += a*(np.sin(ph) + .34*np.sin(2*ph) + .16*np.sin(3*ph) + .05*np.sin(5*ph))
+        x = N(seed, d)[:len(t)]; return (y*.5 + bp(x, 700, 5200)*.24)*e + bp(x, 1200, 6000)*.10*np.clip((d-t)/.5, 0, 1)*np.minimum(1, t/.03)
+    chord = [(67, 1), (70, .85), (74, .75), (79, .4)]; y = np.zeros(int(2.5*SR)); g = steam(.55, chord, 322); y[:len(g)] += g; g = steam(1.55, chord, 323); i = int(.72*SR); y[i:i+len(g)] += g
+    save('whistle', norm(fade(y, .004, .2), .5)); save('whistle_short', norm(fade(steam(.5, chord, 324), .004, .1), .45))
+    d = 2.6; t = t_(d); k = t/d; x = N(325, d); hz = 1650*(1-.28*k)*(1+.004*np.sin(2*np.pi*11*t)); y = .16*np.sin(2*np.pi*np.cumsum(hz)/SR)*np.sin(np.pi*np.clip(k*1.5, 0, 1))**2 + bp(x, 500, 2600)*.3*(1-k) + bp(x, 1400, 7000)*.55*np.exp(-np.maximum(t-1.45, 0)*3.2)*np.clip((t-1.3)/.12, 0, 1)
+    save('train_brake', norm(fade(y, .05, .3), .42))
+    d = .28; t = t_(d); y = lp(N(326, d), 1300)*np.exp(-t*48)*1.3 + .8*np.sin(2*np.pi*135*t)*np.exp(-t*38); i = int(.11*SR); y[i:] += .5*(np.sin(2*np.pi*2350*t)*np.exp(-t*70))[:len(y)-i]; save('stamp', norm(fade(y, .001, .05), .5))
+def kitchen(): # knives and spoons, a pan, a pot, an oven door, and everybody chewing
+    N = lambda seed, d: np.random.default_rng(seed).normal(size=int(d*SR))
+    def ring_(d, parts): t = t_(d); return sum(a*np.sin(2*np.pi*q*t)*np.exp(-t*r) for q, a, r in parts)
+    d = .2; t = t_(d); save('chop', norm(fade(bp(N(340, d), 250, 1700)*np.exp(-t*75)*1.4 + ring_(d, [(196, 1, 34), (455, .5, 48), (1180, .18, 90)]) + hp(N(341, d), 4000)*np.exp(-t*260)*.5, .0005, .03), .55))
+    d = .26; t = t_(d); save('slice', norm(fade(bp(N(342, d), 1600, 7000)*np.exp(-((t-.09)/.055)**2) + .5*ring_(d, [(240, 1, 60)])*(t > .17), .004, .04), .32))
+    d = .22; t = t_(d); save('peel', norm(fade(bp(N(343, d), 2200, 8000)*np.exp(-((t-.08)/.05)**2)*(1 + .5*np.sin(2*np.pi*90*t)), .004, .04), .28))
+    def spit(d, rate, seed, lo=1800, hi=11000): # fat and water do not agree: a bed of hiss, and hundreds of tiny pops
+        r = np.random.default_rng(seed); t = t_(d); y = bp(r.normal(size=len(t)), lo, hi)*.28
+        for _ in range(int(rate*d)): i = r.integers(0, len(t)-900); L = int(r.integers(40, 420)); y[i:i+L] += r.normal(size=L)*np.exp(-np.linspace(0, 7, L))*min(r.pareto(2.2)*.55, 3.0)
+        return lp(hp(y, 700), 12000)
+    d = .62; t = t_(d); save('sizzle', norm(fade(np.tanh(spit(d, 190, 344)*1.3)*np.exp(-t*3.2), .006, .25), .42))
+    y = np.zeros(int(.36*SR)); t = t_(.36)
+    for o, q in [(.0, 340), (.10, 520)]: u = t_(.2); hz = q*(1 + 1.1*np.clip(u/.09, 0, 1)**1.5); g = np.sin(2*np.pi*np.cumsum(hz)/SR)*np.exp(-((u-.05)/.035)**2); i = int(o*SR); y[i:i+len(g)] += g[:len(y)-i]
+    save('drop_in', norm(fade(y + .5*bp(N(345, .36), 300, 1500)*np.exp(-t*40), .001, .05), .45))
+    d = .5; y = np.zeros(int(d*SR)); r = np.random.default_rng(346)
+    for _ in range(7): o = r.uniform(0, .36); q = r.uniform(170, 420); u = t_(.12); g = np.sin(2*np.pi*np.cumsum(q*(1+2.2*(u/.08)**1.4))/SR)*np.exp(-((u-.035)/.022)**2)*r.uniform(.4, 1); i = int(o*SR); y[i:i+len(g)] += g[:len(y)-i]
+    save('bubble', norm(fade(lp(y, 2400), .002, .05), .36))
+    d = .5; t = t_(d); save('stir', norm(fade(bp(N(347, d), 260, 1500)*np.exp(-((t-.2)/.12)**2) + .45*ring_(d, [(410, 1, 22), (890, .4, 30)])*np.exp(-((t-.03)/.05)**2), .006, .1), .32))
+    d = .34; t = t_(d); save('knead', norm(fade(lp(N(348, d), 520)*np.exp(-((t-.10)/.07)**2)*1.4 + np.sin(2*np.pi*np.cumsum(105 - 60*t)/SR)*np.exp(-t*17)*.7, .006, .06), .5))
+    r = np.random.default_rng(349); d = .32; t = t_(d); y = np.zeros(len(t))
+    for _ in range(46): i = r.integers(0, int(.2*SR)); L = int(r.integers(30, 120)); y[i:i+L] += r.normal(size=L)*np.exp(-np.linspace(0, 6, L))*r.uniform(.2, 1)
+    save('pinch', norm(fade(hp(y, 2600), .001, .05), .18))
+    d = .9; t = t_(d); r = np.random.default_rng(350); y = bp(r.normal(size=len(t)), 420, 2400)*.5*np.sin(np.pi*np.clip(t/d, 0, 1))**.5
+    for _ in range(38): o = r.uniform(.03, .74); q = r.uniform(420, 980)*(1+.5*o); u = t_(.07); g = np.sin(2*np.pi*np.cumsum(q*(1+3*u))/SR)*np.exp(-u*60)*r.uniform(.15, .5); i = int(o*SR); y[i:i+len(g)] += g[:len(y)-i]
+    save('pour', norm(fade(y, .02, .15), .36))
+    d = .5; t = t_(d); r = np.random.default_rng(351); y = np.zeros(len(t))
+    for _ in range(90): i = r.integers(0, int(.42*SR)); L = int(r.integers(60, 500)); y[i:i+L] += r.normal(size=L)*np.exp(-np.linspace(0, 6, L))*r.uniform(.1, 1)*(.3+.7*np.sin(np.pi*i/(.42*SR)))
+    save('wrap', norm(fade(bp(y, 1100, 7500), .002, .06), .28))
+    d = .34; t = t_(d); save('turn', norm(fade(ring_(d, [(1480, 1, 24), (2230, .5, 32), (3900, .2, 50)])*.6 + bp(N(352, d), 1500, 6000)*np.exp(-((t-.05)/.03)**2)*.8, .001, .06), .3))
+    d = .5; save('plate', norm(fade(ring_(d, [(1046, 1, 13), (2690, .55, 18), (4380, .2, 26)]) + lp(N(353, d), 800)*np.exp(-t_(d)*70)*.8, .0005, .1), .36))
+    r = np.random.default_rng(354); d = .5; t = t_(d); y = np.zeros(len(t))
+    for _ in range(26): i = r.integers(0, int(.34*SR)); L = int(r.integers(120, 700)); y[i:i+L] += r.normal(size=L)*np.exp(-np.linspace(0, 7, L))*r.uniform(.2, .9)
+    save('flakes', norm(fade(bp(y, 500, 4200), .002, .06), .3))
+    d = .62; t = t_(d); hz = 300 + 190*np.sin(np.pi*np.clip(t/.34, 0, 1)); y = .18*np.sin(2*np.pi*np.cumsum(hz)/SR)*(t < .36)*np.sin(np.pi*np.clip(t/.36, 0, 1)); i = int(.36*SR); g = ring_(d, [(146, 1, 13), (388, .6, 20), (910, .3, 30), (2100, .12, 46)]) + lp(N(355, d), 700)*np.exp(-t*50); y[i:] += g[:len(y)-i]; save('oven', norm(fade(y, .004, .08), .46))
+    d = .6; save('iron', norm(fade(ring_(d, [(262, 1, 9), (697, .7, 12), (1390, .45, 16), (2480, .22, 24)]) + bp(N(356, d), 600, 3000)*np.exp(-t_(d)*90), .0005, .12), .42))
+    d = 4.2; t = t_(d); y = sum(a*np.sin(2*np.pi*q*t*(1+.0008*np.sin(2*np.pi*4.3*t)) + q)*np.exp(-t*r)*np.minimum(1, t/b) for q, a, r, b in [(139, 1, .8, .02), (221, .8, 1.0, .05), (332, .55, 1.2, .12), (489, .38, 1.5, .2), (731, .22, 1.9, .25), (1113, .10, 2.6, .3)]); save('gong', norm(fade(y + lp(N(357, d), 500)*np.exp(-t*60)*1.2, .001, 1.0), .6))      # dinner!
+    y = np.zeros(int(.62*SR)); r = np.random.default_rng(358)
+    for o, v in [(0, 1), (.2, .75), (.39, .6)]: u = t_(.15); g = (bp(r.normal(size=len(u)), 500, 3600)*np.exp(-((u-.03)/.022)**2) + lp(r.normal(size=len(u)), 420)*np.exp(-((u-.05)/.035)**2)*1.1)*v; i = int(o*SR); y[i:i+len(g)] += g[:len(y)-i]
+    save('munch', norm(fade(y, .003, .05), .36))
+    t = t_(.3); y = np.concatenate([fade(bp(N(359, .3), 800, 3400)*np.exp(-((t-.13)/.08)**2)*(1+.5*np.sin(2*np.pi*29*t))), voice([(64,69,.20,'u',.0),(69,67,.34,'a',.02)], 30, .6)*.9]); save('taste', norm(y, .32))      # slurp, and: mmh!
 w = sys.argv[1] if len(sys.argv) > 1 else 'all'
-jobs = {'day': music_day, 'night': music_night, 'fight': music_fight, 'sfx': sfx, 'lane': tune_lane, 'waltz': tune_waltz, 'lullaby': tune_lullaby, 'sleigh': tune_sleigh, 'dragon': dragon, 'home': home, 'little': little, 'lift': lift, 'naughty': naughty, 'cameras': cameras, 'more': more, 'cues': cues}
+jobs = {'day': music_day, 'night': music_night, 'fight': music_fight, 'sfx': sfx, 'seaside': seaside, 'rails': rails, 'kitchen': kitchen, 'lane': tune_lane, 'waltz': tune_waltz, 'lullaby': tune_lullaby, 'sleigh': tune_sleigh, 'dragon': dragon, 'home': home, 'little': little, 'lift': lift, 'naughty': naughty, 'cameras': cameras, 'more': more, 'cues': cues}
 for k, fn in jobs.items():
     if w in ('all', k): fn()

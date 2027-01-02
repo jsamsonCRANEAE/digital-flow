@@ -3,6 +3,7 @@ render_mode unshaded, cull_back, shadows_disabled;
 // The way from the hollow to the sea, as it goes by outside the carriage (carriage.gd). It began as the "Night train" on the television (telly.gdshader)
 // and has room in it now: every ray walks over a small country of its own, so that what is near rushes, and what is far hardly moves.
 // One number says where the train is: `along`, metres round the ring. The hollow is at 0, the sea at SEA, and from there on it goes home the same way back.
+// Where the rails end at the sea the train backs out again, turns round in the long tunnel and comes home forwards; `along` simply runs the other way for a while.
 // The sea and the platforms are always on the side of -z, where the sun stands. Everything is measured from the floor of the carriage.
 uniform sampler2D noise_tex : filter_linear, repeat_enable;
 uniform float along = 0.0;
@@ -25,7 +26,7 @@ global uniform vec4 g_rt;
 varying vec3 wp;
 
 // where things are along the way: the same numbers as in line.gd
-const float SEA = 1122.0; const float GAP0 = 430.0; const float GAP1 = 590.0; const float TUN0 = 640.0; const float TUN1 = 840.0; const float TOWN = 1030.0;
+const float SEA = 1122.0; const float GAP0 = 430.0; const float GAP1 = 590.0; const float TUN0 = 640.0; const float TUN1 = 840.0; const float TOWN = 1020.0; const float HILL0 = 1060.0; const float HILL1 = 1097.0;
 const float BED = -1.25; const float WET = -11.0;       // the gravel under the sleepers, and the water
 
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
@@ -36,7 +37,8 @@ float nz(vec2 p) { return textureLod(noise_tex, p, 0.0).r; }
 // Metres from the middle of the platform that is nearest: the carriage you sit in stands a little behind it.
 float plat(float w) { return w - floor(w / SEA + 0.5) * SEA - 6.25; }
 // In a tunnel? The long one, and a short one on either side of the hollow: the two mouths beside its platform (station.gd).
-float dug(float w) { float q = ring(w); if (q > TUN0 && q < TUN1) { return min(q - TUN0, TUN1 - q); } float s = mod(w + SEA, SEA * 2.0) - SEA; return max(min(s - 31.0, 62.0 - s), min(s + 50.0, -16.0 - s)); }
+// And one behind the harbour, whose mouth you see from its platform.
+float dug(float w) { float q = ring(w); if (q > TUN0 && q < TUN1) { return min(q - TUN0, TUN1 - q); } if (q > HILL0 && q < HILL1) { return min(q - HILL0, HILL1 - q); } float s = mod(w + SEA, SEA * 2.0) - SEA; return max(min(s - 31.0, 62.0 - s), min(s + 50.0, -16.0 - s)); }
 float band(float a, float b, float soft, float x) { return smoothstep(a - soft, a + soft, x) * (1.0 - smoothstep(b - soft, b + soft, x)); }
 
 // How high the land is, so far along and so far from the rails.
@@ -59,8 +61,8 @@ float land(float w, float z) {
 			h = mix(h, s, c);
 		} else { h = mix(h, BED + smoothstep(4.0, 15.0, a) * (5.0 + 5.0 * n2) + smoothstep(15.0, 90.0, a) * 16.0 * n, c); }
 	}
-	if (q < 70.0 || q > SEA - 30.0) {
-		float k = abs(plat(w)); if (z < -2.0 && z > -6.2 && k < 9.5) { return -0.5; } h = mix(h, BED - 0.3, (1.0 - smoothstep(10.0, 22.0, k)) * (1.0 - smoothstep(7.0, 30.0, a)) * (z < 0.0 ? 1.0 : 0.6)); if (q < 70.0) { float u = dug(w); if (u > 0.0) { h = max(h, 3.4 + 7.0 * n + 3.0 * n2); } }
+	if (q < 70.0 || q > SEA - 70.0) {
+		float l = plat(w); float k = abs(l); if (z < -2.0 && z > -6.2 && (q < 70.0 ? k < 9.5 : l > -26.2 && l < 15.7)) { return -0.5; } if (q > 70.0) { k = max(0.0, k - 12.0); } h = mix(h, BED - 0.3, (1.0 - smoothstep(10.0, 22.0, k)) * (1.0 - smoothstep(7.0, 30.0, a)) * (z < 0.0 ? 1.0 : 0.6)); { float u = dug(w); if (u > 0.0) { h = max(h, 3.4 + 7.0 * n + 3.0 * n2); } }
 	}
 	return h;
 }
@@ -125,13 +127,33 @@ vec3 sea(vec3 ro, vec3 d, float t, vec3 sky0) {
 // A flat figure standing at `at`, facing us: u sideways, y up from its feet.
 vec2 card(vec3 ro, vec3 d, vec3 at, out float t) { vec2 e = at.xz - ro.xz; float l = length(d.xz); vec2 f = d.xz / l; t = dot(e, f) / l; vec3 p = ro + d * t; return vec2(f.x * e.y - f.y * e.x, p.y - at.y) * vec2(-1.0, 1.0); }
 
+// The station of the harbour town (harbour.gd): two rooms of brick with an archway between them, through which you see the sea, and a canopy on thin posts.
+vec3 harbour(vec3 ro, vec3 d, vec3 inv, float mid, vec3 col, inout float T) {
+	vec3 dim_ = g_ambient.rgb * 0.5 + g_sky_low.rgb * 0.30; vec3 warm = vec3(1.0, 0.62, 0.30); float tz = (-5.8 - ro.z) * inv.z; vec3 w = ro + d * tz; w.x -= mid; float a = abs(w.x); float y = w.y + 0.5;
+	if (tz < T + 2.0 && a < 7.0 && y > 0.0 && y < 4.6) {
+		bool arch = a < 1.75 && y < 3.0 || y >= 3.0 && length(vec2(a / 1.75, (y - 3.0) / 0.85)) < 1.0; float roof_ = 4.55 - 0.0 * a; vec3 o = vec3(-1.0);
+		if (!arch && a < 6.6 && y < 3.1) {
+			vec2 b = vec2(w.x / 0.42 + 0.5 * mod(floor(y / 0.16), 2.0), y / 0.16); o = mix(vec3(0.52, 0.22, 0.17), vec3(0.62, 0.29, 0.22), h2(floor(b))) * (0.90 + 0.10 * step(0.08, min(fract(b.x), fract(b.y)))); if (y < 0.4 || abs(y - 3.02) < 0.08 || a < 2.24) { o = vec3(0.80, 0.74, 0.64); }
+			float win = min(abs(a - 3.0), abs(a - 5.55)); if (win < 0.50 && abs(y - 1.78) < 0.82) { o = vec3(0.90, 0.88, 0.84); if (win < 0.42 && abs(y - 1.78) < 0.74 && win > 0.03 && abs(y - 1.95) > 0.03) { o = mix(vec3(0.35, 0.40, 0.48), vec3(2.4, 1.5, 0.7), 0.25 + 0.75 * g_night); } } if (abs(a - 4.28) < 0.46 && y > 0.4 && y < 2.5) { o = vec3(0.16, 0.34, 0.30) * (abs(a - 4.28) > 0.40 ? 2.2 : 1.0); }
+		} else if (!arch && y >= 3.1 && a < 6.9) { o = mix(vec3(0.24, 0.34, 0.32), vec3(0.95), white * step(3.3, y)) * (0.92 + 0.08 * step(0.1, fract(y / 0.22))); }
+		if (o.x > -0.5) { col = o * dim_ * 1.15 + o * warm * (0.04 + 0.45 * g_night) * smoothstep(5.0, 1.0, abs(abs(w.x) - 4.0) + abs(y - 1.9)); T = tz; }
+	}
+	if (tz < T + 1.5 && a < 1.3 && y > 4.4 && y < 8.4) { float top = 7.9 - a * 0.9; if (y < top) { col = vec3(0.62, 0.29, 0.22) * dim_ * 1.1; float r = length(vec2(a, y - 7.0 + 0.6)); if (r < 0.62) { col = r > 0.53 ? vec3(0.85, 0.62, 0.25) * dim_ * 1.3 : vec3(0.95, 0.92, 0.85) * (dim_ * 1.2 + 0.35 * g_night); } } } // the little tower with the clock
+	tz = (-2.9 - ro.z) * inv.z; w = ro + d * tz; w.x -= mid; a = abs(w.x); y = w.y + 0.5;
+	if (tz < T && a < 12.5) { float u = abs(mod(a + 2.0, 4.0) - 2.0); vec3 g = vec3(0.13, 0.32, 0.28) * dim_ * 1.4; if (a < 12.2 && y > 0.0 && y < 2.95 && (u < (y < 0.4 ? 0.12 : 0.065) || y > 2.1 && length(vec2(u - 1.1, y - 2.1) / vec2(1.1, 0.85)) > 0.93 && length(vec2(u - 1.1, y - 2.1) / vec2(1.1, 0.85)) < 1.08 && u < 1.1)) { col = g; T = tz; } }
+	tz = (-2.0 - ro.z) * inv.z; w = ro + d * tz; w.x -= mid; a = abs(w.x); y = w.y + 0.5; // its edge, striped, with teeth of wood
+	if (tz > 0.0 && tz < T && a < 12.4 && y > 2.60 + 0.13 * step(0.5, fract(w.x / 0.26)) && y < 3.04) { col = mix(vec3(0.94, 0.90, 0.80), vec3(0.36, 0.52, 0.49), step(0.5, fract(w.x / 1.6))) * dim_ * 1.25; T = tz; }
+	if (d.y > 0.0) { float ty = (2.62 + 0.0 - ro.y) * inv.y; vec3 p = ro + d * ty; p.x -= mid; if (ty < T && abs(p.x) < 12.4 && p.z < -2.0 && p.z > -5.9) { col = mix(vec3(0.94, 0.90, 0.80), vec3(0.36, 0.52, 0.49), step(0.5, fract(p.x / 1.6))) * (dim_ * 0.75 + warm * 0.35 * g_night * smoothstep(3.0, 0.3, abs(mod(p.x + 4.0, 8.0) - 4.0))); T = ty; } }
+	for (int i = -1; i < 2; i++) { vec3 l = vec3(mid + 8.0 * float(i), 1.95, -3.7); float k = dot(normalize(l - ro), d); float m = length(l - ro); if (m < T + 1.0) { col += warm * (smoothstep(cos(0.16 / m), cos(0.11 / m), k) * 1.4 + exp(-(1.0 - k) * m * m * 1.6) * (0.05 + 0.40 * g_night)); } }
+	return col;
+}
 vec3 scene(vec3 ro, vec3 d, float soft_) {
 	float q0 = ring(along); vec3 inv = 1.0 / mix(d, vec3(1e-5), lessThan(abs(d), vec3(1e-5))); ro.x += along;
 	// ---- in the tunnel there is nothing but the tunnel, and the light at the end of it
 	float tw = min((3.0 * sign(d.z) - ro.z) * inv.z, d.y > 0.0 ? (3.5 - ro.y) * inv.y : (BED - ro.y) * inv.y); float du = dug(ro.x + d.x * tw);
 	if (du > 0.0 && dug(ro.x) > 0.0) {
-		vec3 p = ro + d * tw; float sm = smear * 0.5 * soft_; p.x += sm; vec3 c = floor(vec3(p.x / 0.85 + 0.5 * mod(floor(p.y / 0.42), 2.0), p.y / 0.42, p.z / 0.5)); float h = h2(c.xy + c.z * 17.0); float ends = smoothstep(18.0, 0.0, du) * 0.8;
-		float u = mod(p.x + 8.0, 16.0) - 8.0; float lamp = exp(-(u * u + pow(p.y - 2.3, 2.0) * 1.6) * 0.10); vec3 st = mix(vec3(0.16, 0.14, 0.17), vec3(0.26, 0.23, 0.24), h) * (1.0 - 0.35 * step(0.86, max(fract(p.x / 0.85 + 0.5 * mod(floor(p.y / 0.42), 2.0)), fract(p.y / 0.42))));
+		vec3 p = ro + d * tw; float sm = smear * 0.5 * soft_; p.x += sm; vec3 c = floor(vec3(p.x / 0.8 + 0.5 * mod(floor(p.y / 0.42), 2.0), p.y / 0.42, p.z / 0.5)); c.x = mod(c.x, 20.0); float h = h2(c.xy + c.z * 17.0); /* the same twenty bricks between one lamp and the next */ float ends = smoothstep(18.0, 0.0, du) * 0.8;
+		float u = mod(p.x + 8.0, 16.0) - 8.0; float lamp = exp(-(u * u + pow(p.y - 2.3, 2.0) * 1.6) * 0.10); vec3 st = mix(vec3(0.16, 0.14, 0.17), vec3(0.26, 0.23, 0.24), h) * (1.0 - 0.35 * step(0.86, max(fract(p.x / 0.8 + 0.5 * mod(floor(p.y / 0.42), 2.0)), fract(p.y / 0.42))));
 		vec3 o = st * (vec3(1.0, 0.56, 0.22) * lamp * 1.9 + vec3(1.0, 0.62, 0.30) * 0.34 * smoothstep(0.46, 0.25, abs(fract((p.x - along) / 2.1 + 0.5) - 0.5)) * smoothstep(-1.2, 0.4, p.y) + 0.035 + ends * (g_sky_low.rgb * 0.5 + g_ambient.rgb * 0.5)); // a lamp every sixteen metres, and the light of our own windows
 		if (abs(u) < 0.16 && abs(p.y - 2.3) < 0.20 && abs(p.z) > 2.9) { o = vec3(1.9, 1.25, 0.60); }
 		if (abs(u - 4.0) < 0.8 && p.y < 1.5 && abs(p.z) > 2.9) { o *= 0.25; }      // places to step aside
@@ -156,10 +178,10 @@ vec3 scene(vec3 ro, vec3 d, float soft_) {
 			if (q > TUN1 && p.z < 0.0 && h < WET + 1.6) { alb = mix(vec3(0.70, 0.60, 0.47), vec3(0.50, 0.43, 0.36), smoothstep(WET + 0.9, WET, h)) * (0.94 + 0.10 * r); } // sand, where the waves have been
 			if (a < 2.6 && h < BED + 0.6) { alb = mix(vec3(0.44, 0.41, 0.42), alb, 0.45) * (0.9 + 0.2 * r * sm); if (abs(fract(p.x / 0.72) - 0.5) < 0.18 && a < 1.25) { alb = mix(vec3(0.27, 0.19, 0.15), alb, smoothstep(0.0, 0.5, smear)); } if (abs(a - 0.62) < 0.05) { alb = vec3(0.62, 0.66, 0.74); } } // gravel, sleepers and rails: all you see of them is from the end of the train
 			if (abs(q - 510.0 - 9.0 * sin(p.z * 0.021)) < 9.0 + 3.0 * nz(p.xz * 0.02) && a > 3.0 && q > GAP0 && q < GAP1) { float ice = step(0.60, nz(p.xz * 0.02)); alb = mix(vec3(0.05, 0.13, 0.20), vec3(0.62, 0.76, 0.86), ice); alb += g_sky_low.rgb * 0.16 * (1.0 - ice); n = vec3(0.0, 1.0, 0.0); } // the river
-			bool deck = abs(plat(p.x)) < 9.5 && (q < 30.0 || q > SEA - 30.0) && p.z < -2.0 && p.z > -6.2; if (deck) { alb = mix(vec3(0.50, 0.35, 0.23), vec3(0.60, 0.43, 0.29), h1(floor(p.x / 0.3))) * (0.9 + 0.1 * step(0.08, fract(p.x / 0.3))); alb = mix(alb, vec3(0.92), white * step(0.45, nz(p.xz * 0.09)) * step(p.z, -4.3)); sh *= step(5.6, abs(plat(p.x))); if (p.z > -2.35) { alb = vec3(0.90, 0.80, 0.52); } n = vec3(0.0, 1.0, 0.0); }
+			float pl = plat(p.x); bool town_ = q > 600.0; bool deck = (town_ ? pl > -26.2 && pl < 15.7 : abs(pl) < 9.5) && (q < 30.0 || q > SEA - 40.0) && p.z < -2.0 && p.z > -6.2; if (deck && town_) { vec2 g = vec2(p.x + 0.5 * mod(floor(p.z), 2.0), p.z); float e = step(0.05, min(fract(g.x), fract(g.y))); alb = mix(vec3(0.52, 0.49, 0.48), vec3(0.66, 0.62, 0.59), h2(floor(g))) * (0.86 + 0.14 * e); sh *= step(12.3, abs(pl + 4.25)); if (p.z > -2.35) { alb = vec3(0.90, 0.86, 0.74); } n = vec3(0.0, 1.0, 0.0); } else if (deck) { alb = mix(vec3(0.50, 0.35, 0.23), vec3(0.60, 0.43, 0.29), h1(floor(p.x / 0.3))) * (0.9 + 0.1 * step(0.08, fract(p.x / 0.3))); alb = mix(alb, vec3(0.92), white * step(0.45, nz(p.xz * 0.09)) * step(p.z, -4.3)); sh *= step(5.6, abs(plat(p.x))); if (p.z > -2.35) { alb = vec3(0.90, 0.80, 0.52); } n = vec3(0.0, 1.0, 0.0); }
 			col = lit(alb, n, p, sh);
 			if (dug(p.x) > -3.0 && a > 0.0 && p.y > BED + 0.3 && a < 4.0) { float y = p.y - BED; float in_ = max(a / 2.9, (y - 2.0) > 0.0 ? length(vec2(a / 2.9, (y - 2.0) / 2.6)) : 0.0); if (in_ < 1.0) { col = vec3(0.015, 0.013, 0.02) + vec3(0.9, 0.5, 0.2) * 0.05; } else if (in_ < 1.28) { col = lit(mix(vec3(0.52, 0.48, 0.50), vec3(0.64, 0.60, 0.60), r), n, p, sh); } } // the mouth of the tunnel
-			if (g_night > 0.05 && (q < 40.0 || q > SEA - 40.0)) { float u = abs(plat(p.x)) - 8.7; vec3 l = vec3(u, p.y - 2.2, p.z + 5.7); float m = dot(l, l); col += alb * vec3(1.0, 0.62, 0.28) * 1.6 / (1.0 + m * 0.35) * smoothstep(0.1, 0.6, g_night) * step(m, 190.0); }
+			if (g_night > 0.05 && q < 40.0) { float u = abs(plat(p.x)) - 8.7; vec3 l = vec3(u, p.y - 2.2, p.z + 5.7); float m = dot(l, l); col += alb * vec3(1.0, 0.62, 0.28) * 1.6 / (1.0 + m * 0.35) * smoothstep(0.1, 0.6, g_night) * step(m, 190.0); }
 			col = mix(col, haze, 1.0 - exp(-hit / 380.0));
 		}
 	}
@@ -226,10 +248,11 @@ vec3 scene(vec3 ro, vec3 d, float soft_) {
 		}
 	}
 	// ---- the platform as it stands there (station.gd): the wall with its windows, posts, the roof, two lamps, and whoever waves
+	if (d.z < 0.0 && q0 > SEA - 90.0) { col = harbour(ro, d, inv, floor(along / SEA + 0.5) * SEA + 6.25 - 4.25, col, T); }
 	if (d.z < 0.0 && (q0 < 90.0 || q0 > SEA - 90.0)) {
-		float mid = floor(along / SEA + 0.5) * SEA + 6.25; vec3 dim_ = g_ambient.rgb * 0.5 + g_sky_low.rgb * 0.30;
+		bool wood_ = q0 < 90.0; float mid = floor(along / SEA + 0.5) * SEA + 6.25; vec3 dim_ = g_ambient.rgb * 0.5 + g_sky_low.rgb * 0.30;
 		float tz = (-6.15 - ro.z) * inv.z; vec3 w = ro + d * tz; w.x -= mid; float a = abs(w.x);
-		if (tz < T + 2.0 && a < 5.4 && w.y > -0.5 && w.y < 1.95) {
+		if (wood_ && tz < T + 2.0 && a < 5.4 && w.y > -0.5 && w.y < 1.95) {
 			float u = abs(a - 3.4); bool hole = u < 0.84 && w.y > 0.50 && w.y < 1.52; vec3 o = mix(vec3(0.20, 0.38, 0.35), vec3(0.26, 0.46, 0.42), h1(floor(w.x / 0.49))) * (0.92 + 0.08 * step(0.06, fract(w.x / 0.49)));
 			if (u < 0.95 && w.y > 0.40 && w.y < 1.62) { o = vec3(0.90, 0.84, 0.72); } if (hole && u > 0.05 && abs(w.y - 1.0) > 0.03) { o = vec3(-1.0); }
 			if (abs(w.x + 2.3) < 0.75 && w.y > 0.33 && w.y < 1.56) { o = abs(w.x + 2.3) < 0.66 && w.y > 0.42 && w.y < 1.48 ? vec3(0.95, 0.92, 0.84) * (fract(w.y / 0.12) < 0.35 && abs(w.x + 2.3) < 0.55 && w.y < 1.25 ? 0.5 : 1.0) : vec3(0.28, 0.20, 0.15); }
@@ -242,13 +265,13 @@ vec3 scene(vec3 ro, vec3 d, float soft_) {
 			if (f.w > 0.5 && u.y > 0.54 && u.y < 1.18 && abs(u.x - 0.24 - (u.y - 0.54) * (0.45 + wv)) < 0.06) { o = u.y > 1.06 ? vec3(0.75) : coat * 0.9; }
 			if (o.x > -0.5) { col = o * (g_ambient.rgb * 0.5 + g_sky_low.rgb * 0.34) + o * vec3(1.0, 0.6, 0.3) * (0.10 + 0.40 * g_night); T = tf; }
 		}
-		tz = (-3.2 - ro.z) * inv.z; w = ro + d * tz; w.x -= mid; a = abs(w.x); if (tz < T + 1.0) {
+		tz = (-3.2 - ro.z) * inv.z; w = ro + d * tz; w.x -= mid; a = abs(w.x); if (wood_ && tz < T + 1.0) {
 			vec3 wood = vec3(0.34, 0.22, 0.14) * dim_; float u = abs(mod(a + 2.1, 4.2) - 2.1);
 			if (a < 5.5 && w.y > 2.02 && w.y < 2.24) { col = wood; } if (a < 5.8 && w.y >= 2.24 && w.y < 2.58 + 0.04 * sin(w.x * 1.7)) { col = mix(vec3(0.42, 0.14, 0.13), vec3(0.95), white) * dim_ * 1.15; }
 			if (a < 4.4 && w.y > -0.5 && w.y < 2.1 && (u < 0.085 || w.y > 1.45 && abs(u - (w.y - 1.45) * 0.95) < 0.07)) { col = wood; }
 			if (abs(w.x + 4.9) < 0.07 && w.y > -0.5 && w.y < 1.45) { col = vec3(0.45, 0.08, 0.07) * dim_ * 1.5; } if (length((w.xy - vec2(-4.55, 1.05)) * vec2(1.0, 0.75)) < 0.14) { col = vec3(0.95, 0.66, 0.22) * dim_ * 1.6; } // the bell on its post
 		}
-		tz = (-5.7 - ro.z) * inv.z; w = ro + d * tz; float lu = abs(w.x - mid) - 8.7; if (tz < T + 2.0) {
+		tz = (-5.7 - ro.z) * inv.z; w = ro + d * tz; float lu = abs(w.x - mid) - 8.7; if (wood_ && tz < T + 2.0) {
 			if (abs(lu) < 0.05 && w.y > -0.5 && w.y < 2.0) { col = vec3(0.06, 0.07, 0.11) * dim_ * 2.0; } if (abs(lu) < 0.16 && w.y >= 2.0 && w.y < 2.36) { col = vec3(1.5, 1.05, 0.55) * mix(0.75, 1.0, g_night); } else if (abs(lu) < 0.25 && w.y >= 2.36 && w.y < 2.62) { col = mix(vec3(0.05, 0.06, 0.09), vec3(0.95), white) * dim_; } col += vec3(1.0, 0.60, 0.26) * exp(-(lu * lu + pow(w.y - 2.18, 2.0)) * 1.1) * (0.06 + 0.50 * g_night);
 		}
 	}

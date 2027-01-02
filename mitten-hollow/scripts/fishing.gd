@@ -10,7 +10,8 @@ extends Node3D
 ##   seats         [{"at": where you stand or sit, "yaw": where you look, "sit": true}, ...]: one for each who can fish there at the same time
 ##   down          true: a hole in the ice in front of each seat ("hole" in the seat: where). Without it you throw: the longer, the further out (near, far)
 ##   bands         three words for how deep or how far. Leave it out, and it gets those that fit
-##   rod           how long the rod is (1.0), and on: a Node3D all of this is measured from, if it moves, like a boat
+##   wide          how far a real throw may go until there is something in the way (3.5 times far), and rocks: true where a lead gets stuck
+##   rod           how long the rod is on Calm (1.0), and on: a Node3D all of this is measured from, if it moves, like a boat
 ##   shut          true: not now
 ## Nobody walks there by themselves: whoever stands near a free seat is asked. What is drawn there (a pier) belongs to whoever adds the place.
 
@@ -90,8 +91,8 @@ func is_calm(p: Player) -> bool: return calm.get(str(p.peg), false)
 func take(p: Player, s: Dictionary, i: int) -> void:
 	if at(p) or taken(s, i): return
 	p.pack_t = -1.0; p.charge = -1.0; p.crouch = false; p.mug = 0.0; if G.friends.talker == p: G.friends.stop()
-	p.yaw = seat_yaw(s, i); var a := Angler.new(p, s, i, not is_calm(p), sets.get(str(p.peg), "all")); of[p] = a; _put(a); if a.sitting(): p.sit_at(seat(s, i), G.fwd(p.yaw))
-	p._sqv -= 2.0; p.reset_physics_interpolation(); p._was_at = p.position; p.look_in(p.yaw + view.BESIDE, -0.50, 1.1, 4.5); view.build(a); G.sfx.play("cushion", p.position, -7.0)
+	p.yaw = seat_yaw(s, i); var a := Angler.new(p, s, i, not is_calm(p), sets.get(_line_of(p, s), "")); of[p] = a; _put(a); if a.sitting(): p.sit_at(seat(s, i), G.fwd(p.yaw))
+	p._sqv -= 2.0; p.reset_physics_interpolation(); p._was_at = p.position; p.look_in(p.yaw + (view.BESIDE if s.down else 0.12), -0.50 if s.down else -0.25, 1.1, 4.5); view.build(a); G.sfx.play("cushion", p.position, -7.0)
 	if not told: told = true; G.ui.toast("The hooks here have no barb. That is kinder, and it means: keep the line tight.", 6.0)
 	if not a.real: rumour_to(a)
 func _put(a: Angler) -> void: a.p.position = seat(a.spot, a.i) + Vector3.UP * (0.02 if a.sitting() else 0.0); a.p.vel = Vector3.ZERO; a.p.yaw = seat_yaw(a.spot, a.i)      # a boat carries you along
@@ -125,27 +126,34 @@ func offer(p: Player) -> Array:
 	if not at(p): var n := near(p); return [] if n.is_empty() or p.mode != "free" else ["interact", "Sit down and fish" if n[0].seats[n[1]].get("sit", false) else "Fish here", take.bind(p, n[0], n[1])]
 	var a: Angler = of[p]; var none := Callable()
 	match a.act:
-		"ready": return ["pack" if a.real else "throw", "Hold: let it down" if a.spot.down else "Hold to cast", none, "roll", "Tackle and fish book", read.bind(p)]
+		"ready": return ["pack" if a.real and a.spot.down else "throw", "Hold: let it down" if a.spot.down else ("Hold, and let go as the rod comes over" if a.real else "Hold to cast"), none, "roll", "Tackle and fish book", read.bind(p)]
 		"drill": return ["throw", "Drill, or turn the stick round and round", none] if a.cut < 0.02 else ["throw", "%d cm. The ice is %d" % [roundi(a.cut * 100.0), roundi(Angler.ICE * 100.0)], none]
 		"skim": return ["throw", "Scoop out the slush", none]
 		"tie": return ["throw", "Hold: wet the knot, and pull it tight", none]
+		"swing": return ["throw", "...", none] if a.t < Angler.BACK else ["throw", "Let go!", none]
+		"down" when not a.spot.down:
+			if a.s.flying: return []
+			if a.s.snag: return ["interact", "It's stuck. Jerk it loose", none]
+			return ["throw", {"lure": "Wind, and stop now and then", "float": "Wind in", "lead": "Take up the slack"}[a.s.bait.rig], none, "interact", "Strike", none]
 		"down":
 			if a.s.open or a.s.at.y > -0.4 and not a.bare: return ["pack", "Hold: let it sink", none]
 			return ["throw", "Up a little", none, "interact", "Strike", none] if a.s.ground else ["interact", "Strike", none, "throw", "Wind in", none]
 		"fight":
-			if a._low > 0.05: return ["interact", "Wet hands, and lift it out", none]
+			if a._low > 0.05: return ["interact", "Wet hands, and lift it out" if a.spot.down else "The net, head first", none]
 			return ["run", "Drag: looser", none, "wall", "tighter", none] if a.strain > 0.62 or a.helped > 0.0 else ["throw", "Wind", none, "pack", "Let line go", none]
 		"aim": return ["throw", "Let go: %s" % a.spot.bands[a.band], none]
 		"wait": return ["throw", "Jiggle the line", none, "roll", "Try another depth" if a.spot.down else "Cast again", back.bind(p)] if a.t < a.due - 2.6 else ["throw", "Wait...", none]
 		"bite": return ["throw", "Now!", none]
 		"reel": return ["throw", "Hold to reel in", none] + (["left" if a.pull * cos(wrapf(p.cam_yaw - p.yaw, -PI, PI)) > 0.0 else "right", "Lean the other way", none] if a.t > 1.0 and absf(a.pull) > 0.35 and a.lean < 0.2 else [])
 		"leap": return ["throw", "Let go!" if not a.slack else "Beautiful!", none]
-		"hold": return [] if a.t < 0.5 else ["throw", "Let it swim", none] + (["interact", "Keep it for dinner", none] if a.may_keep() == "" else (["photo", "Take a picture", none] if not G.snap.cams.is_empty() else []))
+		"hold": return [] if a.t < 0.5 else ["interact", "Take the hook out", none] if not a.free_ else ["throw", "Let it swim", none] + (["interact", "Keep it for dinner", none] if a.may_keep() == "" else (["photo", "Take a picture", none] if not G.snap.cams.is_empty() else []))
 	return []
 func read(p: Player) -> void: G.main.hold(p, FishPage.tackle.bind(G.main.resume))
 func back(p: Player) -> void: var a: Angler = of[p]; if a.act == "wait": a.go("ready"); G.sfx.play("clink", p.position, -14.0, 1.5)
 ## Somebody chose another way, or something else for the end of the line.
-func again(p: Player) -> void: if at(p): var a: Angler = of[p]; a.real = not is_calm(p) and a.spot.down; a.set_ = sets.get(str(p.peg), "all"); a._rig(); a.go("ready"); a.was = true
+func again(p: Player) -> void: if at(p): var a: Angler = of[p]; view.drop(a); a.real = not is_calm(p); a.set_ = Tackle.set_for(sets.get(_line_of(p, a.spot), ""), not a.spot.down); a._rig(); a.go("ready"); a.was = true; view.build(a)
+## What is on your line: one choice for the ice, one for open water.
+static func _line_of(p: Player, s: Dictionary) -> String: return str(p.peg) + ("" if s.down else " open")
 func step(dt: float) -> void:
 	_stir = maxf(0.0, _stir - dt * 0.12)
 	for p: Variant in of.keys():
@@ -159,8 +167,8 @@ func _hour() -> String: return Fish.hour(G.world.tod)
 func _sky() -> String: return G.days.sky_of(G.days.n)
 func _about(s: Dictionary, deep: int) -> Array: return Fish.about(s.live, _hour(), _sky(), deep, frozen)
 ## Who takes it? Somebody you have not met goes first, at the latest after one other. So it is never luck alone. With a bait, only those who like it.
-func pick(s: Dictionary, band: int, p: Player, food := "") -> String:
-	var l := _about(s, band); if food != "": l = l.filter(func(k: String) -> bool: return float(Tackle.FISH[k].likes.get(food, 0.0)) > 0.15)
+func pick(s: Dictionary, band: int, p: Player, food := "", hook := 0.0) -> String:
+	var l := _about(s, band); if food != "": l = l.filter(func(k: String) -> bool: return float(Tackle.FISH[k].likes.get(food, 0.0)) > 0.15 and float(Fish.KINDS[k].cm[1]) > hook * Tackle.MOUTHFUL * 1.3)
 	if l.is_empty(): if food != "": return ""
 	if l.is_empty(): l = _about(s, 2)
 	if l.is_empty(): l = Fish.living(s.live[0]).filter(func(k: String) -> bool: return not Fish.KINDS[k].has("watch"))
@@ -209,7 +217,7 @@ func met(a: Angler) -> void:
 	view.card(a); G.main.save_game()
 ## Gone with the crumb. How large it was is only a guess, and an honest one: from how hard it pulled, give or take.
 func got_away(a: Angler, f: LineSim.Fighter, how: String) -> void:
-	if a.fight < 1.5 or f.kg < 0.05: return
+	if a.fight < 0.5 or f.kg < 0.05: return
 	gone.append({"cm": snappedf(f.cm * randf_range(0.85, 1.25), 1.0), "by": a.p.kname, "day": G.days.n, "how": how, "secs": roundi(a.fight)}); gone.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return x.cm > y.cm); gone.resize(mini(gone.size(), 5)); G.main.save_game()
 ## "" if it may come home for dinner. Otherwise why not.
 func may_keep(k: String, cm: float) -> String:
@@ -225,12 +233,14 @@ func may_keep(k: String, cm: float) -> String:
 const LESSONS := {"drill": "Thirty centimetres of ice. Turn it slowly. It bites by itself.", "skim": "Now the slush. Nothing sinks through porridge.", "sink": "Let it all the way down. You'll see when it lies on the bottom. The tip goes quiet.", "stop": "There's plenty of water under us. Four metres, about.", "bottom": "There. Now up again a hand or two. It's warmest down there, so that's where most of them are.",
 	"jig": "Lift it a little, let it drop. And then wait. They nearly always take it while it waits.", "nibble": "Somebody is tasting. Don't move.", "strike": "Now! Up with the tip!", "early": "Too soon. It only had a taste. Hold still, and it may come back.", "late": "It has spat it out again. Next time a little sooner.", "eaten": "I think your hook is bare. Bring it up and put something new on.", "nobody": "Nobody here for that, I think. Another depth. Or another crumb.",
 	"weak": "It isn't hooked very well. Keep the line tight, all the way.", "runs": "Let it run. The reel gives line by itself. That's what the drag is for.", "slack": "Wind! On a loose line the hook falls out.", "pump": "Too heavy to wind? Lift the rod. Then wind while you let it down again.", "edge": "The line rubs on the ice. Rod down, tip into the water.", "tight": "That's nearly all the line can hold. Loosen the drag a click.",
-	"land": "There's its nose. Wet your hands first, or you rub its skin off.", "wet": "Ten seconds up here are fine for it. Much longer is not.", "home": "Just hold it in the water. It goes when it's ready.", "keep": "Quick and kind, and straight onto ice. And only as many as we'll eat.", "broke": "That was the line. It happens to everybody. Wet the new knot before you pull it tight.", "off": "Gone. Now it has something to tell the others.", "tie": ""}
-const TWICE := ["early", "late", "slack", "eaten", "nobody"]
+	"land": "There's its nose. Wet your hands first, or you rub its skin off.", "wet": "No barb, so the hook slips out. Ten seconds up here are fine for it. Much longer is not.", "home": "Just hold it in the water. It goes when it's ready.", "keep": "Quick and kind, and straight onto ice. And only as many as we'll eat.", "broke": "That was the line. It happens to everybody. Wet the new knot before you pull it tight.", "off": "Gone. Now it has something to tell the others.", "tie": "",
+	"throw": "Look where it should go. The rod goes back, comes over, and you let go as it passes your ear.", "cast_early": "That went up like a lark. Let go a little later.", "cast_late": "Slap. Let go a little sooner.", "count": "It sinks about half a metre a second. Count, and you know how deep it is.", "move": "Now wind, not too fast, and stop now and then. They take it when it stops.", "float": "Watch the float. A nod is only a nod. When it goes and stays gone, strike.", "lead": "Take up the slack until the tip bends a little. Then watch the tip.",
+	"snag": "You've hooked a stone. Jerk it loose, this way and that.", "leap": "It jumps! Rod down, and tight again as soon as it lands.", "side": "Lay the rod to the side. A fish goes where its head is pulled.", "net": "Bring it over the net, head first. Never run after it with the net."}
+const TWICE := ["early", "late", "slack", "eaten", "nobody", "cast_early", "cast_late"]
 func teach(a: Angler, id: String, again_ := false) -> void:
 	if not a.real and not id in ["drill", "skim", "keep"]: return
 	var k := str(a.p.peg); if not learned.has(k): learned[k] = {}
-	var n := int(learned[k].get(id, 0)); if LESSONS[id] == "" or n >= (3 if again_ else (2 if id in TWICE else 1)) or _hint.get(k, -9.0) > a.took - (1.2 if id in ["strike", "slack", "runs"] else 2.6) and _hint.get(k, -9.0) <= a.took: return
+	var n := int(learned[k].get(id, 0)); if LESSONS[id] == "" or n >= (3 if again_ else (2 if id in TWICE else 1)) or _hint.get(k, -9.0) > a.took - (1.2 if id in ["strike", "slack", "runs", "leap"] else 2.6) and _hint.get(k, -9.0) <= a.took: return
 	learned[k][id] = n + 1; _hint[k] = a.took; var o := G.friends.npc("Otis"); if o.position.distance_to(a.p.position) < 7.0 and _mentor(o): o.say(LESSONS[id], Friends.stay(LESSONS[id])); o.look_at_p = a.p.position + Vector3.UP
 	else: G.ui.toast(LESSONS[id], 3.0, id in ["strike", "slack", "runs", "nibble", "edge"])
 func _mentor(o: Npc) -> bool: return o.mode == "free" and not o.in_fight and G.friends.who != o and o.stun <= 0.0 and o.rascal <= 0.0
@@ -238,7 +248,7 @@ func _mentor(o: Npc) -> bool: return o.mode == "free" and not o.in_fight and G.f
 func _otis(_dt: float) -> void:
 	if of.is_empty() or G.fight.state != "off" or G.friends.eve.on(): return
 	var o := G.friends.npc("Otis"); if not _mentor(o) or G.friends.wants("Otis") != "" or G.friends.wants("Juniper") == "ask": return
-	var pupil := of.values().any(func(a: Angler) -> bool: return a.real and a.spot.down and (learned.get(str(a.p.peg), {}) as Dictionary).size() < 12); if pupil: o.act = "post"; o.seat = -1; o.goal = round_(45.0, 1.95); o.act_t = maxf(o.act_t, 6.0)
+	var pupil := of.values().any(func(a: Angler) -> bool: return a.real and a.spot.down and (learned.get(str(a.p.peg), {}) as Dictionary).size() < 12); if pupil: o.act = "post"; o.seat = -1; o.goal = round_(24.0, 2.35); o.act_t = maxf(o.act_t, 6.0)
 
 # ---------------------------------------------------------------- pictures of it
 ## Everybody with a fish in the air or in their mittens, for Snap.everybody. Whoever takes their own picture is in it, too.

@@ -18,7 +18,7 @@ static func build(w: World, at: Vector3) -> void:
 	var xf := Transform3D(Basis(), at)
 	for q: Array in [["home_shell", shell(), 0.0625], ["home_loft", loft(), 0.0625], ["home_hearth", hearth(), 0.0625], ["home_sofa", sofa(), 0.0625], ["home_tree", tree(), 0.0625], ["home_kitchen", kitchen(), 0.0625], ["home_table", table(), 0.0625], ["home_beds", beds(), 0.0625], ["home_hall", hall(), 0.0625]]: (q[1] as MK).tight = true; w.part(q[0], q[1], xf, q[2])
 	for q: MeshInstance3D in [w.part("home_panes", panes(), xf, 0.0625), w.part("home_screen", _b(MK.new().of(MK.GLASS), -3.36, -3.30, 0.66, 2.36, -3.95, -1.05, SCREEN, 0.0, SCREEN_GLOW), xf, 0.0625)]: q.visible = false; q.set_meta("ghost", true)      # these are for the light grid only; house.gd draws the real ones
-	w.part("home_small", small(), xf, 0.03125, false)
+	w.part("home_small2", small(), xf, 0.03125, false)
 
 # ---------------------------------------------------------------- floor, walls, roof
 static func _log(m: MK, a: Vector3, b: Vector3, c: Color, r := 0.19) -> void: if a.distance_to(b) > 0.1: m.cyl(a, b, r, r, c, 9)
@@ -195,8 +195,9 @@ static func small() -> MK:
 	for i in 4: m.lathe([Vector2(0.01, 0.0), Vector2(0.13, 0.02), Vector2(0.14, 0.035), Vector2(0.01, 0.02)], Transform3D(Basis(), Vector3(6.78, 2.0 + i * 0.03, -1.75)), CREAM if i % 2 else Color("8fb4c4"), 16)
 	for i in 3: m.lathe([Vector2(0.07, 0.0), Vector2(0.085, 0.04), Vector2(0.085, 0.20), Vector2(0.06, 0.24), Vector2(0.065, 0.28), Vector2(0.01, 0.29)], Transform3D(Basis(), Vector3(3.22 + i * 0.22, 1.60, -5.32)), [CREAM, ROSE.lerp(CREAM, 0.4), SAGE.lightened(0.2)][i], 14)
 	for i in 4: mug.call(Vector3(3.18 + i * 0.18, 2.05, -5.32), [TEAL, CREAM, ROSE, MUSTARD][i]); m.lathe([Vector2(0.06, 0.0), Vector2(0.10, 0.07), Vector2(0.09, 0.07), Vector2(0.05, 0.02)], Transform3D(Basis(), Vector3(6.0 + i * 0.26, 1.60, -5.32)), [MUSTARD, CREAM, TEAL, ROSE][i], 14)
-	m.of(MK.IRON).lathe([Vector2(0.10, 1.01), Vector2(0.15, 1.05), Vector2(0.15, 1.13), Vector2(0.07, 1.22), Vector2(0.01, 1.24)], Transform3D(Basis(), Vector3(6.55, 0, -3.38)), Color("3f7f86"), 16).tube([Vector3(6.44, 1.10, -3.38), Vector3(6.34, 1.16, -3.38), Vector3(6.30, 1.22, -3.38)], 0.022, Color("3f7f86"), 6).tube([Vector3(6.46, 1.20, -3.38), Vector3(6.50, 1.34, -3.38), Vector3(6.60, 1.34, -3.38), Vector3(6.64, 1.20, -3.38)], 0.013, IRON, 5)      # the kettle
-	m.of(MK.PLAIN); _b(m, 6.35, 6.75, 0.95, 0.98, -1.95, -1.45, OAK.lightened(0.1), 0.01); m.ball(Vector3(6.55, 1.04, -1.72), Vector3(0.11, 0.08, 0.19), Color("c98a4a"), 12) # a loaf
+	var kt := Vector3(6.66, -0.06, -5.10)      # the kettle stands beside the stove now: both plates are for cooking
+	m.of(MK.IRON).lathe([Vector2(0.10, 1.01), Vector2(0.15, 1.05), Vector2(0.15, 1.13), Vector2(0.07, 1.22), Vector2(0.01, 1.24)], Transform3D(Basis(), kt), Color("3f7f86"), 16).tube([kt + Vector3(-0.11, 1.10, 0), kt + Vector3(-0.21, 1.16, 0), kt + Vector3(-0.25, 1.22, 0)], 0.022, Color("3f7f86"), 6).tube([kt + Vector3(-0.09, 1.20, 0), kt + Vector3(-0.05, 1.34, 0), kt + Vector3(0.05, 1.34, 0), kt + Vector3(0.09, 1.20, 0)], 0.013, IRON, 5)
+	m.of(MK.PLAIN); _b(m, 5.96, 6.34, 0.95, 0.98, -5.44, -5.02, OAK.lightened(0.1), 0.01); m.ball(Vector3(6.15, 1.04, -5.22), Vector3(0.11, 0.08, 0.17), Color("c98a4a"), 12) # a loaf
 	m.of(MK.GLASS).lathe([Vector2(0.10, 0.95), Vector2(0.11, 1.18), Vector2(0.08, 1.22)], Transform3D(Basis(), Vector3(3.45, 0, -5.12)), Color("d9ecef"), 14).of(MK.PLAIN); for i in 7: m.ball(Vector3(3.45 + 0.05 * cos(i * 2.4), 0.98 + 0.03 * i, -5.12 + 0.05 * sin(i * 2.4)), Vector3(0.05, 0.015, 0.05), Color("b9793f"), 9)
 	m.lathe([Vector2(0.01, 0.0), Vector2(0.15, 0.015), Vector2(0.17, 0.035), Vector2(0.01, 0.02)], Transform3D(Basis(), Vector3(-0.95, 0.44, -2.25)), CREAM, 18); for i in 6: m.ball(Vector3(-0.95 + 0.08 * cos(i * 1.05), 0.475 + 0.02 * (i % 2), -2.25 + 0.08 * sin(i * 1.05)), Vector3(0.045, 0.015, 0.045), Color("b9793f"), 9)
 	m.of(MK.GLAZE); mug.call(Vector3(-0.72, 0.44, -2.78), ROSE); mug.call(Vector3(-1.10, 0.44, -2.95), CREAM)

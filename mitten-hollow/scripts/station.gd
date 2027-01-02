@@ -6,7 +6,7 @@ extends Node3D
 
 const AT := Vector3(-5.0, 0.25, 51.5)
 ## Has the ground been levelled, and the light grid baked with all this in it? See level() and "ground" in docs of the line. Until then everything stands on the snow as it is.
-const DUG := false
+const DUG := true
 const LEVEL := -0.05                                      # the snow round the platform, once it is level
 const LONG := 9.5; const EDGE := -2.0; const DEEP := -6.2; const HIGH := 0.75      # half its length; where it begins and ends, from the rails; how high it is
 const STAIRS := [[-8.0, -5.4], [5.4, 8.0]]; const FOOT := -8.4; const SNOW_AT := -0.30      # from x to x; where the lowest step lies, and how low
@@ -19,7 +19,17 @@ const OAK := Color("7d5436"); const OAK2 := Color("936645"); const DARK := Color
 const ABC := {"A": [14, 17, 31, 17, 17], "B": [30, 17, 30, 17, 30], "C": [15, 16, 16, 16, 15], "D": [30, 17, 17, 17, 30], "E": [31, 16, 30, 16, 31], "F": [31, 16, 30, 16, 16], "G": [15, 16, 19, 17, 15], "H": [17, 17, 31, 17, 17], "I": [14, 4, 4, 4, 14], "J": [7, 2, 2, 18, 12], "K": [17, 18, 28, 18, 17], "L": [16, 16, 16, 16, 31], "M": [17, 27, 21, 17, 17],
 	"N": [17, 25, 21, 19, 17], "O": [14, 17, 17, 17, 14], "P": [30, 17, 30, 16, 16], "Q": [14, 17, 21, 18, 13], "R": [30, 17, 30, 18, 17], "S": [15, 16, 14, 1, 30], "T": [31, 4, 4, 4, 4], "U": [17, 17, 17, 17, 14], "V": [17, 17, 17, 10, 4], "W": [17, 17, 21, 27, 17], "X": [17, 10, 4, 10, 17], "Y": [17, 10, 4, 4, 4], "Z": [31, 2, 4, 8, 31]}
 
-var title := ""; var bell: Node3D; var _hands: Array = []; var _tick := 0.0; var swing := 0.0; var _t := 0.0; var lamps: Array = []
+var title := ""; var how := {}; var bell: Node3D; var _hands: Array = []; var _tick := 0.0; var swing := 0.0; var _t := 0.0; var lamps: Array = []
+
+## Where things are at this one, in its own metres. Another place may have built a station of its own; then `how` says {"bare": true}, nothing is drawn or solid
+## here but a bell and the timetable, and both hang on what stands there anyway. {"end": true}: the rails end, and there is only one mouth.
+var bell_at := BELL; var board_at := BOARD; var seats: Array = SEAT.duplicate(); var west := WEST - 4.5; var east := EAST + 4.5; var ground := Rect2(-14.0, -9.5, 28.0, 12.5)
+func bare() -> bool: return how.get("bare", false)
+## The harbour town's, from its own numbers (harbour.gd): the bell on one post of the canopy, the timetable on another, its three benches, and the one tunnel.
+func _in_town() -> void:
+	var o := position; var up_ := Harbour.STATION - o.y; var r := Harbour.PLATFORM; var on := func(x: float, z: float) -> Vector3: return Vector3(x - o.x, up_, z - o.z)
+	bell_at = on.call(-4.0, 51.6); board_at = on.call(8.0, 51.6); west = Harbour.TRACK[0].x - 0.3 - o.x; east = Harbour.TRACK[1].x - o.x; ground = Rect2(r.position.x - o.x, r.position.y - o.z, r.size.x, r.size.y + 0.2); seats = []
+	for q: Array in Harbour.THINGS: if q[0] == "bench" and r.has_point(Vector2(q[2].x, q[2].z)): for s: float in [-0.45, 0.45]: seats.append(on.call(q[2].x + s, q[2].z + 0.05) + Vector3(0, 0.02, 0))
 
 # ---------------------------------------------------------------- where you walk. Everything `here` is measured from the middle of the station
 ## How high the floor is, or -99 where there is only snow.
@@ -67,26 +77,33 @@ static func fell(w: World) -> void:
 			w.circles = w.circles.filter(func(o: Dictionary) -> bool: return not (o.ref is Dictionary and is_same(o.ref, t))); w.standing = w.standing.filter(func(s: Array) -> bool: return s[0] != t.node)
 
 # ---------------------------------------------------------------- put together
-static func make(name_: String) -> Station: var s := Station.new(); s.title = name_; return s
+static func make(name_: String, how_ := {}) -> Station: var s := Station.new(); s.title = name_; s.how = how_; return s
 ## The pieces: what it is called, how it is made, where it goes, how large the cubes are, whether rays should see it.
 func parts() -> Array:
 	var o := [["rail_deck", deck, Transform3D(), 0.0625, true], ["rail_shed", shed, Transform3D(), 0.0625, true], ["rail_bits", bits, Transform3D(), 0.05, false], ["rail_bed", bed, Transform3D(), 0.125, true], ["rail_iron", iron, Transform3D(), 0.0625, false]]
 	o.append(["rail_mouth", mouth, Transform3D(Basis(), Vector3(WEST, 0, 0)), 0.0625, true]); o.append(["rail_mouth", mouth, Transform3D(Basis(Vector3.UP, PI), Vector3(EAST, 0, 0)), 0.0625, true])
 	o.append(["rail_name_" + title, board.bind(title), Transform3D(Basis(Vector3.UP, PI), Vector3(0, HIGH + 1.92, DEEP - 0.08)), 0.045, false]); o.append(["rail_name_" + title, board.bind(title), Transform3D(Basis(), Vector3(-7.0, HIGH + 1.5, -6.0)), 0.045, false]); return o
 func _ready() -> void:
-	process_mode = Node.PROCESS_MODE_PAUSABLE; var w := G.world; var mine := position.is_equal_approx(AT); var seen := {}
+	process_mode = Node.PROCESS_MODE_PAUSABLE; if bare(): _in_town(); _bell(); add_child(Line.soon(_notice)); get_child(-1).position = board_at; return
+	if how.get("end", false): east = 1e6
+	var w := G.world; var mine := position.is_equal_approx(AT); var seen := {}
 	for q: Array in parts():
 		if not mine and w.baked.has(q[0]): var m := MeshInstance3D.new(); m.mesh = w.cubes_of(q[0], G.season.coat(q[0])); m.transform = q[2]; m.layers = 3; add_child(m); continue
 		if _kept.has(q[0]): var m := MeshInstance3D.new(); m.mesh = _kept[q[0]]; m.transform = q[2]; m.layers = 3; add_child(m); continue
-		if mine and w.baked.has(q[0]) or mine and OS.get_cmdline_user_args().has("--bake"): w.part(q[0], q[1].call(), Transform3D(Basis(), AT) * q[2], q[3], q[4]); continue
+		if mine and w.baked.has(q[0]) or mine and OS.get_cmdline_user_args().has("--bake"): var mk: MK = q[1].call(); mk.tight = true; w.part(q[0], mk, Transform3D(Basis(), AT) * q[2], q[3], q[4]); continue
 		if seen.has(q[0]): var m := MeshInstance3D.new(); m.transform = q[2]; m.layers = 3; add_child(m); (seen[q[0]] as Array).append(m); continue
 		seen[q[0]] = []; _later(q, seen[q[0]], mine)
 	for s: float in [-8.7, 8.7]: var m := MeshInstance3D.new(); m.mesh = w.cubes_of("lamp", G.season.coat("lamp")); m.position = Vector3(s, HIGH, -5.7); m.layers = 3; add_child(m)
-	bell = Node3D.new(); bell.position = BELL + Vector3(0.34, 1.62, 0); add_child(bell); bell.add_child(MK.soon(func() -> MeshInstance3D: return MK.new().of(MK.BRASS).lathe([Vector2(0.19, -0.33), Vector2(0.16, -0.27), Vector2(0.12, -0.13), Vector2(0.09, -0.04), Vector2(0.001, 0.0)], Transform3D(), BRASS, 18, 0.10).ball(Vector3(0, -0.33, 0), Vector3.ONE * 0.045, DARK, 8).tube([Vector3(0, -0.34, 0), Vector3(0, -0.72, 0)], 0.016, RED, 5).cubes(0.03, G.soft_mat)))
+	_bell()
+	_clock()
+func _bell() -> void:
+	if bare(): var arm: MeshInstance3D = Line.soon(func() -> MeshInstance3D: return MK.new().of(MK.IRON).tube([Vector3(0, 1.72, 0), Vector3(0.20, 1.78, 0), Vector3(0.36, 1.66, 0)], 0.028, IRON, 6).torus(Vector3(0, 1.72, 0), 0.085, 0.025, BRASS, 12, 6).cubes(0.045, G.soft_mat)); arm.position = bell_at; add_child(arm)
+	bell = Node3D.new(); bell.position = bell_at + Vector3(0.34, 1.62, 0); add_child(bell); bell.add_child(Line.soon(func() -> MeshInstance3D: return MK.new().of(MK.BRASS).lathe([Vector2(0.19, -0.33), Vector2(0.16, -0.27), Vector2(0.12, -0.13), Vector2(0.09, -0.04), Vector2(0.001, 0.0)], Transform3D(), BRASS, 18, 0.10).ball(Vector3(0, -0.33, 0), Vector3.ONE * 0.045, DARK, 8).tube([Vector3(0, -0.34, 0), Vector3(0, -0.72, 0)], 0.016, RED, 5).cubes(0.03, G.soft_mat)))
+func _clock() -> void:
 	for s: float in [-1.0, 1.0]: # the hands of the clock, on both sides
 		for k in 2:
 			var h := Node3D.new(); h.position = CLOCK + Vector3(0, 0, s * 0.37 + s * 0.02 * k); h.rotation.y = 0.0 if s > 0.0 else PI; add_child(h); var q := Node3D.new(); h.add_child(q); _hands.append([q, k])
-			q.add_child(MK.soon(func() -> MeshInstance3D: var l: float = [0.20, 0.31][k]; var t: float = [0.040, 0.028][k]; return MK.new().of(MK.IRON).box(Transform3D(Basis(), Vector3(0, l / 2 - 0.03, 0)), Vector3(t, l / 2, 0.012), 0.004, Color("2a2630")).cubes(0.024, G.soft_mat, false)))
+			q.add_child(Line.soon(func() -> MeshInstance3D: var l: float = [0.20, 0.31][k]; var t: float = [0.040, 0.028][k]; return MK.new().of(MK.IRON).box(Transform3D(Basis(), Vector3(0, l / 2 - 0.03, 0)), Vector3(t, l / 2, 0.012), 0.004, Color("2a2630")).cubes(0.024, G.soft_mat, false)))
 	_set_hands()
 static var _kept := {}      # a second station is made of the same pieces
 ## Modelled on a spare core; then it joins the things that step out of the way when they stand between you and the camera.
@@ -96,17 +113,22 @@ func _later(q: Array, others: Array, mine: bool) -> void:
 		if not is_instance_valid(of[0]): return
 		_kept[q[0]] = (of[0] as MeshInstance3D).mesh
 		for m: MeshInstance3D in of + others: m.mesh = (of[0] as MeshInstance3D).mesh; if mine: G.world.standing.append([m, (m.global_transform * m.mesh.get_aabb()).grow(0.6), false])
-	of.append(MK.soon(func() -> MeshInstance3D: var mk: MK = q[1].call(); mk.tight = true; return mk.cubes(q[3], G.season.coat(q[0])), done)); var n: MeshInstance3D = of[0]; n.transform = q[2]; n.layers = 3; add_child(n)
+	of.append(Line.soon(func() -> MeshInstance3D: var mk: MK = q[1].call(); mk.tight = true; return mk.cubes(q[3], G.season.coat(q[0]) if mine else G.soft_mat), done)); var n: MeshInstance3D = of[0]; n.transform = q[2]; n.layers = 3; add_child(n)
 func _exit_tree() -> void: if G.world: G.world.standing = G.world.standing.filter(func(s: Array) -> bool: return not (is_instance_valid(s[0]) and (s[0] as Node).get_parent() == self))
 static func _b(m: MK, x0: float, x1: float, y0: float, y1: float, z0: float, z1: float, c: Color, r := 0.01, glow := 0.0) -> MK: return HouseBuild._b(m, x0, x1, y0, y1, z0, z1, c, r, glow)
 static func _snow(m: MK, x0: float, x1: float, y0: float, y1: float, z0: float, z1: float) -> void: m.of(MK.SNOWY).box(Transform3D(Basis(), Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)), Vector3((x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2), 0.05, G.SNOW, 0, 0, 5, 0.03)
 
+## The timetable, where somebody else's station has only a thin post for it: a small board, the same on both sides.
+static func _notice() -> MeshInstance3D:
+	var m := MK.new().of(MK.WOOD); var r := RandomNumberGenerator.new(); r.seed = 4; _b(m, -0.34, 0.34, 1.08, 1.94, -0.14, 0.14, DARK, 0.0); m.of(MK.PLAIN); _b(m, -0.29, 0.29, 1.13, 1.89, -0.19, 0.19, CREAM.lightened(0.35), 0.0, 0.05); _b(m, -0.16, 0.16, 1.77, 1.84, -0.23, 0.23, RED, 0.0)
+	for i in 5: var y := 1.66 - i * 0.11; _b(m, -0.24, -0.06 + 0.06 * r.randf(), y, y + 0.045, -0.23, 0.23, Color("3a3444"), 0.0); _b(m, 0.02, 0.10 + 0.14 * r.randf(), y, y + 0.045, -0.23, 0.23, Color("6b6478"), 0.0)
+	return m.cubes(0.045, G.soft_mat)
 static func deck() -> MK:
 	var m := MK.new().of(MK.WOOD); var r := RandomNumberGenerator.new(); r.seed = 8
 	for i in 38: var x := -LONG + i * 0.5; var c := OAK2.lerp(OAK, r.randf()); _b(m, x + 0.01, x + 0.49, HIGH - 0.10, HIGH, DEEP, EDGE, c, 0.0)
 	_b(m, -LONG, LONG, HIGH - 0.13, HIGH + 0.01, EDGE - 0.20, EDGE + 0.04, CREAM, 0.0)      # keep behind the pale line
-	for i in 26: var x := -LONG + i * 0.74; for z: float in [DEEP + 0.03, EDGE - 0.03]: _b(m, x, x + 0.70, -0.75, HIGH - 0.12, z - 0.04, z + 0.04, DARK.lerp(OAK, r.randf() * 0.5), 0.0)
-	for s: float in [-LONG + 0.03, LONG - 0.03]: for i in 6: _b(m, s - 0.04, s + 0.04, -0.75, HIGH - 0.12, DEEP + i * 0.70, DEEP + i * 0.70 + 0.66, DARK.lerp(OAK, r.randf() * 0.5), 0.0)
+	for i in 26: var x := -LONG + i * 0.74; for z: float in [DEEP + 0.03, EDGE - 0.03]: _b(m, x, x + 0.70, -0.75, HIGH - 0.12, z - 0.08, z + 0.08, DARK.lerp(OAK, r.randf() * 0.5), 0.0)
+	for s: float in [-LONG + 0.03, LONG - 0.03]: for i in 6: _b(m, s - 0.08, s + 0.08, -0.75, HIGH - 0.12, DEEP + i * 0.70, DEEP + i * 0.70 + 0.66, DARK.lerp(OAK, r.randf() * 0.5), 0.0)
 	for s: Array in STAIRS:
 		for i in 7: var u := i / 7.0; var z := lerpf(FOOT, DEEP, u); var y := lerpf(SNOW_AT, HIGH, (i + 1) / 7.0); _b(m, s[0], s[1], y - 0.55, y - 0.02, z, z + 0.33, OAK2.lerp(OAK, r.randf()), 0.0); _b(m, s[0], s[1], y - 0.05, y, z - 0.03, z + 0.31, OAK2.lightened(0.08), 0.01)
 		for x: float in s: # a rail on either hand
@@ -140,7 +162,7 @@ static func shed() -> MK:
 ## The bench, the board with the timetable, somebody's luggage, and the post for the bell.
 static func bits() -> MK:
 	var m := MK.new().of(MK.WOOD); var h := HIGH; var r := RandomNumberGenerator.new(); r.seed = 4
-	for i in 3: _b(m, 1.10, 3.50, h + 0.40, h + 0.45, -5.62 + i * 0.16, -5.49 + i * 0.16, OAK2, 0.01); _b(m, 1.10, 3.50, h + 0.60 + i * 0.16, h + 0.72 + i * 0.16, -5.74 - i * 0.03, -5.70 - i * 0.03, OAK2, 0.01)
+	for i in 3: _b(m, 1.10, 3.50, h + 0.36, h + 0.45, -5.62 + i * 0.16, -5.49 + i * 0.16, OAK2, 0.01); _b(m, 1.10, 3.50, h + 0.60 + i * 0.16, h + 0.72 + i * 0.16, -5.74 - i * 0.03, -5.70 - i * 0.03, OAK2, 0.01)
 	m.of(MK.IRON); for x: float in [1.3, 2.3, 3.3]: _b(m, x - 0.03, x + 0.03, h, h + 0.40, -5.60, -5.20, IRON, 0.01); _b(m, x - 0.03, x + 0.03, h + 0.4, h + 1.05, -5.80, -5.72, IRON, 0.01)
 	m.of(MK.WOOD); _b(m, -3.05, -1.55, h + 0.85, h + 2.05, -6.14, -6.06, DARK, 0.02); m.of(MK.PLAIN); _b(m, -2.97, -1.63, h + 0.93, h + 1.97, -6.08, -6.03, CREAM.lightened(0.35), 0.0, 0.05); m.of(MK.IRON); _b(m, -2.70, -1.90, h + 1.80, h + 1.88, -6.04, -6.01, RED, 0.0)
 	for i in 6: var y := h + 1.66 - i * 0.12; _b(m, -2.88, -2.88 + 0.30 + 0.16 * r.randf(), y, y + 0.045, -6.04, -6.01, Color("3a3444"), 0.0); _b(m, -2.35, -2.35 + 0.35 + 0.30 * r.randf(), y, y + 0.045, -6.04, -6.01, Color("6b6478"), 0.0)
@@ -195,6 +217,6 @@ func table(line: Line, back: Callable) -> void:
 	for q: Array in rows(line): g.add_child(ui.label(q[0], 19, UI.INK, 700)); var l := ui.label(UI.fold(q[1], 46), 19, UI.MUTE.darkened(0.25), 500); l.size_flags_horizontal = Control.SIZE_EXPAND_FILL; g.add_child(l)
 	var b := ui.button("Good to know", back, true); v.add_child(b); ui._back = back; ui._focus(b)
 static func rows(line: Line) -> Array:
-	var o := [["Now", "%s, by the clock above you." % oclock()], ["The train", line.whereabouts()], ["Departs", "When you are in it."], ["Delays", "None. It waits for you, so it cannot be late."], ["Last train", "There isn't one. There is always another."], ["Journey", "Seventy-five seconds. None at all, if you doze off."], ["Fare", "One ticket. They are free, and you get a stamp."], ["Platform", "This one."]]
+	var o := [["Now", "%s, by the clock above you." % oclock()], ["The train", line.whereabouts()], ["Departs", "When you are in it."], ["Delays", "None. It waits for you, so it cannot be late."], ["Last train", "There isn't one. There is always another."], ["Journey", line.journey()], ["Fare", "One ticket. They are free, and you get a stamp."], ["Platform", "This one."]]
 	if line.rides > 0: o.append(["So far", "%d %s. All of them arrived." % [line.rides, "journey" if line.rides == 1 else "journeys"]])
 	return o

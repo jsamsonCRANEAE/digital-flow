@@ -331,7 +331,7 @@ func _process(dt: float) -> void:
 
 ## The list hangs top left. On a split screen it belongs to nobody's view: it is pinned to the empty quarter, or to the middle when somebody asks for it.
 func _pin_list(solo: bool) -> void:
-	list_p.visible = G.fight.state == "off" and G.visit.act != "up" and (solo or list_open or G.players.size() == 3) and not (G.players.size() == 1 and House.here(G.players[0]))
+	list_p.visible = G.fight.state == "off" and G.visit.act != "up" and (solo or list_open or G.players.size() == 3) and not (G.players.size() == 1 and (House.here(G.players[0]) or G.cook.up(G.players[0])))
 	if solo: list_p.position = Vector2(22, 20)
 	elif G.players.size() == 3: list_p.position = (G.split.spare.position + Vector2((G.split.spare.size.x - list_p.size.x) * 0.5, clampf((G.split.spare.size.y - list_p.size.y) * 0.4, 8.0, maxf(8.0, G.split.spare.size.y * 0.62 - list_p.size.y)))).round()
 	else: list_p.position = Vector2(roundf((hud.size.x - list_p.size.x) / 2), 16)
