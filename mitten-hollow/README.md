@@ -396,7 +396,7 @@ It stays winter for as long as you like. When you would rather have something el
 
 The station is at the southern edge of the hollow. Get in with E (X), and tell the driver through the pipe when everybody is ready. 75 seconds later you are by the sea.
 
-- Inside there are benches, armchairs, a stove, and Punch, who stamps tickets. R (B) at a window to look out. Lie down and doze, and you wake up when you are there.
+- Inside there are benches, armchairs, a stove, and Punch, who stamps tickets. F (Y) on a seat by the window to lean there and look out. Lie down and doze, and you wake up when you are there.
 - **Nobody is left behind.** The train waits for whoever is on the platform, and it comes when somebody rings. Each of you can go or stay. Whoever goes to bed or switches off is simply at home.
 
 ### The harbour town
