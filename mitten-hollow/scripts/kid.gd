@@ -56,6 +56,7 @@ var mien: Face
 var _hurt := ""; var _fall := ""; var _aside := 0.0; var _back := 0.0; var _step := [1.0, 1.0]; var _toe := [0.0, 0.0]; var _was_toe := [0.0, 0.0]; var _calm := 0.0      # hit from where; how much of a step goes sideways (-1 left, 1 right) and backwards; and the boots' own bearings, for turning on the spot
 var ride: Glide = null; var chair := {}      # what they have under their feet on the mountain, and where they sit on the lift
 var mount: Variant = null        # the unicorn or the dragon they sit on, or sat on last
+var grips := {}                  # where the mittens have to be, when they are busy: cook.gd
 var tip := 0.0                   # leaning into a turn on the sled
 var giggle := 0.0
 var _gait := 0.0; var _fast := 0.0; var _pack_u := 0.0; var _wind_u := 0.0; var _jump_u := 0.0; var _jump_at := 0.0; var _jump_off := 0.0; var _was_low := false; var _look := Vector2.ZERO; var _sway := Vector2.ZERO; var _swayv := Vector2.ZERO; var _was_v := Vector3.ZERO; var _was_yaw := 0.0; var _was_at := Vector3.INF
@@ -404,7 +405,7 @@ var _was_way := 0.0
 func _animate(dt: float) -> void:
 	lift = G.damp(lift, G.world.lift(position) if grounded and mode not in ["sled", "ride", "sleigh", "pillion", "rest", "lift"] else 0.0, 16.0, dt)
 	var C := Moves.kid; var p := _pose; var sp := Vector2(vel.x, vel.z).length() if mode not in ["sit", "ride", "sleigh", "pillion", "rest", "glide", "lift", "queue"] else 0.0; _clock += dt
-	_gait = move_toward(_gait, smoothstep(0.12, 1.25, sp) if mode in ["free", "roll"] else 0.0, dt * 9.0); _fast = move_toward(_fast, smoothstep(3.7, 5.0, sp), dt * 6.0); var go := _gait; var fast := _fast; var u := fposmod(_phase, 1.0); var still := 1.0 - go
+	_gait = move_toward(_gait, smoothstep(0.12, 1.25, sp) if mode in ["free", "roll", "cook"] else 0.0, dt * 9.0); _fast = move_toward(_fast, smoothstep(3.7, 5.0, sp), dt * 6.0); var go := _gait; var fast := _fast; var u := fposmod(_phase, 1.0); var still := 1.0 - go
 	# standing, walking and running share one stride, so feet never swap halfway
 	p.mix(C.idle, _clock / C.idle.secs); p.mix(C.walk, u, go * (1.0 - fast)); if fast > 0.0: p.mix(C.run, u, go * fast)
 	var way := _way(lerpf(C.walk.metres, C.run.metres, fast)); _aside = move_toward(_aside, way.x, dt * 9.0); _back = move_toward(_back, way.y, dt * 8.0)
@@ -490,6 +491,7 @@ func _animate(dt: float) -> void:
 		var h: Array = (self as Player).lens_arms; if h.size() < 6: h = [h[0], h[1], h[2], h[0], -h[1], -h[2]]      # with a rod, each hand has its own work
 		for q: Array in [[Moves.AL, h[0]], [Moves.AR, h[3]], [Moves.ALZ, h[1]], [Moves.ARZ, h[4]], [Moves.ALY, h[2]], [Moves.ARY, h[5]]]: v[q[0]] = lerpf(v[q[0]], q[1], eye)
 	arm_l.rotation = Vector3(v[Moves.AL], v[Moves.ALY], v[Moves.ALZ]); arm_r.rotation = Vector3(v[Moves.AR], v[Moves.ARY], v[Moves.ARZ]); arm_l.scale.y = 1.0 + v[Moves.ALS]; arm_r.scale.y = 1.0 + v[Moves.ARS]
+	if not grips.is_empty(): Cook.reach(self)
 	leg_l.position.x = -0.098; leg_r.position.x = 0.098; leg_l.position.z = 0.0; leg_r.position.z = 0.0
 	leg_l.rotation = Vector3(v[Moves.LL], 0, v[Moves.LLZ]); leg_r.rotation = Vector3(v[Moves.LR], 0, v[Moves.LRZ]); leg_l.position.y = 0.34 + v[Moves.LLY]; leg_r.position.y = 0.34 + v[Moves.LRY]
 	if go > 0.0 and absf(hips - v[Moves.BY]) > 0.01: var q := (hips - v[Moves.BY]) * go * stand; for l: Node3D in [leg_l, leg_r]: l.position = Basis(Vector3.UP, q) * l.position; l.rotation.y += q

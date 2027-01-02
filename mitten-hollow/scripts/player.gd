@@ -73,6 +73,7 @@ func control(dt: float) -> void:
 	face = NAN; look_at_p = G.friends.who.position + Vector3.UP * G.friends.who.size if G.friends.who and G.friends.talker == self else Vector3.INF
 	if mv.length() > 0.1 or charge >= 0.0: idle = 0.0
 	if G.snap and G.snap.up(self): G.snap.hands(self, dt); return
+	if G.cook and G.cook.up(self): wish = Vector3.ZERO; charge = -1.0; _want_throw = false; G.cook.hands(self, mv); return
 	if G.naughty and G.naughty.holds(self): wish = Vector3.ZERO; charge = -1.0; _want_throw = false; return
 	if G.house and G.house.tv.holder == self: wish = Vector3.ZERO; G.house.tv.hands(self, dt, mv, stick); return
 	if G.fish and G.fish.at(self): wish = Vector3.ZERO; G.fish.hands(self, dt, mv); return
@@ -260,7 +261,7 @@ func _camera(dt: float) -> void:
 	if G.fish.at(self): G.fish.shoot(self, dt); return
 	_lean = move_toward(_lean, 1.0 if G.house.tv.holder == self else 0.0, dt * 1.6); if _lean > 0.0: # a seat in the front row
 		var s: Array = G.house.tv.seat(self); var k := smoothstep(0.0, 1.0, _lean); cam.global_transform = cam.global_transform.interpolate_with(s[0], k); cam.fov = lerpf(cam.fov, s[1], k)
-	Chat.shoot(self, dt)
+	Chat.shoot(self, dt); G.cook.look(self, dt)
 
 ## On the way down the camera looks where you are going, and a little further down the steeper it gets. Touch it, and for a moment it is yours.
 func _chase(dt: float) -> void:
