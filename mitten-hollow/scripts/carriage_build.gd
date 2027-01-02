@@ -27,15 +27,14 @@ static func shell() -> MK:
 		_b(m, -X, X, 0.0, MID - TALL, z0, z1, WOOD, 0.0); _b(m, -X, X, MID + TALL, TOP + 0.1, z0, z1, CREAM, 0.0); var x := -X
 		for c: float in AT + [X + WIDE]: if c - WIDE > x: _b(m, x, c - WIDE, MID - TALL, MID + TALL, z0, z1, CREAM.darkened(0.04), 0.0); x = c + WIDE
 		var inz := s * (Z - 0.03); for i in 22: var q := -X + 0.3 + i * 0.59; if not (s < 0.0 and absf(q - DOOR) < 0.62): _b(m, q - 0.25, q + 0.25, 0.12, MID - TALL - 0.14, inz - 0.025, inz + 0.025, WOOD2, 0.012)
-		_b(m, -X, X, 0.0, 0.10, s * (Z - 0.05) - 0.03, s * (Z - 0.05) + 0.03, WOOD.darkened(0.2), 0.01); _b(m, -X, X, TOP - 0.04, TOP + 0.05, s * (Z - 0.05) - 0.05, s * (Z - 0.05) + 0.05, WOOD, 0.01)
+		_b(m, -X, X, 0.0, 0.10, s * (Z - 0.02) - 0.08, s * (Z - 0.02) + 0.08, WOOD.darkened(0.2), 0.0); _b(m, -X, X, TOP - 0.04, TOP + 0.05, s * (Z - 0.05) - 0.05, s * (Z - 0.05) + 0.05, WOOD, 0.01)
 		for c: float in AT: # a frame, two bars, a sill you can lean on, and curtains drawn aside
 			for q: float in [-1.0, 1.0]: _b(m, c + q * WIDE - 0.06, c + q * WIDE + 0.06, MID - TALL - 0.06, MID + TALL + 0.06, s * (Z - 0.02) - 0.07, s * (Z - 0.02) + 0.07, WOOD2, 0.02); _b(m, c + q * 0.70 - 0.028, c + q * 0.70 + 0.028, MID - TALL, MID + TALL, s * (Z + 0.05) - 0.03, s * (Z + 0.05) + 0.03, WOOD2, 0.0)
 			_b(m, c - WIDE - 0.06, c + WIDE + 0.06, MID + TALL - 0.02, MID + TALL + 0.09, s * (Z - 0.02) - 0.07, s * (Z - 0.02) + 0.07, WOOD2, 0.02); _b(m, c - WIDE - 0.10, c + WIDE + 0.10, MID - TALL - 0.09, MID - TALL + 0.01, s * (Z - 0.07) - 0.12, s * (Z - 0.07) + 0.12, WOOD2.lightened(0.06), 0.02); _b(m, c - WIDE, c + WIDE, MID + 0.23, MID + 0.275, s * (Z + 0.05) - 0.03, s * (Z + 0.05) + 0.03, WOOD2, 0.0)
 			m.of(MK.BRASS).cyl(Vector3(c - WIDE - 0.10, MID + TALL + 0.02, s * (Z - 0.13)), Vector3(c + WIDE + 0.10, MID + TALL + 0.02, s * (Z - 0.13)), 0.022, 0.022, BRASS, 6).of(MK.CLOTH); for q: float in [-1.0, 1.0]: for k in 3: m.cyl(Vector3(c + q * (WIDE - 0.02 - k * 0.085), MID + TALL + 0.01, s * (Z - 0.13)), Vector3(c + q * (WIDE + 0.03 - k * 0.055), MID - TALL + 0.10, s * (Z - 0.12)), 0.045, 0.055, PLUSH2.lerp(CREAM, 0.10 + 0.12 * (k % 2)), 7)
 			m.of(MK.WOOD)
-	for i in 14: # a rounded ceiling of narrow boards, with ribs
-		var z := -Z + (i + 0.5) * Z * 2.0 / 14.0; var sl := atan(2.0 * (RIDGE - TOP) * z / (Z * Z)); m.box(Transform3D(Basis(Vector3.RIGHT, sl), Vector3(0, roof(z) + 0.09, z)), Vector3(X, 0.09, Z / 14.0 + 0.012), 0.004, CREAM.lerp(PALE, r.randf() * 0.6))
-	_b(m, -X, X, RIDGE + 0.02, RIDGE + 0.24, -0.5, 0.5, PALE, 0.0)      # and something behind the seam in the middle
+	for i in 16: # a rounded ceiling of narrow boards, with ribs. They lie on the same squares as the cubes: slanted ones leave slits you can look through at an angle
+		var z := -2.0 + i * 0.25; var y := snappedf(roof(clampf(z + 0.125, -Z, Z)), 0.0625); _b(m, -X, X, y, y + 0.1875, z, z + 0.25, CREAM.lerp(PALE, r.randf() * 0.6), 0.0)
 	for x: float in [-6.3, -2.05, 2.05, 6.3]: for i in 10: var z := -Z + (i + 0.5) * Z / 5.0; var sl := atan(2.0 * (RIDGE - TOP) * z / (Z * Z)); m.box(Transform3D(Basis(Vector3.RIGHT, sl), Vector3(x, roof(z) - 0.03, z)), Vector3(0.07, 0.05, Z / 10.0 + 0.02), 0.01, WOOD)
 	# the door to the platform
 	m.of(MK.GLAZE); _b(m, DOOR - 0.46, DOOR + 0.46, 0.02, 2.14, -Z - 0.02, -Z + 0.06, PLUSH2, 0.02); m.of(MK.WOOD); for q: float in [-0.50, 0.50]: _b(m, DOOR + q - 0.05, DOOR + q + 0.05, 0.0, 2.22, -Z - 0.02, -Z + 0.10, WOOD2, 0.02); _b(m, DOOR - 0.55, DOOR + 0.55, 2.14, 2.25, -Z - 0.02, -Z + 0.10, WOOD2, 0.02); m.of(MK.BRASS).ball(Vector3(DOOR + 0.34, 1.02, -Z + 0.11), Vector3.ONE * 0.05, BRASS, 8); _b(m, DOOR - 0.30, DOOR + 0.30, 0.14, 0.34, -Z + 0.05, -Z + 0.08, BRASS, 0.0)

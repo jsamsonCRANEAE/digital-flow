@@ -2,6 +2,32 @@
 
 The newest version first. tools/release.sh wants a part for the version it builds, and puts all of this into README.txt.
 
+## New in 6.0
+
+**The line to the sea**
+- There is a station at the southern edge of the hollow, and a small steam train. **E (X)** at the door to get in, and again to tell the driver: off we go. It takes a little over a minute: forest, a valley, a long
+  tunnel, and then the sea. Lean at the window, lie down, or doze off and wake up when you are there.
+- Nobody is left behind. The train waits for whoever is still on the platform, and comes when you ring the bell. One of you can ride while the others stay at home.
+
+**The harbour town**
+- Three streets above a quay, with a pier, a mole, a lighthouse, a beach and a park. Swings, a seesaw, a slide, telescopes, and eighteen benches with a view.
+- **Five people live there:** Marit, Anker, Tove, Captain Ida, and Nils, who counts the crabs. They have days of their own, and one of them meets every train.
+- **Seals, otters, puffins, gulls, crabs, dolphins, and a whale far out.** Wave, and a seal may wave back. What you are told about them has been looked up: docs/animals.md.
+
+**Fishing, as it is done**
+- **On the pond:** drill, skim the slush, let the bait sink, lift a little, and wait. **By the sea:** wind up, let go, let it sink, and wind in, from fourteen places.
+- Every fish bites and fights in its own way. The line can break, and a fish can get away, and all it costs is a minute. Numbers and sources: docs/fishing.md.
+- **Real or Calm,** for each of you. Calm is one button and one stick, so a small child can sit next to you and catch something too.
+- Keep it on ice in your box, or let it go. Small ones always go back. Nothing in the box ever goes off.
+
+**Cooking, and supper for everybody**
+- A grocer, a stove and the campfire, knives and spoons, and recipes you cook with your hands, one to four of you at the same pot. Food browns because it is hot, and is done when it is done.
+- Then ring for supper. The village comes, you carry the plates, and everybody says what they think. They will remember it tomorrow.
+
+**Spring, summer, autumn**
+- Ask for another season at bedtime. In the morning it walks out of your door and across the hollow. It stays as long as you like, and winter comes back whenever you ask.
+- Hay to throw in summer, leaves in autumn, a pond to paddle in, fireflies. Big Hill and Grandfather Hill stay white, so you can always go sledding.
+
 ## New in 5.3
 
 **Silver & Light**

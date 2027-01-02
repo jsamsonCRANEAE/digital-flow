@@ -85,7 +85,7 @@ func _done(p: Player, e: Dictionary) -> void:
 	if e.has("full"): return
 	e.full = true; p.grips = {}; p.warm = maxf(p.warm, 180.0); p.cheer = 1.4; G.fx.hearts(p.position + Vector3.UP * 1.3, 5); var d: Dictionary = e.dish; var b: Dictionary = G.cook.book.get(d.id, {}); if not b.is_empty() and not p.kname in b["for"]: b["for"].append(p.kname)
 	G.main.task("ate"); if e.own: G.ui.toast("That was %s. %s" % [Recipes.said(d.id), verdict(d)], 4.0)
-	for at: String in tables.keys(): if (tables[at].plates as Array).all(func(n: Variant) -> bool: return not is_instance_valid(n) or float((n as Node).get_meta("left", 1.0)) < 0.1): tables[at].t = 1.0
+	for at: String in tables: if e.plate in tables[at].plates: tables[at].t = maxf(0.01, tables[at].t)
 ## What is true about it, in one sentence.
 static func verdict(d: Dictionary) -> String:
 	var b: float = d.how.get("brown", -1.0); if float(d.how.get("caught", 0.0)) > 0.35: return "A little smoky. Nobody stirred for a while."
@@ -214,7 +214,7 @@ func _hear(n: String, what: String, id: String) -> void:
 func step(dt: float) -> void:
 	_swing = maxf(0.0, _swing - dt * 0.35); if gong: gong.rotation.x = sin(t * 11.0 + _swing * 30.0) * 0.5 * _swing
 	_eat_step(dt); for at: String in tables.keys():
-		var q: Dictionary = tables[at]; if q.t > 0.0: q.t += dt; if q.t > 9.0 and not eaters.values().any(func(e: Dictionary) -> bool: return e.plate in q.plates) or q.t > 60.0: clear(at)
+		var q: Dictionary = tables[at]; if q.t > 0.0: q.t += dt; if q.t > 9.0 and not eaters.values().any(func(e: Dictionary) -> bool: return e.plate in q.plates) and (q.t > 90.0 or (q.plates as Array).all(func(n: Variant) -> bool: return not is_instance_valid(n) or float((n as Node).get_meta("left", 1.0)) < 0.1)): clear(at)      # washed up. What nobody touched is still in the pot, for the evening
 	for p: Variant in hold.keys(): if not is_instance_valid(p) or not p in G.players or (p as Player).mode != "free" or (p as Player).in_fight or House.here(p) or act == "": drop(p)
 	for p: Player in hold: _carry(p, hold[p][0])
 	if act == "": return

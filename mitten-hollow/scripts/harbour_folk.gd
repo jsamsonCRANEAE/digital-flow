@@ -11,7 +11,7 @@ extends Node3D
 const WHO := {"marit": ["Marit", "3f6f9c", 1.05, 1.15], "anker": ["Anker", "9c5a44", 0.62, 0.95], "tove": ["Tove", "b9862e", 0.95, 1.15], "ida": ["Captain Ida", "34496d", 0.78, 1.25], "nils": ["Nils", "e2b53c", 1.38, 1.9]}
 ## Where they stand: x, z, and which way they look. None of it is a spot where you would want to stand.
 const PLACE := {
-	"board": [6.4, 0.25, PI], "potatoes": [11.3, 3.2, 0.25], "kitchen": [-4.1, 7.6, 0.15], "band": [-20.2, 1.0, PI], "lime": [-5.0, 29.4, 2.4], "lamp": [38.0, -45.7, 2.7], "view": [49.4, 6.9, -0.35], "tea": [12.0, 20.2, 0.2], "ferry": [-23.4, -11.6, -PI / 2], "lookout": [-24.3, 25.6, 0.2],
+	"board": [6.4, 0.25, PI], "potatoes": [11.3, 3.2, 0.25], "kitchen": [-4.1, 7.6, 0.15], "band": [-20.2, 1.0, PI], "lime": [-5.0, 29.4, 2.4], "lamp": [38.0, -45.7, 2.7], "view": [49.4, 6.9, -0.35], "tea": [12.0, 20.2, 0.2], "ferry": [-23.4, -11.6, -PI / 2], "lookout": [-23.6, 25.9, 3.6],
 	"chowder": [-6.9, 7.4, 2.9], "buns": [-21.0, 18.0, 0.1], "crabs": [-43.6, -7.2, 0.4], "crabs2": [-50.0, -8.4, -0.5], "pools": [-56.0, -10.8, 1.0], "swings": [42.9, 22.4, -1.9], "castle": [-44.6, -4.0, -1.0], "run": [1.2, 3.0, 0.2], "platform": [2.5, 50.3, PI / 2],
 	"home marit": [-18.2, 30.9, PI], "home anker": [-6.2, 7.7, PI], "home tove": [44.4, -47.1, PI], "home ida": [20.3, 6.4, PI], "home nils": [-7.5, 20.2, PI]}
 ## The day by the clock: from which hour on, and where.
@@ -19,7 +19,7 @@ const DAY := {
 	"marit": [[7.0, "chowder"], [8.5, "board"], [18.0, "lime"], [21.0, "home"]], "anker": [[6.5, "potatoes"], [10.0, "kitchen"], [19.0, "band"], [22.0, "home"]], "tove": [[7.0, "home"], [10.0, "tea"], [13.0, "view"], [16.5, "lamp"]],
 	"ida": [[7.0, "ferry"], [12.0, "chowder"], [13.0, "ferry"], [18.0, "lookout"], [21.5, "home"]], "nils": [[8.0, "buns"], [9.5, "crabs"], [11.0, "castle"], [12.0, "crabs2"], [13.5, "swings"], [15.0, "pools"], [17.0, "crabs"], [18.5, "run"], [20.0, "home"]]}
 ## Ways only they need: along the pier, to the telescope on Top Street, into the bandstand, and to three front doors.
-const ALSO := [[Vector2(-22.5, 4.7), Vector2(-23.7, -0.6), Vector2(-23.7, -25.4)], [Vector2(-10.6, 28.5), Vector2(-17.0, 28.4), Vector2(-23.6, 27.0), Vector2(-24.2, 25.7)], [Vector2(-17.0, 28.4), Vector2(-18.2, 30.6)], [Vector2(17.2, 2.9), Vector2(18.65, 3.3), Vector2(18.75, 4.9), Vector2(20.2, 5.9)], [Vector2(-20.0, 4.6), Vector2(-20.2, 1.3)], [Vector2(37.2, -41.4), Vector2(39.6, -44.6), Vector2(44.2, -46.7)]]
+const ALSO := [[Vector2(-22.5, 4.7), Vector2(-23.7, -0.6), Vector2(-23.7, -25.4)], [Vector2(-10.6, 28.5), Vector2(-17.0, 28.4), Vector2(-23.6, 27.2), Vector2(-23.6, 26.2)], [Vector2(-17.0, 28.4), Vector2(-18.2, 30.6)], [Vector2(17.2, 2.9), Vector2(18.65, 3.3), Vector2(18.75, 4.9), Vector2(20.2, 5.9)], [Vector2(-20.0, 4.6), Vector2(-20.2, 1.3)], [Vector2(37.2, -41.4), Vector2(39.6, -44.6), Vector2(44.2, -46.7)]]
 const SEES := 46.0; const NEAR := 1.95; const STAIRS := 29      # further away than this nobody is drawn; close enough to talk; from the water to the station
 
 var pl: Place; var all := {}; var ways := AStar3D.new(); var ready_ok := false
@@ -260,6 +260,7 @@ class Neighbour extends Keeper:
 		body.add_child(b.cubes(V, m, true, true)); head = Node3D.new(); head.position = Vector3(0, hy, -0.02); body.add_child(head); head.add_child(h.cubes(V, m, true, true))
 		var e := MK.new(); for q: float in [-1.0, 1.0]: e.of(MK.PLAIN).ball(Vector3(q * ex, ey, ez), Vector3(0.028, 0.036, 0.018), dk, 8).ball(Vector3(q * ex + 0.011, ey + 0.015, ez - 0.016), Vector3.ONE * 0.011, Color.WHITE, 5, 0.8)
 		eyes = e.cubes(0.015, m, false); head.add_child(eyes)
+		w.work()      # both arms are made from this one, each on a core of its own: it has to be finished first
 		for q: float in [-1.0, 1.0]: var a := Node3D.new(); a.position = Vector3(q * ax, 0.56, -0.01); a.rotation.z = q * 0.22; body.add_child(a); var c := MK.new().append(w, Transform3D()); a.add_child(c.cubes(V, m, true, true)); if q > 0.0: arm = a
 	func _exit_tree() -> void: if is_instance_valid(folk) and is_instance_valid(folk.pl): folk.pl.dyn.erase(_solid)
 	func bonk(b: Balls.Ball) -> void: G.fx.burst(b.p, -b.v.normalized(), 0.8); joy = 0.8
@@ -279,7 +280,7 @@ class Neighbour extends Keeper:
 		rotation.y = yaw; _at = _at.lerp(want, 1.0 - exp(-5.0 * dt)); head.rotation = Vector3(_at.y + 0.04 * sin(_t * 1.3) + 0.05 * _go * sin(_step * 2.0), _at.x, 0.06 * sin(_t * 0.7)); _w = move_toward(_w, 1.0 if wave > 0.0 else 0.0, dt * 4.0)
 		for i in 2: var a := _step + PI * i; feet[i].position.z = sin(a) * 0.11 * _go; feet[i].position.y = maxf(0.0, cos(a)) * 0.055 * _go
 		arm.rotation = Vector3(0.35 * _go * sin(_step), 0, 0.22 + smoothstep(0.0, 1.0, _w) * (2.35 + 0.30 * sin(_t * 9.0))); body.rotation.z = (0.085 if id in ["marit", "tove", "anker"] else 0.045) * sin(_step) * _go; body.position.y = absf(cos(_step)) * 0.03 * _go + absf(sin(_t * 9.0)) * 0.07 * minf(joy, 1.0); body.scale = Vector3(1.0 - 0.010 * sin(_t * 2.0), 1.0 + 0.013 * sin(_t * 2.0), 1.0)
-		if id == "anker" and round_.to == "band" and round_.here: _note -= dt; if _note < 0.0: _note = randf_range(2.5, 6.0); G.fx.emit(Fx.NOTE, head.global_position + Vector3(0.2, 0.3, 0), Vector3(0.1, 0.4, 0), 1.8, 0.16, 0, 0.4, 0, Color(1, 0.85, 0.5)); G.sfx.play("hum", position, -15.0, randf_range(0.5, 0.7))
+		if id == "anker" and round_.to == "band" and round_.here: _note -= dt; if _note < 0.0: _note = randf_range(5.0, 9.0); G.fx.emit(Fx.NOTE, head.global_position + Vector3(0.2, 0.3, 0), Vector3(0.1, 0.4, 0), 1.8, 0.16, 0, 0.4, 0, Color(1, 0.85, 0.5)); G.sfx.play("walrus", position, -14.0, randf_range(0.94, 1.06))
 		_blink -= dt; if _blink < 0.0: _blink = randf_range(2.2, 6.0)
 		eyes.scale.y = 0.15 if _blink < 0.13 else 1.0
 

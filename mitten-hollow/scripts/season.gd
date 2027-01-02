@@ -53,7 +53,7 @@ func snow(x: float, z: float) -> bool:
 	var c := cover(x, z); return c >= 1.0 or smoothstep(0.2, 0.8, _grain(x, z, PATCH, 0)) < c
 ## What somebody stands on: "snow", "ice", "grass" or "earth".
 func matter(x: float, z: float) -> String:
-	if z > Places.FAR: return "sand"
+	if z > Places.FAR: return G.places.away.underfoot(x, z) if G.places.away else "sand"
 	if G.world.on_ice(x, z): return "ice"
 	if G.world.on_water(x, z): return "water"
 	return "snow" if snow(x, z) else ("earth" if _here(x, z, 0) > 0.55 else "grass")
@@ -116,11 +116,13 @@ func _drip(dt: float) -> void:
 	_drop = randf_range(0.05, 0.16); var b: Dictionary = G.world.boxes.pick_random(); var c := G.eyes().pick_random() as Camera3D; if c == null or not c.is_inside_tree(): return
 	if b.hx < 1.2 or b.kind == "wall": return
 	var q := World._box_world(b, Vector2(randf_range(-b.hx, b.hx), (b.hz + 0.42) * (1.0 if randf() < 0.5 else -1.0))); var p := G.world.at(q.x, q.y, 2.25)
-	if c.global_position.distance_to(p) < 16.0 and come(p.x, p.z) > 0.5: G.fx.emit(Fx.CLUMP, p, Vector3.ZERO, 0.66, 0.035, 9.6, 0.0, 0.0, Color(0.70, 0.86, 1.0, 0.9))
+	if c.global_position.distance_to(p) < 16.0 and come(p.x, p.z) > 0.5:
+		G.fx.emit(Fx.CLUMP, p, Vector3.ZERO, 0.66, 0.035, 9.6, 0.0, 0.0, Color(0.70, 0.86, 1.0, 0.9)); if randf() < 0.4: G.sfx.play("drip%d" % (randi() % 3), G.world.at(p.x, p.z, 0.1), -15.0, randf_range(0.9, 1.15))
 
 ## Whoever runs over grass kicks up bits of that, not powder.
 func kick(p: Vector3, v: Vector3, n: int) -> void:
-	var on := matter(p.x, p.z); if on == "water": G.fish.view.splash(Vector3(p.x, World.ICE_Y, p.z), 0.30); return
+	var on := matter(p.x, p.z); if on in ["stone", "plank"]: return
+	if on == "water": G.fish.view.splash(Vector3(p.x, World.ICE_Y, p.z), 0.30); return
 	var c: Array = {"earth": [Color("6b4a33")], "sand": [Color("e2cf9f"), Color("cdb682")]}.get(on, Stuff.BITS[Stuff.LEAVES] if at(p.x, p.z) == AUTUMN else [Color("7fae3c"), Color("a9c95a"), Color("5f8f34")])
 	for i in mini(n, 4): G.fx.emit(Fx.CLUMP, p + Fx.rnd(0.06), v * 0.22 + Fx.rnd(0.6) + Vector3.UP * randf_range(0.6, 1.5), randf_range(0.3, 0.55), randf_range(0.02, 0.04), 8.0, 0.6, 0.0, c.pick_random())
 ## Loose snow races along the ground in the wind. Where there is none: a petal or a leaf, now and then. True: it is the snow's turn.
@@ -131,7 +133,7 @@ func gust(p: Vector3) -> bool:
 	return false
 ## Steps on grass: a softer sound. [which, how much quieter, how much lower]. (`grass0` to `grass4` as soon as there are some.)
 func tread(n: String, at_: Vector3) -> Array:
-	var on := matter(at_.x, at_.z); var wet := on == "water" or on != "sand" and _here(at_.x, at_.z, 0) > 0.86 and at(at_.x, at_.z) != SUMMER; var own := ("splash%d" if wet else ("sand%d" if on == "sand" else ("leaf%d" if at(at_.x, at_.z) == AUTUMN else "grass%d"))) % (randi() % 5); if G.sfx.bank.has(own): return [own, 0.0, 1.0]
+	var on := matter(at_.x, at_.z); var wet := on == "water" or at_.z < Places.FAR and _here(at_.x, at_.z, 0) > 0.86 and at(at_.x, at_.z) != SUMMER; var own := ("wet%d" if wet else (on + "%d" if on in ["sand", "stone", "plank"] else ("leaf%d" if at(at_.x, at_.z) == AUTUMN and at_.z < Places.FAR else "grass%d"))) % (randi() % 3); if G.sfx.bank.has(own): return [own, 0.0, 1.0]
 	return [n, -5.0, 0.74] if not wet else [n, -2.0, 1.25]
 ## Somebody shakes a pine that has no snow on it: needles and cones in summer, and in autumn the gold of the larches.
 func shower(t: Dictionary) -> bool:

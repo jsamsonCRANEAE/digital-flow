@@ -386,12 +386,29 @@ did not find comes back another day. Your snowmen stay (the twelve newest); smal
 
 ### The seasons
 
-It stays winter for as long as you like. When you would rather have something else, ask for it at bedtime: **Let spring come**.
+It stays winter for as long as you like. When you would rather have something else, ask for it at bedtime: spring, summer or autumn.
 
-- **In the morning it walks out of your door** and across the whole hollow, as fast as somebody running. You can stand there and watch the snow go, or run along. It waits for you if you are still indoors.
-- **First thaw:** the last snow lies in the shade behind the houses, grass and flowers stand between, the roofs turn green, and it drips from the eaves. There are puddles, petals in the air, and butterflies.
-- **Nothing is taken away.** The pond is still frozen, the run on Big Hill and all of Grandfather Hill stay white, and there is enough snow left for every snowball, snowman and wall.
-- **Winter comes back whenever you ask,** and so does spring, in any order, as often as you like. No season ever ends by itself. When several of you play, everybody is asked.
+- **In the morning it walks out of your door** and across the whole hollow, faster and faster. You can stand there and watch the snow go, or run along. It waits for you if you are still indoors.
+- **Spring** is the first thaw: the last snow lies in the shade behind the houses, flowers stand between, the roofs turn green, and it drips from the eaves. The pond is still frozen.
+- **Summer:** poppies and cornflowers, lily pads, and a pond you can paddle in. The evenings are long, and after dark there are fireflies. You throw and build with hay.
+- **Autumn:** golden trees, pumpkins by the doors, and heaps of leaves. **E (X)** beside one, and you jump right into it. You throw and build with leaves.
+- **Nothing is taken away.** The run on Big Hill and all of Grandfather Hill stay white, so there is always something to sled on. A snowman turns into a scarecrow or a leaf man, in the same hat, and back again with the snow.
+- **Winter comes back whenever you ask,** in any order, as often as you like. No season ever ends by itself. When several of you play, everybody is asked.
+
+### The line to the sea
+
+The station is at the southern edge of the hollow. Get in with E (X), and tell the driver through the pipe when everybody is ready. 75 seconds later you are by the sea.
+
+- Inside there are benches, armchairs, a stove, and Punch, who stamps tickets. F (Y) on a seat by the window to lean there and look out. Lie down and doze, and you wake up when you are there.
+- **Nobody is left behind.** The train waits for whoever is on the platform, and it comes when somebody rings. Each of you can go or stay. Whoever goes to bed or switches off is simply at home.
+
+### The harbour town
+
+Quay, three streets, a pier, a mole with a lighthouse, a beach and a park. It is mild there all year.
+
+- **People:** Marit keeps the fish board, Anker cooks, Tove looks after the light, Captain Ida has the boat, and Nils counts crabs. You find them where they are at that hour.
+- **Animals:** E (X) beside a seal, an otter, a puffin or a gull. Sit still for a while, and the crabs come out. The whale comes by a few times a day, whether anybody looks or not.
+- **To do:** fish from fourteen places, swing, seesaw, slide, look through a telescope, or sit on a bench and do nothing at all.
 
 ## Build
 
@@ -446,6 +463,7 @@ test harness, starts it, installs and uninstalls it, and only then packs. `--fro
 | `scripts/ink.gd` + `shaders/rt.gdshaderinc`, `hull.gdshader` | Pixel hatching, outlines, impact stars, speed lines |
 | `scripts/season.gd` + `shaders/season.gdshaderinc` | What time of year it is and where, the morning it changes, the light and the colours of each season |
 | `scripts/season_says.gd`, `meadow.gd` + `shaders/meadow.gdshaderinc` | What is said in a season that is not winter; grass, flowers and butterflies |
+| `scripts/stuff.gd`, `heaps.gd` | What you throw and build with: snow, hay or leaves, and what it is called then; heaps of leaves |
 | `scripts/days.gd` | A new day: weather, short list, surprises, diary |
 | `scripts/friends.gd` | Talking, the five stories, and what they say about yesterday |
 | `scripts/evening.gd`, `turning.gd`, `lines.gd` | An evening with everybody, the morning after, and what friends say about the day |
@@ -465,6 +483,8 @@ test harness, starts it, installs and uninstalls it, and only then packs. `--fro
 | `scripts/rays.gd` + `shaders/rt.gdshaderinc` | The ray tracer: a 512 x 128 x 512 grid of 25 cm cells walked per pixel |
 | `scripts/lens.gd` + `shaders/*.glsl` | Sunbeams, mist, dark gaps and motion blur |
 | `scripts/words.gd` + `shaders/matter.gdshaderinc` | The twelve words: switches, viewpoints, and what each material is like |
+| `scripts/harbour.gd`, `harbour_build.gd`, `harbour_things.gd`, `harbour_live.gd` + `shaders/town.gdshader`, `pond.gdshader`, `beam.gdshader` | The harbour town: its map, its houses, everything that stands between them, and what moves by itself |
+| `scripts/harbour_folk.gd`, `harbour_play.gd`, `shoreline.gd` | The five people who live there and their days; swings, seesaw, slide and telescopes; what ties the town to its sea, its animals, its fish and the train |
 | `scripts/sea.gd` + `shaders/sea.gdshaderinc` | The sea of a place: one sheet that follows each eye, the height a boat floats at, rings, the map of the shore. `sea_light.gdshader` is the plain one for Picture on Light |
 | `scripts/sea_life.gd`, `animal.gd` | Who lives by the sea: who is near enough to be awake, what you just did, what is true about them; what they all have in common |
 | `scripts/seal.gd`, `otter.gd`, `shorebird.gd`, `crab.gd`, `swimmer.gd`, `dolphin.gd`, `whale.gd` | Each kind: how it is built, what it does, and how it moves on its springs |
