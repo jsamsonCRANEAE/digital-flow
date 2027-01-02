@@ -133,7 +133,9 @@ func _process(dt: float) -> void:
 		var n: Node3D = q.node; var far: float = G.eye_far(q.at) if q.home != Vector3.ZERO else INF
 		if far > 24.0 or not fine: # out of sight: another flower, near somebody
 			n.visible = false; q.t -= dt; if not fine or q.t > 0.0: continue
-			q.t = randf_range(0.3, 2.0); var s: Vector3 = _spots.pick_random(); var d := G.eye_far(s); if d < 5.0 or d > 19.0 or G.season.come(s.x, s.z) < 1.0: continue
+			q.t = randf_range(0.3, 2.0); var s: Vector3 = _spots.pick_random(); var d := G.eye_far(s)
+			for k in 14: if d < 5.0 or d > 19.0: s = _spots.pick_random(); d = G.eye_far(s)      # it looks round for a while: there are more flowers far away than near you
+			if d < 5.0 or d > 19.0 or G.season.come(s.x, s.z) < 1.0: continue
 			q.home = s; q.at = s + Vector3.UP * 0.5; q.to = q.at; n.position = q.at; n.visible = true; continue
 		q.t -= dt
 		if q.rest > 0.0: q.rest -= dt

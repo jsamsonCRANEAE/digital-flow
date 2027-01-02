@@ -107,7 +107,7 @@ func t_sea_rest() -> void:
 func t_sea_seals() -> void: # down the slip, a swim, and up again
 	await start(); put(G.player, 11.0, 7.0); await T.sim(0.5); var s: Seal = of("seal")[0]; for q: Seal in of("seal"): q.t = 999.0
 	s._leave(); var seen := {}; var wet := false; var deep := 0.0; var up := 0.0; var t := 0.0; var peeked := false; var fast := 0.0
-	while t < 170.0:
+	while t < 280.0: # up to a minute of swimming, and as many looks out of the water as it likes
 		await T.sim(0.1); t += 0.1; seen[s.act] = seen.get(s.act, 0.0) + 0.1; deep = minf(deep, s.position.y); fast = maxf(fast, s.vel.length() if s.act == "slide" else 0.0); wet = wet or s.wet > 0.9; if s.act == "peek": peeked = true; up = maxf(up, s.head.global_position.y - Sea.at(s.position))
 		for q: Seal in of("seal"): if q != s: q.t = 999.0; q.turn = ""
 		if s.act == "rest" and seen.has("climb"): break

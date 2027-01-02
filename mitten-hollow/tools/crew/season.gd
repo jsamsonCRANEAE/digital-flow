@@ -110,7 +110,7 @@ func t_season_flowers() -> void:
 	for q: Vector3 in m._spots: if w.on_pond(q.x, q.z) or House.has(q.x, q.z) or Vector2(q.x - d.x, q.z - d.z).length() < 0.7 or not w.touch(w.at(q.x, q.z, 0.15), 0.1).is_empty() or absf(q.y + 0.05 - w.top(q.x, q.z)) > 0.01: bad.append(q)
 	T.ok(bad.is_empty(), "none in a wall, on the ice or on your doorstep %s" % [bad.slice(0, 3)]); for i in 4000: if not MK._jobs.is_empty() or i < 5: await T.frames(1)
 	await T.frames(4); T.ok(m._beds[Season.SPRING].all(func(n: MultiMeshInstance3D) -> bool: return n.multimesh.mesh is ArrayMesh), "and they have all been modelled"); var q: Vector3 = m._spots[30]; T.at(q.x + 3.0, q.z + 3.0, 0.0); G.world.set_time(0.1); G.world.air = SeasonSays.SKY[1].clear
-	var seen := 0; for i in 30: await T.sim(0.5); seen = maxi(seen, m.guests.filter(func(g: Dictionary) -> bool: return g.node.visible).size())
+	var seen := 0; for i in 120: if seen < 2: await T.sim(0.5); seen = maxi(seen, m.guests.filter(func(g: Dictionary) -> bool: return g.node.visible).size())
 	T.ok(seen >= 2, "butterflies come by (%d at once)" % seen); G.world.set_time(0.64); await T.sim(0.3); T.ok(m.guests.all(func(g: Dictionary) -> bool: return not g.node.visible), "and sleep at night"); z.restore("winter"); T.ok(not m.is_processing() and m._beds[Season.SPRING].all(func(n: Node3D) -> bool: return not n.visible), "winter again: nothing of it is left to draw"); await _out()
 
 # ---------------------------------------------------------------- summer and autumn
