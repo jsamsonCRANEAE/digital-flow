@@ -133,7 +133,7 @@ func _process(dt: float) -> void:
 		if own != "": goal[own] = 1.0; goal.music_day = 0.0; goal.music_night = 0.0
 		if G.players.any(func(q: Player) -> bool: return Lane.inside(q.position, 1.0)): for k: String in goal: goal[k] = 1.0 if k == "tune_lane" else 0.0
 	goal.tune_sleigh = 0.0; if not fighting and G.visit and G.visit.act in ["in", "here", "up", "bye"]: for k: String in goal: goal[k] = 1.0 if k == "tune_sleigh" else 0.0
-	if G.house and G.house.tv.web() and (G.players.any(func(p: Player) -> bool: return House.here(p)) or G.house.tv.tube.music() and G.house.tv.tube.playing()): for k: String in goal: goal[k] = 0.0      # the television has the floor
+	if G.house and G.house.tv.web() and (G.players.any(func(p: Player) -> bool: return House.room(p) == 1) or G.house.tv.tube.music() and G.house.tv.tube.playing()): for k: String in goal: goal[k] = 0.0      # the television has the floor
 	if G.friends.kind == "evening" and G.friends.who != null: for k: String in goal: goal[k] *= 0.3      # one fire, one story: the music steps back
 	for k: String in music: level[k] = move_toward(level.get(k, 0.0), goal[k], dt * (0.9 if fighting else 0.28)); _vol(k, level[k])
 	want.wind = 0.0; want.slide = 0.0; want.roll = 0.0; want.skate = 0.0; var quick := 0.0

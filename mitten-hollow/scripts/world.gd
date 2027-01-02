@@ -82,6 +82,7 @@ func _raw(x: float, z: float) -> float:
 	var r := Vector2(x - HOME.x, z - HOME.y).length()
 	h += smoothstep(56.0, 88.0, r) * 17.0 + smoothstep(54.0, 80.0, r) * nz.get_noise_2d(x * 1.9 + 90, z * 1.9) * 5.0
 	h = lerpf(Lane.LEVEL, h, smoothstep(0.0, 8.0, Lane.off(x, z)))      # a shelf in the hillside for Lantern Lane
+	h = Station.level(x, z, h)      # and another one for the railway, once it has been baked: station.gd
 	var pd := Vector2((x + 36.0) / 14.0, (z - 2.0) / 10.5).length() + nz.get_noise_2d(x * 2.2 + 40, z * 2.2) * 0.16
 	return lerpf(-1.25, h, smoothstep(0.72, 1.22, pd))
 
@@ -99,6 +100,7 @@ func on_ice(x: float, z: float) -> bool: return on_pond(x, z) and G.season.froze
 func ground(x: float, z: float) -> float:
 	if House.has(x, z): return House.floor_at(x, z)
 	if z > Places.FAR: return G.places.away.ground(x, z) if G.places.away else 0.0
+	if z > 42.0 and Station.has(x, z): return Station.up(x, z)
 	var h := height(x, z)
 	return maxf(h, ICE_Y) if x < -18.0 else h
 func normal(x: float, z: float) -> Vector3:
@@ -128,7 +130,7 @@ func _build_ground() -> void:
 ## Height of the snow you see: the smooth hollow, rounded to little steps.
 func top(x: float, z: float) -> float:
 	if House.has(x, z): return House.floor_at(x, z)
-	if z > Places.FAR: return ground(x, z)
+	if z > Places.FAR or z > 42.0 and Station.has(x, z): return ground(x, z)
 	return floorf((height((floorf(x / CELL) + 0.5) * CELL, (floorf(z / CELL) + 0.5) * CELL) + 0.09) / RISE) * RISE
 
 ## How far the stepped snow stands above (or below) the smooth ground at p.
@@ -139,7 +141,7 @@ func ground_arrays(ci: int, cj: int, cube := 0.0, skirt := 0.0) -> Array:
 	var x0 := ORG + ci * 16.0; var z0 := ORG + cj * 16.0; var mid := Vector2(x0 + 8.0 - HOME.x, z0 + 8.0 - HOME.y).length()
 	var c := cube if cube > 0.0 else (CELL if mid < 72.0 or Lane.off(x0 + 8.0, z0 + 8.0) < 12.0 else CELL * 4.0); var n := int(16.0 / c)
 	var h := PackedFloat32Array(); h.resize((n + 2) * (n + 2))
-	for j in n + 2: for i in n + 2: h[j * (n + 2) + i] = floorf((height(x0 + (i - 0.5) * c, z0 + (j - 0.5) * c) + 0.09) / RISE) * RISE
+	for j in n + 2: for i in n + 2: h[j * (n + 2) + i] = floorf((height(x0 + (i - 0.5) * c, z0 + (j - 0.5) * c) + 0.09) / RISE) * RISE if not Station.hole(x0 + (i - 0.5) * c, z0 + (j - 0.5) * c) else -99.0
 	return _steps(h, n, n, x0, z0, c, skirt)
 ## Any field of heights as steps: f has w x d cells of c metres, and may have holes (NAN).
 static func steps_of(f: PackedFloat32Array, w: int, d: int, x0: float, z0: float, c: float, rise: float, skirt: float) -> Array:
@@ -366,7 +368,7 @@ func _build_village() -> void:
 		R.of(MK.STONE).ball(at(x, z, s * 0.15), Vector3(s, s * 0.7, s * 0.85), STONE.darkened(grey), 12, 0, 1, Vector3(0, a * 3, 0))
 		circle(x, z, s * 0.8, s * 0.8)
 	part("camp", S); part("rocks", R, Transform3D(), 0.125)
-	House.build(self); House.light_up(self); Fishing.light_up(self)
+	House.build(self); House.light_up(self); Fishing.light_up(self); Station.plan(self); Carriage.plan(self)
 
 func _reserved(x: float, z: float, m: float) -> bool:
 	var p := Vector2(x, z)
@@ -643,6 +645,7 @@ func _build_forest() -> void:
 		far.append([x, z, rng.randf_range(1.2, 2.5), rng.randf() * TAU, rng.randf()])
 	if Peak.nx > 0: # the mountain has a forest of its own, and the yard at its foot is open
 		near = near.filter(func(o: Array) -> bool: return not (o[1] < -30.0 and o[0] > 21.0 and o[0] < 66.0) and not (o[1] < -46.0 and o[0] > 14.0)); far = far.filter(func(o: Array) -> bool: return not (o[1] < -44.0 and o[0] > -8.0))
+	near = near.filter(func(o: Array) -> bool: return not Station.cleared(o[0], o[1], 1.6)); far = far.filter(func(o: Array) -> bool: return not Station.cleared(o[0], o[1], 2.4))
 	near = near.filter(func(o: Array) -> bool: return not Lane.clear(o[0], o[1], 1.8))      # every number has been drawn by now, so the rest of the forest stands where it always stood
 	for o: Array in far: # backdrop trees that you can walk up to from the lane are proper ones
 		if Lane.off(o[0], o[1]) > 1.8 and Lane.off(o[0], o[1]) < 15.0 and near.all(func(q: Array) -> bool: return Vector2(q[0] - o[0], q[1] - o[1]).length() > 2.4): near.append([o[0], o[1], clampf(o[2] * 0.75, 0.9, 1.75), o[3], o[4]])
@@ -697,7 +700,7 @@ func _build_undergrowth() -> void:
 			if q[0] == "reed":        # on its own line: an elif after "if a: if b: ..." belongs to the inner if
 				if pond < 0.9 or pond > 1.3 or on_pond(x, z) or x > -23.0: continue
 			elif _tidy(x, z, 0.9 if q[0] == "grass" else 1.5) or pond < 1.25 or on_pond(x, z) or on_pond(x + 1.2, z) or on_pond(x - 1.2, z) or on_pond(x, z + 1.2) or on_pond(x, z - 1.2) or nz.get_noise_2d(x * 2.2 + 11, z * 2.2) < 0.02: continue
-			if Vector2(x - HOME.x, z - HOME.y).length() > 61.0 or Lane.clear(x, z, 0.7): continue
+			if Vector2(x - HOME.x, z - HOME.y).length() > 61.0 or Lane.clear(x, z, 0.7) or Station.trod(x, z): continue
 			var key := Vector2i(floori(x / 16.0), floori(z / 16.0)); if not by.has(key): by[key] = []
 			by[key].append(Transform3D(Basis(Vector3.UP, r.randi() % 4 * PI / 2), Vector3(x, snappedf(top(x, z), q[2]), z))); plants.append([q[0], by[key].back().origin]); n += 1
 		for key: Vector2i in by:

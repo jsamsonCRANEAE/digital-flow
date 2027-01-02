@@ -12,7 +12,7 @@ func _ready() -> void: process_mode = Node.PROCESS_MODE_PAUSABLE
 static func out(z: float) -> bool: return z > FAR
 static func there(k: Node3D) -> bool: return k.position.z > FAR
 ## Can these two see, hear and reach each other? In the same place, and on the same side of the door.
-static func same(a: Node3D, b: Node3D) -> bool: return there(a) == there(b) and House.here(a) == House.here(b)
+static func same(a: Node3D, b: Node3D) -> bool: return there(a) == there(b) and House.room(a) == House.room(b)
 func at(z: float) -> Place: return away if z > FAR else null
 
 ## Somebody is on the way. Builds it if it is not there yet. Says no if the other place is a different one, and somebody is still in it.
