@@ -56,6 +56,7 @@ var mien: Face
 var _hurt := ""; var _fall := ""; var _aside := 0.0; var _back := 0.0; var _step := [1.0, 1.0]; var _toe := [0.0, 0.0]; var _was_toe := [0.0, 0.0]; var _calm := 0.0      # hit from where; how much of a step goes sideways (-1 left, 1 right) and backwards; and the boots' own bearings, for turning on the spot
 var ride: Glide = null; var chair := {}      # what they have under their feet on the mountain, and where they sit on the lift
 var mount: Variant = null        # the unicorn or the dragon they sit on, or sat on last
+var grips := {}                  # where the mittens have to be, when they are busy: cook.gd
 var tip := 0.0                   # leaning into a turn on the sled
 var giggle := 0.0
 var _gait := 0.0; var _fast := 0.0; var _pack_u := 0.0; var _wind_u := 0.0; var _jump_u := 0.0; var _jump_at := 0.0; var _jump_off := 0.0; var _was_low := false; var _look := Vector2.ZERO; var _sway := Vector2.ZERO; var _swayv := Vector2.ZERO; var _was_v := Vector3.ZERO; var _was_yaw := 0.0; var _was_at := Vector3.INF
@@ -111,7 +112,7 @@ func dress(d: Dictionary, soon := false) -> void:
 			var z := _surf(x, 0, R) - q / 3; var c := Color.WHITE if x == 4 and q % 3 == 2 else Color("2c2230", 0.0)
 			e.dot(Vector3i(x, q % 3 - 1, z), VX, c, 0.25 if c == Color.WHITE else 0.0); e.dot(Vector3i(-x - 1 if c != Color.WHITE else -4, q % 3 - 1, _surf(3, 0, R) - q / 3 if c == Color.WHITE else z), VX, c, 0.25 if c == Color.WHITE else 0.0)
 	eyes = e.cubes(VX, mat, false); eyes.position = Vector3(0, 0, 0.6 * VX); head.add_child(eyes)
-	cap = MK.new().ball(Vector3(0, 0.05, 0), Vector3(0.2, 0.09, 0.19), G.SNOW, 14).ball(Vector3(0.09, 0.0, -0.10), Vector3(0.09, 0.06, 0.08), G.SNOW, 10).ball(Vector3(-0.11, 0.01, 0.03), Vector3(0.1, 0.07, 0.1), G.SNOW, 10).cubes(VX, G.soft_mat)
+	cap = MK.new().ball(Vector3(0, 0.05, 0), Vector3(0.2, 0.09, 0.19), G.SNOW, 14).ball(Vector3(0.09, 0.0, -0.10), Vector3(0.09, 0.06, 0.08), G.SNOW, 10).ball(Vector3(-0.11, 0.01, 0.03), Vector3(0.1, 0.07, 0.1), G.SNOW, 10).cubes(VX, G.season.heap_mat())
 	cap.position = Vector3(0, 0.24, 0); cap.visible = false; head.add_child(cap)
 	# limbs
 	var trim := Color("f3ead9")
@@ -277,6 +278,7 @@ func hop() -> void:
 	if grounded and mode == "free" and stun <= 0.0 and plop <= 0.0: vy = 4.7 if spring <= 0.0 else 6.4; grounded = false; _sqv += 3.0
 
 func lie_down() -> void:
+	if G.world.on_water(position.x, position.z): return
 	if mode == "free" and grounded and can_act(): mode = "angel"; _air = 0.0; vel = Vector3.ZERO; G.sfx.play("hit1", position, -8.0, 0.8); G.fx.burst(position + Vector3.UP * 0.15, Vector3.UP, 0.8)
 func get_up() -> void:
 	if mode == "angel": G.trails.angel(position, yaw); _sqv += 4.0
@@ -323,6 +325,7 @@ func _walk(dt: float) -> void:
 	if blizzard > 0.0: top *= 1.14
 	if _reach > 0.35: top *= 0.6
 	if ice: top *= 1.35
+	elif G.world.on_water(position.x, position.z): top *= 0.62      # up to your knees in the pond
 	if stun > 0.0 or plop > 0.0: top = 0.0
 	var n := G.world.normal(position.x, position.z)
 	var w := wish.limit_length(1.0)
@@ -371,6 +374,7 @@ func _walk(dt: float) -> void:
 	if now != was:
 		_foot = -1 if posmod(maxi(now, was), 2) == 0 else 1; var ahead := 0.34 * sin(absf(_pose.v[Moves.LL if _foot < 0 else Moves.LR])) * size * (-1.0 if back else 1.0)
 		if House.here(self): G.sfx.play("board%d" % (randi() % 3), position, (-13.0 if self is Player else -19.0) + (3.0 if run else 0.0), randf_range(0.90, 1.10)); return
+		if G.world.on_water(position.x, position.z): G.season.paddle(self, run); return
 		G.trails.boot(position + Basis(Vector3.UP, yaw) * Vector3((0.10 * _foot + 0.34 * sin(_pose.v[Moves.LLZ if _foot < 0 else Moves.LRZ]) * absf(way.x)) * size, 0, -ahead), G.yaw_of(vel) if sp > 0.5 and not back else yaw)
 		G.sfx.play("step%d" % (randi() % 5), position, (-7.0 if self is Player else -14.0) + (2.0 if run else 0.0), randf_range(0.88, 1.12))
 		if run: G.fx.kick(position + Vector3.UP * 0.05, -vel * 0.4, 3, 0.15)
@@ -404,7 +408,7 @@ var _was_way := 0.0
 func _animate(dt: float) -> void:
 	lift = G.damp(lift, G.world.lift(position) if grounded and mode not in ["sled", "ride", "sleigh", "pillion", "rest", "lift"] else 0.0, 16.0, dt)
 	var C := Moves.kid; var p := _pose; var sp := Vector2(vel.x, vel.z).length() if mode not in ["sit", "ride", "sleigh", "pillion", "rest", "glide", "lift", "queue"] else 0.0; _clock += dt
-	_gait = move_toward(_gait, smoothstep(0.12, 1.25, sp) if mode in ["free", "roll"] else 0.0, dt * 9.0); _fast = move_toward(_fast, smoothstep(3.7, 5.0, sp), dt * 6.0); var go := _gait; var fast := _fast; var u := fposmod(_phase, 1.0); var still := 1.0 - go
+	_gait = move_toward(_gait, smoothstep(0.12, 1.25, sp) if mode in ["free", "roll", "cook"] else 0.0, dt * 9.0); _fast = move_toward(_fast, smoothstep(3.7, 5.0, sp), dt * 6.0); var go := _gait; var fast := _fast; var u := fposmod(_phase, 1.0); var still := 1.0 - go
 	# standing, walking and running share one stride, so feet never swap halfway
 	p.mix(C.idle, _clock / C.idle.secs); p.mix(C.walk, u, go * (1.0 - fast)); if fast > 0.0: p.mix(C.run, u, go * fast)
 	var way := _way(lerpf(C.walk.metres, C.run.metres, fast)); _aside = move_toward(_aside, way.x, dt * 9.0); _back = move_toward(_back, way.y, dt * 8.0)
@@ -490,6 +494,7 @@ func _animate(dt: float) -> void:
 		var h: Array = (self as Player).lens_arms; if h.size() < 6: h = [h[0], h[1], h[2], h[0], -h[1], -h[2]]      # with a rod, each hand has its own work
 		for q: Array in [[Moves.AL, h[0]], [Moves.AR, h[3]], [Moves.ALZ, h[1]], [Moves.ARZ, h[4]], [Moves.ALY, h[2]], [Moves.ARY, h[5]]]: v[q[0]] = lerpf(v[q[0]], q[1], eye)
 	arm_l.rotation = Vector3(v[Moves.AL], v[Moves.ALY], v[Moves.ALZ]); arm_r.rotation = Vector3(v[Moves.AR], v[Moves.ARY], v[Moves.ARZ]); arm_l.scale.y = 1.0 + v[Moves.ALS]; arm_r.scale.y = 1.0 + v[Moves.ARS]
+	if not grips.is_empty(): Cook.reach(self)
 	leg_l.position.x = -0.098; leg_r.position.x = 0.098; leg_l.position.z = 0.0; leg_r.position.z = 0.0
 	leg_l.rotation = Vector3(v[Moves.LL], 0, v[Moves.LLZ]); leg_r.rotation = Vector3(v[Moves.LR], 0, v[Moves.LRZ]); leg_l.position.y = 0.34 + v[Moves.LLY]; leg_r.position.y = 0.34 + v[Moves.LRY]
 	if go > 0.0 and absf(hips - v[Moves.BY]) > 0.01: var q := (hips - v[Moves.BY]) * go * stand; for l: Node3D in [leg_l, leg_r]: l.position = Basis(Vector3.UP, q) * l.position; l.rotation.y += q

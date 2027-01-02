@@ -1246,7 +1246,7 @@ func walk(p: Player, to: Vector3, secs := 14.0, near := 0.45) -> bool:
 func t_lane() -> void: # follow the lamps, and stand in front of every shop
 	fresh(); var p := G.player; at(0, 5, PI); await sim(0.3); var ok_ := true
 	for q: Vector2 in Lane.WAY: ok_ = ok_ and await walk(p, G.world.at(q.x, q.y))
-	ok(ok_ and Lane.inside(p.position), "along the path to the gate"); ok(G.goods.been, "and the lane says hello"); ok(G.world.lamps.size() <= 64, "%d lamps, 64 at most" % G.world.lamps.size())
+	ok(ok_ and Lane.inside(p.position), "along the path to the gate"); ok(G.goods.been, "and the lane says hello"); ok(G.world.lamps.size() <= 128, "%d lamps, 128 at most (rays.gd)" % G.world.lamps.size())
 	for s: Array in Lane.SHOPS:
 		var f := Lane.front(s); var there := true; var tent := absf(f.x - Lane.STABLE.x) < 2.6      # the stable stands in the middle of the street there: round it, along the fronts
 		for q: Vector3 in [Vector3(Lane.STABLE.x - 3.8, 0, 34.4), Vector3(Lane.STABLE.x - 2.2, 0, f.z)] if tent else [Vector3(f.x, 0, 34.4 if f.z < 36.0 else 37.6)]: there = there and await walk(p, q)

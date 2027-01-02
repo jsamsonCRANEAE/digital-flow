@@ -64,7 +64,7 @@ func ice(on: bool) -> void:
 	else:
 		drop("hole"); if not _col.is_empty(): G.world.dyn.erase(_col); _col = {}
 		var l := []; for deg: float in [-6.0, 6.0, 22.0, 34.0]: # four places on the near bank, a step from the water
-			var dir := Vector2.from_angle(deg_to_rad(deg)); var r := 9.0; while r < 20.0 and G.world.on_ice(-36.0 + dir.x * r, 2.0 + dir.y * r): r += 0.1
+			var dir := Vector2.from_angle(deg_to_rad(deg)); var r := 9.0; while r < 20.0 and G.world.on_pond(-36.0 + dir.x * r, 2.0 + dir.y * r): r += 0.1
 			var q := Vector2(-36.0, 2.0) + dir * (r + 0.35); l.append({"at": G.world.at(q.x, q.y), "yaw": G.yaw_of(Vector3(-dir.x, 0, -dir.y)), "sit": false})
 		add({"id": "bank", "name": "the pond", "live": ["pond"], "water": Vector3(-36.0, World.ICE_Y, 2.0), "room": 8.0, "near": 1.8, "far": 6.0, "rod": 1.25, "seats": l})
 	view.camp(on); _tell_ice()

@@ -25,7 +25,7 @@ vec3 stones(vec2 p, vec2 size, float bow, float seam) {
 // Colour of a little square, and how high it stands (0 to 1). fine = 0 where the squares are too big for the pattern.
 float paint(int k, bool wall, vec2 g, float y, float ts, float fine, out vec3 col, out float wet) {
 	float h = hash3(vec3(floor(g / ts + 0.01), 1.0)); float broad = nz(g * 0.021 + 0.3); float mid = nz2(g * 0.11); wet = 0.0; float up = 0.5; float below = top_y - y;
-	if (wall && k != SAND && k != CRAG && k != BED && !(k == TURF && below < 0.30 + 0.25 * h)) {
+	if (wall && k != SAND && k != CRAG && k != BED && !(k == TURF && below < 0.58 + 0.25 * h)) {
 		if (k == TURF) { col = mix(vec3(0.17, 0.115, 0.075), vec3(0.25, 0.18, 0.12), h * 0.6 + mid * 0.4); up = h; col = mix(col, vec3(0.13, 0.24, 0.07), step(0.55, mid + 0.25 * h)); return up; }
 		if (k == STEP) { col = vec3(0.43, 0.405, 0.375) * (0.90 + 0.16 * h); return 0.5; }
 		bool cap = below < 0.19; vec3 s = cap ? stones(vec2(g.x, 0.1), vec2(0.95, 0.5), 0.0, 0.012) : stones(g, vec2(0.66, 0.3125), 0.0, 0.014); float id = hash3(vec3(s.xy, 5.0));
@@ -71,17 +71,19 @@ float paint(int k, bool wall, vec2 g, float y, float ts, float fine, out vec3 co
 void vertex() { lp = VERTEX; ln = NORMAL; made = int(UV.x + 0.5); top_y = UV.y; }
 void fragment() {
 	vec3 N = normalize(ln); float dist = length(VERTEX); float ts = texel_for(TX, dist, PROJECTION_MATRIX[1][1], VIEWPORT_SIZE.y); vec3 sp = face_snap(lp, N, ts); vec3 wp = (MODEL_MATRIX * vec4(sp, 1.0)).xyz; float b = grain(face_px(sp, N, ts));
-	bool wall = N.y < 0.5; vec2 g = !wall ? sp.xz : (abs(N.x) > 0.5 ? vec2(sp.z, sp.y) : vec2(sp.x, sp.y)); float fine = 1.0 - smoothstep(0.045, 0.13, ts); int W = words_at(SCREEN_UV.x); cast = (W & CAST) != 0 ? 1.0 : 0.0;
+	bool wall = N.y < 0.5; vec3 L = N; if (wall && top_y - lp.y < 0.26 && (made == TURF || made == SAND || made == GRAVEL || made == CRAG)) { L = normalize(N + vec3(0.0, 1.6, 0.0)); }      // little steps are lit like the slope they stand for, or every lawn is a map of itself
+	 vec2 g = !wall ? sp.xz : (abs(N.x) > 0.5 ? vec2(sp.z, sp.y) : vec2(sp.x, sp.y)); float fine = 1.0 - smoothstep(0.045, 0.13, ts); int W = words_at(SCREEN_UV.x); cast = (W & CAST) != 0 ? 1.0 : 0.0;
 	vec3 col; float wet; float up = paint(made, wall, g, sp.y, ts, fine, col, wet); vec3 mn = N; float pressed = 0.0;
 	if (made == SAND && !wall) { pressed = textureLod(trail, (sp.xz - trail_rect.xy) / trail_rect.zw, 0.0).r; col *= 1.0 - 0.30 * floor(pressed * 3.0 + 0.4) / 3.0; }
 	if ((W & BUMP) != 0 && fine > 0.05) { // each little square leans the way the stone under it does
 		vec3 c2; float w2; vec2 sl = vec2(paint(made, wall, g + vec2(ts, 0.0), sp.y, ts, fine, c2, w2), paint(made, wall, g + vec2(0.0, ts), wall ? sp.y + ts : sp.y, ts, fine, c2, w2)) - up;
 		float deep = made == COBBLE || wall ? 0.55 : (made == TURF ? 0.40 : 0.34); vec3 tx = !wall || abs(N.z) > 0.5 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 0.0, 1.0); vec3 ty = wall ? vec3(0.0, 1.0, 0.0) : vec3(0.0, 0.0, 1.0); mn = normalize(N - (tx * sl.x + ty * sl.y) * deep * fine);
 	}
+	if (L != N) { mn = normalize(L + (mn - N)); }
 	if ((W & NOISE) == 0) { vec3 c2; float w2; paint(made, wall, vec2(1.3, 1.1), sp.y, 0.5, 0.0, c2, w2); col = c2; }
 	float sn = snowed > 0.0 ? step(hash3(floor(sp / 0.0625 - N * 0.5 + 0.01)), snowed * (wall ? 0.10 : 1.05)) * step(0.1, sp.y) : 0.0; col = mix(col, vec3(0.80, 0.84, 0.92), sn); wet *= 1.0 - sn;
-	sunny = cast > 0.5 ? rt_sun(wp, N, b) : 1.0; bool gaps = (W & GAPS) != 0; float near_ = gaps ? rt_dyn_shade(wp, N) : 1.0; vec3 gi = (gaps ? rt_gi(wp, N, b, dist) : rt_flat(N)) * near_; vec3 lamps = rt_lamps(wp, mn, b);
-	gi *= clamp(1.0 + 0.9 * (mn.y - N.y) + 0.7 * dot(mn - N, g_sun_dir), 0.3, 1.8);
+	sunny = cast > 0.5 ? rt_sun(wp + (L - N) * 0.06, L, b) : 1.0; bool gaps = (W & GAPS) != 0; float near_ = gaps ? rt_dyn_shade(wp, N) : 1.0; vec3 gi = (gaps ? rt_gi(wp, L, b, dist) : rt_flat(L)) * near_; vec3 lamps = rt_lamps(wp, mn, b);
+	gi *= clamp(1.0 + 0.9 * (mn.y - L.y) + 0.7 * dot(mn - L, g_sun_dir), 0.3, 1.8);
 	float pen = ink_reach(wp) * (1.0 - smoothstep(22.0, 46.0, dist));
 	if (pen > 0.01) { float lit = clamp(sunny * max(dot(N, g_sun_dir), 0.0) * 2.4 * smoothstep(0.02, 0.2, lum(g_sun.rgb)) + lum(lamps) * 1.6, 0.0, 1.0); col = ink_on(col, pen * 0.85 * ink(sp, N, ts, (1.0 - lit) * (0.50 + 0.4 * (1.0 - near_)), 8)); }
 	vec3 V = normalize(CAMERA_POSITION_WORLD - wp); vec3 more = vec3(0.0); shine = vec4(0.022, 0.022, 0.022, 0.82);

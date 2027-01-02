@@ -22,15 +22,24 @@ var _jobs := {}
 ## was given, which here is a whole picture. And if the game is closed in between, a picture that is being saved is saved first.
 func aside(work: Callable, then := Callable()) -> void:
 	var box: Array = [null]; var id := WorkerThreadPool.add_task(func() -> void: box[0] = work.call()); _jobs[id] = [box, then]; set_process(true)
+## The same for what cannot wait its turn: a thread of its own. While models are being made, every spare core is busy for as long as it takes, and a
+## job in the queue, urgent or not, comes after all of them. (Measured with nothing baked: 26 seconds.)
+var _own: Array = []
+func alone(work: Callable, then := Callable()) -> void:
+	var t := Thread.new(); t.start(work); _own.append([t, then]); set_process(true)
 func _process(_dt: float) -> void:
+	for q: Array in _own.duplicate():
+		if (q[0] as Thread).is_alive(): continue
+		_own.erase(q); var r: Variant = (q[0] as Thread).wait_to_finish(); if (q[1] as Callable).is_valid(): (q[1] as Callable).call(r)
 	for id: int in _jobs.keys():
 		if not WorkerThreadPool.is_task_completed(id): continue
 		WorkerThreadPool.wait_for_task_completion(id); var q: Array = _jobs[id]; _jobs.erase(id); if (q[1] as Callable).is_valid(): (q[1] as Callable).call(q[0][0])
-	if _jobs.is_empty(): set_process(false)
+	if _jobs.is_empty() and _own.is_empty(): set_process(false)
 func _exit_tree() -> void: settle()
 func settle() -> void:
 	for id: int in _jobs.keys(): WorkerThreadPool.wait_for_task_completion(id)
-	_jobs.clear()
+	_jobs.clear(); for q: Array in _own: (q[0] as Thread).wait_to_finish()
+	_own.clear()
 
 ## Press the shutter. Hands back the picture, or nothing if there is no graphics card to ask.
 func expose(from: Camera3D, xf: Transform3D, cam: Dictionary, film: Dictionary, n: float, focus: float, secs: float, seat := 0) -> Image:

@@ -53,6 +53,6 @@ func offer(p: Player) -> Array: return away.map.offer(away, p) if away and away.
 ## Everybody home: the title page, a night's sleep, starting over.
 func home() -> void:
 	for p in G.players: if there(p): p.mode = "free"; p.position = G.world.at(G.days.step_out().x + p.seat * 0.8, G.days.step_out().z + 0.6); p.reset_physics_interpolation()
-func dump() -> Dictionary: return {"been": been.duplicate()}
-func restore(d: Dictionary) -> void: been = (d.get("been", {}) as Dictionary).duplicate()
+func dump() -> Dictionary: return {"been": been.duplicate(), "sea": SeaLife.dump()}
+func restore(d: Dictionary) -> void: been = (d.get("been", {}) as Dictionary).duplicate(); SeaLife.restore(d.get("sea", {}))
 func _exit_tree() -> void: _put_away()
