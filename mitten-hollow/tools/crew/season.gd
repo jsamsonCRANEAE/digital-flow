@@ -179,14 +179,15 @@ func s_thaw() -> void: # the same places, in any season: --season=spring --tag=x
 	for n in _list("green,pond,foot,roof,close,lane,bighill,dusk,night"): await _shot(n, "%s_%s" % [tag, n])
 func s_fseasoncost() -> void: # what a picture costs in winter and in spring, the same views by turns (`f`: no picture, only numbers). Here a processor draws it
 	_still(); await T.wait(0.5); var tiers := {"Light": Vector4(0, 0, 0, 0), "Medium": Vector4(2, 1, 0, 0), "High": Vector4(4, 2, 1, 0)}; T._cap(false)
-	G.season.set_(1); G.season.set_(0)
+	var to := "spring"; for a: String in T.args: if a.begins_with("--season="): to = a.substr(9)
+	var w := Season.NAMES.find(to); G.season.set_(w); await T.wait(1.0); G.season.set_(0)
 	for q: String in tiers:
 		G.rays.set_tier(tiers[q]); G.world.shadow_everything(G.rays.tier.y < 0.5); var sum := [0.0, 0.0]
 		for v: String in _list("green,close,pond,foot,lane,air"):
 			var best := [INF, INF]
 			for k in 6:
-				G.season.set_(k % 2); _view(v); await T.frames(2); var t0 := Time.get_ticks_usec(); await T.frames(2); best[k % 2] = minf(best[k % 2], (Time.get_ticks_usec() - t0) / 2000.0)
-			sum[0] += best[0]; sum[1] += best[1]; print("    %s %s: winter %.0f ms, spring %.0f ms (%+.0f %%)" % [q, v, best[0], best[1], (best[1] / best[0] - 1.0) * 100.0])
+				G.season.set_(w * (k % 2)); _view(v); await T.frames(2); var t0 := Time.get_ticks_usec(); await T.frames(2); best[k % 2] = minf(best[k % 2], (Time.get_ticks_usec() - t0) / 2000.0)
+			sum[0] += best[0]; sum[1] += best[1]; print("    %s %s: winter %.0f ms, %s %.0f ms (%+.0f %%)" % [q, v, best[0], to, best[1], (best[1] / best[0] - 1.0) * 100.0])
 		print("    %s, all: %+.1f %%" % [q, (sum[1] / sum[0] - 1.0) * 100.0])
 func s_springday() -> void: T.fresh(); G.season.restore("spring"); G.days.n = 4; G.world.air = G.days.sky(); G.world.air = SeasonSays.SKY[1].soft; G.ui.refresh_list(); T.at(5.5, 7.0, 0.65); G.world.set_time(0.10); await T.wait(2.5); G.ui.toast("", 0.01); await T.wait(0.3)
 func s_springshower() -> void: T.fresh(); G.season.restore("spring"); G.days.n = 4; G.world.air = SeasonSays.SKY[1].thick; G.main.photo = true; T.at(14.0, 24.0, 0.5); G.world.set_time(0.16); await T.wait(2.0)
