@@ -16,7 +16,7 @@ const MATS := [Vector3(-2.35, 0, 3.55), Vector3(-0.75, 0, 3.75), Vector3(-0.45, 
 
 var still: Node3D; var barley: Clerk; var millet: Clerk; var carry := Basket.new(self); var warm := HotCorner.new(self); var folk := Shoppers.new(self); var last := {}; var _made_ := {}; var net := AStarGrid2D.new()
 var been := false; var spots: Array[Stock.Spot] = []; var heaps := {}      # what lies where; and one heap of cubes for each kind of thing: id -> MultiMeshInstance3D
-var _lamps := {}; var _all: Array[Node3D] = []; var _build := 0; var _begun := false; var _season := -1; var _t := 0.0; var _panes: Array[MeshInstance3D] = []; var _street: ShaderMaterial; var _door: Node3D; var _bell: Node3D; var _ring := 0.0; var _open := 0.0; var _chalk: MeshInstance3D; var _folk := 0.0; var _mist := 0.0; var _stray := 0.0
+var _lamps := {}; var _all: Array[Node3D] = []; var _build := 0; var _wet := -9.0; var _begun := false; var _season := -1; var _t := 0.0; var _panes: Array[MeshInstance3D] = []; var _street: ShaderMaterial; var _door: Node3D; var _bell: Node3D; var _ring := 0.0; var _open := 0.0; var _chalk: MeshInstance3D; var _folk := 0.0; var _mist := 0.0; var _stray := 0.0
 
 # ---------------------------------------------------------------- where is what
 static func has(x: float, z: float) -> bool: return z < -58.3 and x < -47.8 and x > -60.2 and z > -67.7
@@ -172,7 +172,7 @@ func go(p: Player, into: bool) -> void:
 	if not into and not carry.cart(p).items.is_empty(): carry.leaving(p); return
 	begin(); G.sfx.play("door", p.position, -4.0); G.house.veil(p, _through.bind(p, into)); if into: ring()
 func door() -> void: _open = 1.0; ring()
-func ring() -> void: _ring = 1.0; G.sfx.play("bell", O + Vector3(GroceryBuild.DOOR, 2.2, Z - 0.2), -16.0, 2.1)
+func ring() -> void: _ring = 1.0; G.sfx.play("shopbell", O + Vector3(GroceryBuild.DOOR, 2.2, Z - 0.2), -11.0, randf_range(0.97, 1.03))
 func _through(p: Player, into: bool) -> void:
 	p.mode = "free"; p.vel = Vector3.ZERO; p.vy = 0.0; p.grounded = true; p.crouch = false; var i := p.seat
 	if into: p.position = push_out(O + Vector3(GroceryBuild.DOOR + [0.0, -0.5, 0.5, 0.0][i], 0, 3.75 - [0.0, 0.25, 0.25, 0.6][i]), 0.27); p.yaw = -0.16; p.cam_pitch = -0.20
@@ -205,6 +205,7 @@ func _process(dt: float) -> void:
 	_open = move_toward(_open, 1.0 if on.any(func(p: Player) -> bool: return G.flat(p.position - O - Vector3(GroceryBuild.DOOR, 0, 4.3)).length() < 0.55) else 0.0, dt * 1.6); if _door: _door.rotation.y = -1.25 * smoothstep(0.0, 1.0, _open)
 	_shine(); _fill(dt); carry.draw(dt); warm.draw(dt); _folk -= dt; if _folk < 0.0: _folk = 0.1; _passers()
 	_mist -= dt; if _mist < 0.0: # a breath of it every few seconds, and a little all the time
+		if fmod(_t, 14.0) < 2.6 and _t - _wet > 5.0: _wet = _t; G.sfx.play("mist", O + Vector3(5.52, 1.64, 1.6), -14.0)
 		_mist = 0.10 if fmod(_t, 14.0) < 2.6 else 0.9
 		for i in 6: G.fx.emit(Fx.SMOKE, O + Vector3(5.52, 1.64, 0.28 + i * 0.53), Vector3(randf_range(-0.30, -0.10), -0.28, randf_range(-0.05, 0.05)), 1.0, 0.03, 0.12, 0.7, 0.10, Color(0.92, 0.97, 1.0, 0.22))
 func _shine() -> void:

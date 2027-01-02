@@ -293,7 +293,7 @@ func _till(s: Shopper, dt: float, p: Player) -> void:
 	var n := s.items.size(); var k := int(s.t / 0.55) - 1
 	if k >= 0 and k < n and not (s.items[k] as Node).has_meta("rung"): (s.items[k] as Node).set_meta("rung", true); shop.carry.send(s.items[k], Transform3D(Basis(), mid), 0.35, 0.2, 0.0, (s.items[k] as Node3D).hide); Craft.hear("plate", mid, -15.0, 1.1 + 0.05 * k); b.hands[1] = mid + Vector3(0, 0.1, 0)
 	if s.t > 0.55 * n + 1.3:
-		shop.carry._drawer = 1.0; G.sfx.play("bell", mid, -20.0, 2.6); b.hands = [Vector3.INF, Vector3.INF]; b.eyes_on = Vector3.INF; _put_basket(s); s.bag = shop.thing("w_bag"); add_child(s.bag); _carry(s); s.bag.reset_physics_interpolation(); stats.paid += 1; s.asked = false; _next_thing(s)
+		shop.carry._drawer = 1.0; Craft.hear("till", mid, -12.0); b.hands = [Vector3.INF, Vector3.INF]; b.eyes_on = Vector3.INF; _put_basket(s); s.bag = shop.thing("w_bag"); add_child(s.bag); _carry(s); s.bag.reset_physics_interpolation(); stats.paid += 1; s.asked = false; _next_thing(s)
 func _eat(s: Shopper, dt: float) -> void:
 	if s.stage == 0:
 		var free := range(Grocery.SEATS.size()).filter(func(i: int) -> bool: return shop._free(i, null) and not who.any(func(o: Shopper) -> bool: return o.seat == i or o.todo.size() > 0 and o.todo[0][0] == "eat" and o.lane == 100 + i)); if free.size() < 3 or s.kid == null or s.hot == "": _next_thing(s); return      # two are always left for you

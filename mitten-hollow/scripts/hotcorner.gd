@@ -140,8 +140,8 @@ func _serve(dt: float) -> void:
 	if o.node == null: o.node = _box(o.id); o.node.global_transform = Transform3D(Basis(), hold); o.node.reset_physics_interpolation(); (o.node.get_child(0) as Node3D).visible = false; hear("wrap", hold, -12.0, 1.3); _take(o.id)
 	o.node.global_transform = Transform3D(Basis(), hold) if o.t < 2.2 else o.node.global_transform; m.hands[0] = hold; var tip := dish.lerp(hold + Vector3(0, 0.10, 0), dip); m.hands[1] = tip + Vector3(-0.10, 0.16, 0) if o.t < 1.7 else hold + Vector3(0, 0.08, 0.05)
 	tool.visible = o.t < 1.7; tool.global_transform = Transform3D(Basis(Vector3.BACK, 0.45), tip) if not bowl else Transform3D(Basis(Vector3.BACK, 0.30), tip + Vector3(0, -0.05, 0)); _tool("w_ladle" if bowl else "w_tongs")
-	if was < 0.8 and o.t >= 0.8: hear("pour" if bowl else "drop_in", dish, -4.0, 1.0); (o.node.get_child(0) as Node3D).visible = true
-	if was < 1.35 and o.t >= 1.35: hear("pour" if bowl else "drop_in", dish, -7.0, 1.1)
+	if was < 0.8 and o.t >= 0.8: hear("serve" if bowl else "drop_in", dish, -4.0, 1.0); (o.node.get_child(0) as Node3D).visible = true
+	if was < 1.35 and o.t >= 1.35: hear("serve" if bowl else "drop_in", dish, -7.0, 1.1)
 	if was < 1.9 and o.t >= 1.9: (o.node.get_child(1) as Node3D).visible = true; hear("wrap", hold, -8.0, 1.2)
 	if o.t >= 2.2 and o.stage < 2:
 		o.stage = 2; m.hands = [Vector3.INF, Vector3.INF]; var to: Vector3 = (o.who as Kid).chest() + Vector3(-0.25, 0, 0) if o.who is Kid else o.who.global_position + Vector3(-0.25, 0.6, 0); send(o.node, Transform3D(Basis(), to), 0.45, 0.16); m.joy = 0.8

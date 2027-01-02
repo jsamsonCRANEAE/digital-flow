@@ -76,7 +76,7 @@ func _cutting(dt: float) -> void:
 	var p: Variant = knife.p; var b := shop.barley; var at := Grocery.O + GroceryBuild.CHEESE; if not is_instance_valid(p) or not p in G.players or not Grocery.here(p): knife = {}; shop.cover.position = GroceryBuild.CHEESE + Vector3(0, 0.02, 0); b.hands = [Vector3.INF, Vector3.INF]; b.home(); return
 	if b.there() or knife.t > 0.0 or knife.get("w", 0.0) > 4.0: knife.t += dt
 	knife.w = knife.get("w", 0.0) + dt; var t: float = knife.t; var up := smoothstep(0.1, 0.6, t) * smoothstep(3.1, 2.6, t); shop.cover.position = GroceryBuild.CHEESE + Vector3(0.0, 0.02 + 0.34 * up, -0.05 * up); b.busy = 0.5; b.eyes_on = at; b.hands[0] = shop.cover.global_position + Vector3(0, 0.2, 0) if up > 0.05 else Vector3.INF; b.hands[1] = at + Vector3(0.05, 0.16 - 0.10 * smoothstep(0.9, 1.9, t), 0) if t > 0.7 and t < 2.4 else Vector3.INF
-	if t > 1.1 and not knife.has("cut"): knife.cut = true; hear("slice", at, -2.0, 0.8)
+	if t > 1.1 and not knife.has("cut"): knife.cut = true; hear("wire", at, -4.0)
 	if t > 2.0 and not knife.has("wrap"): knife.wrap = true; hear("wrap", at, -2.0, 1.2)
 	if t > 2.7 and not knife.has("done"): knife.done = true; _drop_in(cart(p), knife.s, Transform3D(Basis(), at + Vector3(0.1, 0.05, 0.1))); hear("taste", at, -14.0)
 	if t > 3.2: knife = {}; b.hands = [Vector3.INF, Vector3.INF]; b.eyes_on = Vector3.INF; b.home()
@@ -91,7 +91,7 @@ func _scale(dt: float) -> void:
 	for c: Cart in of.values():
 		if c.weigh.is_empty(): continue
 		var q: Dictionary = c.weigh.q; c.weigh.t += dt; var t: float = c.weigh.t; if not q in c.items: c.weigh = {}; continue
-		if t > 0.4: want = TAU * clampf(q.g / 1500.0, 0.0, 0.95); if not c.weigh.has("in"): c.weigh["in"] = true; hear("plate", Grocery.O + GroceryBuild.SCALE, -8.0, 0.8); _needle_v += 2.0
+		if t > 0.4: want = TAU * clampf(q.g / 1500.0, 0.0, 0.95); if not c.weigh.has("in"): c.weigh["in"] = true; hear("scale", Grocery.O + GroceryBuild.SCALE, -5.0); _needle_v += 2.0
 		if t > 0.9 and not c.weigh.has("said"): c.weigh.said = true; _note(c, "%s: %d grams. The bag still costs %s." % [Stock.named(q.id), q.g, cones(Stock.cost(q.id))], 4.5); G.sfx.ui("point", -12.0, 1.3)
 		if t > 3.4: q.erase("away"); q.u = 0.0; q.from = (q.n as Node3D).global_transform; c.weigh = {}
 	_needle_v += ((want - _needle) * 60.0 - _needle_v * 5.0) * dt; _needle += _needle_v * dt; var at := Grocery.O + GroceryBuild.SCALE; var low := 0.012 * clampf(_needle, 0.0, 6.0); if pan: pan.global_transform = Transform3D(Basis(Vector3.RIGHT, 0.02 * sin(_t * 3.0) * clampf(absf(_needle_v), 0.0, 2.0)), at - Vector3(0, low, 0))
@@ -124,7 +124,7 @@ func _paying(c: Cart, dt: float) -> void:
 		c.k += 1; hear("plate", at, -10.0, 1.1 + 0.03 * c.k); _note(c, "%s.  %d of %d." % [Stock.named(q.id), c.k, n], 1.2); b.hands[1] = at + Vector3(0.4, 0.15, 0.1)
 	var done := 0.45 + each * n + 0.5
 	if c.t > done and not c.rung:
-		c.rung = true; _drawer = 1.0; G.sfx.play("bell", Grocery.O + GroceryBuild.DRAWER, -14.0, 2.6); hear("oven", Grocery.O + GroceryBuild.DRAWER, -10.0, 1.6); b.hands = [Vector3.INF, Vector3.INF]; var r := c.how
+		c.rung = true; _drawer = 1.0; hear("till", Grocery.O + GroceryBuild.DRAWER, -5.0); b.hands = [Vector3.INF, Vector3.INF]; var r := c.how
 		if r.sum > 0: for i in mini(r.sum, 8): var k := _thing("w_coin"); k.global_transform = Transform3D(Basis(), c.p.hand()); send(k, Transform3D(Basis(), Grocery.O + GroceryBuild.DRAWER + Vector3(-0.1 + 0.05 * (i % 5), 0.03, 0.22)), 0.45, 0.25, 0.06 * i, k.queue_free, 6.0)
 		_note(c, ("That's %s." % cones(r.sum) if r.sum > 0 else "Nothing to pay.") + (" The rest is for a plate of whatever it turns into." if r.free else "") + (" The fish stays here: your ice box is full." if r.fish else ""), 5.0); G.goods.earn(0); G.ui.purse()
 	if c.t > done + 1.0: _done(c)
@@ -233,7 +233,7 @@ static func _verb(s: Stock.Spot) -> String:
 ## "Barley, everything for the soup." For those who would rather not walk.
 func all_for(p: Player) -> void:
 	var l := Grocer.list(); var s := Grocer.buy_all(Grocery.SHOP); if s == "": return
-	shop.bought(p, l); shop.barley.say(s, p); var c := cart(p); hear("wrap", p.position, -6.0); if c.bag == null and c.kind == "": c.bag = _thing("w_bag"); _hold_bag(c)
+	shop.bought(p, l); shop.barley.say(s, p); var c := cart(p); hear("bagfill", p.position, -4.0); if c.bag == null and c.kind == "": c.bag = _thing("w_bag"); _hold_bag(c)
 	if c.bag: c.bag_t = 240.0; c.bag.reset_physics_interpolation()
 	G.ui.purse(); G.main.save_game()
 func _note(c: Cart, s: String, secs := 3.5) -> void: c.note = s; c.note_t = secs

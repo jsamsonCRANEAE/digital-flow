@@ -33,7 +33,7 @@ func setup() -> void:
 	for i in 8: says.append(_lane("Say%d" % i, "Voices", true))
 	for i in 14: var p := AudioStreamPlayer.new(); p.bus = "Sound" if i < 11 else "Menu"; add_child(p); (flatp if i < 11 else menup).append(p)
 	for m in ["music_day", "music_night", "music_fight", "tune_lane", "tune_waltz", "tune_lullaby", "tune_sleigh"]: music[m] = _loop(m, "Music").p
-	for l in ["wind", "waves", "rigging", "crickets", "slide", "roll", "skate"]: loops[l] = _loop(l, "Around" if l in ["wind", "waves", "rigging", "crickets"] else "Sound").p; want[l] = 0.0
+	for l in ["wind", "waves", "rigging", "crickets", "murmur", "trolley", "slide", "roll", "skate"]: loops[l] = _loop(l, "Around" if l in ["wind", "waves", "rigging", "crickets", "murmur"] else "Sound").p; want[l] = 0.0
 	var f := _loop("fire", "Around", true); f.at = Vector3(0, 0.6, 0); f.db = 3.0; f.unit = 4.0; f.reach = 24.0; fire = f.p
 	var c := _loop("purr", "Voices", true, false); c.unit = 2.2; c.reach = 12.0
 	apply()
@@ -137,9 +137,12 @@ func _process(dt: float) -> void:
 	if G.house and G.house.tv.web() and (G.players.any(func(p: Player) -> bool: return House.room(p) == 1) or G.house.tv.tube.music() and G.house.tv.tube.playing()): for k: String in goal: goal[k] = 0.0      # the television has the floor
 	if G.friends.kind == "evening" and G.friends.who != null: for k: String in goal: goal[k] *= 0.3      # one fire, one story: the music steps back
 	for k: String in music: level[k] = move_toward(level.get(k, 0.0), goal[k], dt * (0.9 if fighting else 0.28)); _vol(k, level[k])
-	want.wind = 0.0; want.waves = 0.0; want.rigging = 0.0; want.crickets = 0.0; want.slide = 0.0; want.roll = 0.0; want.skate = 0.0; var quick := 0.0
+	want.wind = 0.0; want.waves = 0.0; want.rigging = 0.0; want.crickets = 0.0; want.murmur = 0.0; want.trolley = 0.0; want.slide = 0.0; want.roll = 0.0; want.skate = 0.0; var quick := 0.0
 	var still := get_tree().paused
 	for q in G.players: # one room, one pair of speakers: the loudest of you is what you hear
+		if G.grocery and Grocery.here(q): # as many voices as there are people, and wheels if you push some
+			want.murmur = maxf(want.murmur, clampf(G.grocery.folk.people.size() * 0.13, 0.0, 0.7)); var c: Variant = G.grocery.carry.of.get(q)
+			if c != null and c.kind in ["trolley", "small"] and not get_tree().paused: want.trolley = maxf(want.trolley, clampf(q.vel.length() / 2.4, 0.0, 1.0) * 0.6)
 		if House.here(q): want.wind = maxf(want.wind, 0.05 + 0.03 * G.world.air.wind); continue      # the storm stays outside
 		if not Places.there(q) and G.season.at(q.position.x, q.position.z) == Season.SUMMER: want.crickets = maxf(want.crickets, 0.8 * smoothstep(0.3, 0.8, G.world.night))
 		if Places.there(q) and G.places.away and G.places.away.id == "harbour": want.rigging = maxf(want.rigging, lerpf(0.55, 0.0, smoothstep(10.0, 46.0, Vector2(q.position.x - 15.0, q.position.z - 2048.0 + 14.0).length())))      # ropes against the masts

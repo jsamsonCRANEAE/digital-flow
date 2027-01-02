@@ -514,6 +514,35 @@ def underfoot(): # what you walk on when it is not snow, and what hangs about in
     for o, m in seq: hz[int(o*SR):] = f(m)
     hz = lp(np.concatenate([np.full(SR, hz[0]), hz]), 7)[SR:]*(1+.011*np.sin(2*np.pi*4.6*t)); ph = 2*np.pi*np.cumsum(hz)/SR; y = sum(np.sin(ph*h)*a for h, a in [(1, 1), (2, .5), (3, .22), (4, .1)]); g = np.minimum(1, t/.12)*np.clip((d-t)/.5, 0, 1)*(.8+.2*np.cos(2*np.pi*t/.6))
     save('walrus', norm(fade(lp(y*g, 900) + bp(N(396, d), 200, 700)*g*.06, .01, .2), .4))
+def grocery(): # a bell on a spring, a till with keys, paper, a wire through cheese, and everybody murmuring
+    N = lambda seed, d: np.random.default_rng(seed).normal(size=int(d*SR)); r = np.random.default_rng(460)
+    def ring_(d, parts): t = t_(d); return sum(a*np.sin(2*np.pi*q*t)*np.exp(-t*k) for q, a, k in parts)
+    y = np.zeros(int(1.3*SR))
+    for o, v in [(0, 1), (.11, .75), (.20, .6), (.31, .45), (.40, .3), (.52, .2)]: g = ring_(.7, [(2093, 1, 7), (3322, .5, 10), (5274, .25, 15), (1318, .2, 9)])*v; i = int(o*SR); e = min(len(y)-i, len(g)); y[i:i+e] += g[:e]
+    save('shopbell', norm(fade(y, .0005, .3), .34))
+    y = np.zeros(int(1.25*SR))
+    for k, o in enumerate([0, .13, .27]): u = t_(.1); g = (lp(N(461+k, .1), 2200)*np.exp(-u*90) + .5*np.sin(2*np.pi*310*u)*np.exp(-u*70)); i = int(o*SR); y[i:i+len(g)] += g
+    g = ring_(.75, [(2637, 1, 6), (5284, .3, 10)]); i = int(.42*SR); y[i:i+len(g)] += .5*g; u = t_(.4); g = (bp(N(465, .4), 300, 1600)*np.exp(-((u-.10)/.07)**2) + ring_(.4, [(160, 1, 22), (420, .5, 30)])*(u > .18)*.9); i = int(.52*SR); y[i:i+len(g)] += g
+    save('till', norm(fade(y, .0005, .1), .42))
+    d = .7; t = t_(d); save('scale', norm(fade(ring_(d, [(880, 1, 9), (1420, .5, 13), (2210, .25, 18)])*(1+.4*np.sin(2*np.pi*7*t)*np.exp(-t*4)) + lp(N(466, d), 700)*np.exp(-t*60), .0008, .15), .32))
+    d = .85; t = t_(d); y = np.zeros(len(t))
+    for _ in range(150): k = r.integers(0, int(.72*SR)); L = int(r.integers(50, 600)); y[k:k+L] += r.normal(size=L)*np.exp(-np.linspace(0, 6, L))*r.uniform(.1, 1)*(.25+.75*abs(np.sin(2*np.pi*1.7*k/SR)))
+    for o in (.16, .46): u = t_(.14); g = lp(N(467+int(o*100), .14), 420)*np.exp(-u*40)*1.8; i = int(o*SR); y[i:i+len(g)] += g
+    save('bagfill', norm(fade(bp(y, 180, 8000), .004, .1), .34))
+    d = .9; t = t_(d); y = bp(N(470, d), 300, 1900)*np.exp(-((t-.34)/.2)**2)*.6
+    for _ in range(26): o = r.uniform(.1, .62); q = r.uniform(260, 640); u = t_(.1); g = np.sin(2*np.pi*np.cumsum(q*(1+2.4*u/.1))/SR)*np.exp(-((u-.03)/.02)**2)*r.uniform(.15, .5); i = int(o*SR); y[i:i+len(g)] += g[:len(y)-i]
+    i = int(.70*SR); g = ring_(.2, [(1380, .5, 26), (2480, .25, 34)]); y[i:i+len(g)] += g[:len(y)-i]*.5; save('serve', norm(fade(lp(y, 3200), .01, .1), .36))
+    d = .6; t = t_(d); y = (bp(N(471, d), 900, 3800)*.3 + .5*np.sin(2*np.pi*np.cumsum(520-240*t/d)/SR))*np.sin(np.pi*np.clip(t/.44, 0, 1))**.7*(t < .44); i = int(.43*SR); g = ring_(.16, [(190, 1, 32), (430, .4, 44)]); y[i:i+len(g)] += g[:len(y)-i]*1.2; save('wire', norm(fade(y, .01, .05), .3))
+    d = 2.1; t = t_(d); save('mist', norm(fade(hp(N(472, d), 2600)*np.minimum(1, t/.25)*np.clip((d-t)/.7, 0, 1)*(.8+.2*np.sin(2*np.pi*11*t)), .05, .3), .14))
+    n = 4.6; t = t_(n); w_ = .6+.4*np.sin(2*np.pi*3.1*t)**2; y = bp(N(473, n), 90, 520)*w_ + .10*np.sin(2*np.pi*np.cumsum(1150+90*np.sin(2*np.pi*.9*t))/SR)*np.maximum(0, np.sin(2*np.pi*1.3*t))**6
+    for k in range(int(n/.19)): u = t_(.05); g = lp(N(474+k, .05), 1500)*np.exp(-u*110)*r.uniform(.3, .9); i = int((k*.19+r.uniform(0, .03))*SR); y[i:i+len(g)] += g[:len(y)-i]
+    save('trolley', norm(loopify(y, .5), .34))
+    n = 15.0; t = t_(n); y = np.zeros((len(t), 2)) # a few people saying nothing you could write down
+    for who in range(6):
+        base = [60, 64, 55, 67, 58, 62][who]; p = r.uniform(.15, .85); o = r.uniform(0, 2.5)
+        while o < n - 2.2:
+            k = int(r.integers(3, 8)); notes = [(base+r.uniform(-2, 2), base+r.uniform(-3, 2), r.uniform(.08, .17), r.choice(list('aeiou')), r.uniform(.01, .05)) for _ in range(k)]; g = lp(voice(notes, 480+who, .5), 1500); i = int(o*SR); e = min(len(t)-i, len(g)); v = r.uniform(.35, 1); y[i:i+e, 0] += g[:e]*v*(1-p); y[i:i+e, 1] += g[:e]*v*p; o += len(g)/SR + r.uniform(.5, 3.2)
+    y += np.stack([bp(r.normal(size=len(t)), 120, 700) for _ in (0, 1)], 1)*.012; save('murmur', norm(loopify(y, 1.2), .26))
 def hearth(): # a log goes on the fire, and a gate goes by
     N = lambda seed, d: np.random.default_rng(seed).normal(size=int(d*SR)); r = np.random.default_rng(450)
     d = 1.1; t = t_(d); y = bp(N(451, d), 1800, 8000)*np.minimum(1, t/.05)*np.exp(-t*3.4)*.6
@@ -543,6 +572,6 @@ def angling(): # a hole in the ice, a rod, a reel, and somebody at the other end
     for k, v in [(0, 1), (.085, .8), (.18, .9), (.3, .5)]: u = t_(.12); g = (lp(N(434+int(k*100), .12), 900)*np.exp(-u*55) + bp(N(440+int(k*100), .12), 900, 4200)*np.exp(-u*95)*.7)*v; i = int(k*SR); y[i:i+len(g)] += g[:len(y)-i]
     save('flap', norm(fade(y, .001, .06), .46))
 w = sys.argv[1] if len(sys.argv) > 1 else 'all'
-jobs = {'day': music_day, 'night': music_night, 'fight': music_fight, 'sfx': sfx, 'seaside': seaside, 'rails': rails, 'kitchen': kitchen, 'underfoot': underfoot, 'angling': angling, 'hearth': hearth, 'lane': tune_lane, 'waltz': tune_waltz, 'lullaby': tune_lullaby, 'sleigh': tune_sleigh, 'dragon': dragon, 'home': home, 'little': little, 'lift': lift, 'naughty': naughty, 'cameras': cameras, 'more': more, 'cues': cues}
+jobs = {'day': music_day, 'night': music_night, 'fight': music_fight, 'sfx': sfx, 'seaside': seaside, 'rails': rails, 'kitchen': kitchen, 'underfoot': underfoot, 'angling': angling, 'hearth': hearth, 'grocery': grocery, 'lane': tune_lane, 'waltz': tune_waltz, 'lullaby': tune_lullaby, 'sleigh': tune_sleigh, 'dragon': dragon, 'home': home, 'little': little, 'lift': lift, 'naughty': naughty, 'cameras': cameras, 'more': more, 'cues': cues}
 for k, fn in jobs.items():
     if w in ('all', k): fn()
