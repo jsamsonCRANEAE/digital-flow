@@ -6,11 +6,13 @@ layout(set = 0, binding = 0) uniform sampler2D depth_tex;
 layout(set = 0, binding = 1) uniform sampler3D vox;
 layout(set = 0, binding = 2) uniform sampler2D lamps;
 layout(rgba16f, set = 0, binding = 3) uniform restrict writeonly image2D dest;
-layout(std140, set = 0, binding = 4) uniform U { mat4 inv_proj; mat4 cam; mat4 prev_vp; vec4 sun_dir; vec4 sun_col; vec4 p; vec4 q; vec4 r; vec4 s; vec4 m; } u; // p: beams, haze, lamp count, steps   q: shutter, samples, w, h
+layout(std140, set = 0, binding = 4) uniform U { mat4 inv_proj; mat4 cam; mat4 prev_vp; vec4 sun_dir; vec4 sun_col; vec4 p; vec4 q; vec4 r; vec4 s; vec4 m; vec4 w; } u; // p: beams, haze, lamp count, steps   q: shutter, samples, w, h
 // r: mist and gaps, right and left of the line   s: the line, time, wind   m: the colour of the mist
 layout(r16f, set = 0, binding = 5) uniform restrict writeonly image2D veil;   // how much of what lies behind still comes through
 layout(set = 0, binding = 6) uniform sampler2D noise_tex;
+layout(set = 0, binding = 8) uniform sampler3D vox3;      // the other place, if there is one: w is the corner of its grid and the size of a cell
 layout(set = 0, binding = 7) uniform sampler3D vox2;      // the mountain, in a box that leans with the slope (sun_col.w): see rt_trace2
+bool away(vec3 p) { return p.z > 1000.0; }
 float above(vec3 p) { return p.y - max(0.0, u.sun_col.w * (-50.0 - p.z)) * step(p.z, -58.0); }
 const vec3 VO = vec3(-64.0, -4.0, -70.0); const float VS = 0.25;
 bool blocked2(vec3 ro, vec3 rd) {
@@ -23,8 +25,19 @@ bool blocked2(vec3 ro, vec3 rd) {
 	}
 	return false;
 }
+bool blocked3(vec3 ro, vec3 rd) {
+	rd = mix(rd, vec3(1e-5), lessThan(abs(rd), vec3(1e-5))); vec3 size = vec3(textureSize(vox3, 0));
+	vec3 p = (ro - u.w.xyz) / u.w.w; vec3 inv = 1.0 / rd; vec3 up = step(vec3(0.0), rd); float t = 0.0;
+	for (int i = 0; i < 36; i++) {
+		vec3 c = floor(p + rd * t); if (any(lessThan(c, vec3(0.0))) || any(greaterThanEqual(c, size))) return false;
+		vec2 s = texelFetch(vox3, ivec3(c), 0).rg * 255.0; if (s.r > 0.5) return true;
+		float r = max(1.0, floor(s.g + 0.5)); vec3 e = (c + mix(vec3(1.0 - r), vec3(r), up) - p) * inv; t = max(t, min(e.x, min(e.y, e.z))) + 0.0015;
+	}
+	return false;
+}
 bool blocked(vec3 ro, vec3 rd) {
 	if (ro.z < -70.0) return blocked2(ro, rd);
+	if (away(ro)) return blocked3(ro, rd);
 	rd = mix(rd, vec3(1e-5), lessThan(abs(rd), vec3(1e-5)));
 	vec3 p = (ro - VO) / VS; vec3 inv = 1.0 / rd; vec3 up = step(vec3(0.0), rd); float t = 0.0;
 	for (int i = 0; i < 36; i++) {
