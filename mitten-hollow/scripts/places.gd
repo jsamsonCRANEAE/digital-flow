@@ -41,7 +41,14 @@ func _process(dt: float) -> void:
 	for p in G.players:
 		if not is_instance_valid(p.cam): continue
 		var o := p.cam.global_position.z > FAR; if _seen.get(p.cam) != o: _seen[p.cam] = o; p.cam.environment = _env if o else null; p.cam.far = 900.0 if o else 420.0
-func step(dt: float) -> void: if away and away.whole and away._can("tick"): away.map.tick(away, dt)
+func step(dt: float) -> void:
+	if away == null: return
+	if away.whole and away._can("tick"): away.map.tick(away, dt)
+	for q: Node3D in [G.dog] + G.pets.all: # whoever keeps to you comes along, and back again
+		var p: Variant = q.get("pal"); if q.get("home") or not is_instance_valid(p) or there(p) == there(q) or (p as Player).mode != "free": continue
+		var at_ := G.world.push_out((p as Player).position + Basis(Vector3.UP, (p as Player).yaw) * Vector3(randf_range(-0.9, 0.9), 0, randf_range(0.5, 1.1)), 0.2); q.set("vel", Vector3.ZERO); q.position = Vector3(at_.x, G.world.ground(at_.x, at_.z), at_.z); q.reset_physics_interpolation()
+## Nobody is in the hollow, and nothing is going on there that needs anybody.
+func deserted() -> bool: return away != null and G.main.state == "play" and G.fight.state == "off" and G.visit.act == "" and G.players.all(there)
 func offer(p: Player) -> Array: return away.map.offer(away, p) if away and away.whole and there(p) and away._can("offer") else []
 ## Everybody home: the title page, a night's sleep, starting over.
 func home() -> void:

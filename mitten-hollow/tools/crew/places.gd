@@ -1,6 +1,6 @@
 extends RefCounted
 ## A second place in the same world: place.gd, places.gd, the third light grid.
-## groups: pl_stand,pl_walk pl_four,pl_again pl_night,pl_save
+## groups: pl_stand,pl_walk pl_four,pl_again pl_night,pl_save pl_along,pl_fight
 var T: Node
 
 ## An empty test place: a square of 40 m, two steps up, a wall, a post, and the sea all round.
@@ -39,3 +39,22 @@ func t_pl_night() -> void:
 	await start(2); await build(); await over(G.players[1]); T.ok(Places.there(G.players[1]), "one is away"); G.main._morning(); await T.sim(0.2); T.ok(G.players.all(func(p: Player) -> bool: return not Places.there(p)), "in the morning everybody is at home"); await over(G.players[0]); G.main.to_title(); T.ok(not Places.there(G.players[0]), "and on the title page, too"); await end()
 func t_pl_save() -> void:
 	await start(); G.places.been = {"test": true}; var d := G.places.dump(); var path := "user://places_test.cfg"; var st := Store.new(); st.save(path, {"settings": G.cfg.duplicate(true), "day": {"days": G.days.dump(), "places": d}}); var b: Dictionary = st.open(path).day.get("places", {}); G.places.restore({}); T.ok(G.places.been.is_empty(), "an older save has been nowhere"); G.places.restore(b); T.ok(G.places.been == {"test": true}, "where you have been is remembered"); DirAccess.remove_absolute(ProjectSettings.globalize_path(path)); st.free(); await end()
+func t_pl_along() -> void: # Biscuit and the small ones
+	await start(); await build(); var p := G.player; var f := G.pets.add("fox", "Pepper"); f.pal = p; G.pets.line_up(); G.dog.pal = p; G.dog.home = false; G.dog.mode = "follow"; await T.sim(0.3); await over(p); await T.sim(1.0); T.ok(Places.there(G.dog) and Places.there(f), "they come along"); T.ok(G.places.deserted(), "and the hollow holds its breath"); var was := G.friends.npc("Pip").position; await T.sim(1.0); T.ok(G.friends.npc("Pip").position == was, "until you are back"); p.cam_yaw = PI; Input.action_press(p.act("up"), 1.0); await T.sim(1.5); Input.action_release(p.act("up")); await T.sim(2.0); T.ok(G.flat(f.position - p.position).length() < 3.0 and G.flat(G.dog.position - p.position).length() < 6.0, "walking behind you (%.1f m, %.1f m)" % [G.flat(f.position - p.position).length(), G.flat(G.dog.position - p.position).length()]); G.places.home(); await T.sim(0.5); T.ok(not Places.there(f) and not Places.there(G.dog) and not G.places.deserted(), "and home again"); G.pets.restore({}); await end()
+func t_pl_fight() -> void: # the bell rings for whoever can hear it
+	await start(3); await build(); var P := G.players; await over(P[1]); var at := P[1].position; G.fight.begin(); await T.sim(0.5); T.ok(P[0].in_fight and P[2].in_fight and not P[1].in_fight and P[1].position.distance_to(at) < 0.5, "two fight, one walks by the sea"); await T.sim(3.0); T.ok(not P[1].in_fight and Places.there(P[1]), "and is left in peace"); G.fight.leave(); await T.sim(0.3); await end()
+## Not a check: writes a place down, models and light. PLACE=harbour tools/bake_place.sh
+func t_pl_bake() -> void:
+	var id := OS.get_environment("PLACE"); var map: GDScript = G.places.maps.get(id); if map == null: T.ok(false, "no place called %s" % id); return
+	var o := {}; var n := 0; var t0 := Time.get_ticks_msec(); var tris := 0; var out: String = T.out
+	if map.get_script_method_list().any(func(m: Dictionary) -> bool: return m.name == "meshes"): for q: Array in map.meshes(): o[q[0]] = (q[1] as Callable).call(); tris += (o[q[0]] as Array)[Mesh.ARRAY_INDEX].size() / 3
+	var l: Array = map.parts(); var keys := {}; for q: Array in l: if not keys.has(q[0]): keys[q[0]] = q
+	var todo := keys.values(); var res := []; res.resize(todo.size()); var vox := []; vox.resize(todo.size()); WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(func(i: int) -> void: var mk: MK = (todo[i][1] as Callable).call(); vox[i] = Vox.new().sample(mk, todo[i][3]); res[i] = Vox.outward(vox[i].arrays(todo[i][3]), true), todo.size()))
+	for i in todo.size(): o[todo[i][0]] = res[i]; tris += (res[i] as Array)[Mesh.ARRAY_INDEX].size() / 3
+	for q: Array in l: if q[4]: T._cells(n, vox[todo.find(keys[q[0]])], q[3], q[2], false); n += 1
+	var tops := PackedFloat32Array(); for j in 512: for i in 512: tops.append(map.ground(-64.0 + (i + 0.5) * 0.25, -64.0 + (j + 0.5) * 0.25))
+	FileAccess.open(out.path_join("tops.f32"), FileAccess.WRITE).store_buffer(tops.to_byte_array())
+	var f := FileAccess.open_compressed("res://baked/%s.dat" % id, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD); f.store_var(o); f.close(); T.ok(true, "%s: %d models, %d triangles, %d pieces in the light, %.1f s" % [id, o.size(), tris, n, (Time.get_ticks_msec() - t0) / 1000.0])
+func t_pl_store() -> void: var id := OS.get_environment("PLACE"); var f := FileAccess.open_compressed("res://baked/%s_grid.dat" % id, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD); f.store_buffer(FileAccess.get_file_as_bytes(T.out.path_join("place.raw"))); f.close(); T.ok(true, "its light is stored")
+func s_pl_look() -> void: await start(); await build(); G.world.set_time(0.22); var p := G.player; await over(p, Vector3(-1.0, 0, -3.0)); p.cam_yaw = PI + 0.5; await T.sim(1.0); await T.frames(6)
+func s_pl_split() -> void: await start(2); await build(); G.world.set_time(0.66); await over(G.players[1], Vector3(1.0, 0, -4.0)); G.players[1].cam_yaw = PI - 0.4; G.players[0].position = G.world.at(3.0, 12.0); await T.sim(1.0); await T.frames(6)

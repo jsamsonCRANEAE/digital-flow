@@ -261,11 +261,13 @@ func _physics_process(dt: float) -> void:
 		G.be(p)
 		if playing and (not bot or drive): p.control(dt)
 		elif not playing: p.wish = Vector3.ZERO; p.face = NAN; p.charge = -1.0; p.look_at_p = G.players[0].cam.global_position if G.players[0].cam.is_inside_tree() else Vector3.INF
-	for n in npcs: G.be(G.nearest(n.position)); n.think(dt)      # to each friend, "you" is whoever is closest
+	var nobody: bool = G.places.deserted()      # everybody is somewhere else: the hollow holds its breath until you are back
+	if not nobody: for n in npcs: G.be(G.nearest(n.position)); n.think(dt)      # to each friend, "you" is whoever is closest
 	G.home()
-	for k in G.kids: k.step(dt)
+	for k in G.kids: if k is Player or not nobody: k.step(dt)
 	for p in G.players: G.be(p); G.builds.step(p, dt)
 	for s in sleds: G.home(); s.step(dt)
+	if nobody: G.home(); G.pets.step(dt); G.home(); G.snap.step(dt); G.home(); G.places.step(dt); G.balls.step(dt); G.home(); return
 	G.home(); G.uni.step(dt); G.home(); G.dragon.step(dt); G.home(); G.herd.step(dt); G.home(); G.pets.step(dt); G.home(); G.lift.step(dt); G.peak_game.step(dt); G.home(); G.naughty.step(dt); G.home(); G.snap.step(dt); G.home(); G.places.step(dt); G.santa.tick(dt); G.visit.tick(dt)
 	G.home(); G.balls.step(dt); G.home(); G.fight.step(dt)
 
