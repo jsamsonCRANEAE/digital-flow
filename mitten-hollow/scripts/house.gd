@@ -23,16 +23,18 @@ var been := false; var mood := 0; var slept := false
 var wall: Gallery; var tv: Telly; var _veil := {}; var _lamps := {}; var _near := {}; var _t := 0.0; var _steam := 0.0; var _crackle := 0.0; var _far := 420.0; var _log := 0.0
 
 # ---------------------------------------------------------------- where is what
-static func has(x: float, z: float) -> bool: return x < -46.9 and z > 44.9 and x > -61.1 and z < 56.1 or Carriage.has(x, z)      # the train is a room in a hill as well
-## 0 out of doors, 1 at home, 2 on the train. Two who are in the same room can see each other.
-static func where(x: float, z: float) -> int: return 0 if not has(x, z) else (1 if x < 0.0 else 2)
+static func has(x: float, z: float) -> bool: return x < -46.9 and z > 44.9 and x > -61.1 and z < 56.1 or Carriage.has(x, z) or Grocery.has(x, z)      # the train is a room in a hill as well, and so is the grocer's
+## 0 out of doors, 1 at home, 2 on the train, 3 in The Full Basket. Two who are in the same room can see each other.
+static func where(x: float, z: float) -> int: return 0 if not has(x, z) else (3 if z < 0.0 else (1 if x < 0.0 else 2))
 static func room(k: Node3D) -> int: return where(k.position.x, k.position.z)
 static func here(k: Node3D) -> bool: return has(k.position.x, k.position.z)
 static func floor_at(x: float, z: float) -> float:
+	if z < 0.0: return Grocery.O.y
 	if x > 0.0: return Carriage.floor_at(x, z)
 	var a := x - O.x; var b := z - O.z; if b <= 3.9: return O.y + (LOFT if a < EDGE + 0.06 else 0.0)
 	return O.y + LOFT * clampf((-1.4 - a) / 3.6, 0.0, 1.0)      # the stairs
 static func push_out(p: Vector3, r: float) -> Vector3:
+	if p.z < 0.0: return Grocery.push_out(p, r)
 	if p.x > 0.0: return Carriage.push_out(p, r)
 	var q := p - O
 	for turn in 2:
@@ -50,6 +52,7 @@ static func push_out(p: Vector3, r: float) -> Vector3:
 	return q + O
 ## Room for the camera here?
 static func clear(p: Vector3) -> bool:
+	if p.z < 0.0: return Grocery.clear(p)
 	if p.x > 0.0: return Carriage.clear(p)
 	var q := p - O; if absf(q.x) > X - 0.22 or absf(q.z) > Z - 0.22 or q.y > HouseBuild.roof(q.z) - 0.32: return false
 	for s: Array in [SOLID[3], SOLID[15], SOLID[18]]: if q.x > s[0] - 0.15 and q.x < s[1] + 0.15 and q.z > s[2] - 0.15 and q.z < s[3] + 0.15 and q.y < s[4] + 0.1: return false
@@ -135,6 +138,7 @@ func use(p: Player, i: int) -> void:
 ## On your feet again, beside whatever it was.
 func rise(p: Player) -> void:
 	if room(p) == 2: G.line.cab.rise(p); return
+	if room(p) == 3: G.grocery.rise(p); return
 	var q := p.position - O; var best := q; var far := INF; var y := LOFT if q.y > LOFT - 0.3 else 0.0
 	for i in 16: for l: float in [0.7, 1.0, 1.35]:
 		var a := O + Vector3(q.x + cos(i * TAU / 16) * l, y, q.z + sin(i * TAU / 16) * l); if absf(floor_at(a.x, a.z) - O.y - y) > 0.05: continue
@@ -152,6 +156,7 @@ const SPOTS := [["door", Vector3(3.4, 0, 4.9), 1.25], ["dim", Vector3(2.5, 0, 4.
 ## What the two buttons do where you stand.
 func offer(p: Player) -> Array:
 	if room(p) == 2: return G.line.cab.offer(p)
+	if room(p) == 3: return G.grocery.offer(p)
 	if G.cook.up(p): return G.cook.offer(p)
 	var eat: Array = G.feast.offer(p); if not eat.is_empty(): return eat
 	if p.mode in ["sit", "rest"]:

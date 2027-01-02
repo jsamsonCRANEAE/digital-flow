@@ -69,6 +69,10 @@ g_cabway={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)
 }
+g_shop={
+"type": "vec4",
+"value": Vector4(0.45, 0.4, 0.34, 0)
+}
 g_home={
 "type": "vec4",
 "value": Vector4(0.4, 0.36, 0.32, 1)

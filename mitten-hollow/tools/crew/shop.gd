@@ -1,16 +1,132 @@
 extends RefCounted
 ## The Full Basket from the inside: grocery.gd, grocery_build.gd, stock.gd, basket.gd, hotcorner.gd, shopper.gd
-## groups: sp_hill
+## groups: sp_room,sp_in sp_buy,sp_four sp_ends
 var T: Node
+const S := Grocery.O
 
-func t_sp_hill() -> void:
-	T.fresh(); var w := G.world
-	for q: Array in [[-62.0, -46.0, -69.5, -57.0], [-30.0, -14.0, -69.5, -57.0], [-46.0, -30.0, 44.0, 57.5]]:
-		var lo := 99.0; var hi := -99.0; var x: float = q[0]
-		while x <= q[1]:
-			var z: float = q[2]; while z <= q[3]: var h := w.height(x, z); lo = minf(lo, h); hi = maxf(hi, h); z += 0.5
-			x += 0.5
-		print("    hill ", q, " from ", lo, " to ", hi)
-	var z := -69.0; while z <= -57.0: print("    ", z, " ", range(-62, -44, 2).map(func(x: int) -> float: return snappedf(w.height(x, z), 0.1))); z += 2.0
-	print("    lamps ", w.lamps.size(), " own ", G.rays._own); print("    trees there ", w.trees.filter(func(t: Dictionary) -> bool: var p: Vector3 = t.pos; return p.x < -46.0 and p.z < -57.0).size())
-	var s := Lane.shop("grocer"); print("    front ", Lane.front(s), " behind ", Lane.behind(s)); T.ok(true, "looked")
+func start(n := 1) -> void:
+	T.fresh(); T._hands(); G.larder.restore({}); G.goods.cones = 40; await T.crew(n); T.play(); G.main.using_pad = false; G.grocery.begin()
+	var t0 := Time.get_ticks_msec(); while not G.grocery.whole(): await T.frames(1)
+	if Time.get_ticks_msec() - t0 > 300: print("    the shop was built after another %d ms" % (Time.get_ticks_msec() - t0))
+	await T.sim(0.2)
+func end() -> void: G.larder.restore({}); T.tidy(); T.play(); await T.sim(0.3); T._hands_off()
+func at(p: Player, x: float, z: float, yaw := 0.0) -> void: p.mode = "free"; p.vel = Vector3.ZERO; p.position = S + Vector3(x, 0, z); p.yaw = yaw; p.cam_yaw = yaw; p.cam_pitch = -0.18; p._focus = Vector3.ZERO; p._swing = 0.0; p.reset_physics_interpolation()
+func says(p: Player) -> Array: var o: Array = []; G.turn(p, func() -> void: o.assign(G.main.options())); return o
+func does(p: Player, second := false) -> void: var o := says(p); G.turn(p, o[5 if second else 2])
+
+func t_sp_room() -> void:
+	await start(); var w := G.world; var lo := 99.0
+	for i in 26: for j in 20: lo = minf(lo, w.height(-60.25 + i * 0.5, -67.75 + j * 0.5))
+	T.ok(lo > 4.5, "the hill is %.1f m high where the room is" % lo); T.ok(w.lamps.size() < 120, "%d lamps" % w.lamps.size())
+	var g := G.grocery; var all := {}; for s in g.spots: all[s.id] = true
+	var miss := Foods.LIST.keys().filter(func(k: String) -> bool: return not all.has(k)); T.ok(miss.is_empty() and all.has("fish"), "everything in the cook book lies somewhere (%d kinds, %d places, missing %s)" % [all.size(), g.spots.size(), miss])
+	for season in 4: for id: String in Stock.SEASON[season]: T.ok(Stock.spots(season).any(func(s: Stock.Spot) -> bool: return s.id == id), "%s is on the table in %s" % [id, Season.NAMES[season]])
+	for id: String in all: if not Stock.SAYS.has(id): T.ok(false, "nobody has anything to say about %s" % id)
+	# can you stand in front of everything, and get there from the door?
+	var seen := {}; var todo: Array = [Vector2i(-6, 14)]; var at_ := func(c: Vector2i) -> Vector3: return S + Vector3(c.x * 0.25, 0, c.y * 0.25)
+	while not todo.is_empty():
+		var c: Vector2i = todo.pop_back(); if seen.has(c) or absi(c.x) > 24 or absi(c.y) > 18: continue
+		if G.flat(Grocery.push_out(at_.call(c), 0.27) - at_.call(c)).length() > 0.02: continue
+		seen[c] = true; for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]: todo.append(c + d)
+	print("    ", seen.size(), " squares to stand on")
+	for s in g.spots:
+		var near := INF; for c: Vector2i in seen: near = minf(near, G.flat(at_.call(c) - S - s.eye).length())
+		if near > 1.3: T.ok(false, "%s %s: %.2f m" % [s.id, s.dept, near])
+	T.ok(Grocery.SEATS.all(func(q: Array) -> bool: return seen.keys().any(func(c: Vector2i) -> bool: return G.flat(at_.call(c) - S - q[0]).length() < 0.80)), "and to every seat")
+	var tri := 0; for n: MultiMeshInstance3D in g.heaps.values(): var q: int = (n.multimesh.mesh.surface_get_array_index_len(0) / 3); tri += q * n.multimesh.instance_count
+	var room := 0; for n: Node in g.get_children(): if n is MeshInstance3D and n.mesh is ArrayMesh: room += (n.mesh as ArrayMesh).surface_get_array_index_len(0) / 3
+	print("    triangles: %d on the shelves in %d heaps, %d the room itself" % [tri, g.heaps.size(), room])
+	await end()
+
+func t_sp_in() -> void:
+	await start(); var p := G.player; var q := Grocery.porch(); p.mode = "free"; p.position = q; await T.sim(0.1); var o := says(p); T.ok(o[1] == "Go into The Full Basket" and o[4] == "Ask at the counter", "the door says %s" % [o.slice(0, 2)])
+	G.dog.home = false; G.dog.pal = p; G.dog.position = q + Vector3(0.8, 0, 0); G.dog.mode = "follow"; does(p); await T.sim(1.2); T.ok(House.room(p) == 3 and G.grocery.visible, "inside (%s)" % [p.position - S]); T.ok(House.room(G.dog) == 3, "and the dog on the mat"); at(p, 3.0, 2.8); await T.sim(2.0); T.ok(G.flat(G.dog.position - S - Grocery.MATS[0]).length() < 0.6, "where he stays (%s)" % [G.dog.position - S])
+	at(p, GroceryBuild.DOOR, 3.9); await T.sim(0.2); o = says(p); T.ok(o[1] == "Go outside", "and out again"); does(p); await T.sim(1.2); T.ok(House.room(p) == 0 and G.flat(p.position - q).length() < 1.0 and House.room(G.dog) == 0, "both of you"); T.ok(not G.grocery.visible, "nobody sees it now"); await end()
+
+## Somebody goes there, looks at it, and presses the button.
+func stand(p: Player, s: Stock.Spot) -> void:
+	var q := S
+	for d: float in [0.75, 0.9, 1.05, 1.2]:
+		q = S + s.eye * Vector3(1, 0, 1) + s.out * d; if G.flat(Grocery.push_out(q, 0.27) - q).length() < 0.02: break
+	q = Grocery.push_out(q, 0.27); at(p, q.x - S.x, q.z - S.z, G.yaw_of(S + s.eye - q)); p.cam_pitch = asin(clampf((s.eye.y - 0.95) / 1.9, -0.55, 0.55)) - 0.20
+func fetch(p: Player, id: String) -> bool:
+	for s in G.grocery.spots:
+		if s.id != id: continue
+		stand(p, s); await T.sim(0.1); var o := says(p); if G.grocery.carry.cart(p).eye != s: continue
+		var n := G.grocery.carry.cart(p).items.size(); G.turn(p, o[2]); var t := 0.0
+		while t < 8.0 and G.grocery.carry.cart(p).items.size() == n: await T.sim(0.2); t += 0.2
+		return G.grocery.carry.cart(p).items.size() == n + 1
+	return false
+func till(p: Player) -> void: at(p, Basket.DESK.x + 0.1, Basket.DESK.z + 0.1)
+
+func t_sp_buy() -> void: # a whole recipe, alone: every one of them, from the list to the shelf at home
+	await start(); var p := G.player; var c := G.grocery.carry; at(p, -0.85, 3.5, PI); await T.sim(0.1); var o := says(p); T.ok(o[1] == "Take a basket", "a basket by the door (%s)" % [o.slice(0, 2)]); does(p); await T.sim(0.3); T.ok(c.cart(p).kind == "basket" and c.cart(p).node != null, "in your hand")
+	G.cook.plan = "soup"; var l := Cook.missing("soup"); T.ok(l.size() == 8, "%d things on the list" % l.size()); at(p, 0.0, 0.0); await T.sim(0.6); T.ok(c.lists.has(p) and c.marks.filter(func(m: Node3D) -> bool: return m.visible).size() == 8, "the list is in the corner, with an arrow over each of them"); var had := G.goods.cones; var cost := Grocer.cost(l)
+	for id: String in l: T.ok(await fetch(p, id), "took the %s" % Stock.said(id))
+	T.ok(c.list().is_empty() and Grocer.list().size() == 8 and G.larder.food.is_empty(), "all in the basket, and not yet yours"); stand(p, c.spot_of("carrot")); await T.sim(0.1); o = says(p); T.ok(o.size() > 4 and o[4] == "Put one back", "one can go back"); does(p, true); await T.sim(0.5); T.ok(c.list() == ["carrot"], "then it is on the list again"); await fetch(p, "carrot")
+	at(p, 3.95, 2.5); await T.sim(0.1); o = says(p); var w := o.find("Weigh the carrots"); T.ok(w > 0, "the scale says %s" % [o.filter(func(x: Variant) -> bool: return x is String)])
+	if w > 0: G.turn(p, o[w + 1])
+	await T.sim(1.6); T.ok(absf(c._needle) > 0.5 and c.cart(p).note.contains("grams"), "%s" % c.cart(p).note); await T.sim(3.0)
+	till(p); await T.sim(0.1); o = says(p); T.ok(o[1] == "Pay: %s" % Basket.cones(cost), "the till: %s" % o[1]); does(p); T.ok(G.goods.cones == had - cost and Cook.missing("soup").is_empty(), "paid, and on your shelf at home that very moment"); T.ok(p.mode == "till", "you stand there"); var t := 0.0
+	while p.mode == "till" and t < 20.0: await T.sim(0.25); t += 0.25
+	T.ok(p.mode == "free" and c.cart(p).items.is_empty() and c.cart(p).bag != null, "packed after %.1f seconds" % t); print("    Barley said: ", Said.lines.slice(-3)); at(p, GroceryBuild.DOOR, 3.9); await T.sim(0.1); does(p); await T.sim(1.2); T.ok(House.room(p) == 0 and is_instance_valid(c.cart(p).bag), "out of the door with a full bag")
+	G.house._through(p, true); await T.sim(0.2); T.ok(c.cart(p).bag == null and p.grips.is_empty(), "unpacked at home"); G.house._through(p, false)
+	var missed := []; for id: String in Recipes.BOOK: # and the other twenty-five, without the walking
+		G.larder.restore({}); G.goods.cones = 40; G.cook.plan = id; G.grocery._through(p, true); await T.sim(0.1)
+		for k: String in Cook.missing(id):
+			var got: bool = await fetch(p, k); if not got: missed.append([id, k])
+		till(p); await T.sim(0.05); G.grocery.carry.pay(p); p.mode = "free"; await T.sim(0.05); if not Cook.missing(id).is_empty(): missed.append([id, Cook.missing(id)])
+	T.ok(missed.is_empty(), "all %d recipes can be shopped for: %s" % [Recipes.BOOK.size(), missed]); G.cook.plan = ""; await end()
+
+func t_sp_four() -> void: # four of you, each with something else on your mind
+	await start(4); var P := G.players; var c := G.grocery.carry; for p in P: G.grocery._through(p, true)
+	await T.sim(0.4); G.cook.plan = "shepherd"; var l := Cook.missing("shepherd"); var i := 0
+	for k: String in ["basket", "trolley", "small"]: c.basket(P[i], k); i += 1
+	T.ok(not c.free_("small") and c._parked.small.visible == false, "one trolley each"); i = 0
+	for id: String in l: T.ok(await fetch(P[i % 4], id), "%s took the %s" % [P[i % 4].kname, Stock.said(id)]); i += 1
+	T.ok(c.cart(P[3]).kind == "arms" and c.cart(P[3]).size() == 2, "two things in the arms of the fourth"); await T.sim(0.6)
+	for p in P: T.ok(c.cart(p).items.all(func(q: Dictionary) -> bool: return (q.n as Node3D).global_position.distance_to(p.position) < 1.5), "what %s carries is with them" % p.kname)
+	for p in P: p.wish = Vector3.ZERO
+	at(P[1], 0.0, 0.0, 0.0); await T.sim(0.3); var q := P[1].position; G.main.drive = false
+	for j in 200: P[1].wish = Vector3(0, 0, -1); P[1].yaw = 0.0; await T.get_tree().physics_frame
+	G.main.drive = true; T.ok(Grocery.push_out(c.cart(P[1]).node.global_position, 0.22).distance_to(c.cart(P[1]).node.global_position) < 0.12, "a trolley does not go through the counter (%s)" % [c.cart(P[1]).node.global_position - S]); print("    went ", P[1].position - q)
+	var had := G.goods.cones; var sum: int = P.reduce(func(n: int, p: Player) -> int: return n + Basket.worth(c.cart(p)), 0)
+	for p in P: till(p); p.position.x += p.seat * 0.1; c.pay(p)
+	T.ok(G.goods.cones == had - sum and Cook.missing("shepherd").is_empty(), "all four pay at once: %d cones" % sum); await T.sim(8.0); T.ok(P.all(func(p: Player) -> bool: return p.mode == "free" and c.cart(p).bag != null), "and all four have a bag"); G.cook.plan = ""; await end()
+
+func t_sp_ends() -> void: # whatever comes between: nothing is lost, nothing is left over
+	for how: String in ["asked", "back", "bed", "title", "off", "home", "fight", "midpay"]:
+		await start(2); var P := G.players; var p := P[0] if how != "off" else P[1]; var c := G.grocery.carry; var g := G.grocery; g._through(p, true); await T.sim(0.2); c.basket(p, "basket"); await fetch(p, "apple"); await fetch(p, "honey"); var had := G.goods.cones; T.ok(c.cart(p).items.size() == 2, "%s: two things in the basket" % how)
+		match how:
+			"asked", "back":
+				at(p, GroceryBuild.DOOR, 3.9); await T.sim(0.1); does(p); await T.sim(2.4); T.ok(House.room(p) == 3 and G.flat(g.barley.position - p.position).length() < 2.0, "Barley comes after you (%.1f m)" % G.flat(g.barley.position - p.position).length()); var o := says(p); T.ok(o[1] == "Write it down, please" and o[4] == "Put it back", "and asks"); does(p, how == "back"); await T.sim(1.4); T.ok(House.room(p) == 0, "off you go")
+				if how == "asked": T.ok(G.goods.cones == had - 2 and G.larder.have("honey") > 0, "it was written down")
+				else: T.ok(G.goods.cones == had and G.larder.food.is_empty(), "it went back")
+			"bed": await G.main.sleep(); await T.sim(0.5); T.ok(House.room(p) != 3 and G.goods.cones >= had, "a new day")
+			"title": G.main.to_title(); await T.frames(3); T.ok(House.room(p) != 3, "back at the title"); T.play()
+			"off": G.party.leave(p); await T.sim(0.3); T.ok(G.players.size() == 1, "somebody switched off")
+			"home": g._through(p, false); await T.sim(0.3)
+			"fight": G.main.start_fight(); await T.sim(0.5); T.ok(G.players.all(func(q: Player) -> bool: return not Grocery.here(q)), "a snowball fight"); G.fight.leave()
+			"midpay": till(p); c.pay(p); await T.sim(0.9); g._through(p, false); await T.sim(0.4); T.ok(G.larder.have("honey") > 0 and G.goods.cones == had - 2, "called away at the till: it is yours")
+		await T.sim(0.6); if how != "off": T.ok(c.cart(p).items.is_empty() and c.cart(p).kind == "", "%s: no basket in the snow" % how)
+		T.ok(G.larder.food.values().all(func(n: int) -> bool: return n >= 0) and p_free(), "%s: your hands are your own" % how); var left := c.get_children().filter(func(n: Node) -> bool: return n is MeshInstance3D and not n.is_queued_for_deletion()).size(); T.ok(left <= 24, "%s: nothing lies about (%d things)" % [how, left]); await end()
+func p_free() -> bool: return G.players.all(func(p: Player) -> bool: return p.mode != "till")
+
+# ---------------------------------------------------------------- pictures
+func eye(from: Vector3, to: Vector3, fov := 60.0) -> void: G.main.state = "x"; G.cam.global_transform = Transform3D(Basis(), S + from).looking_at(S + to); G.cam.fov = fov; G.cam.far = 34.0
+func look(from: Vector3, to: Vector3, fov := 60.0, tod := 0.19) -> void: await start(); G.main.photo = true; G.world.set_time(tod); at(G.player, 0.2, 2.6); G.grocery._process(0.016); await T.sim(0.6); G.player.visible = false; G.ui.hud.visible = false; eye(from, to, fov); await T.frames(3)
+func s_sp_all() -> void: await look(Vector3(-1.3, 2.35, 4.1), Vector3(0.8, 0.5, -2.0), 78.0)
+func s_sp_back() -> void: await look(Vector3(0.9, 2.2, -2.6), Vector3(0.6, 0.6, 4.5), 80.0)
+func s_sp_crates() -> void: await look(Vector3(2.3, 1.45, 2.1), Vector3(2.9, 0.75, 4.2), 60.0)
+func s_sp_rack() -> void: await look(Vector3(3.9, 1.5, 1.2), Vector3(5.6, 0.85, 1.9), 62.0)
+func s_sp_play() -> void: await start(); G.world.set_time(0.19); at(G.player, 2.9, 2.75, PI + 0.25); await T.sim(0.8)
+func filled(ids: Array) -> Player:
+	await start(); G.world.set_time(0.19); var p := G.player; G.grocery.carry.basket(p, "basket")
+	for k: String in ids: await fetch(p, k)
+	return p
+func s_sp_shop() -> void:
+	G.cook.plan = "soup"; var p := await filled(["onion", "potato", "lemon"]); stand(p, G.grocery.carry.spot_of("apple")); await T.sim(1.6)
+func s_sp_pay() -> void:
+	var p := await filled(["onion", "potato", "lemon", "carrot", "honey", "bread"]); till(p); await T.sim(0.6); G.grocery.carry.pay(p); await T.sim(1.9)
+func s_sp_hot() -> void: await look(Vector3(-1.2, 1.75, 1.6), Vector3(-5.2, 0.9, -0.5), 62.0)
+func s_sp_till() -> void: await look(Vector3(-1.2, 1.6, 0.6), Vector3(-1.6, 0.9, -4.0), 62.0)

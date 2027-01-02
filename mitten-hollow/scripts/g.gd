@@ -28,7 +28,7 @@ static var acting := false                 # are we in the middle of one player'
 static var dog: Dog
 static var cat: Cat; static var santa: Santa; static var visit: Visit
 static var goods: Goods
-static var uni: Unicorn; static var dragon: Dragon; static var herd: Herd; static var house: House; static var lift: Lift; static var peak_game: Downhill; static var naughty: Naughty; static var dark: Darkroom; static var snap: Snap; static var places: Places; static var larder := Larder.new(); static var cook: Cook; static var feast: Feast; static var line: Line
+static var uni: Unicorn; static var dragon: Dragon; static var herd: Herd; static var house: House; static var lift: Lift; static var peak_game: Downhill; static var naughty: Naughty; static var dark: Darkroom; static var snap: Snap; static var places: Places; static var larder := Larder.new(); static var cook: Cook; static var feast: Feast; static var line: Line; static var grocery: Grocery
 static var pets: Pets; static var fish: Fishing
 static var kids: Array[Kid] = []
 static var cam: Camera3D
@@ -65,6 +65,7 @@ static func nearest(at: Vector3) -> Player:
 ## Where somebody is, for everybody out here: whoever has gone in is at the door.
 static func out(p: Player) -> Vector3:
 	if line and House.room(p) == 2: return line.waiting()
+	if grocery and House.room(p) == 3: return grocery.step_out()
 	if days and House.here(p): return days.step_out()
 	return lift.waiting() if lift and away(p) else p.position      # animals do not take the lift: they wait at the bottom of it
 static func away(p: Player) -> bool: return p.mode == "lift" or Peak.on(p) and p.mode not in ["ride", "pillion"]
