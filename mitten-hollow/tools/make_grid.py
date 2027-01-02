@@ -30,6 +30,8 @@ carve = np.array([[-61.25, -2.0, 44.75], [-46.75, 4.75, 56.25]])                
 lo, hi = [((q - O) / C).round().astype(int) for q in carve]; grid[lo[2]:hi[2], lo[1]:hi[1], lo[0]:hi[0]] = 0
 carve = np.array([[43.25, -2.0, 50.75], [60.75, 4.75, 57.75]])                   # the railway carriage, another one (Carriage.CARVE)
 lo, hi = [((q - O) / C).round().astype(int) for q in carve]; grid[lo[2]:hi[2], lo[1]:hi[1], lo[0]:hi[0]] = 0
+carve = np.array([[-60.25, 0.0, -67.75], [-47.75, 3.5, -58.25]])                 # the grocer's, a third one (Grocery.CARVE)
+lo, hi = [((q - O) / C).round().astype(int) for q in carve]; grid[lo[2]:hi[2], lo[1]:hi[1], lo[0]:hi[0]] = 0
 def stamp(P, col, em, size, need, solid, grid=grid, dims=(NX, NY, NZ), O=O, C=C):
     c = np.floor((P - O) / C).astype(int); ok = ((c >= 0) & (c < list(dims))).all(1); c = c[ok]; col = col[ok]; em = em[ok]
     if not len(c): return

@@ -202,6 +202,23 @@ toys, things for the house, a flower cart and a book cart. Every shop has a keep
 - **Nothing is ever sold out,** no price goes up, and nothing is for today only. Everything can be earned by playing. There is no real money in this game.
 - In a group you share one purse.
 
+### The Full Basket
+
+The grocer's at the end of the Lane. **E (X)** at the door takes you in, **F (Y)** asks at the counter in the window instead.
+
+| In the shop | Keyboard & mouse | Xbox |
+|---|---|---|
+| Take what you look at; ask, pay, sit | E | X |
+| Put one back; weigh; the other thing the button says | F | Y |
+| A higher or a lower shelf | Look up or down | Right stick |
+
+- **A basket or a trolley** stands by the door. You can also carry three things in your arms, and when you take a fourth, Barley hands you a basket.
+- **The list** from the cook book is in the corner, with an arrow over everything on it. In a basket it is not yours yet; once you have paid, it lies on your shelf at home, whatever happens on the way.
+- **The warm corner** is on the left. Order from Millet, and sit down with it: here, by the fire, at home. What you don't eat today stays warm.
+- **Customers** have errands of their own. Stand in front of somebody and press E (X) to talk.
+- **Biscuit and the small ones** wait on the mat.
+- What is real, what is worked out and what is only our reading: [docs/grocer.md](docs/grocer.md).
+
 ### Silver & Light
 
 The film shop on Lantern Lane. On your first visit Glint, the magpie, gives you a Kodak Instamatic 100 and a roll of Kodak Gold 200 that never runs out.
@@ -449,6 +466,10 @@ test harness, starts it, installs and uninstalls it, and only then packs. `--fro
 | `scripts/world.gd` | Terrain, village, trees, day and night, collisions |
 | `scripts/kid.gd`, `player.gd`, `npc.gd`, `dog.gd` | Characters, camera, friends and rivals |
 | `scripts/lane.gd`, `keeper.gd` | Lantern Lane: fourteen shops, the stable, and the animals behind the counters |
+| `scripts/grocery.gd`, `grocery_build.gd` + `shaders/street.gdshader` | The Full Basket from the inside: where you can walk, the door, its light and its net of ways; every crate and shelf; the Lane behind its windows |
+| `scripts/stock.gd` | What lies where in it, what is in season, grams, and one true sentence about each thing |
+| `scripts/basket.gd`, `hotcorner.gd`, `clerk.gd` | What you carry, weighing and the till; the warm corner and eating anywhere; Barley and Millet, who work there |
+| `scripts/shopper.gd`, `shop_talk.gd` | The customers: who comes when, what they do, and what they say |
 | `scripts/goods.gd`, `shelf.gd` | What the shops sell, the purse, what everything does, and the pages for it |
 | `tools/peak.py`, `scripts/peak.gd`, `peak_build.gd` | Grandfather Hill: sculpted in Python, built in the game; what stands on it |
 | `scripts/lift.gd` | The chairlift |

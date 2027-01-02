@@ -18,6 +18,7 @@ func line_up() -> void:
 	var n := {}
 	for q in all: if not q.home and q.act != "off": var k: Variant = q.pal; q.line = n.get(k, 0); n[k] = q.line + 1
 func before(x: Pet) -> Vector3:
+	if House.room(x) == 3: return G.grocery.mat(x)      # in a shop you wait on the mat
 	if x.line > 0: for q in all: if q != x and not q.home and q.pal == x.pal and q.line == x.line - 1 and House.room(q) == House.room(x): return q.position - (Basis(Vector3.UP, q.yaw) * Vector3(0, 0, -0.55))
 	var p := x.pal; var back := Basis(Vector3.UP, p.yaw) * Vector3(0.45 * x._side, 0, 0.95); return G.world.push_out(p.position + back, 0.15) if p.vel.length() < 0.6 else p.position - G.flat(p.vel).normalized() * 1.1
 func nook_free(i: int, but: Pet) -> bool:

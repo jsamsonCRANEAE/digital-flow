@@ -2,6 +2,32 @@
 
 The newest version first. tools/release.sh wants a part for the version it builds, and puts all of this into README.txt.
 
+## New in 6.1
+
+**The Full Basket, from the inside**
+- The grocer's on Lantern Lane has a door now. **E (X)** in front of it, and you are in: beams, a worn wooden floor, a bell over the door, crates under the window, a wall of jars with a ladder, fish on ice, and a cushion on the
+  counter. One to four of you, each whenever you like, while the others are somewhere else.
+- **Everything you can buy is a thing you can take.** Look at it, and a card says what it is, what it costs and one true thing about it. Look up and down to choose a shelf. **E (X)** takes it, **F (Y)** puts one back.
+- By the door are baskets, a trolley, and a small one with a flag. At the scale you can weigh things. Barley cuts the cheese with a wire.
+- **Your shopping list** hangs in the corner and says where its things stand, with a small arrow over each. At the till everything goes into a paper bag, and lies on your shelf at home that very moment.
+- Forgot to pay? Barley comes after you, smiling, and writes it down. Or puts it back.
+- No time to walk? **F (Y)** outside is the old counter, and inside you can say "Everything for the soup".
+
+**The warm corner**
+- Two kettles of soup, lentil pie, fish pie, roast potatoes, roots from a spit, and a pan of something that changes with the day and the season. Millet fills it into a bowl or a box and puts a lid on.
+- Eat it on a stool, in the window, by the campfire, at home, or on a day of your choice. It stays warm. There is a jar of biscuits at the end of the counter, and it helps to say please.
+
+**Customers**
+- The friends, the keepers from the other shops, and seven people you only meet here. They come with a dish in mind, turn a pear over, weigh, can't decide, queue, pay, pack, and go off along the Lane with a full bag.
+- Talk to them. They know what you cooked last, and tomorrow they remember what was in your basket. Whoever plays always goes first.
+
+**In season**
+- The table in the middle has what grows now: rhubarb and radishes, strawberries and peas, plums and wild mushrooms, clementines and kale. Everything for the cook book is there all year.
+
+What is real about the shop, from the slant of the crates to the 63 degrees of the soup, is written down in `docs/grocer.md`, with the sources.
+
+Your game from 6.0 carries on where it was.
+
 ## New in 6.0
 
 **The line to the sea**

@@ -121,7 +121,7 @@ func ring(p: Player, all: bool) -> void:
 		var l: Array = Days._shuffled(G.main.keepers.values(), hash([G.days.sow, G.days.n, suppers])); l.sort_custom(func(a: Keeper, b: Keeper) -> bool: return _wants(a) > _wants(b))
 		for k: Keeper in l.slice(0, 6): var g := Guest.new(); g.k = k; g.n = k.kname; g.seat = seats.pop_front(); g.was = k.transform; g.late = 2.0 + guests.size() * 0.7; guests.append(g); names.append(k.kname)
 	_bring(all); _lay(); G.turn(p, func() -> void: G.ui.toast("Supper! Take a plate at the end of the table, and give it to somebody.", 6.0))
-func _wants(k: Keeper) -> float: return menu.map(func(d: Dictionary) -> int: return likes(k.kname, d)).max() + (0.5 if k.id == "grocer" else 0.0) - (4.0 if G.players.any(func(p: Player) -> bool: return Lane.inside(p.position, 3.0)) else 0.0)
+func _wants(k: Keeper) -> float: return menu.map(func(d: Dictionary) -> int: return likes(k.kname, d)).max() + ((0.5 if G.grocery.inside().is_empty() else -9.0) if k.id == "grocer" else 0.0) - (4.0 if G.players.any(func(p: Player) -> bool: return Lane.inside(p.position, 3.0)) else 0.0)
 ## Somebody has brought something along: what you cannot cook yet, if there is such a thing.
 func _bring(all: bool) -> void:
 	var l := guests.filter(func(g: Guest) -> bool: var b: String = TASTE[g.n].brings; return not G.cook.knows(b) and not menu.any(func(d: Dictionary) -> bool: return d.id == b)); var n := 2 if all else 1

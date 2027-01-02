@@ -32,6 +32,7 @@ func think(dt: float) -> void:
 	wish = Vector3.ZERO; run = false; crouch = false; face = NAN; look_at_p = Vector3.INF
 	act_t -= dt; hello = maxf(0.0, hello - dt)
 	if in_fight: _fight(dt); return
+	if G.grocery.folk.has(self): G.grocery.folk.drive(self, dt); return      # out shopping
 	if mode in ["sled", "sleigh", "glide", "lift", "queue"]: return      # a passenger, or busy on the mountain: see Downhill
 	if stun > 0.0 or plop > 0.0: return
 	if G.naughty.has(self): G.naughty.drive(self, dt); return      # five stars: everybody has the same idea
