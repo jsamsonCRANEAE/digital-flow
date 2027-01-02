@@ -318,11 +318,14 @@ static func _clocks() -> Array:
 	var o := []; var a := thing(["", 0, Vector3(-3.5, ON, 5.1), 0.0]); var b := Transform3D(Basis(Vector3.UP, PI), Vector3(0, STATION, 46.5))
 	for i in 4: var r := Basis(Vector3.UP, i * PI / 2); o.append([a * Transform3D(r, r * Vector3(0, 3.48, 0.40)), 0.31]); o.append([b * Transform3D(r, r * Vector3(0, 7.2, 1.13)), 0.62])
 	var h: Array = HOUSES.clocks; o.append([house("clocks").rotated_local(Vector3.BACK, HarbourBuild.STYLE.clocks[7]) * Transform3D(Basis(), Vector3(0, 0.3 + h[3] * FLOOR + 0.62, DEEP * 0.5 + 0.22 * (h[3] - 1) + 0.18)), 0.74]); return o
-static func begin(pl: Place) -> void: HarbourLive.begin(pl)
+static func begin(pl: Place) -> void: HarbourLive.begin(pl); Shoreline.begin(pl)
+static func offer(pl: Place, p: Player) -> Array: return Shoreline.offer(pl, p)
+static func bye(pl: Place) -> void: Shoreline.bye(pl)
+static func stop() -> Array: return Shoreline.stop()
 
 static func _wall(a: Vector3, b: Vector3, half: float, h: float, more := 0.0) -> Array: var d := b - a; return ["box", (a.x + b.x) * 0.5, (a.z + b.z) * 0.5, Vector2(d.x, d.z).length() * 0.5 + more, half, atan2(-d.z, d.x), h]
 static func solids() -> Array:
-	if not known() and G.dark: for i in 2: G.dark.aside(survey, func(_none: Variant) -> void: pass)      # somebody is on the way here: begin to think about the ground
+	if not known() and G.dark: for i in 2: G.dark.alone(survey, func(_none: Variant) -> void: pass)      # somebody is on the way here: begin to think about the ground
 	var o := []; for id: String in HOUSES: var h: Array = HOUSES[id]; var t := house(id); o.append(["box", t.origin.x, t.origin.z, h[2] + 0.10, DEEP * 0.5 + 0.10, t.basis.get_euler().y, t.origin.y + 0.3 + h[3] * FLOOR + 1.0])
 	for q: Array in THINGS:
 		var s: Array = q[4]; var t := thing(q); if s.is_empty(): continue

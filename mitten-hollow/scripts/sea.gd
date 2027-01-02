@@ -26,7 +26,7 @@ static func make(at: Vector3, ground: Callable, o := {}) -> Sea:
 	s.sheet = MeshInstance3D.new(); s.sheet.mesh = _mesh(); s.sheet.material_override = s.mat; s.sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; s.sheet.custom_aabb = AABB(Vector3(-2200, -1, -2200), Vector3(4400, 2, 4400)); s.sheet.visible = false; s.add_child(s.sheet)
 	s._w = int(s.rect.size.x / s.cell); s._d = int(s.rect.size.y / s.cell); var work := Sea._survey.bind(ground, s.rect, s.cell, s._w, s._d, o.get("calm", []))
 	if o.get("now", false): s._mapped(work.call())
-	else: G.dark.aside(work, func(r: Variant) -> void: if is_instance_valid(s): s._mapped(r))
+	else: G.dark.alone(work, func(r: Variant) -> void: if is_instance_valid(s): s._mapped(r))
 	return s
 func _enter_tree() -> void: me = self
 func _exit_tree() -> void: if me == self: me = null
