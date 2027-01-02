@@ -241,7 +241,7 @@ func _remember(log: Dictionary, peg: String) -> void:
 	var used := {}
 	for q: Array in all:
 		var key: String = q[2]; if mem.has(q[1]) or used.get(key, 0) >= (2 if key in ["won", "lost", "won2", "lost2", "waves", "waves2"] else (5 if key.begins_with("me") or key == "evening" else 1)): continue
-		var v: Array = MEM[q[1]][key].filter(func(l: String) -> bool: return _since(l) >= WAIT); if v.is_empty(): continue      # said that not long ago
+		var v: Array = MEM[q[1]][key].filter(func(l: String) -> bool: return _since(l) >= WAIT and not (SeasonSays.wintry(l) and G.season.now != Season.WINTER)); if v.is_empty(): continue      # said that not long ago
 		used[key] = int(used.get(key, 0)) + 1; var line: String = v[r.randi() % v.size()]; var id := _id(q[1], peg)
 		mem[q[1]] = _cap(line.replace("{x}", str(q[3])).replace("{cat}", G.cat.called(q[1])).replace("{uni}", G.uni.called()).replace("{drag}", G.dragon.called())); last[id] = ([key] + last.get(id, [])).slice(0, 2); src[id] = line
 	if peg == "0": recall = mem
@@ -329,7 +329,7 @@ func _pick(a: Array, days: int, n := "") -> String:
 	if best != "": _tire(best); _latest[n] = best
 	return best
 func _fill(l: String, n: String) -> String: return _cap(l.replace("{cat}", G.cat.called(n)).replace("{uni}", G.uni.called()).replace("{drag}", G.dragon.called()))
-func choose(a: Array, n: String) -> String: return _fill(_pick(a, 0, n), n)
+func choose(a: Array, n: String) -> String: return _fill(_pick(SeasonSays.sift(a, npc(n).position), 0, n), n)
 ## Is that so right now? See lines.gd.
 func _so(c: String) -> bool:
 	if c.begins_with("!"): return not _so(c.substr(1))
@@ -346,6 +346,8 @@ func _so(c: String) -> bool:
 		"mitts": return st.Otis.i >= 3
 		"hole": return G.fish.frozen and G.fish.seen.is_empty()
 		"done": return eve.s == "done"
+		"white": return G.season.now == Season.WINTER
+		"green": return G.season.now != Season.WINTER
 		"turned": return G.days.turned > 0 and G.days.n >= G.days.turned
 		"man": return man.size() == 2 and G.builds.piles.any(func(q: Builds.Pile) -> bool: return Vector2(q.position.x, q.position.z).distance_to(Vector2(man[0], man[1])) < 0.6)
 	var v: Variant = G.goods.use.get(c, false); return v is bool and v
@@ -353,8 +355,9 @@ func _so(c: String) -> bool:
 func _chats(x: Npc) -> Array:
 	var n := x.kname; var o: Array = (x.lines + CHAT[n] + _cat_lines(n) + (AFTER[n] if finished(n) else [])).filter(func(l: String) -> bool: return _so(Lines.ONLY.get(l, "")))
 	for q: Array in Lines.MORE[n]: if _so(q[0]): o.append(q[1])
-	return o
-func _weather(n: String) -> Array: return Lines.DARK[n] if G.world.night > 0.7 else ([Days.SAY[G.days.sky_of(G.days.n)][n]] if G.world.night < 0.3 else [])
+	return SeasonSays.talk(n, o, x.position)
+func _weather(n: String) -> Array: return SeasonSays.weather(n, _sky(n), npc(n).position)
+func _sky(n: String) -> Array: return Lines.DARK[n] if G.world.night > 0.7 else ([Days.SAY[G.days.sky_of(G.days.n)][n]] if G.world.night < 0.3 else [])
 func _new_chat(x: Npc, days: int) -> String:
 	var n := x.kname; if _record(n) != "" and randf() < 0.3: var o := _record(n); _tire(OLD[n][1]); olds[_id(n, _me())] = _best(n)[0]; return o
 	var l := _pick(_chats(x), days, n); return "" if l == "" else _fill(l, n)

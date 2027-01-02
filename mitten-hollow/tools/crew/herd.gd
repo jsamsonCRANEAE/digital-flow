@@ -32,7 +32,7 @@ func t_herd_spots() -> void:
 		for i in 24: var c := s + Vector2.from_angle(i * TAU / 24.0) * 12.0; if World.within(c.x, c.y) != c or G.world.blocked(G.world.at(c.x, c.y, 1.3), p + Vector3.UP * 0.7): n += 1
 		var see := 0; for i in 24: var c := s + Vector2.from_angle(i * TAU / 24.0) * 3.0; if not G.world.blocked(G.world.at(c.x, c.y, 1.3), p + Vector3.UP * 0.8): see += 1
 		if see < 12: T.ok(false, "%s at %s stands in the branches: seen from %d of 24 sides, three steps away" % [k, str(s), see])
-		if q.distance_to(p) > 0.05 or n < 13 or G.world.on_ice(s.x, s.y) or World.within(s.x, s.y) != s: T.ok(false, "%s at %s: %.2f m off, hidden from %d of 24 sides" % [k, str(s), q.distance_to(p), n])
+		if q.distance_to(p) > 0.05 or n < 13 or G.world.on_pond(s.x, s.y) or World.within(s.x, s.y) != s: T.ok(false, "%s at %s: %.2f m off, hidden from %d of 24 sides" % [k, str(s), q.distance_to(p), n])
 	var W := G.world; var seen := {Vector2i(0, 8): true}; var todo: Array[Vector2i] = [Vector2i(0, 8)]      # walk everywhere from the fire, in steps of half a metre
 	while not todo.is_empty():
 		var c: Vector2i = todo.pop_back(); var h := W.ground(c.x * 0.5, c.y * 0.5)

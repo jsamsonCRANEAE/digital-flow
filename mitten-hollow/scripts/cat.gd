@@ -235,7 +235,7 @@ func _walk(want: Vector3, sp: float, dt: float) -> void:
 	var g := G.world.ground(p.x, p.z); position = Vector3(p.x, G.damp(position.y, g, 20.0, dt) if absf(position.y - g) < 1.5 else g, p.z)
 	var v := vel.length(); if v > 0.25: yaw = G.damp_ang(yaw, G.yaw_of(vel), 9.0, dt)
 	_stride += v * dt
-	if _stride > 0.17 and not G.world.on_ice(p.x, p.z): # one neat line of prints, as cats do
+	if _stride > 0.17 and not G.world.on_pond(p.x, p.z): # one neat line of prints, as cats do
 		_stride = 0.0; _side_step = -_side_step; G.trails.dab(position + Basis(Vector3.UP, yaw) * Vector3(0.028 * _side_step, 0, 0), 0.042, 0.55)
 		if v > 3.0: G.sfx.play("step%d" % (randi() % 5), position, -22.0, 1.8)
 var _side_step := 1.0

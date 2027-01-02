@@ -5,7 +5,6 @@
 #include "res://shaders/rt.gdshaderinc"
 global uniform ivec2 g_words;        // which words are spoken: x everywhere, y left of the line
 global uniform float g_wipe;         // where the line is, 0 to 1 across the picture; 0 = no line
-global uniform sampler2D g_noise : filter_linear_mipmap, repeat_enable;
 const int NOISE = 1;     // procedural noise
 const int BUMP = 2;      // normal mapping
 const int ROUGH = 4;     // roughness map

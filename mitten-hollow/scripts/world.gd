@@ -82,6 +82,7 @@ func _raw(x: float, z: float) -> float:
 	var r := Vector2(x - HOME.x, z - HOME.y).length()
 	h += smoothstep(56.0, 88.0, r) * 17.0 + smoothstep(54.0, 80.0, r) * nz.get_noise_2d(x * 1.9 + 90, z * 1.9) * 5.0
 	h = lerpf(Lane.LEVEL, h, smoothstep(0.0, 8.0, Lane.off(x, z)))      # a shelf in the hillside for Lantern Lane
+	h = Station.level(x, z, h)      # and another one for the railway, once it has been baked: station.gd
 	var pd := Vector2((x + 36.0) / 14.0, (z - 2.0) / 10.5).length() + nz.get_noise_2d(x * 2.2 + 40, z * 2.2) * 0.16
 	return lerpf(-1.25, h, smoothstep(0.72, 1.22, pd))
 
@@ -93,10 +94,13 @@ func height(x: float, z: float) -> float:
 	var k := j * N + i
 	return lerpf(lerpf(H[k], H[k + 1], fx), lerpf(H[k + N], H[k + N + 1], fx), fz)
 
-func on_ice(x: float, z: float) -> bool: return x < -18.0 and z < Places.FAR and not House.has(x, z) and height(x, z) < ICE_Y
+## Two questions: is this the pond (nothing is built, hidden or planted there)? And is it slippery?
+func on_pond(x: float, z: float) -> bool: return x < -18.0 and z < Places.FAR and not House.has(x, z) and height(x, z) < ICE_Y
+func on_ice(x: float, z: float) -> bool: return on_pond(x, z) and G.season.frozen()
 func ground(x: float, z: float) -> float:
 	if House.has(x, z): return House.floor_at(x, z)
 	if z > Places.FAR: return G.places.away.ground(x, z) if G.places.away else 0.0
+	if z > 42.0 and Station.has(x, z): return Station.up(x, z)
 	var h := height(x, z)
 	return maxf(h, ICE_Y) if x < -18.0 else h
 func normal(x: float, z: float) -> Vector3:
@@ -126,18 +130,18 @@ func _build_ground() -> void:
 ## Height of the snow you see: the smooth hollow, rounded to little steps.
 func top(x: float, z: float) -> float:
 	if House.has(x, z): return House.floor_at(x, z)
-	if z > Places.FAR: return ground(x, z)
+	if z > Places.FAR or z > 42.0 and Station.has(x, z): return ground(x, z)
 	return floorf((height((floorf(x / CELL) + 0.5) * CELL, (floorf(z / CELL) + 0.5) * CELL) + 0.09) / RISE) * RISE
 
 ## How far the stepped snow stands above (or below) the smooth ground at p.
-func lift(p: Vector3) -> float: return 0.0 if on_ice(p.x, p.z) else top(p.x, p.z) - ground(p.x, p.z)
+func lift(p: Vector3) -> float: return 0.0 if on_pond(p.x, p.z) else top(p.x, p.z) - ground(p.x, p.z)
 
 ## One 16 m square of stepped snow. Level patches become single rectangles.
 func ground_arrays(ci: int, cj: int, cube := 0.0, skirt := 0.0) -> Array:
 	var x0 := ORG + ci * 16.0; var z0 := ORG + cj * 16.0; var mid := Vector2(x0 + 8.0 - HOME.x, z0 + 8.0 - HOME.y).length()
 	var c := cube if cube > 0.0 else (CELL if mid < 72.0 or Lane.off(x0 + 8.0, z0 + 8.0) < 12.0 else CELL * 4.0); var n := int(16.0 / c)
 	var h := PackedFloat32Array(); h.resize((n + 2) * (n + 2))
-	for j in n + 2: for i in n + 2: h[j * (n + 2) + i] = floorf((height(x0 + (i - 0.5) * c, z0 + (j - 0.5) * c) + 0.09) / RISE) * RISE
+	for j in n + 2: for i in n + 2: h[j * (n + 2) + i] = floorf((height(x0 + (i - 0.5) * c, z0 + (j - 0.5) * c) + 0.09) / RISE) * RISE if not Station.hole(x0 + (i - 0.5) * c, z0 + (j - 0.5) * c) else -99.0
 	return _steps(h, n, n, x0, z0, c, skirt)
 ## Any field of heights as steps: f has w x d cells of c metres, and may have holes (NAN).
 static func steps_of(f: PackedFloat32Array, w: int, d: int, x0: float, z0: float, c: float, rise: float, skirt: float) -> Array:
@@ -317,7 +321,7 @@ static func _round(v: PackedVector3Array) -> int:
 ## Register a static model. `rt` puts it in the ray grid; thin things use the sun's shadow map instead.
 func part(key: String, mk: MK, xf := Transform3D(), s := 0.0625, rt := true, mat: Material = null) -> MeshInstance3D:
 	parts.append({"key": key, "mk": mk, "xf": xf, "s": s, "rt": rt})
-	var mi := MeshInstance3D.new(); mi.mesh = _cubes(key, mk, s, mat if mat else G.soft_mat); mi.transform = xf
+	var mi := MeshInstance3D.new(); mi.mesh = _cubes(key, mk, s, mat if mat else G.season.coat(key)); mi.transform = xf
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if rt else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	mi.layers = 1 if rt else 3
 	if rt: chunky.append(mi)
@@ -364,7 +368,7 @@ func _build_village() -> void:
 		R.of(MK.STONE).ball(at(x, z, s * 0.15), Vector3(s, s * 0.7, s * 0.85), STONE.darkened(grey), 12, 0, 1, Vector3(0, a * 3, 0))
 		circle(x, z, s * 0.8, s * 0.8)
 	part("camp", S); part("rocks", R, Transform3D(), 0.125)
-	House.build(self); House.light_up(self); Fishing.light_up(self)
+	House.build(self); House.light_up(self); Fishing.light_up(self); Station.plan(self); Carriage.plan(self)
 
 func _reserved(x: float, z: float, m: float) -> bool:
 	var p := Vector2(x, z)
@@ -641,6 +645,7 @@ func _build_forest() -> void:
 		far.append([x, z, rng.randf_range(1.2, 2.5), rng.randf() * TAU, rng.randf()])
 	if Peak.nx > 0: # the mountain has a forest of its own, and the yard at its foot is open
 		near = near.filter(func(o: Array) -> bool: return not (o[1] < -30.0 and o[0] > 21.0 and o[0] < 66.0) and not (o[1] < -46.0 and o[0] > 14.0)); far = far.filter(func(o: Array) -> bool: return not (o[1] < -44.0 and o[0] > -8.0))
+	near = near.filter(func(o: Array) -> bool: return not Station.cleared(o[0], o[1], 1.6)); far = far.filter(func(o: Array) -> bool: return not Station.cleared(o[0], o[1], 2.4))
 	near = near.filter(func(o: Array) -> bool: return not Lane.clear(o[0], o[1], 1.8))      # every number has been drawn by now, so the rest of the forest stands where it always stood
 	for o: Array in far: # backdrop trees that you can walk up to from the lane are proper ones
 		if Lane.off(o[0], o[1]) > 1.8 and Lane.off(o[0], o[1]) < 15.0 and near.all(func(q: Array) -> bool: return Vector2(q[0] - o[0], q[1] - o[1]).length() > 2.4): near.append([o[0], o[1], clampf(o[2] * 0.75, 0.9, 1.75), o[3], o[4]])
@@ -693,9 +698,9 @@ func _build_undergrowth() -> void:
 			tries += 1; var x := snappedf(r.randf_range(-60, 60), q[2]); var z := snappedf(r.randf_range(-62, 52), q[2])
 			var pond := Vector2((x + 36.0) / 14.0, (z - 2.0) / 10.5).length()
 			if q[0] == "reed":        # on its own line: an elif after "if a: if b: ..." belongs to the inner if
-				if pond < 0.9 or pond > 1.3 or on_ice(x, z) or x > -23.0: continue
-			elif _tidy(x, z, 0.9 if q[0] == "grass" else 1.5) or pond < 1.25 or on_ice(x, z) or on_ice(x + 1.2, z) or on_ice(x - 1.2, z) or on_ice(x, z + 1.2) or on_ice(x, z - 1.2) or nz.get_noise_2d(x * 2.2 + 11, z * 2.2) < 0.02: continue
-			if Vector2(x - HOME.x, z - HOME.y).length() > 61.0 or Lane.clear(x, z, 0.7): continue
+				if pond < 0.9 or pond > 1.3 or on_pond(x, z) or x > -23.0: continue
+			elif _tidy(x, z, 0.9 if q[0] == "grass" else 1.5) or pond < 1.25 or on_pond(x, z) or on_pond(x + 1.2, z) or on_pond(x - 1.2, z) or on_pond(x, z + 1.2) or on_pond(x, z - 1.2) or nz.get_noise_2d(x * 2.2 + 11, z * 2.2) < 0.02: continue
+			if Vector2(x - HOME.x, z - HOME.y).length() > 61.0 or Lane.clear(x, z, 0.7) or Station.trod(x, z): continue
 			var key := Vector2i(floori(x / 16.0), floori(z / 16.0)); if not by.has(key): by[key] = []
 			by[key].append(Transform3D(Basis(Vector3.UP, r.randi() % 4 * PI / 2), Vector3(x, snappedf(top(x, z), q[2]), z))); plants.append([q[0], by[key].back().origin]); n += 1
 		for key: Vector2i in by:
@@ -800,10 +805,10 @@ const KEYS := [
 func set_time(t: float) -> void:
 	tod = fposmod(t, 1.0); var now := tod if stage < 0.0 else stage
 	var a: Array = KEYS[0]; var b: Array = KEYS[1]
-	for i in KEYS.size() - 1:
-		if now >= KEYS[i][0] and now <= KEYS[i + 1][0]: a = KEYS[i]; b = KEYS[i + 1]; break
+	var row := 0; for i in KEYS.size() - 1:
+		if now >= KEYS[i][0] and now <= KEYS[i + 1][0]: a = KEYS[i]; b = KEYS[i + 1]; row = i; break
 	var k: float = smoothstep(0.0, 1.0, (now - a[0]) / (b[0] - a[0]))
-	var mixc := func(i: int) -> Color: return Color(a[i]).lerp(Color(b[i]), k)
+	var mixc := func(i: int) -> Color: return G.season.tone(Color(a[i]).lerp(Color(b[i]), k), row, k, i)
 	night = lerpf(a[9], b[9], k); var dull: float = air.cloud * (1.0 - night)      # whatever the day was like, the nights are clear
 	var top: Color = mixc.call(1); var mid: Color = mixc.call(2); var low: Color = mixc.call(3); var lc: Color = mixc.call(4); var amb: Color = mixc.call(6); var fog: Color = mixc.call(8)
 	var blue: float = air.get("blue", 0.0) * (1.0 - night); if blue > 0.0: low = low.lerp(mid, blue); mid = mid.lerp(top, blue * 0.8); fog = fog.lerp(mid, blue * 0.7); lc = lc.lerp(Color(1.0, 0.95, 0.88), blue * 0.6)
@@ -815,7 +820,7 @@ func set_time(t: float) -> void:
 	if moon: el = lerpf(26, 40, sin((now - 0.44) / 0.42 * PI)); az = lerpf(-60, 30, (now - 0.44) / 0.42)
 	else:
 		var dt := now + 0.14 if now <= 0.44 else now - 0.86
-		el = lerpf(12, 31, sin(clampf(dt / 0.58, 0, 1) * PI)); az = lerpf(40, -62, dt / 0.58)
+		el = lerpf(12, 31.0 + G.season.higher(), sin(clampf(dt / 0.58, 0, 1) * PI)); az = lerpf(40, -62, dt / 0.58)
 	sun.rotation_degrees = Vector3(-el, az + 160.0, 0)
 	var dir := sun.basis.z
 	sun.light_color = lc; sun.light_energy = lerpf(a[5], b[5], k) * lerpf(2.6, 1.7, night) * (1.0 - 0.62 * dull)
@@ -875,7 +880,7 @@ func _process(dt: float) -> void:
 		_smoke_t = 0.35
 		for c in chimneys: G.fx.emit(Fx.SMOKE, c, Vector3(0.25 + randf() * 0.2, 0.75, 0.1), 5.0, 0.35, -0.02, 0.12, 1.7, Color(0.92, 0.92, 0.96, 0.42))
 	if air.wind > 0.0 and G.cam and randf() < dt * 16.0 * G.players.size(): # loose snow races along the ground
-		var by: Camera3D = G.eyes().pick_random(); var c := by.global_position + G.fwd(by.global_rotation.y) * randf_range(3.0, 13.0) + Fx.rnd(6.0); if not House.has(c.x, c.z): G.fx.emit(Fx.POWDER, at(c.x, c.z, 0.12), Vector3(5.5, 0.12, 0.6), 1.5, randf_range(0.18, 0.4), 0.0, 0.1, 0.5, Color(1, 1, 1, 0.42))
+		var by: Camera3D = G.eyes().pick_random(); var c := by.global_position + G.fwd(by.global_rotation.y) * randf_range(3.0, 13.0) + Fx.rnd(6.0); if not House.has(c.x, c.z) and G.season.gust(at(c.x, c.z, 0.12)): G.fx.emit(Fx.POWDER, at(c.x, c.z, 0.12), Vector3(5.5, 0.12, 0.6), 1.5, randf_range(0.18, 0.4), 0.0, 0.1, 0.5, Color(1, 1, 1, 0.42))
 	_spark_t -= dt
 	if _spark_t <= 0.0:
 		_spark_t = randf_range(0.08, 0.3)
