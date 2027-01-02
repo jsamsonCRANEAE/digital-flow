@@ -314,10 +314,12 @@ func s_seacast() -> void:
 func s_seafloat() -> void: var p := await sea_scene("quay", 1, 0.16, "float"); var a := line(p); for k in 900: shore(p); await tick(); if a.act == "down" and not a.s.flying and a.t > 7.0: break
 func s_seajump() -> void:
 	var p := await sea_scene("mole", 2, 0.34); var a := line(p); for k in 900: shore(p); await tick(); if a.act == "down" and not a.s.flying and a.s.at.y < -0.6: break
-	a.s.at = Vector3(0.6, -0.5, 9.0); a.s.out = a.s.tip.distance_to(a.s.at); a.look = {"kind": "garfish", "cm": 72.0, "like": 0.6, "phase": "nibble", "t": 0.0, "from": Vector3.RIGHT, "taps": 0, "gap": 0.0, "tap": 0.0}
-	for k in 1200: shore(p); await tick(); if a.act == "fight" and a.s.who and a.s.who.air and a.s.at.y > 0.35: break
+	a.s.at = Vector3(0.6, -0.5, 6.5); a.s.out = a.s.tip.distance_to(a.s.at); a.look = {"kind": "garfish", "cm": 72.0, "like": 0.6, "phase": "nibble", "t": 0.0, "from": Vector3.RIGHT, "taps": 0, "gap": 0.0, "tap": 0.0}; FishBuild.soon("garfish")
+	for k in 200: shore(p); await tick(); if a.act == "fight" and a.t > 0.8: break
+	if a.s.who: a.s.who.air = true; a.s.at.y = 0.1; a.s.vel = Vector3(1.0, 3.6, 0.2); a.s.who.hold = 1.0
+	await T.sim(0.22)
 func s_seaheld() -> void:
-	var p := await sea_scene("quay", 1, 0.30); var a := line(p); a.kind = "mackerel"; a.cm = 36.0; a.grams = 430.0; a.s.at = Vector3(0.3, 0, 2.4); a._out_of_water(); for k in 300: push(p, "interact", a.act == "hold" and a.t > 0.8 and a.t < 0.9); await tick(); if a.act == "hold" and a.free_ and a.t > 2.2: break
+	var p := await sea_scene("quay", 1, 0.30); var a := line(p); a.kind = "mackerel"; a.cm = 36.0; a.grams = 430.0; a.s.at = Vector3(0.3, 0, 2.4); a._out_of_water(); for k in 300: push(p, "interact", a.act == "hold" and not a.free_ and a.t > 0.8 and a.t < 0.9); await tick(); if a.act == "hold" and a.free_ and a.t > 2.2: break
 func scene(n := 1, tod := 0.12, easy := false) -> void:
 	await start(n, easy, 5); G.cfg.time = 1 if tod < 0.3 else 3; G.world.set_time(tod); G.main.drive = true; G.main.photo = false; G.ui.list_p.visible = false; G.days.n = 3; G.cfg.hints = false; for k in 4: for l: String in Fishing.LESSONS: G.fish.learned[str(k)][l] = 9
 	for i in 4: G.fish.drill(G.fish.at_spot("hole"), i)
