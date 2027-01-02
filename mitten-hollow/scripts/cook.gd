@@ -39,6 +39,17 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE; physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON
 	for n in G.world.get_children(): if n is MeshInstance3D and (n as MeshInstance3D).material_override is ShaderMaterial and ((n as MeshInstance3D).material_override as ShaderMaterial).shader == preload("res://shaders/flame.gdshader"): _flames.append([n, (n as Node3D).scale])
 func up(p: Player) -> bool: return of.has(p)
+## Somebody took a picture in the kitchen, by the fire or at the long table: it gets pasted in beside the dish.
+var shots := {}
+func photo(p: Player, n: int) -> void:
+	var at := "home" if House.room(p) == 1 else ("fire" if not House.here(p) and not Places.there(p) and G.flat(p.position).length() < 14.0 else ""); if at == "": return
+	var id := ""
+	if jobs.has(at) and (jobs[at] as Job).ok.has(true): id = jobs[at].id
+	elif G.feast.tables.has(at): id = G.feast.tables[at].dish.id
+	elif at == "fire" and G.feast.busy() and not G.feast.menu.is_empty(): id = G.feast.menu[0].id
+	if id == "": return
+	if book.has(id): book[id].pic = n
+	else: shots[id] = n
 func knows(id: String) -> bool: return id in Recipes.FIRST or known.has(id)
 
 # ---------------------------------------------------------------- where is what
@@ -129,8 +140,10 @@ func _next(h: Hand) -> void:
 	if not j.acts.has(i): j.acts[i] = _start(j, i)
 	h.act = j.acts[i]; var place := _place(j, h.act); if place == "board": _plank(j, h.slot)
 	if place in ["pan", "pot"]: _v(j, place).lit = true
-	if place in ["pan", "grate", "pot"] and not j.acts[i].st.has("moved") and absf(j.high - (0.66 if place == "pot" else 0.84)) > 0.05: j.to_high = 0.66 if place == "pot" else 0.84      # somebody hangs the iron where it should be
+	if place in ["pan", "grate", "pot"] and not j.acts[i].st.has("moved") and absf(j.high - _hang(place)) > 0.05: j.to_high = _hang(place)      # somebody hangs the iron where it should be
 	h.F = frame(j, place, h.slot); h.to = stand(j, place, h.slot); h.ang = 0.0; h.idle = 9.0; h.did = false; h.busy = 0.0
+## How high the iron hangs for that: a pot sits low, and at the other height a fish of 2.5 cm is golden when it is done.
+static func _hang(place: String) -> float: return 0.66 if place == "pot" else 0.84
 ## Does the fire do it, more than the hands?
 static func _waits(verb: String) -> bool: return verb in ["simmer", "roast", "bake", "plank", "smoke"]
 ## Where somebody stands for that step.
@@ -287,6 +300,7 @@ func _slice_up(it: Item, unit := -1) -> void: # the whole ones become slices. Al
 # ---------------------------------------------------------------- what has to be done for each step, and how often
 func _start(j: Job, i: int) -> Act:
 	var s: Array = j.steps[i]; var a := Act.new(); a.i = i; a.verb = s[0]; a.what = s[1] if s.size() > 1 else ""; a.at = s[2] if s.size() > 2 else ""; if a.what is Array: a.names = a.what
+	if (a.verb == "smoke" or a.at == "embers") and not j.boards.has("barrel"): var n := ware("smoker"); n.global_transform = frame(j, "smoke", 0); n.reset_physics_interpolation(); j.boards.barrel = n      # an old barrel without a bottom, over a shovel of embers
 	match a.verb:
 		"peel": _bring(j, a.what); a.units.resize(UNITS.get(a.what, 1)); a.units.fill(0); a.want = 4.0 * a.units.size()
 		"cut":
@@ -629,7 +643,7 @@ func _flipped(at: Transform3D, it: Item, n: int, u := 0.0, high := 0.0) -> Trans
 	var t := _thick(it) * 0.5; return at * Transform3D(Basis(), Vector3(0, t + high * 4.0 * u * (1.0 - u), 0)) * Transform3D(Basis(Vector3.RIGHT, PI * (n + u)), Vector3.ZERO) * Transform3D(Basis(), Vector3(0, -t, 0))
 func _lay_in(j: Job, a: Act, it: Item, there: bool) -> void:
 	a.st["in"] = true; a.st.flips = 0; it.at = "pan" if a.verb == "fry" else "grate"; if it.bit == null: it.raw_()
-	if a.verb == "grill": it.bit.cm = float(Foods.FISH[Foods.kind(it.fish.get("kind", "white"))][1]) * 1.55; it.tint("bars", 0.050)
+	if a.verb == "grill": it.bit.cm = float(Foods.FISH[Foods.kind(it.fish.get("kind", "white"))][1]) * 1.3; it.bit.cm = minf(it.bit.cm, 2.6); it.tint("bars", 0.050)
 	if not there: for i in it.parts.size(): send(it.parts[i], _pan_spot(j, a, it, i), 0.22, 0.02, 0.10 * i, func() -> void: hear("sizzle", it.parts[i].global_position, 10.0, 0.75); _splash(it.parts[i].global_position, 9))
 func _splash(p: Vector3, n: int) -> void:
 	for i in n: G.fx.emit(Fx.SPARK if i % 3 == 0 else Fx.CLUMP, p + Fx.rnd(0.05), Vector3(randf_range(-0.5, 0.5), randf_range(0.5, 1.1), randf_range(-0.5, 0.5)), randf_range(0.25, 0.5), 0.010, 5.0, 0.5, 0.0, Color(1.0, 0.86, 0.5))
@@ -717,7 +731,7 @@ func _wait_place(j: Job, a: Act) -> String: return _place(j, a)
 func _wait_at(j: Job, a: Act, i: int, n: int) -> Transform3D:
 	var p := _wait_place(j, a); var F := frame(j, p, 0)
 	match p:
-		"oven": return F * Transform3D(Basis().scaled(Vector3(1.0, 1.0, 0.14)) * Basis(Vector3.RIGHT, 0.95), Vector3((i - (n - 1) * 0.5) * 0.12, 0.10, 0.004))
+		"oven": return F * Transform3D(Basis().scaled(Vector3(1.0, 1.0, 0.14)) * Basis(Vector3.RIGHT, 0.95), Vector3((i - (n - 1) * 0.5) * 0.12, 0.10, 0.062))
 		"ash": return F * Transform3D(Basis(Vector3.UP, 0.2 - 0.4 * (i % 2)), Vector3((i - (n - 1) * 0.5) * 0.15, 0.0, 0.05 * (i % 2)))
 		"plank": return F * Transform3D(Basis(Vector3.RIGHT, -0.62), Vector3(0, 0.10, 0.02)) * Transform3D(Basis(Vector3.UP, PI / 2), Vector3((i - (n - 1) * 0.5) * 0.11, 0.014, 0))
 	return F * Transform3D(Basis(Vector3.UP, 0.25), Vector3((i - (n - 1) * 0.5) * 0.12, 0.60, 0))
@@ -881,6 +895,7 @@ func _served(j: Job) -> void:
 	var crew: Array = hands_at(j).map(func(h: Hand) -> Player: return h.p); var plates: Array = []; for a: Act in j.acts.values(): plates.append_array(a.st.get("plates", []))
 	var f: Dictionary = j.fish[0] if not j.fish.is_empty() else {}; var d := {"id": j.id, "by": j.by.keys(), "day": G.days.n if G.days else 1, "at": j.at, "how": j.how.duplicate(), "fish": f.duplicate()}; var at := j.at; _put_away(j); jobs.erase(at); dishes.append(d); if dishes.size() > 9: dishes.pop_front()
 	G.larder.cooked(j.id); var b: Dictionary = book.get(j.id, {"n": 0, "day": d.day, "by": [], "for": []}); b.n = int(b.n) + 1; for n: String in d.by: if not n in b.by: b.by.append(n)
+	if shots.has(j.id): b.pic = shots[j.id]; shots.erase(j.id)
 	book[j.id] = b; for p: Player in crew: G.turn(p, G.main.task.bind("cook")); G.days.fact("cooked", Recipes.said(j.id), p)
 	G.sfx.ui("done", -3.0, 1.05); G.feast.table(at, plates, d); G.main.save_game()
 
@@ -928,7 +943,7 @@ func _says(h: Hand) -> String:
 	return PROMPT.get(a.verb, "Go on")
 
 # ---------------------------------------------------------------- the view, and the arms
-const EYES := {"": [Vector3(0.92, 0.74, -0.16), Vector3(0.02, 0.05, 0.12)], "pan@fire": [Vector3(0.36, 0.74, -0.82), Vector3(0, 0.10, 0.20)], "oven": [Vector3(1.0, 0.62, 1.05), Vector3(0, 0.14, 0.12)], "stick": [Vector3(0.40, 0.78, -0.95), Vector3(0, 0.08, 0.20)], "smoke": [Vector3(1.25, 1.22, 0.85), Vector3(0, 0.58, 0.05)], "table": [Vector3(0.70, 0.95, -0.95), Vector3(0, 0.06, 0.30)], "table@fire": [Vector3(0.80, 0.80, -0.55), Vector3(0, 0.05, 0.16)], "pot": [Vector3(0.90, 0.88, -0.14), Vector3(0, 0.13, 0.10)], "pot@fire": [Vector3(0.45, 1.02, -0.90), Vector3(0, 0.27, 0.24)], "board@fire": [Vector3(1.0, 0.70, -0.05), Vector3(0, 0.05, 0.10)], "ash": [Vector3(1.0, 0.80, 0.40), Vector3(0, 0.08, 0.0)], "plank": [Vector3(0.95, 0.72, -0.10), Vector3(0, 0.14, 0.0)], "grate": [Vector3(0.36, 0.72, -0.88), Vector3(0, 0.10, 0.20)]}
+const EYES := {"": [Vector3(0.92, 0.74, -0.16), Vector3(0.02, 0.05, 0.12)], "pan@fire": [Vector3(0.36, 0.74, -0.82), Vector3(0, 0.10, 0.20)], "oven": [Vector3(1.0, 0.62, 1.05), Vector3(0, 0.14, 0.12)], "stick": [Vector3(0.40, 0.86, -0.98), Vector3(0, 0.22, 0.34)], "smoke": [Vector3(1.25, 1.22, 0.85), Vector3(0, 0.58, 0.05)], "table": [Vector3(0.70, 0.95, -0.95), Vector3(0, 0.06, 0.30)], "table@fire": [Vector3(0.80, 0.80, -0.55), Vector3(0, 0.05, 0.16)], "pot": [Vector3(0.90, 0.88, -0.14), Vector3(0, 0.13, 0.10)], "pot@fire": [Vector3(0.45, 1.02, -0.90), Vector3(0, 0.27, 0.24)], "board@fire": [Vector3(1.0, 0.70, -0.05), Vector3(0, 0.05, 0.10)], "ash": [Vector3(0.62, 1.02, -0.66), Vector3(0, 0.22, 0.20)], "plank": [Vector3(0.66, 0.96, -0.72), Vector3(0, 0.24, 0.18)], "grate": [Vector3(0.36, 0.72, -0.88), Vector3(0, 0.10, 0.20)]}
 func look(p: Player, dt: float) -> void:
 	var h: Hand = of.get(p); var k := 0.0; var eye := Vector3.ZERO; var mid := Vector3.ZERO
 	if h:
@@ -961,7 +976,7 @@ func restore(d: Dictionary) -> void:
 	for j: Job in jobs.values(): _put_away(j)
 	jobs = {}; dishes = []; book = {}; known = {}; plan = str(d.get("plan", "")); been = d.get("been", false); if not Recipes.BOOK.has(plan): plan = ""
 	for k: String in d.get("known", {}): if Recipes.BOOK.has(k): known[k] = true
-	for k: String in d.get("book", {}): if Recipes.BOOK.has(k): var b: Dictionary = d.book[k]; book[k] = {"n": int(b.get("n", 1)), "day": int(b.get("day", 1)), "by": (b.get("by", []) as Array).duplicate(), "for": (b.get("for", []) as Array).duplicate()}
+	for k: String in d.get("book", {}): if Recipes.BOOK.has(k): var b: Dictionary = d.book[k]; book[k] = {"n": int(b.get("n", 1)), "day": int(b.get("day", 1)), "by": (b.get("by", []) as Array).duplicate(), "for": (b.get("for", []) as Array).duplicate(), "pic": int(b.get("pic", 0))}
 	for q: Dictionary in d.get("dishes", []): if Recipes.BOOK.has(q.get("id", "")): dishes.append({"id": q.id, "by": (q.get("by", []) as Array).duplicate(), "day": int(q.get("day", 1)), "at": str(q.get("at", "home")), "how": (q.get("how", {}) as Dictionary).duplicate(), "fish": (q.get("fish", {}) as Dictionary).duplicate()})
 	for at: String in d.get("jobs", {}):
 		var q: Dictionary = d.jobs[at]; if not at in ["home", "fire"] or not Recipes.BOOK.has(q.get("id", "")): continue

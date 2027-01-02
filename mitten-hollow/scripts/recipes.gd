@@ -58,13 +58,11 @@ const BOOK := {
 		"do": [["put", ["milk", "oats", "salt"], "pot"], ["simmer", "oats", "pot"], ["put", ["honey"], "pot"], ["stir", "oats", "pot"], ["lay"]], "plate": ["deep", "ecdcb4", [], "berries"]},
 	"berrysoup": {"name": "Hot berry soup", "at": ["home", "fire"], "need": ["berry", "sugar", "cinnamon", "cream"], "real": "500 g of bilberries, 1 litre of water, 1 dl of sugar, 2 tbsp of potato flour, a little cream", "say": "From a mug, on skis, halfway. Or at the table.",
 		"do": [["put", ["water", "berry", "sugar", "cinnamon"], "pot"], ["simmer", "berry", "pot"], ["put", ["cream"], "pot"], ["stir", "cream", "pot"], ["lay"]], "plate": ["deep", "5a1f4a", ["3f1538", "7a2a58"], "cream"]}}
-## Five dishes that go together. Each is cooked as itself; this page only says which, and counts along.
-const MENU := {"big": {"name": "The big supper", "of": ["soup", "grate", "ashes", "bread", "crumble"], "alt": ["mushroom", "ashes", "bread", "crumble"], "say": "Soup first. Then something from the fire, something from the ashes, bread for the plates, and apples at the end."}}
 ## The first ten stand in the book from the beginning; the others somebody has to teach you, or you taste them and ask.
 const FIRST := ["perch", "grate", "stickbread", "soup", "mushroom", "pancakes", "carrotsoup", "parcel", "bread", "crumble"]
 
 static func of(id: String) -> Dictionary: return BOOK.get(id, {})
-static func named(id: String) -> String: return BOOK[id].name if BOOK.has(id) else MENU.get(id, {}).get("name", id)
+static func named(id: String) -> String: return BOOK[id].name if BOOK.has(id) else id
 ## In the middle of a sentence.
 static func said(id: String) -> String:
 	var n := named(id); return n if id == "shepherd" else n.substr(0, 1).to_lower() + n.substr(1)

@@ -55,7 +55,7 @@ static func make(what: String) -> MK:
 		"bail": m.of(MK.IRON).tube([Vector3(-0.285, 0.25, 0), Vector3(-0.26, 0.42, 0), Vector3(-0.12, 0.55, 0), Vector3(0, 0.585, 0), Vector3(0.12, 0.55, 0), Vector3(0.26, 0.42, 0), Vector3(0.285, 0.25, 0)], 0.009, IRON.lightened(0.05), 6)
 		"stones": # somewhere warm to stand, all round the ring
 			m.of(MK.STONE); for k in 20: var a := k * TAU / 20.0; m.box(Transform3D(Basis(Vector3.UP, a), Vector3(sin(a) * 1.34, 0.085, cos(a) * 1.34)), Vector3(0.205, 0.135, 0.17), 0.035, World.STONE.darkened(0.04 + 0.05 * (k % 3)))
-		"embers": for i in 46: var a := i * 2.4; var r := 0.12 + 0.60 * sqrt(i / 46.0); m.of(MK.STONE).ball(Vector3(cos(a) * r, 0.05 + 0.10 * (1.0 - r), sin(a) * r), Vector3(0.065, 0.042, 0.055), [Color("ff7a26"), Color("e84a18"), Color("ffae45"), Color("5a2a22")][i % 4], 7, [1.0, 0.7, 1.3, 0.04][i % 4])
+		"embers": for i in 46: var a := i * 2.4; var r := 0.12 + 0.60 * sqrt(i / 46.0); m.of(MK.STONE).ball(Vector3(cos(a) * r, 0.05 + 0.10 * (1.0 - r), sin(a) * r), Vector3(0.065, 0.042, 0.055), [Color("ff7a26"), Color("e84a18"), Color("ffae45"), Color("5a2a22")][i % 4], 7, [0.65, 0.48, 0.85, 0.03][i % 4])
 		"bench": # a board on two trestles, for everything that is not fire
 			m.of(MK.WOOD); for i in 3: _b(m, -1.0, 1.0, 0.505, 0.55, -0.32 + i * 0.215, -0.11 + i * 0.215, Color("b98556").darkened(0.05 * (i % 2)), 0.008); for s: float in [-0.80, 0.80]: for z: float in [-1.0, 1.0]: m.cyl(Vector3(s, 0.0, z * 0.27), Vector3(s, 0.51, z * 0.10), 0.030, 0.026, World.LOG, 7); m.cyl(Vector3(s, 0.20, -0.20), Vector3(s, 0.20, 0.20), 0.018, 0.018, World.LOG, 6)
 		"smoker": # an old barrel without a bottom
@@ -66,7 +66,7 @@ static func make(what: String) -> MK:
 			m.of(MK.WOOD).cyl(Vector3(0, 0.355, 0), Vector3(0, 0.395, 0), 0.215, 0.215, Color("c08d5e"), 22).cyl(Vector3(0, 0.385, 0), Vector3(0, 0.40, 0), 0.185, 0.185, Color("d6a878"), 22); for k in 4: var a := k * PI / 2 + PI / 4; m.cyl(Vector3(sin(a) * 0.20, 0.05, cos(a) * 0.20), Vector3(sin(a) * 0.14, 0.36, cos(a) * 0.14), 0.022, 0.024, Color("936340"), 7); m.of(MK.IRON).ball(Vector3(sin(a) * 0.205, 0.028, cos(a) * 0.205), Vector3(0.028, 0.028, 0.028), IRON, 8).of(MK.WOOD)
 			m.torus(Vector3(0, 0.17, 0), 0.175, 0.012, Color("936340"), 20, 5)
 		"ovenfront": # the door with its window. What bakes is seen in there
-			m.of(MK.IRON); for s: float in [-1.0, 1.0]: _b(m, s * 0.235 - 0.045, s * 0.235 + 0.045, -0.06, 0.34, -0.03, 0.05, IRON.lightened(0.04), 0.012); _b(m, -0.28, 0.28, 0.14 + s * 0.17 - 0.035, 0.14 + s * 0.17 + 0.035, -0.03, 0.05, IRON.lightened(0.04), 0.012)
-			m.of(MK.GLASS).box(Transform3D(Basis(), Vector3(0, 0.14, -0.025)), Vector3(0.20, 0.14, 0.006), 0.002, Color("a8380e"), 0.30); m.of(MK.BRASS).cyl(Vector3(-0.22, 0.385, 0.075), Vector3(0.22, 0.385, 0.075), 0.012, 0.012, BRASS, 7); for s: float in [-1.0, 1.0]: m.cyl(Vector3(s * 0.18, 0.37, 0.03), Vector3(s * 0.18, 0.385, 0.075), 0.008, 0.008, BRASS, 5)
+			m.of(MK.IRON); for s: float in [-1.0, 1.0]: _b(m, s * 0.235 - 0.045, s * 0.235 + 0.045, -0.06, 0.34, -0.03, 0.090, IRON.lightened(0.04), 0.012); _b(m, -0.28, 0.28, 0.14 + s * 0.17 - 0.035, 0.14 + s * 0.17 + 0.035, -0.03, 0.090, IRON.lightened(0.04), 0.012)
+			m.of(MK.GLASS).box(Transform3D(Basis(), Vector3(0, 0.14, 0.034)), Vector3(0.20, 0.14, 0.004), 0.002, Color("a8380e"), 0.30); m.of(MK.BRASS).cyl(Vector3(-0.22, 0.385, 0.115), Vector3(0.22, 0.385, 0.115), 0.012, 0.012, BRASS, 7); for s: float in [-1.0, 1.0]: m.cyl(Vector3(s * 0.18, 0.37, 0.07), Vector3(s * 0.18, 0.385, 0.115), 0.008, 0.008, BRASS, 5)
 		"plate_hot": for i in 4: m.of(MK.IRON).torus(Vector3.ZERO, 0.060 + i * 0.050, 0.010, Color("ff6a24"), 26, 5, 1.6 - 0.2 * i)
 	return m
