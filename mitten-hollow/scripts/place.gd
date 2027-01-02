@@ -85,9 +85,13 @@ func _one(q: Array) -> void:
 			if (q[-1] as Dictionary).has(key): m.mesh = Vox.build(q[-1][key], mat)
 			else: _wait += 1; G.dark.aside(q[2], _laid.bind(m, mat))
 		"part": # [key, Callable -> MK, where, size of a cube, in the light grid?]
-			var key: String = q[1]; var m: MeshInstance3D; if (q[-1] as Dictionary).has(key): m = MeshInstance3D.new(); m.mesh = Vox.build(q[-1][key], G.soft_mat)
-			else: _wait += 1; m = MK.soon(func() -> MeshInstance3D: return (q[2].call() as MK).cubes(q[4], G.soft_mat, true, true), func() -> void: _wait -= 1)
+			var key: String = q[1]; var m: MeshInstance3D
+			if _first.has(key): m = MeshInstance3D.new(); m.mesh = (_first[key][0] as MeshInstance3D).mesh; _first[key].append(m)      # thirty lamps are one model
+			elif (q[-1] as Dictionary).has(key): m = MeshInstance3D.new(); m.mesh = Vox.build(q[-1][key], G.soft_mat); _first[key] = [m]
+			else: _wait += 1; m = MK.soon(func() -> MeshInstance3D: return (q[2].call() as MK).cubes(q[4], G.soft_mat, true, true), _made.bind(key)); _first[key] = [m]
 			m.transform = q[3]; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if q[5] else GeometryInstance3D.SHADOW_CASTING_SETTING_ON; m.layers = 1 if q[5] else 3; add_child(m); things[key] = m
+var _first := {}                 # key -> everything that looks like this, the one it was made for first
+func _made(key: String) -> void: _wait -= 1; for m: MeshInstance3D in _first[key]: if is_instance_valid(m) and is_instance_valid(_first[key][0]): m.mesh = (_first[key][0] as MeshInstance3D).mesh
 func _laid(a: Array, m: MeshInstance3D, mat: Material) -> void: _wait -= 1; if is_instance_valid(m): m.mesh = Vox.build(a, mat)
 func _process(dt: float) -> void:
 	if not whole:
