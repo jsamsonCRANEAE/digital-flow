@@ -59,11 +59,16 @@ func t_desk_fit() -> void:
 	G.cat.met = true; G.cat.trust = 2; G.cat.title = "Marshmallow"; G.uni.met = true; G.uni.title = "Sir Sparkle"; G.uni.rides = 9; G.dragon.restore({"met": true, "title": "Marmalade", "offered": true, "rides": 9}); G.herd.found = Herd.KINDS.keys(); for n: String in G.friends.st: G.friends.st[n].i = 2; G.friends.st[n].open = true      # everybody there is, with everything to say
 	var o := {}; var pages := {"pause": Desk.pause, "clothes": Desk.clothes.bind(Desk.pause), "things": Shelf.things.bind(Desk.pause), "diary": G.ui.show_diary.bind(Desk.pause), "friends": G.ui.show_friends.bind(Desk.pause), "animals": G.ui.show_animals.bind(Desk.pause), "bed": G.ui.show_bed.bind(G.main.resume), "names": G.ui.show_names.bind(G.main.resume), "dragon": G.dragon.name_page.bind(G.main.resume), "letter": G.visit._letter}
 	for s: Array in Lane.SHOPS: pages["shop " + s[0]] = Shelf.open.bind(s[0])
+	pages["camera present"] = Shelf.open.bind("film"); pages["films"] = func() -> void: cameras_(); Shelf.open("film")      # the first visit, and the one when you have them all
+	var shot := {"n": 1, "cam": "hassel", "film": "velvia", "f": 2.8, "t": 125.0, "by": "Juniper", "day": 12, "who": ["Juniper", "the cat", "Biscuit", "Otis"], "where": "pond", "w": 1280, "h": 1280, "file": "x.jpg"}
+	pages["cameras"] = CamPage.cameras.bind(Desk.pause, "leica", "It's yours. It has been waiting for somebody like you."); pages["assignments"] = CamPage.errands.bind(Desk.pause); pages["album"] = CamPage.album.bind(Desk.pause, 0); pages["picture"] = CamPage.picture.bind(Desk.pause, shot, 0)
+	pages.erase("shop film"); G.snap.restore({}); for i in 20: G.snap.album.append(shot.merged({"n": i + 1}, true))
 	for n: String in pages:
 		Desk.lay(p, pages[n]); await T.frames(4); var d := at(1); var c: Control = null; for x: Control in d.menu.get_children(): if not x.is_queued_for_deletion(): c = x
 		o[n] = [snappedf(minf(1.0, minf(640.0 / (c.size.x + 14.0), 360.0 / (c.size.y + 20.0))), 0.01), c.size]; T.ok(c.position.x >= -1.0 and c.position.y >= -1.0 and c.get_rect().end.x <= d._port.size_2d_override.x + 1.0 and c.get_rect().end.y <= d._port.size_2d_override.y + 1.0, "%s: all of it is there, at %d%% on a 720p quarter (%d x %d)" % [n, roundi(o[n][0] * 100.0), c.size.x, c.size.y])
 		T.ok(o[n][0] >= 0.55, "%s: large enough to read" % n)
-	G.herd.found = []; G.dragon.restore({}); G.uni.restore({}); G.goods.own = {}; await end()
+	G.herd.found = []; G.dragon.restore({}); G.uni.restore({}); G.goods.own = {}; G.snap.restore({}); await end()
+func cameras_() -> void: for c: String in Gear.ORDER: G.snap.cams[c] = true
 
 func s_desk_four() -> void:
 	await T.crew(4); G.goods.cones = 64; for q: String in ["antlers", "bunny", "globe", "train", "midnight", "crown"]: G.goods.own[q] = true
