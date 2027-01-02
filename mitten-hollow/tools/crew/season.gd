@@ -1,6 +1,6 @@
 extends RefCounted
 ## The seasons: season.gd, and the shaders that ask it.
-## groups: season_same,season_cover season_save season_turn,season_four season_says season_games
+## groups: season_same,season_cover season_save season_turn,season_four season_says season_games,season_flowers
 var T: Node
 
 func _in(n: String) -> void: T.fresh(); G.season.restore(n)
@@ -29,11 +29,13 @@ func t_season_cover() -> void:
 	T.ok(left == 0, "summer: none at all in the hollow"); await _out()
 
 # ---------------------------------------------------------------- kept with the days
+func z_(s: int) -> void: G.season.set_(s)
 func t_season_save() -> void:
 	T.fresh(); var d := G.days; var p := "user://season_check.cfg"; var s := Store.new()
 	var old := d.dump(); old.erase("season"); G.season.restore("spring"); d.restore(old); T.ok(G.season.now == Season.WINTER and G.season.idle(), "a save from before there were seasons opens in winter")
 	G.season.restore("spring"); var tree := {"settings": {}, "day": {"days": d.dump()}}; T.ok(s.save(p, tree), "saved"); var back := s.open(p); T.ok(back.day.days.season == "spring" and s.odd == 0, "spring is in the file and comes out of it"); G.season.restore(""); d.restore(back.day.days); T.ok(G.season.now == Season.SPRING and not G.season.turning(), "and it is spring when the game opens, all over the place")
-	tree.day.days.season = "monsoon"; s.save(p, tree); back = s.open(p); d.restore(back.day.days); T.ok(G.season.now == Season.WINTER and d.n == int(tree.day.days.n), "a season nobody knows: winter, and not a day is lost")
+	z_(Season.WINTER); G.season.next = Season.SPRING; d.turn(); tree = {"settings": {}, "day": {"days": d.dump()}}; s.save(p, tree); G.season.restore(""); back = s.open(p); d.restore(back.day.days); T.ok(G.season.now == Season.SPRING and G.season.was == Season.WINTER and G.season.turning() and G.season.reach < 0.0, "asked for it and stopped for the day: it waits at the door tomorrow")
+	z_(Season.SPRING); tree.day.days.season_was = ""; tree.day.days.season = "monsoon"; s.save(p, tree); back = s.open(p); d.restore(back.day.days); T.ok(G.season.now == Season.WINTER and d.n == int(tree.day.days.n), "a season nobody knows: winter, and not a day is lost")
 	# every page of the diary keeps its own weather
 	_in("spring"); d.n = 5; var k := d.sky_of(5); var name_ := Days.sky_name(k, "spring"); T.ok(d.sky().name == name_ and name_ != "" and (name_ != Days.sky_name(k) or k in ["wind", "first"]), "day 5 in spring: %s" % name_)
 	d.turn(); G.season.restore("winter"); T.ok(d.book[-1].season == "spring" and Days.sky_name(d.book[-1].sky, d.book[-1].season) == name_, "its page says so in winter, too"); T.ok(Days.sky_name("soft", "") == "Soft snowfall", "old pages are as they were")
@@ -92,6 +94,15 @@ func t_season_games() -> void:
 	p.ammo = 3; var n := G.builds.walls.size(); G.turn(p, G.builds.place_wall.bind(p)); T.ok(G.builds.walls.size() == n + 1, "a wall goes up"); T.at(at.x, at.y, 0.0); await T.sim(0.2); T.ok(SeasonSays.lie_down(p) == "Lie down in the grass", "and lying down is called what it is")
 	G.fx.life.fill(0.0); G.fx.kick(p.position, Vector3.ZERO, 3); T.ok(G.fx.col[posmod(G.fx.head - 1, Fx.MAX)].g < 0.95, "whoever runs here kicks up grass, not powder"); T.ok(not z.breath(p), "nobody sees their breath"); z.restore("winter"); T.ok(z.breath(p), "in winter they do"); z.restore("spring")
 	p.vel = Vector3.ZERO; G.fight.begin(); await T.sim(2.0); T.ok(G.fight.state != "off", "the bell still means a snowball fight"); G.fight.leave(); var t: Dictionary = G.world.trees[3]; t.snow = 1.0; T.ok(G.world.shake_tree(t), "there is snow to shake off the pines"); await T.sim(0.5); await _out()
+
+func t_season_flowers() -> void:
+	T.fresh(); var z := G.season; z.restore("winter"); var w := G.world; var d := G.days.door(); if z.meadow: T.ok(not z.meadow.is_processing() and z.meadow._beds.values().all(func(a: Array) -> bool: return a.all(func(n: Node3D) -> bool: return not n.visible)), "no flowers in winter")
+	z.restore("spring"); var m := z.meadow; T.ok(m != null and m._spots.size() > 120 and m._beds.has(Season.SPRING), "%d clumps come up in spring" % m._spots.size()); var bad := []
+	for q: Vector3 in m._spots: if w.on_pond(q.x, q.z) or House.has(q.x, q.z) or Vector2(q.x - d.x, q.z - d.z).length() < 0.7 or not w.touch(w.at(q.x, q.z, 0.15), 0.1).is_empty() or absf(q.y + 0.05 - w.top(q.x, q.z)) > 0.01: bad.append(q)
+	T.ok(bad.is_empty(), "none in a wall, on the ice or on your doorstep %s" % [bad.slice(0, 3)]); for i in 400: if not MK._jobs.is_empty() or i < 5: await T.frames(1)
+	await T.frames(4); T.ok(m._beds[Season.SPRING].all(func(n: MultiMeshInstance3D) -> bool: return n.multimesh.mesh is ArrayMesh), "and they have all been modelled"); var q: Vector3 = m._spots[30]; T.at(q.x + 3.0, q.z + 3.0, 0.0); G.world.set_time(0.1); G.world.air = SeasonSays.SKY[1].clear
+	var seen := 0; for i in 30: await T.sim(0.5); seen = maxi(seen, m.guests.filter(func(g: Dictionary) -> bool: return g.node.visible).size())
+	T.ok(seen >= 2, "butterflies come by (%d at once)" % seen); G.world.set_time(0.64); await T.sim(0.3); T.ok(m.guests.all(func(g: Dictionary) -> bool: return not g.node.visible), "and sleep at night"); z.restore("winter"); T.ok(not m.is_processing() and m._beds[Season.SPRING].all(func(n: Node3D) -> bool: return not n.visible), "winter again: nothing of it is left to draw"); await _out()
 
 # ---------------------------------------------------------------- pictures
 ## Where the camera stands for the pictures that are compared: [from, to, lens, time of day].
@@ -163,3 +174,11 @@ func s_fseasonsame() -> void:
 	for j in 200: for i in 200:
 		var x := -80.0 + i * 0.8 + 0.17; var z := -150.0 + j * 1.2 + 0.17; var c := im.get_pixel(i, j); off[0] = maxf(off[0], absf(c.r - clampf(G.season.cover(x, z), 0.0, 1.0))); off[1] = maxf(off[1], absf(c.g - G.season.come(x, z))); other += int((c.b > 0.5) != G.season.snow(x, z))
 	print("    shot same: 40000 spots, cover at most %.4f off, the front %.4f, another answer to 'is there snow' at %d" % [off[0], off[1], other])
+func s_springflowers() -> void: # the same places from close by, in any season: --season=spring
+	var s := "spring"; for a: String in T.args: if a.begins_with("--season="): s = a.substr(9)
+	T.fresh(); var t0 := Time.get_ticks_usec(); G.season.restore(s); print("    the whole season in %.0f ms, %d clumps" % [(Time.get_ticks_usec() - t0) / 1000.0, G.season.meadow._spots.size()]); G.main.photo = true; G.ui.hud.visible = false; G.world.set_time(0.10); await T.wait(3.0); G.main.state = "x"; G.near.visible = false
+	var tri := 0; for n: MultiMeshInstance3D in G.season.meadow._beds.values()[0]: if n.multimesh.mesh and n.visibility_range_begin == 0.0: tri += n.multimesh.instance_count * n.multimesh.mesh.get_faces().size() / 3
+	print("    %d triangles in all of the fine ones" % tri)
+	var c: Vector3 = G.season.meadow._spots[20]
+	for q: Array in [["a", Vector3(4.6, 1.5, 11.6), Vector3(1.8, 0.5, 16.4), 48.0], ["b", Vector3(-9.0, 1.2, 9.8), Vector3(-14.6, 0.6, 9.6), 48.0], ["c", Vector3(21.0, 2.0, 12.0), Vector3(16.0, 0.8, 13.5), 52.0]]: _stand(q); T._cap(false); await T.frames(3); await T.snap("%s_flowers_%s" % [s, q[0]]); T._cap(true)
+func _stand(q: Array) -> void: G.cam.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; G.cam.fov = q[3]; var a: Vector3 = q[1]; var b: Vector3 = q[2]; a.y += G.world.ground(a.x, a.z); b.y += G.world.ground(b.x, b.z); G.cam.global_transform = Transform3D(Basis(), a).looking_at(b)

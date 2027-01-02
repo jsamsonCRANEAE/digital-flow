@@ -23,10 +23,10 @@ float press(vec2 c) {                                           // how deep this
 	return floor(clamp(d * 1.35 + (speck - 0.5) * 0.22 * step(0.05, d), 0.0, 1.0) * 3.0 + 0.25) * 0.03 + (speck > 0.992 ? 0.03 : 0.0);
 }
 // The same with a season in it: snow where there is some, and grass, earth or a flower where there is not.
-float lie(vec2 c, float cover, vec4 place) {
+float lie(vec2 c, float cover, vec4 place, int now_) {
 	float m = cover - season_patch((c + 0.5) * TX);
 	if (m > 0.0) { return min(0.09, press(c) + (m < 0.045 ? 0.03 : 0.0)); }      // it thins out towards the edge
-	return sward(c, place, -m, textureLod(trail, ((c + 0.5) * TX - trail_rect.xy) / trail_rect.zw, 0.0).r, hash3(vec3(c, 4.0)));
+	return sward(c, place, -m, textureLod(trail, ((c + 0.5) * TX - trail_rect.xy) / trail_rect.zw, 0.0).r, hash3(vec3(c, 4.0)), now_);
 }
 // Wind has been over it: ripples about two hands apart, crooked, steeper on the lee side, and not everywhere.
 float ripples(vec2 p) {
@@ -35,16 +35,17 @@ float ripples(vec2 p) {
 }
 // The colour of whatever is not snow, cube by cube.
 vec3 bare(vec2 c, vec3 sp, vec3 n, float d, float m, vec4 place, float k, float h, float far, out float wet) {
-	float speck = hash3(vec3(c, 4.0)); float two = hash3(vec3(c, 6.0)); wet = 0.0; bool side = n.y < 0.5; bool late = (k > 0.5 ? g_season.y : g_season.x) > 2.5;
+	float speck = hash3(vec3(c, 4.0)); float two = hash3(vec3(c, 6.0)); wet = 0.0; bool side = n.y < 0.5; int now_ = season_now(k);
 	float tread = textureLod(trail, ((c + 0.5) * TX - trail_rect.xy) / trail_rect.zw, 0.0).r;
-	float soil = place.r * 1.25 - 0.15; float rim = 1.0 - smoothstep(0.0, 0.11, m);
-	if (place.r > 0.86 && !side) { wet = 1.0; return WET * 0.7; }
+	float soil = place.r * 1.25 - 0.15; float rim = now_ == 1 ? 1.0 - smoothstep(0.0, 0.11, m) : 0.0;
+	if (place.r > 0.86 && !side && now_ != 2) { wet = 1.0; return WET * 0.7; }
+	if (now_ == 3 && tread < 0.35 && (!side || d > 0.0 && d < 0.5)) { float l = leaf(c, m, place.r); if (l > 0.0) { return leaf_col(l) * (0.78 + 0.40 * two); } }
 	vec3 mud = mix(EARTH, WET, clamp(rim * 0.7 + tread * 0.5 + smoothstep(0.55, 0.86, place.r) * 0.6, 0.0, 1.0)) * (0.80 + 0.45 * two);
 	if (side && d <= 0.0) { // the little steps of the land: turf on top, earth below
 		float y = fract(sp.y / 0.125 + 0.001); if (y < 0.42 + 0.34 * two) { return h > 0.94 ? PEBBLE * 0.8 : EARTH * (0.62 + 0.5 * h); }
 	} else if (speck < soil) { return fract(speck * 23.0) > 0.88 ? PEBBLE * (0.7 + 0.5 * two) : mud; }
 	float which; int part = far < 1.0 && m > 0.05 && tread < 0.2 && !(side && d > 0.4) ? bloom(c, place.b, which) : 0;
-	if (part > 0 && (side ? d <= 0.34 : d < 0.1)) { return bloom_col(part, which, late) * (0.90 + 0.15 * two); }
+	if (part > 0 && (side ? d <= 0.34 : d < 0.1)) { return bloom_col(part, which, now_) * (0.90 + 0.15 * two); }
 	float broad = nz((floor(sp.xz * 4.0) + 0.5) / 4.0 * 0.033);
 	vec3 col = mix(season_tone(DEEP_, k), season_tone(LUSH, k), clamp(smoothstep(0.25, 0.75, broad) * 0.75 + (two - 0.5) * 0.9 + 0.12, 0.0, 1.0));
 	float dry = clamp(rim * 0.85 + smoothstep(0.50, 0.85, nz2(sp.xz * 0.051 + 0.4)) * 0.55 + tread * 0.35, 0.0, 0.95); col = mix(col, season_tone(DRY, k) * (0.72 + 0.45 * two), step(fract(speck * 71.0), dry * 0.8));
@@ -55,14 +56,14 @@ void vertex() { wp0 = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn0 = NORMAL; }
 void fragment() {
 	vec3 N = normalize(wn0); float dist = length(VERTEX);
 	float ts = texel_for(TX, dist, PROJECTION_MATRIX[1][1], VIEWPORT_SIZE.y);
-	vec3 p = wp0; float depth = 0.0; bool white = true; bool any_ = !season_idle(); vec4 place = vec4(0.0); float new_ = 1.0; float cover = 1.0; int most = 14;
-	if (any_) { place = season_place(wp0.xz); new_ = season_new(wp0.xz); cover = season_cover(wp0.xz, place, new_); any_ = cover < 1.0; if (any_ && g_rt.x < 0.5) { most = 8; } }
+	vec3 p = wp0; float depth = 0.0; bool white = true; bool any_ = !season_idle(); vec4 place = vec4(0.0); float new_ = 1.0; float cover = 1.0; int most = 14; int now_ = 0;
+	if (any_) { place = season_place(wp0.xz); new_ = season_new(wp0.xz); cover = season_cover(wp0.xz, place, new_); any_ = cover < 1.0; now_ = season_now(new_); if (any_ && g_rt.x < 0.5) { most = 8; } }
 	if (N.y > 0.5 && dist < 26.0) {
 		vec3 rd = normalize(wp0 - CAMERA_POSITION_WORLD); rd.y = min(rd.y, -0.03);
 		vec2 dir = rd.xz + vec2(1e-5); vec2 inv = TX / abs(dir); vec2 c = floor(wp0.xz / TX);
 		vec2 sg = sign(dir); vec2 tn = (c + max(sg, 0.0) - wp0.xz / TX) * TX / dir; float t = 0.0;
 		for (int i = 0; i < most; i++) {
-			float D = any_ ? lie(c, cover, place) : press(c);
+			float D = any_ ? lie(c, cover, place, now_) : press(c);
 			if (-rd.y * t > D + 0.0005) { depth = -rd.y * t; p = wp0 + rd * t; break; }   // met the wall of a higher cube
 			float hitt = D / -rd.y; float te = min(tn.x, tn.y);
 			if (hitt <= te) { depth = D; p = wp0 + rd * hitt; N = vec3(0.0, 1.0, 0.0); break; }

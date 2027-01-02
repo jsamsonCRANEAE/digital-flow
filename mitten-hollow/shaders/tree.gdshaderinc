@@ -9,21 +9,24 @@ const vec4 inst = vec4(0.82, 0.0, 0.0, 0.5);
 #endif
 uniform float still = 0.0;
 uniform float springy = 0.0;
+uniform float grows = 0.0;       // the season these are the flowers of (meadow.gd): they come up with it, and go down with it
 varying vec3 wp0;
 varying vec3 wn0;
 varying float sunny;
 varying float cast;
 varying flat float laden;        // how much snow this one carries today: all it can hold in winter, a little of it in a thaw
+varying flat float dice;         // no two are quite the same
 varying flat vec3 green;         // how much of a spring, a summer and an autumn it is where it stands
 varying vec3 stem;               // from the trunk outwards: the round shape the needles stand for
 void vertex() {
 	wp0 = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn0 = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
 	stem = wp0 - MODEL_MATRIX[3].xyz; stem.y = 0.35 * length(stem.xz) + 0.02;
-	laden = 1.0; green = vec3(0.0);
+	laden = 1.0; green = vec3(0.0); dice = 0.5;
 	if (!season_idle()) {
-		vec2 o = MODEL_MATRIX[3].xz; float dice = hash3(vec3(floor(o * 4.0), 5.0)); float hill = season_hill(o); float stays = clamp(season_place(o).g * 0.9 + (dice - 0.62) * 0.55, 0.0, 1.0);
+		vec2 o = MODEL_MATRIX[3].xz; dice = hash3(vec3(floor(o * 4.0), 5.0)); float hill = season_hill(o); float stays = clamp(season_place(o).g * 0.9 + (dice - 0.62) * 0.55, 0.0, 1.0);
 		laden = mix(season_white(g_season.x, stays, hill), season_white(g_season.y, stays, hill), season_new(o)); green = season_parts(o) * (1.0 - hill);
 	}
+	if (grows > 0.5) { float up = smoothstep(0.35, 1.0, grows < 1.5 ? green.x : (grows < 2.5 ? green.y : green.z)); VERTEX *= vec3(0.25 + 0.75 * up, up * (1.0 + 0.9 * (1.0 - up)), 0.25 + 0.75 * up) * step(0.001, up); }
 	if (springy > 0.5) { // small plants lean out of the way of boots, paws and rolling snowballs
 		vec3 push = vec3(sin(TIME * 1.3 + MODEL_MATRIX[3].x), 0.0, cos(TIME * 1.1 + MODEL_MATRIX[3].z)) * VERTEX.y * VERTEX.y * 0.05;
 		for (int i = 0; i < 16; i++) {
@@ -47,6 +50,7 @@ vec3 dressed(vec3 col, vec3 raw, float h, float h2, vec3 cell) {
 	if (raw.g > raw.r && raw.g > raw.b) {
 		float tip = step(0.62, h2); col = mix(col, col * mix(vec3(1.12, 1.12, 0.80), vec3(0.0), tip) + vec3(0.165, 0.275, 0.050) * tip * (0.8 + 0.5 * h), green.x);
 		col = mix(col, col * vec3(1.02, 1.06, 0.84), green.y); col = mix(col, col * vec3(1.14, 0.98, 0.74), green.z);
+		float larch = smoothstep(0.60, 0.72, dice); col = mix(col, mix(vec3(0.62, 0.25, 0.03), vec3(0.95, 0.62, 0.09), clamp(h * 0.7 + h2 * 0.5 + (dice - 0.85) * 1.4, 0.0, 1.0)) * (0.55 + 1.6 * dot(col, vec3(0.3, 0.6, 0.1)) + 0.2), green.z * larch * (springy > 0.5 ? 0.0 : 1.0));      // larches turn to gold
 	}
 	return col;
 }
@@ -59,7 +63,7 @@ void fragment() {
 	vec3 sp = face_snap(wp0, N, ts); vec3 cell = floor(sp / s - N * 0.5 + 0.01);
 	float h = hash3(cell); float h2 = hash3(floor(cell / 3.0) + 3.0) * 0.6 + hash3(cell + 3.0) * 0.4; float b = grain(face_px(sp, N, ts));
 	vec3 col = pow(COLOR.rgb, vec3(1.72)) * mix(vec3(0.82, 0.95, 1.05), vec3(1.15, 1.08, 0.85), inst.w) * (0.88 + 0.26 * floor(h * 4.0) / 3.0);
-	float blade = 0.0; if (green.x + green.y + green.z > 0.0) { blade = COLOR.r > 0.55 && COLOR.g > 0.42 && COLOR.b < 0.52 ? green.x + green.y + green.z : 0.0; col = dressed(col, COLOR.rgb, h, h2, cell); }
+	float blade = 0.0; if (green.x + green.y + green.z > 0.0) { blade = grows < 0.5 && COLOR.r > 0.55 && COLOR.g > 0.42 && COLOR.b < 0.52 ? green.x + green.y + green.z : 0.0; if (grows < 0.5) col = dressed(col, COLOR.rgb, h, h2, cell); }
 	float want = UV2.y > 0.05 ? (N.y > 0.5 ? 0.92 : 0.36) * inst.x * UV2.y * laden : 0.0;
 	float far = smoothstep(14.0, 40.0, dist);                    // average the speckle out before it can shimmer
 	float sn = mix(step(h2, want), smoothstep(0.15, 0.85, want), far); h = mix(h, 0.5, far);

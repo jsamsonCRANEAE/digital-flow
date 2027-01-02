@@ -11,7 +11,7 @@ const READY := [WINTER, SPRING]                   # the ones that can be asked f
 const EVERYWHERE := 1.0e4                         # it has been all over the place
 const FRONT := 7.0; const PATCH := 0.0185; const SIZE := 256; const WIDE := 176.0       # as in season.gdshaderinc
 var now := WINTER; var was := WINTER; var reach := EVERYWHERE; var next := -1           # next: what has been asked for, and comes in the morning
-var door := Vector2(1.0, 19.0); var place: Texture2D; var _map := PackedByteArray(); var _t := 0.0
+var door := Vector2(1.0, 19.0); var place: Texture2D; var _map := PackedByteArray(); var meadow: Meadow; var _dressed := Vector2i(-1, -1); var _t := 0.0
 static var _noise := PackedByteArray()            # the picture that both the shaders and we look things up in
 
 ## The same noise the shaders have, as plain numbers: three bytes a dot, 256 x 256.
@@ -30,6 +30,9 @@ static func _look(a: PackedByteArray, size: int, deep: int, u: float, v: float, 
 static func _grain(x: float, z: float, k: float, c: int) -> float: return _look(_noise, 256, 3, x * k, z * k, c, true) if not _noise.is_empty() else 0.5
 func _here(x: float, z: float, c: int) -> float: return _look(_map, SIZE, 4, (x + 88.0) / WIDE, (z + 88.0) / WIDE, c, false) if not _map.is_empty() else 0.0
 
+## How bare the earth is, and how much snow the first thaw leaves, at any place of the hollow.
+func bare(x: float, z: float) -> float: return _here(x, z, 0)
+func stays(x: float, z: float) -> float: return _here(x, z, 1)
 ## Grandfather Hill is white all year round, down to the snow line above the yard of the lift.
 static func hill(x: float, z: float) -> float: return smoothstep(8.0, 20.0, -50.0 - z - 24.0 * (1.0 - smoothstep(14.0, 21.0, x)))
 static func white(s: int, stays: float, up: float) -> float: return 1.0 if s == WINTER else maxf(up, stays if s == SPRING else 0.0)
@@ -73,6 +76,8 @@ func _process(dt: float) -> void:
 ## The graphics card hears about it.
 func _tell() -> void:
 	if not idle() and _map.is_empty(): _draw()
+	if not idle() and not _map.is_empty(): if meadow == null: meadow = Meadow.new(); add_child(meadow)
+	if meadow and (_dressed.x != was or _dressed.y != now): _dressed = Vector2i(was, now); meadow.dress()
 	Rays.put("g_season", Vector4(was, now, reach, 1.0)); Rays.put("g_turn", Vector4(door.x, 0.0, door.y, 0.0))
 
 ## The first step it takes out of the door is what the diary remembers, and what everybody talks about that day.
@@ -121,6 +126,8 @@ func breath(k: Kid) -> bool: return at(k.position.x, k.position.z) == WINTER or 
 const KEYS := {
 	SPRING: [[0.00, "4a9be6", "a4d8f4", "fff1cc", "ffe0b2", 0.84, "9cc4e2", 0.50, "e0ecdf", 0.0], [0.22, "58a2e6", "f2d6c6", "ffdba2", "ffc888", 0.82, "94b6dc", 0.50, "ecdcca", 0.05], [0.36, "4458a8", "c48eb0", "ffac7c", "ff9c70", 0.52, "7c8ed0", 0.52, "b898b0", 0.45], [0.44, "24346e", "66609e", "d2889c", "c896c0", 0.05, "6272bc", 0.52, "76749e", 0.8],
 		[0.52, "0c1e48", "264482", "4e6aa0", "aac4ff", 0.36, "4c6ac0", 0.50, "365280", 1.0], [0.78, "0e224e", "2a4c8c", "5674a6", "aac4ff", 0.36, "4c6ac0", 0.50, "3a5888", 1.0], [0.86, "3e5e9e", "b6a6bc", "ffc6a2", "ffd0a4", 0.05, "7c94cc", 0.52, "b4a8b8", 0.55], [0.94, "56a0e6", "cee2ee", "ffeecc", "ffe6ba", 0.76, "9ac2e2", 0.52, "e2e8de", 0.05], [1.00, "4a9be6", "a4d8f4", "fff1cc", "ffe0b2", 0.84, "9cc4e2", 0.50, "e0ecdf", 0.0]],
+	SUMMER: [[0.00, "3c8fe2", "8fd0f4", "fdf4d0", "ffeabc", 0.88, "a2c8e2", 0.52, "d8ecdc", 0.0], [0.22, "4a98e4", "d6dcd8", "ffe4a8", "ffd28e", 0.86, "98bcdc", 0.52, "ecdcc0", 0.05], [0.36, "465cae", "cc90aa", "ffb07c", "ffa070", 0.54, "8092d0", 0.52, "be9aae", 0.45], [0.44, "263872", "6c64a0", "d68c98", "c898be", 0.05, "6676be", 0.52, "7a78a0", 0.8],
+		[0.52, "0e224c", "2a4a86", "526ea4", "aec8ff", 0.38, "5070c4", 0.50, "385684", 1.0], [0.78, "102650", "2e5090", "5a78aa", "aec8ff", 0.38, "5070c4", 0.50, "3c5c8c", 1.0], [0.86, "4062a2", "bcacba", "ffcca4", "ffd4a8", 0.05, "8098cc", 0.52, "b8aeb8", 0.55], [0.94, "489ae4", "bee2f0", "fff2d0", "ffecc2", 0.80, "a0c8e2", 0.52, "dceadc", 0.05], [1.00, "3c8fe2", "8fd0f4", "fdf4d0", "ffeabc", 0.88, "a2c8e2", 0.52, "d8ecdc", 0.0]],
 	AUTUMN: [[0.00, "4f8fd2", "c2d2e2", "ffe0a8", "ffc988", 0.82, "a4aed6", 0.50, "e8dcc8", 0.0], [0.22, "5f8ed6", "f0c8b0", "ffc07a", "ffae62", 0.80, "9a9ed0", 0.50, "e8c4a6", 0.05], [0.36, "40489a", "b87898", "ff9058", "ff8450", 0.52, "7c7ec4", 0.52, "b08898", 0.45], [0.44, "242c64", "5e5490", "cc7880", "c08ab0", 0.05, "626cb4", 0.52, "706690", 0.8],
 		[0.52, "0c1a46", "263a7c", "4c5c9a", "a6bcfa", 0.36, "4a60ba", 0.50, "34467a", 1.0], [0.78, "0e1c4c", "284088", "5468a0", "a6bcfa", 0.36, "4a60ba", 0.50, "384c84", 1.0], [0.86, "3e5694", "b096b0", "f6b690", "ffc090", 0.05, "7a88c4", 0.52, "b09cae", 0.55], [0.94, "5694d6", "d6d8de", "ffdcac", "ffd498", 0.74, "a0b0d6", 0.52, "e6dcce", 0.05], [1.00, "4f8fd2", "c2d2e2", "ffe0a8", "ffc988", 0.82, "a4aed6", 0.50, "e8dcc8", 0.0]]}
 const HIGHER := [0.0, 15.0, 27.0, 4.0]            # by so many degrees the sun climbs higher at noon than it does in winter
@@ -165,8 +172,11 @@ func coat(key: String) -> Material:
 func bough() -> Material: var m := G.soft(0.3); m.set_shader_parameter("thaws", 2); m.set_shader_parameter("under", Color("3d6b3f")); m.set_shader_parameter("under_is", 13); return m
 
 func dump() -> String: return NAMES[now]
+## While it is still on its way (or waits at the door, because you went to bed and stopped for the day): where it comes from. So nobody misses it.
+func dump_was() -> String: return NAMES[was] if turning() else ""
 ## A save from before there were seasons does not say: winter, as it was.
-func restore(s: String) -> void: set_(maxi(0, NAMES.find(s)))
+func restore(s: String, from := "") -> void:
+	set_(maxi(0, NAMES.find(s))); if from != "" and NAMES.has(from) and NAMES.find(from) != now: next = now; now = NAMES.find(from); was = now; turn()
 
 # ---------------------------------------------------------------- the lie of the land
 ## The ways people take all winter. They are trodden into the snow (Main._paths), and when it goes, they are the first to be bare.

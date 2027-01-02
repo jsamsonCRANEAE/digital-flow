@@ -27,9 +27,9 @@ void vertex() {
 // A cap of snow, cube by cube, when it is not one. Says what it is made of now.
 vec3 bared(vec3 cell, vec3 at, vec3 wp, vec3 n, float h, out int is) {
 	if (thaws == 1 && !(abs(at.x - pot.x) < pot.z && abs(at.z - pot.y) < pot.z && at.y > pot.w)) {
-		float two = hash3(cell + 5.0); float k = season_new(wp.xz); bool box_ = at.y < sill; bool late = (k > 0.5 ? g_season.y : g_season.x) > 2.5; is = 13;
-		float many = box_ ? 0.48 : 0.02 + 0.20 * smoothstep(0.52, 0.72, nz2(wp.xz * 0.085 + 0.2)); float pick = hash3(cell + 11.0);
-		if (two < many && n.y > -0.5 && (box_ || n.y > 0.5)) { is = 0; return bloom_col(1, floor(pick * 3.99), late) * (box_ && pick > 0.55 ? vec3(1.0, 0.42, 0.42) : vec3(1.0)); }
+		float two = hash3(cell + 5.0); float k = season_new(wp.xz); bool box_ = at.y < sill; int now_ = season_now(k); is = 13;
+		float many = box_ ? 0.48 : (now_ == 3 ? 0.10 : 0.02) + 0.20 * smoothstep(0.52, 0.72, nz2(wp.xz * 0.085 + 0.2)); float pick = hash3(cell + 11.0);
+		if (two < many && n.y > -0.5 && (box_ || n.y > 0.5)) { is = 0; return now_ == 3 && !box_ ? leaf_col(pick) : bloom_col(1, floor(pick * 3.99), now_) * (box_ && pick > 0.55 ? vec3(1.0, 0.42, 0.42) : vec3(1.0)); }
 		vec3 g = mix(season_tone(DEEP_, k), season_tone(LUSH, k), clamp(smoothstep(0.3, 0.7, nz(wp.xz * 0.045 + wp.y * 0.02)) * 0.6 + (h - 0.5) * 0.9 + 0.25, 0.0, 1.0)); g = mix(g, season_tone(DRY, k), step(1.0 - 0.22 * (box_ ? 0.0 : 1.0), pick));
 		return n.y > 0.5 || box_ ? g : mix(g * 0.70, EARTH * 0.9, step(0.88, pick));
 	}
@@ -48,8 +48,9 @@ void fragment() {
 	float h = hash3(cell); float b = grain(face_px(sp, N, ts));
 	vec3 col = pow(COLOR.rgb, vec3(1.72)) * tint;
 	col = mix(vec3(dot(col, vec3(0.3, 0.6, 0.1))), col, 1.02) * (0.965 + 0.07 * floor(h * 3.0) / 2.0);
-	float keeps = 1.0; int stuff_ = made; if (thaws > 0 && !season_idle()) { keeps = season_things(wp.xz); if (made == SNOWY && smoothstep(0.2, 0.8, nz(wp.xz * 0.05 + vec2(wp.y * 0.05, 0.3))) + (h - 0.5) * 0.06 >= keeps) { col = bared(cell, lp, wp, wn, h, stuff_); } }
-	float sn = UV2.y > 0.05 ? step(h, (wn.y > 0.5 ? 0.5 + 0.6 * UV2.y : 0.62 * UV2.y) * keeps) : 0.0;
+	bool lies = true; int stuff_ = made;      // is the snow that fell on this spot still there?
+	if (thaws > 0 && !season_idle()) { float keeps = season_things(wp.xz); lies = keeps > 0.001 && smoothstep(0.2, 0.8, nz(wp.xz * 0.05 + vec2(wp.y * 0.05, 0.3))) + (h - 0.5) * 0.06 < keeps && !(lp.y < sill && keeps < 0.6); if (made == SNOWY && !lies) { col = bared(cell, lp, wp, wn, h, stuff_); } }
+	float sn = UV2.y > 0.05 && lies ? step(h, wn.y > 0.5 ? 0.5 + 0.6 * UV2.y : 0.62 * UV2.y) : 0.0;
 	if (snowed > 0.0) { sn = max(sn, step(hash3(cell + 7.0), snowed * (0.55 + 0.45 * wn.y))); }      // (without the question, a few cubes whose number is exactly 0 are white all year round)
 	col = mix(col, vec3(0.80, 0.84, 0.92) * (0.95 + 0.05 * h), sn);
 	cast = 0.0; thin = 0.0; shine = vec4(0.0, 0.0, 0.0, 1.0); sunny = 0.0;

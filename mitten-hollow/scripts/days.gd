@@ -205,10 +205,10 @@ func sums() -> String:
 	return "   ·   ".join(o)
 
 func dump() -> Dictionary:
-	return {"n": n, "sow": sow, "today": today, "got": got, "good": good, "log": log, "book": book, "left": left, "gifts": gifts, "gift": gift, "gift_at": gift_at, "found": found, "finds": finds, "told": told, "turned": turned, "tod": G.world.tod, "hurry": G.world.hurry, "season": G.season.dump()}
+	return {"n": n, "sow": sow, "today": today, "got": got, "good": good, "log": log, "book": book, "left": left, "gifts": gifts, "gift": gift, "gift_at": gift_at, "found": found, "finds": finds, "told": told, "turned": turned, "tod": G.world.tod, "hurry": G.world.hurry, "season": G.season.dump(), "season_was": G.season.dump_was()}
 func restore(d: Dictionary) -> void:
 	for k: String in ["n", "sow", "today", "got", "good", "log", "book", "left", "gifts", "gift", "gift_at", "found", "finds", "told"]: if d.has(k): set(k, d[k])
-	G.season.restore(d.get("season", "")); turned = maxi(0, int(d.get("turned", 0))); if sow == 0: sow = randi() | 1
+	G.season.restore(d.get("season", ""), d.get("season_was", "")); turned = maxi(0, int(d.get("turned", 0))); if sow == 0: sow = randi() | 1
 	today = today.filter(func(q: String) -> bool: return not item(q).is_empty())
 	if gift != "" and not GIFTS.has(gift): gift = ""
 	gifts = gifts.filter(func(q: String) -> bool: return GIFTS.has(q))
