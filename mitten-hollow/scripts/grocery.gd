@@ -14,7 +14,7 @@ const SOLID := [[0.91, 5.70, 3.44, 4.5, 1.15], [1.35, 3.75, 1.15, 2.10, 0.95], [
 const SEATS := [[Vector3(-5.10, 0.02, 2.48), Vector3.BACK, "Sit on the stool"], [Vector3(-4.42, 0.02, 2.48), Vector3.BACK, "Sit on the stool"], [Vector3(-3.74, 0.02, 2.48), Vector3.BACK, "Sit on the stool"], [Vector3(-5.38, 0.02, 4.20), Vector3.FORWARD, "Sit in the window"], [Vector3(-4.47, 0.02, 4.20), Vector3.FORWARD, "Sit in the window"], [Vector3(-3.56, 0.02, 4.20), Vector3.FORWARD, "Sit in the window"]]
 const MATS := [Vector3(-2.35, 0, 3.55), Vector3(-0.75, 0, 3.75), Vector3(-0.45, 0, 3.40), Vector3(-2.65, 0, 3.20), Vector3(-0.90, 0, 3.25), Vector3(-2.35, 0, 3.10)]      # where somebody with paws waits for you
 
-var barley: Clerk; var millet: Clerk; var carry: Basket; var warm: HotCorner; var folk: Shoppers; var last := {}; var _made_ := {}; var net := AStarGrid2D.new()
+var still: Node3D; var barley: Clerk; var millet: Clerk; var carry := Basket.new(self); var warm := HotCorner.new(self); var folk := Shoppers.new(self); var last := {}; var _made_ := {}; var net := AStarGrid2D.new()
 var been := false; var spots: Array[Stock.Spot] = []; var heaps := {}      # what lies where; and one heap of cubes for each kind of thing: id -> MultiMeshInstance3D
 var _lamps := {}; var _all: Array[Node3D] = []; var _build := 0; var _begun := false; var _season := -1; var _t := 0.0; var _panes: Array[MeshInstance3D] = []; var _street: ShaderMaterial; var _door: Node3D; var _bell: Node3D; var _ring := 0.0; var _open := 0.0; var _chalk: MeshInstance3D; var _folk := 0.0; var _mist := 0.0; var _stray := 0.0
 
@@ -58,7 +58,8 @@ static func plan(w: World) -> void:
 func _ready() -> void:
 	position = O; process_mode = Node.PROCESS_MODE_PAUSABLE; for o: Dictionary in G.world.lamps: if o.has("id"): _lamps[o.id] = o
 	_street = ShaderMaterial.new(); _street.shader = preload("res://shaders/street.gdshader"); _street.set_shader_parameter("noise_tex", G.noise_tex); _street.set_shader_parameter("room", O); visible = false
-	carry = Basket.new(self); add_child(carry); warm = HotCorner.new(self); add_child(warm); folk = Shoppers.new(self); add_child(folk)
+	still = Node3D.new(); add_child(still); still.position = -O      # what stands about in here is hidden with the room
+	for n: Node3D in [carry, warm, folk]: G.main.add_child.call_deferred(n)      # what people carry, and the people, go out of the door as well
 	for q: Array in GroceryBuild.WINDOWS: _pane(q[0] + Vector3(0, 0, 0.10), Vector2(q[1], q[2]) * 2.0)
 	if OS.get_cmdline_user_args().has("--bake") or G.world.baked.has("full_shell"): _room()
 func _pane(at: Vector3, size: Vector2) -> MeshInstance3D: var m := MeshInstance3D.new(); var u := QuadMesh.new(); u.size = size; m.mesh = u; m.position = at; m.rotation.y = PI; m.material_override = _street; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m); _panes.append(m); return m

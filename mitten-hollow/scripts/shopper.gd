@@ -15,12 +15,12 @@ class Shopper:
 	var n := ""; var k: Node3D; var kid: Kid; var kp: Keeper; var own := false      # own: somebody who only exists in here
 	var todo: Array = []; var t := 0.0; var stage := 0; var spot: Stock.Spot; var list: Array = []; var recipe := ""; var hot := ""; var stand := Vector3.INF; var turn := Vector3.INF; var speed := 1.15
 	var way := PackedVector3Array(); var w := 0; var go := Vector3.ZERO; var stuck := 0.0; var ghost := 0.0; var _at := Vector3.INF; var _since := 0.0; var moving := false
-	var kind := ""; var node: MeshInstance3D; var items: Array = []; var bag: MeshInstance3D; var food: MeshInstance3D; var yaw := 0.0; var reach := Vector3.INF; var reach_t := 0.0; var eye := Vector3.INF; var eye_t := 0.0; var hush := 0.0; var pair: Shopper; var seat := -1; var outside := false; var late := 0.0; var was := Transform3D(); var told := 0; var late_line := ""; var asked := false; var lane := 0
+	var kind := ""; var node: MeshInstance3D; var items: Array = []; var bag: MeshInstance3D; var food: MeshInstance3D; var yaw := 0.0; var reach := Vector3.INF; var reach_t := 0.0; var eye := Vector3.INF; var eye_t := 0.0; var hush := 0.0; var pair: Shopper; var seat := -1; var outside := false; var late := 0.0; var was := Transform3D(); var told := 0; var late_line := ""; var asked := false; var helped := false; var hands_full := false; var lane := 0
 	func pos() -> Vector3: return k.position
 
 var shop: Grocery; var who: Array[Shopper] = []; var people := {}; var met := {}; var count := 0; var awake := false; var _next := 0.0; var _talk := 4.0; var _came := {}; var chats := {}; var _all: Array = []; var _had := {}; var stats := {"in": 0, "out": 0, "stuck": 0, "ghost": 0.0, "near": 0.0, "paid": 0, "ate": 0}
 func _init(s: Grocery) -> void: shop = s
-func _ready() -> void: top_level = true; global_transform = Transform3D(); process_mode = Node.PROCESS_MODE_PAUSABLE; physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON
+func _ready() -> void: process_mode = Node.PROCESS_MODE_PAUSABLE; physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON
 func has(k: Node3D) -> bool: return who.any(func(s: Shopper) -> bool: return s.k == k)
 func about() -> Array[Shopper]: return who.filter(func(s: Shopper) -> bool: return not s.outside and s.late <= 0.0)
 func of(k: Node3D) -> Shopper:
@@ -174,6 +174,14 @@ func _do(s: Shopper, dt: float) -> void:
 		"hot", "biscuit": _warm(s, q[0], dt)
 		"pay": _till(s, dt, p)
 		"eat": _eat(s, dt)
+		"help":
+			var o: Shopper = q[1]; var x: Stock.Spot = q[2]; if not o in who or o.stage != 7 or not x in shop.spots: _next_thing(s); return
+			if s.stage == 0:
+				var at := _stand(x, s); if at == Vector3.INF: _wait(s, dt); return
+				s.stage = 1; _go_to(s, at, Grocery.O + x.eye)
+			if s.stage == 1 and _walk(s, dt): s.stage = 2; s.t = 0.0; s.reach = Grocery.O + x.eye; s.reach_t = 0.8; s.eye = s.reach; s.eye_t = 1.0
+			if s.stage == 2 and s.t > 1.0: s.stage = 3; s.t = 0.0; _bought(o, x); _say(s, "Here. From the top.", 1.0); s.eye = o.k.position + Vector3.UP * 0.8; s.eye_t = 1.6; s.reach = o.k.position + Vector3.UP * 0.6; s.reach_t = 0.6; o.helped = true
+			if s.stage == 3 and s.t > 1.4: _next_thing(s)
 		"out":
 			if s.stage == 0:
 				s.stage = 1; _go_to(s, DOOR + Vector3(0, 0, 0.1)); if _say(s, ShopTalk.bye(s), 0.4): _later(shop.barley, ["Bye, %s!" % s.n, "Mind the step, %s." % s.n][count % 2], 1.4)
@@ -192,7 +200,11 @@ func _choose(s: Shopper, q: Stock.Spot, dt: float) -> void:
 			return
 		s.stage = 1; _go_to(s, at, Grocery.O + q.eye)
 	if s.stage == 1:
-		if _walk(s, dt): s.stage = 2; s.t = 0.0; s.eye = Grocery.O + q.eye; s.eye_t = 1.2
+		if _walk(s, dt): s.stage = 2; s.t = 0.0; s.eye = Grocery.O + q.eye; s.eye_t = 1.2; if _too_high(s, q): s.stage = 7
+		return
+	if s.stage == 7: # somebody taller is on the way; if nobody comes, it works on tiptoe
+		s.go = Vector3.ZERO; if s.helped or s.t > 16.0: s.stage = 5; s.t = 0.0; s.hands_full = s.helped; if not s.helped: _bought(s, q)
+		if s.stage == 5 and s.helped: s.helped = false; _later(s.k, "Thank you, Ansel!", 1.0)
 		return
 	s.go = Vector3.ZERO; var fuss := s.n == "Hedda" or count % 5 == 3 and s.list.find(q) == 1      # somebody who cannot decide
 	if _crowds(s): s.t += dt * 2.0      # somebody wants to get there: a little quicker
@@ -210,6 +222,12 @@ func _choose(s: Shopper, q: Stock.Spot, dt: float) -> void:
 			if fuss: _say(s, ShopTalk.CANT[2], 0.7)
 			s.stage = 5; s.t = 0.0; s.reach = Grocery.O + q.eye; s.reach_t = 0.4; _bought(s, q); Craft.hear("pinch", Grocery.O + q.eye, -12.0, randf_range(0.9, 1.2))
 	elif s.stage == 5 and s.t > 1.1 + 0.4 * (count % 4): s.asked = false; _next_thing(s)
+## The jars are high, and Tansy is not. Whoever is tall enough comes over and reaches it down.
+func _too_high(s: Shopper, q: Stock.Spot) -> bool:
+	if s.kid == null or s.kid.size > 0.9 or q.dept != "jars" or q.eye.y < 1.0: return false
+	for o in about():
+		if o.kid and o.kid.size > 1.2 and not o.todo.is_empty() and o.todo[0][0] in ["take", "weigh", "hot"] and o.stage < 2: o.todo.push_front(["help", s, q]); o.stage = 0; o.t = 0.0; o.stand = Vector3.INF; _say(s, "I can't reach it.", 1.0); _later(o.k, "I can.", 1.3); return true
+	return false
 func _hold_up(s: Shopper) -> void: var b := Basis(Vector3.UP, s.yaw); var h := (0.86 * s.kid.size if s.kid else 0.45); var at := s.k.position + b * Vector3(0.10, h, -0.36); s.food.global_transform = Transform3D(b * Basis(Vector3.UP, s.t * 2.2), at); s.reach = at; s.reach_t = 0.2; s.eye = at; s.eye_t = 0.3
 func _bought(s: Shopper, q: Stock.Spot) -> void:
 	if q.how not in ["bin", "one"]: shop.take(q)

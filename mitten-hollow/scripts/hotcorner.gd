@@ -23,8 +23,9 @@ class Order:
 var shop: Grocery; var meals := {}; var today: Array = []; var orders: Array[Order] = []; var _n := -1; var _s := -1; var _rows := {}; var _gap := {}; var _pots: Array[MeshInstance3D] = []; var _spit: Node3D; var _menu: MeshInstance3D; var _steam := 0.0; var _check := 20.0; var tool: MeshInstance3D; var held := {}; var later := {}; var tickets: MeshInstance3D
 
 func _init(s: Grocery) -> void: shop = s
-func _ready() -> void: top_level = true; global_transform = Transform3D(); process_mode = Node.PROCESS_MODE_PAUSABLE; physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON
+func _ready() -> void: process_mode = Node.PROCESS_MODE_PAUSABLE; physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON
 func _thing(id: String) -> MeshInstance3D: var n := shop.thing(id); add_child(n); return n
+func _stands(id: String) -> MeshInstance3D: var n := shop.thing(id); shop.still.add_child(n); return n
 static func named(id: String) -> String: return DISH[id][0] if DISH.has(id) else Stock.named(id)
 static func said(id: String) -> String: var n := named(id); return n.substr(0, 1).to_lower() + n.substr(1)
 static func cost(id: String) -> int: return DISH[id][1]
@@ -37,20 +38,20 @@ static func menu(season: int, day: int) -> Array: return ["shepherd", "fishpie",
 
 # ---------------------------------------------------------------- what stands there
 func begin() -> void:
-	_spit = Node3D.new(); add_child(_spit); _spit.position = Grocery.O + GroceryBuild.SPIT; var n := shop.thing("h_spit"); _spit.add_child(n); tool = _thing("w_tongs"); tool.visible = false; lay()
+	_spit = Node3D.new(); shop.still.add_child(_spit); _spit.position = Grocery.O + GroceryBuild.SPIT; var n := shop.thing("h_spit"); _spit.add_child(n); tool = _stands("w_tongs"); tool.visible = false; lay()
 func lay() -> void: # once a day, and when the season turns
 	_n = G.days.n; _s = G.season.now; today = menu(_s, _n)
 	for n: Variant in _pots + [_menu, tickets]: if is_instance_valid(n): (n as Node).queue_free()
 	_pots.clear(); var O := Grocery.O
-	for i in 2: var k := _thing("h_kettle_" + today[4 + i]); k.position = O + GroceryBuild.KETTLES[i]; _pots.append(k)
-	var pan := _thing("h_pan_" + today[6]); pan.position = O + GroceryBuild.PAN; _pots.append(pan)
+	for i in 2: var k := _stands("h_kettle_" + today[4 + i]); k.position = O + GroceryBuild.KETTLES[i]; _pots.append(k)
+	var pan := _stands("h_pan_" + today[6]); pan.position = O + GroceryBuild.PAN; _pots.append(pan)
 	if _rows.is_empty():
 		for q: Array in [["shepherd", 0, 6], ["fishpie", 1, 6], ["roast", 2, 1], ["roots", 3, 4]]:
 			var l: Array[MeshInstance3D] = []
-			for i in q[2]: var m := _thing("h_" + q[0]); m.position = O + Vector3(-4.28 - 0.20 * (i / 2), 0.965, AT[q[1]] + (0.0 if q[2] == 1 else (i % 2 - 0.5) * 0.20)); l.append(m)
+			for i in q[2]: var m := _stands("h_" + q[0]); m.position = O + Vector3(-4.28 - 0.20 * (i / 2), 0.965, AT[q[1]] + (0.0 if q[2] == 1 else (i % 2 - 0.5) * 0.20)); l.append(m)
 			_rows[q[0]] = l
-		for i in 8: var m := _thing("h_shepherd" if i < 4 else "h_fishpie"); m.position = O + Vector3(-4.46, 1.212, -1.70 + i * 0.205)
-	_menu = MK.soon(_board); add_child(_menu); tickets = MK.soon(_tickets); add_child(tickets); for m: MeshInstance3D in [_menu, tickets]: m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.position = O
+		for i in 8: var m := _stands("h_shepherd" if i < 4 else "h_fishpie"); m.position = O + Vector3(-4.46, 1.212, -1.70 + i * 0.205)
+	_menu = MK.soon(_board); shop.still.add_child(_menu); tickets = MK.soon(_tickets); shop.still.add_child(tickets); for m: MeshInstance3D in [_menu, tickets]: m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.position = O
 func _board() -> MeshInstance3D: # the blackboard over the oven
 	var m := MK.new().of(MK.PLAIN); var t := Transform3D(Basis(Vector3.UP, PI / 2), Vector3(-5.805, 2.60, -0.03)); Grocery.write(m, "TODAY", t, 0.0155, Color("f6d98a"), 0.14); var s := 0.0118
 	for i in today.size():
@@ -150,7 +151,7 @@ func _drop(o: Order) -> void: if is_instance_valid(o.node): o.node.queue_free()
 var _tool_is := "w_tongs"
 func _tool(k: String) -> void:
 	if k == _tool_is: return
-	_tool_is = k; var was := tool; tool = _thing(k); tool.global_transform = was.global_transform; tool.visible = was.visible; was.queue_free()
+	_tool_is = k; var was := tool; tool = _stands(k); tool.global_transform = was.global_transform; tool.visible = was.visible; was.queue_free()
 ## One less on the tray, until the next tray comes out of the oven.
 func _take(id: String) -> void:
 	if not _rows.has(id): return

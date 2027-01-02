@@ -392,7 +392,7 @@ func _interact() -> void:
 		elif o.size() > 3 and o[5].is_valid() and (not bot or drive) and tap(o[3]): o[5].call()
 	var p := G.player
 	if p.mode == "sit" and p.mug > 0.0 and p.cozy > 2.5: task("cocoa")
-	if p.mode == "sit": Nearby.sitting(p)
+	if p.mode == "sit" and House.room(p) != 3: Nearby.sitting(p)
 	if p.mode == "sit" and p.cozy > 1.0: p.warm = maxf(p.warm, 45.0)
 
 ## The little line in the corner. The first few minutes are in lesson.gd, help on the spot in nearby.gd.

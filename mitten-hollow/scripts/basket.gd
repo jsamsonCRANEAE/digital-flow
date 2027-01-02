@@ -11,14 +11,15 @@ class Cart:
 var shop: Grocery; var of := {}; var drawer: MeshInstance3D; var needle: Array[MeshInstance3D] = []; var pan: MeshInstance3D; var ladder: MeshInstance3D; var _drawer := 0.0; var _needle := 0.0; var _needle_v := 0.0; var _stack: Array[MeshInstance3D] = []; var _parked := {}; var lend := 0.0; var lend_t := 0.0; var marks: Array[MeshInstance3D] = []; var lists := {}; var _look := 0.0; var knife := {}; var _had: Array = []
 
 func _init(s: Grocery) -> void: shop = s
-func _ready() -> void: top_level = true; global_transform = Transform3D(); process_mode = Node.PROCESS_MODE_PAUSABLE; physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON
+func _ready() -> void: process_mode = Node.PROCESS_MODE_PAUSABLE; physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON
 func begin() -> void: # what stands about for everybody
-	for i in 4: var b := _thing("w_basket"); _stack.append(b); b.global_transform = Transform3D(Basis(Vector3.UP, 0.1 * (i % 2)), Grocery.O + RACK + Vector3(0, 0.055 * i, 0))
-	for k: String in PARK: var b := _thing("w_" + k); _parked[k] = b; b.global_transform = Transform3D(Basis(Vector3.UP, PI + 0.06), Grocery.O + PARK[k])
-	var at := Grocery.O + GroceryBuild.DRAWER; var c := _thing("w_till"); c.global_transform = Transform3D(Basis(Vector3.UP, PI), at - Vector3(0, 0.02, 0)); drawer = _thing("w_drawer"); drawer.global_transform = Transform3D(Basis(Vector3.UP, PI), at - Vector3(0, 0.015, 0.14)); pan = _thing("w_pan"); pan.global_transform = Transform3D(Basis(), Grocery.O + GroceryBuild.SCALE)
-	ladder = _thing("w_ladder"); ladder.global_transform = Transform3D(Basis(Vector3.RIGHT, 0.20), Grocery.O + Vector3(2.9, 0.0, -3.60))
-	for s: float in [0.078, -0.078]: var n := _thing("w_needle"); n.set_meta("z", s); needle.append(n)
+	for i in 4: var b := _stands("w_basket"); _stack.append(b); b.global_transform = Transform3D(Basis(Vector3.UP, 0.1 * (i % 2)), Grocery.O + RACK + Vector3(0, 0.055 * i, 0))
+	for k: String in PARK: var b := _stands("w_" + k); _parked[k] = b; b.global_transform = Transform3D(Basis(Vector3.UP, PI + 0.06), Grocery.O + PARK[k])
+	var at := Grocery.O + GroceryBuild.DRAWER; var c := _stands("w_till"); c.global_transform = Transform3D(Basis(Vector3.UP, PI), at - Vector3(0, 0.02, 0)); drawer = _stands("w_drawer"); drawer.global_transform = Transform3D(Basis(Vector3.UP, PI), at - Vector3(0, 0.015, 0.14)); pan = _stands("w_pan"); pan.global_transform = Transform3D(Basis(), Grocery.O + GroceryBuild.SCALE)
+	ladder = _stands("w_ladder"); ladder.global_transform = Transform3D(Basis(Vector3.RIGHT, 0.20), Grocery.O + Vector3(2.9, 0.0, -3.60))
+	for s: float in [0.078, -0.078]: var n := _stands("w_needle"); n.set_meta("z", s); needle.append(n)
 func _thing(id: String) -> MeshInstance3D: var n := shop.thing(id); add_child(n); return n
+func _stands(id: String) -> MeshInstance3D: var n := shop.thing(id); shop.still.add_child(n); return n
 func cart(p: Player) -> Cart:
 	if not of.has(p): var c := Cart.new(); c.p = p; of[p] = c
 	return of[p]
@@ -277,7 +278,7 @@ func _marks(l: Array) -> void:
 	var at: Array[Vector3] = []
 	if not shop.inside().is_empty():
 		for id: String in l: var s := spot_of(id); if s: at.append(Grocery.O + s.eye + Vector3(0, 0.36 if s.dept in ["window", "rack", "table"] else 0.27, 0) + s.out * 0.10)
-	while marks.size() < at.size(): marks.append(_thing("w_arrow"))
+	while marks.size() < at.size(): marks.append(_stands("w_arrow"))
 	for i in marks.size():
 		marks[i].visible = i < at.size(); if i < at.size(): marks[i].set_meta("at", at[i])
 func spot_of(id: String) -> Stock.Spot:
