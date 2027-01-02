@@ -139,6 +139,7 @@ func everybody(but: Player) -> Array:
 	if G.dragon.met and not inside: o.append(["animal", G.dragon.called(), G.dragon.position + Vector3.UP * 1.0, 1.8, G.dragon])
 	for w: Node3D in G.herd.out: if not inside: o.append(["wild", w.title if w.met else "a unicorn", w.position + Vector3.UP * 0.75, 1.3, w])
 	for q: Node3D in G.pets.all: if House.here(q) == inside: o.append(["animal", str(q.get("title") if q.get("title") else "somebody small"), q.position + Vector3.UP * 0.15, 0.3, q])
+	if SeaLife.me and not inside: o.append_array(SeaLife.me.faces(but))      # seals, birds, a whale
 	return o
 
 # ---------------------------------------------------------------- click

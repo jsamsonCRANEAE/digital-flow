@@ -29,24 +29,32 @@ func _build() -> void:
 func wake() -> void: show = false; body.visible = false
 func come(strayed := 0.0) -> void: if not show: show = true; s = 0.0; _blown = 0; _tail = 0.0; body.visible = true; position = start + Basis(Vector3.UP, yaw) * Vector3(strayed, 0, 0); _base = position; _lay(0.0); reset_physics_interpolation()
 var _base := Vector3.ZERO
-func doing() -> Array: return ["tail"] if s > LAST + 9.0 and _tail > 0.3 else (["back"] if show else [])
+func doing() -> Array: return ["tail"] if _tail > 0.3 else (["back"] if show else [])
 ## Its way: [along, up]. Up for breath three times, then over and straight down; whatever comes behind goes the same way.
 static func way(d: float) -> Vector2:
 	var y := -3.0; for b in BREATHS: y += 2.95 * exp(-pow((d - b) / 4.2, 2.0))
 	if d < LAST: return Vector2(d, y + 3.05 * smoothstep(LAST - 9.0, LAST, d))
 	var a := minf((d - LAST) / BEND, 1.35); var q := Vector2(LAST + BEND * sin(a), 0.05 - BEND * (1.0 - cos(a))); var left := d - LAST - 1.35 * BEND; return q + (Vector2(cos(1.35), -sin(1.35)) * left if left > 0.0 else Vector2.ZERO)
+## The tail goes another way: it swings up over the place where the rest went down, stands there for a moment, and follows.
+static func way_of_tail(d: float) -> Vector2:
+	if d < LAST - 2.0: return way(d)
+	var u := smoothstep(LAST - 2.0, LAST + 1.6, d); return Vector2(lerpf(d, LAST + 1.2, u), lerpf(way(d).y, 2.5, u) - maxf(0.0, d - LAST - 1.6))
 func step(dt: float) -> void:
 	if not show: return
-	tick(dt); s += SPEED * (1.0 if s < LAST else 1.25) * dt; _lay(dt)
+	var end := s - LENGTH; tick(dt); s += SPEED * (1.0 - 0.62 * smoothstep(LAST - 1.5, LAST + 1.0, end) * (1.0 - smoothstep(LAST + 2.5, LAST + 5.0, end))) * dt; _lay(dt)
 	for i in BREATHS.size(): if _blown == i and s > BREATHS[i] - 1.6: _blown += 1; _blow()
-	if s > LAST + LENGTH + 11.0: show = false; body.visible = false
+	if s > LAST + LENGTH + 9.0: show = false; body.visible = false
 func _lay(dt: float) -> void:
 	var f := G.fwd(yaw); var place := func(d: float) -> Vector3: var q := way(d); return _base + f * q.x + Vector3.UP * (q.y + 0.35 * Sea.level(0.0, 0.0, Sea.clock))
-	position = _base + f * minf(s, LAST); position.y = _base.y; var end := s - LENGTH; _tail = smoothstep(LAST - 1.5, LAST + 2.5, end) * (1.0 - smoothstep(LAST + 6.5, LAST + 11.0, end))
+	position = _base + f * minf(s, LAST); position.y = _base.y; var end := s - LENGTH; _tail = smoothstep(LAST - 1.0, LAST + 1.0, end) * (1.0 - smoothstep(LAST + 3.6, LAST + 5.0, end))
+	# it turns on its way down, as they do, and so the tail is not seen from its edge
+	var eye := G.eyes()[0]; for c in G.eyes(): if c.is_inside_tree() and c.global_position.distance_to(position) < eye.global_position.distance_to(position): eye = c
+	var turn := wrapf(G.yaw_of(position - eye.global_position) - yaw, -PI / 2, PI / 2) if eye.is_inside_tree() else 0.0
 	for i in parts.size():
-		var d: float = s - parts[i][1]; var a: Vector3 = place.call(d); var dir: Vector3 = (place.call(d + 0.9) as Vector3) - (place.call(d - 0.9) as Vector3); dir = dir.normalized()
-		if i >= 6: var k := _tail * (1.0 if i == 7 else 0.45); a += Vector3.UP * 1.9 * k; dir = dir.slerp((Vector3.DOWN * 3.0 + f * (0.4 - 1.6 * (1.0 - _tail))).normalized(), k * 0.8).normalized()      # the last thing it shows
-		set_part(parts[i][0], a, dir, 0.0)
+		var twist := 0.0; var d: float = s - parts[i][1]; var a: Vector3 = place.call(d); var dir: Vector3 = (place.call(d + 0.9) as Vector3) - (place.call(d - 0.9) as Vector3); dir = dir.normalized()
+		if i >= 5 and d > LAST - 2.0: # the last thing it shows
+			var q := way_of_tail(d); a = _base + f * q.x + Vector3.UP * q.y; var k := smoothstep(LAST - 2.5, LAST + 1.0, d) * 1.45; dir = f * cos(k) + Vector3.DOWN * sin(k); twist = turn * 0.85 * smoothstep(LAST - 2.0, LAST + 1.0, d) * (0.5 if i == 5 else 1.0)
+		set_part(parts[i][0], a, dir, 0.0, twist)
 	_drip -= dt; if _tail > 0.25 and _drip < 0.0: _drip = 0.05; var e := fluke.global_transform * Vector3(randf_range(-1.8, 1.8), 0, 0.7); G.fx.emit(Fx.CLUMP, e, Vector3(0, -0.5, 0), 1.0, 0.14, 7.0, 0.3, 0.0, Color(0.86, 0.95, 0.98))
 	if dt > 0.0 and fmod(_t, 1.1) < dt: var i := randi() % 4; var q: Vector3 = (parts[i][0] as Node3D).global_position; if q.y > _base.y - 1.4: Sea.ring(q, 2.2)
 ## The cloud over a whale is breath. You see it first and hear it afterwards.

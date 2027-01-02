@@ -15,5 +15,5 @@ func swim_to(nose: Vector3) -> void:
 	position = nose
 func behind(d: float) -> Vector3: var f := maxf(0.0, d - line[0].distance_to(position)) / GRAIN; var i := mini(int(f), LONG - 2); return line[i].lerp(line[i + 1], minf(f - i, 1.0)) if d > 0.001 else position
 ## A part that looks along the line, upright as far as that goes.
-func set_part(n: Node3D, at: Vector3, f: Vector3, roll: float) -> void:
-	var x := Basis(Vector3.UP, yaw).x; x = (x - f * x.dot(f)).normalized(); n.basis = Basis(x, x.cross(f) * -1.0, -f) * Basis(Vector3.BACK, roll); n.position = at - position
+func set_part(n: Node3D, at: Vector3, f: Vector3, roll: float, twist := 0.0) -> void:
+	var x := Basis(Vector3.UP, yaw + twist).x; x = (x - f * x.dot(f)).normalized(); n.basis = Basis(x, x.cross(f), -f) * Basis(Vector3.BACK, roll); n.position = at - position

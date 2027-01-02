@@ -113,7 +113,7 @@ void fragment() {
 		vec3 seen = floor_ * (g_ambient.rgb * 0.45 + L * noon * (0.22 + 1.15 * bright)) * exp(-way * vec3(1.15, 0.30, 0.34)); clear = exp(-way * 0.62) * near; col = mix(col, seen, clear);
 	}
 #endif
-	if (side > 0.0) { col = mix(col, mix(body, shallow, 0.55) * (L * 0.34 * (0.5 + max(dot(-N, g_sun_dir), 0.0)) + g_ambient.rgb * 0.30), side); }      // light comes through the edge of a wave
+	if (side > 0.0) { col = mix(col, mix(body, shallow, 0.38) * (L * 0.34 * (0.5 + max(dot(-N, g_sun_dir), 0.0)) + g_ambient.rgb * 0.30), side); }      // light comes through the edge of a wave
 
 	// 4. Somebody below, and rings where somebody was
 	float foam = 0.0;
@@ -124,7 +124,7 @@ void fragment() {
 	}
 	for (int i = 0; i < ring_n; i++) {
 		float r = length(q - rings[i].xy); float age = rings[i].z; float k = rings[i].w * (1.0 - smoothstep(0.35, 1.0, age / (1.6 + rings[i].w)));
-		for (int j = 0; j < 2; j++) { float at = (0.12 + age * 0.95) * (1.0 - 0.45 * float(j)) * (0.7 + 0.3 * rings[i].w); foam = max(foam, k * step(abs(r - at), 0.045 + 0.05 * k) * (0.85 - 0.3 * float(j))); }
+		for (int j = 0; j < 2; j++) { float at = (0.12 + age * 0.95) * (1.0 - 0.45 * float(j)) * (0.7 + 0.3 * rings[i].w); foam = max(foam, k * step(abs(r - at), 0.032 + 0.030 * k) * (0.62 - 0.22 * float(j))); }
 		foam = max(foam, step(r, 0.45 * rings[i].w) * step(h, k * 1.2 * (1.0 - age * 1.6)));
 	}
 
@@ -155,7 +155,7 @@ void fragment() {
 	col = mix(col, seen, fr * (1.0 - 0.45 * side));
 
 	// 7. Glitter. Near by, single squares flash up; far away they run together into a path of light
-	vec2 jit = (vec2(h, fract(h * 57.3)) - 0.5) * (0.16 + 0.10 * ruffle) * (0.3 + 0.7 * fine); float tw = 0.5 + 0.5 * sin(clock * TURN * float(600 + int(h * 9.0) * 91) + h * 40.0); vec2 si = s + jit * (0.6 + 0.8 * tw);
+	float hq = hash3(vec3(floor(qr / tr), 7.5)); vec2 jit = (vec2(hq, fract(hq * 57.3)) - 0.5) * (0.16 + 0.10 * ruffle) * (0.3 + 0.7 * fine); float tw = 0.5 + 0.5 * sin(clock * TURN * float(600 + int(hq * 9.0) * 91) + hq * 40.0); vec2 si = s + jit * (0.6 + 0.8 * tw);
 	float g = glint(v, g_sun_dir, si, wide); float flash = smoothstep(0.35, 0.75, g); g = mix(g * 0.75, flash, fine * 0.75);
 	col += L * (orb * 0.5 + 0.5) * g * (0.30 + 1.9 * fr) * (1.0 - side) * mix(1.5, 1.1, g_night) * smoothstep(0.0, 0.06, g_sun_dir.y);
 	col = mix(col, vec3(0.86, 0.91, 0.93) * (day * (1.05 - 0.50 * g_night) + 0.01) * (0.90 + 0.10 * h), foam * (0.92 - 0.25 * side));

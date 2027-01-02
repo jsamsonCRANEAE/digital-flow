@@ -28,7 +28,7 @@ func doing() -> Array: return []
 # ---------------------------------------------------------------- hands
 func offer(p: Player) -> Array: return ["interact", "Pet %s" % called.replace("a ", "the ").replace("an ", "the "), do_pet] if pet <= 0.0 and can_pet(p) else []
 func do_pet() -> void:
-	var p := G.player; pal = p; pet = 2.6; p.pack_t = -1.0; G.fx.hearts(position + Vector3.UP * (tall * 0.8 + high), 5); voice(-3.0); G.days.tally("petted"); G.days.tally("sea_petted")
+	var p := G.player; pal = p; pet = 2.6; p.pack_t = -1.0; G.fx.hearts(position + Vector3.UP * (tall * 0.8 + high), 5); voice(-3.0); G.days.tally("petted")
 	if p.mode == "free": p.act_out("reach" if position.y + high - p.position.y < 0.5 else "reach_up")
 	life.told(self, p)
 ## The sound it makes: its own if there is one, or the nearest thing in the box.
@@ -48,7 +48,7 @@ static func part(on: Node3D, key: String, v: float, form: Callable, shadow := tr
 	if shapes.has(key) or asked.has(key): m = MeshInstance3D.new(); m.layers = 3 if shadow else 1; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if shapes.has(key): m.mesh = shapes[key]
 	elif asked.has(key): waiting.append([m, key])
-	else: m = (form.call() as MK).cubes(v, fur(), shadow, true); asked[key] = m
+	else: m = (form.call() as MK).cubes(v, fur(), shadow, shadow); asked[key] = m      # eyes and whiskers get no ink line: they would be nothing but line
 	on.add_child(m); return m
 ## The cubes are there: everybody gets theirs.
 static func handed_out() -> void:
@@ -56,6 +56,11 @@ static func handed_out() -> void:
 	asked.clear()
 	for q: Array in waiting: if is_instance_valid(q[0]) and shapes.has(q[1]): (q[0] as MeshInstance3D).mesh = shapes[q[1]]
 	waiting.clear()
+## Freckles: single cubes on a round shape (its middle and its half widths) that change colour and nothing else. Only on the upper side.
+static func freckles(m: MK, at: Vector3, r: Vector3, v: float, n: int, seed_: int, c: Color) -> void:
+	for i in n:
+		var a := fmod((i + seed_) * 2.39996, TAU); var u := 0.05 + 0.9 * fmod((i * 7 + seed_) * 0.618, 1.0)
+		for k in 1 + (i * 5 + seed_) % 4: var b := a + 0.16 * (k % 2); var w := clampf(u - 0.13 * (k / 2), 0.0, 1.0); var d := Vector3(cos(b) * sqrt(1.0 - w * w), w, sin(b) * sqrt(1.0 - w * w)); m.dot(Vector3i(((at + d * (r - Vector3.ONE * v * 0.45)) / v).floor()), v, c)
 static func joint(on: Node3D, at: Vector3) -> Node3D: var n := Node3D.new(); n.position = at; on.add_child(n); return n
 
 # ---------------------------------------------------------------- springs

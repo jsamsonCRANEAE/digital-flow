@@ -17,13 +17,13 @@ const POSE := {
 	"back":   [0.01, 0.00, 2.95,  -0.05, -0.16, 0.10, 0.0, 0.0, -0.10, -0.20,  1.10, 1.10, 0.10, 0.10,  1.0, 0.06, 0.55, 0.12],
 	"swim":   [-0.24, 0.02, 0.00,  0.10,  0.24, 0.04, 0.0, 0.0, 0.00, -0.05,  0.15, 0.15, 1.15, 1.15,  0.3, 0.0, 0.0, 0.0],
 	"dive":   [-1.15, -0.10, 0.00,  0.0,  0.0, 0.0, 0.0, 0.0, 0.00, 0.0,  0.12, 0.12, 1.25, 1.25,  0.3, 0.0, 0.0, 0.0],
-	"peek":   [-0.45, 1.22, 0.00,  0.06, -0.52, -0.52, 0.0, 0.0, 0.00, 0.0,  0.50, 0.50, 0.30, 0.30,  0.5, 0.0, 0.0, 0.0],
+	"peek":   [-0.40, 1.22, 0.00,  0.06, -0.52, -0.52, 0.0, 0.0, 0.00, 0.0,  0.50, 0.50, 0.30, 0.30,  0.5, 0.0, 0.0, 0.0],
 	"jump":   [-0.20, 1.15, 0.00,  0.10, -0.40, -0.40, 0.0, 0.0, -0.05, -0.1,  1.20, 1.20, 0.00, 0.00,  0.9, 0.0, 0.0, 0.0],
 	"clap":   [-0.38, 1.15, 0.00,  0.10, -0.46, -0.50, 0.0, 0.0, 0.00, 0.0,  0.95, 0.95, -0.40, -0.40,  0.9, 0.0, 0.2, 0.0],
 	"float":  [-0.12, 0.10, 3.05,  0.05, -0.30, -0.10, 0.0, 0.0, 0.10, -0.25,  1.05, 1.05, 0.10, 0.10,  1.0, 0.0, 0.45, 0.0],
 	"stroke": [0.00, 0.00, 0.22,  0.16,  0.40, 0.10, 0.0, 0.25, 0.10, 0.30,  0.35, 0.60, 0.40, 0.20,  0.8, 0.03, 0.9, -0.08]}
 const LAZY := ["banana", "flat", "side", "banana", "up", "back"]
-const TONES := [[Color("98a2ae"), Color("5c6878"), Color("d9d8d2")], [Color("a48d74"), Color("69563f"), Color("dccdb4")], [Color("f0e9dc"), Color("d9cdb8"), Color("fbf7ee")]]
+const TONES := [[Color("7f8994"), Color("48525f"), Color("b4b7b6")], [Color("8f7860"), Color("584634"), Color("c0af95")], [Color("ece4d5"), Color("cfc2aa"), Color("f8f3e8")]]
 
 var bed := Vector3.ZERO; var bed_yaw := 0.0; var way := Vector3.ZERO; var wide := 5.0; var size := 1.0; var pose := "banana"; var wet := 0.0; var away := 0.0
 var chest: Node3D; var neck: Node3D; var belly: Node3D; var rear: Node3D; var tail: Node3D; var flip: Array[Node3D] = []; var toes: Array[Node3D] = []
@@ -35,36 +35,34 @@ func make(l: SeaLife, q: Dictionary) -> Animal:
 func _build(tone: int) -> void:
 	var c: Color = TONES[tone][0]; var spot: Color = TONES[tone][1]; var pale: Color = TONES[tone][2]; var v := 0.025; var k := "seal%d_" % tone; body.scale = Vector3.ONE * size
 	_mat = G.lined(1.0)
-	# dark freckles on the back, dabbed on the round shape before it becomes cubes
-	var dab := func(m: MK, mid_: Vector3, r: Vector3, n: int, seed_: int) -> void:
-		for i in n: var a := fmod((i + seed_) * 2.39996, TAU); var u := 0.02 + 0.95 * fmod((i * 7 + seed_) * 0.618, 1.0); var d := Vector3(cos(a) * sqrt(1.0 - u * u), u, sin(a) * sqrt(1.0 - u * u)); m.ball(mid_ + d * r * 0.985, Vector3.ONE * (0.017 + 0.012 * fmod(i * 0.37, 1.0)), spot, 6)
-	chest = joint(body, Vector3(0, 0, -0.02)); neck = joint(chest, Vector3(0, 0.02, -0.26)); head = joint(neck, Vector3(0, 0.055, -0.14)); belly = joint(body, Vector3(0, 0, 0.0)); rear = joint(belly, Vector3(0, -0.015, 0.26)); tail = joint(rear, Vector3(0, -0.02, 0.27)); eyes = joint(head, Vector3(0, 0.030, -0.085))
-	part(chest, k + "chest", v, func() -> MK: var m := MK.new().of(MK.FUR).ball(Vector3(0, 0, -0.09), Vector3(0.190, 0.180, 0.255), c, 18).ball(Vector3(0, -0.045, -0.11), Vector3(0.155, 0.140, 0.215), pale, 14); dab.call(m, Vector3(0, 0, -0.09), Vector3(0.190, 0.180, 0.255), 16, 1); return m)
-	part(belly, k + "belly", v, func() -> MK: var m := MK.new().of(MK.FUR).ball(Vector3(0, 0, 0.10), Vector3(0.205, 0.188, 0.265), c, 18).ball(Vector3(0, -0.045, 0.09), Vector3(0.168, 0.148, 0.225), pale, 14); dab.call(m, Vector3(0, 0, 0.10), Vector3(0.205, 0.188, 0.265), 18, 5); return m)
-	part(rear, k + "rear", v, func() -> MK: var m := MK.new().of(MK.FUR).ball(Vector3(0, 0, 0.07), Vector3(0.152, 0.140, 0.235), c, 15).ball(Vector3(0, -0.035, 0.06), Vector3(0.122, 0.108, 0.195), pale, 12); dab.call(m, Vector3(0, 0, 0.07), Vector3(0.152, 0.140, 0.235), 11, 9); return m)
-	part(tail, k + "tail", v, func() -> MK: return MK.new().of(MK.FUR).ball(Vector3(0, 0, 0.02), Vector3(0.082, 0.072, 0.115), c, 11).ball(Vector3(0, 0.012, 0.12), Vector3(0.024, 0.016, 0.040), spot, 7))
-	part(neck, k + "neck", v, func() -> MK: var m := MK.new().of(MK.FUR).ball(Vector3(0, 0.010, -0.035), Vector3(0.140, 0.138, 0.165), c, 15).ball(Vector3(0, -0.035, -0.055), Vector3(0.112, 0.105, 0.135), pale, 12); dab.call(m, Vector3(0, 0.010, -0.035), Vector3(0.140, 0.138, 0.165), 7, 3); return m)
+	chest = joint(body, Vector3(0, 0, -0.02)); neck = joint(chest, Vector3(0, 0.02, -0.26)); head = joint(neck, Vector3(0, 0.055, -0.14)); belly = joint(body, Vector3(0, 0, 0.0)); rear = joint(belly, Vector3(0, -0.015, 0.26)); tail = joint(rear, Vector3(0, -0.02, 0.27)); eyes = joint(head, Vector3(0, 0.042, -0.112))
+	part(chest, k + "chest", v, func() -> MK: var m := MK.new().of(MK.LEATHER).ball(Vector3(0, 0, -0.09), Vector3(0.190, 0.180, 0.255), c, 18).ball(Vector3(0, -0.045, -0.11), Vector3(0.155, 0.140, 0.215), pale, 14); freckles(m, Vector3(0, 0, -0.09), Vector3(0.190, 0.180, 0.255), v, 16, 1, spot); return m)
+	part(belly, k + "belly", v, func() -> MK: var m := MK.new().of(MK.LEATHER).ball(Vector3(0, 0, 0.10), Vector3(0.205, 0.188, 0.265), c, 18).ball(Vector3(0, -0.045, 0.09), Vector3(0.168, 0.148, 0.225), pale, 14); freckles(m, Vector3(0, 0, 0.10), Vector3(0.205, 0.188, 0.265), v, 18, 5, spot); return m)
+	part(rear, k + "rear", v, func() -> MK: var m := MK.new().of(MK.LEATHER).ball(Vector3(0, 0, 0.07), Vector3(0.152, 0.140, 0.235), c, 15).ball(Vector3(0, -0.035, 0.06), Vector3(0.122, 0.108, 0.195), pale, 12); freckles(m, Vector3(0, 0, 0.07), Vector3(0.152, 0.140, 0.235), v, 11, 9, spot); return m)
+	part(tail, k + "tail", v, func() -> MK: return MK.new().of(MK.LEATHER).ball(Vector3(0, 0, 0.02), Vector3(0.082, 0.072, 0.115), c, 11).ball(Vector3(0, 0.012, 0.12), Vector3(0.024, 0.016, 0.040), spot, 7))
+	part(neck, k + "neck", v, func() -> MK: var m := MK.new().of(MK.LEATHER).ball(Vector3(0, 0.010, -0.035), Vector3(0.140, 0.138, 0.165), c, 15).ball(Vector3(0, -0.035, -0.055), Vector3(0.112, 0.105, 0.135), pale, 12); freckles(m, Vector3(0, 0.010, -0.035), Vector3(0.140, 0.138, 0.165), v, 7, 3, spot); return m)
 	part(head, k + "head", 0.021, func() -> MK:
-		var m := MK.new().of(MK.FUR).ball(Vector3(0, 0.012, -0.030), Vector3(0.118, 0.108, 0.118), c, 16).ball(Vector3(0, -0.028, -0.055), Vector3(0.092, 0.070, 0.090), pale, 12); dab.call(m, Vector3(0, 0.012, -0.030), Vector3(0.118, 0.108, 0.118), 5, 11)
+		var m := MK.new().of(MK.LEATHER).ball(Vector3(0, 0.012, -0.030), Vector3(0.118, 0.108, 0.118), c, 16).ball(Vector3(0, -0.028, -0.055), Vector3(0.092, 0.070, 0.090), pale, 12); freckles(m, Vector3(0, 0.012, -0.030), Vector3(0.118, 0.108, 0.118), 0.021, 5, 11, spot)
 		m.ball(Vector3(-0.030, -0.026, -0.138), Vector3(0.037, 0.031, 0.034), pale, 9).ball(Vector3(0.030, -0.026, -0.138), Vector3(0.037, 0.031, 0.034), pale, 9).ball(Vector3(0, 0.000, -0.132), Vector3(0.036, 0.022, 0.032), c, 8)
 		for s: float in [-1.0, 1.0]: m.ball(Vector3(s * 0.108, 0.018, 0.012), Vector3(0.012, 0.012, 0.012), spot, 5)      # no ears, only a little hole on each side
-		return m.of(MK.LEATHER).ball(Vector3(0, 0.002, -0.166), Vector3(0.020, 0.013, 0.012), Color("2b2430"), 7))
-	part(eyes, k + "eyes", 0.0095, func() -> MK:
+		return m)
+	part(eyes, k + "eyes", 0.0085, func() -> MK:
 		var m := MK.new()
 		for s: float in [-1.0, 1.0]:
-			m.of(MK.GLAZE).ball(Vector3(s * 0.062, 0, -0.008), Vector3(0.031, 0.034, 0.024), Color("1c1620"), 12).of(MK.PLAIN).ball(Vector3(s * 0.056 + 0.012, 0.014, -0.028), Vector3(0.009, 0.010, 0.007), Color.WHITE, 6, 0.9).ball(Vector3(s * 0.066 - 0.006, -0.012, -0.029), Vector3(0.005, 0.005, 0.004), Color("b9c4d6"), 5, 0.4)
+			m.of(MK.GLAZE).ball(Vector3(s * 0.053, 0, -0.013), Vector3(0.030, 0.033, 0.022), Color("1a141d"), 12).of(MK.PLAIN).ball(Vector3(s * 0.053 + 0.008, 0.014, -0.033), Vector3(0.0075, 0.0085, 0.005), Color.WHITE, 6, 1.0).ball(Vector3(s * 0.053 - 0.008, -0.012, -0.033), Vector3(0.0045, 0.0045, 0.004), Color("a9b8d0"), 5, 0.5)
 		return m, false)
-	part(head, k + "beard", 0.0085, func() -> MK:
+	part(head, k + "beard", 0.006, func() -> MK:
 		var m := MK.new()
-		for s: float in [-1.0, 1.0]:
-			for i in 4: m.cyl(Vector3(s * 0.050, -0.018 - i * 0.008, -0.150), Vector3(s * (0.135 - i * 0.008), -0.012 - i * 0.022, -0.165 + 0.02 * i), 0.0036, 0.0030, Color("f4efe4"), 4)
+		for s: float in [-1.0, 1.0]: for i in 3: m.cyl(Vector3(s * 0.052, -0.020 - i * 0.010, -0.150), Vector3(s * (0.130 - i * 0.010), -0.016 - i * 0.026, -0.160 + 0.016 * i), 0.0026, 0.0022, Color("fffaf0"), 4)
+		m.ball(Vector3(0, 0.008, -0.170), Vector3(0.022, 0.014, 0.011), Color("2b2430"), 8).cyl(Vector3(0, 0.0, -0.174), Vector3(0, -0.018, -0.175), 0.003, 0.003, Color("3a3038"), 4)
+		for s: float in [-1.0, 1.0]: m.cyl(Vector3(0, -0.018, -0.175), Vector3(s * 0.026, -0.034, -0.172), 0.003, 0.003, Color("3a3038"), 4)
 		return m, false)
 	for s: float in [-1.0, 1.0]:
 		var f := joint(chest, Vector3(s * 0.150, -0.075, -0.13)); flip.append(f)
-		part(f, k + "flip%d" % int(s), 0.020, func() -> MK: return MK.new().of(MK.FUR).ball(Vector3(s * 0.075, 0, 0.010), Vector3(0.095, 0.021, 0.050), c.lerp(spot, 0.45), 10).ball(Vector3(s * 0.145, 0, 0.018), Vector3(0.050, 0.016, 0.046), spot, 9))
+		part(f, k + "flip%d" % int(s), 0.020, func() -> MK: return MK.new().of(MK.LEATHER).ball(Vector3(s * 0.075, 0, 0.010), Vector3(0.095, 0.021, 0.050), c.lerp(spot, 0.45), 10).ball(Vector3(s * 0.145, 0, 0.018), Vector3(0.050, 0.016, 0.046), spot, 9))
 		var e := joint(tail, Vector3(s * 0.035, 0, 0.09)); toes.append(e)
 		part(e, k + "toe%d" % int(s), 0.020, func() -> MK:
-			var m := MK.new().of(MK.FUR).ball(Vector3(0, 0, 0.060), Vector3(0.036, 0.024, 0.075), c.lerp(spot, 0.4), 9)
+			var m := MK.new().of(MK.LEATHER).ball(Vector3(0, 0, 0.060), Vector3(0.036, 0.024, 0.075), c.lerp(spot, 0.4), 9)
 			for i in 3: m.ball(Vector3(s * (i - 0.7) * 0.026, 0, 0.140 - absf(i - 1.0) * 0.012), Vector3(0.016, 0.014, 0.048), spot, 6)
 			return m)
 	for n: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false): n.material_override = _mat      # its own coat: wet or dry
@@ -211,4 +209,4 @@ func _bodywork(show: String, dt: float) -> void:
 	belly.rotation = Vector3(-q[REAR] * 0.45, -q[SWAY] * 0.5, 0); rear.rotation = Vector3(-q[REAR] * 0.7, -q[SWAY] * 1.1, 0); tail.rotation = Vector3(-q[TAIL], -q[SWAY] * 1.5, 0)
 	flip[0].rotation = Vector3(0, q[SL], 0.6 - q[FL]); flip[1].rotation = Vector3(0, -q[SR], q[FR] - 0.6)
 	for i in 2: toes[i].rotation = Vector3(0, (0.12 + 0.38 * q[FAN]) * (1.0 if i else -1.0), 0)
-	blink(clampf(q[SHUT], 0.0, 1.0), dt); _mat.set_shader_parameter("tint", Color(1, 1, 1).lerp(Color(0.66, 0.70, 0.78), wet)); _shadow(act == "swim" and q[Y] < -0.5)
+	blink(clampf(q[SHUT], 0.0, 1.0), dt); _mat.set_shader_parameter("tint", Color(1, 1, 1).lerp(Color(0.76, 0.80, 0.88), wet)); _shadow(act == "swim" and q[Y] < -0.5)

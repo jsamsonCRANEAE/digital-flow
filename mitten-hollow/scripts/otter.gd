@@ -31,14 +31,14 @@ func _build() -> void:
 	part(body, "otter_body", v, func() -> MK: return MK.new().of(MK.FUR).ball(Vector3(0, 0, -0.10), Vector3(0.125, 0.112, 0.215), COAT, 16).ball(Vector3(0, 0, 0.14), Vector3(0.130, 0.110, 0.220), COAT, 16).ball(Vector3(0, 0.030, -0.20), Vector3(0.100, 0.086, 0.110), COAT.lerp(FACE, 0.55), 12).ball(Vector3(0, 0.032, 0.02), Vector3(0.098, 0.086, 0.210), COAT.lightened(0.10), 12))
 	head = joint(body, Vector3(0, 0.030, -0.315)); eyes = joint(head, Vector3(0, 0.052, 0.085))
 	part(head, "otter_head", 0.020, func() -> MK:
-		var m := MK.new().of(MK.FUR).ball(Vector3(0, 0.030, 0.0), Vector3(0.108, 0.096, 0.100), FACE, 15).ball(Vector3(0, 0.030, -0.040), Vector3(0.104, 0.092, 0.080), COAT.lerp(FACE, 0.35), 13).ball(Vector3(-0.034, 0.008, 0.082), Vector3(0.042, 0.034, 0.034), FACE.lightened(0.25), 9).ball(Vector3(0.034, 0.008, 0.082), Vector3(0.042, 0.034, 0.034), FACE.lightened(0.25), 9)
+		var m := MK.new().of(MK.PLAIN).ball(Vector3(0, 0.030, 0.0), Vector3(0.108, 0.096, 0.100), FACE, 15).ball(Vector3(0, 0.030, -0.040), Vector3(0.104, 0.092, 0.080), COAT.lerp(FACE, 0.35), 13).ball(Vector3(-0.034, 0.008, 0.082), Vector3(0.042, 0.034, 0.034), FACE.lightened(0.25), 9).ball(Vector3(0.034, 0.008, 0.082), Vector3(0.042, 0.034, 0.034), FACE.lightened(0.25), 9)
 		for s: float in [-1.0, 1.0]: m.ball(Vector3(s * 0.100, 0.066, -0.020), Vector3(0.022, 0.022, 0.014), DARK, 7)
 		return m.of(MK.LEATHER).ball(Vector3(0, 0.028, 0.104), Vector3(0.026, 0.019, 0.016), Color("2a1f22"), 8))
-	part(eyes, "otter_eyes", 0.0095, func() -> MK:
+	part(eyes, "otter_eyes", 0.007, func() -> MK:
 		var m := MK.new()
 		for s: float in [-1.0, 1.0]:
-			m.of(MK.GLAZE).ball(Vector3(s * 0.052, 0, 0), Vector3(0.017, 0.019, 0.014), Color("1d1518"), 9).of(MK.PLAIN).ball(Vector3(s * 0.050 + 0.007, 0.008, 0.012), Vector3(0.006, 0.006, 0.005), Color.WHITE, 5, 0.9)
-			for i in 3: m.cyl(Vector3(s * 0.050, -0.046 - i * 0.008, 0.010), Vector3(s * (0.125 - i * 0.010), -0.040 - i * 0.022, 0.012), 0.0036, 0.0030, Color("f4efe4"), 4)
+			m.of(MK.GLAZE).ball(Vector3(s * 0.052, 0, 0), Vector3(0.017, 0.019, 0.014), Color("1d1518"), 9).of(MK.PLAIN).ball(Vector3(s * 0.052 + 0.005, 0.007, 0.013), Vector3(0.005, 0.005, 0.004), Color.WHITE, 5, 0.9)
+			for i in 3: m.cyl(Vector3(s * 0.050, -0.046 - i * 0.008, 0.010), Vector3(s * (0.125 - i * 0.010), -0.040 - i * 0.022, 0.012), 0.0026, 0.0022, Color("fffaf0"), 4)
 		return m, false)
 	for s: float in [-1.0, 1.0]:
 		var a := joint(body, Vector3(s * 0.100, 0.045, -0.185)); arms.append(a); part(a, "otter_arm", 0.020, func() -> MK: return MK.new().of(MK.FUR).cyl(Vector3.ZERO, Vector3(0, 0, 0.125), 0.036, 0.030, COAT, 9).ball(Vector3(0, 0, 0.140), Vector3(0.034, 0.030, 0.034), DARK, 9))

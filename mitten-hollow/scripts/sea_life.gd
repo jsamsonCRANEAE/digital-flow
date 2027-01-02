@@ -11,7 +11,8 @@ extends Node3D
 ##   crabs     [{at, wide, tone}, ...]                (crab.gd)
 ##   dolphins  {n, from, to}                          how many, and a line across the bay for when there is no boat (dolphin.gd)
 ##   whale     {from, to}                             far out (whale.gd)
-static var me: SeaLife
+const HALF := 20.0
+static var me: SeaLife; var _n := 0
 static var known := {}           # kind -> how many true things somebody has been told about it; for the save
 var O := Vector3.ZERO; var all: Array[Animal] = []; var whale: Whale; var pod: Array[Dolphin] = []; var ready_ok := false; var busy := 0      # busy: how many of them did something in the last step
 var _did := {}; var _boat := Callable(); var _pass := {}; var _next_pass := 70.0; var _next_whale := 45.0; var _bay := {}; var _told := {}; var _had := {}
@@ -35,7 +36,7 @@ func _ready() -> void: process_mode = Node.PROCESS_MODE_PAUSABLE
 # ---------------------------------------------------------------- every step
 func _physics_process(dt: float) -> void:
 	busy = 0; if not ready_ok or not G.players.any(func(p: Player) -> bool: return absf(p.position.x - O.x) < 400.0 and absf(p.position.z - O.z) < 400.0): return
-	_watch(dt); _bring(dt)
+	_watch(dt); _bring(dt); _n += 1
 	for a in all:
 		var on := a == whale and whale.show or G.eye_far(a.position) < a.sees * (1.1 if a.visible else 1.0) or a is Dolphin and not _company().is_empty()
 		if on != a.visible or not a.has_meta("here"): # somebody has come near enough to see it, or has gone. After a while it is at home again
@@ -43,7 +44,10 @@ func _physics_process(dt: float) -> void:
 			if on and gone > 20000 and not a is Dolphin: a.wake()
 			elif on: a.reset_physics_interpolation()
 			else: if Sea.me: Sea.me.under.erase(a)
-		if on: a.step(dt); busy += 1
+		if not on: continue
+		busy += 1; var far := G.eye_far(a.position) > HALF      # farther off, every second step is enough, and twice as long
+		if not far: a.step(dt)
+		elif (_n + a.get_index()) % 2 == 0: a.step(dt * 2.0)
 	_apart(dt)
 ## What did you just do? They see it, if they are near enough and you do it towards the sea.
 func _watch(dt: float) -> void:
@@ -102,7 +106,7 @@ func _apart(dt: float) -> void:
 		for j in i:
 			var b := all[j]; if not b.visible or b.kind != a.kind: continue
 			var e := G.flat(a.position - b.position); var l := e.length(); var r := a.room + b.room; if l >= r or absf(a.position.y - b.position.y) > 0.8: continue
-			var d := (e / l if l > 0.01 else Vector3.RIGHT) * minf(r - l, dt * 1.2) * 0.5; if a.act != "rest" or a.kind != "seal": a.position += d
+			var d := (e / l if l > 0.01 else Vector3.RIGHT) * minf(r - l, dt * (3.6 if a.in_water() else 1.2)) * 0.5; if a.act != "rest" or a.kind != "seal": a.position += d
 			if b.act != "rest" or b.kind != "seal": b.position -= d
 ## Somebody stands where a seal wants to lie? It waits. Nobody is pushed by an animal; but nobody can walk through a seal, either.
 func push_out(p: Vector3, r: float) -> Vector3:
