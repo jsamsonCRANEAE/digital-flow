@@ -1,7 +1,7 @@
 extends RefCounted
 ## Sound, measured. The mixer of the engine must never be asked to swap the notes of a playing sound (see scripts/sfx.gd), and everybody hears what is near them.
 ## Not in the suite: audio_noise (under a debugger, see tools/crew/audio_freeze.sh) and audio_place, audio_ears, audio_scene (real time, they write what the mixer plays to --out).
-## groups: audio_rules,audio_busy audio_drone,audio_front,audio_sliders,audio_crowd,audio_cues,audio_hush
+## groups: audio_rules,audio_busy audio_drone,audio_front,audio_sliders,audio_crowd,audio_cues,audio_hush audio_named
 var T: Node
 
 func _arg(k: String, d: String) -> String:
@@ -177,3 +177,10 @@ func t_audio_cues() -> void:
 	var all := ""; for f in ["player", "kid", "waves"]: all += (load("res://scripts/%s.gd" % f) as GDScript).source_code
 	if all != "": T.ok(["gold", "caught", "thief", "clink", "wave"].all(func(n: String) -> bool: return "\"%s\"" % n in all), "and each is played where it happens")      # an exe has no source to read
 	_off(); G.cfg.difficulty = 1
+func t_audio_named() -> void: # every sound somebody asks for by name has been made
+	var miss := []; var n := 0; var re := RegEx.create_from_string("sfx\\.(?:play|ui)\\(\"([a-z_0-9%]+)\"(?!\\s*\\+)"); var d := DirAccess.open("res://scripts")
+	for f: String in d.get_files():
+		if f.get_extension() not in ["gd", "gdc"]: continue
+		var src := FileAccess.get_file_as_string("res://scripts/" + f); if src == "": continue
+		for m: RegExMatch in re.search_all(src): n += 1; var s := m.get_string(1).replace("%d", "0"); if not G.sfx.bank.has(s) and not (f + " " + s) in miss: miss.append(f + " " + s)
+	T.ok(miss.is_empty(), "%d places ask for a sound, and every one of them exists %s" % [n, miss])

@@ -514,6 +514,12 @@ def underfoot(): # what you walk on when it is not snow, and what hangs about in
     for o, m in seq: hz[int(o*SR):] = f(m)
     hz = lp(np.concatenate([np.full(SR, hz[0]), hz]), 7)[SR:]*(1+.011*np.sin(2*np.pi*4.6*t)); ph = 2*np.pi*np.cumsum(hz)/SR; y = sum(np.sin(ph*h)*a for h, a in [(1, 1), (2, .5), (3, .22), (4, .1)]); g = np.minimum(1, t/.12)*np.clip((d-t)/.5, 0, 1)*(.8+.2*np.cos(2*np.pi*t/.6))
     save('walrus', norm(fade(lp(y*g, 900) + bp(N(396, d), 200, 700)*g*.06, .01, .2), .4))
+def hearth(): # a log goes on the fire, and a gate goes by
+    N = lambda seed, d: np.random.default_rng(seed).normal(size=int(d*SR)); r = np.random.default_rng(450)
+    d = 1.1; t = t_(d); y = bp(N(451, d), 1800, 8000)*np.minimum(1, t/.05)*np.exp(-t*3.4)*.6
+    for _ in range(40): k = int(r.uniform(.02, .85)*SR); L = int(r.integers(40, 500)); y[k:k+L] += (r.normal(size=L)*np.exp(-np.linspace(0, 7, L))*min(r.pareto(2.0)*.5, 2.2))[:len(y)-k]
+    save('hiss', norm(fade(lp(y, 9000), .01, .25), .4))
+    d = .12; t = t_(d); save('tick', norm(fade(np.sin(2*np.pi*1760*t)*np.exp(-t*55) + .4*np.sin(2*np.pi*3520*t)*np.exp(-t*90), .0006, .03), .32))
 def angling(): # a hole in the ice, a rod, a reel, and somebody at the other end
     N = lambda seed, d: np.random.default_rng(seed).normal(size=int(d*SR))
     r = np.random.default_rng(420)
@@ -537,6 +543,6 @@ def angling(): # a hole in the ice, a rod, a reel, and somebody at the other end
     for k, v in [(0, 1), (.085, .8), (.18, .9), (.3, .5)]: u = t_(.12); g = (lp(N(434+int(k*100), .12), 900)*np.exp(-u*55) + bp(N(440+int(k*100), .12), 900, 4200)*np.exp(-u*95)*.7)*v; i = int(k*SR); y[i:i+len(g)] += g[:len(y)-i]
     save('flap', norm(fade(y, .001, .06), .46))
 w = sys.argv[1] if len(sys.argv) > 1 else 'all'
-jobs = {'day': music_day, 'night': music_night, 'fight': music_fight, 'sfx': sfx, 'seaside': seaside, 'rails': rails, 'kitchen': kitchen, 'underfoot': underfoot, 'angling': angling, 'lane': tune_lane, 'waltz': tune_waltz, 'lullaby': tune_lullaby, 'sleigh': tune_sleigh, 'dragon': dragon, 'home': home, 'little': little, 'lift': lift, 'naughty': naughty, 'cameras': cameras, 'more': more, 'cues': cues}
+jobs = {'day': music_day, 'night': music_night, 'fight': music_fight, 'sfx': sfx, 'seaside': seaside, 'rails': rails, 'kitchen': kitchen, 'underfoot': underfoot, 'angling': angling, 'hearth': hearth, 'lane': tune_lane, 'waltz': tune_waltz, 'lullaby': tune_lullaby, 'sleigh': tune_sleigh, 'dragon': dragon, 'home': home, 'little': little, 'lift': lift, 'naughty': naughty, 'cameras': cameras, 'more': more, 'cues': cues}
 for k, fn in jobs.items():
     if w in ('all', k): fn()

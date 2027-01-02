@@ -21,7 +21,8 @@ The newest version first. tools/release.sh wants a part for the version it build
 - Keep it on ice in your box, or let it go. Small ones always go back. Nothing in the box ever goes off.
 
 **Cooking, and supper for everybody**
-- A grocer, a stove and the campfire, knives and spoons, and recipes you cook with your hands, one to four of you at the same pot. Food browns because it is hot, and is done when it is done.
+- **25 recipes** you cook with your hands, at the stove or over the campfire, one to four of you at the same pot: peel, cut, stir, fry, bake, smoke. Food browns because it is hot, and is done when it is done.
+- **A fourteenth shop, The Full Basket.** Choose a dish in the cook book, and the shopping list writes itself. Cards in the kitchen drawer and dishes other people bring teach you new ones.
 - Then ring for supper. The village comes, you carry the plates, and everybody says what they think. They will remember it tomorrow.
 
 **Spring, summer, autumn**
