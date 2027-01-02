@@ -14,7 +14,7 @@ const AIR := 10.0                # S: seconds out of the water that do a fish no
 
 var p: Player; var spot: Dictionary; var i := 0; var real := true; var act := "ready"; var t := 0.0; var took := 0.0
 var on := false; var was := true; var press := false; var mv := Vector2.ZERO; var out_ := false; var strike := false; var click := 0; var away := 0.0      # the hands, read by Fishing.hands
-var kind := ""; var cm := 0.0; var grams := 0.0; var art := 0; var new := false; var big := false; var hooked_well := 0.0; var stays := false      # who it is, and whether it comes home with you
+var kind := ""; var cm := 0.0; var grams := 0.0; var art := 0; var new := false; var big := false; var hooked_well := 0.0; var stays := false; var free_ := true      # who it is, and whether it comes home with you
 # Calm
 var power := 0.0; var band := 0; var side := 0.0; var f := Vector3.ZERO; var from := Vector3.ZERO; var to := Vector3.ZERO; var leap := 0; var due := 0.0; var nibs := 0; var jigs := 0; var miss := 0; var gone := Vector3.ZERO
 var d := 1.0; var pull := 0.0; var pull_to := 1.0; var pull_t := 0.0; var strain := 0.0; var lean := 0.0; var slack := false; var late := 0.0; var helped := 0.0; var hush := 0.0; var crank := 0.0
@@ -122,9 +122,9 @@ func _visit(dt: float) -> Vector3:
 	if look.is_empty():
 		if s.at.y > -0.35 or bare: return Vector3.ZERO
 		come -= dt * (0.35 if s.open or stir > 0.9 else 1.0); if come > 0.0: return Vector3.ZERO
-		var k: String = G.fish.pick(spot, band, p, s.bait.food); if k == "": come = 3.0; nobody += 3.0; if nobody > 20.0: nobody = 0.0; G.fish.teach(self, "nobody", true)
+		var k: String = G.fish.pick(spot, band, p, s.bait.food, s.bait.hook); if k == "": come = 3.0; nobody += 3.0; if nobody > 20.0: nobody = 0.0; G.fish.teach(self, "nobody", true)
 		if k == "": return Vector3.ZERO
-		look = {"kind": k, "cm": Fishing.size_of(k), "like": 0.0, "phase": "look", "t": 0.0, "from": Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)).normalized() * 4.0, "taps": 0, "gap": 0.0, "tap": 0.0}; kind = k; cm = look.cm; FishBuild.soon(k); return Vector3.ZERO
+		look = {"kind": k, "cm": maxf(Fishing.size_of(k), float(s.bait.hook) * Tackle.MOUTHFUL), "like": 0.0, "phase": "look", "t": 0.0, "from": Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)).normalized() * 4.0, "taps": 0, "gap": 0.0, "tap": 0.0}; kind = k; cm = look.cm; FishBuild.soon(k); return Vector3.ZERO
 	var q: Dictionary = Tackle.FISH[look.kind]; var b: Array = q.bite; look.t += dt; var fast := absf(s.lift) > 1.3 and s.at.y < -0.2
 	if s.at.y > -0.2 or look.phase != "take" and randf() < dt * float(q.shy) * G.fish.noise(self): return _leaves()
 	match look.phase:
@@ -175,12 +175,15 @@ func _lost(how: String) -> void:
 	if how == "line": s.broke = true; go("tie"); tied = 0.0; was = true
 	else: s.at = far; s.broke = false; pitch = 0.6; go("down"); deepest = -1.0
 func _out_of_water() -> void:
-	G.fish.view.dress(self); from = water(); G.fish.view.splash(from, 0.9); play("scoop", from, -2.0, 1.0); G.fish.view.find_room(self); air = 0.0; stays = false; go("up")
+	G.fish.view.dress(self); from = water(); G.fish.view.splash(from, 0.9); play("scoop", from, -2.0, 1.0); G.fish.view.find_room(self); air = 0.0; stays = false; free_ = not real; go("up")
 
 # ---------------------------------------------------------------- in your mittens
 func may_keep() -> String: return G.fish.may_keep(kind, cm)
 func _hold(dt: float, own: bool) -> void:
 	air += dt; if not own or t < 0.5: return
+	if not free_: # no barb: a little turn, and it is out
+		if press or strike or t > 4.0: free_ = true; t = 0.3; play("clink", p.position, -8.0, 1.5); buzz(0.15, 0.0, 0.05)
+		return
 	if t > 1.2: G.fish.teach(self, "wet")
 	if press: _let_go()
 	elif strike and may_keep() == "": stays = true; G.fish.view.hide_card(self); go("pack"); G.fish.teach(self, "keep")

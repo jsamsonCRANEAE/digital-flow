@@ -140,7 +140,7 @@ func offer(p: Player) -> Array:
 		"bite": return ["throw", "Now!", none]
 		"reel": return ["throw", "Hold to reel in", none] + (["left" if a.pull * cos(wrapf(p.cam_yaw - p.yaw, -PI, PI)) > 0.0 else "right", "Lean the other way", none] if a.t > 1.0 and absf(a.pull) > 0.35 and a.lean < 0.2 else [])
 		"leap": return ["throw", "Let go!" if not a.slack else "Beautiful!", none]
-		"hold": return [] if a.t < 0.5 else ["throw", "Let it swim", none] + (["interact", "Keep it for dinner", none] if a.may_keep() == "" else (["photo", "Take a picture", none] if not G.snap.cams.is_empty() else []))
+		"hold": return [] if a.t < 0.5 else ["interact", "Take the hook out", none] if not a.free_ else ["throw", "Let it swim", none] + (["interact", "Keep it for dinner", none] if a.may_keep() == "" else (["photo", "Take a picture", none] if not G.snap.cams.is_empty() else []))
 	return []
 func read(p: Player) -> void: G.main.hold(p, FishPage.tackle.bind(G.main.resume))
 func back(p: Player) -> void: var a: Angler = of[p]; if a.act == "wait": a.go("ready"); G.sfx.play("clink", p.position, -14.0, 1.5)
@@ -159,8 +159,8 @@ func _hour() -> String: return Fish.hour(G.world.tod)
 func _sky() -> String: return G.days.sky_of(G.days.n)
 func _about(s: Dictionary, deep: int) -> Array: return Fish.about(s.live, _hour(), _sky(), deep, frozen)
 ## Who takes it? Somebody you have not met goes first, at the latest after one other. So it is never luck alone. With a bait, only those who like it.
-func pick(s: Dictionary, band: int, p: Player, food := "") -> String:
-	var l := _about(s, band); if food != "": l = l.filter(func(k: String) -> bool: return float(Tackle.FISH[k].likes.get(food, 0.0)) > 0.15)
+func pick(s: Dictionary, band: int, p: Player, food := "", hook := 0.0) -> String:
+	var l := _about(s, band); if food != "": l = l.filter(func(k: String) -> bool: return float(Tackle.FISH[k].likes.get(food, 0.0)) > 0.15 and float(Fish.KINDS[k].cm[1]) > hook * Tackle.MOUTHFUL * 1.3)
 	if l.is_empty(): if food != "": return ""
 	if l.is_empty(): l = _about(s, 2)
 	if l.is_empty(): l = Fish.living(s.live[0]).filter(func(k: String) -> bool: return not Fish.KINDS[k].has("watch"))
@@ -209,7 +209,7 @@ func met(a: Angler) -> void:
 	view.card(a); G.main.save_game()
 ## Gone with the crumb. How large it was is only a guess, and an honest one: from how hard it pulled, give or take.
 func got_away(a: Angler, f: LineSim.Fighter, how: String) -> void:
-	if a.fight < 1.5 or f.kg < 0.05: return
+	if a.fight < 0.5 or f.kg < 0.05: return
 	gone.append({"cm": snappedf(f.cm * randf_range(0.85, 1.25), 1.0), "by": a.p.kname, "day": G.days.n, "how": how, "secs": roundi(a.fight)}); gone.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return x.cm > y.cm); gone.resize(mini(gone.size(), 5)); G.main.save_game()
 ## "" if it may come home for dinner. Otherwise why not.
 func may_keep(k: String, cm: float) -> String:
@@ -225,7 +225,7 @@ func may_keep(k: String, cm: float) -> String:
 const LESSONS := {"drill": "Thirty centimetres of ice. Turn it slowly. It bites by itself.", "skim": "Now the slush. Nothing sinks through porridge.", "sink": "Let it all the way down. You'll see when it lies on the bottom. The tip goes quiet.", "stop": "There's plenty of water under us. Four metres, about.", "bottom": "There. Now up again a hand or two. It's warmest down there, so that's where most of them are.",
 	"jig": "Lift it a little, let it drop. And then wait. They nearly always take it while it waits.", "nibble": "Somebody is tasting. Don't move.", "strike": "Now! Up with the tip!", "early": "Too soon. It only had a taste. Hold still, and it may come back.", "late": "It has spat it out again. Next time a little sooner.", "eaten": "I think your hook is bare. Bring it up and put something new on.", "nobody": "Nobody here for that, I think. Another depth. Or another crumb.",
 	"weak": "It isn't hooked very well. Keep the line tight, all the way.", "runs": "Let it run. The reel gives line by itself. That's what the drag is for.", "slack": "Wind! On a loose line the hook falls out.", "pump": "Too heavy to wind? Lift the rod. Then wind while you let it down again.", "edge": "The line rubs on the ice. Rod down, tip into the water.", "tight": "That's nearly all the line can hold. Loosen the drag a click.",
-	"land": "There's its nose. Wet your hands first, or you rub its skin off.", "wet": "Ten seconds up here are fine for it. Much longer is not.", "home": "Just hold it in the water. It goes when it's ready.", "keep": "Quick and kind, and straight onto ice. And only as many as we'll eat.", "broke": "That was the line. It happens to everybody. Wet the new knot before you pull it tight.", "off": "Gone. Now it has something to tell the others.", "tie": ""}
+	"land": "There's its nose. Wet your hands first, or you rub its skin off.", "wet": "No barb, so the hook slips out. Ten seconds up here are fine for it. Much longer is not.", "home": "Just hold it in the water. It goes when it's ready.", "keep": "Quick and kind, and straight onto ice. And only as many as we'll eat.", "broke": "That was the line. It happens to everybody. Wet the new knot before you pull it tight.", "off": "Gone. Now it has something to tell the others.", "tie": ""}
 const TWICE := ["early", "late", "slack", "eaten", "nobody"]
 func teach(a: Angler, id: String, again_ := false) -> void:
 	if not a.real and not id in ["drill", "skim", "keep"]: return
@@ -238,7 +238,7 @@ func _mentor(o: Npc) -> bool: return o.mode == "free" and not o.in_fight and G.f
 func _otis(_dt: float) -> void:
 	if of.is_empty() or G.fight.state != "off" or G.friends.eve.on(): return
 	var o := G.friends.npc("Otis"); if not _mentor(o) or G.friends.wants("Otis") != "" or G.friends.wants("Juniper") == "ask": return
-	var pupil := of.values().any(func(a: Angler) -> bool: return a.real and a.spot.down and (learned.get(str(a.p.peg), {}) as Dictionary).size() < 12); if pupil: o.act = "post"; o.seat = -1; o.goal = round_(45.0, 1.95); o.act_t = maxf(o.act_t, 6.0)
+	var pupil := of.values().any(func(a: Angler) -> bool: return a.real and a.spot.down and (learned.get(str(a.p.peg), {}) as Dictionary).size() < 12); if pupil: o.act = "post"; o.seat = -1; o.goal = round_(24.0, 2.35); o.act_t = maxf(o.act_t, 6.0)
 
 # ---------------------------------------------------------------- pictures of it
 ## Everybody with a fish in the air or in their mittens, for Snap.everybody. Whoever takes their own picture is in it, too.

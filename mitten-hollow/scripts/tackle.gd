@@ -33,6 +33,7 @@ const BAITS := {
 	"bread": {"name": "a pinch of bread", "g": 1.5, "food": "bread", "hook": 0.8, "live": 0.0},
 	"spoon": {"name": "a little spoon that flutters", "g": 7.0, "food": "shiny", "hook": 1.2, "live": 0.0},
 	"minnow": {"name": "a minnow made of wood, on a wire", "g": 9.0, "food": "fish", "hook": 1.6, "live": 0.0, "trace": true}}
+const MOUTHFUL := 6.0            # O: cm of fish for a hook of size 1. Nobody takes what does not fit into their mouth
 ## Ready-made, for whoever just wants to sit down.
 const SETS := {
 	"fine": {"name": "Small and fine", "rod": "ice_s", "line": "n14", "bait": "maggot", "say": "For roach, and for everybody with a small mouth."},

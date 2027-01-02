@@ -120,14 +120,14 @@ func _point(a: Angler, k: Kit, dt: float, done: bool, work: bool, deep: bool) ->
 			"leap": pitch = 0.30 if a.slack else 0.72
 		k.aim = Vector2(lerp_angle(k.aim.x, wrapf(yaw - p.yaw, -0.9, 0.9), 1.0 - exp(-9.0 * dt)), G.damp(k.aim.y, pitch, 14.0 if a.act == "fly" else 8.0, dt)); b = Basis(Vector3.UP, p.yaw + k.aim.x) * Basis(Vector3.RIGHT, k.aim.y)
 		match a.act:
-			"bite": load_ = 0.16 + 0.10 * sin(a.t * 22.0)
-			"reel": load_ = 0.34 * a.strain + 0.03 * sin(a.t * 9.0); aside = a.pull * 0.15
+			"bite": load_ = 0.28 + 0.16 * sin(a.t * 22.0)
+			"reel": load_ = 0.75 * a.strain + 0.05 * sin(a.t * 9.0); aside = a.pull * 0.25
 			"leap": load_ = 0.05 if a.slack else 0.30
 			"wait": load_ = 0.02 + (0.06 * maxf(0.0, sin((a.due - a.t) * 11.0)) if a.nibs > 0 and a.due - a.t > 1.0 else 0.0)
 			"fly": load_ = -0.10 * (1.0 - minf(1.0, a.t * 4.0))
 	var stretch := k.rod.scale.z if deep or a.real and not done and not work else 1.0
 	k.rod.global_transform = Transform3D(b, at_) if fresh or deep else k.rod.global_transform.orthonormalized().interpolate_with(Transform3D(b, at_), 1.0 - exp(-24.0 * dt)); k.rod.scale = Vector3(1, 1, stretch)
-	k.bend = k.bend.lerp(Vector2(load_, aside), 1.0 - exp(-(30.0 if deep else 12.0) * dt)); for i in 3: k.joints[i].rotation = Vector3(-k.bend.x * float(bow[i]) * 1.6, k.bend.y * float(bow[i]) * 1.6, 0)
+	k.bend = k.bend.lerp(Vector2(load_, aside), 1.0 - exp(-(30.0 if deep else 12.0) * dt)); for i in 3: k.joints[i].rotation = Vector3(-clampf(k.bend.x, -0.3, 1.15) * float(bow[i]), clampf(k.bend.y, -0.9, 0.9) * float(bow[i]), 0)
 	k.reel.rotation.x = -a.crank
 	# the soft wire at the very tip: it nods when somebody pulls, and springs up when somebody lifts the bait
 	var heavy := clampf(a.s.pull / 0.55, 0.0, 1.0) if deep else 0.05; if deep and not a.s.ground and a.s.pull > 0.0: heavy = maxf(heavy, 0.16)
@@ -214,7 +214,7 @@ func _tools(a: Angler, k: Kit) -> void:
 	if k.ladle.visible: var u := clampf(a.t / 0.55, 0.0, 1.0); var g := _mitt(a.p.arm_r); var low := w + Vector3.DOWN * 0.05; var side := w + a.right() * 0.42 + Vector3.UP * 0.35; var e := low.lerp(side, smoothstep(0.35, 1.0, u)) + Vector3.UP * 0.22 * sin(PI * u); k.ladle.global_transform = Transform3D(Basis.looking_at((e - g).normalized(), Vector3.UP), g); k.ladle.scale = Vector3(1, 1, g.distance_to(e) / 0.62)
 	if k.lid:
 		var open := smoothstep(0.0, 0.4, a.t) * smoothstep(2.9, 2.5, a.t) if a.act == "pack" else 0.0
-		k.lid.rotation.x = open * 1.75      # it opens towards you who are looking, so that nobody sees more than a lid
+		k.lid.rotation.x = open * -1.75      # it opens towards you who are looking, so that nobody sees more than a lid
 ## Behind the lid it is rinsed and wrapped. What comes up again is a parcel, and that goes on the ice.
 func _packing(a: Angler, k: Kit) -> void:
 	k.parcel.visible = a.act == "pack" and a.t > 1.25 and a.t < 2.62; if a.act != "pack": return
@@ -263,13 +263,13 @@ func _portrait(a: Angler, s: float, k: float, look := 0.50) -> Transform3D:
 	return Transform3D(Basis(), at_ + Vector3.UP * high).looking_at(base + Vector3.UP * (look + high))
 func stand(a: Angler) -> Transform3D:
 	var p := a.p; var k := kit(a); if is_nan(k.turn.x): k.turn = Vector2(p.cam_yaw, p.cam_pitch)
-	var half := tan(deg_to_rad(Gear.fov(G.snap.of[p].cam)) * 0.5); var t := _portrait(a, k.side, clampf(0.66 / half, 1.3, 4.2) / 2.25, 0.66); var turn := Vector2(wrapf(p.cam_yaw - k.turn.x, -PI, PI), p.cam_pitch - k.turn.y).limit_length(1.2) * 0.3
+	var half := tan(deg_to_rad(Gear.fov(G.snap.of[p].cam)) * 0.5); var t := _portrait(a, k.side, maxf(clampf(0.66 / half, 1.3, 4.2), 3.0 if G.snap.of[p].cam.has("fixed") else 0.0) / 2.25, 0.66); var turn := Vector2(wrapf(p.cam_yaw - k.turn.x, -PI, PI), p.cam_pitch - k.turn.y).limit_length(1.2) * 0.3
 	return Transform3D(Basis(Vector3.UP, turn.x) * t.basis * Basis(Vector3.RIGHT, turn.y), t.origin)
 ## Past your shoulder at the water, closer while you hold your breath, and then from the front. Called last by Player._camera.
 func shoot(a: Angler, dt: float) -> void:
 	var p := a.p; var k := kit(a); if k == null: return
 	k.turn.x = NAN; var calm: bool = G.cfg.calm; var front := a.act in ["hold", "pack"] or a.act == "up" and a.t > 0.25; k.cam = 1.0 if calm else move_toward(k.cam, 1.0, dt / 0.9); k.face = move_toward(k.face, 1.0 if front else 0.0, dt * (99.0 if calm else 1.5)); var h := smoothstep(0.0, 1.0, a.hush)
-	var b := Basis(Vector3.UP, p.cam_yaw) * Basis(Vector3.RIGHT, p.cam_pitch); var foc := p.shown() + Vector3.UP * (1.06 if a.sitting() else 1.42) + b.x * 0.46; var far := 2.7 - 0.35 * h; if a.spot.down: foc = a.water().lerp(p.shown(), 0.34) + Vector3.UP * 0.42; far = 2.35 - 0.35 * h
+	var b := Basis(Vector3.UP, p.cam_yaw) * Basis(Vector3.RIGHT, p.cam_pitch); var foc := p.shown() + Vector3.UP * (1.06 if a.sitting() else 1.42) + b.x * 0.46; var far := 2.7 - 0.35 * h; if a.spot.down: foc = a.water().lerp(p.shown(), 0.22) + Vector3.UP * 0.36; far = 2.65 - 0.45 * h
 	var r := far; for n in range(1, 9): var q := foc + b.z * far * n / 8.0; if G.world.ground(q.x, q.z) + 0.2 > q.y or p._cam_hit(q): r = maxf(0.6, far * (n - 1) / 8.0); break
 	var t := Transform3D(b, foc + b.z * r); var fov := 54.0 - 6.0 * h; var e := smoothstep(0.0, 1.0, k.face); if e > 0.0: t = t.interpolate_with(_portrait(a, k.side, 1.0), e); fov = lerpf(fov, 42.0, e)
 	var c := smoothstep(0.0, 1.0, k.cam); p.cam.global_transform = p.cam.global_transform.interpolate_with(t, c); p.cam.fov = lerpf(p.cam.fov, fov, c)
@@ -288,7 +288,7 @@ func _gauge(a: Angler, k: Kit, deep: bool) -> void:
 	var on: bool = deep and G.fish.gauge.get(str(a.p.peg), true) and not G.snap.up(a.p) and Desk.of(a.p) == null and G.main.state == "play" and not G.main.photo; var host: Control = G.split.panes[a.p.seat] if G.split.on and a.p.seat < G.split.panes.size() else G.ui.hud
 	if on and (not is_instance_valid(k.gauge) or k.gauge.get_parent() != host):
 		if is_instance_valid(k.gauge): k.gauge.queue_free()
-		k.gauge = Control.new(); k.gauge.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); k.gauge.mouse_filter = Control.MOUSE_FILTER_IGNORE; if G.split.on: k.gauge.scale = Vector2.ONE * 0.8
+		k.gauge = Control.new(); k.gauge.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); k.gauge.mouse_filter = Control.MOUSE_FILTER_IGNORE; if G.split.on: k.gauge.scale = Vector2.ONE * 0.8; k.gauge.offset_top = -40; k.gauge.offset_bottom = -40
 		k.gauge.draw.connect(_ink.bind(a, k.gauge)); host.add_child(k.gauge)
 	if is_instance_valid(k.gauge): k.gauge.visible = on; k.gauge.queue_redraw()
 func _ink(a: Angler, c: Control) -> void:
