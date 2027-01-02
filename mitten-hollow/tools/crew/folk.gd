@@ -59,10 +59,10 @@ func t_folk_train() -> void: # one to four of you get off, and somebody is there
 		await T.sim(1.2); var o: Node3D = f.all[was]; T.ok(o.visible and G.players.all(func(p: Player) -> bool: return p.position.distance_to(o.position) < 9.0), "there they stand"); var l: Array = Said.lines.slice(said).filter(func(q: Array) -> bool: return q[0] == o.kname); T.ok(l.size() == 1 and (n == 1 or Friends._cap(Friends._count(n)) in l[0][1]), "%s" % [l]); T.ok(G.players.all(func(p: Player) -> bool: return pl.open(p.position.x, p.position.z)), "nobody is pushed off the platform")
 		G.line.act = "wait"; await end()
 ## Pictures
-func s_folk_all() -> void: # everybody side by side, on the quay
+func s_town_folk() -> void: # everybody side by side, on the quay
 	await start(); clock(10.0); G.places.arrive(G.player, [Harbour.at(0.0, 42.0), 0.0]); f.set_process(false); var i := 0
 	for id: String in f.all: var o: Node3D = f.all[id]; o.set_process(false); o.set_physics_process(false); f._put(id, "run"); var q := Harbour.at(-2.0 + i * 1.0, 3.6); o.position = pl.O + q; o.rotation.y = PI; o.set("yaw", PI); o.visible = true; o.reset_physics_interpolation(); i += 1
 	if f.all.nils is Kid: f.all.nils.step(0.016)
 	G.world.air = {"name": "", "flakes": 0.0, "swell": 0.0, "cloud": 0.0, "blue": 0.35, "wind": 0.0, "mist": 0.05, "near": 90.0, "far": 620.0, "big": 1.0, "warm": 1.0}; G.main.photo = true; G.ui.hud.visible = false; G.main.state = "x"; await T.frames(3); G.cam.attributes = null; G.cam.fov = 42.0; G.cam.global_transform = Transform3D(Basis(), pl.O + Vector3(0.0, 2.35, 8.1)).looking_at(pl.O + Vector3(0.0, 1.85, 3.6)); await T.frames(8)
-func s_folk_host() -> void: # the first thing you see
+func s_town_host() -> void: # the first thing you see
 	await start(); clock(15.0); await T.sim(0.6); G.line.act = "go"; G.line.at = 0; f._meet_train(0.5); f._rounds(); G.line.act = "wait"; var p := G.player; G.places.arrive(p, [Harbour.at(0.2, 52.0), 0.0]); p.cam_yaw = -0.35; await T.sim(1.6); await T.frames(4)
