@@ -73,6 +73,7 @@ func apply() -> void:
 	G.world.sun.light_angular_distance = 1.5 if q >= 2 and G.rays.fancy else 0.0     # friends' shadows spread with distance, like everything the rays shade
 	G.rays.set_tier(L[0]); G.world.shadow_everything(G.rays.tier.y < 0.5)
 	if G.rays.lens: var l := G.rays.lens; l.beams = 1.0 if L[1] > 0 else 0.0; l.steps = maxf(1.0, L[1]); l.samples = L[2]; l.shutter = [0.0, 0.5, 1.0][G.cfg.blur if not G.cfg.calm else 0]; l.enabled = q > 0 or l.shutter > 0.0
+	Darkroom.wide = [960, 1280, 1620, 1620][level]; if G.dark and G.dark.glass: G.dark.glass.samples = [64.0, 96.0, 160.0, 220.0][q]
 	G.words.apply()
 
 ## How long the graphics card worked on the last picture, all views together, in milliseconds.

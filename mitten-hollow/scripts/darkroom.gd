@@ -16,18 +16,38 @@ static func dots(c: Dictionary) -> Vector2i:
 ## The same air, but light as it is: no curve, no glow, nothing made prettier. That is the film's business.
 static func air(like: Environment) -> Environment: var e := like.duplicate() as Environment; e.tonemap_mode = Environment.TONE_MAPPER_LINEAR; e.tonemap_exposure = 1.0; e.adjustment_enabled = false; e.glow_enabled = false; return e
 
+# ---------------------------------------------------------------- work for other hands
+var _jobs := {}
+## Something slow is done behind the scenes, and `then` gets what came of it. Every job is fetched again: one that nobody asks about keeps what it
+## was given, which here is a whole picture. And if the game is closed in between, a picture that is being saved is saved first.
+func aside(work: Callable, then := Callable()) -> void:
+	var box: Array = [null]; var id := WorkerThreadPool.add_task(func() -> void: box[0] = work.call()); _jobs[id] = [box, then]; set_process(true)
+func _process(_dt: float) -> void:
+	for id: int in _jobs.keys():
+		if not WorkerThreadPool.is_task_completed(id): continue
+		WorkerThreadPool.wait_for_task_completion(id); var q: Array = _jobs[id]; _jobs.erase(id); if (q[1] as Callable).is_valid(): (q[1] as Callable).call(q[0][0])
+	if _jobs.is_empty(): set_process(false)
+func _exit_tree() -> void:
+	for id: int in _jobs.keys(): WorkerThreadPool.wait_for_task_completion(id)
+	_jobs.clear()
+
 ## Press the shutter. Hands back the picture, or nothing if there is no graphics card to ask.
 func expose(from: Camera3D, xf: Transform3D, cam: Dictionary, film: Dictionary, n: float, focus: float, secs: float, seat := 0) -> Image:
+	if G.main.headless: await get_tree().process_frame; var d := dots(cam); return Image.create_empty(d.x / 4, d.y / 4, false, Image.FORMAT_RGB8)      # nobody is looking: a grey card, so that everything after it can be checked
 	while busy: await get_tree().process_frame
-	busy = true; _shots += 1; var sz := dots(cam); port.size = sz; port.msaa_3d = Viewport.MSAA_4X if G.cfg.quality > 1 else Viewport.MSAA_2X
-	eye.global_transform = xf; eye.fov = Gear.fov(cam, focus); eye.environment = air(from.environment if from.environment else G.world.wenv.environment); eye.far = from.far; eye.cull_mask = from.cull_mask & ~(15 << 10) | (1 << (10 + seat)) if seat >= 0 else from.cull_mask
+	if not is_instance_valid(from): return null
+	busy = true; _shots += 1; var sz := dots(cam); port.size = sz; port.msaa_3d = Viewport.MSAA_4X if G.cfg.quality > 0 else Viewport.MSAA_DISABLED
+	eye.global_transform = xf; eye.fov = rad_to_deg(2.0 * atan(tan(deg_to_rad(Gear.fov(cam, focus)) * 0.5) * (Glass.room(cam) if glass and glass.works else 1.0))); eye.environment = air(from.environment if from.environment else G.world.wenv.environment); eye.far = from.far; eye.cull_mask = from.cull_mask & ~(15 << 10) | (1 << (10 + seat)) if seat >= 0 else from.cull_mask
 	if glass:
-		lens.like(G.rays.lens); lens.enabled = true; lens.shutter = clampf(60.0 * secs, 0.0, 6.0); lens.pace = 1.0; lens.samples = 24.0; lens.line = 0.0; lens.left = Vector2.ZERO; if House.has(xf.origin.x, xf.origin.z): lens.mist = 0.0; lens.beams = 0.0; lens.haze *= 0.35
-		glass.cam = cam; glass.film = film; glass.n = n; glass.focus = focus; glass.seed_ = _shots * 7919 % 65521; glass.ev = Darkroom.EV; glass.plain = false
+		lens.like(G.rays.lens); lens.enabled = true; lens.shutter = clampf(60.0 * secs, 0.0, 6.0); lens.samples = 24.0; lens.line = 0.0; lens.left = Vector2.ZERO; if House.has(xf.origin.x, xf.origin.z): lens.mist = 0.0; lens.beams = 0.0; lens.haze *= 0.35
+		glass.cam = cam; glass.film = film; glass.n = n; glass.focus = focus; glass.seed_ = _shots * 7919 % 65521; glass.ev = Darkroom.EV; glass.plain = false; glass.wait = 2
 	port.render_target_update_mode = SubViewport.UPDATE_ALWAYS; var from_ := glass.runs if glass else 0; var i := 0
-	while i < 3 or glass and glass.works and glass.runs < from_ + 3 and i < 30: i += 1; await RenderingServer.frame_post_draw      # the card may be a few pictures behind
-	var im := await _fetch(sz); port.render_target_update_mode = SubViewport.UPDATE_DISABLED; busy = false
-	if im and not glass: soft(im, film)
+	while i < 3 or glass and glass.works and glass.runs < from_ + 3 and i < 30: # the card may be a few pictures behind
+		i += 1; if lens: lens.pace = G.rays.lens.pace
+		await RenderingServer.frame_post_draw
+	port.render_target_update_mode = SubViewport.UPDATE_DISABLED; var im := await _fetch(sz); busy = false
+	if G.cfg.quality < 2: port.size = Vector2i(64, 64)      # a small card wants its memory back
+	if im and not (glass and glass.works): soft(im, film)
 	return im
 ## The picture comes back from the card when the card is ready, and nobody waits for it: asking for it at once would hold up the whole sofa.
 func _fetch(sz: Vector2i) -> Image:

@@ -27,6 +27,6 @@ void main() {
 	vec3 x = log2(max(c, vec3(1e-5)) / 0.18); float h = smoothstep(-4.0, 2.5, log2(max(l, 1e-5) / 0.18)); x += mix(u.f.rgb, u.g.rgb, h); x = max(x, vec3(-14.0));
 	vec3 y = vec3(curve(x.r), curve(x.g), curve(x.b)); y = y * (1.0 - u.e.w) + u.e.w; vec3 D = -log(max(y, vec3(1e-4))) / 2.302585;
 	uint s = uint(px.x) * 1973u + uint(px.y) * 9277u + uint(u.j.y) * 26699u; float one = bell(s); vec3 g = u.h.w > 0.5 ? vec3(one) : mix(vec3(one), vec3(bell(s), bell(s), bell(s)), 0.72);
-	vec3 many = sqrt(clamp(D, 0.0, 1.6)) * smoothstep(vec3(3.0), vec3(1.6), D); D += g * u.f.w * many;      // no silver, no grain
+	vec3 many = sqrt(clamp(D, 0.0, 1.6)) * (1.0 - smoothstep(vec3(1.6), vec3(3.0), D)); D += g * u.f.w * many;      // no silver, no grain
 	imageStore(dest, px, vec4(clamp(pow(vec3(10.0), -D), 0.0, 1.0) * u.e.rgb, 1.0));
 }

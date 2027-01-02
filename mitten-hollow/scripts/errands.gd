@@ -56,7 +56,7 @@ func look(what: Array, place: String, e: Dictionary) -> void:
 			"nikon": for q: Dictionary in what: if q.kind == "friend" and q.size > 0.40 and q.sharp: new.append(q.name)
 			"leica": for q: Dictionary in what: if q.size > 0.10: for m: String in q.doing: if MOMENT.has(m): new.append(m)
 			"holga": if dark and place in LIGHTS: new = [place]
-			"hassel": if place in STILL and not what.any(func(q: Dictionary) -> bool: return q.size > 0.04): new = [place]
+			"hassel": if place in STILL and not what.any(func(q: Dictionary) -> bool: return q.size > 0.04 and q.kind != "keeper"): new = [place]
 			"sx70": if faces.size() >= 4: new = ["all"]
 		var had := count(cam); if not got.has(cam): got[cam] = {}
 		for k: String in new: if not got[cam].has(k) and got[cam].size() < int(LIST[cam].need): got[cam][k] = e.n

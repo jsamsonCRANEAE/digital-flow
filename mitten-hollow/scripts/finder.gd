@@ -12,7 +12,7 @@ static func make(p: Player, host: Control) -> Finder:
 	f.shot = Control.new(); f.shot.set_anchors_preset(Control.PRESET_FULL_RECT); f.shot.mouse_filter = Control.MOUSE_FILTER_IGNORE; f.shot.draw.connect(f._ink); f.add_child(f.shot); return f
 ## Where the picture lies in a view of this size.
 static func box(c: Dictionary, sz: Vector2) -> Rect2:
-	var a: float = (c.film as Vector2).x / (c.film as Vector2).y; var h: float = minf(float(FILL[c.finder]) * (1.0 if sz.y > 500.0 else 0.89), 0.94 * sz.x / sz.y / a) * sz.y; var s := Vector2(h * a, h); return Rect2((sz - s) * 0.5 - Vector2(0, sz.y * 0.02), s)
+	var a: float = (c.film as Vector2).x / (c.film as Vector2).y; var h: float = minf(float(FILL[c.finder]) * (1.0 if sz.y > 500.0 else 0.89), 0.94 * sz.x / sz.y / a) * sz.y; var s := Vector2(h * a, h); return Rect2((sz - s) * 0.5, s)
 ## How much of the world the whole view has to show, so that exactly the picture lies inside the frame.
 static func fov(c: Dictionary, sz: Vector2, s: float) -> float: return rad_to_deg(2.0 * atan(tan(deg_to_rad(Gear.fov(c, s)) * 0.5) * sz.y / box(c, sz).size.y))
 func show_(tex: Texture2D, line: String, slow: bool) -> void: _tex = tex; _age = 0.0; _line = line; _slow = slow

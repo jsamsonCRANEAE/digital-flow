@@ -168,7 +168,7 @@ func _ride(dt: float) -> void:
 		vy = G.damp(vy, up * smoothstep(TOP, TOP - 6.0, high) if up > 0.0 else up, 2.8, dt); _soar(dt, up < 0.0)
 		if r.hit("pack"): _breathe()
 		G.days.tally("flown", vel.length() * dt, r); G.days.peak("height", high, r); if second: G.days.tally("flown", vel.length() * dt, second); G.days.peak("height", high, second)
-	if second and not air and second.tap("interact"): off(second)
+	if second and not air and not G.snap.up(second) and second.tap("interact"): off(second)
 func _take_off() -> void: air = true; _air_t = 0.0; vy = 4.2; sp = maxf(sp, 2.0); _flap = 0.0; _down = false; G.fx.burst(position + Vector3.UP * 0.2, Vector3.UP, 2.4); G.sfx.play("flap", position, 2.0, 0.85); G.main.task("fly")
 ## On four feet.
 func _tread(dt: float) -> void:

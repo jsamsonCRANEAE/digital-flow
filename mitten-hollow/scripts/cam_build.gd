@@ -77,4 +77,4 @@ static func hold(p: Player, id: String, on: bool) -> void:
 	var bits := 0; for i in Party.MOST: if i != p.seat: bits |= 1 << (10 + i)
 	n.layers = bits; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; if Gear.CAMERAS[id].finder == "waist": n.position = Vector3(0, 0.44, -0.40); p.body.add_child(n)
 	else: n.position = Vector3(0, -0.07, -0.33); p.head.add_child(n)
-	_held[p] = n
+	_held[p] = n; n.visible = G.split.on      # alone there is nobody who could see it

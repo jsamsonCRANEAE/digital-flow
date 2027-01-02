@@ -55,7 +55,7 @@ func rebuild() -> void:
 			var q := view(self, p.cam, p.seat); ports.append(q.port); eyes.append(q.eye); _shots.append(q.shot)
 			var n := Pane.new(); G.ui.panes.add_child(n); n.setup(p); panes.append(n)
 		renamed()
-	_switch(wanted())
+	_switch(wanted()); if G.snap: G.snap.again()
 func renamed() -> void: for n in panes: n.name_tag()
 
 func _switch(to: bool) -> void:

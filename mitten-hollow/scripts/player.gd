@@ -30,7 +30,9 @@ var _aim_mat: StandardMaterial3D; var _focus := Vector3.ZERO; var _fov := 58.0; 
 
 var _looked := 0.0               # how long your own hand on the camera still counts
 ## Carried along: the camera comes round behind you, unless you are looking at something.
-func settle(y: float, pitch: float, dt: float) -> void: _looked = maxf(0.0, _looked - dt); if _looked <= 0.0: cam_yaw = G.damp_ang(cam_yaw, y, 1.9, dt); cam_pitch = G.damp(cam_pitch, pitch, 1.4, dt)
+func settle(y: float, pitch: float, dt: float) -> void:
+	if G.snap and G.snap.up(self): return
+	_looked = maxf(0.0, _looked - dt); if _looked <= 0.0: cam_yaw = G.damp_ang(cam_yaw, y, 1.9, dt); cam_pitch = G.damp(cam_pitch, pitch, 1.4, dt)
 
 static var _spot: ArrayMesh      # where your throw will land, the same for everybody
 func _ready() -> void:

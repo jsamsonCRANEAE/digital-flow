@@ -43,6 +43,7 @@ static func errands(back: Callable, said := "") -> void:
 		elif mine: var b2 := ui.button("Look", cameras.bind(errands.bind(back), id), false, 15); h.add_child(b2)
 	var z := ui.button("Back", back, first_ == null); v.add_child(z); ui._back = back; ui._focus(first_ if first_ else z)
 static func claim(id: String, back: Callable) -> void:
+	if not G.snap.errands.ready_(id): errands(back); return      # somebody else at the counter was quicker, and it belongs to all of you
 	G.snap.cams[id] = true; G.snap.bag(G.player).cam = id; G.house.wall.cameras(); G.goods.pay("errand"); G.sfx.ui("win", -3.0); G.days.note("Earned the %s at Silver & Light." % Gear.named(Gear.CAMERAS[id])); if G.main.keepers.has("film"): G.main.keepers.film.joy = 3.0
 	G.main.save_game(); cameras(errands.bind(back), id, "It's yours. It has been waiting for somebody like you.")
 
@@ -82,10 +83,12 @@ static func picture(back: Callable, e: Dictionary, page: int) -> void:
 	var ui := G.ui; var s := G.snap; var again := album.bind(back, page); var v := ui._open("picture", Control.PRESET_CENTER, Vector2.ZERO, 760); var t := TextureRect.new(); t.texture = thumb(e); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; t.custom_minimum_size = Vector2(720, 400); v.add_child(t)
 	var c: Dictionary = Gear.CAMERAS[e.cam]; v.add_child(ui.label(Snap.caption(e), 22, UI.INK, 700)); _text(v, "%s, %s. %s, %s. Day %d, taken by %s." % [Gear.named(c), Gear.named(Gear.FILMS[e.film]), Gear.stop(e.f), Gear.spoken(e.t), e.day, e.by], 15, 720, UI.MUTE.darkened(0.25))
 	var i: int = s.wall.find(int(e.n)); var h := _box(v, true, 10); var b: Button
-	if i >= 0: b = ui.button("Take it off the wall", func() -> void: s.wall[i] = 0; G.house.wall.hang(); G.main.save_game(); picture(back, e, page), true, 18)
+	if i >= 0: b = ui.button("Take it off the wall", func() -> void: unhang(e); picture(back, e, page), true, 18)
 	else: b = ui.button("Hang it on the wall at home", func() -> void: hang(e); picture(back, e, page), true, 18)
-	h.add_child(b); if e.has("file"): h.add_child(ui.button("Show the file", func() -> void: if not G.main.headless: OS.shell_show_in_file_manager(ProjectSettings.globalize_path(Snap.folder().path_join(e.file))), false, 18))
+	h.add_child(b); if e.has("file"): h.add_child(ui.button("Show the file", func() -> void: if not G.main.headless: OS.shell_show_in_file_manager(ProjectSettings.globalize_path((Snap.folder() if not e.get("home", false) else Snap.HOME).path_join(e.file))), false, 18))
 	v.add_child(ui.button("Back", again)); ui._back = again; ui._focus(b)
+static func unhang(e: Dictionary) -> void:
+	var i := G.snap.wall.find(int(e.n)); if i >= 0: G.snap.wall[i] = 0; G.house.wall.hang(); G.main.save_game()
 ## In the first free frame; and if they are all full, where the oldest one hangs.
 static func hang(e: Dictionary) -> void:
 	var w := G.snap.wall; if w.is_empty(): w.resize(Gallery.PLACES.size()); w.fill(0)

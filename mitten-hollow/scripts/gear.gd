@@ -24,7 +24,7 @@ const CAMERAS := {
 		"dark": 0.5, "bend": -2.0, "soft": 2.6, "glow": 0.10, "rim": 0.0, "fringe": 1.0, "say": "One lens, one speed, no worries."},
 	"leica": {"name": "Leica M4", "plain": "Wetzlar Four", "year": 1967, "made": "1967 to 1975", "lens": "Summicron 50 mm f/2", "plens": "50 mm f/2", "mm": 50.0, "f": [2.0, 16.0], "stops": [2.0, 2.8, 4.0, 5.6, 8.0, 11.0, 16.0], "glass": [7, 6], "blades": 10, "near": 1.0, "film": Vector2(36, 24), "size": Vector3(138, 77, 33.5), "shut": [1000.0, 1.0], "finder": "patch",
 		"dark": 1.3, "bend": -0.4, "soft": 0.5, "glow": 0.10, "rim": 0.25, "fringe": 0.25, "say": "You see more than the picture: what is about to walk into it."},
-	"canon": {"name": "Canon AE-1", "plain": "Ota Automatic", "year": 1976, "made": "1976 to 1984", "lens": "FD 50 mm f/1.4 S.S.C.", "plens": "50 mm f/1.4", "mm": 50.0, "f": [1.4, 16.0], "stops": [1.4, 2.0, 2.8, 4.0, 5.6, 8.0, 11.0, 16.0], "glass": [7, 6], "blades": 8, "near": 0.45, "film": Vector2(36, 24), "size": Vector3(141, 87, 48), "shut": [1000.0, 2.0], "finder": "split",
+	"canon": {"name": "Canon AE-1", "plain": "Ota Automatic", "year": 1976, "made": "1976 to 1984", "lens": "FD 50 mm f/1.4 S.S.C.", "plens": "50 mm f/1.4", "mm": 50.0, "f": [1.4, 16.0], "stops": [1.4, 2.0, 2.8, 4.0, 5.6, 8.0, 11.0, 16.0], "glass": [7, 6], "blades": 8, "near": 0.45, "film": Vector2(36, 24), "size": Vector3(141, 87, 48), "shut": [1000.0, 0.5], "finder": "split",
 		"dark": 1.9, "bend": -1.6, "soft": 0.9, "glow": 0.22, "rim": 0.35, "fringe": 0.35, "say": "It works out the light, so you can watch the world."},
 	"nikon": {"name": "Nikon F", "plain": "Tokyo Reporter", "year": 1959, "made": "from 1959", "lens": "Nikkor-P 105 mm f/2.5", "plens": "105 mm f/2.5", "mm": 105.0, "f": [2.5, 22.0], "stops": [2.5, 4.0, 5.6, 8.0, 11.0, 16.0, 22.0], "glass": [5, 3], "blades": 6, "near": 1.2, "film": Vector2(36, 24), "size": Vector3(147, 98, 58), "shut": [1000.0, 1.0], "finder": "split",
 		"dark": 0.8, "bend": 0.3, "soft": 0.4, "glow": 0.08, "rim": 0.0, "fringe": 0.2, "say": "Two steps back, and faces look like themselves."},
@@ -88,6 +88,7 @@ const DIAL := [1000.0, 500.0, 250.0, 125.0, 60.0, 30.0, 15.0, 8.0, 4.0, 2.0, 1.0
 ## The way it is written on the dial.
 static func spoken(t: float) -> String:
 	if t < 0.75: return "%d s" % roundi(1.0 / t)
+	if t in [90.0, 100.0]: return "1/%d" % int(t)      # these two have no dial, only the one speed
 	var best := 1.0; for d: float in DIAL: if absf(log(d / t)) < absf(log(best / t)): best = d
 	return "1/%d" % int(best) if best > 1.0 else "1 s"
 static func stop(n: float) -> String: return "f/%s" % (str(n) if fmod(n, 1.0) > 0.01 else str(int(n)))

@@ -16,12 +16,17 @@ func hang() -> void:
 	for i in PLACES.size(): _down(i)
 	for i in mini(PLACES.size(), G.snap.wall.size()): for e: Dictionary in G.snap.album: if int(e.n) == G.snap.wall[i] and i < G.snap.wall.size(): put(i, e)
 	cameras()
-func _down(i: int) -> void: _turn[i] = int(_turn.get(i, 0)); if _up[i] and is_instance_valid(_up[i]): (_up[i] as Node).queue_free(); _up[i] = null
+func _down(i: int) -> void: _turn[i] = int(_turn.get(i, 0)) + 1; if _up[i] and is_instance_valid(_up[i]): (_up[i] as Node).queue_free(); _up[i] = null
 var _turn := {}
 ## The picture is read and made ready behind the scenes, and hangs there a moment later.
 func put(i: int, e: Dictionary, im: Image = null) -> void:
-	_down(i); _turn[i] = int(_turn.get(i, 0)) + 1; var t: int = _turn[i]; var f := Snap.file(e); WorkerThreadPool.add_task(func() -> void:
-		var p: Image = im.duplicate() if im else (Image.load_from_file(f) if FileAccess.file_exists(f) else null); if p: p.generate_mipmaps(); _nail.call_deferred(i, e, p, t))
+	_down(i); _turn[i] = int(_turn.get(i, 0)) + 1; var t: int = _turn[i]; var f := Snap.file(e)
+	G.dark.aside(Gallery._ready_to_hang.bind(f, im), func(p: Image) -> void: if p: _nail(i, e, p, t))
+static func _ready_to_hang(f: String, im: Image) -> Image:
+	var p: Image = im.duplicate() if im else null
+	if p == null and FileAccess.file_exists(f): p = Image.load_from_file(f)
+	if p and not p.is_empty(): p.generate_mipmaps(); return p
+	return null
 func _nail(i: int, e: Dictionary, im: Image, t: int) -> void:
 	if t != int(_turn.get(i, 0)) or not is_inside_tree(): return
 	_down(i); var a := float(im.get_width()) / im.get_height(); var h := TALL * (1.0 if a < 1.2 else 0.92); var w := h * a; var slow: bool = e.cam == "sx70"; var n := Node3D.new(); n.position = Vector3(PLACES[i].x, PLACES[i].y, Z); n.rotation.y = PI; add_child(n); _up[i] = n

@@ -5,6 +5,7 @@ extends CompositorEffect
 
 var cam := {}; var film := {}; var n := 8.0; var focus := 3.0; var ev := 1.0; var seed_ := 1; var samples := 220.0; var works := false; var runs := 0
 var across := 1.0                # how much of the width is the picture: in a finder there is more round it
+var wait := 0                    # so many pictures go by untouched first
 var plain := false               # only the lens: what you see through a finder that looks through it
 var _rd: RenderingDevice; var _sh := {}; var _pipe := {}; var _near: RID; var _lin: RID; var _ubo: RID
 const CTX := &"mitten_glass"; const WIDEST := 96.0
@@ -32,9 +33,11 @@ func _run(q: String, set_: Array, sz: Vector2i, push := PackedFloat32Array()) ->
 	if not push.is_empty(): var by := push.to_byte_array(); _rd.compute_list_set_push_constant(cl, by, by.size())
 	_rd.compute_list_dispatch(cl, (sz.x + 7) / 8, (sz.y + 7) / 8, 1); _rd.compute_list_end()
 
+## How much more than the picture has to be drawn, for a lens that bends lines like a barrel.
+static func room(c: Dictionary) -> float: return 1.0 + maxf(0.0, -float(c.bend) / 100.0)
 ## Everything the shaders want to know, for a picture `sz` dots large. On its own, so that it can be checked without a graphics card.
 func sums(sz: Vector2) -> PackedFloat32Array:
-	var f: float = cam.mm / 1000.0; var per := sz.x * across / (cam.film as Vector2).x; var half := (cam.film as Vector2).length() * 0.5; var s := maxf(focus, float(cam.near)); var w := Gear.open(cam, n); var k := sz.x / 1000.0
+	var f: float = cam.mm / 1000.0; var per := sz.x * across / (cam.film as Vector2).x / (1.0 if plain else room(cam)); var half := (cam.film as Vector2).length() * 0.5; var s := maxf(focus, float(cam.near)); var w := Gear.open(cam, n); var k := sz.x / 1000.0
 	var far := f * f / (n * (s - f)) * 1000.0 * per; var ch: Array = film.cast; var hue: Array = film.hue; var halo: Array = film.halo; var hc: Color = halo[1]; var paper: Color = film.paper.srgb_to_linear()
 	var opt := 0.0 if plain else 1.0      # in a finder only the focus shows
 	return PackedFloat32Array([s, far, WIDEST * sz.x / 1620.0, samples,   float(cam.blades), w, float(cam.rim), float(cam.soft) * k * lerpf(0.55, 1.0, w) * opt,   float(cam.bend) / 100.0 * opt, float(cam.fringe) * k * opt, pow(half / float(cam.mm), 2.0) * opt, float(cam.dark) * w * opt,
@@ -45,6 +48,7 @@ func _render_callback(_type: int, data: RenderData) -> void:
 	if not works or cam.is_empty() or film.is_empty(): return
 	var b := data.get_render_scene_buffers() as RenderSceneBuffersRD; var sd := data.get_render_scene_data() as RenderSceneDataRD; if b == null or sd == null: return
 	var sz := b.get_internal_size(); if sz.x < 16 or sz.y < 16: return
+	if wait > 0: wait -= 1; runs += 1; return
 	var small := (sz + Vector2i(3, 3)) / 4; var tiles := (sz + Vector2i(15, 15)) / 16; var use := RenderingDevice.TEXTURE_USAGE_SAMPLING_BIT | RenderingDevice.TEXTURE_USAGE_STORAGE_BIT; var fmt := RenderingDevice.DATA_FORMAT_R16G16B16A16_SFLOAT; var one := RenderingDevice.DATA_FORMAT_R16_SFLOAT; var ms := RenderingDevice.TEXTURE_SAMPLES_1
 	if b.has_texture(CTX, &"tmp") and b.get_texture_format(CTX, &"tmp").width != sz.x: b.clear_context(CTX)
 	if not b.has_texture(CTX, &"tmp"): b.create_texture(CTX, &"tmp", fmt, use, ms, sz, 1, 1, true, false); b.create_texture(CTX, &"out", fmt, use, ms, sz, 1, 1, true, false); b.create_texture(CTX, &"blur", one, use, ms, sz, 1, 1, true, false); b.create_texture(CTX, &"most", one, use, ms, tiles, 1, 1, true, false); b.create_texture(CTX, &"ha", fmt, use, ms, small, 1, 1, true, false); b.create_texture(CTX, &"hb", fmt, use, ms, small, 1, 1, true, false)
