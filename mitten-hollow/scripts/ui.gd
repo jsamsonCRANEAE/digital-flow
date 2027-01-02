@@ -56,12 +56,12 @@ static func sb(c: Color, r := 18, pad := 14, shadow := 8, edge := Color(0, 0, 0,
 static func disc(ci: CanvasItem, c: Vector2, n: int, u: float, col: Color) -> void:
 	for y in range(-n, n + 1): var h := floorf(sqrt((n + 0.4) * (n + 0.4) - y * y)); ci.draw_rect(Rect2(c.x - (h + 0.5) * u, c.y + (y - 0.5) * u, (2 * h + 1) * u, u), col)
 func label(t: String, sz: int, c := INK, w := 500) -> Label:
-	var l := Label.new(); l.text = t; l.add_theme_font_override("font", font(w)); l.add_theme_font_size_override("font_size", sz if w >= 900 else roundi(sz * 1.2)); l.add_theme_color_override("font_color", c); return l
+	var l := Label.new(); l.text = Stuff.re(t); l.add_theme_font_override("font", font(w)); l.add_theme_font_size_override("font_size", sz if w >= 900 else roundi(sz * 1.2)); l.add_theme_color_override("font_color", c); return l
 func panel(c := PAPER, r := 18, pad := 14) -> PanelContainer:
 	var p := PanelContainer.new(); p.add_theme_stylebox_override("panel", sb(c, r, pad)); p.mouse_filter = Control.MOUSE_FILTER_IGNORE; return p
 
 func button(t: String, cb: Callable, primary := false, sz := 22) -> Button:
-	var b := Button.new(); b.text = t; b.add_theme_font_override("font", font(600)); b.add_theme_font_size_override("font_size", roundi(sz * 1.2))
+	var b := Button.new(); b.text = Stuff.re(t); b.add_theme_font_override("font", font(600)); b.add_theme_font_size_override("font_size", roundi(sz * 1.2))
 	var base := ROSE if primary else PAPER; var ink := Color.WHITE if primary else INK
 	for s: Array in [["normal", base], ["hover", base.lightened(0.10) if primary else Color("ffe9c9")], ["pressed", base.darkened(0.08)], ["disabled", Color(base, 0.5)]]: b.add_theme_stylebox_override(s[0], sb(s[1], 22, 11, 5))
 	b.add_theme_stylebox_override("focus", Edge.frame())
@@ -148,6 +148,7 @@ func news(p: Player, to: Node) -> News:
 	if not mail.has(p): mail[p] = News.new(p)
 	return (mail[p] as News).at(to)
 func _tell(t: String, d: float, now: bool, big_: String) -> void:
+	t = Stuff.re(t); big_ = Stuff.re(big_)
 	if not (G.split and G.split.on): news(G.players[0], self).post(t, d, now, big_); return
 	if G.acting: news(G.player, G.split.panes[G.player.seat]).post(t, d, now, big_); return
 	if big_ == "": toast_l.text = t
@@ -166,7 +167,7 @@ func hitmark(p: Player) -> void:
 	if G.split.on: G.split.panes[p.seat].hitmark()
 	else: _hit = 1.0
 func big(t: String) -> void:
-	big_l.text = t; big_l.modulate.a = 1.0; big_l.pivot_offset = big_l.get_minimum_size() / 2; big_l.scale = Vector2.ONE * 1.5
+	big_l.text = Stuff.re(t); big_l.modulate.a = 1.0; big_l.pivot_offset = big_l.get_minimum_size() / 2; big_l.scale = Vector2.ONE * 1.5
 	var tw := create_tween(); tw.tween_property(big_l, "scale", Vector2.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); tw.tween_property(big_l, "modulate:a", 0.0, 0.35).set_delay(0.3)
 func banner(a: String, b: String, d := 6.0) -> void: _tell(b, d, false, a)
 var cone_p: PanelContainer; var _cone := 0.0; var _cones := -1
@@ -263,7 +264,7 @@ func draw_ammo(ammo: Control, who: Player, pop: float) -> void:
 		Edge.ball(ammo, c, u, i < n)
 		if i == n - 1 and who.special == "giant": disc(ammo, c + Vector2(0, -10), 7, u, Color("e2604f")); disc(ammo, c + Vector2(0, -10), 6, u, Color.WHITE)
 		elif i == n - 1 and who.special == "triple": for s: Vector2 in [Vector2(-8, 5), Vector2(8, 5), Vector2(0, -8)]: disc(ammo, c + s, 2, u, Color("ffd36b"))
-		elif i < n: disc(ammo, c, 4, u, Color("ff9a4d") if who.back and i == n - 1 else (Color("8fd6ff") if who.blizzard > 0.0 else Color("b9cbee"))); disc(ammo, c + Vector2(-u * 0.5, -u * 0.5), 3, u, Color("ffd9a0") if who.back and i == n - 1 else Color.WHITE)
+		elif i < n: disc(ammo, c, 4, u, Color("ff9a4d") if who.back and i == n - 1 else (Color("8fd6ff") if who.blizzard > 0.0 else Stuff.tone(who, false))); disc(ammo, c + Vector2(-u * 0.5, -u * 0.5), 3, u, Color("ffd9a0") if who.back and i == n - 1 else Stuff.tone(who, true))
 		if i == n and who.pack_t >= 0.0: disc(ammo, c, int(clampf(who.pack_t / 0.5, 0, 1) * 4.0), u, Color("ffd9a0"))
 
 ## Long lines break where the halves come out even.
@@ -330,13 +331,14 @@ func _process(dt: float) -> void:
 
 ## The list hangs top left. On a split screen it belongs to nobody's view: it is pinned to the empty quarter, or to the middle when somebody asks for it.
 func _pin_list(solo: bool) -> void:
-	list_p.visible = G.fight.state == "off" and G.visit.act != "up" and (solo or list_open or G.players.size() == 3) and not (G.players.size() == 1 and House.here(G.players[0]))
+	list_p.visible = G.fight.state == "off" and G.visit.act != "up" and (solo or list_open or G.players.size() == 3) and not (G.players.size() == 1 and (House.here(G.players[0]) or G.cook.up(G.players[0])))
 	if solo: list_p.position = Vector2(22, 20)
 	elif G.players.size() == 3: list_p.position = (G.split.spare.position + Vector2((G.split.spare.size.x - list_p.size.x) * 0.5, clampf((G.split.spare.size.y - list_p.size.y) * 0.4, 8.0, maxf(8.0, G.split.spare.size.y * 0.62 - list_p.size.y)))).round()
 	else: list_p.position = Vector2(roundf((hud.size.x - list_p.size.x) / 2), 16)
 
 var _ask: Array = []; var prompt_2: HBoxContainer; var prompt_k2: Label; var prompt_l2: Label
 func set_prompt(k: String, t: String, k2 := "", t2 := "") -> void:
+	t = Stuff.re(t); t2 = Stuff.re(t2)
 	if _own(): G.split.panes[G.player.seat].set_prompt(k, t, k2, t2)
 	else: fill_prompt(_ask, k, t, k2, t2)
 
@@ -422,17 +424,19 @@ func show_fight(back: Callable) -> void:
 
 ## One page of the diary, as a column of labels.
 func _page(v: Control, p: Dictionary) -> void:
+	Stuff.plain = true      # every page in the words of its own day
 	var h := HBoxContainer.new(); v.add_child(h); var a := label("Day %d" % p.n, 34, ROSE, 700); a.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(a)
 	var b := label(Days.sky_name(p.sky, p.get("season", "")) + ("   ·   a good day" if p.good else ""), 18, PINE if p.good else MUTE.darkened(0.1), 500); b.size_flags_vertical = Control.SIZE_SHRINK_CENTER; h.add_child(b)
 	for s: String in p.lines: var l := label(s, 20, INK, 500); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 520; v.add_child(l)
 	if not p.did.is_empty():
 		var g := GridContainer.new(); g.columns = 2 if p.did.size() > 5 else 1; g.add_theme_constant_override("h_separation", 26); g.add_theme_constant_override("v_separation", 1); v.add_child(g)
 		for s: String in p.did: g.add_child(tick_row(s, true, false))
+	Stuff.plain = false
 
 func show_bed(back: Callable, pick := -1) -> void:
 	var v := _open("bed", Control.PRESET_CENTER, Vector2.ZERO, 560); _page(v, G.days.page())
-	SeasonSays.page(v, func(i: int) -> void: show_bed(back, i), pick)
-	var b := button("Sleep until morning", SeasonSays.ask.bind(pick, false), true); v.add_child(b); v.add_child(button("Sleep, and stop for today", SeasonSays.ask.bind(pick, true))); v.add_child(button("Not yet", back)); _back = back; _focus(b)
+	var s := SeasonSays.page(v, func(i: int) -> void: show_bed(back, i), pick)
+	var b := button("Sleep until morning", SeasonSays.ask.bind(pick, false), true); v.add_child(b); v.add_child(button("Sleep, and stop for today", SeasonSays.ask.bind(pick, true))); v.add_child(button("Not yet", back)); _back = back; _focus(b if pick < 0 else s)
 
 func show_diary(back: Callable, i := -1, held := 0) -> void:
 	var all := G.days.book + [G.days.page()]; if i < 0: i = all.size() - 1
@@ -618,7 +622,8 @@ func show_friends(back: Callable) -> void:
 	for n: Npc in G.main.npcs:
 		var c := VBoxContainer.new(); c.add_theme_constant_override("separation", -2); v.add_child(c); c.add_child(label(n.kname, 20, (n.look.coat as Color).darkened(0.18), 700))
 		for q: Array in [[G.friends.note(n.kname), INK], ["" if G.friends.wants(n.kname) == "" else Friends.STORY[n.kname][G.friends.heard(n.kname) - 1].ask, SKY.darkened(0.1)]]:
-			if q[0] != "": var l := label(q[0], 18, q[1], 500); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 560; c.add_child(l)
+			Stuff.plain = q[1] == INK; if q[0] != "": var l := label(q[0], 18, q[1], 500); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 560; c.add_child(l)
+	Stuff.plain = false
 	if [G.cat.met, G.uni.met, G.dragon.met, not G.herd.found.is_empty(), not G.pets.all.is_empty()].count(true) > 2: v.add_child(button("The animals", show_animals.bind(show_friends.bind(back))))      # too many for the bottom of this page
 	else: _animals(v, show_friends.bind(back))
 	var b := button("Back", back, true); v.add_child(b); _back = back; _focus(b)

@@ -88,12 +88,12 @@ func _ready() -> void:
 	if how.get("end", false): east = 1e6
 	var w := G.world; var mine := position.is_equal_approx(AT); var seen := {}
 	for q: Array in parts():
-		if not mine and w.baked.has(q[0]): var m := MeshInstance3D.new(); m.mesh = w.cubes_of(q[0], G.soft_mat); m.transform = q[2]; m.layers = 3; add_child(m); continue
+		if not mine and w.baked.has(q[0]): var m := MeshInstance3D.new(); m.mesh = w.cubes_of(q[0], G.season.coat(q[0])); m.transform = q[2]; m.layers = 3; add_child(m); continue
 		if _kept.has(q[0]): var m := MeshInstance3D.new(); m.mesh = _kept[q[0]]; m.transform = q[2]; m.layers = 3; add_child(m); continue
 		if mine and w.baked.has(q[0]) or mine and OS.get_cmdline_user_args().has("--bake"): w.part(q[0], q[1].call(), Transform3D(Basis(), AT) * q[2], q[3], q[4]); continue
 		if seen.has(q[0]): var m := MeshInstance3D.new(); m.transform = q[2]; m.layers = 3; add_child(m); (seen[q[0]] as Array).append(m); continue
 		seen[q[0]] = []; _later(q, seen[q[0]], mine)
-	for s: float in [-8.7, 8.7]: var m := MeshInstance3D.new(); m.mesh = w.cubes_of("lamp", G.soft_mat); m.position = Vector3(s, HIGH, -5.7); m.layers = 3; add_child(m)
+	for s: float in [-8.7, 8.7]: var m := MeshInstance3D.new(); m.mesh = w.cubes_of("lamp", G.season.coat("lamp")); m.position = Vector3(s, HIGH, -5.7); m.layers = 3; add_child(m)
 	_bell()
 	_clock()
 func _bell() -> void:

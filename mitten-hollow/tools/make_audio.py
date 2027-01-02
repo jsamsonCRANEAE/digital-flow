@@ -433,7 +433,47 @@ def rails(): # steam, iron, and a stamp on a ticket
     d = 2.6; t = t_(d); k = t/d; x = N(325, d); hz = 1650*(1-.28*k)*(1+.004*np.sin(2*np.pi*11*t)); y = .16*np.sin(2*np.pi*np.cumsum(hz)/SR)*np.sin(np.pi*np.clip(k*1.5, 0, 1))**2 + bp(x, 500, 2600)*.3*(1-k) + bp(x, 1400, 7000)*.55*np.exp(-np.maximum(t-1.45, 0)*3.2)*np.clip((t-1.3)/.12, 0, 1)
     save('train_brake', norm(fade(y, .05, .3), .42))
     d = .28; t = t_(d); y = lp(N(326, d), 1300)*np.exp(-t*48)*1.3 + .8*np.sin(2*np.pi*135*t)*np.exp(-t*38); i = int(.11*SR); y[i:] += .5*(np.sin(2*np.pi*2350*t)*np.exp(-t*70))[:len(y)-i]; save('stamp', norm(fade(y, .001, .05), .5))
+def kitchen(): # knives and spoons, a pan, a pot, an oven door, and everybody chewing
+    N = lambda seed, d: np.random.default_rng(seed).normal(size=int(d*SR))
+    def ring_(d, parts): t = t_(d); return sum(a*np.sin(2*np.pi*q*t)*np.exp(-t*r) for q, a, r in parts)
+    d = .2; t = t_(d); save('chop', norm(fade(bp(N(340, d), 250, 1700)*np.exp(-t*75)*1.4 + ring_(d, [(196, 1, 34), (455, .5, 48), (1180, .18, 90)]) + hp(N(341, d), 4000)*np.exp(-t*260)*.5, .0005, .03), .55))
+    d = .26; t = t_(d); save('slice', norm(fade(bp(N(342, d), 1600, 7000)*np.exp(-((t-.09)/.055)**2) + .5*ring_(d, [(240, 1, 60)])*(t > .17), .004, .04), .32))
+    d = .22; t = t_(d); save('peel', norm(fade(bp(N(343, d), 2200, 8000)*np.exp(-((t-.08)/.05)**2)*(1 + .5*np.sin(2*np.pi*90*t)), .004, .04), .28))
+    def spit(d, rate, seed, lo=1800, hi=11000): # fat and water do not agree: a bed of hiss, and hundreds of tiny pops
+        r = np.random.default_rng(seed); t = t_(d); y = bp(r.normal(size=len(t)), lo, hi)*.28
+        for _ in range(int(rate*d)): i = r.integers(0, len(t)-900); L = int(r.integers(40, 420)); y[i:i+L] += r.normal(size=L)*np.exp(-np.linspace(0, 7, L))*min(r.pareto(2.2)*.55, 3.0)
+        return lp(hp(y, 700), 12000)
+    d = .62; t = t_(d); save('sizzle', norm(fade(np.tanh(spit(d, 190, 344)*1.3)*np.exp(-t*3.2), .006, .25), .42))
+    y = np.zeros(int(.36*SR)); t = t_(.36)
+    for o, q in [(.0, 340), (.10, 520)]: u = t_(.2); hz = q*(1 + 1.1*np.clip(u/.09, 0, 1)**1.5); g = np.sin(2*np.pi*np.cumsum(hz)/SR)*np.exp(-((u-.05)/.035)**2); i = int(o*SR); y[i:i+len(g)] += g[:len(y)-i]
+    save('drop_in', norm(fade(y + .5*bp(N(345, .36), 300, 1500)*np.exp(-t*40), .001, .05), .45))
+    d = .5; y = np.zeros(int(d*SR)); r = np.random.default_rng(346)
+    for _ in range(7): o = r.uniform(0, .36); q = r.uniform(170, 420); u = t_(.12); g = np.sin(2*np.pi*np.cumsum(q*(1+2.2*(u/.08)**1.4))/SR)*np.exp(-((u-.035)/.022)**2)*r.uniform(.4, 1); i = int(o*SR); y[i:i+len(g)] += g[:len(y)-i]
+    save('bubble', norm(fade(lp(y, 2400), .002, .05), .36))
+    d = .5; t = t_(d); save('stir', norm(fade(bp(N(347, d), 260, 1500)*np.exp(-((t-.2)/.12)**2) + .45*ring_(d, [(410, 1, 22), (890, .4, 30)])*np.exp(-((t-.03)/.05)**2), .006, .1), .32))
+    d = .34; t = t_(d); save('knead', norm(fade(lp(N(348, d), 520)*np.exp(-((t-.10)/.07)**2)*1.4 + np.sin(2*np.pi*np.cumsum(105 - 60*t)/SR)*np.exp(-t*17)*.7, .006, .06), .5))
+    r = np.random.default_rng(349); d = .32; t = t_(d); y = np.zeros(len(t))
+    for _ in range(46): i = r.integers(0, int(.2*SR)); L = int(r.integers(30, 120)); y[i:i+L] += r.normal(size=L)*np.exp(-np.linspace(0, 6, L))*r.uniform(.2, 1)
+    save('pinch', norm(fade(hp(y, 2600), .001, .05), .18))
+    d = .9; t = t_(d); r = np.random.default_rng(350); y = bp(r.normal(size=len(t)), 420, 2400)*.5*np.sin(np.pi*np.clip(t/d, 0, 1))**.5
+    for _ in range(38): o = r.uniform(.03, .74); q = r.uniform(420, 980)*(1+.5*o); u = t_(.07); g = np.sin(2*np.pi*np.cumsum(q*(1+3*u))/SR)*np.exp(-u*60)*r.uniform(.15, .5); i = int(o*SR); y[i:i+len(g)] += g[:len(y)-i]
+    save('pour', norm(fade(y, .02, .15), .36))
+    d = .5; t = t_(d); r = np.random.default_rng(351); y = np.zeros(len(t))
+    for _ in range(90): i = r.integers(0, int(.42*SR)); L = int(r.integers(60, 500)); y[i:i+L] += r.normal(size=L)*np.exp(-np.linspace(0, 6, L))*r.uniform(.1, 1)*(.3+.7*np.sin(np.pi*i/(.42*SR)))
+    save('wrap', norm(fade(bp(y, 1100, 7500), .002, .06), .28))
+    d = .34; t = t_(d); save('turn', norm(fade(ring_(d, [(1480, 1, 24), (2230, .5, 32), (3900, .2, 50)])*.6 + bp(N(352, d), 1500, 6000)*np.exp(-((t-.05)/.03)**2)*.8, .001, .06), .3))
+    d = .5; save('plate', norm(fade(ring_(d, [(1046, 1, 13), (2690, .55, 18), (4380, .2, 26)]) + lp(N(353, d), 800)*np.exp(-t_(d)*70)*.8, .0005, .1), .36))
+    r = np.random.default_rng(354); d = .5; t = t_(d); y = np.zeros(len(t))
+    for _ in range(26): i = r.integers(0, int(.34*SR)); L = int(r.integers(120, 700)); y[i:i+L] += r.normal(size=L)*np.exp(-np.linspace(0, 7, L))*r.uniform(.2, .9)
+    save('flakes', norm(fade(bp(y, 500, 4200), .002, .06), .3))
+    d = .62; t = t_(d); hz = 300 + 190*np.sin(np.pi*np.clip(t/.34, 0, 1)); y = .18*np.sin(2*np.pi*np.cumsum(hz)/SR)*(t < .36)*np.sin(np.pi*np.clip(t/.36, 0, 1)); i = int(.36*SR); g = ring_(d, [(146, 1, 13), (388, .6, 20), (910, .3, 30), (2100, .12, 46)]) + lp(N(355, d), 700)*np.exp(-t*50); y[i:] += g[:len(y)-i]; save('oven', norm(fade(y, .004, .08), .46))
+    d = .6; save('iron', norm(fade(ring_(d, [(262, 1, 9), (697, .7, 12), (1390, .45, 16), (2480, .22, 24)]) + bp(N(356, d), 600, 3000)*np.exp(-t_(d)*90), .0005, .12), .42))
+    d = 4.2; t = t_(d); y = sum(a*np.sin(2*np.pi*q*t*(1+.0008*np.sin(2*np.pi*4.3*t)) + q)*np.exp(-t*r)*np.minimum(1, t/b) for q, a, r, b in [(139, 1, .8, .02), (221, .8, 1.0, .05), (332, .55, 1.2, .12), (489, .38, 1.5, .2), (731, .22, 1.9, .25), (1113, .10, 2.6, .3)]); save('gong', norm(fade(y + lp(N(357, d), 500)*np.exp(-t*60)*1.2, .001, 1.0), .6))      # dinner!
+    y = np.zeros(int(.62*SR)); r = np.random.default_rng(358)
+    for o, v in [(0, 1), (.2, .75), (.39, .6)]: u = t_(.15); g = (bp(r.normal(size=len(u)), 500, 3600)*np.exp(-((u-.03)/.022)**2) + lp(r.normal(size=len(u)), 420)*np.exp(-((u-.05)/.035)**2)*1.1)*v; i = int(o*SR); y[i:i+len(g)] += g[:len(y)-i]
+    save('munch', norm(fade(y, .003, .05), .36))
+    t = t_(.3); y = np.concatenate([fade(bp(N(359, .3), 800, 3400)*np.exp(-((t-.13)/.08)**2)*(1+.5*np.sin(2*np.pi*29*t))), voice([(64,69,.20,'u',.0),(69,67,.34,'a',.02)], 30, .6)*.9]); save('taste', norm(y, .32))      # slurp, and: mmh!
 w = sys.argv[1] if len(sys.argv) > 1 else 'all'
-jobs = {'day': music_day, 'night': music_night, 'fight': music_fight, 'sfx': sfx, 'seaside': seaside, 'rails': rails, 'lane': tune_lane, 'waltz': tune_waltz, 'lullaby': tune_lullaby, 'sleigh': tune_sleigh, 'dragon': dragon, 'home': home, 'little': little, 'lift': lift, 'naughty': naughty, 'cameras': cameras, 'more': more, 'cues': cues}
+jobs = {'day': music_day, 'night': music_night, 'fight': music_fight, 'sfx': sfx, 'seaside': seaside, 'rails': rails, 'kitchen': kitchen, 'lane': tune_lane, 'waltz': tune_waltz, 'lullaby': tune_lullaby, 'sleigh': tune_sleigh, 'dragon': dragon, 'home': home, 'little': little, 'lift': lift, 'naughty': naughty, 'cameras': cameras, 'more': more, 'cues': cues}
 for k, fn in jobs.items():
     if w in ('all', k): fn()

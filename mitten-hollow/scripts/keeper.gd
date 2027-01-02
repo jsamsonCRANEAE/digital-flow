@@ -6,6 +6,7 @@ extends Node3D
 const KIND := {
 	"bakery": ["7a5236", "d0a273", "round", 0.10, "2c2230", "bear"], "hats": ["cdb79c", "f3e8d8", "tall", 0.05, "d98a8a", "hare"], "coats": ["5d4b48", "f4eee2", "side", 0.10, "2c2230", "sheep"], "sweets": ["d9783c", "fbeed6", "point", 0.15, "2c2230", "fox"],
 	"balls": ["2f3a58", "f6f3ee", "", 0.10, "f0a040", "penguin"], "pets": ["8a8690", "f3efe8", "round", 0.13, "2c2230", "badger"], "sleds": ["84573a", "c99a6e", "round", 0.08, "2c2230", "beaver"], "music": ["a39aa3", "efe3e0", "big", 0.10, "e79aa4", "mouse"],
+	"grocer": ["e2aa62", "fdf3e0", "round", 0.05, "d98a8a", "hamster"],
 	"film": ["46557a", "f4f2ee", "", 0.17, "8a8792", "magpie"],
 	"toys": ["8d8c96", "eeeae4", "point", 0.11, "2c2230", "raccoon"], "home": ["8f6a4a", "e9d3b0", "tuft", 0.04, "f0b040", "owl"], "flowers": ["d8b48c", "f3e2c8", "round", 0.12, "2c2230", "hedgehog"], "books": ["4c4552", "8a7f8c", "", 0.14, "f0a0a8", "mole"]}
 var id := ""; var kname := ""; var look := {}; var head: Node3D; var body: Node3D; var arm: Node3D; var eyes: MeshInstance3D; var yaw := 0.0; var wave := 0.0; var joy := 0.0
@@ -33,6 +34,9 @@ func setup(s: Array) -> void:
 		"badger":
 			h.ball(Vector3(0, 0.03, -0.045), Vector3(0.22, 0.215, 0.205), pale, 16); for q: float in [-1.0, 1.0]: h.box(Transform3D(Basis(Vector3.RIGHT, -0.15), Vector3(q * 0.105, 0.06, -0.20)), Vector3(0.042, 0.17, 0.05), 0.02, dk)
 		"raccoon": h.ball(Vector3(0, -0.05, -0.05), Vector3(0.21, 0.13, 0.20), pale, 14); for q: float in [-1.0, 1.0]: h.ball(Vector3(q * 0.10, 0.03, -0.165), Vector3(0.095, 0.06, 0.06), dk.lightened(0.1), 9)
+		"hamster": # a little of everything, kept for later
+			for q: float in [-1.0, 1.0]: h.ball(Vector3(q * 0.165, -0.075, -0.085), Vector3(0.125, 0.115, 0.125), pale, 12)
+			h.ball(Vector3(0, 0.15, -0.10), Vector3(0.05, 0.09, 0.14), Color("b5763a"), 10)
 		"fox": for q: float in [-1.0, 1.0]: h.ball(Vector3(q * 0.12, -0.07, -0.10), Vector3(0.12, 0.10, 0.12), pale, 10)
 		"magpie": h.ball(Vector3(0, -0.20, -0.06), Vector3(0.20, 0.10, 0.18), pale, 12); for q: float in [-1.0, 1.0]: h.of(MK.GLASS).ball(Vector3(q * 0.10, 0.045, -0.20), Vector3(0.030, 0.030, 0.02), Color("7f9fe0"), 9, 0.05).of(MK.FUR)
 		"owl", "penguin": for q: float in [-1.0, 1.0]: h.ball(Vector3(q * 0.10, 0.01, -0.14), Vector3(0.115, 0.125, 0.10), pale, 12)
