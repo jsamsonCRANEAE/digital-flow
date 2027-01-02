@@ -217,7 +217,7 @@ func met(a: Angler) -> void:
 	view.card(a); G.main.save_game()
 ## Gone with the crumb. How large it was is only a guess, and an honest one: from how hard it pulled, give or take.
 func got_away(a: Angler, f: LineSim.Fighter, how: String) -> void:
-	if a.fight < 0.5 or f.kg < 0.05: return
+	if f.kg < 0.05: return
 	gone.append({"cm": snappedf(f.cm * randf_range(0.85, 1.25), 1.0), "by": a.p.kname, "day": G.days.n, "how": how, "secs": roundi(a.fight)}); gone.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return x.cm > y.cm); gone.resize(mini(gone.size(), 5)); G.main.save_game()
 ## "" if it may come home for dinner. Otherwise why not.
 func may_keep(k: String, cm: float) -> String:
