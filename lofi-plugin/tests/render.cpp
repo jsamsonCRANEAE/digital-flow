@@ -53,7 +53,7 @@ int main(int argc, char** argv) {
     p.rock.space = get("space", p.rock.space); p.rock.mix = get("mix", p.rock.mix);
     p.rock.touch = get("touch", .5f); p.rock.twice = get("double", .5f); p.rock.whammy = get("whammy", 0); p.rock.echo = get("echo", 0); p.rock.echoSec = get("echoSec", .375f); p.rock.echoRepeats = get("repeats", .35f);
     p.rock.burst = get("burst", 0); p.rock.ghost = get("ghost", 0); p.rock.glue = get("glue", 0); p.rock.swell = get("swell", 0); p.rock.drift = get("drift", 0);
-    p.four.on = get("four", 0) > 0; p.four.trim = get("trim4", .5f); p.four.low = get("low4", 0); p.four.high = get("high4", 0); p.four.fader = get("fader4", .7f); p.four.tape = get("tape4", 0); p.four.speed = int(get("speed4", 0)); p.four.dbx = get("dbx4", 1) > 0; p.four.jack = get("jack4", 0) > 0;
+    p.four.on = get("four", 0) > 0; p.four.trim = get("trim4", .5f); p.four.low = get("low4", 0); p.four.high = get("high4", 0); p.four.fader = get("fader4", .7f); p.four.master = get("master4", .7f); p.four.tape = get("tape4", 0); p.four.speed = int(get("speed4", 0)); p.four.dbx = get("dbx4", 1) > 0; p.four.jack = get("jack4", 0) > 0; p.four.usual = p.rock.on ? 2.4f : 1.f;
     { const char* k[] = {"halo", "glitter", "whisper", "tapestop", "stutter", "droplets", "climb", "glass", "talk"}; for (int i = 0; i < lofi::Candy::kCount; ++i) p.candy.amount[i] = get(k[i], 0); p.candy.beat = 60.f / get("bpm", 120); p.candy.drop = p.rock.on ? p.rock.drop : 0.f; }
     p.analog = {get("tube", 0), get("tape2", 0), get("iron", 0), get("life", .35f)};
     p.rock.grains = {get("grains", 0), get("grainMs", 92), get("grainRate", 8.6f), get("grainPitch", 0), get("grainScatter", .35f), get("grainReverse", 0), get("grainFreeze", 0) > 0};

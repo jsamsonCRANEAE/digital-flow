@@ -22,7 +22,7 @@ struct Roll { float v[kParamCount] = {}; std::string name; Print print{}; float 
 // What a roll may change. Not Drop, Tape Pitch or Whammy (they would change the key), nor bypass, the guitar match or the tuner.
 constexpr bool touches(uint32_t i) {
     return (i < kPresetParams && i != pDrop && i != pTape) || i == pVoice || (i >= kPlay && i < kPlay + kPlayCount && i != pWhammy)
-        || (i >= kPedal && i < kPedal + kPedalCount) || (i >= kGrain && i < kGrain + kGrainCount) || (i >= kAnalog && i < kAnalog + kAnalogCount) || (i >= kFour && i < kFour + kFourCount) || (i >= kCandy && i < kCandy + kCandyCount);
+        || (i >= kPedal && i < kPedal + kPedalCount) || (i >= kGrain && i < kGrain + kGrainCount) || (i >= kAnalog && i < kAnalog + kAnalogCount) || (i >= kFour && i < kFour + kFourCount) || (i >= kCandy && i < kCandy + kCandyCount) || i == pFourMaster;
 }
 
 inline float distance(const Print& a, const Print& b) { float d = 0; for (int i = 0; i < kPrint; ++i) d += (a[size_t(i)] - b[size_t(i)]) * (a[size_t(i)] - b[size_t(i)]); return std::sqrt(d / float(kPrint)); }
@@ -188,7 +188,7 @@ public:
 
         // Now and then the whole thing goes through the four-track.
         if (chance(.3f)) {
-            v[pFour] = 1; v[pFourTrim] = body == 2 ? in(10, 30) : in(15, 60); v[pFourLow] = std::round(in(-3, 5)); v[pFourHigh] = std::round(in(-2, 7)); v[pFourFader] = in(55, 85);
+            v[pFour] = 1; v[pFourTrim] = body == 2 ? in(10, 30) : in(15, 60); v[pFourLow] = std::round(in(-3, 5)); v[pFourHigh] = std::round(in(-2, 7)); v[pFourFader] = in(55, 85); v[pFourMaster] = in(55, 90);
             v[pFourTape] = in(15, 80); v[pFourSpeed] = float(pick({4, 3, 1})); v[pFourDbx] = chance(.7f) ? 1.f : 0.f; v[pFourJack] = 0;
             if (chance(.35f)) noun = word({"Portable", "Demo", "Bounce", "Track Four"});
         }
@@ -216,7 +216,7 @@ public:
             const float lo = kParams[i].min, hi = kParams[i].max;
             if (i == pGrainPitch) continue;
             const bool amount = i == pGhost || i == pBurst || i == pGlue || i == pGrains || i == pBowed || i == pEcho || i == pTube || i == pTapeHeat || i == pIron || (i >= kCandy && i < kCandy + kCandyCount);
-            if (i >= kFour && i < kFour + kFourCount && from[pFour] < 0.5f) continue;
+            if (((i >= kFour && i < kFour + kFourCount) || i == pFourMaster) && from[pFour] < 0.5f) continue;
             if ((amount && from[i] < 1.f) || uni() < 0.3f) continue;
             if (kParams[i].kind == Kind::Hertz) r.v[i] = lofi::clampf(from[i] * std::exp(0.35f * far * n(g)), lo, hi);
             else r.v[i] = std::round(lofi::clampf(from[i] + (hi - lo) * 0.14f * far * n(g), amount ? 5.f : lo, hi));
@@ -247,7 +247,7 @@ constexpr float kDig = 9.9f;                             // how much louder a ha
 constexpr float kFresh = 0.5f;                           // this far from everything known is new enough; farther only means extreme
 
 // What the factory presets are like, so that a roll isn't one of them. Printed by `tests/dice.cpp 0 0 presets`.
-constexpr int kFactoryCount = 38;
+constexpr int kFactoryCount = 41;
 static_assert(kFactoryCount == int(kPresetCount), "print the factory presets again");
 inline const std::array<Print, size_t(kFactoryCount)>& factory() {
     static const std::array<Print, size_t(kFactoryCount)> t{{
@@ -282,13 +282,16 @@ inline const std::array<Print, size_t(kFactoryCount)>& factory() {
     {{1.59f, 2.19f, 2.08f, 1.22f, -0.38f, -1.68f, -5.01f, -1.46f, 0.13f, 1.06f, -1.28f, 2.37f, -2.92f}},
     {{1.45f, 1.99f, 1.85f, 1.10f, -0.38f, -1.40f, -4.61f, -1.46f, -0.01f, 0.98f, -1.24f, 2.09f, -2.52f}},
     {{2.08f, 2.15f, 1.67f, 1.02f, -0.15f, -1.56f, -5.22f, -1.97f, 0.46f, 1.03f, -1.73f, 2.49f, -2.51f}},
-    {{1.70f, 2.20f, 1.96f, 1.11f, -0.43f, -1.69f, -4.86f, -1.05f, -0.04f, 1.04f, -1.23f, 2.57f, -2.84f}},
-    {{-1.91f, 2.53f, 2.15f, 1.26f, 0.48f, -1.37f, -3.13f, -4.50f, -0.02f, 0.82f, -4.44f, 2.15f, -2.74f}},
-    {{2.00f, 2.43f, 1.87f, 0.65f, -0.80f, -1.93f, -4.21f, -1.93f, 0.24f, 1.06f, -1.84f, 1.74f, -2.96f}},
+    {{1.71f, 2.21f, 1.98f, 1.12f, -0.42f, -1.70f, -4.89f, -1.04f, -0.07f, 1.04f, -1.21f, 2.59f, -2.86f}},
+    {{-1.91f, 2.54f, 2.16f, 1.27f, 0.49f, -1.37f, -3.18f, -4.50f, 0.04f, 0.81f, -4.44f, 2.01f, -2.75f}},
+    {{1.99f, 2.42f, 1.87f, 0.65f, -0.80f, -1.99f, -4.14f, -1.90f, 0.20f, 1.05f, -1.42f, 1.82f, -3.00f}},
     {{0.94f, 1.53f, 1.45f, 0.61f, 0.03f, -1.50f, -3.06f, -1.27f, 0.00f, 1.04f, -1.05f, 2.65f, -2.29f}},
     {{2.85f, 2.79f, 2.03f, 1.09f, 0.46f, -1.88f, -7.35f, -1.15f, 0.64f, 1.18f, -1.27f, 2.31f, -3.04f}},
-    {{1.27f, 1.77f, 1.34f, 0.80f, -0.32f, -1.57f, -3.28f, -1.10f, -0.28f, 1.64f, -1.35f, 2.41f, -2.27f}},
-    {{0.57f, 1.33f, 1.45f, 0.36f, -0.87f, -1.32f, -1.53f, -1.16f, 0.27f, 0.77f, -1.00f, 2.49f, -2.15f}}}};
+    {{1.26f, 1.77f, 1.35f, 0.81f, -0.32f, -1.59f, -3.29f, -1.09f, -0.30f, 1.66f, -1.32f, 2.45f, -2.28f}},
+    {{0.57f, 1.33f, 1.45f, 0.36f, -0.87f, -1.32f, -1.53f, -1.16f, 0.27f, 0.77f, -1.00f, 2.49f, -2.15f}},
+    {{-1.99f, 2.65f, 2.22f, 1.28f, 0.50f, -1.41f, -3.25f, -4.50f, 0.20f, 0.70f, -4.44f, 2.17f, -2.82f}},
+    {{-1.53f, 2.42f, 2.12f, 1.22f, 0.40f, -1.36f, -3.27f, -4.50f, 0.12f, 0.81f, -4.44f, 0.90f, -2.70f}},
+    {{-0.01f, 1.99f, 1.38f, 0.71f, -0.06f, -1.31f, -2.70f, -4.50f, 0.00f, 0.69f, -4.44f, 0.08f, -2.09f}}}};
     return t;
 }
 

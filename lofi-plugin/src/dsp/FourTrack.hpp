@@ -3,8 +3,8 @@
 //   Jack   50 kOhm and 1500 pF across the pickup [S]. An ordinary instrument input is 1 MOhm, so here the pickup's own peak
 //          falls from about 3.5 kHz to 1.4 kHz and everything above it goes. Most of the dark, rubbery sound is this.
 //   Trim   not a volume control but the first op-amp's feedback: 1 to 101 times [S].
-//   Clip   three op-amps between 0 and 10 V, resting at 5 [S]. There is nothing soft about them.
-//   EQ     the real network, all four capacitors of it, between the first clip and the second [S].
+//   Clip   four op-amps between 0 and 10 V, resting at 5 [S]: the input's, the EQ's, the fader's and the master's. Nothing soft about them.
+//   EQ     the real network, all four capacitors of it [S]. Pushed against its supply it lets go of them, and stops being an EQ.
 //   Tape   treble boost into a track that saturates, the losses of each speed, and dbx II around it: 2:1 in, 1:2 out,
 //          with the emphasis, weighting and timing set by the parts on the board [S]. Where the tape can't follow, it breathes.
 #pragma once
@@ -19,46 +19,51 @@ struct FourTrackSettings {
     float trim = 0.5f;               // 0..1, 0 to 40 dB
     float low = 0.f, high = 0.f;     // -1..1, the two EQ knobs
     float fader = 0.7f;              // 0..1
+    float master = 0.7f;             // 0..1
     float tape = 0.f;                // 0 off, then how hard the tape is hit
     int speed = 0;                   // 0 high 9.5 cm/s, 1 normal 4.8, 2 slow 2.4
     bool dbx = true, jack = true;
+    float usual = 1.f;               // how loud the sound that comes in usually is, against a guitar straight in
 };
 
 class FourTrack {
 public:
     static constexpr float kVolts = 1.6f;                                    // a guitar peaking at -10 dBFS is half a volt [E]
 
-    // How far each op-amp swings before its supply stops it, volts up and down from its resting point.
-    struct Parts { float up1 = 3.5f, down1 = 3.3f, up2 = 4.0f, down2 = 3.9f, up3 = 4.0f, down3 = 3.9f; } parts;      // [E]
+    // How far the op-amps swing before their supply stops them, volts up and down from rest. The uPC4570 at the input, and the NJM4565 in
+    // the three stages after it. Fitted to captures of two real machines; see "Against the real thing" in the README.
+    struct Parts { float up1 = 3.5f, down1 = 2.57f, upN = 3.70f, downN = 3.66f; } parts;
 
     void prepare(double s) {
         sr = s;
-        for (Side& q : side) { q.over.prepare(); q.iron.prepare(); q.line.prepare(int(sr * 0.004)); for (OnePole* f : {&q.c4, &q.c11}) f->cutoff(sr * 8, 3.0); q.out.cutoff(sr, 3.0); }
-        for (Smooth* m : {&sOn, &sTrim, &sLow, &sHigh, &sFader, &sTape, &sTapeOn, &sDbx, &sJack}) m->prepare(sr, 20);
+        for (Side& q : side) { q.over.prepare(); q.iron.prepare(); q.line.prepare(int(sr * 0.004)); q.c4.cutoff(sr * 8, 3.5); q.c11.cutoff(sr * 8, 2.2); q.c13.cutoff(sr * 8, 4.9); q.out.cutoff(sr, 1.9);      // 10 uF into what follows it [S]
+            q.edge.highpass(sr, 4.93, 0.62); q.edge2.highpass(sr, 5.85, 0.30); q.air.cutoff(sr, std::min(15250.0, sr * 0.45)); }      // the far ends, as captured
+        for (Smooth* m : {&sOn, &sTrim, &sLow, &sHigh, &sFader, &sMaster, &sTape, &sTapeOn, &sDbx, &sJack}) m->prepare(sr, 20);
         const auto k = [&](double t) { return 1.f - std::exp(-1.f / float(sr * t)); };
-        slow = k(1.2); fade = std::exp(-1.f / float(sr * 4.0)); rms = k(0.031);      // 22 uF and the 18.4 uA the manual has you set [S]
+        fade = std::exp(-1.f / float(sr * 4.0)); rms = k(0.031);      // 22 uF and the 18.4 uA the manual has you set [S]
         flutter.set(sr / 32, 3.0);
         loadJack(); loadDbx(); speedNow = -1; loadSpeed(); eqLow = -9; loadEq(0.5, 0.5);
         reset();
     }
     void reset() {
-        for (Side& q : side) { q.over.reset(); q.iron.reset(); q.line.reset(); for (Biquad* b : {&q.jack, &q.emph, &q.deemph, &q.wEnc, &q.wDec, &q.wEnc2, &q.wDec2, &q.boost, &q.cut, &q.bump, &q.loss, &q.loss2}) b->reset(); for (OnePole* f : {&q.c4, &q.c11, &q.out}) f->reset(); std::fill(q.z, q.z + 4, 0.0); std::fill(q.hold, q.hold + 4, 0.f); q.enc = q.dec = 1e-3f; }
-        before = after = 1e-9f; top = 0; rng = Noise(); fu = fv = 0; move = to = 0; tick = 0;
+        for (Side& q : side) { q.over.reset(); q.iron.reset(); q.line.reset(); for (Biquad* b : {&q.edge, &q.edge2, &q.jack, &q.emph, &q.deemph, &q.wEnc, &q.wDec, &q.wEnc2, &q.wDec2, &q.boost, &q.cut, &q.bump, &q.loss, &q.loss2}) b->reset(); for (OnePole* f : {&q.c4, &q.c11, &q.c13, &q.out, &q.air}) f->reset(); q.tone.reset(); std::fill(q.hold, q.hold + 4, 0.f); q.enc = q.dec = 1e-3f; }
+        makeup = 0; std::fill(owedFor, owedFor + 4, -1.f); top = 0; rng = Noise(); fu = fv = 0; move = to = 0; tick = 0;
     }
     void set(const FourTrackSettings& p) {
-        sOn.set(p.on ? 1.f : 0.f); sTrim.set(p.trim); sLow.set(p.low); sHigh.set(p.high); sFader.set(p.fader);
-        sTape.set(p.tape); sTapeOn.set(p.tape > 0.005f ? 1.f : 0.f); sDbx.set(p.dbx ? 1.f : 0.f); sJack.set(p.jack ? 1.f : 0.f); speed = p.speed;
+        sOn.set(p.on ? 1.f : 0.f); sTrim.set(p.trim); sLow.set(p.low); sHigh.set(p.high); sFader.set(p.fader); sMaster.set(p.master);
+        sTape.set(p.tape); sTapeOn.set(p.tape > 0.005f ? 1.f : 0.f); sDbx.set(p.dbx ? 1.f : 0.f); sJack.set(p.jack ? 1.f : 0.f); speed = p.speed; if (usual != p.usual) { usual = p.usual; owedFor[0] = -1.f; }
     }
-    void snap() { for (Smooth* m : {&sOn, &sTrim, &sLow, &sHigh, &sFader, &sTape, &sTapeOn, &sDbx, &sJack}) m->snap(); }
+    void snap() { for (Smooth* m : {&sOn, &sTrim, &sLow, &sHigh, &sFader, &sMaster, &sTape, &sTapeOn, &sDbx, &sJack}) m->snap(); }
 
     void process(float& l, float& r) {
-        const float on = sOn.next(), trim = sTrim.next(), low = sLow.next(), high = sHigh.next(), fader = sFader.next(), tape = sTape.next(), rolling = sTapeOn.next(), nr = sDbx.next(), jack = sJack.next();
+        const float on = sOn.next(), trim = sTrim.next(), low = sLow.next(), high = sHigh.next(), fader = sFader.next(), master = sMaster.next(), tape = sTape.next(), rolling = sTapeOn.next(), nr = sDbx.next(), jack = sJack.next();
         if (on == 0.f) { if (awake) { reset(); awake = false; } return; }
         awake = true;
         if (--tick <= 0) {
             tick = 32;
             if (std::fabs(low - eqLow) + std::fabs(high - eqHigh) > 1e-4f) loadEq(0.5 + 0.5 * double(low), 0.5 + 0.5 * double(high));
-            gain = dbToGain(40.f * trim); push = 2.3404f * dbToGain(40.f * (fader - 1.f));              // 110k over 47k [S]; the slide, 40 dB of it
+            gain = dbToGain(40.f * trim); push = 2.3404f * dbToGain(40.f * (fader - 1.f)); last = 2.106f * dbToGain(40.f * (master - 1.f));      // 110k over 47k; 120k over 75k, panned to the middle, then 120k over 47k [S]. Both slides span 40 dB
+            if (gain != owedFor[0] || push != owedFor[1] || last != owedFor[2] || low != owedFor[3]) { owedFor[0] = gain; owedFor[1] = push; owedFor[2] = last; owedFor[3] = low; owed = giveBack(); if (makeup == 0.f) makeup = owed; }
             if (speed != speedNow) loadSpeed();
             to = flutter.next(fu, fv, rng.bi());
         }
@@ -68,23 +73,16 @@ public:
             Side& q = side[c];
             float v = x[c] * kVolts;
             v += jack * (q.jack.process(v) - v);
-            v = q.over.process(v, [&](float s) {
-                s = q.c4.hp(rail(s * gain, parts.up1, parts.down1));                                                    // uPC4570 [S], how close to its supply it gets [E]
-                s = rail(eq(q, s), parts.up2, parts.down2);                                                              // NJM4565
-                return q.c11.hp(rail(s * push, parts.up3, parts.down3));
-            });
-            y[c] = q.out.hp(v);
+            y[c] = q.air.lp(q.edge2.process(strip(q, q.edge.process(v))));
         }
-        // As loud as what went in: the machine's controls change the tone, and the plugin's own Output sets the volume.
-        const float m0 = 0.5f * (x[0] + x[1]), m1 = 0.5f * (y[0] + y[1]);
-        before += slow * (m0 * m0 - before); after += slow * (m1 * m1 - after);
-        const float g = std::sqrt((before + 1e-10f) / (after + 1e-10f));
-        y[0] *= g; y[1] *= g;
+        // The controls change the tone, and the plugin's own Output sets the volume. How much to give back follows from where the knobs
+        // stand and never from the playing: evening that out would undo the squash, which is half of what the machine does.
+        makeup += 0.002f * (owed - makeup);
+        y[0] *= makeup; y[1] *= makeup;
         if (rolling > 0.f) record(y, tape, rolling, nr);
         l += on * (y[0] - l); r += on * (y[1] - r);
     }
 
-    float testEq(float x) { return eq(side[0], x); }                  // for tests: the EQ stage alone, at eight times the rate
     // How loud a frequency comes out, in dB against 1 kHz with everything flat: the jack (or not) and the two EQ knobs. low, high: -1..1
     static float response(double hz, double low, double high, bool jack) {
         typedef std::complex<double> C;
@@ -96,19 +94,68 @@ public:
         return float(20 * std::log10(v + 1e-9));
     }
 
+    // The EQ stage, node by node: U102B, its two controls and four capacitors [S]. As long as the op-amp is in charge its inverting
+    // input sits still and this is the EQ. Against the supply it isn't: the output stops, the input floats, and the capacitors go on
+    // charging from there. So a hard-driven boost doesn't boost, and comes back late. Trapezoidal rule at the oversampled rate.
+    struct Tone {
+        double g6 = 0, g7 = 0, g9 = 0, r5 = 0, r6 = 0, r7 = 0, Rh = 1, Ga = 0, Gb = 0, Gs = 1, share = 0.5;      // share: how much of the input the High wiper sees
+        double e5 = 0, j6 = 0, j7 = 0, j9 = 0;                                                                  // what the capacitors remember
+        static constexpr double P = 100e3, C5 = 1.8e-9, C6 = 15e-9, C7 = 15e-9, C9 = 47e-12, R6 = 22e3, R7 = 18e3, R8 = 5.6e3, R9 = 10e3, R12 = 470e3;
+        void reset() { e5 = j6 = j7 = j9 = 0; }
+        void set(double rate, double lo, double hi) {
+            lo = std::min(0.9995, std::max(0.0005, lo)); hi = std::min(0.9995, std::max(0.0005, hi));
+            const double Rc = (1 - hi) * P, Rd = hi * P, Ra = (1 - lo) * P, Rb = lo * P, k = 2 * rate;
+            r5 = 1 / (k * C5); g6 = k * C6; g7 = k * C7; g9 = k * C9; r6 = 1 / (1 / Ra + g6); r7 = 1 / (1 / Rb + g7);
+            share = Rd / P; Rh = Rc * Rd / P + R9 + r5; Ga = 1 / (R6 + r6); Gb = 1 / (R7 + r7); Gs = 1 / (Ga + Gb + 1 / R8);
+        }
+        float process(double in, double up, double down) {
+            // Current into the inverting input, as a * out + b * (that input) + c = 0
+            const double ia = (in - r6 * j6) * Ga, ib = -r7 * j7 * Gb;                                            // less what the middle node takes
+            const double a = (1 - share) / Rh + Gb * Gs / R8 + 1 / R12 + g9, c = (share * in - e5) / Rh + (ia + ib) * Gs / R8 - j9;
+            double out = -c / a, n = 0;
+            if (out > up || out < -down) { out = out > 0 ? up : -down; const double b = -1 / Rh + Gs / (R8 * R8) - 1 / R8 - 1 / R12 - g9; n = -(a * out + c) / b; }
+            const double i5 = (share * in + (1 - share) * out - n - e5) / Rh, mid = (ia + ib + out * Gb + n / R8) * Gs;
+            const double i6 = (in - mid - r6 * j6) * Ga, i7 = (out - mid - r7 * j7) * Gb, v6 = r6 * (i6 + j6), v7 = r7 * (i7 + j7), v9 = out - n;
+            e5 += 2 * r5 * i5;                                                                                    // voltage plus one step's worth of current
+            j6 = 2 * g6 * v6 - j6; j7 = 2 * g7 * v7 - j7; j9 = 2 * g9 * v9 - j9;
+            return float(out);
+        }
+    };
+
 private:
     struct Side {
         Oversampler8 over; Oversampler4 iron; Delay line;
-        Biquad jack, emph, deemph, wEnc, wDec, wEnc2, wDec2, boost, cut, bump, loss, loss2; OnePole c4, c11, out;
-        double z[4] = {}; float hold[4] = {}, enc = 1e-3f, dec = 1e-3f;
+        Biquad edge, edge2, jack, emph, deemph, wEnc, wDec, wEnc2, wDec2, boost, cut, bump, loss, loss2; OnePole c4, c11, c13, out, air; Tone tone;
+        float hold[4] = {}, enc = 1e-3f, dec = 1e-3f;
     } side[2];
-    double sr = 48000, B[5] = {1}, A[5] = {1};
-    Smooth sOn, sTrim, sLow, sHigh, sFader, sTape, sTapeOn, sDbx, sJack;
+    double sr = 48000;
+    Smooth sOn, sTrim, sLow, sHigh, sFader, sMaster, sTape, sTapeOn, sDbx, sJack;
     Drifter flutter; Noise rng;
-    float gain = 1, push = 1, slow = 0, fade = 0, rms = 0, before = 1e-9f, after = 1e-9f, top = 0, eqLow = -9, eqHigh = -9, fu = 0, fv = 0, move = 0, to = 0, sway = 0;
+    float gain = 1, push = 1, last = 1, fade = 0, rms = 0, makeup = 0, owed = 0, usual = 1, owedFor[4] = {}, top = 0, eqLow = -9, eqHigh = -9, fu = 0, fv = 0, move = 0, to = 0, sway = 0;
     int speed = 0, speedNow = -1, tick = 0;
     bool awake = false;
 
+    // What an ordinary guitar loses or gains on the way through: notes of five strengths through the four limits.
+    float giveBack() const {
+        const float eq = dbToGain(0.5f * (response(150, double(eqLow), double(eqHigh), false) + response(330, double(eqLow), double(eqHigh), false)) - 1.7f);
+        float in = 0, out = 0;
+        for (float a : {0.025f, 0.045f, 0.08f, 0.13f, 0.20f})
+            for (int i = 0; i < 12; ++i) {
+                const float x = a * usual * sinTurn((i + 0.5) / 12.0); float y = rail(x * gain, parts.up1, parts.down1);
+                y = rail(-y * eq, parts.upN, parts.downN); y = rail(-y * push, parts.upN, parts.downN); y = rail(y * last, parts.upN, parts.downN);
+                in += x * x; out += y * y;
+            }
+        return std::sqrt(in / (out + 1e-12f)) / kVolts;
+    }
+    // The channel strip, in volts from the jack to the line output.
+    float strip(Side& q, float v) {
+        return q.out.hp(q.over.process(v, [&](float s) {
+            s = q.c4.hp(rail(s * gain, parts.up1, parts.down1));                                       // U101, uPC4570
+            s = q.c11.hp(q.tone.process(s, parts.upN, parts.downN));                                   // U102B, NJM4565, turns the signal over
+            s = q.c13.hp(rail(-s * push, parts.upN, parts.downN));                                     // U102A, and back
+            return rail(s * last, parts.upN, parts.downN);                                             // the mix bus and U106 turn it over twice
+        }));
+    }
     // Straight up to the supply, then flat: an op-amp's feedback holds it linear until it runs out of room.
     static float rail(float x, float up, float down) {
         const float lim = x > 0 ? up : down, u = x / lim, a = u * u;
@@ -116,12 +163,6 @@ private:
         if (a > 64.f) return x > 0 ? up : -down;
         const float q = a * a;                                                // u / (1 + u^12)^(1/12)
         return x * std::sqrt(std::sqrt(invCbrt(1.f + q * q * q)));
-    }
-    float eq(Side& q, float in) const {
-        const double x = in, y = B[0] * x + q.z[0];
-        for (int i = 0; i < 3; ++i) q.z[i] = B[i + 1] * x - A[i + 1] * y + q.z[i + 1];
-        q.z[3] = B[4] * x - A[4] * y;
-        return float(y);
     }
 
     void record(float (&y)[2], float tape, float rolling, float nr) {
@@ -184,29 +225,7 @@ private:
         }
         sway = (i == 0 ? 0.0005f : i == 1 ? 0.0007f : 0.0015f) * float(sr) * 0.052f;                                 // 0.05 and 0.07 % weighted [S]
     }
-    // Vo/Vi of U102B with its whole network, as polynomials in s, then to this sample rate.
-public:
-    void loadEq(double lo, double hi) {
-        eqLow = float(2 * lo - 1); eqHigh = float(2 * hi - 1);
-        const double P = 100e3, C5 = 1.8e-9, C6 = 15e-9, C7 = 15e-9, C9 = 47e-12, R6 = 22e3, R7 = 18e3, R8 = 5.6e3, R9 = 10e3, R12 = 470e3;
-        const double Rc = (1 - hi) * P, Rd = hi * P, Ra = (1 - lo) * P, Rb = lo * P;
-        struct Poly { double c[5] = {}; };
-        const auto mul = [](const Poly& a, const Poly& b) { Poly o; for (int i = 0; i < 5; ++i) for (int j = 0; i + j < 5; ++j) o.c[i + j] += a.c[i] * b.c[j]; return o; };
-        const auto add = [](const Poly& a, const Poly& b) { Poly o; for (int i = 0; i < 5; ++i) o.c[i] = a.c[i] + b.c[i]; return o; };
-        const auto k = [](double a, double b) { Poly o; o.c[0] = a; o.c[1] = b; return o; };
-        const Poly Qh = k(P, C5 * (R9 * P + Rc * Rd)), da = k(1, Ra * C6), db = k(1, Rb * C7), na = k(R6 + Ra, R6 * Ra * C6), nb = k(R7 + Rb, R7 * Rb * C7);
-        const Poly Ql = add(mul(k(R8, 0), add(mul(na, db), mul(nb, da))), mul(na, nb));
-        const Poly num = add(mul(k(0, Rd * C5), Ql), mul(mul(nb, da), Qh)), den = add(add(mul(k(0, Rc * C5), Ql), mul(mul(na, db), Qh)), mul(mul(k(1 / R12, C9), Qh), Ql));
-        const double K = 2 * sr * 8;
-        double b[5] = {}, a[5] = {};
-        for (int n = 0; n < 5; ++n) {                                        // s^n -> K^n (1-z)^n (1+z)^(4-n)
-            double q[5] = {1};
-            for (int i = 0; i < 4; ++i) { const double t = i < n ? -1 : 1; for (int j = 4; j > 0; --j) q[j] += t * q[j - 1]; }
-            const double Kn = std::pow(K, n);
-            for (int j = 0; j < 5; ++j) { b[j] += num.c[n] * Kn * q[j]; a[j] += den.c[n] * Kn * q[j]; }
-        }
-        for (int j = 0; j < 5; ++j) { B[j] = b[j] / a[0]; A[j] = a[j] / a[0]; }
-    }
+    void loadEq(double lo, double hi) { eqLow = float(2 * lo - 1); eqHigh = float(2 * hi - 1); for (Side& q : side) q.tone.set(sr * 8, lo, hi); }
 };
 
 } // namespace lofi

@@ -931,27 +931,29 @@ private:
     }
 
     // ------------------------------------------------------------ the four-track
-    // 0-4 sliders: trim, low, high, fader, tape; 5 on, 6 speed, 7 noise reduction, 8 guitar jack; 9 close
+    // 0-4 and 10 sliders: trim, low, high, fader, tape, master; 5 on, 6 speed, 7 noise reduction, 8 guitar jack; 9 close
+    static constexpr int kFourParts = 11;
+    static bool fourSlider(int g) { return (g >= 0 && g < 5) || g == 10; }
     static layout::Rect fourRect(int g) {
         const layout::Rect& h = layout::kHero;
         const float w = (h.w - 52) * 0.5f, x0 = h.x + 18, x1 = x0 + w + 16, b = (h.w - 36 - 24) * 0.25f;
         switch (g) {
             case 0: return {x0, h.y + 152, w, 28}; case 3: return {x1, h.y + 152, w, 28};
             case 1: return {x0, h.y + 190, w, 28}; case 2: return {x1, h.y + 190, w, 28};
-            case 4: return {x0, h.y + 228, h.w - 36, 28};
+            case 10: return {x0, h.y + 228, w, 28}; case 4: return {x1, h.y + 228, w, 28};
             case 5: case 6: case 7: case 8: return {x0 + float(g - 5) * (b + 8), h.y + 272, b, 28};
             default: return {h.x + h.w - 46, h.y + 8, 30, 26};
         }
     }
-    static uint32_t fourParam(int g) { static const uint32_t p[] = {pFourTrim, pFourLow, pFourHigh, pFourFader, pFourTape, pFour, pFourSpeed, pFourDbx, pFourJack}; return g >= 0 && g < 9 ? p[g] : uint32_t(kParamCount); }
-    static int fourAt(float x, float y) { for (int g = 0; g < 10; ++g) { layout::Rect r = fourRect(g); if (g < 5) r = {r.x - 4, r.y - 2, r.w + 8, r.h + 7}; if (inside(r, x, y)) return g; } return -1; }
+    static uint32_t fourParam(int g) { static const uint32_t p[] = {pFourTrim, pFourLow, pFourHigh, pFourFader, pFourTape, pFour, pFourSpeed, pFourDbx, pFourJack, kParamCount, pFourMaster}; return g >= 0 && g < kFourParts ? p[g] : uint32_t(kParamCount); }
+    static int fourAt(float x, float y) { for (int g = 0; g < kFourParts; ++g) { layout::Rect r = fourRect(g); if (fourSlider(g)) r = {r.x - 4, r.y - 2, r.w + 8, r.h + 7}; if (inside(r, x, y)) return g; } return -1; }
     void pressFour(float x, float y, bool resetIt) {
         const int g = fourAt(x, y);
         lastTouch = clock;
         if (g < 0) return;
         if (g == 9) { fourOpen = false; return; }
         const uint32_t p = fourParam(g);
-        if (g >= 5) {
+        if (!fourSlider(g)) {
             editParameter(p, true); setValue(p, g == 6 ? float((int(values[p] + 0.5f) + 1) % 3) : on(p) ? 0.f : 1.f); editParameter(p, false);
             kick(0.5f);
             return;
@@ -973,7 +975,7 @@ private:
     }
     bool scrollFour(float x, float y, float dy) {
         const int g = fourAt(x, y);
-        if (g < 0 || g > 4) return inside(layout::kHero, x, y);
+        if (!fourSlider(g)) return inside(layout::kHero, x, y);
         const uint32_t p = fourParam(g);
         editParameter(p, true); setValue(p, snapValue(p, fromNorm(p, toNorm(p, values[p]) + (dy > 0 ? 0.03f : -0.03f)), false)); editParameter(p, false);
         return true;
@@ -1026,8 +1028,8 @@ private:
         strokeColor(rgba(255, 158, 104, int((110.f + 145.f * lit) * a))); strokeWidth(2.2f); lineJoin(ROUND); stroke();
         restore();
 
-        static const char* names[] = {"TRIM", "LOW  100 Hz", "HIGH  10 kHz", "FADER", "TAPE"};
-        for (int i = 0; i < 5; ++i) { char v[24]; const uint32_t p = fourParam(i); if (i == 0) std::snprintf(v, sizeof v, "%+.0f dB", double(values[p] * 0.4f)); else if (i == 4 && values[p] < 0.5f) std::snprintf(v, sizeof v, "no tape"); else formatValue(p, values[p], v, sizeof v); drawSlider(fourRect(i), names[i], v, toNorm(p, values[p]), i == 1 || i == 2 ? 0.5f : 0.f, hoverFour == i || fourDrag == i, a * (0.55f + 0.45f * lit)); }
+        static const char* names[] = {"TRIM", "LOW  100 Hz", "HIGH  10 kHz", "FADER", "TAPE", "", "", "", "", "", "MASTER"};
+        for (int i = 0; i < kFourParts; ++i) { if (!fourSlider(i)) continue; char v[24]; const uint32_t p = fourParam(i); if (i == 0) std::snprintf(v, sizeof v, "%+.0f dB", double(values[p] * 0.4f)); else if (i == 4 && values[p] < 0.5f) std::snprintf(v, sizeof v, "no tape"); else formatValue(p, values[p], v, sizeof v); drawSlider(fourRect(i), names[i], v, toNorm(p, values[p]), i == 1 || i == 2 ? 0.5f : 0.f, hoverFour == i || fourDrag == i, a * (0.55f + 0.45f * lit)); }
         for (int i = 5; i < 9; ++i) {
             const layout::Rect r = fourRect(i);
             const float z = i == 5 ? fourLamp[0] : i == 7 ? fourLamp[1] : i == 8 ? fourLamp[2] : 0.6f, k = a * (i == 5 ? 1.f : 0.55f + 0.45f * lit);

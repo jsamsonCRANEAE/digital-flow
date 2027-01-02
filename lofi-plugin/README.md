@@ -2,7 +2,7 @@
 
 A lofi effect with a second, separate effect called **Rockman**: direct-recorded baritone guitar in the style of mk.gee. It comes as VST3, CLAP and VST2, 64-bit Windows.
 
-**Download the 1.10 beta:** [`dist/LofiFilter-Windows-VST3.zip`](dist/LofiFilter-Windows-VST3.zip). [`BETA.txt`](BETA.txt) says what to test and report. It passes Steinberg's validator and runs in Wine, but hasn't been tried in a real Windows DAW yet.
+**Download the 1.11 beta:** [`dist/LofiFilter-Windows-VST3.zip`](dist/LofiFilter-Windows-VST3.zip). [`BETA.txt`](BETA.txt) says what to test and report. It passes Steinberg's validator and runs in Wine, but hasn't been tried in a real Windows DAW yet.
 
 ![The plugin window](docs/screenshot.png)
 
@@ -126,21 +126,41 @@ Only the added overtones are mixed in, over an untouched signal, so there's no d
 **4-TRACK** is a cassette recorder from 1990, built from the service manual of the Tascam 424: the channel strip played too loud, and the tape behind it.
 
 - **Guitar jack** loads the pickup as the original's input does, with about 50 kΩ and 1,500 pF. For a typical single coil, that moves the pickup's peak from about 3.5 to 1.4 kHz and takes 14 dB off at 5 kHz. Use it when a guitar goes straight in, with Rockman off.
-- **Trim** is the first op-amp's gain, 0 to 40 dB. Three op-amps on a 10 V supply do all the clipping.
+- **Trim** is the first op-amp's gain, 0 to 40 dB. Four op-amps on a 10 V supply do all the clipping.
 - **Low** and **High** are the original EQ circuit, at 100 Hz and 10 kHz.
-- **Fader** drives the last op-amp.
+- **Fader** drives the third op-amp, and **Master** the fourth.
 - **Tape** sets how hard the tape is hit, and 0 leaves it out. **Speed** is 9.5, 4.8 or 2.4 cm/s. **Noise Red.** is dbx II, which breathes when the tape can't keep up.
 
 | | The manual says | This measures |
 |---|---|---|
 | EQ at 100 Hz and 10 kHz | ±10 dB | +11.7 / -12.4 and +10.0 / -9.8 dB |
-| Loudest input at minimum trim | 1.8 V | 1.8 V, 0.1% distortion |
+| Loudest input at minimum trim | 1.8 V | 1.8 V, 0.9% distortion |
 | Tape distortion at 0 dB | 2% at most | 1.6% |
 | Tape response, high speed, no dbx | 40 Hz to 16 kHz, ±3 dB | +1.6 / -1.8 dB |
 
-**It hasn't been compared with a real unit yet.** How close each op-amp gets to its supply, the cable and the pickup, and everything about the slow speed are estimates, marked `[E]` in `src/dsp/FourTrack.hpp`.
+#### Against the real thing
 
-Does it get closer to mk.gee? Full Rig recorded onto it (the preset Full Rig 4-Track) scores 47.7 against 48.2 without, closer on 9 of 12 songs and further on 1. That's a small step. Putting the real strip inside the Rockman chain, in place of the simpler one, made it worse (54.6).
+Two players have shared captures of their own Tascam 424s, which reproduce those machines to within 0.7% or better. The same guitar goes through a capture and through this plugin, one is subtracted from the other, and what's left is counted. A 98% match means 2% of the signal's energy is left over.
+
+| Preset | Real machine | Match |
+|---|---|---|
+| 424 Clean | Trim low | 99.9% |
+| 424 Driven | Trim up, starting to clip | 99.7% |
+| 424 Cranked | Every knob near full | 98.3% |
+
+These are for the whole plugin with its factory presets, on recordings of three real players that weren't used for tuning. From 63 Hz to 4 kHz, the octave bands are within 0.5 dB (1 dB on Cranked), and the odd harmonics within about 1 dB. The even ones are quieter than the real machine's.
+
+Then the same parts, unchanged, against the other player's 424, with only the knobs and that recording's own low and high cut fitted: 98.2% on its dirty setting and 97.0% on its dirtier one. The misses are mostly on very low notes.
+
+What it took to get there:
+
+- The EQ is solved node by node. When its op-amp hits the supply it lets go of its network, so a hard-driven boost stops boosting.
+- The master stage clips too.
+- The volume is matched from where the knobs stand, never from the playing. Matching it to the playing undid the machine's squash, and brought Cranked down to 80%.
+
+The captures cover the channel strip, not the tape. Those figures come from the manual, and the slow speed is an estimate. The input jack is calculated from the schematic and a typical pickup.
+
+Does it get closer to mk.gee? Full Rig recorded onto it (the preset Full Rig 4-Track) scores 47.5 against 48.2 without, closer on 8 of 12 songs and further on 1. That's a small step. Putting the real strip inside the Rockman chain, in place of the simpler one, made it worse.
 
 ### Ear candy
 
@@ -339,6 +359,7 @@ Your hands, strings and guitar matter as much as the chain.
 - [Rainger FX: Reverb-X](https://www.raingerfx.com/shop/p/reverb-x) (gated, distorted reverb)
 - [Aion FX: 424 tape preamp](https://aionfx.com/project/424-tape-preamp/) and its [build document](https://aionfx.com/app/files/docs/424_preamp_documentation.pdf)
 - [Tascam 424 service manual](https://tetrakansupermonobloc.home.blog/2019/08/13/tascam-424-service-manual-and-schematics/) (schematics, specifications and alignment, read in full)
+- TONE3000 captures of real 424s by [jakegideon](https://www.tone3000.com/tones/tascam-portastudio-424-preamp-distortion-2472) and [seieiyoshimura](https://www.tone3000.com/tones/tascam-424-65266), used for measuring only and not included here
 - [PedalPCB forum: Rockman X100 schematic](https://forum.pedalpcb.com/threads/rockman-x100-rev-10-schematic-release.18863/)
 - [FreeStompBoxes: Rockman X100](https://www.freestompboxes.org/viewtopic.php?t=30954)
 - [DIYStompboxes: X100 threads](https://www.diystompboxes.com/smfforum/index.php?topic=126919.0)
