@@ -70,8 +70,9 @@ static func people(back: Callable) -> void:
 	var z := ui.button("Back", back, true); v.add_child(z); ui._back = back; ui._focus(z)
 ## By the fire: for whom?
 static func supper() -> void:
-	var ui := G.ui; var p := _who(); var v := ui._open("supper", Control.PRESET_CENTER, Vector2.ZERO, 560); v.add_child(ui.label("Ring for supper", 30, UI.ROSE, 700)); var l: Array = G.cook.dishes; ui._back = G.main.resume
+	var ui := G.ui; var p := _who(); var v := ui._open("supper", Control.PRESET_CENTER, Vector2.ZERO, 560); var l: Array = G.cook.dishes; var kinds := {}; for d: Dictionary in l: kinds[d.id] = true
+	v.add_child(ui.label("Ring for the big supper" if kinds.size() > 4 else "Ring for supper", 30, UI.ROSE, 700)); ui._back = G.main.resume
 	if l.is_empty(): _text(v, "There is nothing to put on the table yet. Cook something at home or over the fire, one dish or five, and then ring.", 17, 540); var b := ui.button("The cook book", open.bind("fire"), true); v.add_child(b); v.add_child(ui.button("Not now", G.main.resume)); ui._focus(b); return
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 8); v.add_child(h); for d: Dictionary in l.slice(0, 6): h.add_child(Foods.served(d.id, 84))
-	_text(v, "There is %s. It is enough for everybody: it always is." % " and ".join(l.slice(0, 5).map(func(d: Dictionary) -> String: return Recipes.said(d.id))), 17, 540)
+	_text(v, "There is %s. It is enough for everybody: it always is." + (" Five dishes! They will talk about this." if kinds.size() > 4 else "") % " and ".join(l.slice(0, 5).map(func(d: Dictionary) -> String: return Recipes.said(d.id))), 17, 540)
 	var b1 := ui.button("For the whole village", func() -> void: G.main.resume(); G.feast.ring(p, true), true); v.add_child(b1); v.add_child(ui.button("Only for our friends", func() -> void: G.main.resume(); G.feast.ring(p, false))); v.add_child(ui.button("Not now", G.main.resume)); ui._focus(b1)

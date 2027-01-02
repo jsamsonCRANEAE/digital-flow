@@ -162,7 +162,7 @@ func shoot(p: Player) -> void:
 	G.sfx.play({"leica": "cam_soft", "insta": "cam_leaf", "holga": "cam_leaf", "hassel": "cam_big", "sx70": "cam_big"}.get(id, "cam_slr"), p.position, -3.0); G.pad.buzz(0.15, 0.3, 0.07, p); var seat := p.seat; var name_ := p.kname; var n: float = o.n; var focus: float = o.focus
 	var place_ := Errands.where(p, xf, what); var im: Image = await G.dark.expose(p.cam, xf, o.cam, o.film, n, focus, 1.0 / t, seat); if im == null or not is_instance_valid(p): return
 	G.sfx.play("cam_motor" if id == "sx70" else "cam_wind", p.position, -7.0); _number(); var e := {"n": taken, "cam": id, "film": film, "f": n, "t": t, "by": name_, "day": G.days.n, "who": what.slice(0, 6).map(func(q: Dictionary) -> String: return q.name), "where": place_, "w": im.get_width(), "h": im.get_height()}
-	album.append(e); if album.size() == 1: _first(e)
+	album.append(e); G.cook.photo(p, int(e.n)); if album.size() == 1: _first(e)
 	_keep(im, e, func(small: Image) -> void: if views.has(p) and is_instance_valid(views[p]): (views[p] as Finder).show_(ImageTexture.create_from_image(small), caption(e), id == "sx70"))
 	G.turn(p, func() -> void: G.main.task("photo"); errands.look(what, place_, e)); _due = 1.5
 ## The next number that no picture on this PC has had, even if somebody has begun again since, or has an older save back: nothing is ever printed over.

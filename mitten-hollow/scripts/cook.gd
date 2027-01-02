@@ -39,6 +39,17 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE; physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON
 	for n in G.world.get_children(): if n is MeshInstance3D and (n as MeshInstance3D).material_override is ShaderMaterial and ((n as MeshInstance3D).material_override as ShaderMaterial).shader == preload("res://shaders/flame.gdshader"): _flames.append([n, (n as Node3D).scale])
 func up(p: Player) -> bool: return of.has(p)
+## Somebody took a picture in the kitchen, by the fire or at the long table: it gets pasted in beside the dish.
+var shots := {}
+func photo(p: Player, n: int) -> void:
+	var at := "home" if House.room(p) == 1 else ("fire" if not House.here(p) and not Places.there(p) and G.flat(p.position).length() < 14.0 else ""); if at == "": return
+	var id := ""
+	if jobs.has(at) and (jobs[at] as Job).ok.has(true): id = jobs[at].id
+	elif G.feast.tables.has(at): id = G.feast.tables[at].dish.id
+	elif at == "fire" and G.feast.busy() and not G.feast.menu.is_empty(): id = G.feast.menu[0].id
+	if id == "": return
+	if book.has(id): book[id].pic = n
+	else: shots[id] = n
 func knows(id: String) -> bool: return id in Recipes.FIRST or known.has(id)
 
 # ---------------------------------------------------------------- where is what
@@ -287,6 +298,7 @@ func _slice_up(it: Item, unit := -1) -> void: # the whole ones become slices. Al
 # ---------------------------------------------------------------- what has to be done for each step, and how often
 func _start(j: Job, i: int) -> Act:
 	var s: Array = j.steps[i]; var a := Act.new(); a.i = i; a.verb = s[0]; a.what = s[1] if s.size() > 1 else ""; a.at = s[2] if s.size() > 2 else ""; if a.what is Array: a.names = a.what
+	if (a.verb == "smoke" or a.at == "embers") and not j.boards.has("barrel"): var n := ware("smoker"); n.global_transform = frame(j, "smoke", 0); n.reset_physics_interpolation(); j.boards.barrel = n      # an old barrel without a bottom, over a shovel of embers
 	match a.verb:
 		"peel": _bring(j, a.what); a.units.resize(UNITS.get(a.what, 1)); a.units.fill(0); a.want = 4.0 * a.units.size()
 		"cut":
@@ -881,6 +893,7 @@ func _served(j: Job) -> void:
 	var crew: Array = hands_at(j).map(func(h: Hand) -> Player: return h.p); var plates: Array = []; for a: Act in j.acts.values(): plates.append_array(a.st.get("plates", []))
 	var f: Dictionary = j.fish[0] if not j.fish.is_empty() else {}; var d := {"id": j.id, "by": j.by.keys(), "day": G.days.n if G.days else 1, "at": j.at, "how": j.how.duplicate(), "fish": f.duplicate()}; var at := j.at; _put_away(j); jobs.erase(at); dishes.append(d); if dishes.size() > 9: dishes.pop_front()
 	G.larder.cooked(j.id); var b: Dictionary = book.get(j.id, {"n": 0, "day": d.day, "by": [], "for": []}); b.n = int(b.n) + 1; for n: String in d.by: if not n in b.by: b.by.append(n)
+	if shots.has(j.id): b.pic = shots[j.id]; shots.erase(j.id)
 	book[j.id] = b; for p: Player in crew: G.turn(p, G.main.task.bind("cook")); G.days.fact("cooked", Recipes.said(j.id), p)
 	G.sfx.ui("done", -3.0, 1.05); G.feast.table(at, plates, d); G.main.save_game()
 
@@ -928,7 +941,7 @@ func _says(h: Hand) -> String:
 	return PROMPT.get(a.verb, "Go on")
 
 # ---------------------------------------------------------------- the view, and the arms
-const EYES := {"": [Vector3(0.92, 0.74, -0.16), Vector3(0.02, 0.05, 0.12)], "pan@fire": [Vector3(0.36, 0.74, -0.82), Vector3(0, 0.10, 0.20)], "oven": [Vector3(1.0, 0.62, 1.05), Vector3(0, 0.14, 0.12)], "stick": [Vector3(0.40, 0.78, -0.95), Vector3(0, 0.08, 0.20)], "smoke": [Vector3(1.25, 1.22, 0.85), Vector3(0, 0.58, 0.05)], "table": [Vector3(0.70, 0.95, -0.95), Vector3(0, 0.06, 0.30)], "table@fire": [Vector3(0.80, 0.80, -0.55), Vector3(0, 0.05, 0.16)], "pot": [Vector3(0.90, 0.88, -0.14), Vector3(0, 0.13, 0.10)], "pot@fire": [Vector3(0.45, 1.02, -0.90), Vector3(0, 0.27, 0.24)], "board@fire": [Vector3(1.0, 0.70, -0.05), Vector3(0, 0.05, 0.10)], "ash": [Vector3(1.0, 0.80, 0.40), Vector3(0, 0.08, 0.0)], "plank": [Vector3(0.95, 0.72, -0.10), Vector3(0, 0.14, 0.0)], "grate": [Vector3(0.36, 0.72, -0.88), Vector3(0, 0.10, 0.20)]}
+const EYES := {"": [Vector3(0.92, 0.74, -0.16), Vector3(0.02, 0.05, 0.12)], "pan@fire": [Vector3(0.36, 0.74, -0.82), Vector3(0, 0.10, 0.20)], "oven": [Vector3(1.0, 0.62, 1.05), Vector3(0, 0.14, 0.12)], "stick": [Vector3(0.40, 0.86, -0.98), Vector3(0, 0.22, 0.34)], "smoke": [Vector3(1.25, 1.22, 0.85), Vector3(0, 0.58, 0.05)], "table": [Vector3(0.70, 0.95, -0.95), Vector3(0, 0.06, 0.30)], "table@fire": [Vector3(0.80, 0.80, -0.55), Vector3(0, 0.05, 0.16)], "pot": [Vector3(0.90, 0.88, -0.14), Vector3(0, 0.13, 0.10)], "pot@fire": [Vector3(0.45, 1.02, -0.90), Vector3(0, 0.27, 0.24)], "board@fire": [Vector3(1.0, 0.70, -0.05), Vector3(0, 0.05, 0.10)], "ash": [Vector3(0.62, 1.02, -0.66), Vector3(0, 0.22, 0.20)], "plank": [Vector3(0.66, 0.96, -0.72), Vector3(0, 0.24, 0.18)], "grate": [Vector3(0.36, 0.72, -0.88), Vector3(0, 0.10, 0.20)]}
 func look(p: Player, dt: float) -> void:
 	var h: Hand = of.get(p); var k := 0.0; var eye := Vector3.ZERO; var mid := Vector3.ZERO
 	if h:
@@ -961,7 +974,7 @@ func restore(d: Dictionary) -> void:
 	for j: Job in jobs.values(): _put_away(j)
 	jobs = {}; dishes = []; book = {}; known = {}; plan = str(d.get("plan", "")); been = d.get("been", false); if not Recipes.BOOK.has(plan): plan = ""
 	for k: String in d.get("known", {}): if Recipes.BOOK.has(k): known[k] = true
-	for k: String in d.get("book", {}): if Recipes.BOOK.has(k): var b: Dictionary = d.book[k]; book[k] = {"n": int(b.get("n", 1)), "day": int(b.get("day", 1)), "by": (b.get("by", []) as Array).duplicate(), "for": (b.get("for", []) as Array).duplicate()}
+	for k: String in d.get("book", {}): if Recipes.BOOK.has(k): var b: Dictionary = d.book[k]; book[k] = {"n": int(b.get("n", 1)), "day": int(b.get("day", 1)), "by": (b.get("by", []) as Array).duplicate(), "for": (b.get("for", []) as Array).duplicate(), "pic": int(b.get("pic", 0))}
 	for q: Dictionary in d.get("dishes", []): if Recipes.BOOK.has(q.get("id", "")): dishes.append({"id": q.id, "by": (q.get("by", []) as Array).duplicate(), "day": int(q.get("day", 1)), "at": str(q.get("at", "home")), "how": (q.get("how", {}) as Dictionary).duplicate(), "fish": (q.get("fish", {}) as Dictionary).duplicate()})
 	for at: String in d.get("jobs", {}):
 		var q: Dictionary = d.jobs[at]; if not at in ["home", "fire"] or not Recipes.BOOK.has(q.get("id", "")): continue

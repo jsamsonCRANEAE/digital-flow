@@ -55,7 +55,7 @@ static func make(what: String) -> MK:
 		"bail": m.of(MK.IRON).tube([Vector3(-0.285, 0.25, 0), Vector3(-0.26, 0.42, 0), Vector3(-0.12, 0.55, 0), Vector3(0, 0.585, 0), Vector3(0.12, 0.55, 0), Vector3(0.26, 0.42, 0), Vector3(0.285, 0.25, 0)], 0.009, IRON.lightened(0.05), 6)
 		"stones": # somewhere warm to stand, all round the ring
 			m.of(MK.STONE); for k in 20: var a := k * TAU / 20.0; m.box(Transform3D(Basis(Vector3.UP, a), Vector3(sin(a) * 1.34, 0.085, cos(a) * 1.34)), Vector3(0.205, 0.135, 0.17), 0.035, World.STONE.darkened(0.04 + 0.05 * (k % 3)))
-		"embers": for i in 46: var a := i * 2.4; var r := 0.12 + 0.60 * sqrt(i / 46.0); m.of(MK.STONE).ball(Vector3(cos(a) * r, 0.05 + 0.10 * (1.0 - r), sin(a) * r), Vector3(0.065, 0.042, 0.055), [Color("ff7a26"), Color("e84a18"), Color("ffae45"), Color("5a2a22")][i % 4], 7, [1.0, 0.7, 1.3, 0.04][i % 4])
+		"embers": for i in 46: var a := i * 2.4; var r := 0.12 + 0.60 * sqrt(i / 46.0); m.of(MK.STONE).ball(Vector3(cos(a) * r, 0.05 + 0.10 * (1.0 - r), sin(a) * r), Vector3(0.065, 0.042, 0.055), [Color("ff7a26"), Color("e84a18"), Color("ffae45"), Color("5a2a22")][i % 4], 7, [0.65, 0.48, 0.85, 0.03][i % 4])
 		"bench": # a board on two trestles, for everything that is not fire
 			m.of(MK.WOOD); for i in 3: _b(m, -1.0, 1.0, 0.505, 0.55, -0.32 + i * 0.215, -0.11 + i * 0.215, Color("b98556").darkened(0.05 * (i % 2)), 0.008); for s: float in [-0.80, 0.80]: for z: float in [-1.0, 1.0]: m.cyl(Vector3(s, 0.0, z * 0.27), Vector3(s, 0.51, z * 0.10), 0.030, 0.026, World.LOG, 7); m.cyl(Vector3(s, 0.20, -0.20), Vector3(s, 0.20, 0.20), 0.018, 0.018, World.LOG, 6)
 		"smoker": # an old barrel without a bottom

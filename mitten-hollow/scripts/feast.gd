@@ -253,12 +253,12 @@ static func line(n: String, d: Dictionary) -> String:
 	if d.by.size() > 1: l += SAYS.two
 	l += SAYS.plain; var s: String = l[absi(hash([n, d.id, d.day])) % l.size()]; return s.replace("{by}", by).replace("{who}", "You" if d.fish.get("by", "") == "You" else str(d.fish.get("by", ""))).replace("{fish}", Foods.fish_name(d.fish.get("kind", "white"))).replace("{where}", str(d.fish.get("where", "")))
 func _glow() -> void:
-	act = "glow"; served = 0.0; G.world.release_lanterns(7); G.sfx.ui("win", -8.0, 0.9); var who := guests.filter(func(g: Guest) -> bool: return g.k is Npc); var plates := {}; for g: Guest in guests: plates[g.n] = g.dish.id
+	act = "glow"; served = 0.0; G.world.release_lanterns(7); G.sfx.ui("win", -8.0, 0.9); var plates := {}; for g: Guest in guests: plates[g.n] = g.dish.id
 	var n := guests.size() + G.about().size(); var dish: String = Recipes.said(menu[0].id) if not menu.is_empty() else "supper"; for p in G.about(): G.days.fact("supper", plates.duplicate(), p); G.turn(p, G.main.task.bind("supper"))
-	G.days.note("Rang for supper, and %s came. There was %s, and nobody went home hungry." % [Friends._count(guests.size()), dish]); var mine := menu.filter(func(d: Dictionary) -> bool: return d.at != "theirs"); for d: Dictionary in mine: G.goods.pay("goodday" if false else "story")
+	G.days.note("Rang for supper, and %s came. There was %s, and nobody went home hungry." % [Friends._count(guests.size()), dish]); var mine := menu.filter(func(d: Dictionary) -> bool: return d.at != "theirs"); for d: Dictionary in mine: G.goods.pay("story")
 	for d: Dictionary in menu: # whoever brought something writes it down for you
 		if d.at == "theirs" and not G.cook.knows(d.id): G.cook.known[d.id] = true; G.ui.toast("%s wrote the recipe for %s into your book." % [d.by[0], Recipes.said(d.id)], 5.0)
-	G.cook.dishes.clear(); G.ui.banner("%s round one table" % Friends._cap(Friends._count(n)), "Stay as long as you like.", 6.0); G.main.save_game(); if who.is_empty(): pass
+	var big := mine.size() > 4; G.cook.dishes.clear(); G.ui.banner(("The big supper: %s round one table" if big else "%s round one table") % (Friends._count(n) if big else Friends._cap(Friends._count(n))), "Stay as long as you like.", 6.0); G.main.save_game()
 ## The boards are put away, and everybody goes home.
 func over() -> void:
 	if act == "": return
