@@ -49,6 +49,14 @@ g_lean={
 "type": "float",
 "value": 0.19
 }
+g_cab={
+"type": "vec4",
+"value": Vector4(0.4, 0.36, 0.32, 0)
+}
+g_cabway={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
 g_home={
 "type": "vec4",
 "value": Vector4(0.4, 0.36, 0.32, 1)

@@ -33,6 +33,10 @@ float h1(float x) { return fract(sin(x * 91.7) * 4317.3); }
 float h2(vec2 p) { vec3 q = fract(p.xyx * vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float ring(float w) { float m = mod(w, SEA * 2.0); return m < SEA ? m : SEA * 2.0 - m; }      // the way there and the way back are the same way
 float nz(vec2 p) { return textureLod(noise_tex, p, 0.0).r; }
+// Metres from the middle of the platform that is nearest: the carriage you sit in stands a little behind it.
+float plat(float w) { return w - floor(w / SEA + 0.5) * SEA - 6.25; }
+// In a tunnel? The long one, and a short one on either side of the hollow: the two mouths beside its platform (station.gd).
+float dug(float w) { float q = ring(w); if (q > TUN0 && q < TUN1) { return min(q - TUN0, TUN1 - q); } float s = mod(w + SEA, SEA * 2.0) - SEA; return max(min(s - 31.0, 62.0 - s), min(s + 50.0, -16.0 - s)); }
 float band(float a, float b, float soft, float x) { return smoothstep(a - soft, a + soft, x) * (1.0 - smoothstep(b - soft, b + soft, x)); }
 
 // How high the land is, so far along and so far from the rails.
@@ -55,7 +59,9 @@ float land(float w, float z) {
 			h = mix(h, s, c);
 		} else { h = mix(h, BED + smoothstep(4.0, 15.0, a) * (5.0 + 5.0 * n2) + smoothstep(15.0, 90.0, a) * 16.0 * n, c); }
 	}
-	if (q < 18.0 || q > SEA - 18.0) { float k = q < 18.0 ? q : SEA - q; if (z < -2.0 && z > -6.6 && k < 16.5) { return -0.5; } h = mix(h, BED + 0.1, (1.0 - smoothstep(11.0, 18.0, k)) * (1.0 - smoothstep(7.0, 30.0, a)) * (z < 0.0 ? 1.0 : 0.6)); }
+	if (q < 70.0 || q > SEA - 30.0) {
+		float k = abs(plat(w)); if (z < -2.0 && z > -6.2 && k < 9.5) { return -0.5; } h = mix(h, BED - 0.3, (1.0 - smoothstep(10.0, 22.0, k)) * (1.0 - smoothstep(7.0, 30.0, a)) * (z < 0.0 ? 1.0 : 0.6)); if (q < 70.0) { float u = dug(w); if (u > 0.0) { h = max(h, 3.4 + 7.0 * n + 3.0 * n2); } }
+	}
 	return h;
 }
 
@@ -122,10 +128,9 @@ vec2 card(vec3 ro, vec3 d, vec3 at, out float t) { vec2 e = at.xz - ro.xz; float
 vec3 scene(vec3 ro, vec3 d, float soft_) {
 	float q0 = ring(along); vec3 inv = 1.0 / mix(d, vec3(1e-5), lessThan(abs(d), vec3(1e-5))); ro.x += along;
 	// ---- in the tunnel there is nothing but the tunnel, and the light at the end of it
-	float inside = step(TUN0, q0) * step(q0, TUN1);
-	float tw = min((3.0 * sign(d.z) - ro.z) * inv.z, d.y > 0.0 ? (3.5 - ro.y) * inv.y : (BED - ro.y) * inv.y); float qw = ring(ro.x + d.x * tw);
-	if (qw > TUN0 && qw < TUN1 && (inside > 0.5 || ring(ro.x) > TUN0 && ring(ro.x) < TUN1)) {
-		vec3 p = ro + d * tw; float sm = smear * 0.5 * soft_; p.x += sm; vec3 c = floor(vec3(p.x / 0.85 + 0.5 * mod(floor(p.y / 0.42), 2.0), p.y / 0.42, p.z / 0.5)); float h = h2(c.xy + c.z * 17.0); float ends = max(smoothstep(22.0, 0.0, qw - TUN0), smoothstep(30.0, 0.0, TUN1 - qw));
+	float tw = min((3.0 * sign(d.z) - ro.z) * inv.z, d.y > 0.0 ? (3.5 - ro.y) * inv.y : (BED - ro.y) * inv.y); float du = dug(ro.x + d.x * tw);
+	if (du > 0.0 && dug(ro.x) > 0.0) {
+		vec3 p = ro + d * tw; float sm = smear * 0.5 * soft_; p.x += sm; vec3 c = floor(vec3(p.x / 0.85 + 0.5 * mod(floor(p.y / 0.42), 2.0), p.y / 0.42, p.z / 0.5)); float h = h2(c.xy + c.z * 17.0); float ends = smoothstep(18.0, 0.0, du) * 0.8;
 		float u = mod(p.x + 8.0, 16.0) - 8.0; float lamp = exp(-(u * u + pow(p.y - 2.3, 2.0) * 1.6) * 0.10); vec3 st = mix(vec3(0.16, 0.14, 0.17), vec3(0.26, 0.23, 0.24), h) * (1.0 - 0.35 * step(0.86, max(fract(p.x / 0.85 + 0.5 * mod(floor(p.y / 0.42), 2.0)), fract(p.y / 0.42))));
 		vec3 o = st * (vec3(1.0, 0.56, 0.22) * lamp * 1.9 + vec3(1.0, 0.62, 0.30) * 0.34 * smoothstep(0.46, 0.25, abs(fract((p.x - along) / 2.1 + 0.5) - 0.5)) * smoothstep(-1.2, 0.4, p.y) + 0.035 + ends * (g_sky_low.rgb * 0.5 + g_ambient.rgb * 0.5)); // a lamp every sixteen metres, and the light of our own windows
 		if (abs(u) < 0.16 && abs(p.y - 2.3) < 0.20 && abs(p.z) > 2.9) { o = vec3(1.9, 1.25, 0.60); }
@@ -134,7 +139,7 @@ vec3 scene(vec3 ro, vec3 d, float soft_) {
 	}
 	// ---- the land, step by step, every one a little longer
 	float t = 1.9; float hit = -1.0; float far = 430.0; int steps = g_rt.x > 1.5 ? 46 : 34; float grow = pow(far / t, 1.0 / float(steps)); float was = t; vec3 p;
-	float tb = d.y < 0.0 ? (BED - ro.y) * inv.y : 1e5; if (abs(ro.z + d.z * tb) < 2.72 && tb < far) { float qb = ring(ro.x + d.x * tb); if (qb < TUN0 || qb > TUN1) { hit = tb; } }
+	float tb = d.y < 0.0 ? (BED - ro.y) * inv.y : 1e5; if (abs(ro.z + d.z * tb) < 2.72 && tb < far) { if (dug(ro.x + d.x * tb) < 0.0) { hit = tb; } }
 	for (int i = 0; i < steps && hit < 0.0; i++) {
 		p = ro + d * t; if (d.y > 0.0 && p.y > 46.0) { break; }
 		if (p.y < max(land(p.x, p.z), WET)) { float a = was; float b = t; for (int k = 0; k < 5; k++) { float m = (a + b) * 0.5; p = ro + d * m; if (p.y < max(land(p.x, p.z), WET)) { b = m; } else { a = m; } } hit = b; break; }
@@ -151,10 +156,10 @@ vec3 scene(vec3 ro, vec3 d, float soft_) {
 			if (q > TUN1 && p.z < 0.0 && h < WET + 1.6) { alb = mix(vec3(0.70, 0.60, 0.47), vec3(0.50, 0.43, 0.36), smoothstep(WET + 0.9, WET, h)) * (0.94 + 0.10 * r); } // sand, where the waves have been
 			if (a < 2.6 && h < BED + 0.6) { alb = mix(vec3(0.44, 0.41, 0.42), alb, 0.45) * (0.9 + 0.2 * r * sm); if (abs(fract(p.x / 0.72) - 0.5) < 0.18 && a < 1.25) { alb = mix(vec3(0.27, 0.19, 0.15), alb, smoothstep(0.0, 0.5, smear)); } if (abs(a - 0.62) < 0.05) { alb = vec3(0.62, 0.66, 0.74); } } // gravel, sleepers and rails: all you see of them is from the end of the train
 			if (abs(q - 510.0 - 9.0 * sin(p.z * 0.021)) < 9.0 + 3.0 * nz(p.xz * 0.02) && a > 3.0 && q > GAP0 && q < GAP1) { float ice = step(0.60, nz(p.xz * 0.02)); alb = mix(vec3(0.05, 0.13, 0.20), vec3(0.62, 0.76, 0.86), ice); alb += g_sky_low.rgb * 0.16 * (1.0 - ice); n = vec3(0.0, 1.0, 0.0); } // the river
-			bool deck = (q < 16.5 || q > SEA - 16.5) && p.z < -2.0 && p.z > -6.6; if (deck) { alb = mix(vec3(0.50, 0.35, 0.23), vec3(0.60, 0.43, 0.29), h1(floor(p.x / 0.3))) * (0.9 + 0.1 * step(0.08, fract(p.x / 0.3))); alb = mix(alb, vec3(0.92), white * step(0.45, nz(p.xz * 0.09)) * step(p.z, -4.3)); sh *= step(8.0, min(q, SEA - q)); if (p.z > -2.35) { alb = vec3(0.90, 0.80, 0.52); } n = vec3(0.0, 1.0, 0.0); }
+			bool deck = abs(plat(p.x)) < 9.5 && (q < 30.0 || q > SEA - 30.0) && p.z < -2.0 && p.z > -6.2; if (deck) { alb = mix(vec3(0.50, 0.35, 0.23), vec3(0.60, 0.43, 0.29), h1(floor(p.x / 0.3))) * (0.9 + 0.1 * step(0.08, fract(p.x / 0.3))); alb = mix(alb, vec3(0.92), white * step(0.45, nz(p.xz * 0.09)) * step(p.z, -4.3)); sh *= step(5.6, abs(plat(p.x))); if (p.z > -2.35) { alb = vec3(0.90, 0.80, 0.52); } n = vec3(0.0, 1.0, 0.0); }
 			col = lit(alb, n, p, sh);
-			if (q > TUN0 - 3.0 && q < TUN1 + 3.0 && p.y > BED + 0.3) { float y = p.y - BED; float in_ = max(a / 2.9, (y - 2.0) > 0.0 ? length(vec2(a / 2.9, (y - 2.0) / 2.6)) : 0.0); if (in_ < 1.0) { col = vec3(0.015, 0.013, 0.02) + vec3(0.9, 0.5, 0.2) * 0.05; } else if (in_ < 1.28) { col = lit(mix(vec3(0.52, 0.48, 0.50), vec3(0.64, 0.60, 0.60), r), n, p, sh); } } // the mouth of the tunnel
-			for (int i = 0; i < 2; i++) { float w = (i == 0 ? 0.0 : SEA) + 11.0; for (int k = 0; k < 2; k++) { vec3 l = vec3(ro.x + (w * (k == 0 ? 1.0 : -1.0) - ro.x) , 2.1, -5.2); if (i == 1) { l.x = ro.x - along + (ring(along) > 500.0 ? floor(along / (SEA * 2.0)) * SEA * 2.0 + SEA + (k == 0 ? 11.0 : -11.0) - (ro.x - along) : 1e4); } float m = length(p - l); col += alb * vec3(1.0, 0.62, 0.28) * 1.5 / (1.0 + m * m * 0.35) * smoothstep(0.1, 0.6, g_night) * step(m, 14.0); } }
+			if (dug(p.x) > -3.0 && a > 0.0 && p.y > BED + 0.3 && a < 4.0) { float y = p.y - BED; float in_ = max(a / 2.9, (y - 2.0) > 0.0 ? length(vec2(a / 2.9, (y - 2.0) / 2.6)) : 0.0); if (in_ < 1.0) { col = vec3(0.015, 0.013, 0.02) + vec3(0.9, 0.5, 0.2) * 0.05; } else if (in_ < 1.28) { col = lit(mix(vec3(0.52, 0.48, 0.50), vec3(0.64, 0.60, 0.60), r), n, p, sh); } } // the mouth of the tunnel
+			if (g_night > 0.05 && (q < 40.0 || q > SEA - 40.0)) { float u = abs(plat(p.x)) - 8.7; vec3 l = vec3(u, p.y - 2.2, p.z + 5.7); float m = dot(l, l); col += alb * vec3(1.0, 0.62, 0.28) * 1.6 / (1.0 + m * 0.35) * smoothstep(0.1, 0.6, g_night) * step(m, 190.0); }
 			col = mix(col, haze, 1.0 - exp(-hit / 380.0));
 		}
 	}
@@ -180,7 +185,7 @@ vec3 scene(vec3 ro, vec3 d, float soft_) {
 	float side = sign(d.z);
 	if (side > 0.0) {
 		float tz = (4.1 - ro.z) * inv.z; vec3 w = ro + d * tz; float q = ring(w.x);
-		if (tz < T && (q < TUN0 - 4.0 || q > TUN1 + 4.0) && (q > 24.0 && q < SEA - 24.0)) {
+		if (tz < T && dug(w.x) < -4.0 && abs(plat(w.x)) > 17.0) {
 			w.x += smear * soft_ * 0.5; float u = mod(w.x, 34.0) - 17.0; float a = abs(u); float sag = 3.3 - 0.95 * (1.0 - pow(a / 17.0, 2.0)); float th = max(0.016, tz * 0.0024); vec3 dark = vec3(0.16, 0.13, 0.14) * (g_ambient.rgb * 0.7 + g_sun.rgb * 0.1);
 			if (abs(w.y - sag) < th || abs(w.y - sag + 0.34) < th) { col = mix(col, dark, 0.8); }
 			if (a > 16.88 && w.y < 3.7 || a > 16.2 && abs(w.y - 3.32) < 0.06) { col = dark + glow(w) * 0.2; T = tz; }
@@ -200,7 +205,7 @@ vec3 scene(vec3 ro, vec3 d, float soft_) {
 	}
 	// ---- on the way: two cabins with the lamp lit, a snowman somebody has built, a deer that looks up
 	if (q0 < GAP0 - 10.0 && T > 6.0) {
-		float way = along > SEA * mod(1.0, 2.0) && mod(along, SEA * 2.0) > SEA ? -1.0 : 1.0; float base = along - way * q0;      // the same things on the way back, in the other order
+		float way = mod(along, SEA * 2.0) > SEA ? -1.0 : 1.0; float base = along - way * q0;      // the same things on the way back, in the other order
 		for (int i = 0; i < 4; i++) {
 			vec2 at = i == 0 ? vec2(182.0, -21.0) : (i == 1 ? vec2(318.0, 22.0) : (i == 2 ? vec2(118.0, -8.6) : vec2(262.0, -11.5))); if (at.y * d.z < 0.0 || abs(at.x - q0) > 90.0) { continue; } float tt; vec3 w = vec3(base + way * at.x, 0.0, at.y); w.y = land(w.x, w.z) - 0.1; vec2 u = card(ro, d, w, tt); if (tt > T + 0.6 || tt < 0.0) { continue; }
 			if (i < 2) { float hh; vec3 c = houses(vec2(u.x + 9.0 * 15.0 + 7.5, u.y), 15.0, 0.0, 2.0 + float(i) * 5.0, col, hh); if (hh > 0.5 && abs(u.x) < 7.4) { col = mix(c, haze, 1.0 - exp(-tt / 330.0)); T = tt; } float sx = u.x - 2.6 - 0.10 * (u.y - 6.0) - 0.5 * sin(u.y * 0.6 - TIME * 0.7); float sm = smoothstep(0.35 + 0.10 * (u.y - 6.0), 0.0, abs(sx)) * step(6.2, u.y) * smoothstep(15.0, 7.0, u.y); col = mix(col, g_ambient.rgb * 0.45 + g_sky_low.rgb * 0.45, sm * 0.5); }
@@ -220,20 +225,31 @@ vec3 scene(vec3 ro, vec3 d, float soft_) {
 			if (o.x > -0.5) { col = mix(lit(o, vec3(0.0, 0.5, 0.5), vec3(0.0, 0.0, -99.0), 1.0), haze, 0.15 + 0.1 * k); } else if (o.x < -1.5) { col = mix(vec3(0.3, 0.38, 0.48), vec3(1.5, 1.0, 0.5), smoothstep(0.1, 0.5, g_night)); } col += vec3(1.0, 0.75, 0.40) * exp(-dot(u - vec2(1.3, 6.6), u - vec2(1.3, 6.6)) * 1.6) * (0.3 + 1.2 * g_night);
 		}
 	}
-	// ---- the platform: posts, a roof, lamps, a hut, and whoever waves
+	// ---- the platform as it stands there (station.gd): the wall with its windows, posts, the roof, two lamps, and whoever waves
 	if (d.z < 0.0 && (q0 < 90.0 || q0 > SEA - 90.0)) {
-		float mid = q0 < 90.0 ? floor(along / (SEA * 2.0) + 0.5) * SEA * 2.0 : floor(along / (SEA * 2.0)) * SEA * 2.0 + SEA; vec3 dim_ = g_ambient.rgb * 0.5 + g_sky_low.rgb * 0.30;
-		float tz = (-6.5 - ro.z) * inv.z; vec3 w = ro + d * tz; w.x -= mid;
-		if (tz < T + 3.0 && abs(w.x) < 7.6 && w.y > -0.5 && w.y < 2.6) { vec3 o = mix(vec3(0.42, 0.28, 0.19), vec3(0.50, 0.34, 0.23), h1(floor(w.x / 0.28))) * dim_; if (abs(abs(w.x) - 3.4) < 0.9 && abs(w.y - 1.2) < 0.62) { float bar = step(0.07, abs(abs(abs(w.x) - 3.4))) * step(0.06, abs(w.y - 1.2)); o = mix(vec3(0.85, 0.78, 0.66) * dim_, vec3(1.25, 0.82, 0.40), bar); } else if (abs(w.x) < 0.75 && w.y < 1.7) { o = vec3(0.22, 0.42, 0.40) * dim_ * (abs(w.y - 0.9) < 0.05 ? 0.7 : 1.0); } col = o * mix(1.0, 0.85, g_night) + glow(w) * 0.05; T = tz; }
-		for (int i = 0; i < 6; i++) { // friends who stay behind
-			vec4 f = folk[i]; if (f.z < 0.1) { continue; } float tf; vec2 u = card(ro, d, vec3(mid + f.x, -0.5, -f.y), tf) / f.z; if (tf > T || u.y < 0.0 || u.y > 1.25) { continue; } u = (floor(u * 26.0) + 0.5) / 26.0; vec3 o = vec3(-1.0); vec3 coat = coats[i].rgb; float wv = f.w * 0.16 * sin(TIME * 9.0);
-			if (u.y < 0.20) { if (abs(abs(u.x) - 0.09) < 0.07) { o = vec3(0.22, 0.18, 0.20); } } else if (u.y < 0.66) { if (abs(u.x) < 0.25 - 0.20 * (u.y - 0.20)) { o = coat; } } else if (length(u - vec2(0.0, 0.84)) < 0.21) { o = u.y > 0.90 ? coat * 0.75 + 0.2 : vec3(0.93, 0.74, 0.60); if (u.y > 0.78 && u.y < 0.88 && abs(abs(u.x) - 0.08) < 0.03) { o = vec3(0.12); } }
-			if (f.w > 0.5 && u.y > 0.52 && u.y < 1.10 && abs(u.x - 0.23 - (u.y - 0.52) * (0.35 + wv * 3.0)) < 0.055) { o = coat * 0.9; }
-			if (o.x > -0.5) { col = o * (g_ambient.rgb * 0.5 + g_sky_low.rgb * 0.34) + o * vec3(1.0, 0.6, 0.3) * (0.10 + 0.35 * g_night); T = tf; }
+		float mid = floor(along / SEA + 0.5) * SEA + 6.25; vec3 dim_ = g_ambient.rgb * 0.5 + g_sky_low.rgb * 0.30;
+		float tz = (-6.15 - ro.z) * inv.z; vec3 w = ro + d * tz; w.x -= mid; float a = abs(w.x);
+		if (tz < T + 2.0 && a < 5.4 && w.y > -0.5 && w.y < 1.95) {
+			float u = abs(a - 3.4); bool hole = u < 0.84 && w.y > 0.50 && w.y < 1.52; vec3 o = mix(vec3(0.20, 0.38, 0.35), vec3(0.26, 0.46, 0.42), h1(floor(w.x / 0.49))) * (0.92 + 0.08 * step(0.06, fract(w.x / 0.49)));
+			if (u < 0.95 && w.y > 0.40 && w.y < 1.62) { o = vec3(0.90, 0.84, 0.72); } if (hole && u > 0.05 && abs(w.y - 1.0) > 0.03) { o = vec3(-1.0); }
+			if (abs(w.x + 2.3) < 0.75 && w.y > 0.33 && w.y < 1.56) { o = abs(w.x + 2.3) < 0.66 && w.y > 0.42 && w.y < 1.48 ? vec3(0.95, 0.92, 0.84) * (fract(w.y / 0.12) < 0.35 && abs(w.x + 2.3) < 0.55 && w.y < 1.25 ? 0.5 : 1.0) : vec3(0.28, 0.20, 0.15); }
+			if (w.x > 1.1 && w.x < 3.5 && (abs(w.y + 0.07) < 0.04 || abs(w.y - 0.17) < 0.06 || abs(w.y - 0.33) < 0.06)) { o = vec3(0.52, 0.36, 0.25); }
+			if (o.x > -0.5) { col = o * dim_ + o * vec3(1.0, 0.62, 0.30) * (0.06 + 0.55 * g_night) * smoothstep(5.0, 0.5, length(vec2(w.x, w.y - 1.7))); T = tz; }
 		}
-		tz = (-5.3 - ro.z) * inv.z; w = ro + d * tz; w.x -= mid; if (tz < T + 2.0) {
-			float a = abs(w.x); vec3 wood = vec3(0.40, 0.27, 0.19) * dim_; if (a < 8.1 && w.y > 2.35 && w.y < 2.56) { col = wood; } if (a < 8.4 && w.y >= 2.56 && w.y < 2.90 + 0.05 * sin(w.x * 1.7)) { col = mix(vec3(0.5, 0.22, 0.2), vec3(0.95), white) * dim_ * 1.15; } if (w.y > -0.5 && w.y < 2.4 && abs(mod(a + 1.95, 3.9) - 1.95) < 0.08 && a < 8.1) { col = wood * 0.9; } else if (w.y > 1.7 && w.y < 2.4 && abs(mod(a + 1.95, 3.9) - 1.95) < (w.y - 1.7) * 0.9 && abs(mod(a + 1.95, 3.9) - 1.95) > (w.y - 1.8) * 0.9 - 0.06 && a < 8.1) { col = wood; }
-			float lu = a - 11.0; if (abs(lu) < 0.06 && w.y > -0.5 && w.y < 1.95) { col = vec3(0.20, 0.22, 0.30) * dim_; } if (abs(lu) < 0.17 && w.y >= 1.95 && w.y < 2.35) { col = vec3(1.5, 1.05, 0.55) * mix(0.75, 1.0, g_night); } else if (abs(lu) < 0.26 && w.y >= 2.35 && w.y < 2.55) { col = mix(vec3(0.2, 0.22, 0.3), vec3(0.95), white) * dim_; } col += vec3(1.0, 0.60, 0.26) * exp(-(lu * lu + pow(w.y - 2.15, 2.0)) * 1.1) * (0.10 + 0.55 * g_night);
+		for (int i = 0; i < 6; i++) { // friends who stay behind
+			vec4 f = folk[i]; if (f.z < 0.1) { continue; } float tf; vec2 u = card(ro, d, vec3(mid + f.x, -0.5, -f.y), tf) / f.z; if (tf > T || u.y < 0.0 || u.y > 1.35) { continue; } u = (floor(u * 26.0) + 0.5) / 26.0; vec3 o = vec3(-1.0); vec3 coat = coats[i].rgb; float wv = 0.5 * sin(TIME * 9.0 + float(i));
+			if (u.y < 0.20) { if (abs(abs(u.x) - 0.09) < 0.07) { o = vec3(0.16, 0.12, 0.13); } } else if (u.y < 0.68) { if (abs(u.x) < 0.26 - 0.24 * (u.y - 0.20)) { o = u.y > 0.60 ? coat * 0.5 + 0.35 : coat; } } else if (length(u - vec2(0.0, 0.86)) < 0.22) { o = u.y > 0.94 ? coat * 0.7 + 0.18 : vec3(0.90, 0.66, 0.50); if (u.y > 0.82 && u.y < 0.90 && abs(abs(u.x) - 0.09) < 0.035) { o = vec3(0.06); } }
+			if (f.w > 0.5 && u.y > 0.54 && u.y < 1.18 && abs(u.x - 0.24 - (u.y - 0.54) * (0.45 + wv)) < 0.06) { o = u.y > 1.06 ? vec3(0.75) : coat * 0.9; }
+			if (o.x > -0.5) { col = o * (g_ambient.rgb * 0.5 + g_sky_low.rgb * 0.34) + o * vec3(1.0, 0.6, 0.3) * (0.10 + 0.40 * g_night); T = tf; }
+		}
+		tz = (-3.2 - ro.z) * inv.z; w = ro + d * tz; w.x -= mid; a = abs(w.x); if (tz < T + 1.0) {
+			vec3 wood = vec3(0.34, 0.22, 0.14) * dim_; float u = abs(mod(a + 2.1, 4.2) - 2.1);
+			if (a < 5.5 && w.y > 2.02 && w.y < 2.24) { col = wood; } if (a < 5.8 && w.y >= 2.24 && w.y < 2.58 + 0.04 * sin(w.x * 1.7)) { col = mix(vec3(0.42, 0.14, 0.13), vec3(0.95), white) * dim_ * 1.15; }
+			if (a < 4.4 && w.y > -0.5 && w.y < 2.1 && (u < 0.085 || w.y > 1.45 && abs(u - (w.y - 1.45) * 0.95) < 0.07)) { col = wood; }
+			if (abs(w.x + 4.9) < 0.07 && w.y > -0.5 && w.y < 1.45) { col = vec3(0.45, 0.08, 0.07) * dim_ * 1.5; } if (length((w.xy - vec2(-4.55, 1.05)) * vec2(1.0, 0.75)) < 0.14) { col = vec3(0.95, 0.66, 0.22) * dim_ * 1.6; } // the bell on its post
+		}
+		tz = (-5.7 - ro.z) * inv.z; w = ro + d * tz; float lu = abs(w.x - mid) - 8.7; if (tz < T + 2.0) {
+			if (abs(lu) < 0.05 && w.y > -0.5 && w.y < 2.0) { col = vec3(0.06, 0.07, 0.11) * dim_ * 2.0; } if (abs(lu) < 0.16 && w.y >= 2.0 && w.y < 2.36) { col = vec3(1.5, 1.05, 0.55) * mix(0.75, 1.0, g_night); } else if (abs(lu) < 0.25 && w.y >= 2.36 && w.y < 2.62) { col = mix(vec3(0.05, 0.06, 0.09), vec3(0.95), white) * dim_; } col += vec3(1.0, 0.60, 0.26) * exp(-(lu * lu + pow(w.y - 2.18, 2.0)) * 1.1) * (0.06 + 0.50 * g_night);
 		}
 	}
 	// ---- gulls that keep up with the train
@@ -255,7 +271,7 @@ void fragment() {
 	float j = h2(floor(a * fine) + floor(TIME * 60.0) * 7.0) * 2.0 - 1.0; vec3 c = scene(ro, d, j);
 	if (glass > 0.5) { // a rim of frost, and at night the lamps behind you
 		vec2 e = min(UV, 1.0 - UV); float fr = nz(UV * 1.5 + room.xy * 0.1) * 0.10 + 0.015; c = mix(c, vec3(0.86, 0.92, 1.0) * mix(1.0, 0.30, g_night), 0.70 * white * smoothstep(fr, fr * 0.3, min(e.x, e.y)));
-		float q = ring(along); float dark = max(g_night * 0.55, step(TUN0, q) * step(q, TUN1)); float w = sign(wp.z - room.z) * 1.95; for (int i = 0; i < 3; i++) { vec3 m = vec3(-4.2 + 4.2 * float(i), 2.02, 2.0 * w) - ro; vec3 r = normalize(m); float k = dot(d, r); c += vec3(1.0, 0.66, 0.34) * (smoothstep(0.9975, 0.9988, k) * 0.55 + pow(max(k, 0.0), 260.0) * 0.16) * dark; }
+		float dark = max(g_night * 0.55, step(0.0, dug(along + (wp.x - room.x)))); float w = sign(wp.z - room.z) * 1.95; for (int i = 0; i < 3; i++) { vec3 m = vec3(-4.2 + 4.2 * float(i), 2.02, 2.0 * w) - ro; vec3 r = normalize(m); float k = dot(d, r); c += vec3(1.0, 0.66, 0.34) * (smoothstep(0.9975, 0.9988, k) * 0.55 + pow(max(k, 0.0), 260.0) * 0.16) * dark; }
 	}
 	ALBEDO = c * mix(1.05, 0.95, g_night);
 }

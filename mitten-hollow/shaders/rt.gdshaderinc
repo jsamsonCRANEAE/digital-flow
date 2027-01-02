@@ -32,7 +32,21 @@ const float VS = 0.25;
 global uniform vec4 g_home;    // the light that fills your home: the sky through its windows and every lamp, all mixed
 // Inside four walls every ray hits something else, and a handful of them would only be noise. In your home (House.CARVE) the light is an even one,
 // and short rays just find the corners, and what colour stands in them.
-bool rt_home(vec3 p) { return p.x < -46.75 && p.z > 44.75 && p.x > -61.25 && p.z < 56.25 && p.y < 4.9; }
+// The railway carriage is a second room like that, in the hill on the other side (Carriage.CARVE), with a light of its own.
+global uniform vec4 g_cab;     // its light; w: has the hole been baked into the grid yet?
+global uniform vec4 g_cabway;  // metres along the way; how much sky stands over the train; how close the trees are
+bool rt_cab(vec3 p) { return p.z > 50.75 && p.x > 43.25 && p.x < 60.75 && p.z < 57.75 && p.y < 4.75 && p.y > -2.1; }
+bool rt_home(vec3 p) { return p.x < -46.75 && p.z > 44.75 && p.x > -61.25 && p.z < 56.25 && p.y < 4.9 || rt_cab(p); }
+vec3 home_light(vec3 p) { return p.x > 0.0 ? g_cab.rgb : g_home.rgb; }
+// Sun through the carriage windows: three on that side (CarriageBuild.WIDE), and the shadows of whatever goes by outside.
+float cab_sun(vec3 p) {
+	if (g_cabway.y < 0.01 || g_sun_dir.z > -0.08) { return 0.0; }
+	vec3 q = p - vec3(53.5, 0.0, 54.25); vec3 s = q + g_sun_dir * ((q.z + 1.95) / -g_sun_dir.z); float open = 1.0;
+	if (q.x > -6.55) { float u = abs(s.x) < 2.05 ? abs(s.x) : abs(abs(s.x) - 4.1); open = step(u, 1.40) * step(abs(s.y - 1.47), 0.70) * step(0.035, abs(s.y - 1.72)) * step(0.03, abs(u - 0.70)); }
+	else { open = step(s.y, 2.35) * step(0.04, abs(s.y - 0.95)); }
+	if (open < 0.5) { return 0.0; }
+	float w = s.x + g_cabway.x; float f = floor(w / 2.3); float h = fract(sin(f * 91.7) * 4317.3); float tree = smoothstep(0.30, 0.55, abs(fract(w / 2.3) - 0.5) + 0.34 * h) ; return g_cabway.y * mix(1.0, tree, g_cabway.z);
+}
 
 float hash3(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
 // Interleaved gradient noise: neighbours always disagree, but no pattern shows.
@@ -109,7 +123,7 @@ void rt_basis(vec3 n, out vec3 a, out vec3 b) {
 }
 // Sun: a few rays spread over the sun's disc give shadows that are crisp at the root and soften with distance.
 float rt_sun(vec3 p, vec3 n, float b) {
-	if (rt_home(p)) { return 0.0; }
+	if (rt_home(p)) { return rt_cab(p) ? cab_sun(p) : 0.0; }
 	if (g_rt.y < 0.5 || g_sun.a < 0.01) { return 1.0; }
 	if (dot(n, g_sun_dir) < -0.3) { return 1.0; }
 	int cnt = int(g_rt.y); vec3 a; vec3 c; rt_basis(g_sun_dir, a, c);
@@ -128,7 +142,7 @@ vec3 rt_hit_light(vec3 hp, vec3 hn, int id, float b) {
 	return min(m.rgb * (g_sun.rgb * s + g_ambient.rgb * 0.42) + m.rgb * m.a * (1.4 + 2.6 * g_night), vec3(1.3));   // capped: one lucky ray must not make a firefly
 }
 vec3 rt_home_gi(vec3 p, vec3 n, float b) {
-	vec3 amb = g_home.rgb * (0.86 + 0.14 * n.y + 0.10 * n.x); int cnt = min(int(g_rt.x + 0.5), 3); if (cnt < 1) { return amb; }
+	vec3 amb = home_light(p) * (0.86 + 0.14 * n.y + 0.10 * n.x); int cnt = min(int(g_rt.x + 0.5), 3); if (cnt < 1 || rt_cab(p) && g_cab.w < 0.5) { return amb; }
 	vec3 a; vec3 c; rt_basis(n, a, c); vec3 acc = vec3(0.0);
 	for (int i = 0; i < cnt; i++) {
 		float u = (float(i) + b) / float(cnt); float ph = (float(i) * 0.618034 + b * 5.0) * 6.2832; vec3 d = normalize((a * cos(ph) + c * sin(ph)) * sqrt(u) + n * sqrt(max(0.02, 1.0 - u)));
@@ -165,7 +179,7 @@ vec3 rt_lamps(vec3 p, vec3 n, float b) {
 		float w = clamp((dot(n, d) + 0.15) / 1.15, 0.0, 1.0);
 		if (r > L.w || w <= 0.0) { continue; }
 		float f = 1.0 - pow(r / L.w, 4.0); f = f * f / (1.0 + 0.55 * r * r) * w;
-		if (f > 0.002 && !rt_blocked(p + n * 0.05, d, r - 0.75, 24)) { acc += col * f; }
+		if (f > 0.002 && (rt_cab(p) && g_cab.w < 0.5 || !rt_blocked(p + n * 0.05, d, r - 0.75, 24))) { acc += col * f; }
 	}
 	return acc;
 }
