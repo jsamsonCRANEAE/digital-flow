@@ -78,10 +78,11 @@ func _physics_process(dt: float) -> void:
 		elif not Places.there(p) or (p as Player).in_fight or (p as Player).mode not in ["sit", "climb", "peer"]: _off(p)
 	for i in 2:
 		var s: Array = swing[i]; var busy := _taken("swing", i); if not busy and not _held.has("swing%d" % i): continue
-		s[1] += (-9.8 / ROPE * sin(s[0]) - s[1] * (0.05 if busy else 0.95)) * dt; s[0] = clampf(s[0] + s[1] * dt, -1.15, 1.15); var m := _hold("swing", i); if m: m.transform = (live._rest[m] as Transform3D) * Transform3D(Basis(Vector3.RIGHT, -s[0]), Vector3.ZERO)
+		var was: float = s[1]; s[1] += (-9.8 / ROPE * sin(s[0]) - s[1] * (0.05 if busy else 0.95)) * dt; s[0] = clampf(s[0] + s[1] * dt, -1.15, 1.15); var m := _hold("swing", i); if m: m.transform = (live._rest[m] as Transform3D) * Transform3D(Basis(Vector3.RIGHT, -s[0]), Vector3.ZERO)
+		if was * s[1] < 0.0 and absf(s[0]) > 0.16: G.sfx.play("creak", pl.O + Harbour.at(45.5, 19.9, 2.2), -17.0 + 9.0 * minf(absf(s[0]), 1.0), randf_range(0.92, 1.08))      # the rope, each time it turns round
 		if not busy and absf(s[0]) < 0.03 and absf(s[1]) < 0.05: _let("swing", i); s[0] = 0.0; s[1] = 0.0
 	var load_ := float(_taken("seesaw", 0)) - float(_taken("seesaw", 1)); if load_ != 0.0 or _held.has("seesaw0"): # the heavier end goes down; two of you are in balance, until somebody kicks
-		saw[1] += (load_ * 2.6 - saw[1] * 0.35) * dt; saw[0] += saw[1] * dt; if absf(saw[0]) > TILT: saw[0] = clampf(saw[0], -TILT, TILT); if absf(saw[1]) > 0.5: G.sfx.play("board1", pl.O + _foot.origin, -12.0, 0.9)
+		saw[1] += (load_ * 2.6 - saw[1] * 0.35) * dt; saw[0] += saw[1] * dt; if absf(saw[0]) > TILT: saw[0] = clampf(saw[0], -TILT, TILT); if absf(saw[1]) > 0.5: G.sfx.play("knock", pl.O + _foot.origin, -9.0, randf_range(0.92, 1.05))
 		if absf(saw[0]) >= TILT: saw[1] = 0.0
 		var m := _hold("seesaw", 0); if m: m.transform = (live._rest[m] as Transform3D) * Transform3D(Basis(Vector3.BACK, saw[0]), Vector3.ZERO)
 	for p: Player in of.keys():
@@ -92,7 +93,7 @@ func _physics_process(dt: float) -> void:
 			"slide": _slide(p, q)
 func _slide(p: Player, q: Dictionary) -> void:
 	if q.t < CLIMB: var u := smoothstep(0.0, 1.0, q.t / CLIMB); p.position = pl.O + _chute * Vector3(0, 0.12 + 1.48 * u, lerpf(-1.30, -0.35, u)); return
-	if p.mode != "sit": p.mode = "sit"; p.cozy = 0.0; p.giggle = 1.6; G.sfx.play("hehe%d" % (randi() % 3), p.position, -5.0, 1.0 / p.size)
+	if p.mode != "sit": p.mode = "sit"; p.cozy = 0.0; p.giggle = 1.6; G.sfx.play("whoosh", p.position, -8.0, randf_range(0.95, 1.08)); G.sfx.play("hehe%d" % (randi() % 3), p.position, -5.0, 1.0 / p.size)
 	var w := clampf((q.t - CLIMB) / DOWN, 0.0, 1.0); w = w * w * (1.6 - 0.6 * w) * (CHUTE.size() - 1); var k := mini(int(w), CHUTE.size() - 2); p.position = pl.O + _chute * ((CHUTE[k] as Vector3).lerp(CHUTE[k + 1], w - k) + Vector3(0, -0.10 * (1.0 - w / (CHUTE.size() - 1)), 0))
 	if q.t >= CLIMB + DOWN: _off(p); p.cheer = 1.0; G.sfx.play("step2", p.position, -3.0, 0.8); G.pad.buzz(0.25, 0.2, 0.1, p)
 func _process(_dt: float) -> void: # an eye at the far end of the telescope

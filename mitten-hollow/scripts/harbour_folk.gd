@@ -280,7 +280,7 @@ class Neighbour extends Keeper:
 		rotation.y = yaw; _at = _at.lerp(want, 1.0 - exp(-5.0 * dt)); head.rotation = Vector3(_at.y + 0.04 * sin(_t * 1.3) + 0.05 * _go * sin(_step * 2.0), _at.x, 0.06 * sin(_t * 0.7)); _w = move_toward(_w, 1.0 if wave > 0.0 else 0.0, dt * 4.0)
 		for i in 2: var a := _step + PI * i; feet[i].position.z = sin(a) * 0.11 * _go; feet[i].position.y = maxf(0.0, cos(a)) * 0.055 * _go
 		arm.rotation = Vector3(0.35 * _go * sin(_step), 0, 0.22 + smoothstep(0.0, 1.0, _w) * (2.35 + 0.30 * sin(_t * 9.0))); body.rotation.z = (0.085 if id in ["marit", "tove", "anker"] else 0.045) * sin(_step) * _go; body.position.y = absf(cos(_step)) * 0.03 * _go + absf(sin(_t * 9.0)) * 0.07 * minf(joy, 1.0); body.scale = Vector3(1.0 - 0.010 * sin(_t * 2.0), 1.0 + 0.013 * sin(_t * 2.0), 1.0)
-		if id == "anker" and round_.to == "band" and round_.here: _note -= dt; if _note < 0.0: _note = randf_range(2.5, 6.0); G.fx.emit(Fx.NOTE, head.global_position + Vector3(0.2, 0.3, 0), Vector3(0.1, 0.4, 0), 1.8, 0.16, 0, 0.4, 0, Color(1, 0.85, 0.5)); G.sfx.play("hum", position, -15.0, randf_range(0.5, 0.7))
+		if id == "anker" and round_.to == "band" and round_.here: _note -= dt; if _note < 0.0: _note = randf_range(5.0, 9.0); G.fx.emit(Fx.NOTE, head.global_position + Vector3(0.2, 0.3, 0), Vector3(0.1, 0.4, 0), 1.8, 0.16, 0, 0.4, 0, Color(1, 0.85, 0.5)); G.sfx.play("walrus", position, -14.0, randf_range(0.94, 1.06))
 		_blink -= dt; if _blink < 0.0: _blink = randf_range(2.2, 6.0)
 		eyes.scale.y = 0.15 if _blink < 0.13 else 1.0
 
