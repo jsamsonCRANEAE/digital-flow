@@ -46,6 +46,7 @@ static func purse(sz := 20) -> HBoxContainer:
 	h.add_child(G.ui.label(str(G.goods.cones), sz, UI.INK, 700)); return h
 
 static func open(id: String, at := "", said := "") -> void:
+	if Grocer.has(id): Grocer.open(id, at, said); return
 	if id == "film" and G.snap.cams.is_empty(): CamPage.first(open.bind(id)); return
 	var ui := G.ui; var s: Array = Goods.SHOP[id]; var v := ui._open("shop", Control.PRESET_CENTER, Vector2.ZERO, 0); v.add_theme_constant_override("separation", 10)
 	var top := HBoxContainer.new(); v.add_child(top); var t := ui.label(s[0], 31, UI.ROSE, 700); t.size_flags_horizontal = Control.SIZE_EXPAND_FILL; top.add_child(t); top.add_child(purse(24))

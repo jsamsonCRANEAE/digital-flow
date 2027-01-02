@@ -1,6 +1,6 @@
 extends RefCounted
 ## Cooking: heat.gd, foods.gd, recipes.gd, craft.gd, cook.gd, grocer.gd, feast.gd
-## groups: ck_pan,ck_supper ck_shop,ck_stop ck_four ck_a ck_b ck_c ck_d
+## groups: ck_pan,ck_supper ck_shop,ck_stop ck_four ck_a ck_b ck_c ck_d ck_e ck_f ck_g ck_h
 var T: Node
 
 func stock() -> void:
@@ -40,10 +40,14 @@ func all(ids: Array, n := 1) -> void:
 			if not good: for j: Cook.Job in G.cook.jobs.values(): G.cook._put_away(j)
 			G.cook.jobs.clear(); await T.sim(0.2)
 	await end()
-func t_ck_a() -> void: await all(Recipes.BOOK.keys().slice(0, 6))
-func t_ck_b() -> void: await all(Recipes.BOOK.keys().slice(6, 12))
-func t_ck_c() -> void: await all(Recipes.BOOK.keys().slice(12, 18))
-func t_ck_d() -> void: await all(Recipes.BOOK.keys().slice(18))
+func t_ck_a() -> void: await all(Recipes.BOOK.keys().slice(0, 3))
+func t_ck_b() -> void: await all(Recipes.BOOK.keys().slice(3, 6))
+func t_ck_c() -> void: await all(Recipes.BOOK.keys().slice(6, 9))
+func t_ck_d() -> void: await all(Recipes.BOOK.keys().slice(9, 12))
+func t_ck_e() -> void: await all(Recipes.BOOK.keys().slice(12, 15))
+func t_ck_f() -> void: await all(Recipes.BOOK.keys().slice(15, 18))
+func t_ck_g() -> void: await all(Recipes.BOOK.keys().slice(18, 21))
+func t_ck_h() -> void: await all(Recipes.BOOK.keys().slice(21, 99))
 
 func _cam(eye: Vector3, mid: Vector3) -> void: G.main.state = "x"; G.cam.fov = 45.0; G.cam.global_transform = Transform3D(Basis(), eye).looking_at(mid)
 func s_ck_foods() -> void: # everything from the shop, in rows
