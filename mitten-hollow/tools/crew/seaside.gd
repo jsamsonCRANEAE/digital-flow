@@ -50,7 +50,7 @@ func t_sd_gone() -> void: # the town goes away, and takes everything of its own 
 	await start(2); var p := G.player; await over(p, "fish quay 0"); await T.sim(0.3); T.ok((G.main.options() as Array).size() > 1, "asked: %s" % str((G.main.options() as Array).slice(0, 2))); G.places.home(); await T.sim(0.2); G.places._put_away(); await T.frames(4)
 	T.ok(Sea.me == null and SeaLife.me == null and my_spots().is_empty(), "no sea, no animals and no fishing places are left"); T.ok(not G.fish.spots.is_empty(), "but the pond at home still has its own"); T.ok(await start(), "and it can be there again"); await end()
 func t_sd_catch() -> void: # the robot from the fishing checks, on the quay
-	await start(); var p := G.player; var f: RefCounted = load("res://tools/crew/fish.gd").new(); f.T = T
+	await start(); var p := G.player; var f: RefCounted = load("res://tools/crew/fish.gd").new(); f.T = T; G.fish.calm[str(p.peg)] = true      # this robot only knows the one button
 	for k: String in ["quay", "pier"]:
 		await over(p, "fish %s 0" % k); await T.sim(0.3); var o := G.main.options() as Array; T.ok(o.size() > 2 and str(o[1]).to_lower().contains("fish"), "on the %s somebody asks: %s" % [k, str(o.slice(0, 2))]); var n: int = G.fish.casts; var s := G.fish.seen.size()
 		if o.size() > 2: (o[2] as Callable).call()

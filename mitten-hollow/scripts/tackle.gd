@@ -46,7 +46,7 @@ const SETS := {
 	"fine": {"name": "Small and fine", "rod": "ice_s", "line": "n14", "bait": "maggot", "say": "For roach, and for everybody with a small mouth."},
 	"all": {"name": "A bit of everything", "rod": "ice_m", "line": "n20", "bait": "worm", "say": "Most of them like a worm."},
 	"big": {"name": "For the long ones", "rod": "ice_h", "line": "b16", "bait": "minnow", "say": "For pike. Sharp teeth, so there is a wire in front."},
-	"spoon": {"open": true, "name": "A spoon to throw", "rod": "spin_m", "line": "b10", "bait": "spinner", "say": "For everybody who likes a chase. Let it sink, then keep it moving."},
+	"spoon": {"open": true, "name": "A spoon to throw", "rod": "spin_m", "line": "b10", "bait": "spinner", "drag": 0.6, "say": "For everybody who likes a chase. Let it sink, then keep it moving."},
 	"float": {"open": true, "name": "A float", "rod": "spin_s", "line": "n20", "bait": "strip", "say": "For sitting and looking. Most of them like a worm."},
 	"bread": {"open": true, "name": "A float, with bread", "rod": "spin_s", "line": "n16", "bait": "crumb", "say": "For the careful ones."},
 	"lead": {"open": true, "name": "On the bottom", "rod": "spin_m", "line": "n30", "bait": "lead", "say": "Patience, and for whoever lives down there."}}
