@@ -77,7 +77,7 @@ const MEM := {
 		"won": ["We won yesterday! I told Biscuit. He told everyone."], "lost": ["We lost yesterday, and I laughed the whole way home."], "with": ["Yesterday was nice. Even the bits where nobody said anything."],
 		"cat": ["{cat} let you pet it yesterday. I'd call that a good reference."], "lap": ["{cat} fell asleep on you yesterday? That's better than a medal."],
 		"snowman": ["Your snowman made it through the night. I checked."], "fetch": ["Biscuit slept like a log. All that running yesterday!"], "pets": ["Biscuit came home happy yesterday. You petted him {x}!"],
-		"angel": ["Your angel got snowed over in the night. It was a good one."], "bench": ["You found the quiet bench yesterday! I go there when it's loud."], "trinket": ["You found {x}? Keep it somewhere you'll forget. Then you find it twice."],
+		"angel": ["Your angel got snowed over in the night. It was a good one."], "photo": ["You took {x} pictures yesterday. I hope I was looking clever in one."], "bench": ["You found the quiet bench yesterday! I go there when it's loud."], "trinket": ["You found {x}? Keep it somewhere you'll forget. Then you find it twice."],
 		"uni": ["{uni} put its nose in my pocket yesterday. There was a biscuit in it. Was."], "santa": ["You saw WHO {x}? ...Have some cocoa. Tell me again, slowly."], "posy": ["I've still got your flower. It's in my best book, on the good page."],
 		"won2": ["You beat us yesterday! I had snow in both sleeves. Worth it."], "lost2": ["We beat you yesterday! I've been smiling about it. Quietly."], "waves": ["We kept the kettle for {x} waves yesterday! The snowmen said thank you."], "waves2": ["{x} waves at the kettle yesterday, I hear. I'd have brought a biscuit."],
 		"caught": ["You caught a snowball yesterday! I'd only have dropped it."], "lane": ["You were on the Lane yesterday. I like how the lamps hum there."], "evening": ["My scarf still smells of the fire. That was a good evening, yesterday."],
@@ -93,7 +93,7 @@ const MEM := {
 		"won": ["We won yesterday. I've told three people. Two were snowmen."], "lost": ["We lost yesterday. The cocoa afterwards was excellent, though."], "with": ["Good company yesterday. Top five."],
 		"cat": ["You petted {cat} yesterday. I've been offering cream since autumn. Nothing."], "lap": ["{cat} asleep on your lap yesterday. I hope you didn't have plans."],
 		"cocoa": ["You had a proper cocoa yesterday. I noticed. I approve."], "sled": ["{x} km/h on that sled? I'd have spilled everything."], "hiss": ["Somebody threw a snowball in the fire yesterday. It went psssh. I know it was you."],
-		"snowman": ["I met your snowman. Good listener."], "bigball": ["That snowball you rolled yesterday. I considered moving in."], "walked": ["You walked {x} km yesterday. I walked to the cocoa. And back!"],
+		"snowman": ["I met your snowman. Good listener."], "photo": ["{x} pictures yesterday. I like the blurry ones. They look like how it felt."], "bigball": ["That snowball you rolled yesterday. I considered moving in."], "walked": ["You walked {x} km yesterday. I walked to the cocoa. And back!"],
 		"rode": ["You went by on {uni} yesterday. Majestic. I waved a spoon."], "santa": ["Somebody in a red hat, {x}? I wouldn't know. He takes two marshmallows. I've heard."], "posy": ["You gave me a flower yesterday. I've put it next to the good ladle."], "bought": ["{x}, from the Lane? Good choice. I only ever get as far as the bakery."],
 		"won2": ["You beat us yesterday. I was ahead on cocoa, though."], "lost2": ["We beat you yesterday. I've no idea how. Don't ask me to do it again."], "waves": ["{x} waves yesterday. That was my good cocoa we were guarding."], "waves2": ["{x} waves yesterday, they say. I hope somebody stirred."],
 		"lane": ["You were on the Lane yesterday. Did you pass the bakery? Twice, I hope."], "evening": ["Washed {x} mugs this morning. Never minded less."],
@@ -109,7 +109,7 @@ const MEM := {
 		"won": ["You won yesterday. Enjoy it. It's temporary."], "lost": ["We beat you yesterday! I'm being very modest about it!"], "with": ["You stuck around yesterday. Not everyone can keep up."],
 		"cat": ["You petted {cat} yesterday?! I'm the FASTEST here and I can't get near {cat}!"],
 		"ding": ["You rang the bell with a snowball yesterday. I heard it from HOME."], "bigpine": ["You hit the big pine yesterday. Okay. Okay! Not bad."], "sled": ["{x} km/h down Big Hill yesterday? Did you even steer?"],
-		"trees": ["You got the snow down off the pines {x} yesterday. Respect."], "wall": ["I saw the fort you built yesterday. Good corners."], "walked": ["{x} km on foot yesterday! That's how you get quick."],
+		"trees": ["You got the snow down off the pines {x} yesterday. Respect."], "photo": ["{x} pictures yesterday! Tell me before you click. I can jump."], "wall": ["I saw the fort you built yesterday. Good corners."], "walked": ["{x} km on foot yesterday! That's how you get quick."],
 		"rode": ["{x} metres on {uni} yesterday! I raced you. You didn't notice. I nearly won."], "santa": ["You saw him {x}? I've been after him for THREE WINTERS!"], "posy": ["A flower yesterday. For ME. I'm not saying anything else about it."],
 		"won2": ["We WON yesterday! You and me! Nobody stood a chance!"], "lost2": ["We lost yesterday. I'm not blaming anyone. I'm PLANNING."], "waves": ["{x} waves together yesterday! I see carrots when I close my eyes."], "waves2": ["{x} waves, I'm told. I'd have kept it for one more. Probably."],
 		"caught": ["You caught a snowball yesterday. In MITTENS. Show me. No. Don't."], "evening": ["I wrote my sister two whole pages about yesterday evening. She'll be jealous."],
@@ -124,7 +124,7 @@ const MEM := {
 		"me": ["Snow down my neck {x} yesterday. It felt like being invited.", "{x} yesterday. The last one was beautiful, on its way over."], "me1": ["That snowball yesterday. I watched it all the way in."],
 		"won": ["You won yesterday. The clouds looked lovely from down there."], "lost": ["They tell me we won yesterday. I was watching a cloud."], "with": ["Thank you for yesterday. You're good company for a quiet person."],
 		"lap": ["{cat} slept on you yesterday. You must be quiet on the inside, too."],
-		"skate": ["You skated {x} metres yesterday. The pond was humming all night."], "stars": ["You were looking up last night. Did you see it blink?"], "view": ["You went up Big Hill for the view yesterday. Most people only go up to come down."],
+		"skate": ["You skated {x} metres yesterday. The pond was humming all night."], "photo": ["You kept {x} bits of light yesterday. They're very small. They keep well."], "stars": ["You were looking up last night. Did you see it blink?"], "view": ["You went up Big Hill for the view yesterday. Most people only go up to come down."],
 		"bench": ["You found the bench yesterday. It's shy. It must like you."], "angel": ["There was an angel in the snow last night. The moon was using it."], "mittens": ["You found a mitten yesterday. Good. That's where it was going."],
 		"uni": ["{uni} stood next to me yesterday and we both looked at the hill. It was enough."], "santa": ["There was somebody {x} yesterday. I didn't look too closely. One shouldn't."], "posy": ["Your flower opened a little more in the night."],
 		"won2": ["We won yesterday, you and I. The clouds didn't mind either way."], "lost2": ["We lost yesterday. It was a very good view, though, from down there."], "waves": ["{x} waves yesterday. One of the snowmen nodded to me. I nodded back."], "waves2": ["{x} waves yesterday. They only wanted to get warm, those snowmen."],
@@ -153,7 +153,7 @@ const MEM := {
 		"flew": ["WE FLEW! Over my HOUSE! I waved at MYSELF!"], "sleigh": ["You were in the SLEIGH yesterday! In the SKY! Did you see my HAT from up there?"], "present": ["You got {x}?! I got a BOX! Mine's BIGGER!"],
 		"gift:heap": ["Did you use my snowballs? Did you? DID YOU?"], "gift:angels": ["A ring of angels? By YOUR door? I don't know ANYTHING about that."]},
 }
-const WORTH := {"me": 5.0, "me1": 3.5, "won": 6.0, "lost": 6.0, "with": 4.5, "trinket": 5.0, "sled": 4.0, "skate": 4.2, "snowman": 4.2, "pets": 3.2, "walked": 2.2, "ding": 5.0, "bigpine": 4.0, "hiss": 4.7, "trees": 3.0, "angel": 3.8, "stars": 4.8, "view": 4.3, "bench": 4.6, "fetch": 3.3, "wall": 3.6, "bigball": 4.4, "cocoa": 2.4, "mittens": 4.6, "cat": 5.1, "lap": 5.6, "uni": 5.2, "rode": 5.4, "santa": 6.4, "posy": 5.8, "bought": 4.4, "wish": 4.6, "won2": 6.0, "lost2": 6.0, "waves": 5.7, "waves2": 4.9, "caught": 4.7, "lane": 2.0, "evening": 12.0, "sleigh": 8.0, "flew": 9.0, "flown": 7.0, "down": 6.6, "buried": 7.4, "adopted": 7.6, "wild": 8.0, "present": 5.6}
+const WORTH := {"me": 5.0, "me1": 3.5, "won": 6.0, "lost": 6.0, "with": 4.5, "trinket": 5.0, "sled": 4.0, "skate": 4.2, "snowman": 4.2, "pets": 3.2, "walked": 2.2, "ding": 5.0, "bigpine": 4.0, "hiss": 4.7, "trees": 3.0, "angel": 3.8, "stars": 4.8, "view": 4.3, "photo": 4.4, "bench": 4.6, "fetch": 3.3, "wall": 3.6, "bigball": 4.4, "cocoa": 2.4, "mittens": 4.6, "cat": 5.1, "lap": 5.6, "uni": 5.2, "rode": 5.4, "santa": 6.4, "posy": 5.8, "bought": 4.4, "wish": 4.6, "won2": 6.0, "lost2": 6.0, "waves": 5.7, "waves2": 4.9, "caught": 4.7, "lane": 2.0, "evening": 12.0, "sleigh": 8.0, "flew": 9.0, "flown": 7.0, "down": 6.6, "buried": 7.4, "adopted": 7.6, "wild": 8.0, "present": 5.6}
 ## The best day of a kind, a few days back or more.
 const OLD := {"Juniper": ["snowmen", "I still think about day {d}. {x} snowmen! It was like a meeting."], "Bram": ["pets", "Day {d}. You petted Biscuit {x} times. He's never been the same."], "Wren": ["Wren", "Day {d}. You got me {x} times in one day. I have it written down."],
 	"Otis": ["skated", "Do you remember day {d}? {x} metres on the ice. The pond does."], "Pip": ["sled", "Remember day {d}? {x} KILOMETRES AN HOUR! I drew a picture!"]}
@@ -299,7 +299,7 @@ static func facts(log: Dictionary, n: String) -> Dictionary:
 	if log.has("bought"): o.bought = Goods.spoken(log.bought)
 	if log.has("wish"): o.wish = 1
 	if log.has("gift"): o["gift:" + str(log.gift)] = 1
-	for q: Array in [["ding", 1], ["bigpine", 1], ["hiss", 1], ["angel", 1], ["stars", 1], ["view", 1], ["bench", 1], ["fetch", 2], ["wall", 3], ["bigball", 1], ["cocoa", 1], ["mittens", 1], ["cat", 1], ["lap", 1], ["uni", 1]]: if int(did.get(q[0], 0)) >= q[1]: o[q[0]] = int(did[q[0]])
+	for q: Array in [["ding", 1], ["bigpine", 1], ["hiss", 1], ["angel", 1], ["stars", 1], ["view", 1], ["bench", 1], ["fetch", 2], ["wall", 3], ["bigball", 1], ["cocoa", 1], ["mittens", 1], ["cat", 1], ["lap", 1], ["uni", 1], ["photo", 2]]: if int(did.get(q[0], 0)) >= q[1]: o[q[0]] = int(did[q[0]])
 	if int(did.get("trees", 0)) >= 5: o.trees = _times(did.trees)
 	return o
 
@@ -540,7 +540,7 @@ func _with(p: Player) -> void:
 	if wants("Otis") == "sky" and p.mode == "angel" and p._air > 1.6 and G.world.night > 0.8 and otis.position.distance_to(p.position) < 7.0 and who == null and otis.mode in ["free", "angel"] and not otis.in_fight:
 		if otis.mode == "free": otis.lie_down()
 		else: favour("Otis")
-	if not _hint and who == null and not G.naughty.on() and p.mode == "free" and G.main._guide != 1 and G.ui.quiet() and not G.cfg.has("dots"): for n: Npc in G.main.npcs: if ready(n) and n.position.distance_to(p.position) < 9.0 and G.fight.state == "off" and not _hint:
+	if not _hint and who == null and not G.naughty.on() and not G.snap.up(p) and p.mode == "free" and G.main._guide != 1 and G.ui.quiet() and not G.cfg.has("dots"): for n: Npc in G.main.npcs: if ready(n) and n.position.distance_to(p.position) < 9.0 and G.fight.state == "off" and not _hint:
 		_hint = true; G.cfg.dots = true; G.main.save_cfg(); G.ui.toast("Three little dots: %s has something to tell you. Go up close." % n.kname, 6.0); break
 
 ## Three throws by the big pine: long, short, and then.

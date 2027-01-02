@@ -6,6 +6,7 @@ extends Node3D
 const KIND := {
 	"bakery": ["7a5236", "d0a273", "round", 0.10, "2c2230", "bear"], "hats": ["cdb79c", "f3e8d8", "tall", 0.05, "d98a8a", "hare"], "coats": ["5d4b48", "f4eee2", "side", 0.10, "2c2230", "sheep"], "sweets": ["d9783c", "fbeed6", "point", 0.15, "2c2230", "fox"],
 	"balls": ["2f3a58", "f6f3ee", "", 0.10, "f0a040", "penguin"], "pets": ["8a8690", "f3efe8", "round", 0.13, "2c2230", "badger"], "sleds": ["84573a", "c99a6e", "round", 0.08, "2c2230", "beaver"], "music": ["a39aa3", "efe3e0", "big", 0.10, "e79aa4", "mouse"],
+	"film": ["46557a", "f4f2ee", "", 0.17, "8a8792", "magpie"],
 	"toys": ["8d8c96", "eeeae4", "point", 0.11, "2c2230", "raccoon"], "home": ["8f6a4a", "e9d3b0", "tuft", 0.04, "f0b040", "owl"], "flowers": ["d8b48c", "f3e2c8", "round", 0.12, "2c2230", "hedgehog"], "books": ["4c4552", "8a7f8c", "", 0.14, "f0a0a8", "mole"]}
 var id := ""; var kname := ""; var look := {}; var head: Node3D; var body: Node3D; var arm: Node3D; var eyes: MeshInstance3D; var yaw := 0.0; var wave := 0.0; var joy := 0.0
 var _t := randf() * 9.0; var _at := Vector2.ZERO; var _here := false; var _told := 0; var _blink := 2.0; var _w := 0.0; var _rest := 0.0
@@ -33,13 +34,15 @@ func setup(s: Array) -> void:
 			h.ball(Vector3(0, 0.03, -0.045), Vector3(0.22, 0.215, 0.205), pale, 16); for q: float in [-1.0, 1.0]: h.box(Transform3D(Basis(Vector3.RIGHT, -0.15), Vector3(q * 0.105, 0.06, -0.20)), Vector3(0.042, 0.17, 0.05), 0.02, dk)
 		"raccoon": h.ball(Vector3(0, -0.05, -0.05), Vector3(0.21, 0.13, 0.20), pale, 14); for q: float in [-1.0, 1.0]: h.ball(Vector3(q * 0.10, 0.03, -0.165), Vector3(0.095, 0.06, 0.06), dk.lightened(0.1), 9)
 		"fox": for q: float in [-1.0, 1.0]: h.ball(Vector3(q * 0.12, -0.07, -0.10), Vector3(0.12, 0.10, 0.12), pale, 10)
+		"magpie": h.ball(Vector3(0, -0.20, -0.06), Vector3(0.20, 0.10, 0.18), pale, 12); for q: float in [-1.0, 1.0]: h.of(MK.GLASS).ball(Vector3(q * 0.10, 0.045, -0.20), Vector3(0.030, 0.030, 0.02), Color("7f9fe0"), 9, 0.05).of(MK.FUR)
 		"owl", "penguin": for q: float in [-1.0, 1.0]: h.ball(Vector3(q * 0.10, 0.01, -0.14), Vector3(0.115, 0.125, 0.10), pale, 12)
 		"sheep": for i in 16: var a := i * 2.4; h.ball(Vector3(cos(a) * 0.15, 0.15 + 0.05 * sin(i * 1.7), sin(a) * 0.14 + 0.05), Vector3.ONE * 0.085, pale.darkened(0.04 * (i % 3)), 7)
 		"hedgehog": for i in 26: var a := PI * (i % 13) / 12.0; var up := 0.3 + 0.55 * (i / 13); h.cyl(Vector3(cos(a) * 0.17, 0.05 + up * 0.12, 0.05 + sin(a) * 0.10), Vector3(cos(a) * 0.29, 0.08 + up * 0.26, 0.10 + sin(a) * 0.20), 0.042, 0.012, Color("6b4f3c") if i % 3 else Color("cdb08a"), 5)
-	if who in ["owl", "penguin"]: h.of(MK.GLAZE).cyl(Vector3(0, -0.02, -0.21), Vector3(0, -0.06, -0.21 - long), 0.05, 0.012, Color(k[4] as String), 8)
+	if who in ["owl", "penguin", "magpie"]: h.of(MK.GLAZE).cyl(Vector3(0, -0.02, -0.21), Vector3(0, -0.06, -0.21 - long), 0.05, 0.012, Color(k[4] as String), 8)
 	else:
 		h.of(MK.FUR).ball(Vector3(0, -0.055, -0.19 - long * 0.35), Vector3(0.10, 0.075, 0.07 + long * 0.5), pale if who not in ["sheep", "mole"] else fur.lightened(0.12), 11).of(MK.LEATHER).ball(Vector3(0, -0.02, -0.235 - long * 0.85), Vector3(0.042, 0.032, 0.03) * (1.4 if who == "mole" else 1.0), Color(k[4] as String), 8)
 	if who == "beaver": h.of(MK.PLAIN).box(Transform3D(Basis(), Vector3(0, -0.13, -0.235)), Vector3(0.035, 0.035, 0.012), 0.005, Color("fff6e6"))
+	if who == "magpie": h.of(MK.BRASS).torus(Vector3(0.10, 0.045, -0.235), 0.078, 0.018, Color("f0cf70"), 16, 6, 0, 0, Vector3(PI / 2, 0, 0)).tube([Vector3(0.17, 0.02, -0.22), Vector3(0.24, -0.08, -0.14), Vector3(0.20, -0.20, -0.08)], 0.011, Color("f0cf70"), 5)      # a glass for looking at very small pictures
 	if who == "mole": h.of(MK.BRASS); for q: float in [-1.0, 1.0]: h.torus(Vector3(q * 0.09, 0.045, -0.225), 0.062, 0.013, Color("e8c25a"), 14, 5, 0, 0, Vector3(PI / 2, 0, 0))
 	if id == "bakery": h.of(MK.CLOTH).lathe([Vector2(0.17, 0.19), Vector2(0.17, 0.27), Vector2(0.23, 0.36), Vector2(0.19, 0.46), Vector2(0.001, 0.48)], Transform3D(), Color("fffaf0"), 14, 0, 0, 7, 0.10)
 	elif id == "flowers": h.of(MK.EAR).ball(Vector3(0.12, 0.20, -0.10), Vector3.ONE * 0.06, Color("ff9ec2"), 8, 0.05).ball(Vector3(0.12, 0.21, -0.15), Vector3.ONE * 0.025, Color("f0c050"), 6, 0.1)
@@ -60,7 +63,7 @@ func bonk(b: Balls.Ball) -> void:
 func _process(dt: float) -> void:
 	if G.main.state != "play": return
 	_rest -= dt; if _rest > 0.0: return
-	if G.eye_far(position) > 26.0: _rest = randf_range(0.3, 0.5); return      # twelve of them breathing where nobody can see it was a third of all the work
+	if G.eye_far(position) > 26.0: _rest = randf_range(0.3, 0.5); return      # all of them breathing where nobody can see it was a third of all the work
 	_t += dt; wave = maxf(0.0, wave - dt); joy = maxf(0.0, joy - dt); var p := G.nearest(global_position); var d := p.position - global_position; var far := G.flat(d).length(); var want := Vector2(sin(_t * 0.31) * 0.35, sin(_t * 0.43) * 0.06)
 	if far < 9.0 and p.mode != "sleigh":      # up there nobody hears you
 		want = Vector2(clampf(wrapf(G.yaw_of(d) - yaw, -PI, PI), -1.0, 1.0), clampf((d.y + 1.1 - 1.2) / maxf(far, 1.0), -0.35, 0.35))

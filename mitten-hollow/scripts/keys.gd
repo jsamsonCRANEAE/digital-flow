@@ -15,7 +15,7 @@ const LIST := [
 	["look_up", "Look up", [KEY_I], ["a3-"]], ["look_down", "Look down", [KEY_K], ["a3+"]], ["look_left", "Look left", [KEY_J], ["a2-"]], ["look_right", "Look right", [KEY_L], ["a2+"]],
 	["throw", "Throw (hold to wind up)", ["m1", KEY_SEMICOLON], ["a5+"]], ["pack", "Pack snow, or catch", ["m2", KEY_R], ["a4+"]], ["run", "Run (hold)", [KEY_SHIFT], ["b9"]], ["dash", "Run until you stop", [], ["b7"]],
 	["jump", "Hop, stand up", [KEY_SPACE], ["b0"]], ["crouch", "Duck (hold)", [KEY_CTRL, KEY_C], ["b1"]], ["interact", "Talk, use, sit, pet", [KEY_E], ["b2"]], ["roll", "Roll a snowball", [KEY_F], ["b3"]],
-	["wall", "Build a snow wall", [KEY_Q], ["b10"]], ["angel", "Snow angel", [KEY_X], ["b12"]], ["list", "Show or hide the list", [KEY_TAB], ["b11", "b4"]], ["photo", "Hide it all for a photo", [KEY_H], ["b14"]], ["menu", "Pause, and back", [KEY_ESCAPE], ["b6"]]]
+	["wall", "Build a snow wall", [KEY_Q], ["b10"]], ["angel", "Snow angel", [KEY_X], ["b12"]], ["list", "Show or hide the list", [KEY_TAB], ["b11", "b4"]], ["photo", "Camera (hold: hide it all)", [KEY_H], ["b14"]], ["menu", "Pause, and back", [KEY_ESCAPE], ["b6"]]]
 const SPARE := {"k": ["look_up", "look_down", "look_left", "look_right", "dash"], "p": ["dash"]}      # these may be without a button: the mouse looks, too
 const TAKEN := {"k": ["k4194305", "k4194334", "k4194342"], "p": ["b6", "b5"]}      # Esc, F3, F11; Menu and the one with the logo. They always do the same
 ## The menus need these, whatever you change. So none of them can be the pause button as well.

@@ -270,6 +270,20 @@ def naughty(): # a tin whistle that tells on you, a roof full of snow coming dow
     for k in range(13): o = int((.02 + k*.145)*SR); f = [2093, 2637, 2349, 3136][k % 4]*(1 - .018*k); t = t_(.20); q = np.sin(2*np.pi*(f*t + 60*np.sin(2*np.pi*14*t)/14))*np.exp(-t*15); y[o:o+len(t)] += q*(1 - k/17)
     save('dizzy', norm(fade(y, .004, .2), .26))
 
+def cameras(): # every shutter sounds like itself: cloth, a mirror, a leaf, a big mirror, and a motor that pushes the picture out
+    r = np.random.default_rng(64)
+    def hit(y, at, f, d, v, n=.5, lo=300, hi=6000): # something small and hard meets something else
+        t = t_(d); q = (np.sin(2*np.pi*f*t)*.6 + np.sin(2*np.pi*f*2.37*t)*.3)*np.exp(-t*34) + n*bp(r.normal(size=len(t)), lo, hi)*np.exp(-t*60); a = int(at*SR); y[a:a+len(t)] += q*v
+    y = np.zeros(int(.30*SR)); hit(y, .004, 900, .10, .35, .8, 900, 5200); t = t_(.05); y[int(.018*SR):int(.018*SR)+len(t)] += bp(r.normal(size=len(t)), 700, 3600)*np.hanning(len(t))*.35; hit(y, .060, 640, .10, .30, .7, 600, 4200); save('cam_soft', norm(fade(y, .002, .06), .30))
+    y = np.zeros(int(.38*SR)); hit(y, .004, 300, .16, .9, 1.0, 200, 3800); hit(y, .045, 1500, .08, .4, .8, 1200, 7000); hit(y, .105, 260, .18, .8, .9, 180, 3200); save('cam_slr', norm(fade(y, .002, .08), .50))
+    y = np.zeros(int(.16*SR)); hit(y, .004, 2300, .05, .5, .7, 2000, 8000); hit(y, .022, 1700, .05, .35, .5, 1500, 7000); save('cam_leaf', norm(fade(y, .002, .04), .26))
+    y = np.zeros(int(.55*SR)); hit(y, .004, 150, .28, 1.0, .8, 120, 1600); hit(y, .035, 420, .16, .6, .9, 300, 3000); hit(y, .125, 120, .30, .7, .7, 100, 1400); save('cam_big', norm(fade(y, .002, .12), .60))
+    y = np.zeros(int(.46*SR))
+    for k in range(9): hit(y, .02 + k*.036, 1300 + 60*(k % 3), .04, .25 + .02*k, .8, 1500, 7000)
+    hit(y, .37, 700, .08, .5, .7, 600, 4000); save('cam_wind', norm(fade(y, .002, .05), .26))
+    t = t_(1.35); f = 118 + 26*np.minimum(1, t/.12) - 30*np.maximum(0, (t - 1.15)/.2); ph = 2*np.pi*np.cumsum(f)/SR; y = (np.sin(ph) + .6*np.sin(2*ph + .4) + .45*np.sin(5*ph) + .3*np.sin(9*ph + 1))*(.8 + .2*np.sin(2*np.pi*23*t)) + .5*bp(r.normal(size=len(t)), 900, 4200); save('cam_motor', norm(fade(y*np.minimum(1, t/.03), .01, .12), .30))
+    y = np.zeros(int(.22*SR)); t = t_(.14); y[:len(t)] += bp(r.normal(size=len(t)), 400, 2600)*np.hanning(len(t))*.5; hit(y, .12, 1100, .06, .25, .6, 900, 5000); save('cam_up', norm(fade(y, .004, .05), .22))
+
 def more(): # bells on a sled, a unicorn, and somebody who would rather not be seen
     t = t_(.9); r = np.random.default_rng(5); y = sum(np.sin(2*np.pi*q*t + r.random()*6)*np.exp(-t*(7+i*1.6))*a for i, (q, a) in enumerate([(2110, .7), (2790, 1), (3340, .8), (4210, .6), (5330, .4), (6480, .25)]))
     y = y*(1 - .55*np.exp(-((t-.06)/.02)**2)) + .7*np.roll(y, int(.11*SR))*(t > .11) + .4*np.roll(y, int(.21*SR))*(t > .21); save('jingle', norm(fade(y, .002, .2), .34))
@@ -373,6 +387,6 @@ def cues(): # five things to know with your eyes closed, and a mug that rattles
     y = np.zeros(int(1.35*SR)); a, b = horn(55, .34), horn(62, .85); y[:len(a)] += a; o = int(.32*SR); y[o:o+len(b)] += b; save('wave', norm(fade(lp(y, 2200), .001, .2), .6))      # here they come: somebody blows a horn
     t = t_(.32); y = sum(a*np.sin(2*np.pi*q*t)*np.exp(-t*r) for q, a, r in [(1319, 1, 11), (1979, .55, 15), (2637, .3, 22)]); save('gold', norm(fade(y, .001, .1), .5))      # now!
 w = sys.argv[1] if len(sys.argv) > 1 else 'all'
-jobs = {'day': music_day, 'night': music_night, 'fight': music_fight, 'sfx': sfx, 'lane': tune_lane, 'waltz': tune_waltz, 'lullaby': tune_lullaby, 'sleigh': tune_sleigh, 'dragon': dragon, 'home': home, 'little': little, 'lift': lift, 'naughty': naughty, 'more': more, 'cues': cues}
+jobs = {'day': music_day, 'night': music_night, 'fight': music_fight, 'sfx': sfx, 'lane': tune_lane, 'waltz': tune_waltz, 'lullaby': tune_lullaby, 'sleigh': tune_sleigh, 'dragon': dragon, 'home': home, 'little': little, 'lift': lift, 'naughty': naughty, 'cameras': cameras, 'more': more, 'cues': cues}
 for k, fn in jobs.items():
     if w in ('all', k): fn()

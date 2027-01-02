@@ -20,7 +20,7 @@ const SEATS := [["couch", Vector3(1.12, 0.02, -3.63), Vector3.LEFT, "sit", 0], [
 const MOODS := [["Bright", 1.0, 1.0], ["Cozy", 0.55, 1.1], ["Only the fire", 0.0, 1.35]]
 
 var been := false; var mood := 0; var slept := false
-var tv: Telly; var _veil := {}; var _lamps := {}; var _near := {}; var _t := 0.0; var _steam := 0.0; var _crackle := 0.0; var _far := 420.0; var _log := 0.0
+var wall: Gallery; var tv: Telly; var _veil := {}; var _lamps := {}; var _near := {}; var _t := 0.0; var _steam := 0.0; var _crackle := 0.0; var _far := 420.0; var _log := 0.0
 
 # ---------------------------------------------------------------- where is what
 static func has(x: float, z: float) -> bool: return x < -46.9 and z > 44.9 and x > -61.1 and z < 56.1
@@ -61,7 +61,7 @@ func _ready() -> void:
 		var m := MeshInstance3D.new(); var u := QuadMesh.new(); u.size = Vector2(q[1] * 2.0 + 0.1, q[2] * 2.0 + 0.1); m.mesh = u; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m); m.position = q[0] - q[3] * 0.16; m.basis = Basis.looking_at(-q[3]) ; var s := ShaderMaterial.new(); s.shader = preload("res://shaders/window.gdshader"); s.set_shader_parameter("noise_tex", G.noise_tex); m.material_override = s
 	for k in 4: # the fire
 		var f := MeshInstance3D.new(); var u := QuadMesh.new(); u.size = Vector2(0.62, 0.78) * [1.0, 0.75, 0.6, 0.8][k]; u.center_offset = Vector3(0, u.size.y / 2, 0); f.mesh = u; f.position = Vector3([-3.05, -2.98, -3.02, -3.06][k], 0.28, 0.80 + [0.0, 0.17, -0.2, -0.05][k]); var m := ShaderMaterial.new(); m.shader = preload("res://shaders/flame.gdshader"); m.set_shader_parameter("noise_tex", G.noise_tex); m.set_shader_parameter("seed", 0.5 + k * 0.31); f.material_override = m; f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(f)
-	tv = Telly.new(); add_child(tv); tv.position = Vector3(-3.232, 1.5, -2.5); tv.rotation.y = PI / 2
+	wall = Gallery.new(); add_child(wall); tv = Telly.new(); add_child(tv); tv.position = Vector3(-3.232, 1.5, -2.5); tv.rotation.y = PI / 2
 
 # ---------------------------------------------------------------- in and out
 ## A moment of dark, only in your own part of the screen, and you are on the other side of the door.
@@ -141,7 +141,7 @@ func stoke(p: Player) -> void:
 	_log = 40.0; G.sfx.play("hiss", O + Vector3(-3, 0.5, 0.8), -10.0, 0.7); G.sfx.play("clink", O + Vector3(-3, 0.5, 0.8), -8.0, 0.5); for i in 26: G.fx.emit(Fx.SPARK, O + Vector3(-2.95, 0.5, 0.8) + Fx.rnd(0.25), Vector3(randf_range(0.0, 0.6), randf_range(0.8, 2.2), randf_range(-0.3, 0.3)), 1.2, 0.07, 0.4, 0.5, 0.0, Color("ffb35c"))
 	p.warm = maxf(p.warm, 60.0)
 func dim() -> void: mood = (mood + 1) % MOODS.size(); G.sfx.ui("click", -4.0, 0.9); G.ui.toast(MOODS[mood][0] + ".", 1.6, true); G.main.save_cfg()
-const SPOTS := [["door", Vector3(3.4, 0, 4.9), 1.25], ["dim", Vector3(2.5, 0, 4.9), 0.85], ["cocoa", Vector3(5.85, 0, -3.0), 0.95], ["cookie", Vector3(3.45, 0, -4.35), 0.85], ["log", Vector3(-2.05, 0, 0.85), 0.95], ["tv", Vector3(-2.45, 0, -2.5), 1.1]]
+const SPOTS := [["door", Vector3(3.4, 0, 4.9), 1.25], ["dim", Vector3(2.5, 0, 4.9), 0.85], ["cocoa", Vector3(5.85, 0, -3.0), 0.95], ["cookie", Vector3(3.45, 0, -4.35), 0.85], ["log", Vector3(-2.05, 0, 0.85), 0.95], ["tv", Vector3(-2.45, 0, -2.5), 1.1], ["wall", Vector3(-0.1, 0, 4.35), 1.0]]
 ## What the two buttons do where you stand.
 func offer(p: Player) -> Array:
 	if p.mode in ["sit", "rest"]:
@@ -163,6 +163,7 @@ func offer(p: Player) -> Array:
 		"cookie": o = ["interact", "Take a cookie", cookie.bind(p)]
 		"log": o = ["interact", "Put a log on", stoke.bind(p)] if _log <= 0.0 else []
 		"tv": o = tv.offer(p)
+		"wall": o = wall.offer(p)
 	if not o.is_empty(): return o
 	if i >= 0: o = ["interact", {"couch": "Sit on the couch", "armchair": "Sit by the fire", "window seat": "Sit in the window", "table": "Sit at the table", "pouf": "Sit down", "beanbag": "Sink into the beanbag"}[SEATS[i][0]], use.bind(p, i)]; if j >= 0: o += ["roll", "Lie down", use.bind(p, j)]
 	elif j >= 0: o = ["interact", "Lie down", use.bind(p, j)]

@@ -38,7 +38,7 @@ func _process(dt: float) -> void:
 	_hit = maxf(0.0, _hit - dt * 3.0); G.ui.news(who, self).tick(dt, show); ban.modulate.a = move_toward(ban.modulate.a, 1.0 if _ban > 0.0 and show else 0.0, dt * 4.0); ban.visible = ban.modulate.a > 0.0 or _ban > 0.0
 	toast_p.modulate.a = move_toward(toast_p.modulate.a, 1.0 if _toast > 0.0 and show else 0.0, dt * 5.0); toast_p.visible = toast_p.modulate.a > 0.0
 	if who.ammo > _had: _pop = 1.0
-	_had = who.ammo; _pop = maxf(0.0, _pop - dt * 4.0); tag.position.x = size.x - tag.size.x - 14.0 if position.x > 1.0 else 14.0; dot.visible = free; ammo.visible = free or show and who.mode == "glide"; dot.queue_redraw(); ammo.queue_redraw(); tag.visible = show; above.visible = show; if not show: ask[0].visible = false
+	_had = who.ammo; _pop = maxf(0.0, _pop - dt * 4.0); tag.position.x = size.x - tag.size.x - 14.0 if position.x > 1.0 else 14.0; var eye_ := G.snap.up(who); dot.visible = free and not eye_; ammo.visible = free and not eye_ or show and who.mode == "glide"; dot.queue_redraw(); ammo.queue_redraw(); tag.visible = show; above.visible = show; if not show: ask[0].visible = false
 	if who.dev == Player.LOST and show: G.ui.news(who, self).post("%s's controller is off.\nAny button on it brings it back." % who.kname, 0.5, true)
 	# the same words over the same heads, seen from here
 	var eye := G.split.eyes[who.seat]; var zoom := size / Vector2(G.split.ports[who.seat].size)
@@ -47,4 +47,4 @@ func _process(dt: float) -> void:
 		if not talk.has(k): talk[k] = {"b": G.ui.bubbles[k], "p": G.ui.bubble(k, G.ui.bubbles[k].s)}; if UI.low(): tray.put(talk[k].p); tray.said.append(talk[k].p)
 		if talk[k].p.get_parent() == null: above.add_child(talk[k].p)
 		G.ui.place_bubble(k, talk[k].p, talk[k].b, eye, zoom, size, position)
-	G.ui.place_signs(signs, above, show and not G.naughty.on() and G.fight.state == "off" and G.main._guide != 1, eye, zoom, talk.values().map(func(q: Dictionary) -> Control: return q.p))
+	G.ui.place_signs(signs, above, show and not G.naughty.on() and not eye_ and G.fight.state == "off" and G.main._guide != 1, eye, zoom, talk.values().map(func(q: Dictionary) -> Control: return q.p))

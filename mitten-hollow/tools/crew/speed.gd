@@ -115,6 +115,9 @@ func t_speed_stalls() -> void:
 	var w2 := Waves.new(); f.add_child(w2); w2.setup(); await _until(func() -> bool: return w2.find_children("*", "MeshInstance3D", true, false).all(_whole)); T.ok(w2._cups.size() == Waves.MUGS and w2.find_children("*", "MeshInstance3D", true, false).size() == Waves.MUGS + 1 and w2.find_children("*", "MeshInstance3D", true, false).all(_whole), "a kettle and five mugs"); w2.queue_free()
 	out["first snowball"] = [await _first_ball()]; out["first snowball"].append_array([0.0, 0.0]); G.naughty.restore({})
 	out["five stars"] = await _ms(func() -> void: G.naughty.begin(p)); await _until(func() -> bool: return _whole(G.naughty._heap)); T.ok(_whole(G.naughty._heap), "a pile of snow, ready when it is needed"); G.naughty.stop(); out["a lump of coal"] = await _ms(func() -> void: G.naughty._coal = null; G.naughty.times = 1; G.naughty.coal(), 1); await _until(func() -> bool: return _whole(G.naughty._coal)); G.naughty.restore({})
+	for c: String in Gear.CAMERAS: G.snap.cams[c] = true
+	G.snap.bag(p).cam = "nikon"; out["a camera comes up"] = await _ms(func() -> void: G.snap.raise_(p)); out["another camera"] = await _ms(func() -> void: G.turn(p, G.snap.next_cam.bind(p)), 9); await _until(func() -> bool: return CamBuild._held.has(p) and _whole(CamBuild._held[p])); T.ok(CamBuild._held.has(p) and _whole(CamBuild._held[p]), "something to hold"); out["a camera goes down"] = await _ms(func() -> void: G.snap.lower(p))
+	out["a picture on the wall"] = await _ms(_pinned); out["all your cameras on the shelf"] = await _ms(_shelved, 3); G.snap.restore({})
 	var sewn := []; for i in 3: sewn.append((await _ms(func() -> void: G.cfg.coat = (int(G.cfg.coat) + 1) % 8; m.dress_player(), 1))[0]); await _until(func() -> bool: return p._job < 0)
 	sewn.sort(); out["new coat"] = [sewn[1], sewn[2], sewn[0]]; G.cfg.coat = 0; m.dress_player(false)
 	G.santa.position = G.world.at(4, 20); G.santa.drop = G.world.at(4, 21); out["Santa's parcel"] = await _ms(func() -> void: G.santa._vanish()); await _until(func() -> bool: return G.santa._boxes.all(_whole)); T.ok(G.santa._boxes.size() == 5 and G.santa._boxes.all(_whole), "parcels with something in them"); G.santa.morning()
@@ -129,6 +132,10 @@ func t_speed_stalls() -> void:
 	for k: String in ks: print("    %-34s middle %6.2f  worst %6.2f  first %6.2f ms" % [k, out[k][0], out[k][1], out[k][2]])
 	var small := ks.filter(func(k: String) -> bool: return not "joins" in k); T.ok(small.all(func(k: String) -> bool: return out[k][0] < MOST), "nothing that turns up in the middle of play holds a picture up for %.0f ms (longest: %s, %.1f)" % [MOST, small[0], out[small[0]][0]])
 	T.ok(ks.all(func(k: String) -> bool: return out[k][0] < MOST * 3.0), "and somebody joining, with a view of their own, not for %.0f (longest: %s, %.1f)" % [MOST * 3.0, ks[0], out[ks[0]][0]])
+func _pinned() -> void: var w: Gallery = G.house.wall; w._turn[1] = 7; w._nail(1, {"n": 1, "cam": "leica"}, Image.create(560, 372, true, Image.FORMAT_RGB8), 7)
+func _shelved() -> void:
+	var w: Gallery = G.house.wall; for k: String in w._row.keys(): (w._row[k] as Node).queue_free()
+	w._row.clear(); w.cameras()
 func _whole(m: Node) -> bool: return not m is MeshInstance3D or m.mesh != null and (m.mesh as Mesh).get_surface_count() > 0
 func _until(f: Callable, secs := 5.0) -> void: var t := Time.get_ticks_msec(); while not f.call() and Time.get_ticks_msec() - t < secs * 1000.0: await T.frames(1)
 func t_speed_join() -> void: # where the time goes when somebody joins

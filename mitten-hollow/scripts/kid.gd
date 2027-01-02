@@ -485,6 +485,9 @@ func _animate(dt: float) -> void:
 	var stand := 1.0 - flat
 	body.rotation = Vector3(lerpf(v[Moves.BX] + _wob * 0.22 + _sway.x, PI / 2, flat), yaw + v[Moves.BY] * stand, (v[Moves.BZ] + _wob * 0.3 + _sway.y + tip) * stand)
 	body.position = Vector3(0, lerpf(v[Moves.Y] * size, 0.16, flat) + lift, 0) + Basis(Vector3.UP, yaw) * Vector3(v[Moves.X] * stand, 0, lerpf(v[Moves.Z], -0.55, flat)) * size
+	var eye := _w("lens", self is Player and (self as Player).lens_up, 0.15, dt)
+	if eye > 0.0: # both hands on the camera, in front of your face or in front of your belly
+		var h: Array = (self as Player).lens_arms; for q: Array in [[Moves.AL, h[0]], [Moves.AR, h[0]], [Moves.ALZ, h[1]], [Moves.ARZ, -h[1]], [Moves.ALY, h[2]], [Moves.ARY, -h[2]]]: v[q[0]] = lerpf(v[q[0]], q[1], eye)
 	arm_l.rotation = Vector3(v[Moves.AL], v[Moves.ALY], v[Moves.ALZ]); arm_r.rotation = Vector3(v[Moves.AR], v[Moves.ARY], v[Moves.ARZ]); arm_l.scale.y = 1.0 + v[Moves.ALS]; arm_r.scale.y = 1.0 + v[Moves.ARS]
 	leg_l.position.x = -0.098; leg_r.position.x = 0.098; leg_l.position.z = 0.0; leg_r.position.z = 0.0
 	leg_l.rotation = Vector3(v[Moves.LL], 0, v[Moves.LLZ]); leg_r.rotation = Vector3(v[Moves.LR], 0, v[Moves.LRZ]); leg_l.position.y = 0.34 + v[Moves.LLY]; leg_r.position.y = 0.34 + v[Moves.LRY]

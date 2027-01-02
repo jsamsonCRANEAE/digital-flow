@@ -3,7 +3,7 @@
 A cozy snow-day game for Windows. Pack snowballs, start fights with your friends, build snowmen,
 sled down Big Hill, skate the pond, sit by the fire with cocoa, and pet Biscuit the dog,
 who follows you everywhere and digs for every snowball you throw. There is a cat, too. It does not follow anybody.
-Behind the pines is a street of twelve little shops, in a round stable at the end of it somebody with a horn is waiting for an apple,
+Behind the pines is a street of thirteen little shops, in a round stable at the end of it somebody with a horn is waiting for an apple,
 now and then a red hat looks round a corner, and if you write to him, he comes himself, with a sleigh, four reindeer and something for everybody. Play alone, or up to four of you on one screen.
 
 The whole hollow is made of small voxels and lit by rays traced through them: sun shadows, light bouncing off
@@ -49,7 +49,7 @@ Press F3 to see frames a second.
 | Talk, use, sit, pet, ring the bell | E | X | Square | Y |
 | Roll a snowball / set it down | F | Y | Triangle | X |
 | Build a snow wall (3 balls) | Q | RB | R1 | R |
-| Snow angel / photo mode | X / H | D-pad down / right | D-pad down / right | D-pad down / right |
+| Snow angel / camera (hold: hide everything) | X / H | D-pad down / right | D-pad down / right | D-pad down / right |
 | List / pause | Tab / Esc | D-pad up / Menu | D-pad up / Options | D-pad up / + |
 | Menus: choose / back | Mouse | A / B | Cross / Circle | A / B |
 | Full screen / frame counter | F11 / F3 | In settings | In settings | In settings |
@@ -201,6 +201,26 @@ toys, things for the house, a flower cart and a book cart. Every shop has a keep
 - **What you buy, you keep,** apart from what you eat and four small things that are meant to be used up: a sky lantern, fire salts, petals, and a flower for a friend. Clothes go to the wardrobe, decorations go up in the hollow, and **Your things** in the pause menu switches them on and off.
 - **Nothing is ever sold out,** no price goes up, and nothing is for today only. Everything can be earned by playing. There is no real money in this game.
 - In a group you share one purse.
+
+### Silver & Light
+
+The film shop on Lantern Lane. On your first visit Glint, the magpie, gives you a Kodak Instamatic 100 and a roll of Kodak Gold 200 that never runs out.
+
+| With a camera | Keyboard & mouse | Xbox |
+|---|---|---|
+| Raise it, put it down | H | D-pad right |
+| Take the picture | Left click, or ; | RT |
+| Hold the focus while you turn | Right click, or R | LT |
+| Open / close the lens | Shift / Q | LB / RB |
+| Another film | F | Y |
+| Another camera | E | X |
+| Hide everything on the screen | Keep H down | Keep D-pad right down |
+
+- **Six cameras to earn:** ask Glint what kind of pictures the shop would like. Everybody on the sofa works on the same list.
+- **Open** the lens (a small f-number), and only one thing is sharp. **Close** it, and everything is. What is in front of the lens decides what it focuses on.
+- **Film** changes colour, contrast and grain. Tri-X is black and white, Velvia loves evening skies, CineStill gives every lamp a red glow. They cost pine cones once.
+- **Pictures** go to your Pictures folder, under *Mitten Hollow*, 1620 dots wide, and into the album (pause menu, or the bookcase at home). Ten of them fit on the wall over the bookcase.
+- The lenses are calculated from the real ones. [docs/cameras.md](docs/cameras.md) says what comes from a source, what is arithmetic, and what is only our reading.
 
 ### Grandfather Hill
 
@@ -366,12 +386,15 @@ test harness, starts it, installs and uninstalls it, and only then packs. `--fro
 | `scripts/knit.gd` + `shaders/knit.gdshader` | The title: the knitted name, the mittens and their washing line |
 | `scripts/world.gd` | Terrain, village, trees, day and night, collisions |
 | `scripts/kid.gd`, `player.gd`, `npc.gd`, `dog.gd` | Characters, camera, friends and rivals |
-| `scripts/lane.gd`, `keeper.gd` | Lantern Lane: twelve shops, the stable, and the animals behind the counters |
+| `scripts/lane.gd`, `keeper.gd` | Lantern Lane: thirteen shops, the stable, and the animals behind the counters |
 | `scripts/goods.gd`, `shelf.gd` | What the shops sell, the purse, what everything does, and the pages for it |
 | `tools/peak.py`, `scripts/peak.gd`, `peak_build.gd` | Grandfather Hill: sculpted in Python, built in the game; what stands on it |
 | `scripts/lift.gd` | The chairlift |
 | `scripts/glide.gd`, `tricks.gd`, `downhill.gd` | Sled, board and skis; what the tricks are called and worth; the run together |
 | `scripts/naughty.gd` | Stars for mischief, and what five of them mean |
+| `scripts/gear.gd` | The cameras, lenses and films: every number, and the sums. `REAL_NAMES` is here |
+| `scripts/darkroom.gd`, `glass.gd`, `shaders/glass*.glsl`, `film.glsl` | How a picture is taken: the lens, then the film |
+| `scripts/snap.gd`, `finder.gd`, `errands.gd`, `cam_page.gd`, `cam_build.gd`, `gallery.gd` | Cameras in your hands, what you see through them, how they are earned, their pages and models, and the photo wall |
 | `scripts/house_build.gd`, `house.gd` | Your home: every wall, chair and mug, and what you can do in it |
 | `scripts/telly.gd`, `tube.gd` | The television and its remote; the browser behind it |
 | `scripts/pet.gd`, `pets.gd` | The six small ones: how they look and walk, who comes along and who stays |

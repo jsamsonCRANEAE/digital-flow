@@ -131,7 +131,7 @@ func _whole_story() -> int:
 	o += int(l.has("near")) + int(l.get("sled", 0.0) > 6.0) + int(l.get("snowmen", 0.0) > 0.0) + int(l.get("pets", 0.0) > 0.0) + int(l.get("skated", 0.0) > 60.0) + int(l.get("walked", 0.0) > 300.0); return o
 func _mean(a: Array) -> float: return 0.0 if a.is_empty() else float(a.reduce(func(x: float, y: float) -> float: return x + y, 0.0)) / a.size()
 func _pool() -> Dictionary: # everything there is
-	var o := {"chat": 0, "say": 25, "mem": 0, "memlines": 0, "story": 0, "old": 5, "idea": Days.POOL.size(), "gift": Days.GIFTS.size(), "trinket": Days.TRINKETS.size(), "sky": 5, "keeper": 36, "item": Goods.LIST.filter(func(z: Array) -> bool: return Goods.keeps(z)).size()}
+	var o := {"chat": 0, "say": 25, "mem": 0, "memlines": 0, "story": 0, "old": 5, "idea": Days.POOL.size(), "gift": Days.GIFTS.size(), "trinket": Days.TRINKETS.size(), "sky": 5, "keeper": Lane.SHOPS.size() * 3, "item": Goods.LIST.filter(func(z: Array) -> bool: return Goods.keeps(z)).size()}
 	for f: Array in Main.FRIENDS: o.chat += f[10].size() + Friends.CHAT[f[0]].size() + Friends.CAT[f[0]].size() + Friends.CAT_NAMED[f[0]].size() + Friends.CAT_MINE[f[0]].size() + Friends.AFTER[f[0]].size(); o.mem += Friends.MEM[f[0]].size(); o.story += Friends.STORY[f[0]].size(); for k: String in Friends.MEM[f[0]]: o.memlines += Friends.MEM[f[0]][k].size()
 	return o
 ## The last day that ends a week with seven new things or more in it.

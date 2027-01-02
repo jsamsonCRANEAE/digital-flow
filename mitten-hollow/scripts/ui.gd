@@ -318,8 +318,8 @@ func _process(dt: float) -> void:
 	ban.modulate.a = move_toward(ban.modulate.a, 1.0 if _ban > 0 else 0.0, dt * 4.0); if _ban < -0.5: ban.visible = false
 	if G.player.ammo != _last_ammo: if G.player.ammo > _last_ammo: _ammo_pop = 1.0
 	_last_ammo = G.player.ammo; _ammo_pop = maxf(0.0, _ammo_pop - dt * 4.0)
-	var solo := not G.split.on; dot.queue_redraw(); ammo.queue_redraw(); ammo.visible = solo and G.player.mode in ["free", "glide"]; dot.visible = solo and G.player.mode == "free"; if not solo: prompt.visible = false
-	_wave += dt; place_signs(signs, hud, playing and solo and not G.naughty.on() and G.fight.state == "off" and G.main._guide != 1, G.cam, Vector2.ONE, bubbles.values().map(func(q: Dictionary) -> Control: return q.p))
+	var solo := not G.split.on; dot.queue_redraw(); ammo.queue_redraw(); ammo.visible = solo and G.player.mode in ["free", "glide"] and not G.snap.up(G.players[0]); dot.visible = solo and G.player.mode == "free" and not G.snap.up(G.players[0]); if not solo: prompt.visible = false
+	_wave += dt; place_signs(signs, hud, playing and solo and not G.naughty.on() and not G.snap.up(G.players[0]) and G.fight.state == "off" and G.main._guide != 1, G.cam, Vector2.ONE, bubbles.values().map(func(q: Dictionary) -> Control: return q.p))
 	hint.visible = solo and G.cfg.get("hints", true); _pin_list(solo); if G.goods: _purse(dt)
 	if G.fight.state != "off": var s := ceili(G.fight.time); s_t.text = ("%d left" % G.fight.waves.left if G.fight.waves and G.fight.waves.left > 0 else "") if G.fight.kind == "waves" else ("Next!" if G.fight.last else "%d:%02d" % [s / 60, s % 60])
 	for k: Node3D in bubbles.keys():
@@ -399,7 +399,7 @@ func show_pause(note := "") -> void:
 	if G.fight.state != "off": v.add_child(button("Leave the fight", func() -> void: G.fight.leave(); G.main.resume()))
 	if G.house and G.house.tv.tube.music() and G.house.tv.web(): v.add_child(button("Music: pause" if G.house.tv.tube.playing() else "Music: play", func() -> void: G.house.tv.tube.play(); show_pause()))
 	if G.peak_game and Peak.on(G.party.asked()): v.add_child(button("Tricks", func() -> void: G.turn(G.party.asked(), G.peak_game.help.bind(show_pause))))
-	v.add_child(button("Diary", func() -> void: show_diary(show_pause))); v.add_child(button("Your things", func() -> void: Shelf.who = G.party.asked(); Shelf.things(show_pause))); v.add_child(button("Play together", func() -> void: show_together(show_pause))); v.add_child(button("Controls", func() -> void: show_controls(show_pause))); v.add_child(button("Settings", func() -> void: show_settings(show_pause)))
+	v.add_child(button("Diary", func() -> void: show_diary(show_pause))); v.add_child(button("Your things", func() -> void: Shelf.who = G.party.asked(); Shelf.things(show_pause))); if G.snap and not G.snap.cams.is_empty(): v.add_child(button("Your pictures", CamPage.album.bind(show_pause, 0))); v.add_child(button("Play together", func() -> void: show_together(show_pause))); v.add_child(button("Controls", func() -> void: show_controls(show_pause))); v.add_child(button("Settings", func() -> void: show_settings(show_pause)))
 	v.add_child(button("Title screen", G.main.to_title)); v.add_child(button("Quit", G.main.quit)); _focus(b)
 
 func show_fight(back: Callable) -> void:
@@ -454,7 +454,7 @@ func show_controls(back: Callable) -> void:
 	var brand: String = ["Xbox", "PlayStation", "Nintendo"][G.pad.brand]
 	for r: Array in [["", "Keyboard & mouse", "%s controller" % brand], ["Walk", Keys.said("walk", "k"), Keys.said("walk", "p")], ["Look", "Mouse, or %s" % Keys.said("look", "k"), Keys.said("look", "p")], ["Run", Keys.all("run", "k") + ("" if Keys.all("dash", "k") == "" else ", or tap %s" % Keys.all("dash", "k")), "Hold %s%s" % [Keys.all("run", "p"), "" if Keys.all("dash", "p") == "" else ", or %s" % Keys._low(Keys.all("dash", "p"))]], Keys.row("Throw (hold to wind up)", "throw"), Keys.row("Pack snowballs", "pack"), ["In a fight: golden throw", "Let go when the ring is gold", "The same"], ["In a fight: catch", "%s as it reaches you" % Keys.name_of(Keys.map.pack.k[0]), "%s as it reaches you" % Keys.name_of(Keys.map.pack.p[0])],
 		Keys.row2("Duck / hop", "crouch", "jump"), Keys.row("Use, sit, pet, ring", "interact"), Keys.row("Roll a snowball / set it down", "roll"), Keys.row("Build a snow wall (3 balls)", "wall"), Keys.row("Snow angel", "angel"),
-		Keys.row("Show or hide the list", "list"), Keys.row("Hide everything for a photo", "photo"), Keys.row("Pause", "menu"), ["Frame counter", "F3", "In settings"]]:
+		Keys.row("Show or hide the list", "list"), Keys.row("Camera (keep it down: hide everything)", "photo"), Keys.row("Pause", "menu"), ["Frame counter", "F3", "In settings"]]:
 		for i in 3: g.add_child(label(r[i], 18, INK if i == 0 else (MUTE.darkened(0.15) if r[0] != "" else ROSE), 600 if r[0] == "" else 500))
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); v.add_child(h); var b := button("Back", back, true); h.add_child(b); h.add_child(button("Change buttons", Buttons.open.bind(show_controls.bind(back)))); h.add_child(button("One is missing", Seek.open.bind(show_controls.bind(back)))); for c: Control in h.get_children(): c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_back = back; _focus(b)

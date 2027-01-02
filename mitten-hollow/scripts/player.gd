@@ -22,6 +22,7 @@ func sit_down(at_: int) -> void: seat = at_; for m: VisualInstance3D in [dots, l
 
 var cam_yaw := 0.6; var cam_pitch := -0.16; var cam: Camera3D
 var dist := 4.2; var shake := 0.0; var sled: Sled; var dots: MultiMeshInstance3D; var land: MeshInstance3D
+var lens_up := false; var lens_arms := [2.05, 0.42, 0.0]            # holding a camera to your eye, and how
 var kit := {"breath": "", "ball": "", "carry": ""}      # sweets, snow and things on a string: see goods.gd
 var roll: Dictionary = {}; var cozy := 0.0; var idle := 0.0; var skated := 0.0
 var full := -1.0; var soon := INF       # how long the wind-up has been complete, and when the next snowball reaches you
@@ -43,6 +44,7 @@ func _ready() -> void:
 
 func look_input(d: Vector2) -> void:
 	if d.length_squared() > 0.000004: _swing = 0.0; _looked = 3.0      # you know best where to look
+	if G.snap: d *= G.snap.steady(self)
 	cam_yaw -= d.x; cam_pitch = clampf(cam_pitch - d.y * (-1.0 if G.cfg.invert else 1.0), -1.15, 0.75)
 	idle = 0.0; Chat.touched(self, d)
 
@@ -68,6 +70,7 @@ func control(dt: float) -> void:
 	run = (_dash or on("run")) and mode in ["free", "ride"]
 	face = NAN; look_at_p = G.friends.who.position + Vector3.UP * G.friends.who.size if G.friends.who and G.friends.talker == self else Vector3.INF
 	if mv.length() > 0.1 or charge >= 0.0: idle = 0.0
+	if G.snap and G.snap.up(self): G.snap.hands(self, dt); return
 	if G.naughty and G.naughty.holds(self): wish = Vector3.ZERO; charge = -1.0; _want_throw = false; return
 	if G.house and G.house.tv.holder == self: wish = Vector3.ZERO; G.house.tv.hands(self, dt, mv, stick); return
 	if mode in ["sit", "rest"]:
@@ -249,7 +252,7 @@ func _camera(dt: float) -> void:
 	var sp := vel.length()
 	_fov = G.damp(_fov, 58.0 + (6.0 if run and sp > 4 else 0.0) + (clampf(sp * 1.1, 0, 16) if mode in ["sled", "glide"] else 0.0) + (clampf(sp * 0.9 - 4.0, 0, 6) if mode == "ride" else 0.0) - (7.0 if charge >= 0.0 else 0.0) - (6.0 if seated else 0.0), 5.0, dt)
 	if G.cfg.calm: _fov = 58.0
-	cam.fov = _fov
+	cam.fov = _fov; if G.snap.up(self): G.snap.look(self); return
 	_lean = move_toward(_lean, 1.0 if G.house.tv.holder == self else 0.0, dt * 1.6); if _lean > 0.0: # a seat in the front row
 		var s: Array = G.house.tv.seat(self); var k := smoothstep(0.0, 1.0, _lean); cam.global_transform = cam.global_transform.interpolate_with(s[0], k); cam.fov = lerpf(cam.fov, s[1], k)
 	Chat.shoot(self, dt)

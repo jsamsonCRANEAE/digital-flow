@@ -35,7 +35,7 @@ const SHOP := {
 	"coats": ["Woolgather", "Merino", ["I know where every bit of this wool comes from.", "Warm first. Pretty second. Both, if you ask me.", "Come in out of the wind. Well. Come closer."]], "sweets": ["Sugar & Frost", "Toffee", ["Breathe out. Go on. See?", "I've had four today. For quality.", "The mints are colder than the snow."]],
 	"balls": ["The Snowball Works", "Flurry", ["Only the finest snow. I fell in it myself.", "Pink ones don't fly further. They just look it.", "Mind the floor. It's ice. I like it like that."]], "pets": ["Paws & Whiskers", "Burdock", ["Biscuit's been past. Twice. He can't read the sign.", "Cats don't shop. Cats are shopped for.", "Scratch behind the ears. Works on most of us."]],
 	"sleds": ["Fast & Slow Sleds", "Plank", ["I tested the hill. The hill won.", "Paint makes it faster. I can't prove it.", "People come for the fast ones and take the slow ones. You see more."]], "music": ["The Music Box", "Minim", ["Shh... hear that? That's the shelf humming.", "I wind them all up in the morning. It takes till noon.", "Quiet ones are the hardest to write."]],
-	"toys": ["Wind-Up", "Cog", ["Everything here goes round, up, or both.", "I fixed it. It wasn't broken. Now it's better.", "The train is never late. It has nowhere to be."]], "home": ["Home & Hollow", "Lumen", ["A light in the window is a sentence, you know.", "I'm awake all night anyway. Somebody has to mind the lamps.", "Good evening. It's always evening somewhere."]],
+	"toys": ["Wind-Up", "Cog", ["Everything here goes round, up, or both.", "I fixed it. It wasn't broken. Now it's better.", "The train is never late. It has nowhere to be."]], "film": ["Silver & Light", "Glint", ["I collect shiny things. Then I found out some of them take pictures.", "Light is free. It's the film that costs.", "Come closer. No, to the picture, I mean."]], "home": ["Home & Hollow", "Lumen", ["A light in the window is a sentence, you know.", "I'm awake all night anyway. Somebody has to mind the lamps.", "Good evening. It's always evening somewhere."]],
 	"flowers": ["The Petal Cart", "Thistle", ["Careful. The flowers are soft. I'm not.", "Give one away. It's what they're for.", "They grow in the greenhouse behind my house. In my hat, too."]], "books": ["The Little Book Cart", "Folio", ["I can't see you very well, but you sound like a reader.", "Short ones. For cold fingers.", "Borrow a chair. If you see one."]]}
 const BOOKS := [
 	["The Snow That Waited", "Once there was a snowflake that was ready before the others. It sat in its cloud with its coat on and its six arms folded and said: now?\n\nNot yet, said the cloud.\n\nIt asked again on Tuesday. It asked in the middle of the night. And then, because there was nothing else to do, it looked down. It saw a pond, and a dog, and a child putting one mitten on the wrong hand.\n\nWhen the cloud said: now, the snowflake nearly missed it. It had been busy looking. It fell right past the pond and the dog, and landed on the mitten. It was the only one that knew exactly where it was going."],
@@ -43,23 +43,25 @@ const BOOKS := [
 	["What the Fox Carried", "A fox carried a very big parcel through the snow. A hare asked: heavy? No, said the fox. A badger asked: heavy? Not at all, said the fox, a little further down.\n\nThen came a mouse, who did not ask whether it was heavy. The mouse asked: which end shall I take?\n\nThe fox thought about that for a long time. The front, please, said the fox.\n\nThey say a mouse can't carry much. But the fox told everybody that from there on the parcel weighed almost nothing."],
 	["How the Unicorn Got Lost", "Everybody knows that unicorns never get lost. The horn points the way. So when a unicorn turned up in the hollow one winter with snow up to its knees, people were surprised.\n\nAre you lost? they asked.\n\nYes, said the unicorn, and lay down by the fire. In the morning they showed it the way out: past the pond, up the hill, left at the moon. The unicorn thanked them and walked round in a circle and came back at supper time.\n\nLost again? they said.\n\nHopelessly, said the unicorn, and moved over a little, so that there was room."]]
 ## What a day in the snow is worth: cones, and how many times a day. Enough for a treat every day, and no reason to do anything a hundred times.
-const PAY := {"trees": [1, 12], "snowman": [3, 3], "angel": [1, 2], "sled": [2, 4], "down": [4, 5], "skate": [2, 3], "fight": [4, 3], "mittens": [6, 8], "ding": [1, 2], "view": [2, 1], "stars": [2, 1], "line": [3, 9], "goodday": [8, 1], "gift": [4, 1], "story": [6, 5], "santa": [12, 9], "sleigh": [1, 8], "uni": [1, 2], "ride": [2, 2]}
+const PAY := {"trees": [1, 12], "snowman": [3, 3], "angel": [1, 2], "sled": [2, 4], "down": [4, 5], "skate": [2, 3], "fight": [4, 3], "mittens": [6, 8], "ding": [1, 2], "view": [2, 1], "stars": [2, 1], "line": [3, 9], "goodday": [8, 1], "photo": [1, 10], "errand": [8, 6], "gift": [4, 1], "story": [6, 5], "santa": [12, 9], "sleigh": [1, 8], "uni": [1, 2], "ride": [2, 2]}
 
 var cones := START; var own := {}; var use := {}; var paid := {}; var been := false; var posies := 0; var salted := false; var given := {}; var _hint := 80.0
 var wild: Array = []             # cones lying about under the pines this morning
 var _cone: ArrayMesh; var _things := {}; var _mats := {}; var _ride := 0.0; var _tw := 0.0; var _balls := {}
 
+## The films on the shelf: their names and looks are written down in gear.gd.
+static func films() -> Array: return Gear.ROLLS.slice(1).map(func(f: String) -> Array: var q: Dictionary = Gear.FILMS[f]; return ["f_" + f, "film", Gear.named(q), q.price, "film", f, q.say])
 static func item(id: String) -> Array:
-	for q: Array in LIST + SANTA: if q[0] == id: return q
+	for q: Array in LIST + SANTA + films(): if q[0] == id: return q
 	return []
 ## What it is called in the middle of a sentence. The diary keeps the name on the label.
 static func spoken(label: String) -> String:
-	for q: Array in LIST + SANTA:
+	for q: Array in LIST + SANTA + films():
 		if q[2] != label: continue
 		if q[4] == "book": return "\"%s\"" % label
 		if q[4] == "tune": return {"tune_lane": "the street's own tune"}.get(q[5], "the " + label)
 	return "a" + label.substr(1) if label.begins_with("A ") else "the " + label.to_lower()
-static func of(shop: String) -> Array: return LIST.filter(func(q: Array) -> bool: return q[1] == shop)
+static func of(shop: String) -> Array: return films() if shop == "film" else LIST.filter(func(q: Array) -> bool: return q[1] == shop)
 static func keeps(q: Array) -> bool: return not q[4] in ["eat", "once"]
 func has(id: String) -> bool: return own.has(id)
 ## Clothes on the peg: the first ones have always been yours, the others hang in the shops until you take them home.
@@ -90,7 +92,7 @@ func take(id: String) -> String:
 		cones -= q[3]; G.sfx.ui("done", -4.0, 1.1); G.days.tally("spent", q[3]); if keeps(q): own[id] = true; G.days.fact("bought", q[2])
 		if not keeps(q): return _use(q, p)
 		if q[4] == "book": return ""
-		put_on(q, p, true); return {"hat": "It suits you.", "coat": "Warm as toast.", "scarf": "Lovely with the coat.", "decor": "It will be there when you get home."}.get(q[4], "It's yours.")
+		put_on(q, p, true); return {"hat": "It suits you.", "coat": "Warm as toast.", "scarf": "Lovely with the coat.", "decor": "It will be there when you get home.", "film": "It's in the camera. It never runs out, I looked into that."}.get(q[4], "It's yours.")
 	put_on(q, p, not on(q, p)); return ""
 
 func on(q: Array, p: Player) -> bool:
@@ -99,6 +101,7 @@ func on(q: Array, p: Player) -> bool:
 		"coat": return p.outfit[0] == q[5]
 		"scarf": return p.outfit[1] == q[5]
 		"breath", "ball", "carry": return p.kit.get(q[4], "") == q[0]
+		"film": return G.snap.bag(p).film == q[5]
 		"extra", "decor": return use.get(q[0], false)
 		"book": return false
 	return use.get(q[4], "") == q[0]
@@ -109,6 +112,7 @@ func put_on(q: Array, p: Player, yes: bool) -> void:
 			
 			G.party._keep(); G.main.dress(p); G.party._name(); G.split.renamed()
 		"breath", "ball", "carry": p.kit[q[4]] = q[0] if yes else ""; carry(p)
+		"film": G.snap.bag(p).film = q[5] if yes else "gold"
 		"extra", "decor": use[q[0]] = yes; furnish()
 		"book": pass
 		_: use[q[4]] = q[0] if yes else ""; furnish()

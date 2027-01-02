@@ -9,7 +9,7 @@ static var who: Player:          # whoever walked up to the counter; clothes and
 const HUES := {"r": "d9534a", "o": "f0903a", "y": "ffd257", "g": "5d9a5a", "t": "4fa08b", "b": "5f86d1", "p": "8a5aa8", "k": "ff9ec2", "w": "ffffff", "n": "8a5a3a", "N": "c98a5a", "d": "3b3350", "s": "9aa3b5", "c": "f5dfb4", "i": "bfe6f7"}
 ## Little pictures, a letter for each square; X is the colour of the thing itself, Z a darker one.
 const PIX := {
-	"breath": ["XX......XX", "XZX.XX.XZX", ".XXXXXXXX.", "..XwXXXZ..", "..XXXXXZ..", ".XXXXXXXX.", "XZX.XX.XZX", "XX......XX"], "ball": ["...XXXX...", "..XwwXXX..", ".XwwXXXXX.", ".XwXXXXXZ.", ".XXXXXXXZ.", ".XXXXXXZZ.", "..XXXXZZ..", "...ZZZZ..."],
+	"film": ["..dddd.....", ".dddddd....", ".XXXXXX....", ".XXXXXXdddd", ".wwwwwwcdcd", ".wwwwwwdddd", ".XXXXXXdddd", ".XXXXXXcdcd", ".XXXXXXdddd", ".dddddd....", "..dddd....."], "breath": ["XX......XX", "XZX.XX.XZX", ".XXXXXXXX.", "..XwXXXZ..", "..XXXXXZ..", ".XXXXXXXX.", "XZX.XX.XZX", "XX......XX"], "ball": ["...XXXX...", "..XwwXXX..", ".XwwXXXXX.", ".XwXXXXXZ.", ".XXXXXXXZ.", ".XXXXXXZZ.", "..XXXXZZ..", "...ZZZZ..."],
 	"dog": ["XXXXXXXXXXX", "ZXXXXXXXXXZ", ".XXwXXXwXX.", "..XXXXXXX..", "...XXwXX...", "....XXX....", ".....X....."], "sled": [".........XX.", "nNnNnNnNn.X.", "NnNnNnNnNnX.", ".X..X..X..X.", ".X..X..X.XX.", "XXXXXXXXXX.."],
 	"tune": ["....dddddd.", "....dddddd.", "....d....d.", "....d....d.", "....d....d.", ".XXXd.XXXd.", "XXXXdXXXXd.", ".XXX..XXX.."], "book": [".XXXXXXXX.", "XXXXXXXXXZ", "XXyyyyyXXZ", "XXXXXXXXXZ", "XXXyyyXXXZ", "XXXXXXXXXZ", "XXXXXXXXXZ", "wwwwwwwwwZ", ".ZZZZZZZZ."],
 	"bun": ["...NNNNN...", "..NnnnnnN..", ".NnwNNNnnN.", ".NnNnnnNnN.", ".NnNnNNNnN.", ".NnnNnnnnN.", "..NNwwNNN..", "...ccccc..."], "nuts": ["....nn.....", "..nnNnnn...", ".nNNnnNnnn.", ".nnnnnnNnn.", "..rrrrrrr..", "..rwrwrwr..", "...rrrrr...", "....rrr...."], "ginger": ["...NNN...", "..NdNdN..", "...NwN...", ".NNNrNNN.", "NNNNwNNNN", "...NrN...", "..NNNNN..", ".NNN.NNN.", ".ww...ww."],
@@ -38,7 +38,7 @@ static func face(q: Array, p: Player, s := 60.0) -> Control:
 	c.draw.connect(func() -> void:
 		if q[4] in ["hat", "coat", "scarf"]:
 			var o := p.outfit.duplicate(); o[{"coat": 0, "scarf": 1, "hat": 2}[q[4]]] = q[5]; UI.portrait(c, o, Vector2(s / 2 - 7 * floorf(s / 20.0), s * 0.10), floorf(s / 20.0)); return
-		var id: String = q[0] if PIX.has(q[0]) else q[4]; var rows: Array = PIX[id]; var u := floorf(s / 12.0); var col: Variant = {"tune_lane": "f0903a", "tune_waltz": "5f86d1", "tune_lullaby": "8a5aa8"}.get(q[5], q[5]) if q[4] == "tune" else ([Color("5f86d1"), Color("e2a13a"), Color("c8553f"), Color("8a5aa8")][q[5]] if q[4] == "book" else q[5])
+		var id: String = q[0] if PIX.has(q[0]) else q[4]; var rows: Array = PIX[id]; var u := floorf(s / 12.0); var col: Variant = Gear.FILMS[q[5]].box if q[4] == "film" else {"tune_lane": "f0903a", "tune_waltz": "5f86d1", "tune_lullaby": "8a5aa8"}.get(q[5], q[5]) if q[4] == "tune" else ([Color("5f86d1"), Color("e2a13a"), Color("c8553f"), Color("8a5aa8")][q[5]] if q[4] == "book" else q[5])
 		pix(c, id, ((Vector2(s, s) - Vector2((rows[0] as String).length(), rows.size()) * u) / 2).round(), u, col))
 	return c
 static func purse(sz := 20) -> HBoxContainer:
@@ -46,19 +46,21 @@ static func purse(sz := 20) -> HBoxContainer:
 	h.add_child(G.ui.label(str(G.goods.cones), sz, UI.INK, 700)); return h
 
 static func open(id: String, at := "", said := "") -> void:
+	if id == "film" and G.snap.cams.is_empty(): CamPage.first(open.bind(id)); return
 	var ui := G.ui; var s: Array = Goods.SHOP[id]; var v := ui._open("shop", Control.PRESET_CENTER, Vector2.ZERO, 0); v.add_theme_constant_override("separation", 10)
 	var top := HBoxContainer.new(); v.add_child(top); var t := ui.label(s[0], 31, UI.ROSE, 700); t.size_flags_horizontal = Control.SIZE_EXPAND_FILL; top.add_child(t); top.add_child(purse(24))
 	v.add_child(ui.label("%s: \"%s\"" % [s[1], s[2][(G.days.n + 1 + absi(hash(id))) % 3]] if said == "" else said, 17, UI.MUTE.darkened(0.2) if said == "" else UI.PINE, 500))
 	var g := GridContainer.new(); g.columns = 2; g.add_theme_constant_override("h_separation", 12); g.add_theme_constant_override("v_separation", 8); v.add_child(g); var first: Button
 	for q: Array in Goods.of(id):
 		var b := card(q, buy.bind(id, q[0])); g.add_child(b); if first == null or q[0] == at: first = b
+	if id == "film": CamPage.counter(v, open.bind(id))
 	if id == "pets": v.add_child(ui.button("Somebody to take home", G.pets.shop.bind(open.bind(id)), false, 20))
 	var z := ui.button("Back to the street", G.main.resume, true); v.add_child(z); ui._back = G.main.resume; ui._focus(first)
 
 static func state(q: Array) -> String:
 	if not G.goods.has(q[0]): return ""
 	if q[4] == "book": return "Read"
-	var yes := G.goods.on(q, who); return {"hat": ["Yours", "Wearing"], "coat": ["Yours", "Wearing"], "scarf": ["Yours", "Wearing"], "decor": ["Put away", "At home"], "dog": ["Yours", "On Biscuit"], "tune": ["Yours", "Playing"]}.get(q[4], ["Yours", "In use"])[int(yes)]
+	var yes := G.goods.on(q, who); return {"hat": ["Yours", "Wearing"], "coat": ["Yours", "Wearing"], "scarf": ["Yours", "Wearing"], "decor": ["Put away", "At home"], "dog": ["Yours", "On Biscuit"], "film": ["Yours", "In the camera"], "tune": ["Yours", "Playing"]}.get(q[4], ["Yours", "In use"])[int(yes)]
 static func card(q: Array, cb: Callable) -> Button:
 	var ui := G.ui; var mine := G.goods.has(q[0]); var b := ui.button("", cb); b.custom_minimum_size = Vector2(408, 78); b.set_meta("item", q[0]); var h := HBoxContainer.new(); h.set_anchors_preset(Control.PRESET_FULL_RECT); h.offset_left = 14; h.offset_right = -18; h.mouse_filter = Control.MOUSE_FILTER_IGNORE; h.add_theme_constant_override("separation", 12); b.add_child(h)
 	h.add_child(face(q, who)); var m := VBoxContainer.new(); m.mouse_filter = Control.MOUSE_FILTER_IGNORE; m.alignment = BoxContainer.ALIGNMENT_CENTER; m.size_flags_horizontal = Control.SIZE_EXPAND_FILL; m.add_theme_constant_override("separation", -4); h.add_child(m)

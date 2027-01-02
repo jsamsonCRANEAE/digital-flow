@@ -15,7 +15,7 @@ const SHOPS := [
 	["bakery", Vector2(23.5, 30.2), 0.0, 2, 1, "d9736a", "f7e6c8", true], ["hats", Vector2(28.9, 30.2), 0.0, 0, 2, "7a5aa6", "f2d27a", false], ["coats", Vector2(34.3, 30.2), 0.0, 1, 0, "3f7f8c", "f4ead6", true],
 	["sweets", Vector2(39.7, 30.2), 0.0, 0, 1, "e07aa2", "fff3f0", false], ["balls", Vector2(45.1, 30.2), 0.0, 2, 2, "4f7fc4", "eaf4ff", false],
 	["pets", Vector2(23.5, 41.8), PI, 1, 1, "5d8a56", "f5e7c4", true], ["sleds", Vector2(28.9, 41.8), PI, 0, 0, "c8553f", "f0d9a8", false], ["music", Vector2(34.3, 41.8), PI, 2, 1, "35406e", "e8c25a", false],
-	["toys", Vector2(39.7, 41.8), PI, 0, 2, "d9973a", "f9efd6", true], ["home", Vector2(45.1, 41.8), PI, 1, 0, "2f6b62", "ffe0a0", false],
+	["toys", Vector2(39.7, 41.8), PI, 0, 2, "d9973a", "f9efd6", true], ["home", Vector2(45.1, 41.8), PI, 1, 0, "2f6b62", "ffe0a0", false], ["film", Vector2(50.5, 30.2), 0.0, 2, 0, "8f2f3a", "f2d9a0", true],
 	["flowers", Vector2(29.6, 36.2), 0.0, 9, 9, "d86a86", "eaf3dc", false], ["books", Vector2(42.4, 35.8), PI, 9, 9, "8a4f3a", "efe2c4", false]]
 const PLASTER := Color("efe3cd"); const BEAM := Color("6a4634"); const BRICK := Color("b77765")
 
@@ -61,7 +61,12 @@ static func _shop(w: World, s: Array) -> void:
 	c.of(MK.PLAIN); box.call(Vector3(x0, 0.45, D - 1.03), Vector3(x1, 2.5, D - 0.96), Color("c98a5a"), 0.01, 0.16)
 	c.of(MK.WOOD); for y: float in [1.22, 1.72]: box.call(Vector3(x0, y, D - 1.0), Vector3(x1, y + 0.05, D - 0.80), World.LOG2, 0.01)
 	var r := RandomNumberGenerator.new(); r.seed = hash(s[0])
-	c.of(MK.GLAZE); for y: float in [1.27, 1.77]: for i in 7: var x := lerpf(x0 + 0.16, x1 - 0.16, i / 6.0); var hh := r.randf_range(0.09, 0.2); var col: Color = [a, b, a.lightened(0.3), Color("e8c25a"), Color("7fae83"), Color("d9736a"), Color("6fa3c9")][r.randi() % 7]; if r.randf() < 0.85: c.ball(Vector3(x, y + hh, D - 0.89), Vector3(0.085, hh, 0.07), col, 8, 0.10)
+	if s[0] == "film": # little boxes above, cameras below
+		for i in 7:
+			var x := lerpf(x0 + 0.16, x1 - 0.16, i / 6.0); c.of(MK.PLAIN); for k in 2 + (i * 5) % 3: c.box(Transform3D(Basis(), Vector3(x, 1.77 + 0.05 + k * 0.10, D - 0.89)), Vector3(0.10, 0.046, 0.07), 0.008, Color([Color("f2c230"), Color("c98fc0"), Color("e0603a"), Color("d99a2f"), Color("3f9a5a"), Color("e9e4d8"), Color("3a5fa8")][(i * 3 + k) % 7]))
+			if i % 2 == 0: c.of(MK.LEATHER).box(Transform3D(Basis(), Vector3(x, 1.27 + 0.10, D - 0.89)), Vector3(0.17, 0.10, 0.06), 0.02, Color("2c2a30")).of(MK.BRASS).box(Transform3D(Basis(), Vector3(x, 1.27 + 0.21, D - 0.89)), Vector3(0.16, 0.035, 0.055), 0.015, Color("d6d8dc")).cyl(Vector3(x, 1.38, D - 0.86), Vector3(x, 1.38, D - 0.76), 0.085, 0.080, Color("c4c6cc"), 12).of(MK.GLASS).ball(Vector3(x, 1.38, D - 0.76), Vector3(0.06, 0.06, 0.02), Color("3d5f9a"), 10)
+	else:
+		c.of(MK.GLAZE); for y: float in [1.27, 1.77]: for i in 7: var x := lerpf(x0 + 0.16, x1 - 0.16, i / 6.0); var hh := r.randf_range(0.09, 0.2); var col: Color = [a, b, a.lightened(0.3), Color("e8c25a"), Color("7fae83"), Color("d9736a"), Color("6fa3c9")][r.randi() % 7]; if r.randf() < 0.85: c.ball(Vector3(x, y + hh, D - 0.89), Vector3(0.085, hh, 0.07), col, 8, 0.10)
 	c.of(MK.GLASS).ball(Vector3(CX - 0.85, 1.92, D - 0.38), Vector3(0.10, 0.13, 0.10), Color("ffcf7a"), 10, 2.0)
 	# beams on plaster, logs on logs, a course of stone on brick
 	c.of(MK.WOOD)
@@ -124,6 +129,9 @@ static func _roof(c: MK, kind: int, a: Color, top: float, smoke: bool) -> void:
 static func icon(c: MK, id: String) -> void:
 	var gold := Color("f0c050"); var red := Color("d9534a"); var cream := Color("fff3df")
 	match id:
+		"film": # a roll of film, with its tongue out
+			c.of(MK.PLAIN).cyl(Vector3(-0.06, 0.03, 0), Vector3(-0.06, 0.52, 0), 0.17, 0.17, Color("f2c230"), 20).cyl(Vector3(-0.06, 0.0, 0), Vector3(-0.06, 0.05, 0), 0.19, 0.19, Color("2a282b"), 20).cyl(Vector3(-0.06, 0.50, 0), Vector3(-0.06, 0.55, 0), 0.19, 0.19, Color("2a282b"), 20).cyl(Vector3(-0.06, 0.55, 0), Vector3(-0.06, 0.61, 0), 0.07, 0.07, Color("2a282b"), 12)
+			c.box(Transform3D(Basis(), Vector3(-0.06, 0.28, 0)), Vector3(0.172, 0.06, 0.172), 0.05, red).of(MK.LEATHER).box(Transform3D(Basis(), Vector3(0.26, 0.28, 0.06)), Vector3(0.20, 0.19, 0.012), 0.006, Color("5a4038")); c.of(MK.PLAIN); for i in 5: for q: float in [-0.155, 0.155]: c.box(Transform3D(Basis(), Vector3(0.11 + i * 0.075, 0.28 + q, 0.075)), Vector3(0.018, 0.014, 0.006), 0.003, cream)
 		"bakery":
 			c.of(MK.CLOTH).lathe([Vector2(0.001, 0), Vector2(0.24, 0), Vector2(0.34, 0.36), Vector2(0.001, 0.36)], Transform3D(), Color("e8a35a"), 14, 0, 0, 7, 0.08)
 			c.of(MK.PLAIN).ball(Vector3(0, 0.42, 0), Vector3(0.38, 0.16, 0.38), Color("ffc4d2"), 16).ball(Vector3(0.02, 0.58, 0), Vector3(0.28, 0.13, 0.28), Color("ffd3dd"), 14).ball(Vector3(0, 0.71, 0), Vector3(0.16, 0.12, 0.16), Color("ffe3ea"), 12).of(MK.GLAZE).ball(Vector3(0, 0.86, 0), Vector3.ONE * 0.09, red, 10, 0.15)

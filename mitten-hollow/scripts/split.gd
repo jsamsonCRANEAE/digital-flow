@@ -77,7 +77,7 @@ func _follow() -> void:
 	for i in eyes.size():
 		var c := G.players[i].cam; if not c.is_inside_tree(): continue
 		eyes[i].global_transform = c.global_transform; eyes[i].far = c.far; eyes[i].environment = c.environment; for l: int in [9, 10, 15]: eyes[i].set_cull_mask_value(l, c.get_cull_mask_value(l))
-		eyes[i].fov = fov_for(c.fov, float(ports[i].size.x) / ports[i].size.y)
+		eyes[i].fov = fov_for(c.fov, float(ports[i].size.x) / ports[i].size.y) if not G.snap.up(G.players[i]) else c.fov
 
 func _process(_dt: float) -> void:
 	var want := wanted(); if want != on: _switch(want)
