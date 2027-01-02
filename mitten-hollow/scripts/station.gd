@@ -76,12 +76,12 @@ func parts() -> Array:
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE; var w := G.world; var mine := position.is_equal_approx(AT); var seen := {}
 	for q: Array in parts():
-		if not mine and w.baked.has(q[0]): var m := MeshInstance3D.new(); m.mesh = w.cubes_of(q[0], G.soft_mat); m.transform = q[2]; m.layers = 3; add_child(m); continue
+		if not mine and w.baked.has(q[0]): var m := MeshInstance3D.new(); m.mesh = w.cubes_of(q[0], G.season.coat(q[0])); m.transform = q[2]; m.layers = 3; add_child(m); continue
 		if _kept.has(q[0]): var m := MeshInstance3D.new(); m.mesh = _kept[q[0]]; m.transform = q[2]; m.layers = 3; add_child(m); continue
 		if mine and w.baked.has(q[0]) or mine and OS.get_cmdline_user_args().has("--bake"): w.part(q[0], q[1].call(), Transform3D(Basis(), AT) * q[2], q[3], q[4]); continue
 		if seen.has(q[0]): var m := MeshInstance3D.new(); m.transform = q[2]; m.layers = 3; add_child(m); (seen[q[0]] as Array).append(m); continue
 		seen[q[0]] = []; _later(q, seen[q[0]], mine)
-	for s: float in [-8.7, 8.7]: var m := MeshInstance3D.new(); m.mesh = w.cubes_of("lamp", G.soft_mat); m.position = Vector3(s, HIGH, -5.7); m.layers = 3; add_child(m)
+	for s: float in [-8.7, 8.7]: var m := MeshInstance3D.new(); m.mesh = w.cubes_of("lamp", G.season.coat("lamp")); m.position = Vector3(s, HIGH, -5.7); m.layers = 3; add_child(m)
 	bell = Node3D.new(); bell.position = BELL + Vector3(0.34, 1.62, 0); add_child(bell); bell.add_child(MK.soon(func() -> MeshInstance3D: return MK.new().of(MK.BRASS).lathe([Vector2(0.19, -0.33), Vector2(0.16, -0.27), Vector2(0.12, -0.13), Vector2(0.09, -0.04), Vector2(0.001, 0.0)], Transform3D(), BRASS, 18, 0.10).ball(Vector3(0, -0.33, 0), Vector3.ONE * 0.045, DARK, 8).tube([Vector3(0, -0.34, 0), Vector3(0, -0.72, 0)], 0.016, RED, 5).cubes(0.03, G.soft_mat)))
 	for s: float in [-1.0, 1.0]: # the hands of the clock, on both sides
 		for k in 2:
@@ -96,7 +96,7 @@ func _later(q: Array, others: Array, mine: bool) -> void:
 		if not is_instance_valid(of[0]): return
 		_kept[q[0]] = (of[0] as MeshInstance3D).mesh
 		for m: MeshInstance3D in of + others: m.mesh = (of[0] as MeshInstance3D).mesh; if mine: G.world.standing.append([m, (m.global_transform * m.mesh.get_aabb()).grow(0.6), false])
-	of.append(MK.soon(func() -> MeshInstance3D: var mk: MK = q[1].call(); mk.tight = true; return mk.cubes(q[3], G.soft_mat), done)); var n: MeshInstance3D = of[0]; n.transform = q[2]; n.layers = 3; add_child(n)
+	of.append(MK.soon(func() -> MeshInstance3D: var mk: MK = q[1].call(); mk.tight = true; return mk.cubes(q[3], G.season.coat(q[0])), done)); var n: MeshInstance3D = of[0]; n.transform = q[2]; n.layers = 3; add_child(n)
 func _exit_tree() -> void: if G.world: G.world.standing = G.world.standing.filter(func(s: Array) -> bool: return not (is_instance_valid(s[0]) and (s[0] as Node).get_parent() == self))
 static func _b(m: MK, x0: float, x1: float, y0: float, y1: float, z0: float, z1: float, c: Color, r := 0.01, glow := 0.0) -> MK: return HouseBuild._b(m, x0, x1, y0, y1, z0, z1, c, r, glow)
 static func _snow(m: MK, x0: float, x1: float, y0: float, y1: float, z0: float, z1: float) -> void: m.of(MK.SNOWY).box(Transform3D(Basis(), Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)), Vector3((x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2), 0.05, G.SNOW, 0, 0, 5, 0.03)

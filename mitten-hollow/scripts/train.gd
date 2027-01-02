@@ -28,7 +28,7 @@ func _make() -> void:
 	for m: MeshInstance3D in [big, small, rod, con, head]: m.visible = false; add_child(m)      # the moulds wait in here, and are thrown away when everything has its wheels
 	_fill_in([[big, _wheels], [small, _small], [rod, _rods.map(func(q: Array) -> Node3D: return q[0])], [con, _rods.map(func(q: Array) -> Node3D: return q[2])], [head, _heads]])
 static func _piece(key: String, make: Callable, s: float) -> MeshInstance3D:
-	var w := G.world; if not w.baked.has(key) and not OS.get_cmdline_user_args().has("--bake"): return (make.call() as MK).cubes(s, G.soft_mat)
+	var w := G.world; if not w.baked.has(key) and not OS.get_cmdline_user_args().has("--bake"): return (make.call() as MK).cubes(s, G.season.coat(key))
 	var m := MeshInstance3D.new(); m.mesh = w.shared(key, make.call(), s); m.layers = 3; return m
 ## The same wheel under every axle: made once.
 func _fill_in(l: Array) -> void:

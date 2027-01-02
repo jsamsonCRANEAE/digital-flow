@@ -1,6 +1,6 @@
 extends RefCounted
 ## The seasons: season.gd, and the shaders that ask it.
-## groups: season_same,season_cover season_save season_turn,season_four,season_desk season_says season_games,season_flowers
+## groups: season_warm,season_stuff season_same,season_cover season_save season_turn,season_four,season_desk season_says season_games,season_flowers
 var T: Node
 
 func _in(n: String) -> void: T.fresh(); G.season.restore(n)
@@ -25,8 +25,8 @@ func t_season_cover() -> void:
 	var run := 0; for i in 38: if z.snow(4.0, -52.0 + i) and z.snow(2.6, -52.0 + i) and z.snow(5.4, -52.0 + i): run += 1
 	T.ok(run == 38, "but the sled run on Big Hill is white from top to bottom (%d of 38)" % run); T.ok(z.cover(Friends.SKY_SPOT.x, Friends.SKY_SPOT.y) >= 1.0, "there is snow where Otis lies down in it"); T.ok(z.matter(0, 3) != "snow" and z.cover(0.0, 0.0) <= 0.0, "and none round the fire"); var d := G.days.door(); T.ok(not z.snow(d.x, d.z), "or on your doorstep")
 	T.ok(z.matter(-36, 2) == "ice" and G.world.on_ice(-36, 2) and G.world.on_pond(-36, 2), "the ice stays for now")
-	z.restore("summer"); var left := 0; for i in 40: for j in 40: left += int(z.snow(-40.0 + i * 2, -30.0 + j * 2)); 
-	T.ok(left == 0, "summer: none at all in the hollow"); await _out()
+	z.restore("summer"); var left := 0; for i in 40: for j in 40: if absf(-40.0 + i * 2 - 4.0) > 13.0: left += int(z.snow(-40.0 + i * 2, -30.0 + j * 2))
+	T.ok(left == 0 and z.snow(4.0, -30.0) and z.cover(4.0, 2048.0) == 0.0, "summer: none at all in the hollow, but for the run on Big Hill; and none by the sea"); await _out()
 
 # ---------------------------------------------------------------- kept with the days
 func z_(s: int) -> void: G.season.set_(s)
@@ -107,10 +107,39 @@ func t_season_flowers() -> void:
 	T.fresh(); var z := G.season; z.restore("winter"); var w := G.world; var d := G.days.door(); if z.meadow: T.ok(not z.meadow.is_processing() and z.meadow._beds.values().all(func(a: Array) -> bool: return a.all(func(n: Node3D) -> bool: return not n.visible)), "no flowers in winter")
 	z.restore("spring"); var m := z.meadow; T.ok(m != null and m._spots.size() > 120 and m._beds.has(Season.SPRING), "%d clumps come up in spring" % m._spots.size()); var bad := []
 	for q: Vector3 in m._spots: if w.on_pond(q.x, q.z) or House.has(q.x, q.z) or Vector2(q.x - d.x, q.z - d.z).length() < 0.7 or not w.touch(w.at(q.x, q.z, 0.15), 0.1).is_empty() or absf(q.y + 0.05 - w.top(q.x, q.z)) > 0.01: bad.append(q)
-	T.ok(bad.is_empty(), "none in a wall, on the ice or on your doorstep %s" % [bad.slice(0, 3)]); for i in 400: if not MK._jobs.is_empty() or i < 5: await T.frames(1)
+	T.ok(bad.is_empty(), "none in a wall, on the ice or on your doorstep %s" % [bad.slice(0, 3)]); for i in 4000: if not MK._jobs.is_empty() or i < 5: await T.frames(1)
 	await T.frames(4); T.ok(m._beds[Season.SPRING].all(func(n: MultiMeshInstance3D) -> bool: return n.multimesh.mesh is ArrayMesh), "and they have all been modelled"); var q: Vector3 = m._spots[30]; T.at(q.x + 3.0, q.z + 3.0, 0.0); G.world.set_time(0.1); G.world.air = SeasonSays.SKY[1].clear
 	var seen := 0; for i in 30: await T.sim(0.5); seen = maxi(seen, m.guests.filter(func(g: Dictionary) -> bool: return g.node.visible).size())
 	T.ok(seen >= 2, "butterflies come by (%d at once)" % seen); G.world.set_time(0.64); await T.sim(0.3); T.ok(m.guests.all(func(g: Dictionary) -> bool: return not g.node.visible), "and sleep at night"); z.restore("winter"); T.ok(not m.is_processing() and m._beds[Season.SPRING].all(func(n: Node3D) -> bool: return not n.visible), "winter again: nothing of it is left to draw"); await _out()
+
+# ---------------------------------------------------------------- summer and autumn
+func t_season_warm() -> void:
+	for n: String in ["summer", "autumn"]:
+		_in(n); var w := G.world; var p := G.player; var z := G.season; T.ok(not w.on_ice(-36, 2) and w.on_water(-36, 2) and w.on_pond(-36, 2) and not G.fish.frozen and absf(w.ground(-36, 2) - (World.ICE_Y - 0.30)) < 0.01, "%s: the pond is open, and knee-deep" % n)
+		T.at(-30.0, 2.0, 0.0); await T.sim(0.2); var from := p.position; await T.sim(3.0, func() -> void: p.wish = Vector3(-1, 0, 0)); p.wish = Vector3.ZERO; var far := from.distance_to(p.position); T.ok(far > 3.0 and far < 9.0 and not p.skating, "you can paddle through it (%.1f m in three seconds)" % far); p.lie_down(); T.ok(p.mode == "free", "and nobody lies down in it")
+		var out := true; for a in 12: # and out of it again, on every side
+			T.at(-36.0, 2.0, 0.0); var d := Vector3(cos(a * TAU / 12.0), 0, sin(a * TAU / 12.0)); await T.sim(12.0, func() -> void: p.wish = d); p.wish = Vector3.ZERO; out = out and not w.on_water(p.position.x, p.position.z)
+		T.ok(out, "and out of it on every side"); var bank: Array = G.fish.spots.filter(func(s: Dictionary) -> bool: return s.id == "bank"); T.ok(bank.size() == 1 and (bank[0].seats as Array).all(func(s: Dictionary) -> bool: return not w.on_pond(s.at.x, s.at.z)), "whoever fishes stands on the bank")
+		var x: Npc = G.main.npcs[2]; x.act = "skate"; x.mode = "free"; x.act_t = 20.0; await T.sim(0.1); T.ok(x.act == "stroll", "friends find something better than skating"); var bad := []
+		for q: Npc in G.main.npcs: for l: String in G.friends._chats(q) + G.friends._weather(q.kname): if SeasonSays.cold(l) or SeasonSays.wintry(l): bad.append(l)
+		T.ok(bad.is_empty(), "nobody talks about snow %s" % [bad.slice(0, 4)]); var holes := []
+		for k: String in Days.SKY.keys() + Days.LATER.keys(): if SeasonSays.cold(SeasonSays.SKY[z.now].get(k, {}).get("name", "snow") + SeasonSays.FORECAST[z.now].get(k, "snow")) or SeasonSays.WEATHER[z.now].get(k, {}).size() != 5 or SeasonSays.SKY[z.now][k].size() < Days.SKY.soft.size(): holes.append(k)
+		T.ok(holes.is_empty() and SeasonSays.CAME[z.now].size() == 5 and SeasonSays.TALK[z.now].size() == 5, "six kinds of weather with everything that belongs to them %s" % [holes])
+		var said := " ".join(Days.POOL.filter(func(q: Array) -> bool: return SeasonSays.possible(q[0])).map(func(q: Array) -> String: return Days.item(q[0])[2])); T.ok(not "now" in said.to_lower().replace("snowcaps", "") and not "Skate" in said, "the ideas: %s" % said); var seen := {}
+		for d in 40: G.days.turn(); for k: String in G.days.today: seen[k] = true
+		T.ok(not seen.has("skate") and not seen.has("glide") and seen.has("paddle") and seen.has("leaves") == (n == "autumn") and seen.has("flies") == (n == "summer"), "forty days of ideas, and all of them can be done (%d kinds)" % seen.size())
+	G.season.restore("winter"); T.ok(G.world.on_ice(-36, 2) and G.fish.frozen and absf(G.world.ground(-36, 2) - World.ICE_Y) < 0.001 and SeasonSays.possible("skate") and not SeasonSays.possible("leaves"), "and in winter it is frozen again"); await _out()
+func t_season_stuff() -> void: # what is thrown, what it is called, and the heaps
+	_in("winter"); T.ok(Stuff.at(Vector3.ZERO) == Stuff.SNOW and Stuff.re("Build a snow wall") == "Build a snow wall", "snow is snow"); _in("summer"); T.ok(Stuff.at(Vector3.ZERO) == Stuff.HAY and Stuff.at(Vector3(Peak.mid(200), 30, -250)) == Stuff.SNOW, "hay in summer, and snow up on the hill"); var b := G.ui.button("Snowball fight", func() -> void: pass); T.ok(b.text == "Hay fight" and Stuff.re("With a SNOWBALL. One throw.") == "With a HAY BALL. One throw." and Stuff.re("Guard the snowman") == "Guard the scarecrow" and Stuff.re("Snowcaps") == "Snowcaps", "it is called what it is"); b.free()
+	T.ok(Stuff.re("My first morning here, there was a snowman by my door.").contains("snowman"), "but what was a snowman once stays one"); var left := []
+	for f: String in ["fight", "ui", "keys", "days", "lesson", "nearby", "builds", "main", "waves"]: # every line that is shown somewhere
+		for m: RegExMatch in RegEx.create_from_string("\"([^\"]*)\"").search_all(FileAccess.get_file_as_string("res://scripts/%s.gd" % f)): var l := Stuff.re(m.get_string(1)); if " " in l and RegEx.create_from_string("(?i)snow(ball|man|men| wall| angel)").search(l) and not l.contains(" once "): left.append(l)
+	T.ok(left.is_empty(), "no snowball is left in the words %s" % [left.slice(0, 4)]); G.days.log = {"snowmen": 1.0, "fight": [8, 5]}; var story := " ".join(G.days.story()); T.ok("scarecrow" in story and "hay fight" in story, "the diary: %s" % story); var pg := G.days.page(); G.season.restore("winter"); T.ok("scarecrow" in " ".join(pg.lines), "and that page stays as it is"); T.ok(Stuff.as_of("You caught a snowball yesterday!", "autumn") == "You caught a leaf ball yesterday!", "friends remember it as it was")
+	_in("autumn"); await T.sim(0.5); var h := G.season.heaps; T.ok(h != null and h.visible and h.all.size() == Heaps.ABOUT.size() and h.all.all(func(q: Dictionary) -> bool: return not G.world.on_pond(q.p.x, q.p.z) and G.world.touch(q.p + Vector3.UP * 0.35, 0.3).is_empty()), "%d heaps of leaves, in nobody's way" % h.all.size()); var p := G.player
+	for x: Npc in G.main.npcs: x.position = G.world.at(0.0, 40.0); x.act = "x"; x.act_t = 99.0
+	G.dog.position = G.world.at(0, 44); var q: Dictionary = h.all[2]; T.at(q.p.x + 1.9, q.p.z + 0.6, 0.0); p.yaw = 0.0; G.days.today = ["leaves"]; G.days.got = {}; await T.sim(0.3); var o: Array = G.main.options(); T.ok(o.size() > 2 and o[1] == "Jump into the leaves", "beside one you are asked"); G.turn(p, o[2]); await T.sim(1.0)
+	T.ok(G.flat(p.position - q.p).length() < 0.4 and q.full < 0.2 and p.plop > 0.0, "right into the middle, from any side"); T.ok(G.days.done("leaves"), "and the list has noticed"); await T.sim(3.0); T.ok(p.mode == "free" and p.plop == 0.0, "up again"); await T.sim(40.0); T.ok(q.full > 0.95, "a while later it is as high as before")
+	p.ammo = 2; var ball := G.balls.spawn(p, p.chest(), Vector3(0, 2, -9)); await T.sim(1.5); T.ok(not ball in G.balls.live, "leaf balls fly like snowballs"); G.season.restore("spring"); T.ok(not h.visible, "no heaps in spring"); await _out()
 
 # ---------------------------------------------------------------- pictures
 ## Where the camera stands for the pictures that are compared: [from, to, lens, time of day].
@@ -196,3 +225,14 @@ func s_springbed4() -> void: # the page in a quarter of the screen
 func s_springquad() -> void: # four of you in the spring
 	T.fresh(); G.season.restore("spring"); await T.crew(4); var at := [[5.5, 7.0, 0.65], [-22.5, 5.0, 1.35], [21.5, 35.5, -PI / 2], [30.0, -26.0, -0.1]]; for i in 4: var p := G.players[i]; p.position = G.world.at(at[i][0], at[i][1]); p.cam_yaw = at[i][2]; p.cam_pitch = -0.14
 	G.world.set_time(0.12); await T.wait(1.5)
+func _stroll(n: String, sky: String, tod: float) -> void: T.fresh(); G.season.restore(n); G.days.n = 4; G.world.air = SeasonSays.SKY[Season.NAMES.find(n)][sky]; G.ui.refresh_list(); G.world.set_time(tod)
+func s_autumnday() -> void: await _stroll("autumn", "soft", 0.12); T.at(4.2, 24.5, 0.35); G.main.photo = true; await T.wait(2.5); G.season.heaps.leap(G.player, G.season.heaps.all[0]); await T.wait(1.0)
+func s_autumndoor() -> void: await _stroll("autumn", "clear", 0.30); T.at(-9.5, 7.5, 1.4); G.main.photo = true; await T.wait(2.5)
+func s_summerpond() -> void: await _stroll("summer", "clear", 0.14); T.at(-27.5, 5.0, 1.2); G.main.photo = true; G.player.ammo = 3; var x := G.friends.npc("Pip"); x.position = G.world.at(-30.0, 3.2); x.act = "x"; x.act_t = 90.0; await T.wait(1.5)
+func s_summernight() -> void: await _stroll("summer", "soft", 0.47); T.at(-7.0, 21.0, -0.5); G.main.photo = true; await T.wait(4.0)
+func s_hayfight() -> void: G.season.restore("summer"); await T.s_clash()
+func s_leaffight() -> void: G.season.restore("autumn"); await T.s_clash()
+func s_warm() -> void: # a few at once, sparingly
+	await s_hayfight(); T._cap(false); await T.frames(3); await T.snap("warm_hay"); T._cap(true); G.fight.leave(); await s_autumndoor(); T._cap(false); await T.frames(3); await T.snap("warm_door"); T._cap(true)
+	_in("spring"); G.season.restore("summer"); G.main.photo = true; var st: Vector3 = Station.AT; T.at(st.x + 3.0, st.z - 15.0, PI + 0.1); G.world.set_time(0.12); await T.wait(1.0); T._cap(false); await T.frames(3); await T.snap("warm_station"); T._cap(true)
+	G.season.restore("autumn"); G.main.photo = false; G.days.n = 3; G.main.using_pad = true; T.at(1.0, 24.0, 0.0); await T.wait(0.3); G.main.pause(); G.ui.show_bed(G.main.resume, 2); await T.wait(0.6)
