@@ -75,6 +75,7 @@ func control(dt: float) -> void:
 	if G.snap and G.snap.up(self): G.snap.hands(self, dt); return
 	if G.naughty and G.naughty.holds(self): wish = Vector3.ZERO; charge = -1.0; _want_throw = false; return
 	if G.house and G.house.tv.holder == self: wish = Vector3.ZERO; G.house.tv.hands(self, dt, mv, stick); return
+	if G.fish and G.fish.at(self): wish = Vector3.ZERO; G.fish.hands(self, dt, mv); return
 	if mode in ["sit", "rest"]:
 		if mv.length() > 0.4 and (mode == "sit" or cozy > 0.8) or hit("jump"): stand_up()
 		return
@@ -159,7 +160,7 @@ func _assist(v: Vector3) -> Vector3:
 	return out
 
 func bonk(dir: Vector3, big := false) -> void:
-	if mode == "sit": stand_up()
+	if mode == "sit" and not G.fish.at(self): stand_up()
 	if mode == "roll": G.turn(self, func() -> void: G.builds.set_down(self))
 	if mode == "angel": get_up()
 	super.bonk(dir, big); shake = 0.3; G.pad.buzz(0.6, 0.9, 0.28, self); G.ui.splat(self); _want_throw = false; _still = on("throw")
@@ -255,6 +256,7 @@ func _camera(dt: float) -> void:
 	_fov = G.damp(_fov, 58.0 + (6.0 if run and sp > 4 else 0.0) + (clampf(sp * 1.1, 0, 16) if mode in ["sled", "glide"] else 0.0) + (clampf(sp * 0.9 - 4.0, 0, 6) if mode == "ride" else 0.0) - (7.0 if charge >= 0.0 else 0.0) - (6.0 if seated else 0.0), 5.0, dt)
 	if G.cfg.calm: _fov = 58.0
 	cam.fov = _fov; if G.snap.up(self): G.snap.look(self); return
+	if G.fish.at(self): G.fish.shoot(self, dt); return
 	_lean = move_toward(_lean, 1.0 if G.house.tv.holder == self else 0.0, dt * 1.6); if _lean > 0.0: # a seat in the front row
 		var s: Array = G.house.tv.seat(self); var k := smoothstep(0.0, 1.0, _lean); cam.global_transform = cam.global_transform.interpolate_with(s[0], k); cam.fov = lerpf(cam.fov, s[1], k)
 	Chat.shoot(self, dt)
