@@ -1243,7 +1243,9 @@ func t_lane() -> void: # follow the lamps, and stand in front of every shop
 	for q: Vector2 in Lane.WAY: ok_ = ok_ and await walk(p, G.world.at(q.x, q.y))
 	ok(ok_ and Lane.inside(p.position), "along the path to the gate"); ok(G.goods.been, "and the lane says hello"); ok(G.world.lamps.size() <= 64, "%d lamps, 64 at most" % G.world.lamps.size())
 	for s: Array in Lane.SHOPS:
-		var f := Lane.front(s); var there := await walk(p, Vector3(f.x, 0, 34.4 if f.z < 36.0 else 37.6)); there = there and await walk(p, f, 6.0, 0.6); await sim(0.1); var o := G.main.options(); ok(there and o.size() > 1 and Goods.SHOP[s[0]][0] in o[1], "%s: %s" % [s[0], o[1] if o.size() > 1 else "nothing (%.1f, %.1f)" % [p.position.x, p.position.z]])
+		var f := Lane.front(s); var there := true; var tent := absf(f.x - Lane.STABLE.x) < 2.6      # the stable stands in the middle of the street there: round it, along the fronts
+		for q: Vector3 in [Vector3(Lane.STABLE.x - 3.8, 0, 34.4), Vector3(Lane.STABLE.x - 2.2, 0, f.z)] if tent else [Vector3(f.x, 0, 34.4 if f.z < 36.0 else 37.6)]: there = there and await walk(p, q)
+		there = there and await walk(p, f, 6.0, 0.6); await sim(0.1); var o := G.main.options(); ok(there and o.size() > 1 and Goods.SHOP[s[0]][0] in o[1], "%s: %s" % [s[0], o[1] if o.size() > 1 else "nothing (%.1f, %.1f)" % [p.position.x, p.position.z]])
 		var k: Keeper = G.main.keepers[s[0]]; ok(k.global_position.distance_to(p.position) < 3.0 and k.kname == Goods.SHOP[s[0]][1], "%s is behind the counter (%.1f m)" % [k.kname, k.global_position.distance_to(p.position)])
 	ok(await walk(p, G.world.at(47.0, 36.0)), "to the far end"); for q: Vector2 in [Vector2(60, 36), Vector2(36, 60), Vector2(36, 20)]: await walk(p, G.world.at(q.x, q.y), 4.0); ok(Lane.off(p.position.x, p.position.z) < 0.1 or p.position.distance_to(Vector3(World.HOME.x, p.position.y, World.HOME.y)) <= World.REACH + 0.1, "nobody falls off the edge (%.1f, %.1f)" % [p.position.x, p.position.z])
 	p.position = G.world.at(20, 36); ok_ = true; for i in range(Lane.WAY.size() - 1, -1, -1): ok_ = ok_ and await walk(p, G.world.at(Lane.WAY[i].x, Lane.WAY[i].y))
@@ -1252,7 +1254,7 @@ func t_lane() -> void: # follow the lamps, and stand in front of every shop
 
 func t_goods() -> void: # every single thing in every shop: buy it, use it, put it away
 	fresh(); var g := G.goods; var p := G.player; g.own = {}; g.use = {}; g.cones = 0; g.furnish(); var ids := {}; for q: Array in Goods.LIST: ids[q[0]] = 1
-	ok(ids.size() == Goods.LIST.size() and Goods.LIST.size() >= 55, "%d different things" % ids.size()); ok(Goods.LIST.all(func(q: Array) -> bool: return Goods.SHOP.has(q[1]) and q[3] > 0) and Goods.SHOP.keys().all(func(s: String) -> bool: return Goods.of(s).size() >= 3 and not Lane.shop(s).is_empty()), "on twelve shelves, none of them bare")
+	ok(ids.size() == Goods.LIST.size() and Goods.LIST.size() >= 55, "%d different things" % ids.size()); ok(Goods.LIST.all(func(q: Array) -> bool: return Goods.SHOP.has(q[1]) and q[3] > 0) and Goods.SHOP.keys().all(func(s: String) -> bool: return Goods.of(s).size() >= 3 and not Lane.shop(s).is_empty()), "on %d shelves, none of them bare" % Goods.SHOP.size())
 	ok(Goods.LIST.all(func(q: Array) -> bool: return Shelf.PIX.has(q[0]) or Shelf.PIX.has(q[4]) or q[4] in ["hat", "coat", "scarf"]), "each with a picture"); ok(Shelf.PIX.values().all(func(a: Array) -> bool: return a.all(func(r: String) -> bool: return r.length() == (a[0] as String).length())), "and no picture has a dent")
 	var said := g.take("train"); ok(g.cones == 0 and not g.has("train") and "45 more" in said, "too dear for now: %s" % said)
 	for q: Array in Goods.LIST:
@@ -1497,7 +1499,7 @@ func t_corners() -> void: # nothing covers anybody's name, however many of you t
 			for k: Node3D in q.talk: var b: Control = q.talk[k].p; if b.visible and b.get_global_rect().intersects(purse): bad.append("a bubble under the purse")
 		ok(G.ui.cone_p.visible and names == n and bad.is_empty(), "%d of you: every name can be read (%d bubbles) %s" % [n, said, bad]); tidy()
 func t_load() -> void: # shopkeepers rest while nobody is near, and are awake again before you can see it
-	play(); at(-20, 20, PI); await sim(2.0); var all: Array = G.main.keepers.values(); ok(all.all(func(k: Keeper) -> bool: return k._rest > 0.0), "far away: all twelve at rest"); at(35, 36, 0.0); await sim(1.0); ok(all.all(func(k: Keeper) -> bool: return k._rest <= 0.0), "on the lane: all awake")
+	play(); at(-20, 20, PI); await sim(2.0); var all: Array = G.main.keepers.values(); ok(all.all(func(k: Keeper) -> bool: return k._rest > 0.0), "far away: all %d at rest" % all.size()); at(35, 36, 0.0); await sim(1.0); ok(all.all(func(k: Keeper) -> bool: return k._rest <= 0.0), "on the lane: all awake")
 	at(-20, 20, PI); await sim(1.0); var t0 := Time.get_ticks_usec(); await sim(10.0); var ms := (Time.get_ticks_usec() - t0) / 600000.0; print("    %.2f ms of work a step" % ms); ok(ms < 8.0, "well inside a sixtieth of a second")
 
 # ---------------------------------------------------------------- 3.6: again!
