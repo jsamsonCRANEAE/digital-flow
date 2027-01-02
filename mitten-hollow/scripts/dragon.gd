@@ -173,16 +173,22 @@ func _take_off() -> void: air = true; _air_t = 0.0; vy = 4.2; sp = maxf(sp, 2.0)
 ## On four feet.
 func _tread(dt: float) -> void:
 	var want := position + G.fwd(yaw) * sp * dt; var q := G.world.push_out(want, 0.55); if G.flat(q - want).length() > 0.01: sp *= 0.7
-	vel = G.flat(q - position) / maxf(dt, 0.001); var g := G.world.ground(q.x, q.z); q.y = maxf(G.damp(position.y, g, 20.0, dt), g - 0.03) if absf(position.y - g) < 1.0 else g; position = q; vy = 0.0
+	var side := G.flat(q - want).limit_length(0.20); q = Vector3(want.x + side.x, q.y, want.z + side.z)      # pushed, never thrown
+	vel = G.flat(q - position) / maxf(dt, 0.001); var g := G.world.ground(q.x, q.z); q.y = maxf(G.damp(position.y, g, 20.0, dt), g - 0.03) if absf(position.y - g) < 1.0 else (g if g > position.y else move_toward(position.y, g, 9.0 * dt)); position = q; vy = 0.0
 ## Through the air: round the pines, over the roofs, and never lower than it should be.
 func _soar(dt: float, landing: bool) -> void:
 	var q := position + G.fwd(yaw) * sp * dt + Vector3.UP * vy * dt; var w := G.world; var i := World.within(q.x, q.z); if i != Vector2(q.x, q.z): var away := Vector2(i.x - q.x, i.y - q.z); q.x = i.x; q.z = i.y; if G.fwd(yaw).dot(Vector3(away.x, 0, away.y)) < 0.0: yaw += dt * 1.6 * signf(G.fwd(yaw).cross(Vector3(away.x, 0, away.y)).y); sp *= 1.0 - dt
+	var want := Vector2(q.x, q.z); var by := []
 	for cx: int in [-1, 0, 1]: for cz: int in [-1, 0, 1]:
-		for o: Dictionary in w._grid.get(w._cell(q.x + cx * 3.0, q.z + cz * 3.0), []):
-			if q.y - 0.2 > o.h: continue
+		for o: Dictionary in w._grid.get(w._cell(want.x + cx * 3.0, want.y + cz * 3.0), []):
+			if q.y - 0.2 > o.h or o in by: continue
+			by.append(o)
 			var wide: float = maxf(o.r, o.ref.wide * clampf((o.h - q.y) / 5.0, 0.0, 1.0)) if o.kind == "tree" else o.r; var rr := wide + 0.85; var d := Vector2(q.x - o.x, q.z - o.z); var l := d.length(); if l >= rr or l < 0.001: continue
 			if o.kind == "tree" and l < rr - 0.5: G.turn(rider if rider else G.players[0], func() -> void: w.shake_tree(o.ref) if w.has_method("shake_tree") else null)
 			d = d / l * rr; q.x = o.x + d.x; q.z = o.z + d.y
+	# between pines that touch there is no room on any side: then the way out is up. And nobody is ever thrown, only pushed
+	if by.any(func(o: Dictionary) -> bool: return Vector2(q.x - o.x, q.z - o.z).length() < (maxf(o.r, o.ref.wide * clampf((o.h - q.y) / 5.0, 0.0, 1.0)) if o.kind == "tree" else o.r) + 0.55): q.y = position.y + 4.5 * dt; vy = maxf(vy, 0.0); landing = false
+	var shove := (Vector2(q.x, q.z) - want).limit_length(0.22); q.x = want.x + shove.x; q.z = want.y + shove.y
 	i = World.within(q.x, q.z); q.x = i.x; q.z = i.y      # a pine at the very edge must not push anybody out
 	var floor_ := w.ground(q.x, q.z); for b: Dictionary in w.boxes + w.roofs:
 		if b.h < floor_ + 1.5 or absf(q.x - b.x) > b.hx + b.hz + 1.4 or absf(q.z - b.z) > b.hx + b.hz + 1.4: continue
@@ -191,7 +197,9 @@ func _soar(dt: float, landing: bool) -> void:
 	if q.y < low: q.y = G.damp(q.y, low, 9.0, dt) if q.y < low - 0.05 else low; vy = maxf(vy, 0.0)
 	q.y = maxf(q.y, w.ground(q.x, q.z)); vel = (q - position) / maxf(dt, 0.001); position = q
 	if landing and free and q.y <= floor_ + 0.12 and _air_t > 0.8: # soft as a cat
-		air = false; _down = false; position.y = floor_; var p := w.push_out(position, 0.55); position = Vector3(p.x, w.ground(p.x, p.z), p.z); vy = 0.0; sp = minf(sp, 3.0); G.fx.burst(position + Vector3.UP * 0.1, Vector3.UP, 2.0); G.sfx.play("hit1", position, -3.0, 0.6); if rider: rider._sqv -= 3.0; G.pad.buzz(0.3, 0.5, 0.15, rider); G.main.save_game()
+		var p := w.push_out(Vector3(position.x, floor_, position.z), 0.55); var side := G.flat(p - position)
+		if side.length() > 0.3: position += side.limit_length(3.0 * dt); position.y = maxf(position.y, w.ground(position.x, position.z) + 0.1); return      # no room for four feet: a little to the side first
+		air = false; _down = false; position = Vector3(p.x, w.ground(p.x, p.z), p.z); vy = 0.0; sp = minf(sp, 3.0); G.fx.burst(position + Vector3.UP * 0.1, Vector3.UP, 2.0); G.sfx.play("hit1", position, -3.0, 0.6); if rider: rider._sqv -= 3.0; G.pad.buzz(0.3, 0.5, 0.15, rider); G.main.save_game()
 
 ## Sparks, a warm cloud, and mittens that stay warm for a minute.
 func _breathe(size := 1.0) -> void:

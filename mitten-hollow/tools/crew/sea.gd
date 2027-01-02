@@ -94,7 +94,7 @@ func watch_all(secs: float, each := Callable()) -> Dictionary:
 			for b: Animal in life.all:
 				if b == a: break
 				if not b.visible or a.act == "fly" or b.act == "fly" or a == life.whale or b == life.whale or a is Dolphin and not (a as Dolphin).here() or b is Dolphin and not (b as Dolphin).here(): continue
-				var l := a.position.distance_to(b.position); if l < 0.30 and a.kind == b.kind or l < 0.2: o.in.append("%s %s and %s %s, %.2f" % [a.kind, a.act, b.kind, b.act, l])
+				var l := a.position.distance_to(b.position); if l < (0.22 if a is Shorebird else 0.30) and a.kind == b.kind or l < 0.2: o.in.append("%s %s and %s %s, %.2f" % [a.kind, a.act, b.kind, b.act, l])
 				if a.kind == b.kind: o.least = minf(o.least, l)
 	return o
 func t_sea_rest() -> void:

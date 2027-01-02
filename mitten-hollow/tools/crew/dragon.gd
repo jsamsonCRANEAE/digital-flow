@@ -1,6 +1,6 @@
 extends RefCounted
 ## A red dragon: the egg on the hill, riding, flying between the pines and over the roofs, landing, and two on its back.
-## groups: dragon_egg,dragon_save dragon_fly dragon_wild dragon_two dragon_follow
+## groups: dragon_egg,dragon_save dragon_fly dragon_wild dragon_two dragon_follow dragon_pines
 var T: Node
 
 func start(met := true) -> void: T.fresh(); T._hands(); G.dragon.restore({"met": met, "title": "Rowan" if met else "", "offered": met, "rides": 3}); G.dragon._hint = 9999.0; T.play(); G.main.using_pad = false
@@ -31,18 +31,42 @@ func t_dragon_fly() -> void: # with the keys, like anybody
 ## Two minutes of somebody pressing everything: never through a tree or a roof, never under the snow, never out of the hollow.
 func t_dragon_wild() -> void:
 	start(); var d := G.dragon; var p := G.player; var f := FileAccess.open_compressed(Rays.DAT, FileAccess.READ, FileAccess.COMPRESSION_ZSTD); f.get_buffer(256 * 16); var g := f.get_buffer(Rays.GRID.x * Rays.GRID.y * Rays.GRID.z * 2); var full := func(a: Vector3) -> bool: var q := Vector3i(((a - Rays.ORIGIN) / 0.25).floor()); return q.x >= 0 and q.y >= 0 and q.z >= 0 and q.x < Rays.GRID.x and q.y < Rays.GRID.y and q.z < Rays.GRID.z and g[(q.z * Rays.GRID.y * Rays.GRID.x + q.y * Rays.GRID.x + q.x) * 2] != 0
-	d.position = G.world.at(0, 28); d.mount(p); sky(0, 28, 6.0); var bad := 0; var all := 0; var deep := 0.0; var out := 0.0; var where := []; seed(int(OS.get_environment("DRAGON_SEED")) if OS.has_environment("DRAGON_SEED") else 5); var keys := ["up", "down", "left", "right", "jump", "crouch", "run"]; var jump := 0.0; var was := d.position; var lands := 0
+	d.position = G.world.at(0, 28); d.mount(p); sky(0, 28, 6.0); var bad := 0; var all := 0; var deep := 0.0; var out := 0.0; var where := []; seed(int(OS.get_environment("DRAGON_SEED")) if OS.has_environment("DRAGON_SEED") else 5); var keys := ["up", "down", "left", "right", "jump", "crouch", "run"]; var jump := 0.0; var leap := ""; var was := d.position; var lands := 0
 	for i in 120:
 		for a: String in keys: Input.action_release(a)
 		for a: String in keys: if randf() < {"up": 0.7, "run": 0.3, "crouch": 0.32, "jump": 0.22}.get(a, 0.25): Input.action_press(a)
 		p.cam_yaw += randf_range(-0.9, 0.9)
 		for k in 60:
-			await T.sim(1.0 / 60.0); all += 1; jump = maxf(jump, d.position.distance_to(was) - maxf(d.vel.length(), 6.0) / 60.0); was = d.position; deep = maxf(deep, G.world.ground(d.position.x, d.position.z) - d.position.y); out = maxf(out, Vector2(d.position.x, d.position.z).distance_to(World.within(d.position.x, d.position.z)))
+			await T.sim(1.0 / 60.0); all += 1; var far := d.position.distance_to(was) - maxf(d.vel.length(), 6.0) / 60.0
+			if far > jump:
+				jump = far; leap = "%s to %s, %s" % [was.snappedf(0.01), d.position.snappedf(0.01), "in the air" if d.air else "on the ground"]
+			was = d.position; deep = maxf(deep, G.world.ground(d.position.x, d.position.z) - d.position.y); out = maxf(out, Vector2(d.position.x, d.position.z).distance_to(World.within(d.position.x, d.position.z)))
 			if d.air and d._height() > 0.8 and (full.call(d.position + Vector3(0, 0.75, 0)) or full.call(d.position + Vector3(0, 1.3, 0))): bad += 1; if where.size() < 5: where.append(d.position.snappedf(0.1))
 		if not d.air: lands += 1; if d.rider and randf() < 0.6: d._take_off()
 	for a: String in keys: Input.action_release(a)
-	T.ok(bad < all * 0.004, "its body was inside something for %d of %d moments %s" % [bad, all, str(where)]); T.ok(deep < 0.05 and out < 0.1, "never under the snow, never outside (%.2f, %.2f)" % [deep, out]); T.ok(jump < 0.35, "and no sudden jumps (%.2f m)" % jump); T.ok(d.rider == p and lands > 0, "you are still on it, after %d landings" % lands); end()
+	T.ok(bad < all * 0.004, "its body was inside something for %d of %d moments %s" % [bad, all, str(where)]); T.ok(deep < 0.05 and out < 0.1, "never under the snow, never outside (%.2f, %.2f)" % [deep, out]); T.ok(jump < 0.35, "and no sudden jumps (%.2f m: %s)" % [jump, leap]); T.ok(d.rider == p and lands > 0, "you are still on it, after %d landings" % lands); end()
 
+## Wherever pines stand so close together that their branches touch: into the gap, from twelve sides and at three heights.
+func t_dragon_pines() -> void:
+	start(); var d := G.dragon; var p := G.player; var f := FileAccess.open_compressed(Rays.DAT, FileAccess.READ, FileAccess.COMPRESSION_ZSTD); f.get_buffer(256 * 16); var g := f.get_buffer(Rays.GRID.x * Rays.GRID.y * Rays.GRID.z * 2); var full := func(a: Vector3) -> bool: var q := Vector3i(((a - Rays.ORIGIN) / 0.25).floor()); return q.x >= 0 and q.y >= 0 and q.z >= 0 and q.x < Rays.GRID.x and q.y < Rays.GRID.y and q.z < Rays.GRID.z and g[(q.z * Rays.GRID.y * Rays.GRID.x + q.y * Rays.GRID.x + q.x) * 2] != 0
+	d.position = G.world.at(0, 28); d.mount(p); sky(0, 28, 6.0); var gaps := []; var tr := G.world.trees
+	for i in tr.size(): # the middle of every three that touch, where somebody could fly
+		var near := tr.filter(func(o: Dictionary) -> bool: return Vector2(o.pos.x - tr[i].pos.x, o.pos.z - tr[i].pos.z).length() < o.wide + tr[i].wide + 1.2); if near.size() < 3: continue
+		var m := Vector2.ZERO; for o: Dictionary in near: m += Vector2(o.pos.x, o.pos.z) / near.size()
+		if World.within(m.x, m.y) == m and not gaps.any(func(q: Vector2) -> bool: return q.distance_to(m) < 3.0): gaps.append(m)
+	gaps.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_to(Vector2(-55.0, -10.4)) < b.distance_to(Vector2(-55.0, -10.4))); gaps = gaps.slice(0, 4); var bad := 0; var all := 0; var jump := 0.0; var worst := Vector3.ZERO
+	for m: Vector2 in gaps: for k in 12: for h: float in [1.4, 3.2, 7.0]:
+		var way := Vector3(cos(k * TAU / 12.0), 0, sin(k * TAU / 12.0)); var from := Vector3(m.x, 0, m.y) + way * (7.0 if h < 7.0 else 0.15 * k);      # from the sides, and straight down
+		var w := World.within(from.x, from.z); if w.distance_to(Vector2(from.x, from.z)) > 0.1: continue
+		sky(from.x, from.z, h); d.yaw = G.yaw_of(-way); p.cam_yaw = d.yaw; d.sp = 7.0 if h < 7.0 else 1.0; d.vy = 0.0; Input.action_release(p.act("crouch")); var was := d.position
+		if h > 3.0: Input.action_press(p.act("crouch"))      # sinking into it from above
+		for i in 110:
+			if i < 60: p.cam_yaw = G.yaw_of(Vector3(m.x - d.position.x, 0, m.y - d.position.z))
+			await T.sim(1.0 / 60.0); all += 1; var j := d.position.distance_to(was) - maxf(d.vel.length(), 6.0) / 60.0; was = d.position
+			if i > 2 and j > jump:
+				jump = j; worst = d.position
+			if d.air and d._height() > 0.8 and i > 4 and (full.call(d.position + Vector3(0, 0.75, 0)) or full.call(d.position + Vector3(0, 1.3, 0))): bad += 1
+	Input.action_release(p.act("crouch")); T.ok(gaps.size() > 0, "%d places where three pines touch" % gaps.size()); T.ok(bad < all * 0.01, "flying in from every side: inside the branches for %d of %d moments" % [bad, all]); T.ok(jump < 0.35, "and no sudden jumps (%.2f m, at %s)" % [jump, worst.snappedf(0.1)]); T.ok(d.rider == p, "you are still on it"); end()
 func t_dragon_two() -> void:
 	T.fresh(); T._hands(); await T.crew(3); var d := G.dragon; d.restore({"met": true, "title": "Rowan", "offered": true, "rides": 5}); d.position = G.world.at(0, 28); d.yaw = 0.0; var P := G.players; P[0].position = G.world.at(1.1, 28.1); P[1].position = G.world.at(-1.1, 28.2); await T.sim(0.3); d.mount(P[0]); await T.sim(0.5); var o := d.offer(P[1]); T.ok(o.size() > 1 and o[1] == "Climb up behind %s" % P[0].kname, "there is room behind (%s)" % str(o.slice(0, 2))); (o[2] as Callable).call(); await T.sim(0.3); T.ok(d.second == P[1] and P[1].mode == "pillion" and d.offer(P[2]).is_empty(), "two is all it carries")
 	d._take_off(); d.vy = 5.0; await T.sim(1.5); T.ok(d.air and P[1].position.distance_to(P[0].position) < 0.8 and P[1].position.y > 3.0, "both are up there (%.1f m)" % P[1].position.y); G.main._drop(P[0]); await T.sim(0.2); T.ok(d.rider == P[1] and P[1].mode == "ride" and P[0].mode == "free" and P[0].position.y < 1.0, "the first one goes in: the second has the reins"); G.party.leave(P[1]); await T.sim(0.3); T.ok(d.rider == null and G.players.size() == 2, "and then nobody"); await T.sim(6.0); T.ok(not d.air, "it finds its way down by itself")

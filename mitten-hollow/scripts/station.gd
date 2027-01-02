@@ -49,6 +49,7 @@ const POSTS := [[-4.2, -3.2, 0.10, 3.2], [0.0, -3.2, 0.10, 3.2], [4.2, -3.2, 0.1
 
 # ---------------------------------------------------------------- the one in the hollow
 static func plan(w: World) -> void:
+	w.roofs.append({"x": AT.x, "z": AT.z - 4.6, "hx": 6.4, "hz": 2.3, "c": 1.0, "s": 0.0, "h": AT.y + HIGH + 3.7})      # for the dragon
 	for s: Array in solids(): var o := w.obox(AT.x + s[0], AT.z + s[1], s[2], s[3], 0.0, 0.0, "rail"); o.h = AT.y + s[4]
 	for s: Array in POSTS: var o := w.circle(AT.x + s[0], AT.z + s[1], s[2], 0.0); o.h = AT.y + HIGH + s[3]
 	for q: Array in lights(): w.lamps.append({"p": AT + q[0], "col": q[1], "e": q[2], "r": q[3], "id": q[4]} if q[4] == "rail" else {"p": AT + q[0], "col": q[1], "e": q[2], "r": q[3], "id": q[4], "own": true})

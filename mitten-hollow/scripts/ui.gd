@@ -438,6 +438,7 @@ func show_bed(back: Callable, pick := -1) -> void:
 	var s := SeasonSays.page(v, func(i: int) -> void: show_bed(back, i), pick)
 	var b := button("Sleep until morning", SeasonSays.ask.bind(pick, false), true); v.add_child(b); var two := HBoxContainer.new(); two.add_theme_constant_override("separation", 10); v.add_child(two); two.add_child(button("Sleep, and stop for today", SeasonSays.ask.bind(pick, true))); two.add_child(button("Not yet", back)); _back = back
 	for c: Control in two.get_children(): c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var x := two.get_child(0) as Control; var y := two.get_child(1) as Control; x.focus_neighbor_right = x.get_path_to(y); y.focus_neighbor_left = y.get_path_to(x)      # by itself the engine would rather go back up
 	_focus(b if pick < 0 else s)
 
 func show_diary(back: Callable, i := -1, held := 0) -> void:
