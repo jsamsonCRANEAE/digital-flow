@@ -59,7 +59,7 @@ void fragment() {
 	vec3 sp = face_snap(wp0, N, ts); vec3 cell = floor(sp / s - N * 0.5 + 0.01);
 	float h = hash3(cell); float h2 = hash3(floor(cell / 3.0) + 3.0) * 0.6 + hash3(cell + 3.0) * 0.4; float b = grain(face_px(sp, N, ts));
 	vec3 col = pow(COLOR.rgb, vec3(1.72)) * mix(vec3(0.82, 0.95, 1.05), vec3(1.15, 1.08, 0.85), inst.w) * (0.88 + 0.26 * floor(h * 4.0) / 3.0);
-	if (green.x + green.y + green.z > 0.0) { col = dressed(col, COLOR.rgb, h, h2, cell); }
+	float blade = 0.0; if (green.x + green.y + green.z > 0.0) { blade = COLOR.r > 0.55 && COLOR.g > 0.42 && COLOR.b < 0.52 ? green.x + green.y + green.z : 0.0; col = dressed(col, COLOR.rgb, h, h2, cell); }
 	float want = UV2.y > 0.05 ? (N.y > 0.5 ? 0.92 : 0.36) * inst.x * UV2.y * laden : 0.0;
 	float far = smoothstep(14.0, 40.0, dist);                    // average the speckle out before it can shimmer
 	float sn = mix(step(h2, want), smoothstep(0.15, 0.85, want), far); h = mix(h, 0.5, far);
@@ -94,7 +94,7 @@ void fragment() {
 	if ((W & EDGE) != 0) {
 		float edge = pow(1.0 - clamp(dot(normalize(stem), V), 0.0, 1.0), 3.0); float back = edge * smoothstep(0.0, 0.8, behind); vec3 glow = IRRADIANCE.rgb * 0.35;
 		if (back > 0.04 && g_sun.a > 0.01) { glow += g_sun.rgb * back * 1.3 * (still > 0.5 || cast < 0.5 ? 1.0 : (dot(N, g_sun_dir) < 0.0 ? rt_sun(sp + g_sun_dir * 0.2, g_sun_dir, b) : sunny)); }
-		EMISSION += mix(col, vec3(0.62, 0.68, 0.74), 0.45) * glow * edge * (still > 0.5 ? 0.6 : 1.0);
+		EMISSION += mix(col, vec3(0.62, 0.68, 0.74), 0.45) * glow * edge * (still > 0.5 ? 0.6 : 1.0) * (1.0 - 0.8 * blade);
 	}
 	}
 }

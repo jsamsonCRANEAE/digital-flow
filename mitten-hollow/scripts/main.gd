@@ -142,7 +142,7 @@ func task(id: String, n := 1) -> void:
 func _finale() -> void:
 	finale = true; G.world.hurry = 0.64; save_game()      # night falls, and stays until you go to bed
 	await get_tree().create_timer(3.5, false).timeout
-	G.ui.banner("A perfect snow day", "Everything on the list. Come sit by the fire and look up.", 9.0); G.sfx.ui("win")
+	G.ui.banner("A perfect snow day" if G.season.now == Season.WINTER else "A perfect day", "Everything on the list. Come sit by the fire and look up.", 9.0); G.sfx.ui("win")
 	for i in 5: npcs[i].mode = "free"; npcs[i].act = "stroll"; npcs[i].goal = Vector3(cos(i * 1.25) * 4.4, 0, sin(i * 1.25) * 4.4); npcs[i].act_t = 40.0
 	await get_tree().create_timer(6.0, false).timeout
 	G.world.release_lanterns()
@@ -186,7 +186,7 @@ func sleep(stop := false) -> void:
 	if stop: quit(); return
 	await G.ui.dim(0.0, 1.4); state = "play"; _grab(); _t = 0.0
 	var waiting := "\nThe flag on your mailbox is up." if G.days.gift not in ["lanterns", "stars"] else ""
-	G.ui.hush(); G.ui.banner("Good morning", "%s.%s" % [G.days.sky().name, waiting], 5.0)
+	G.ui.hush(); G.ui.banner(SeasonSays.greeting(), "%s.%s" % [G.days.sky().name, waiting], 5.0)
 func _morning() -> void:
 	var p := G.player; var w := G.world
 	for q in G.players: _drop(q)

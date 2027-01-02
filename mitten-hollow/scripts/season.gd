@@ -31,7 +31,7 @@ static func _grain(x: float, z: float, k: float, c: int) -> float: return _look(
 func _here(x: float, z: float, c: int) -> float: return _look(_map, SIZE, 4, (x + 88.0) / WIDE, (z + 88.0) / WIDE, c, false) if not _map.is_empty() else 0.0
 
 ## Grandfather Hill is white all year round, down to the snow line above the yard of the lift.
-static func hill(x: float, z: float) -> float: return smoothstep(8.0, 20.0, -50.0 - z - 24.0 * (1.0 - smoothstep(16.0, 24.0, x)))
+static func hill(x: float, z: float) -> float: return smoothstep(8.0, 20.0, -50.0 - z - 24.0 * (1.0 - smoothstep(14.0, 21.0, x)))
 static func white(s: int, stays: float, up: float) -> float: return 1.0 if s == WINTER else maxf(up, stays if s == SPRING else 0.0)
 ## Has the new season been here yet? 0 = still as it was, 1 = all new.
 func come(x: float, z: float) -> float:
@@ -62,14 +62,57 @@ func turn() -> void:
 	next = -1; _tell()
 func turning() -> bool: return reach < EVERYWHERE
 func _process(dt: float) -> void:
+	if now == SPRING and G.main.state == "play": _drip(dt)
 	if not turning() or G.main.state != "play" or G.players.all(func(p: Player) -> bool: return House.here(p)): return
-	_t += dt; reach = -FRONT + 2.6 * _t + 0.42 * _t * _t
+	if _t == 0.0: _sets_out()
+	_t += dt; reach = -FRONT + 2.6 * _t + 0.42 * _t * _t; _edge(dt)
 	if reach > 420.0: was = now; reach = EVERYWHERE
 	_tell(); G.world.set_time(G.world.tod)
 ## The graphics card hears about it.
 func _tell() -> void:
 	if not idle() and _map.is_empty(): _draw()
 	Rays.put("g_season", Vector4(was, now, reach, 1.0)); Rays.put("g_turn", Vector4(door.x, 0.0, door.y, 0.0))
+
+## The first step it takes out of the door is what the diary remembers, and what everybody talks about that day.
+func _sets_out() -> void:
+	G.days.log.came = NAMES[now]; G.sfx.ui("shimmer", -8.0, 0.8 if now == WINTER else 1.1)
+	G.days.note({WINTER: "Winter came back this morning. It went out of our door and covered everything up again.", SPRING: "Spring went out of our door this morning, and all the way across the hollow."}.get(now, "A new season went out of our door this morning."))
+## Along its edge there is a glitter and a stir in the air, where somebody can see it.
+var _spark := 0.0
+func _edge(dt: float) -> void:
+	_spark -= dt; if _spark > 0.0 or reach < 0.0: return
+	_spark = 0.03; var c := G.eyes().pick_random() as Camera3D; if c == null or not c.is_inside_tree(): return
+	var to := Vector2(c.global_position.x, c.global_position.z) - door; var look := Vector2(-c.global_basis.z.x, -c.global_basis.z.z).normalized()
+	for i in 3: # a spot on the ring, in front of whoever looks that way
+		var a := (look if to.length() < reach else -to.normalized()).angle() + randf_range(-0.9, 0.9); var q := door + Vector2.from_angle(a) * (reach - randf() * FRONT * 0.6); if Vector2(c.global_position.x, c.global_position.z).distance_to(q) > 40.0 or House.has(q.x, q.y): continue
+		var p := G.world.at(q.x, q.y, 0.1)
+		if now == WINTER: G.fx.emit(Fx.POWDER, p, Vector3(0, randf_range(0.3, 0.9), 0), 1.1, randf_range(0.10, 0.26), 0.3, 0.8, 0.25, Color(1, 1, 1, 0.7))
+		else: G.fx.emit(Fx.CLUMP, p, Fx.rnd(0.7) + Vector3.UP * randf_range(0.8, 2.0), randf_range(0.9, 1.5), randf_range(0.03, 0.055), 1.6, 1.4, 0.0, [Color("ffb0c8"), Color("fff2f6"), Color("ffe07a"), Color("a6dc5c")].pick_random())
+		if i == 0: G.fx.emit(Fx.SPARK, p + Vector3.UP * 0.2, Vector3(0, 0.5, 0), 0.9, 0.10, 0.0, 0.5, 0.0, Color(1, 0.94, 0.72) if now != WINTER else Color(0.80, 0.90, 1.0))
+## The eaves drip, near somebody who can see it.
+var _drop := 0.0
+func _drip(dt: float) -> void:
+	_drop -= dt; if _drop > 0.0 or G.world.night > 0.95: return
+	_drop = randf_range(0.05, 0.16); var b: Dictionary = G.world.boxes.pick_random(); var c := G.eyes().pick_random() as Camera3D; if c == null or not c.is_inside_tree(): return
+	if b.hx < 1.2 or b.kind == "wall": return
+	var q := World._box_world(b, Vector2(randf_range(-b.hx, b.hx), (b.hz + 0.42) * (1.0 if randf() < 0.5 else -1.0))); var p := G.world.at(q.x, q.y, 2.25)
+	if c.global_position.distance_to(p) < 16.0 and come(p.x, p.z) > 0.5: G.fx.emit(Fx.CLUMP, p, Vector3.ZERO, 0.66, 0.035, 9.6, 0.0, 0.0, Color(0.70, 0.86, 1.0, 0.9))
+
+## Whoever runs over grass kicks up bits of that, not powder.
+func kick(p: Vector3, v: Vector3, n: int) -> void:
+	var earth := matter(p.x, p.z) == "earth"
+	for i in mini(n, 4): G.fx.emit(Fx.CLUMP, p + Fx.rnd(0.06), v * 0.22 + Fx.rnd(0.6) + Vector3.UP * randf_range(0.6, 1.5), randf_range(0.3, 0.55), randf_range(0.02, 0.04), 8.0, 0.6, 0.0, Color("6b4a33") if earth else [Color("7fae3c"), Color("a9c95a"), Color("5f8f34")].pick_random())
+## Loose snow races along the ground in the wind. Where there is none: a petal or a leaf, now and then. True: it is the snow's turn.
+func gust(p: Vector3) -> bool:
+	if idle() or G.world.air.wind > 1.0 and snow(p.x, p.z): return true
+	if randf() < 0.3 * G.world.air.wind: G.fx.emit(Fx.CLUMP, p + Vector3.UP * randf_range(0.0, 0.6), Vector3(1.2 + G.world.air.wind * 1.4, randf_range(0.1, 0.8), 0.6), randf_range(1.0, 1.8), randf_range(0.028, 0.045), 0.35, 0.1, 0.0, [Color("ffb4ca"), Color("fff0f4")].pick_random() if at(p.x, p.z) == SPRING else ([Color("d8862c"), Color("b4501e"), Color("e0b23c")].pick_random() if at(p.x, p.z) == AUTUMN else Color("f4f0d8")))
+	return false
+## Steps on grass: a softer sound. [which, how much quieter, how much lower]. (`grass0` to `grass4` as soon as there are some.)
+func tread(n: String, at_: Vector3) -> Array:
+	var wet := _here(at_.x, at_.z, 0) > 0.86; var own := ("splash%d" if wet else "grass%d") % (randi() % 5); if G.sfx.bank.has(own): return [own, 0.0, 1.0]
+	return [n, -5.0, 0.74] if not wet else [n, -2.0, 1.25]
+## You only see your breath when it is cold. What a sweet does to it shows all year.
+func breath(k: Kid) -> bool: return at(k.position.x, k.position.z) == WINTER or hill(k.position.x, k.position.z) > 0.5 or G.goods.breath_of(k) != Color.WHITE
 
 # ---------------------------------------------------------------- light and colours
 ## The sky of each season, in the same rows as World.KEYS: hour, top, middle, low, light, its strength, what comes from everywhere, its strength, haze, night.
@@ -116,6 +159,9 @@ func coat(key: String) -> Material:
 	if q.size() > 3: m.set_shader_parameter("pot", q[3]); m.set_shader_parameter("sill", q[4])
 	return m
 
+## The boughs in front of the lens: their snow goes wherever yours does.
+func bough() -> Material: var m := G.soft(0.3); m.set_shader_parameter("thaws", 2); m.set_shader_parameter("under", Color("3d6b3f")); m.set_shader_parameter("under_is", 13); return m
+
 func dump() -> String: return NAMES[now]
 ## A save from before there were seasons does not say: winter, as it was.
 func restore(s: String) -> void: set_(maxi(0, NAMES.find(s)))
@@ -136,7 +182,7 @@ func _draw() -> void:
 		var x := -88.0 + (i + 0.5) * 2.75; var z := -88.0 + (j + 0.5) * 2.75; var k := (j * 64 + i) * 4; var r := Vector2(x - World.HOME.x, z - World.HOME.y).length(); var h := w.height(x, z); var a := n.get_noise_2d(x, z); var b := n.get_noise_2d(x + 300.0, z)
 		var field := 1.0 - smoothstep(0.0, 4.0, maxf(absf(x - World.ARENA.x) - 15.0, absf(z - World.ARENA.y) - 11.5)); var pond := Vector2((x + 36.0) / 14.0, (z - 2.0) / 10.5).length(); var lane := 1.0 - smoothstep(0.0, 5.0, Lane.off(x, z))
 		c[k] = 0.0
-		c[k + 1] = lerpf(0.31 + 0.10 * a + 0.20 * smoothstep(3.0, 11.0, h) + 0.66 * smoothstep(53.0, 82.0, r), 0.56, field) + 1.1 * exp(-pow((x - 4.0) / 5.2, 2.0)) * smoothstep(-11.0, -19.0, z) * smoothstep(-64.0, -57.0, z) - 0.16 * lane
+		c[k + 1] = lerpf(0.31 + 0.10 * a + 0.20 * smoothstep(3.0, 11.0, h) + 0.66 * smoothstep(53.0, 82.0, r), 0.56, field) + 1.4 * exp(-pow((x - 4.0) / 5.2, 2.0)) * smoothstep(-8.0, -12.5, z) * smoothstep(-64.0, -57.0, z) - 0.16 * lane
 		c[k + 2] = clampf(0.14 + 0.85 * b, 0.0, 0.62) * (1.0 - field) * (1.0 - 0.6 * smoothstep(44.0, 62.0, r))
 		c[k + 3] = clampf(0.34 + 0.5 * a + 0.55 * (1.0 - smoothstep(1.0, 1.45, pond)) + 0.25 * smoothstep(30.0, 50.0, r), 0.0, 1.0) * (1.0 - 0.8 * field) * (1.0 - 0.5 * lane)
 	var im := Image.create_from_data(64, 64, false, Image.FORMAT_RGBAF, c.to_byte_array()); im.resize(SIZE, SIZE, Image.INTERPOLATE_CUBIC); _f = im.get_data().to_float32_array()
@@ -152,7 +198,7 @@ func _draw() -> void:
 			var a: Vector2 = l[i]; var b: Vector2 = l[i + 1]; var steps := int(a.distance_to(b) / 0.35) + 1
 			for q in steps: var p := a.lerp(b, float(q) / steps); p += Vector2(sin(p.x * 0.5 + p.y * 0.3) * 0.5, cos(p.x * 0.4) * 0.5); _dab(p.x, p.y, 1.25, 0.24, -0.17, -0.2, -0.16)
 	for i in 30: var a := i * TAU / 30.0; _dab(cos(a) * 2.3, sin(a) * 2.3, 1.6, 0.30, -0.25, -0.3, -0.3)      # round the fire
-	_dab(0, 0, 6.0, 0, -0.7, 0, 0)
+	_dab(0, 0, 6.0, 0, -0.7, 0, 0); _dab(Friends.SKY_SPOT.x, Friends.SKY_SPOT.y, 3.4, 0, 1.0, 0, 0)      # (and where Otis lies down in the snow, there is some)
 	for h: Vector3 in [G.days.door() if G.days else Vector3(1, 0, 14.6)]: _dab(h.x, h.z, 2.0, 0.5, -0.4, 0, -0.2)
 	for q: Array in PUDDLES: _dab(q[0].x, q[0].y, q[1] * 1.5, 1.1, -0.5, -1.0, -0.6)
 	im = Image.create_from_data(SIZE, SIZE, false, Image.FORMAT_RGBAF, _f.to_byte_array()); im.convert(Image.FORMAT_RGBA8); _map = im.get_data(); _f = PackedFloat32Array()

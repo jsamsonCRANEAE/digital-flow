@@ -10,7 +10,7 @@ const float PATCH = 0.0185;           // how big the patches of snow are
 // Winter, and nothing else on the way? Then nobody has to ask any further.
 bool season_idle() { return g_season.x + g_season.y < 0.5; }
 // Grandfather Hill is white all year round, down to the snow line above the yard of the lift.
-float season_hill(vec2 p) { return smoothstep(8.0, 20.0, -50.0 - p.y - 24.0 * smoothstep(24.0, 16.0, p.x)); }
+float season_hill(vec2 p) { return smoothstep(8.0, 20.0, -50.0 - p.y - 24.0 * smoothstep(21.0, 14.0, p.x)); }
 vec4 season_place(vec2 p) { return textureLod(g_place, (p + 88.0) / 176.0, 0.0); }
 // How much of a spot is white in season s, 0 to 1.
 float season_white(float s, float stays, float hill) { return s < 0.5 ? 1.0 : max(hill, s < 1.5 ? stays : 0.0); }

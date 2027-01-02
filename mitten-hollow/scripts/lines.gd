@@ -48,6 +48,6 @@ const EVENING := [
 	["", "Wren| My sister wrote again. One line. 'About time.'"], ["", "Wren| ~ I'm framing it."], ["", "Pip| ! I went down BACKWARDS! On the SLED!"], ["", "Pip| ...From the bottom bit. The bottom bit COUNTS!"],
 	["told", "Juniper| Somebody built Otis a snowman, too. Nobody here knows who. Right?"], ["told", "Otis| It had a very good hat."], ["kept", "Juniper| I still don't know who built my snowman. I've decided it was winter."], ["kept", "Otis| Winter can be very kind like that."],
 	["cat", "Bram| There's a saucer for {cat}, too. I'm not made of stone."], ["", "Juniper| My first morning here, I didn't know anybody. Look at us now."],
-	["", "Otis| The sun will stay a minute longer tomorrow. And the day after that."], ["", "Pip| Is winter OVER?!"], ["", "Otis| No. It just knows where it's going now."],
+	["", "Otis| The sun will stay a minute longer tomorrow. And the day after that."], ["white", "Pip| Is winter OVER?!"], ["white", "Otis| No. It just knows where it's going now."], ["green", "Pip| Is winter coming BACK?!"], ["green", "Otis| Whenever somebody asks for it at bedtime."],
 	["", "Otis| > Look at your gatepost in the morning. I wouldn't know anything about it."], ["", "Juniper| Nobody has to go anywhere. Let's sit a bit."]]
 const MUGS := ["Six", "Seven", "Eight", "Nine"]

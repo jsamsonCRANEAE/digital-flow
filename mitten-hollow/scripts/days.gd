@@ -53,7 +53,7 @@ func _ready() -> void:
 
 # ---------------------------------------------------------------- a new day
 static func item(k: String) -> Array:
-	for q: Array in POOL: if q[0] == k: return q
+	for q: Array in POOL: if q[0] == k: return SeasonSays.idea(q)
 	return []
 
 ## The weather of any day, worked out from the seed alone, so that a forecast can never be wrong. Each kind comes once in five days.
@@ -73,10 +73,11 @@ static func _shuffled(a: Array, s: int) -> Array:
 	for i in range(o.size() - 1, 0, -1): var j := r.randi_range(0, i); var x: Variant = o[i]; o[i] = o[j]; o[j] = x
 	return o
 
-func sky() -> Dictionary:
+func sky() -> Dictionary: return SeasonSays.sky(sky_of(n), _sky())
+func _sky() -> Dictionary:
 	var k := sky_of(n); if turned == 0 or n < turned or k == "first": return SKY.get(k, LATER.get(k))
 	var s: Dictionary = SKY[k].duplicate(); s.warm = 0.35; return s      # a softer light from now on, whatever the weather
-static func sky_name(k: String) -> String: return SKY.get(k, LATER.get(k, {})).get("name", "")
+static func sky_name(k: String, season := "") -> String: var s := SeasonSays.sky_name(k, season); return s if s != "" else SKY.get(k, LATER.get(k, {})).get("name", "")
 ## How much longer a day has become: a little every day, up to a quarter.
 func longer() -> float: return 1.0 + (clampf(0.01 * (n - turned + 1), 0.0, 0.25) if turned > 0 else 0.0)
 func title() -> String: return "Day %d.  %s." % [n, sky().name]
@@ -91,7 +92,7 @@ func turn() -> void:
 		if not mine.any(fits): mine = mine + _shuffled(POOL.filter(func(q: Array) -> bool: return q[4] == p and not q[0] in mine and (G.uni.met or not q[0] in ["uni", "ride"]) and (G.dragon.met or q[0] != "fly") and (G.house.been or q[0] != "nest") and (G.peak_game.been or q[0] != "down") and (not G.snap.cams.is_empty() or q[0] != "photo")).map(func(q: Array) -> String: return q[0]), hash([sow, n, p]))
 		var good_ones := mine.filter(fits); var k: String = good_ones[0] if not good_ones.is_empty() else mine[0]; mine.erase(k); today.append(k); left[p] = mine
 	if gifts.is_empty(): gifts = _shuffled(GIFTS.keys(), hash([sow, n]))
-	gift = gifts[0]; G.friends.morning(pg.log)
+	gift = SeasonSays.gift(gifts); G.friends.morning(pg.log)
 
 ## Something happened. Does it tick anything on today's list? True when it just completed a line.
 func mark(what: String, k := 1) -> bool:
@@ -195,7 +196,7 @@ func story() -> Array:
 	if log.get("skated", 0.0) > 60.0: o.append(("Between us, skated %d m on the pond." if us else "Skated %d m on the pond.") % roundi(log.skated))
 	if log.get("walked", 0.0) > 300.0: o.append(("Between us, walked %.1f km through the snow." if us else "Walked %.1f km through the snow.") % (log.walked / 1000.0))
 	if o.is_empty(): o.append("A quiet day. Some of the best ones are.")
-	return o.slice(0, 6)
+	return SeasonSays.diary(o.slice(0, 6))
 
 func sums() -> String:
 	var s := G.main.stats; var o := ["%d day%s" % [n, "" if n == 1 else "s"], "%d bonk%s" % [s.get("hits", 0), "" if s.get("hits", 0) == 1 else "s"], "%d fight%s, %d won" % [s.get("fights", 0), "" if s.get("fights", 0) == 1 else "s", s.get("wins", 0)]]
