@@ -241,7 +241,7 @@ The mountain stands in the north-east, behind the snowball arena. The lift start
 
 A flip or a spin starts when you push the stick in the air, or when you lean before you hop. Leaning forward to go fast does not turn you over, and a light push to the side only steers. Let go of the stick before the snow comes, and you land straight.
 
-### Fishing through the ice
+### Fishing, through the ice and from the quay
 
 There is a camp on the pond: four seats round a lantern, and a wooden fish on a post so that you find it. Sit down with E (X).
 
@@ -257,6 +257,9 @@ hooks and line never run out. Otis comes over and tells you one thing at a time.
 | Tackle and the fish book, while nothing is in the water | F | Y |
 
 **Calm** is one button and one stick. The game sees to drag, strike and depth, the line holds, and the fish always comes. Each of you chooses for yourself, on the tackle page, so a grown-up and a child can sit side by side.
+
+**In the harbour** you stand, and throw. Look where it should go and hold the left button (RT): the rod goes back, comes over, and you let go as it passes your ear. Too early and it goes up like a lark, too late and it slaps the water.
+Then count while it sinks, wind, and stop now and then. When somebody jumps, rod down. There are 14 places, on the quay, the mole, the pier and the rocks, and four things to put on the line: a spoon, two floats, and a lead for the bottom.
 
 - **Who bites** depends on the hour, the depth, what is on your hook, and how still you hold it. Somebody you have not met yet never lets you wait long.
 - **Let it swim, or keep it for dinner.** What you keep goes on ice, in the box on your back; eight fit. Small ones, rare ones and invented ones always go home. Nobody fishes for the eel: there are too few left.
