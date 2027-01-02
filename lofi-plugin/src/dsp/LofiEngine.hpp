@@ -1,8 +1,9 @@
-// Complete signal path: Rockman -> four-track -> analog overtones -> high/low-pass -> warmth -> tape pitch ->
+// Complete signal path: Rockman -> four-track -> analog overtones -> ear candy -> high/low-pass -> warmth -> tape pitch ->
 // wow/flutter -> room -> vinyl -> output. Same controls as the original web app.
 #pragma once
 
 #include "Analog.hpp"
+#include "Candy.hpp"
 #include "FourTrack.hpp"
 #include "Rockman.hpp"
 #include "Tuner.hpp"
@@ -21,6 +22,7 @@ struct EngineParams {
     float outputDb = 0.f;
     FourTrackSettings four;
     AnalogSettings analog;
+    CandySettings candy;
     RockmanParams rock;
 };
 
@@ -127,6 +129,7 @@ public:
         rock.prepare(sr);
         four.prepare(sr);
         analog.prepare(sr);
+        candy.prepare(sr);
         tuner.prepare(sr);
         room.prepare(sr);
         vinyl.prepare(sr);
@@ -149,7 +152,7 @@ public:
     void reset() {
         for (auto& d : late) d.reset();
         tuner.reset();
-        rock.reset(); four.reset(); analog.reset(); room.reset(); vinyl.reset(); tape.reset();
+        rock.reset(); four.reset(); analog.reset(); candy.reset(); room.reset(); vinyl.reset(); tape.reset();
         for (int c = 0; c < 2; ++c) {
             over[c].reset(); wowLine[c].reset(); lp[c].reset(); hp[c].reset(); hp2[c].reset(); head[c].reset(); loss[c].reset();
         }
@@ -164,11 +167,11 @@ public:
         sOut.set(dbToGain(p.outputDb)); sBypass.set(p.bypass ? 1.f : 0.f);
         tape.setSemitones(p.tapeSemis);
         rock.setParams(p.rock);
-        four.set(p.four); analog.set(p.analog);
+        four.set(p.four); analog.set(p.analog); candy.set(p.candy);
     }
     void snap() {
         for (Smooth* s : {&sLag, &sLp, &sLpMix, &sPhone, &sWarm, &sRoom, &sWow, &sVinyl, &sOut, &sBypass}) s->snap();
-        rock.snap(); four.snap(); analog.snap(); tape.reset(); tick = 0;
+        rock.snap(); four.snap(); analog.snap(); candy.snap(); tape.reset(); tick = 0;
     }
 
     void process(const float* inL, const float* inR, float* outL, float* outR, uint32_t n) {
@@ -199,6 +202,7 @@ private:
     Rockman rock;
     FourTrack four;
     Analog analog;
+    Candy candy;
     Room room;
     Vinyl vinyl;
     PitchShifter<2> tape;
@@ -214,6 +218,7 @@ private:
     int tick = 0;
 
     void frame(float (&x)[2], const float (&on)[2]) {         // x: the input, already late if anything is; on: the input on time
+        const float key = 0.5f * (x[0] + x[1]);                            // the clean guitar, in step with the sound
         if (rock.idle()) rockAsleep = true;
         else {
             if (rockAsleep) { rock.reset(); rockAsleep = false; }          // no stale reverb tail on re-enable
@@ -222,6 +227,7 @@ private:
 
         four.process(x[0], x[1]);
         analog.process(x[0], x[1]);
+        candy.process(x[0], x[1], key);
 
         // ---- filters ----
         const float f = sLp.next(), lm = sLpMix.next(), ph = sPhone.next();

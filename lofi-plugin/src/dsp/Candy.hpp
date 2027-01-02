@@ -1,4 +1,4 @@
-// Ear candy: small textures that sit on top of the playing. Prototypes, tried out with tests/candy.cpp; not in the plugin yet.
+// Ear candy: nine small textures that sit on top of the playing. The rack at the end, class Candy, is what the plugin runs.
 // x is the finished sound, key the clean guitar at the input (picks are far easier to find there), and every effect only adds
 // its own sound to l and r. Stutter and Talk also say how much of the dry sound should stay.
 #pragma once
@@ -10,12 +10,6 @@
 namespace lofi::candy {
 
 // Hears a string being picked, also while others ring on: six bands, each comparing now with a moment ago.
-#ifndef LOFI_STRING
-#define LOFI_STRING 0.30f
-#endif
-#ifndef LOFI_PICK
-#define LOFI_PICK 0.5f, 0.2f, 0.04f
-#endif
 class Pick {
 public:
     void prepare(double s) {
@@ -29,7 +23,7 @@ public:
         for (int b = 0; b < kB; ++b) { const float e = std::fabs(band[b].process(key)); fast[b] += (e > fast[b] ? up[b] : down[b]) * (e - fast[b]); }
         if (++clock < 16) return false;
         clock = 0;
-        static constexpr float kSet[3] = {LOFI_PICK};                                    // how much has to rise, how little may come from the highs, and how loud
+        static constexpr float kSet[3] = {0.5f, 0.2f, 0.04f};                                    // how much has to rise, how little may come from the highs, and how loud
         float all = 1e-9f, rise = 0, high = 0; for (float f : fast) all += f;
         top = std::max(all, top * fade);
         for (int b = 0; b < kB; ++b) {
@@ -82,7 +76,7 @@ private:
             // A string has overtones; a resonance of the guitar's body rings alone.
             const auto peakAt = [&](float q) { const int m = int(q / bin + 0.5f), wide = std::max(1, int(q * 0.006f / bin)); float t = 0; for (int i = m - wide; i <= m + wide; ++i) if (i > 1 && i < n / 2 - 1 && mag(i) >= mag(i - 1) && mag(i) >= mag(i + 1)) t = std::max(t, mag(i)); return t; };
             const float two = peakAt(2 * f), three = peakAt(3 * f);
-            if (overtone || std::max(two, three) < b * LOFI_STRING) continue;
+            if (overtone || std::max(two, three) < b * 0.30f) continue;
             raw[count] = f; amp[count] = b; hz[size_t(count++)] = f * ratio;
         }
     }
@@ -99,7 +93,7 @@ public:
         for (int i = 0; i < 8; ++i) { n[i] = int(len[i] * sr / 48000); d[i].prepare(n[i] + 4); damp[i].cutoff(sr, 5200); }
         static const int ap[4] = {211, 337, 523, 797};
         for (int i = 0; i < 4; ++i) in[i].prepare(int(ap[i] * sr / 48000), 0.65f);
-        tape.prepare(int(sr * 0.25)); hp.highpass(sr, 320, 0.7); lp.lowpass(sr, 6500, 0.7); reset();
+        tape.prepare(int(sr * 0.25)); hp.highpass(sr, 130, 0.7); lp.lowpass(sr, 6500, 0.7); reset();
     }
     void reset() { for (auto& x : d) x.reset(); for (auto& x : damp) x.reset(); for (auto& x : in) x.reset(); tape.reset(); hp.reset(); lp.reset(); ph = 0; back = 0; }
     void process(float x, float amount, float& l, float& r) {
@@ -124,13 +118,13 @@ class Glitter {
 public:
     void prepare(double s) { sr = s; reset(); }
     void reset() { for (auto& b : bell) b = Bell(); rng = Noise(); }
-    void throwBells(const Notes& n, float step) {
+    void throwBells(const Notes& n, float step, float loud) {
         const int many = 5 + int(rng.uni() * 4);
         for (int i = 0; i < many; ++i) {
             Bell* b = &bell[0]; for (auto& c : bell) if (c.env < b->env && c.wait <= 0) b = &c;
             *b = Bell(); b->wait = int(sr * (step * float(i) * 0.5f + 0.012f * rng.uni())); b->env = 1.f;
             const float f = octaveInto(n.hz[size_t(rng.uni() * float(n.count) * 0.999f)], rng.uni() < 0.35f ? 2600.f : 1300.f);
-            b->inc = double(f) / sr; b->fall = std::exp(-1.f / float(sr * (0.07 + 0.16 * rng.uni()))); b->gain = (0.5f + 0.5f * rng.uni()) * std::exp2(-0.28f * float(i)) * std::sqrt(1300.f / f);
+            b->inc = double(f) / sr; b->fall = std::exp(-1.f / float(sr * (0.07 + 0.16 * rng.uni()))); b->gain = loud * (0.5f + 0.5f * rng.uni()) * std::exp2(-0.28f * float(i)) * std::sqrt(1300.f / f);
             const float pan = (i & 1 ? 1.f : -1.f) * (0.35f + 0.6f * rng.uni()); b->l = std::sqrt(0.5f * (1 - pan)); b->r = std::sqrt(0.5f * (1 + pan));
         }
     }
@@ -149,11 +143,11 @@ private:
     double sr = 48000; Bell bell[28]; Noise rng;
 };
 
-// 3. WHISPER: breath that speaks the notes. Noise in twelve bands, each opened by the guitar two octaves below it.
+// 3. WHISPER: breath that speaks the notes. Noise in twelve bands from 900 Hz to 10 kHz, each opened by one of the guitar's, from 75 Hz to 2.5 kHz.
 class Whisper {
 public:
     void prepare(double s) {
-        sr = s; for (int i = 0; i < kB; ++i) { const double f = 190 * std::pow(2.0, i * 0.36), g = std::min(f * 5.2, sr * 0.44); ear[i].bandpass(sr, f, 3.2); for (auto& m : mouth[i]) m.bandpass(sr, g, 3.6); }
+        sr = s; for (int i = 0; i < kB; ++i) { const double f = 75 * std::pow(2.0, i * 0.46), g = std::min(900 * std::pow(2.0, i * 0.32), sr * 0.44); ear[i].bandpass(sr, f, 3.2); for (auto& m : mouth[i]) m.bandpass(sr, g, 3.6); }
         up = 1.f - std::exp(-1.f / float(sr * 0.004)); down = 1.f - std::exp(-1.f / float(sr * 0.075)); reset();
     }
     void reset() { for (int i = 0; i < kB; ++i) { ear[i].reset(); env[i] = 0; for (auto& m : mouth[i]) m.reset(); } }
@@ -227,12 +221,12 @@ public:
         static const int a[4] = {479, 743, 1129, 1601};
         for (int i = 0; i < 4; ++i) { cave[i].prepare(int(a[i] * sr / 48000), 0.55f); } reset(); }
     void reset() { for (auto& d : drop) d = Drop(); for (auto& c : cave) c.reset(); rng = Noise(); rng.s = 4242; tail[0] = tail[1] = 0; }
-    void shake(const Notes& n) {
+    void shake(const Notes& n, float loud) {
         const int many = 3 + int(rng.uni() * 4);
         for (int i = 0; i < many; ++i) {
             Drop* b = &drop[0]; for (auto& c : drop) if (c.env < b->env) b = &c;
             *b = Drop(); b->env = 1; b->wait = int(sr * (0.02 + 0.75 * rng.uni() * rng.uni() + 0.05 * i)); b->hz = octaveInto(n.hz[size_t(rng.uni() * float(n.count) * 0.999f)], rng.uni() < 0.5f ? 520.f : 900.f);
-            b->fall = std::exp(-1.f / float(sr * (0.022 + 0.035 * rng.uni()))); b->bend = 1.f; b->settle = std::exp(-1.f / float(sr * (0.006 + 0.008 * rng.uni()))); b->gain = 0.35f + 0.65f * rng.uni();
+            b->fall = std::exp(-1.f / float(sr * (0.022 + 0.035 * rng.uni()))); b->bend = 1.f; b->settle = std::exp(-1.f / float(sr * (0.006 + 0.008 * rng.uni()))); b->gain = loud * (0.35f + 0.65f * rng.uni());
             const float pan = 0.9f * rng.bi(); b->l = std::sqrt(0.5f * (1 - pan)); b->r = std::sqrt(0.5f * (1 + pan));
         }
     }
@@ -255,7 +249,7 @@ private:
 // 7. CLIMB: echoes that go up a staircase, an octave at a time, from one side to the other.
 class Climb {
 public:
-    void prepare(double s) { sr = s; for (auto& d : line) d.prepare(int(sr * 1.6)); for (auto& p : up) { p.prepare(sr, 3.f, 26.f, 14.f); p.setSemitones(12); } hp.highpass(sr, 180, 0.7); lp[0].lowpass(sr, 7000, 0.7); lp[1].lowpass(sr, 8500, 0.7); reset(); }
+    void prepare(double s) { sr = s; for (auto& d : line) d.prepare(int(sr * 1.6)); for (auto& p : up) { p.prepare(sr, 3.f, 26.f, 14.f); p.setSemitones(12); } hp.highpass(sr, 70, 0.7); lp[0].lowpass(sr, 7000, 0.7); lp[1].lowpass(sr, 8500, 0.7); reset(); }
     void reset() { for (auto& d : line) d.reset(); for (auto& p : up) p.reset(); hp.reset(); for (auto& b : lp) b.reset(); }
     void process(float x, float beat, float amount, float& l, float& r) {
         const int n = std::min(int(sr * 1.5), int(sr * beat * 0.75));
@@ -268,28 +262,44 @@ private:
 };
 
 // 8. GLASS: each chord leaves a wide, motionless pane of itself behind, with no attack at all.
+// A frame is a lot of arithmetic, so it is done in sixteen portions while the last one plays: no single buffer has to carry it all.
 class Glass {
 public:
     void prepare(double s) {
-        sr = s; n = s > 60000 ? (s > 120000 ? 32768 : 16384) : 8192; if (n == 16384) n = 8192 * 2; hop = n / 4; fft.init(n); ring.prepare(n);
-        for (auto* v : {&in, &w, &outL, &outR}) v->assign(size_t(n), 0.f); for (auto* v : {&re, &im, &mag}) v->assign(size_t(n / 2 + 1), 0.f);
-        for (int i = 0; i < n; ++i) w[size_t(i)] = float(std::sin(kPi * (i + 0.5) / n)); up = 1.f - std::exp(-float(hop / sr / 0.16)); down = 1.f - std::exp(-float(hop / sr / 1.5)); reset();
+        sr = s; n = s > 60000 ? (s > 120000 ? 32768 : 16384) : 8192; hop = n / 4; fft.init(n); ring.prepare(n);
+        for (auto* v : {&in, &w, &sum[0], &sum[1]}) v->assign(size_t(n), 0.f);
+        for (auto* v : {&re, &im, &mag}) v->assign(size_t(n / 2 + 1), 0.f);
+        for (auto& v : play) v.assign(size_t(hop), 0.f);
+        for (int i = 0; i < n; ++i) w[size_t(i)] = float(std::sin(kPi * (i + 0.5) / n));
+        up = 1.f - std::exp(-float(hop / sr / 0.16)); down = 1.f - std::exp(-float(hop / sr / 1.5));
+        reset();
     }
-    void reset() { ring.reset(); for (auto* v : {&outL, &outR, &mag}) std::fill(v->begin(), v->end(), 0.f); at = 0; rng = Noise(); }
+    void reset() { ring.reset(); for (auto* v : {&sum[0], &sum[1], &play[0], &play[1], &mag}) std::fill(v->begin(), v->end(), 0.f); at = 0; rng = Noise(); }
     void process(float x, float amount, float& l, float& r) {
-        ring.push(x); l += outL[size_t(at)] * amount; r += outR[size_t(at)] * amount;
-        if (++at < hop) return;
-        at = 0; for (auto* v : {&outL, &outR}) { std::copy(v->begin() + hop, v->end(), v->begin()); std::fill(v->end() - hop, v->end(), 0.f); }
-        for (int i = 0; i < n; ++i) in[size_t(i)] = ring.at(n - 1 - i) * w[size_t(i)];
-        fft.forward(in.data(), re.data(), im.data());
-        for (int k = 0; k <= n / 2; ++k) { const float hz = float(k * sr / n), m = std::sqrt(re[size_t(k)] * re[size_t(k)] + im[size_t(k)] * im[size_t(k)]) * clampf((hz - 180.f) / 160.f, 0.f, 1.f) * (hz > 5200 ? 5200.f / hz : 1.f); mag[size_t(k)] += (m > mag[size_t(k)] ? up : down) * (m - mag[size_t(k)]); }
-        for (auto* o : {&outL, &outR}) {
-            for (int k = 0; k <= n / 2; ++k) { const double p = rng.uni(); re[size_t(k)] = mag[size_t(k)] * cosTurn(p); im[size_t(k)] = mag[size_t(k)] * sinTurn(p); }
-            im[0] = im[size_t(n / 2)] = 0; fft.backward(re.data(), im.data(), in.data()); for (int i = 0; i < n; ++i) (*o)[size_t(i)] += in[size_t(i)] * w[size_t(i)] * 0.5f;
-        }
+        ring.push(x); l += play[0][size_t(at)] * amount; r += play[1][size_t(at)] * amount;
+        ++at;
+        if (at % (hop / 16) == 0) portion(at / (hop / 16) - 1);
+        if (at >= hop) at = 0;
     }
 private:
-    double sr = 48000; int n = 8192, hop = 2048, at = 0; FftR fft; Delay ring; std::vector<float> in, w, outL, outR, re, im, mag; float up = 0, down = 0; Noise rng;
+    double sr = 48000; int n = 8192, hop = 2048, at = 0; FftR fft; Delay ring; std::vector<float> in, w, sum[2], play[2], re, im, mag; float up = 0, down = 0; Noise rng;
+    void portion(int k) {
+        const int bins = n / 2 + 1;
+        if (k == 0) { for (int i = 0; i < n; ++i) in[size_t(i)] = ring.at(n - 1 - i) * w[size_t(i)]; return; }
+        if (k == 1) { fft.forward(in.data(), re.data(), im.data()); return; }
+        if (k == 2) {
+            for (int b = 0; b < bins; ++b) { const size_t i = size_t(b); const float hz = float(b * sr / n), m = std::sqrt(re[i] * re[i] + im[i] * im[i]) * clampf((hz - 80.f) / 80.f, 0.f, 1.f) * (hz > 5200 ? 5200.f / hz : 1.f); mag[i] += (m > mag[i] ? up : down) * (m - mag[i]); }
+            return;
+        }
+        if (k == 15) {                                       // everything is ready: what plays next, and make room behind it
+            for (int c = 0; c < 2; ++c) { std::copy(sum[c].begin(), sum[c].begin() + hop, play[c].begin()); std::copy(sum[c].begin() + hop, sum[c].end(), sum[c].begin()); std::fill(sum[c].end() - hop, sum[c].end(), 0.f); }
+            return;
+        }
+        const int c = k < 9 ? 0 : 1, part = (k - 3) % 6;      // left, then right: four portions of random phases, the transform, the overlap
+        if (part < 4) { for (int b = part * bins / 4; b < (part + 1) * bins / 4; ++b) { const double p = rng.uni(); re[size_t(b)] = mag[size_t(b)] * cosTurn(p); im[size_t(b)] = mag[size_t(b)] * sinTurn(p); } }
+        else if (part == 4) { im[0] = im[size_t(n / 2)] = 0; fft.backward(re.data(), im.data(), in.data()); }
+        else for (int i = 0; i < n; ++i) sum[c][size_t(i)] += in[size_t(i)] * w[size_t(i)] * 0.5f;
+    }
 };
 
 // 9. TALK: the guitar opens its mouth on every note and says a vowel.
@@ -310,3 +320,82 @@ private:
 };
 
 } // namespace lofi::candy
+
+namespace lofi {
+
+struct CandySettings {
+    float amount[9] = {};            // 0..1 each: halo, glitter, whisper, tape stop, stutter, droplets, climb, glass, talk
+    float beat = 0.5f;               // seconds
+    float drop = 0.f;                // how far the sound is below what the strings play, in semitones
+};
+
+class Candy {
+public:
+    enum { kHalo, kGlitter, kWhisper, kTapeStop, kStutter, kDroplets, kClimb, kGlass, kTalk, kCount };
+
+    void prepare(double s) {
+        sr = s;
+        pick.prepare(s); notes.prepare(s); halo.prepare(s); glitter.prepare(s); whisper.prepare(s); stop.prepare(s); stutter.prepare(s); drops.prepare(s); climb.prepare(s); glass.prepare(s); talk.prepare(s);
+        for (Smooth& a : amount) a.prepare(s, 30);
+        up = 1.f - std::exp(-1.f / float(sr * 0.006)); down = 1.f - std::exp(-1.f / float(sr * 0.25)); hold = std::exp(-1.f / float(sr * 0.12));
+        reset();
+    }
+    void reset() { pick.reset(); notes.reset(); for (int i = 0; i < kCount; ++i) restart(i); loud = top = dry = 0; awake = false; }
+    void set(const CandySettings& p) { for (int i = 0; i < kCount; ++i) amount[i].set(p.amount[i]); beat = p.beat; drop = p.drop; }
+    void snap() { for (Smooth& a : amount) a.snap(); }
+
+    void process(float& l, float& r, float key) {
+        float a[kCount]; bool any = false;
+        for (int i = 0; i < kCount; ++i) {
+            a[i] = amount[i].next();
+            if (a[i] > 0.f) { live[i] = true; any = true; } else if (live[i]) { live[i] = false; restart(i); }      // no old tail when it comes back
+        }
+        if (!any) { if (awake) { pick.reset(); notes.reset(); loud = top = dry = 0; awake = false; } return; }
+        awake = true;
+        const bool hit = pick.next(key);
+        if (a[kTalk] > 0.f) { float o[2] = {}; const float keep = talk.process(l, r, hit, a[kTalk], o[0], o[1]); l = l * keep + o[0]; r = r * keep + o[1]; }
+        const float m = 0.5f * (l + r), e = std::fabs(m);
+        loud += (e > loud ? up : down) * (e - loud);
+        float w[2] = {};
+        if (a[kGlitter] > 0.f || a[kDroplets] > 0.f) {
+            if (notes.next(key, hit, drop)) { if (a[kGlitter] > 0.f) glitter.throwBells(notes, beat * 0.25f, loud); if (a[kDroplets] > 0.f) drops.shake(notes, loud); }
+            if (a[kGlitter] > 0.f) glitter.process(level(kGlitter, a), w[0], w[1]);
+            if (a[kDroplets] > 0.f) drops.process(level(kDroplets, a), w[0], w[1]);
+        }
+        if (a[kHalo] > 0.f) halo.process(m, level(kHalo, a), w[0], w[1]);
+        if (a[kWhisper] > 0.f) whisper.process(m, level(kWhisper, a), w[0], w[1]);
+        if (a[kClimb] > 0.f) climb.process(m, beat, level(kClimb, a), w[0], w[1]);
+        if (a[kGlass] > 0.f) glass.process(m, level(kGlass, a), w[0], w[1]);
+        if (a[kTapeStop] > 0.f) stop.process(l, r, key, hit, 1.4f * a[kTapeStop] / (0.4f + a[kTapeStop]), w[0], w[1]);
+        if (a[kStutter] > 0.f) { float o[2] = {}; const float keep = stutter.process(l, r, hit, beat, a[kStutter], std::min(1.f, a[kStutter] * 20.f), o[0], o[1]); l = l * keep + o[0]; r = r * keep + o[1]; }      // the knob is how often
+        // What they add together only gets the room the guitar leaves under full scale, so all nine turned up can't swamp it.
+        top = std::max(std::max(std::fabs(w[0]), std::fabs(w[1])), top * hold); dry = std::max(std::max(std::fabs(l), std::fabs(r)), dry * hold);
+        const float room = std::max(0.2f, 0.95f - dry), g = top > room ? room / top : 1.f;
+        l += w[0] * g; r += w[1] * g;
+    }
+
+private:
+    double sr = 48000;
+    candy::Pick pick; candy::Notes notes; candy::Halo halo; candy::Glitter glitter; candy::Whisper whisper; candy::TapeStop stop; candy::Stutter stutter; candy::Droplets drops; candy::Climb climb; candy::Glass glass; candy::Talk talk;
+    Smooth amount[kCount];
+    bool live[kCount] = {}, awake = false;
+    float beat = 0.5f, drop = 0, loud = 0, up = 0, down = 0, top = 0, dry = 0, hold = 0;
+
+    // At half way each sits under the guitar where it was judged by measurement to sit well; all the way up is 10 dB more.
+    static float level(int i, const float* a) { static constexpr float half[kCount] = {0.49f, 0.30f, 0.12f, 1, 1, 0.44f, 0.33f, 0.52f, 1}; return half[i] * std::pow(2.f * a[i], 1.6f); }
+    void restart(int i) {
+        switch (i) {
+            case kHalo: halo.reset(); break;
+            case kGlitter: glitter.reset(); break;
+            case kWhisper: whisper.reset(); break;
+            case kTapeStop: stop.reset(); break;
+            case kStutter: stutter.reset(); break;
+            case kDroplets: drops.reset(); break;
+            case kClimb: climb.reset(); break;
+            case kGlass: glass.reset(); break;
+            case kTalk: talk.reset(); break;
+        }
+    }
+};
+
+} // namespace lofi

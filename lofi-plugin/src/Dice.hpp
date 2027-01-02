@@ -22,7 +22,7 @@ struct Roll { float v[kParamCount] = {}; std::string name; Print print{}; float 
 // What a roll may change. Not Drop, Tape Pitch or Whammy (they would change the key), nor bypass, the guitar match or the tuner.
 constexpr bool touches(uint32_t i) {
     return (i < kPresetParams && i != pDrop && i != pTape) || i == pVoice || (i >= kPlay && i < kPlay + kPlayCount && i != pWhammy)
-        || (i >= kPedal && i < kPedal + kPedalCount) || (i >= kGrain && i < kGrain + kGrainCount) || (i >= kAnalog && i < kAnalog + kAnalogCount) || (i >= kFour && i < kFour + kFourCount);
+        || (i >= kPedal && i < kPedal + kPedalCount) || (i >= kGrain && i < kGrain + kGrainCount) || (i >= kAnalog && i < kAnalog + kAnalogCount) || (i >= kFour && i < kFour + kFourCount) || (i >= kCandy && i < kCandy + kCandyCount);
 }
 
 inline float distance(const Print& a, const Print& b) { float d = 0; for (int i = 0; i < kPrint; ++i) d += (a[size_t(i)] - b[size_t(i)]) * (a[size_t(i)] - b[size_t(i)]); return std::sqrt(d / float(kPrint)); }
@@ -176,6 +176,16 @@ public:
             if (chance(.25f)) adj = lead == 0 ? word({"Glowing", "Valve", "Honeyed"}) : lead == 1 ? word({"Magnetic", "Oxide", "Saturated"}) : word({"Iron", "Heavy", "Forged"});
         }
 
+        // Ear candy on nearly half: one piece, sometimes two.
+        if (chance(.45f)) {
+            for (int k = 0, m = -1, n = 1 + int(chance(.3f)); k < n; ++k) {
+                int q; do q = pick({4, 4, 3, 2, 2, 3, 3, 3, 2}); while (q == m); m = q;
+                v[kCandy + uint32_t(q)] = q == lofi::Candy::kStutter ? in(15, 45) : in(25, 70);
+                if (chance(.6f)) noun = q == 0 ? word({"Halo", "Aurora", "Steeple"}) : q == 1 ? word({"Fireflies", "Tinsel", "Music Box"}) : q == 2 ? word({"Whisper", "Breath", "Secret"}) : q == 3 ? word({"Brownout", "Power Cut", "Slump"})
+                    : q == 4 ? word({"Hiccup", "Skip", "Loose Wire"}) : q == 5 ? word({"Aquarium", "Drizzle", "Gutter"}) : q == 6 ? word({"Staircase", "Ladder", "Escalator"}) : q == 7 ? word({"Window", "Icicle", "Greenhouse"}) : word({"Vowels", "Robot", "Gossip"});
+            }
+        }
+
         // Now and then the whole thing goes through the four-track.
         if (chance(.3f)) {
             v[pFour] = 1; v[pFourTrim] = body == 2 ? in(10, 30) : in(15, 60); v[pFourLow] = std::round(in(-3, 5)); v[pFourHigh] = std::round(in(-2, 7)); v[pFourFader] = in(55, 85);
@@ -205,7 +215,7 @@ public:
             if (!touches(i) || i == pOutput || i == pMix || i == pVoice || i == pEchoTime || kParams[i].kind == Kind::Toggle || kParams[i].kind == Kind::Mode || kParams[i].kind == Kind::Speed) continue;
             const float lo = kParams[i].min, hi = kParams[i].max;
             if (i == pGrainPitch) continue;
-            const bool amount = i == pGhost || i == pBurst || i == pGlue || i == pGrains || i == pBowed || i == pEcho || i == pTube || i == pTapeHeat || i == pIron;
+            const bool amount = i == pGhost || i == pBurst || i == pGlue || i == pGrains || i == pBowed || i == pEcho || i == pTube || i == pTapeHeat || i == pIron || (i >= kCandy && i < kCandy + kCandyCount);
             if (i >= kFour && i < kFour + kFourCount && from[pFour] < 0.5f) continue;
             if ((amount && from[i] < 1.f) || uni() < 0.3f) continue;
             if (kParams[i].kind == Kind::Hertz) r.v[i] = lofi::clampf(from[i] * std::exp(0.35f * far * n(g)), lo, hi);
@@ -237,7 +247,7 @@ constexpr float kDig = 9.9f;                             // how much louder a ha
 constexpr float kFresh = 0.5f;                           // this far from everything known is new enough; farther only means extreme
 
 // What the factory presets are like, so that a roll isn't one of them. Printed by `tests/dice.cpp 0 0 presets`.
-constexpr int kFactoryCount = 34;
+constexpr int kFactoryCount = 38;
 static_assert(kFactoryCount == int(kPresetCount), "print the factory presets again");
 inline const std::array<Print, size_t(kFactoryCount)>& factory() {
     static const std::array<Print, size_t(kFactoryCount)> t{{
@@ -274,7 +284,11 @@ inline const std::array<Print, size_t(kFactoryCount)>& factory() {
     {{2.08f, 2.15f, 1.67f, 1.02f, -0.15f, -1.56f, -5.22f, -1.97f, 0.46f, 1.03f, -1.73f, 2.49f, -2.51f}},
     {{1.70f, 2.20f, 1.96f, 1.11f, -0.43f, -1.69f, -4.86f, -1.05f, -0.04f, 1.04f, -1.23f, 2.57f, -2.84f}},
     {{-1.91f, 2.53f, 2.15f, 1.26f, 0.48f, -1.37f, -3.13f, -4.50f, -0.02f, 0.82f, -4.44f, 2.15f, -2.74f}},
-    {{2.00f, 2.43f, 1.87f, 0.65f, -0.80f, -1.93f, -4.21f, -1.93f, 0.24f, 1.06f, -1.84f, 1.74f, -2.96f}}}};
+    {{2.00f, 2.43f, 1.87f, 0.65f, -0.80f, -1.93f, -4.21f, -1.93f, 0.24f, 1.06f, -1.84f, 1.74f, -2.96f}},
+    {{0.94f, 1.53f, 1.45f, 0.61f, 0.03f, -1.50f, -3.06f, -1.27f, 0.00f, 1.04f, -1.05f, 2.65f, -2.29f}},
+    {{2.85f, 2.79f, 2.03f, 1.09f, 0.46f, -1.88f, -7.35f, -1.15f, 0.64f, 1.18f, -1.27f, 2.31f, -3.04f}},
+    {{1.27f, 1.77f, 1.34f, 0.80f, -0.32f, -1.57f, -3.28f, -1.10f, -0.28f, 1.64f, -1.35f, 2.41f, -2.27f}},
+    {{0.57f, 1.33f, 1.45f, 0.36f, -0.87f, -1.32f, -1.53f, -1.16f, 0.27f, 0.77f, -1.00f, 2.49f, -2.15f}}}};
     return t;
 }
 
@@ -305,11 +319,13 @@ template <class Stop> Roll explore(Cook& cook, Taster& taster, const float* from
 template <class Stop> Roll vary(Cook& cook, Taster& taster, const float* from, int tries, Stop stop) {
     Roll now; std::copy(from, from + kParamCount, now.v); taster.taste(now, stop);
     Roll best; float off = 1e9f;
-    for (int n = 0, good = 0; good < tries && n < 3 * tries && !stop(); ++n) {
+    for (int n = 0, good = 0; good < tries && n < 5 * tries && !stop(); ++n) {
         Roll r = cook.near(from, 1.f + 0.4f * float(n % 3)); taster.taste(r, stop);
         if (!level(r, now.loud, std::max(kDig, now.hard - now.loud))) continue;
+        const float quiet = std::fabs(r.loud - now.loud);
+        if (quiet > 2.f) continue;                            // a low chord made it turn down too far: not the same loudness any more
         ++good;
-        const float d = std::fabs(distance(r.print, now.print) - 0.45f);
+        const float d = std::fabs(distance(r.print, now.print) - 0.45f) + 0.1f * quiet;
         if (d < off) { off = d; best = r; }
     }
     return best;

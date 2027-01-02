@@ -21,10 +21,11 @@ enum ParamId : uint32_t {
     pGrainFreeze,                           // played, not saved with presets
     pTube, pTapeHeat, pIron, pLife,         // saved with presets, see kAnalog
     pFour, pFourTrim, pFourLow, pFourHigh, pFourFader, pFourTape, pFourSpeed, pFourDbx, pFourJack,   // saved with presets, see kFour
+    pHalo, pGlitter, pWhisper, pTapeStop, pStutter, pDroplets, pClimb, pGlass, pTalk,   // saved with presets, see kCandy; same order as lofi::Candy
     kParamCount
 };
 constexpr uint32_t kGuitarSlots = 8;
-constexpr uint32_t kPlay = pTouch, kPlayCount = 7, kPedal = pBurst, kPedalCount = 5, kGrain = pGrains, kGrainCount = 6, kAnalog = pTube, kAnalogCount = 4, kFour = pFour, kFourCount = 9;
+constexpr uint32_t kPlay = pTouch, kPlayCount = 7, kPedal = pBurst, kPedalCount = 5, kGrain = pGrains, kGrainCount = 6, kAnalog = pTube, kAnalogCount = 4, kFour = pFour, kFourCount = 9, kCandy = pHalo, kCandyCount = 9;
 constexpr bool isOutput(uint32_t i) { return (i >= pMeterIn && i <= pMeterGr) || (i >= pHeard0 && i <= pLearned) || i == pTunerHz; }
 constexpr uint32_t kPresetParams = pBypass;    // presets store everything before the bypass switch
 
@@ -114,9 +115,18 @@ constexpr ParamDef kParams[kParamCount] = {
     {"fourSpeed", "4-Track Speed", Kind::Speed, 0, 2, 0},
     {"fourDbx", "4-Track Noise Reduction", Kind::Toggle, 0, 1, 1},
     {"fourJack", "4-Track Guitar Jack", Kind::Toggle, 0, 1, 0},
+    {"candyHalo", "Halo", Kind::Percent, 0, 100, 0},
+    {"candyGlitter", "Glitter", Kind::Percent, 0, 100, 0},
+    {"candyWhisper", "Whisper", Kind::Percent, 0, 100, 0},
+    {"candyTapeStop", "Tape Stop", Kind::Percent, 0, 100, 0},
+    {"candyStutter", "Stutter", Kind::Percent, 0, 100, 0},
+    {"candyDroplets", "Droplets", Kind::Percent, 0, 100, 0},
+    {"candyClimb", "Climb", Kind::Percent, 0, 100, 0},
+    {"candyGlass", "Glass", Kind::Percent, 0, 100, 0},
+    {"candyTalk", "Talk", Kind::Percent, 0, 100, 0},
 };
 
-struct Preset { const char* name; int voice; float v[kPresetParams]; float play[kPlayCount] = {50, 50, 0, 0, 62.5f, 35, 1}; float pedal[kPedalCount] = {}; float grain[kGrainCount] = {0, 45, 55, 0, 35, 0}; float analog[kAnalogCount] = {0, 0, 0, 35}; float four[kFourCount] = {0, 50, 0, 0, 70, 35, 0, 1, 0}; };
+struct Preset { const char* name; int voice; float v[kPresetParams]; float play[kPlayCount] = {50, 50, 0, 0, 62.5f, 35, 1}; float pedal[kPedalCount] = {}; float grain[kGrainCount] = {0, 45, 55, 0, 35, 0}; float analog[kAnalogCount] = {0, 0, 0, 35}; float four[kFourCount] = {0, 50, 0, 0, 70, 35, 0, 1, 0}; float candy[kCandyCount] = {}; };
 
 // Echo Time: note lengths when synced to the song, milliseconds when not.
 struct EchoStep { const char* name; float beats; };
@@ -178,8 +188,24 @@ constexpr Preset kPresets[] = {
     {"Full Rig 4-Track",   0, {0, 6000,  0, 0, 15, 0, 20, 1, 10, 0, 10,   0,     0,   1, 1, 7,   8,  57,  55,  33,   8,  60,  32, 100}, {50, 50, 0, 0, 62.5f, 35, 1}, {0, 40, 0, 0, 1}, {0, 45, 55, 0, 35, 0}, {0, 0, 0, 35}, {1, 25, 0, 0, 70, 35, 0, 1, 0}},
     {"Straight In",        0, {0, 6000,  0, 0, 15, 0, 20, 0, 12, 0, 10,   0,  7.5f,   0, 1, 7,   8,  52,  50,  33,   0,  45,  45, 100}, {50, 50, 0, 0, 62.5f, 35, 1}, {0, 0, 0, 0, 0}, {0, 45, 55, 0, 35, 0}, {0, 0, 0, 35}, {1, 55, 3, 4, 75, 35, 0, 1, 1}},
     {"Cranked Channel",    0, {0, 6000,  0, 0, 15, 0, 20, 0, 12, 0, 10,   0,     0,   1, 0, 7,  15,  35,  55,  33,   0,  35,  28, 100}, {55, 40, 0, 0, 62.5f, 35, 1}, {0, 0, 0, 0, 1}, {0, 45, 55, 0, 35, 0}, {0, 0, 0, 35}, {1, 52, -2, 4, 85, 20, 1, 0, 0}},
+    {"Sugar Rush",         0, {0, 6000,  0, 0, 15, 0, 20, 0, 12, 0, 10,   0,     0,   1, 1, 7,   8,  48,  54,  33,   0,  60,  45, 100}, {50, 55, 0, 0, 62.5f, 35, 1}, {0, 0, 0, 0, 1}, {0, 45, 55, 0, 35, 0}, {0, 0, 0, 35}, {0, 50, 0, 0, 70, 35, 0, 1, 0}, {45, 60, 0, 0, 0, 0, 0, 0, 0}},
+    {"Glass Aquarium",     0, {0, 6000,  0, 0, 15, 0, 20, 1, 14, 0, 10,   0,    -1,   1, 0, 7,  15,  30,  52,  33,   0,  60,  40, 100}, {50, 50, 0, 0, 62.5f, 35, 1}, {0, 0, 0, 0, 0}, {0, 45, 55, 0, 35, 0}, {0, 0, 0, 35}, {0, 50, 0, 0, 70, 35, 0, 1, 0}, {0, 0, 0, 0, 0, 60, 0, 55, 0}},
+    {"Skipping Tape",      0, {0, 6000,  0, 0, 15, 0, 20, 0, 12, 0, 10,   0,     0,   1, 1, 7,  12,  55,  52,  33,   0,  40,  28, 100}, {55, 50, 0, 0, 62.5f, 35, 1}, {0, 0, 0, 0, 1}, {0, 45, 55, 0, 35, 0}, {0, 0, 0, 35}, {1, 25, 0, 0, 70, 45, 1, 1, 0}, {0, 0, 0, 60, 40, 0, 0, 0, 0}},
+    {"Night Voices",       0, {0, 6000,  0, 0, 15, 0, 20, 0, 12, 0, 10,   0,  2.5f,   1, 1, 7,  20,  50,  48,  33,   8,  45,  45, 100}, {45, 60, 0, 0, 62.5f, 35, 1}, {0, 30, 0, 0, 1}, {0, 45, 55, 0, 35, 0}, {0, 0, 0, 35}, {0, 50, 0, 0, 70, 35, 0, 1, 0}, {0, 0, 60, 0, 0, 0, 35, 0, 55}},
 };
 constexpr uint32_t kPresetCount = sizeof(kPresets) / sizeof(kPresets[0]);
+
+// Calls f(parameter, value) for everything a factory preset sets.
+template <class F> void eachOf(const Preset& p, F&& f) {
+    for (uint32_t i = 0; i < kPresetParams; ++i) f(i, p.v[i]);
+    f(uint32_t(pVoice), float(p.voice));
+    for (uint32_t i = 0; i < kPlayCount; ++i) f(kPlay + i, p.play[i]);
+    for (uint32_t i = 0; i < kPedalCount; ++i) f(kPedal + i, p.pedal[i]);
+    for (uint32_t i = 0; i < kGrainCount; ++i) f(kGrain + i, p.grain[i]);
+    for (uint32_t i = 0; i < kAnalogCount; ++i) f(kAnalog + i, p.analog[i]);
+    for (uint32_t i = 0; i < kFourCount; ++i) f(kFour + i, p.four[i]);
+    for (uint32_t i = 0; i < kCandyCount; ++i) f(kCandy + i, p.candy[i]);
+}
 
 inline lofi::EngineParams toEngine(const float* v, double bpm = 120.0) {
     lofi::EngineParams e;
@@ -201,6 +227,8 @@ inline lofi::EngineParams toEngine(const float* v, double bpm = 120.0) {
     r.grains.scatter = pc(pGrainScatter); r.grains.reverse = pc(pGrainReverse); r.grains.freeze = on(pGrainFreeze);
     e.four.on = on(pFour); e.four.trim = pc(pFourTrim); e.four.low = v[pFourLow] * 0.1f; e.four.high = v[pFourHigh] * 0.1f; e.four.fader = pc(pFourFader);
     e.four.tape = pc(pFourTape); e.four.speed = int(v[pFourSpeed] + 0.5f); e.four.dbx = on(pFourDbx); e.four.jack = on(pFourJack);
+    for (uint32_t i = 0; i < kCandyCount; ++i) e.candy.amount[i] = pc(kCandy + i);
+    e.candy.beat = float(60.0 / std::max(20.0, bpm)); e.candy.drop = on(pRockOn) ? v[pDrop] - v[pWhammy] : 0.f;
     e.analog = {pc(pTube), pc(pTapeHeat), pc(pIron), pc(pLife)};
     r.echoSec = on(pEchoSync) ? kEchoSteps[echoStep(v[pEchoTime])].beats * float(60.0 / std::max(20.0, bpm)) : 0.001f * echoMs(v[pEchoTime]);
     LagRule lag;

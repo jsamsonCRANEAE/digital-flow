@@ -10,7 +10,7 @@ int main(int argc, char** argv) {
     dice::Taster taster; dice::Cook cook(seed); std::vector<dice::Print> known; std::mt19937 g(seed);
     float from[kParamCount]; for (uint32_t i = 0; i < kParamCount; ++i) from[i] = kParams[i].def; for (uint32_t i = 0; i < kPresetParams; ++i) from[i] = kPresets[6].v[i];
     if (argc > 3 && std::string(argv[3]) == "presets") {
-        for (uint32_t n = 0; n < kPresetCount; ++n) { dice::Roll r; std::copy(from, from + kParamCount, r.v); for (uint32_t i = 0; i < kPresetParams; ++i) r.v[i] = kPresets[n].v[i]; r.v[pVoice] = float(kPresets[n].voice); for (uint32_t i = 0; i < kPlayCount; ++i) r.v[kPlay + i] = kPresets[n].play[i]; for (uint32_t i = 0; i < kPedalCount; ++i) r.v[kPedal + i] = kPresets[n].pedal[i]; for (uint32_t i = 0; i < kGrainCount; ++i) r.v[kGrain + i] = kPresets[n].grain[i]; for (uint32_t i = 0; i < kAnalogCount; ++i) r.v[kAnalog + i] = kPresets[n].analog[i]; for (uint32_t i = 0; i < kFourCount; ++i) r.v[kFour + i] = kPresets[n].four[i];
+        for (uint32_t n = 0; n < kPresetCount; ++n) { dice::Roll r; std::copy(from, from + kParamCount, r.v); eachOf(kPresets[n], [&](uint32_t i, float v) { r.v[i] = v; });
             taster.taste(r, [] { return false; }); std::printf("%-20s loud %6.1f hard %6.1f peak %6.1f ok %d |", kPresets[n].name, double(r.loud), double(r.hard), double(r.peak), r.ok); for (float x : r.print) std::printf(" %.2f", double(x)); std::printf("\n"); }
         return 0;
     }

@@ -287,6 +287,35 @@ int main() {
         std::snprintf(t, sizeof t, "Drift moves overtones apart, %.0f Hz (correlation)", sr); check(t, std::fabs(tOn) < 0.5, tOn);
         std::snprintf(t, sizeof t, "pitch stays put without it, %.0f Hz (cents)", sr); check(t, off < 4, off);
     }
+    {   // Ear candy: silent when off, as loud at every sample rate, in tune, never over full scale, and gone when the playing is
+        const auto guitar = [](double sr, double secs, std::vector<double> hz) {       // a note every half second, strings stopped at 3 s
+            std::vector<float> x(size_t(sr * secs)); for (int n = 0; n < 6; ++n) { const size_t s0 = size_t(sr * 0.5 * n); const double f = hz[size_t(n) % hz.size()]; for (size_t i = s0; i < std::min(size_t(sr * 3), s0 + size_t(sr * 0.5)); ++i) { const double t = double(i - s0) / sr; double v = 0; for (int h = 1; h < 9; ++h) v += std::sin(2 * lofi::kPi * f * h * t + h) * std::exp(-t * (1 + h)) / h; x[i] = float(0.25 * v * std::min(1.0, t / 0.001) * std::min(1.0, (0.5 - t) / 0.01)); } } return x; };
+        const char* names[] = {"Halo", "Glitter", "Whisper", "Tape Stop", "Stutter", "Droplets", "Climb", "Glass", "Talk"};
+        double level[9][3] = {}; int q = 0;
+        for (double sr : {44100., 48000., 96000.}) {
+            char t[90]; const auto x = guitar(sr, 9, {196, 220, 246.94});
+            const auto play = [&](lofi::CandySettings p, std::vector<float>& wet, float& peak) { lofi::Candy c; c.prepare(sr); c.set(p); c.snap(); wet.assign(x.size(), 0.f); peak = 0; bool ok = true; for (size_t i = 0; i < x.size(); ++i) { float l = x[i], r = l; c.process(l, r, x[i]); ok = ok && std::isfinite(l + r); peak = std::max(peak, std::max(std::fabs(l), std::fabs(r))); wet[i] = 0.5f * (l + r) - x[i]; } return ok; };
+            const auto rms = [&](const std::vector<float>& v, double a, double b) { double s = 0; for (size_t i = size_t(a * sr); i < size_t(b * sr); ++i) s += double(v[i]) * v[i]; return 10 * std::log10(s / ((b - a) * sr) + 1e-14); };
+            std::vector<float> w; float peak = 0; play({}, w, peak); bool same = true; for (float v : w) same = same && v == 0.f; std::snprintf(t, sizeof t, "candy off changes nothing, %.0f Hz", sr); check(t, same, 0);
+            bool ok = true; double tail = -200;
+            for (int k = 0; k < 9; ++k) { lofi::CandySettings p; p.amount[k] = .5f; ok = ok && play(p, w, peak); level[k][q] = rms(w, 0, 4) - rms(x, 0, 3); tail = std::max(tail, rms(w, 8.5, 9)); }
+            std::snprintf(t, sizeof t, "candy is finite, %.0f Hz", sr); check(t, ok, 0); std::snprintf(t, sizeof t, "candy dies away, 5.5 s after the last note, %.0f Hz (dB)", sr); check(t, tail < -60, tail);
+            lofi::CandySettings all; for (float& v : all.amount) v = 1.f; play(all, w, peak); std::snprintf(t, sizeof t, "candy, all nine full: peak, %.0f Hz", sr); check(t, peak < 1.0, peak);
+            {   // one repeated A: every bell has to be an A
+                const auto a = guitar(sr, 4, {220}); lofi::Candy c; c.prepare(sr); lofi::CandySettings p; p.amount[lofi::Candy::kGlitter] = .5f; c.set(p); c.snap(); std::vector<float> g(a.size()); for (size_t i = 0; i < a.size(); ++i) { float l = a[i], r = l; c.process(l, r, a[i]); g[i] = 0.5f * (l + r) - a[i]; }
+                double best = 0, at = 0; for (double f = 1300; f < 5300; f *= 1.0006) { double cc = 0, ss = 0; const double st = 2 * lofi::kPi * f / sr; for (size_t i = 0; i < g.size(); i += 3) { cc += g[i] * std::cos(st * double(i)); ss += g[i] * std::sin(st * double(i)); } const double m = cc * cc + ss * ss; if (m > best) { best = m; at = f; } }
+                const double cents = 1200 * std::remainder(std::log2(at / 220), 1.0); std::snprintf(t, sizeof t, "Glitter's bells are in tune, %.0f Hz (cents)", sr); check(t, std::fabs(cents) < 12, cents);
+            }
+            {   // turned off in the middle of a tail
+                lofi::Candy c; c.prepare(sr); lofi::CandySettings p; p.amount[0] = p.amount[7] = .8f; c.set(p); c.snap(); double jump = 0, usual = 0; float last = 0, last2 = 0; const size_t cut = size_t(sr * 2.6);
+                for (size_t i = 0; i < size_t(sr * 3.5); ++i) { if (i == cut) { p.amount[0] = p.amount[7] = 0; c.set(p); } float l = x[i], r = l; c.process(l, r, x[i]); const float v = l - x[i], d = std::fabs(v - 2 * last + last2); last2 = last; last = v; if (i > cut) jump = std::max(jump, double(d)); else if (i > sr) usual = std::max(usual, double(d)); }
+                std::snprintf(t, sizeof t, "candy switches off without a click, %.0f Hz (against usual)", sr); check(t, jump < usual * 1.5, jump / usual);
+            }
+            ++q;
+        }
+        double off = 0; for (int k = 0; k < 9; ++k) { if (k == lofi::Candy::kTapeStop || k == lofi::Candy::kStutter) continue; off = std::max(off, std::max(std::fabs(level[k][0] - level[k][1]), std::fabs(level[k][2] - level[k][1]))); } check("candy is as loud at every sample rate (dB off)", off < 3, off);
+        for (int k = 0; k < 9; ++k) { char t[90]; std::snprintf(t, sizeof t, "%s at half way, against the guitar (dB)", names[k]); check(t, level[k][1] > -32 && level[k][1] < 1, level[k][1]); }
+    }
     {   // Analog and the four-track: nothing when off, overtones where they belong, the same loudness, and no clicks
         const auto sine = [](double sr, double f, float a, double sec, auto&& go) { std::vector<float> o(size_t(sr * sec)); for (size_t i = 0; i < o.size(); ++i) { float l = a * float(std::sin(2 * lofi::kPi * f * double(i) / sr)), r = l; go(l, r); o[i] = l; } return o; };
         const auto part = [](const std::vector<float>& v, double sr, double f) { const size_t n0 = v.size() / 2, N = v.size() - n0; double c = 0, s = 0, w = 0; for (size_t i = 0; i < N; ++i) { const double h = 0.5 - 0.5 * std::cos(2 * lofi::kPi * double(i) / double(N)), p = 2 * lofi::kPi * f * double(i) / sr; c += h * v[n0 + i] * std::cos(p); s += h * v[n0 + i] * std::sin(p); w += h; } return 20 * std::log10(2 * std::sqrt(c * c + s * s) / w + 1e-9); };

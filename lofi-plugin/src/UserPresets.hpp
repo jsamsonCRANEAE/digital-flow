@@ -19,7 +19,7 @@ namespace fs = std::filesystem;
 struct Preset { std::string name; fs::path file; float v[kParamCount]; };
 
 // What a preset holds: the sound, but not bypass, the guitar match, the tuner or a bent whammy.
-constexpr bool stored(uint32_t i) { return i < kPresetParams || i == pVoice || (i >= kPlay && i < kPlay + kPlayCount && i != pWhammy) || (i >= kPedal && i < kPedal + kPedalCount) || (i >= kGrain && i < kGrain + kGrainCount) || (i >= kAnalog && i < kAnalog + kAnalogCount) || (i >= kFour && i < kFour + kFourCount); }
+constexpr bool stored(uint32_t i) { return i < kPresetParams || i == pVoice || (i >= kPlay && i < kPlay + kPlayCount && i != pWhammy) || (i >= kPedal && i < kPedal + kPedalCount) || (i >= kGrain && i < kGrain + kGrainCount) || (i >= kAnalog && i < kAnalog + kAnalogCount) || (i >= kFour && i < kFour + kFourCount) || (i >= kCandy && i < kCandy + kCandyCount); }
 
 inline fs::path folder() {
 #ifdef _WIN32
@@ -42,6 +42,7 @@ inline bool read(const fs::path& file, Preset& p) {
     for (uint32_t i = 0; i < kGrainCount; ++i) p.v[kGrain + i] = kParams[kGrain + i].def;
     for (uint32_t i = 0; i < kAnalogCount; ++i) p.v[kAnalog + i] = kParams[kAnalog + i].def;
     for (uint32_t i = 0; i < kFourCount; ++i) p.v[kFour + i] = kParams[kFour + i].def;
+    for (uint32_t i = 0; i < kCandyCount; ++i) p.v[kCandy + i] = 0.f;
     while (std::getline(in, line)) {
         const size_t gap = line.find(' ');
         if (gap == std::string::npos) continue;

@@ -21,7 +21,7 @@ protected:
     const char* getMaker() const override { return DISTRHO_PLUGIN_BRAND; }
     const char* getHomePage() const override { return DISTRHO_PLUGIN_URI; }
     const char* getLicense() const override { return "ISC"; }
-    uint32_t getVersion() const override { return d_version(1, 9, 0); }
+    uint32_t getVersion() const override { return d_version(1, 10, 0); }
 
     void initParameter(uint32_t i, Parameter& p) override {
         const ParamDef& d = kParams[i];
@@ -75,13 +75,7 @@ protected:
     }
     void loadProgram(uint32_t n) override {
         if (n >= kPresetCount) return;
-        for (uint32_t i = 0; i < kPresetParams; ++i) values[i] = kPresets[n].v[i];
-        values[pVoice] = float(kPresets[n].voice);
-        for (uint32_t i = 0; i < kPlayCount; ++i) values[kPlay + i] = kPresets[n].play[i];
-        for (uint32_t i = 0; i < kPedalCount; ++i) values[kPedal + i] = kPresets[n].pedal[i];
-        for (uint32_t i = 0; i < kGrainCount; ++i) values[kGrain + i] = kPresets[n].grain[i];
-        for (uint32_t i = 0; i < kAnalogCount; ++i) values[kAnalog + i] = kPresets[n].analog[i];
-        for (uint32_t i = 0; i < kFourCount; ++i) values[kFour + i] = kPresets[n].four[i];
+        eachOf(kPresets[n], [&](uint32_t i, float v) { values[i] = v; });
         report();
         dirty = true;
     }

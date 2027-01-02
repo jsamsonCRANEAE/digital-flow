@@ -56,7 +56,7 @@ constexpr Button kButtons[] = {
     {"swell", 898, 580, kHero_bow},
     {"vibrato", 898, 418, kHero_ripple},
 };
-enum Chip { kChip_voice, kChip_match, kChip_ab, kChip_copy, kChip_save, kChip_tuner, kChip_grains, kChip_random, kChip_vary, kChip_analog, kChip_four, kChipCount };
-constexpr Rect kChips[] = {{474, 378, 232, 19}, {966, 378, 158, 19}, {62, 343, 56, 19}, {123, 343, 73, 19}, {201, 343, 60, 19}, {266, 343, 60, 19}, {1022, 541, 102, 19}, {858, 309, 110, 19}, {1012, 309, 110, 19}, {856, 378, 102, 19}, {724, 378, 102, 19}};
+enum Chip { kChip_voice, kChip_match, kChip_ab, kChip_copy, kChip_save, kChip_tuner, kChip_grains, kChip_random, kChip_vary, kChip_analog, kChip_four, kChip_candy, kChipCount };
+constexpr Rect kChips[] = {{474, 378, 232, 19}, {966, 378, 158, 19}, {62, 343, 56, 19}, {123, 343, 73, 19}, {201, 343, 60, 19}, {266, 343, 60, 19}, {1022, 541, 102, 19}, {858, 309, 110, 19}, {1012, 309, 110, 19}, {856, 378, 102, 19}, {724, 378, 102, 19}, {912, 541, 102, 19}};
 constexpr int kKnobCount = 25, kButtonCount = 15;
 } // namespace layout

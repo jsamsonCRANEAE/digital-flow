@@ -2,7 +2,7 @@
 
 A lofi effect with a second, separate effect called **Rockman**: direct-recorded baritone guitar in the style of mk.gee. It comes as VST3, CLAP and VST2, 64-bit Windows.
 
-**Download the 1.9 beta:** [`dist/LofiFilter-Windows-VST3.zip`](dist/LofiFilter-Windows-VST3.zip). [`BETA.txt`](BETA.txt) says what to test and report. It passes Steinberg's validator and runs in Wine, but hasn't been tried in a real Windows DAW yet.
+**Download the 1.10 beta:** [`dist/LofiFilter-Windows-VST3.zip`](dist/LofiFilter-Windows-VST3.zip). [`BETA.txt`](BETA.txt) says what to test and report. It passes Steinberg's validator and runs in Wine, but hasn't been tried in a real Windows DAW yet.
 
 ![The plugin window](docs/screenshot.png)
 
@@ -141,6 +141,28 @@ Only the added overtones are mixed in, over an untouched signal, so there's no d
 **It hasn't been compared with a real unit yet.** How close each op-amp gets to its supply, the cable and the pickup, and everything about the slow speed are estimates, marked `[E]` in `src/dsp/FourTrack.hpp`.
 
 Does it get closer to mk.gee? Full Rig recorded onto it (the preset Full Rig 4-Track) scores 47.7 against 48.2 without, closer on 9 of 12 songs and further on 1. That's a small step. Putting the real strip inside the Rockman chain, in place of the simpler one, made it worse (54.6).
+
+### Ear candy
+
+![The Ear Candy screen](docs/candy.png)
+
+**CANDY** opens nine small textures that sit on top of the playing. Drag in a box to add one, and double-click to clear it.
+
+| | |
+|---|---|
+| Halo | An octave-up glow that blooms behind each note and climbs as it fades |
+| Glitter | Every pick throws a handful of tiny bells, tuned to the notes you just played |
+| Whisper | Breath that follows what you play |
+| Tape Stop | Stop the strings and the last moment winds down like a machine switched off |
+| Stutter | Now and then a note trips over itself and repeats, faster and faster. The slider is how often |
+| Droplets | Water dripping in tune |
+| Climb | Echoes that go up an octave at a time, from side to side |
+| Glass | Each chord leaves a wide, still pane of itself behind |
+| Talk | The guitar says a vowel on every note |
+
+Glitter, Stutter and Climb follow the song's tempo. The textures get quieter when you play softly and make room when you play hard. They come after Analog and 4-Track, so those don't distort them, and before the lofi section.
+
+Glitter and Droplets listen for your notes. On songs they weren't tuned on, they caught 77% of the picks, and 7% of the notes they heard were wrong. All nine together use about 4% of one processor core.
 
 ### Random and Vary
 
@@ -343,7 +365,7 @@ sudo apt install cmake git zip g++-mingw-w64-x86-64-posix
 | `src/LofiPlugin.cpp`, `src/LofiUI.cpp` | Plugin and interface, built on [DPF](https://github.com/DISTRHO/DPF) |
 | `art/` | Blender Cycles scenes for the whole interface. `layout.py` holds every position |
 | `assets/lofi.pak` | The rendered frames |
-| `tests/` | `candy.cpp` plays nine ear candy prototypes that aren't in the plugin yet, `dice.cpp` rolls the Random button by the hundred, `render.cpp` processes a WAV offline, `checks.cpp` stress-tests the engine, `judge.py` compares a change with an earlier version on every preset: sound and CPU |
+| `tests/` | `dice.cpp` rolls the Random button by the hundred, `render.cpp` processes a WAV offline, `checks.cpp` stress-tests the engine, `judge.py` compares a change with an earlier version on every preset: sound and CPU |
 | `patches/` | A DPF fix for parameter changes sent while the transport is stopped |
 
 To re-render the artwork, install Blender's Python module (`pip install bpy`) plus `numpy`, `scipy`, `pillow` and `fonttools`, then in `art/`:

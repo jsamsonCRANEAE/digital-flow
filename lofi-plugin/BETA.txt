@@ -1,4 +1,4 @@
-LOFI FILTER 1.9 BETA - what's new and what to test
+LOFI FILTER 1.10 BETA - what's new and what to test
 ==================================================
 
 Install it as described in INSTALL.txt, replacing any older LofiFilter.vst3.
@@ -8,6 +8,13 @@ ABLETON LIVE
  Plug-In System Folders" > Rescan. If you set a Track Delay of -11 ms for the
  1.1 beta, put it back to 0: Live now lines the track up by itself.
  Automation and mappings made with 1.1 need to be made again. Settings are kept.
+
+NEW IN 1.10
+ - CANDY: nine textures on top of your playing. Halo, Glitter, Whisper, Tape Stop,
+   Stutter, Droplets, Climb, Glass and Talk. Drag in a box, double-click to clear.
+ - Four new presets: Sugar Rush, Glass Aquarium, Skipping Tape and Night Voices.
+ - RANDOM uses the textures, and VARY keeps the volume better.
+ - The preset list is wider and easier to read.
 
 NEW IN 1.9
  - ANALOG: overtones from a tube, a tape and a transformer. Stack them, and watch
