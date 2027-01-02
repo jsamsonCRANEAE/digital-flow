@@ -77,9 +77,9 @@ func _process(dt: float) -> void:
 		visible = open_; for n in _all: if n.get_parent() != self: n.visible = open_
 	for p: Variant in gaze.keys(): if not is_instance_valid(p) or not p in on or (p as Player).mode != "sit": gaze.erase(p)
 	if not open_: return
-	var step_ := 1.0 / Engine.physics_ticks_per_second; var along := line.along + line.v * step_ * (Engine.get_physics_interpolation_fraction() - 1.0) if line.act == "go" else line.along; var dark := line.darkness(along); var fast := clampf(absf(line.v) / Line.TOP, 0.0, 1.0)
+	var snow_ := G.season.cover(Station.AT.x, Station.AT.z); var step_ := 1.0 / Engine.physics_ticks_per_second; var along := line.along + line.v * step_ * (Engine.get_physics_interpolation_fraction() - 1.0) if line.act == "go" else line.along; var dark := line.darkness(along); var fast := clampf(absf(line.v) / Line.TOP, 0.0, 1.0)
 	_tilt = G.damp(_tilt, sin(along * 0.021) * 0.05 * fast, 1.2, dt); var calm: bool = G.cfg.calm
-	for s in _mats: s.set_shader_parameter("white", [1.0, 0.45, 0.0, 0.0][G.season.now]); s.set_shader_parameter("along", along); s.set_shader_parameter("smear", 0.0 if calm else minf(0.45, absf(line.v) * dt) * [0.0, 0.8, 1.2][clampi(G.cfg.blur, 0, 2)]); s.set_shader_parameter("white", G.season.cover(Station.AT.x, Station.AT.z)); s.set_shader_parameter("flakes", clampf(G.world.air.flakes, 0.0, 1.0) if G.season.now == Season.WINTER else 0.0); s.set_shader_parameter("steam", fast * 0.75 + 0.10); s.set_shader_parameter("sway", 0.0 if calm else (0.010 * sin(_t * 6.1) + 0.006 * sin(_t * 9.7)) * fast)
+	for s in _mats: s.set_shader_parameter("white", [1.0, 0.45, 0.0, 0.0][G.season.now]); s.set_shader_parameter("along", along); s.set_shader_parameter("smear", 0.0 if calm else minf(0.45, absf(line.v) * dt) * [0.0, 0.8, 1.2][clampi(G.cfg.blur, 0, 2)]); s.set_shader_parameter("white", snow_); s.set_shader_parameter("flakes", clampf(G.world.air.flakes, 0.0, 1.0) if G.season.now == Season.WINTER else 0.0); 1.0) * snow_); s.set_shader_parameter("steam", fast * 0.75 + 0.10); s.set_shader_parameter("sway", 0.0 if calm else (0.010 * sin(_t * 6.1) + 0.006 * sin(_t * 9.7)) * fast)
 	for i in _hung.size(): (_hung[i] as Node3D).rotation = Vector3((_tilt + 0.035 * sin(_t * 2.4 + i)) * fast + 0.008 * sin(_t * 1.1 + i), 0, clampf(-line.push * 0.06, -0.12, 0.12) + 0.02 * sin(_t * 3.1 + i * 2.0) * fast)
 	_dot.position = Vector3(X - 0.10, 2.45, lerpf(-0.44, 0.44, Line.folded(along) / Line.SEA)); var near := on.any(func(p: Player) -> bool: var q := p.position - O; return absf(q.x + 6.55) < 1.05 and absf(q.z) < 0.8); var was := _slide.position.z; _slide.position.z = move_toward(was, 0.96 if near else 0.0, dt * 2.6)
 	if was == 0.0 and near: G.sfx.play("door", O + Vector3(-6.5, 1.0, 0), -12.0, 1.2)
@@ -90,7 +90,9 @@ func _process(dt: float) -> void:
 	if _joint > 18.3: _joint = fmod(_joint, 18.3); if absf(line.v) > 0.8: _beat()
 	for p in on:
 		p.cam.far = 30.0; if p.mode == "sit" and p.lap == 0: p.idle = minf(p.idle, 4.9)      # the picture is outside; the camera need not go round for it
+		var c := p.cam.global_position - O; if c.x > -6.5: c = Vector3(minf(c.x, X - 0.14), minf(c.y, roof_(c.z)), clampf(c.z, -Z + 0.12, Z - 0.12)); p.cam.global_position = O + c      # with your back to the wall the camera stays in the room
 	for p: Player in gaze: _lean(p, dt)
+static func roof_(z: float) -> float: return CarriageBuild.roof(clampf(z, -Z, Z)) - 0.15
 func _beat() -> void:
 	line.noise("train_clack", O + Vector3(2.0, -0.4, 0), -15.0, 0.85); var s := get_tree().create_timer(0.11, false); await s.timeout
 	if is_inside_tree() and visible: line.noise("train_clack", O + Vector3(-1.0, -0.4, 0), -17.0, 0.78)
