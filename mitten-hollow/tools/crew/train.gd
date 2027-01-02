@@ -6,7 +6,7 @@ var T: Node
 func start(n := 1) -> void:
 	T.fresh(); T._hands(); G.places.home(); G.places._put_away(); G.line.home(); G.line.rides = 0; G.line.sold = 0; await T.crew(n); T.play(); G.main.using_pad = false
 	for i in G.players.size(): at(G.players[i], 2.0 + i * 1.2, -7.0 - 2.4)
-	var t0 := Time.get_ticks_msec(); while not (G.line.train.whole and G.line.cab.whole() and MK._jobs.is_empty()): await T.frames(1)
+	var t0 := Time.get_ticks_msec(); while not (G.line.train.whole and G.line.cab.whole() and not Line.still()): await T.frames(1)
 	if Time.get_ticks_msec() - t0 > 300: print("    everything was modelled after another %d ms" % (Time.get_ticks_msec() - t0))
 	await T.sim(0.2)
 func end() -> void: G.places.maps.erase("harbour"); G.line.home(); G.places.home(); G.places._put_away(); G.places.been = {}; T.tidy(); T.play(); await T.sim(0.3); T._hands_off()
@@ -129,6 +129,9 @@ func t_tr_closed() -> void:
 	await get_in(p); G.places.away.set_process(false); G.places.away.whole = false; L.doze(p); s = await until(func() -> bool: return not L.dozing(p), 90.0); T.ok(aboard(p) and p.mode == "free" and s > 40.0, "asleep for a place that never comes: you wake up where you were (%.0f s)" % s); await end()
 	await start(1); p = G.player; L = G.line; seaside(); await get_in(p); G.places.away.set_process(false); G.places.away.whole = false; sit(p, 0); L.tell(p); await until(func() -> bool: return L.act == "go", 20.0); await until(func() -> bool: return L._held > 6.0, 90.0); T.ok(L.darkness(L.along) > 0.99 and L.along < Line.TUN1, "a little longer in the tunnel (%.0f m)" % L.along); G.places.away.set_process(true); s = await until(func() -> bool: return L.act == "wait", 60.0); T.ok(L.at == 1 and s < 30.0, "and out into the light as soon as it is ready (%.0f s)" % s); await end()
 func t_tr_smooth() -> void: # what it costs: when nobody is near, on the platform, and inside
+	var t1 := Time.get_ticks_usec(); for q: Array in G.line.hollow.parts() + CarriageBuild.parts(): q[1].call()
+	for c: Callable in [Train.engine, Train.tender, Train.carriage.bind(true), Train.carriage.bind(false), Train.wheels.bind(0.44, 0.6), Train.rods, Train.link, Train.cross]: c.call()
+	print("    all its shapes, without the cubes: %.0f ms" % ((Time.get_ticks_usec() - t1) / 1000.0))
 	await start(); var p := G.player; var L := G.line; await until(func() -> bool: return L.train.whole and L.cab.whole(), 30.0); var cost := func(n: int) -> float:
 		var t0 := Time.get_ticks_usec(); for i in n: L.step(1.0 / 60.0); L.cab._process(1.0 / 60.0); L.train.driver._process(1.0 / 60.0); L.cab.punch._process(1.0 / 60.0); L.hollow._process(1.0 / 60.0)
 		return (Time.get_ticks_usec() - t0) / 1000.0 / n
@@ -165,3 +168,20 @@ func pane(m: float, t: float, i: int, yaw := 0.0, pitch := -0.06) -> void:
 	await stage(t); await get_in(G.player); var p := G.player; G.line.cab.use(p, i); under_way(m); await T.sim(0.3); G.line.cab.look(p); await T.sim(1.4); p._swing = 0.0; p.cam_yaw = G.line.cab.gaze[p].yaw + yaw; p.cam_pitch = pitch; G.ui.hud.visible = false; await T.sim(0.1); await T.frames(4)
 func s_tr_pines() -> void: await pane(240.0, 0.16, 16)
 func s_tr_gulls() -> void: await pane(930.0, 0.10, 16, -0.25)
+func s_tr_seam() -> void: await stage(0.16); await get_in(G.player); G.player.position = C(-5.0, 0, 0.0); await T.sim(0.5); eye(C(1.0, 1.0, 0.5), C(0.3, 0.0, 0.05), 50.0); await T.frames(8)
+## Cubes that can be looked through from one side: a sheet one cube thick whose two faces have cancelled each other out. Few is fine, a row of them is a slit.
+func t_tr_solid() -> void:
+	var all := []; for q: Array in CarriageBuild.parts(): all.append([q[0], q[1], q[2]])
+	for q: Array in G.line.hollow.parts(): if not all.any(func(o: Array) -> bool: return o[0] == q[0]): all.append([q[0], q[1], q[3]])
+	all.append_array([["engine", Train.engine, 0.05], ["tender", Train.tender, 0.05], ["car", Train.carriage.bind(false), 0.05], ["car2", Train.carriage.bind(true), 0.05], ["slide", CarriageBuild.slide, 0.04]]); var res := []; res.resize(all.size())
+	WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(func(i: int) -> void:
+		var mk: MK = all[i][1].call(); mk.tight = true; var v := Vox.new().sample(mk, all[i][2]); var bad := {}; var n := 0
+		for k in v.pos.size():
+			for d: Vector3i in Vox.DIRS:
+				if v.at.has(v.pos[k] + d): continue
+				var nn := v.nrm[k]; var l := nn.length(); if l <= 0.5 or nn.dot(Vector3(d)) / l >= -0.45: continue
+				var far := int(1.6 / all[i][2]); if range(2, far).any(func(j: int) -> bool: return v.at.has(v.pos[k] + d * j)): continue      # only the inside of something hollow
+				n += 1; var b := Vector3i((Vector3(v.pos[k]) / 8.0).floor()); bad[[b, d]] = int(bad.get([b, d], 0)) + 1
+		var l := bad.keys(); l.sort_custom(func(a: Array, b: Array) -> bool: return bad[a] > bad[b]); res[i] = [n, v.pos.size(), l.slice(0, 5).map(func(q: Array) -> String: return "%s %s: %d" % [Vector3(q[0]) * 8.0 * all[i][2], q[1], bad[q]])], all.size()))
+	for i in all.size(): print("    %s: %d of %d  %s" % [all[i][0], res[i][0], res[i][1], res[i][2]])
+	T.ok(true, "looked")

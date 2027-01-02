@@ -61,11 +61,11 @@ func _ready() -> void:
 	var w := G.world; var bake := w.baked.has("cab_shell") or OS.get_cmdline_user_args().has("--bake")
 	for q: Array in CarriageBuild.parts(): # baked with the hollow if it has been, or else made now, on a spare core
 		if bake: var mk: MK = q[1].call(); mk.tight = true; _all.append(w.part(q[0], mk, Transform3D(Basis(), O), q[2], q[3])); w.standing = w.standing.filter(func(s: Array) -> bool: return s[0] != _all.back()); continue
-		_build += 1; var m: MeshInstance3D = MK.soon(func() -> MeshInstance3D: var mk: MK = q[1].call(); mk.tight = true; return mk.cubes(q[2], G.soft_mat, false), func() -> void: _build -= 1); add_child(m); _all.append(m)
-	for x: float in CarriageBuild.LAMPS: var n := Node3D.new(); n.position = Vector3(x, CarriageBuild.RIDGE - 0.10, 0); add_child(n); n.add_child(MK.soon(func() -> MeshInstance3D: return CarriageBuild.lamp().cubes(0.04, G.soft_mat, false))); _hung.append(n)
-	_slide = MK.soon(func() -> MeshInstance3D: return CarriageBuild.slide().cubes(0.04, G.soft_mat, false)); _slide.position = Vector3(-X - 0.18, 0, 0); add_child(_slide)
-	_dot = MK.soon(func() -> MeshInstance3D: return MK.new().of(MK.GLASS).ball(Vector3.ZERO, Vector3.ONE * 0.03, Color("ffd36b"), 8, 1.8).cubes(0.02, G.soft_mat, false)); add_child(_dot)
-	punch = Conductor.new(); add_child(punch); MK.soon(punch.be_.bind("punch")); punch.position = HOME; punch.yaw = PI / 2
+		_build += 1; var m: MeshInstance3D = Line.soon(func() -> MeshInstance3D: var mk: MK = q[1].call(); mk.tight = true; return mk.cubes(q[2], G.soft_mat, false), func() -> void: _build -= 1); add_child(m); _all.append(m)
+	for x: float in CarriageBuild.LAMPS: var n := Node3D.new(); n.position = Vector3(x, CarriageBuild.RIDGE - 0.10, 0); add_child(n); n.add_child(Line.soon(func() -> MeshInstance3D: return CarriageBuild.lamp().cubes(0.04, G.soft_mat, false))); _hung.append(n)
+	_slide = Line.soon(func() -> MeshInstance3D: return CarriageBuild.slide().cubes(0.04, G.soft_mat, false)); _slide.position = Vector3(-X - 0.18, 0, 0); add_child(_slide)
+	_dot = Line.soon(func() -> MeshInstance3D: return MK.new().of(MK.GLASS).ball(Vector3.ZERO, Vector3.ONE * 0.03, Color("ffd36b"), 8, 1.8).cubes(0.02, G.soft_mat, false)); add_child(_dot)
+	punch = Conductor.new(); add_child(punch); Line.soon(punch.be_.bind("punch")); punch.position = HOME; punch.yaw = PI / 2
 	visible = false
 const HOME := Vector3(5.75, 0, -0.35)      # where Punch stands when nobody needs it
 func whole() -> bool: return _build == 0

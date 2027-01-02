@@ -30,6 +30,16 @@ func noise(n: String, where: Vector3, db := 0.0, pitch := 1.0) -> void:
 	if G.sfx.bank.has(n): G.sfx.play(n, where, db, pitch)
 	elif LIKE.has(n) and G.sfx.bank.has(LIKE[n][0]): G.sfx.play(LIKE[n][0], where, db, pitch * LIKE[n][1])
 
+## Like MK.soon, but one thing after the other: until the railway has been baked there is a lot of it, and nobody else should have to wait for a free core.
+static var _queue: Array = []; static var _busy := false
+static func soon(make: Callable, then := Callable()) -> Variant:
+	var was := MK.defer; var keep := MK.later; MK.defer = true; MK.later = []; var o: Variant = make.call(); _queue.append([MK.later, then]); MK.defer = was; MK.later = keep; if not _busy: _work()
+	return o
+static func _work() -> void:
+	_busy = true; while not _queue.is_empty(): var q: Array = _queue.pop_front(); await MK._fill(q[0], q[1])
+	_busy = false
+static func still() -> bool: return _busy      # is something still being made?
+
 # ---------------------------------------------------------------- where is what
 func aboard() -> Array[Player]: return G.players.filter(func(p: Player) -> bool: return Carriage.here(p))
 func on_the_way(p: Player) -> bool: return act == "go" and Carriage.here(p)

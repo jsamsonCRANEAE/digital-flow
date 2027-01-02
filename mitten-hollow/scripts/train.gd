@@ -13,10 +13,10 @@ var body := Node3D.new(); var _wheels: Array = []; var _rods: Array = []; var _h
 var _puff := 0.0; var _t := 0.0; var _rock := 0.0; var _rockv := 0.0; var _was_v := 0.0; var _joint := 0.0; var blow := 0.0; var _hiss := 0.0
 
 func _ready() -> void:
-	process_mode = Node.PROCESS_MODE_PAUSABLE; physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON; add_child(body); MK.soon(_make, func() -> void: whole = true)
-	driver = Conductor.new(); body.add_child(driver); MK.soon(driver.be_.bind("ember")); driver.position = Vector3(-4.55, 1.02, -0.38); driver.yaw = 0.35; driver.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	process_mode = Node.PROCESS_MODE_PAUSABLE; physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON; add_child(body); Line.soon(_make, func() -> void: whole = true)
+	driver = Conductor.new(); body.add_child(driver); Line.soon(driver.be_.bind("ember")); driver.position = Vector3(-4.55, 1.02, -0.38); driver.yaw = 0.35; driver.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	for i in 4: # whoever rides with you can be seen from outside, a head at a window
-		var n: MeshInstance3D = MK.soon(_head_of); n.position = Vector3([-10.5, -9.6, -18.1, -17.2][i], 1.62, -0.72); n.visible = false; body.add_child(n); _guests.append(n)
+		var n: MeshInstance3D = Line.soon(_head_of); n.position = Vector3([-10.5, -9.6, -18.1, -17.2][i], 1.62, -0.72); n.visible = false; body.add_child(n); _guests.append(n)
 ## What it is made of: read from the bake if it is in there, or else modelled now, on a spare core.
 func _make() -> void:
 	var big := _piece("rail_wheel", wheels.bind(R, 0.60), 0.04); var small := _piece("rail_wheel2", wheels.bind(0.26, 0.58), 0.04); var rod := _piece("rail_rod", rods, 0.03); var con := _piece("rail_link", link, 0.03); var head := _piece("rail_cross", cross, 0.03)
@@ -29,7 +29,7 @@ func _make() -> void:
 	_fill_in([[big, _wheels], [small, _small], [rod, _rods.map(func(q: Array) -> Node3D: return q[0])], [con, _rods.map(func(q: Array) -> Node3D: return q[2])], [head, _heads]])
 static func _piece(key: String, make: Callable, s: float) -> MeshInstance3D:
 	var w := G.world; if not w.baked.has(key) and not OS.get_cmdline_user_args().has("--bake"): return (make.call() as MK).cubes(s, G.soft_mat)
-	var m := MeshInstance3D.new(); m.mesh = w.shared(key, make.call(), s); m.layers = 3; return m
+	var was := MK.defer; MK.defer = false; var mk: MK = make.call(); MK.defer = was; var m := MeshInstance3D.new(); m.mesh = w.shared(key, mk, s); m.layers = 3; return m      # the shapes themselves are needed as well: the bake is checked against them
 ## The same wheel under every axle: made once.
 func _fill_in(l: Array) -> void:
 	while not whole: await get_tree().process_frame
