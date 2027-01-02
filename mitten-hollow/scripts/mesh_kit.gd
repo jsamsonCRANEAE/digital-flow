@@ -230,6 +230,8 @@ static var _jobs: Array[int] = []; static var _over := false
 static func settle() -> void:
 	_over = true; for j: int in _jobs: WorkerThreadPool.wait_for_group_task_completion(j)
 	_jobs.clear(); _over = false
+## Only the mesh, for something that stands in many places. The thing it came in is thrown away: left lying about, it brought the game down when it was closed.
+static func only(n: MeshInstance3D) -> Mesh: var m := n.mesh; n.free(); return m
 static func _fill(todo: Array, then: Callable) -> void:
 	if not todo.is_empty():
 		var made := []; made.resize(todo.size()); var tree := Engine.get_main_loop() as SceneTree; await tree.process_frame      # whoever asked is still busy with this picture

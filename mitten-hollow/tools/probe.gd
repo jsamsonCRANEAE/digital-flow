@@ -252,6 +252,10 @@ func ok(c: bool, n: String) -> void: print(("  pass  " if c else "  FAIL  ") + n
 func _tests(names: PackedStringArray) -> void:
 	await frames(5)
 	for n in names: print("[", n, "]"); await _find("t_" + n)
+	# what was made and never put anywhere, nor thrown away: the engine falls over it when the game is closed (only a Godot with its tools can count them)
+	for i in 20: if not MK._jobs.is_empty(): await frames(3)
+	await frames(3); var lost := []; for id: int in Node.get_orphan_node_ids(): var n := instance_from_id(id) as Node; if n and n.get_parent() == null and not n.is_queued_for_deletion() and not n is Store: lost.append("%s %s, %d in it: %s" % [n, n.get_aabb().size if n is VisualInstance3D else "", n.get_child_count(true), n.find_children("*", "", true, false).slice(0, 3).map(func(q: Node) -> String: return "%s %s" % [q.get_class(), q.get_aabb().size if q is VisualInstance3D else ""])])
+	if not lost.is_empty(): ok(false, "%d things were made and forgotten: %s" % [lost.size(), lost.slice(0, 6)])
 	print("RESULT ", "ok" if fails == 0 else "%d failed" % fails); get_tree().quit(0 if fails == 0 else 1)
 func sim(sec: float, each := Callable()) -> void:
 	var n := int(sec * 60)

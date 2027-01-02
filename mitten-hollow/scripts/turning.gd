@@ -34,7 +34,7 @@ func _drop(kind: int) -> Mesh:
 				m.of(MK.NEEDLE).tube([foot, foot + Vector3.UP * h * 0.6, top, top + lean * 0.7 + Vector3.DOWN * 0.012], 0.0095, Color("5f9a55"), 5)
 				for s: float in [-1.0, 1.0]: m.tube([foot, foot + Vector3(-lean.z * s, h * 0.35, lean.x * s), foot + Vector3(-lean.z * s * 1.9, h * 0.55, lean.x * s * 1.9)], 0.012, Color("4f8a4c"), 5, 0, 0, 0.005)
 				var b := top + lean * 0.8; m.of(MK.EAR).ball(b + Vector3.DOWN * 0.045, Vector3(0.030, 0.042, 0.030), Color("fdfefb"), 9, 0.10).ball(b + Vector3.DOWN * 0.012, Vector3(0.015, 0.014, 0.015), Color("6fae5e"), 6)
-			_mesh.append(m.cubes(0.0125, G.soft_mat).mesh)
+			_mesh.append(MK.only(m.cubes(0.0125, G.soft_mat)))
 	return _mesh[kind % 3]
 func _bed(i: int) -> Node3D:
 	var o := Node3D.new(); add_child(o); var q: Array = SPOTS[i]; var r := RandomNumberGenerator.new(); r.seed = 90 + i; var c := G.world.push_out(G.world.at(q[0], q[1]), 0.5)

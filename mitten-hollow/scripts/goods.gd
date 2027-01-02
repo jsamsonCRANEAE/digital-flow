@@ -264,7 +264,7 @@ func _make_canes() -> Array:
 	var o := []; var m := MK.new().of(MK.GLAZE); var pts: Array[Vector3] = [Vector3(0, 0, 0), Vector3(0, 0.78, 0)]; for i in 9: var a := PI - i * PI * 1.12 / 8.0; pts.append(Vector3(0.15 + cos(a) * 0.15, 0.80 + sin(a) * 0.15, 0))
 	var c := Curve3D.new(); for p in pts: c.add_point(p)
 	var l := c.get_baked_length(); for i in 22: var u := l * i / 22.0; m.cyl(c.sample_baked(u), c.sample_baked(minf(l, u + l / 22.0 + 0.004)), 0.046, 0.046, Color("e0483f") if i % 2 == 0 else Color("fff8f0"), 9, 0.30)
-	var mesh: ArrayMesh = (m.cubes(0.026, G.soft_mat) as MeshInstance3D).mesh; var y := G.days.home.basis.get_euler().y
+	var mesh: ArrayMesh = MK.only(m.cubes(0.026, G.soft_mat)); var y := G.days.home.basis.get_euler().y
 	for i in 8: var q: float = -1.0 if i % 2 == 0 else 1.0; var n := MeshInstance3D.new(); n.mesh = mesh; n.position = _door(q * 1.55, 5.3 + (i / 2) * 1.25); n.rotation.y = y + (PI if q > 0.0 else 0.0); add_child(n); o.append(n)
 	return o
 func _make_cracker() -> Array:
@@ -277,7 +277,7 @@ func _make_cracker() -> Array:
 		m.of(MK.FUR).cyl(Vector3(0, 1.10, 0), Vector3(0, 1.36, 0), 0.128, 0.135, Color("2f2a30"), 14).of(MK.BRASS).box(Transform3D(Basis(), Vector3(0, 1.20, 0.128)), Vector3(0.042, 0.050, 0.012), 0.006, gold); o.append(_put(m, 0.026, _door(x, 3.62), G.days.home.basis.get_euler().y))
 	return o
 func _make_icelamps() -> Array:
-	var o := []; var m := MK.new().of(MK.GLAZE).lathe([Vector2(0.001, 0), Vector2(0.15, 0), Vector2(0.17, 0.26), Vector2(0.13, 0.27), Vector2(0.11, 0.12), Vector2(0.001, 0.12)], Transform3D(), Color("bfe3f5"), 12, 0.35).of(MK.GLASS).ball(Vector3(0, 0.20, 0), Vector3(0.05, 0.10, 0.05), Color("ffc46a"), 8, 2.2); var mesh := m.cubes(0.03, G.soft_mat).mesh
+	var o := []; var m := MK.new().of(MK.GLAZE).lathe([Vector2(0.001, 0), Vector2(0.15, 0), Vector2(0.17, 0.26), Vector2(0.13, 0.27), Vector2(0.11, 0.12), Vector2(0.001, 0.12)], Transform3D(), Color("bfe3f5"), 12, 0.35).of(MK.GLASS).ball(Vector3(0, 0.20, 0), Vector3(0.05, 0.10, 0.05), Color("ffc46a"), 8, 2.2); var mesh := MK.only(m.cubes(0.03, G.soft_mat))
 	for i in 14: var u := (i / 2 + 0.7) / 7.4 * (Lane.WAY.size() - 1); var k := int(u); var a: Vector2 = Lane.WAY[k]; var b: Vector2 = Lane.WAY[k + 1]; var p := a.lerp(b, u - k) + (b - a).normalized().orthogonal() * (1.25 if i % 2 == 0 else -1.25); var n := MeshInstance3D.new(); n.mesh = mesh; n.layers = 3; n.position = Vector3(p.x, G.world.top(p.x, p.y), p.y); add_child(n); o.append(n)
 	return o
 func _make_stars() -> Array:
