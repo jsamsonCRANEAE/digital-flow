@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode unshaded, blend_mix, cull_disabled, shadows_disabled, depth_draw_never;
-// Tiny pixel sprites: 0 powder, 1 clump, 2 heart, 3 sparkle, 4 smoke, 5 note, 6 ring
+// Tiny pixel sprites: 0 powder, 1 clump, 2 heart, 3 sparkle, 4 smoke, 5 note, 6 ring, 7 firefly
 varying flat float shape;
 varying flat vec4 tint;
 varying flat float seed;
@@ -21,6 +21,7 @@ void fragment() {
 	else if (shape < 2.5) { vec2 q = vec2(abs(p.x), -p.y); a = step(q.y, 0.62 - 0.30 * step(q.x, 0.15)) * step(q.x, 0.9) * step(q.x - q.y, 1.02) * step(q.x + q.y, 1.25); lit *= 1.0 + 0.35 * step(length(p - vec2(-0.45, -0.4)), 0.2); }
 	else if (shape < 3.5) { a = step(abs(p.x) * abs(p.y), 0.02) * step(r, 1.05) + step(max(abs(p.x), abs(p.y)), 0.25); lit *= 2.2; }
 	else if (shape < 5.5) { a = max(step(length((p - vec2(-0.18, 0.55)) * vec2(0.85, 1.1)), 0.36), max(step(abs(p.x - 0.15), 0.13) * step(-0.8, p.y) * step(p.y, 0.6), step(abs(p.y + 0.65), 0.15) * step(0.1, p.x) * step(p.x, 0.7))); }
-	else { a = step(abs(r - 0.82), 0.14); }
+	else if (shape < 6.5) { a = step(abs(r - 0.82), 0.14); }
+	else { a = step(r, 0.36) + 0.30 * step(r, 0.95) * (1.0 - r); lit *= mix(1.0, 1.9, step(r, 0.36)); }
 	ALBEDO = lit; ALPHA = clamp(a * tint.a, 0.0, 1.0);
 }

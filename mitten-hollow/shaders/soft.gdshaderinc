@@ -9,7 +9,8 @@ uniform vec2 cut = vec2(-1e6, 1e6);      // from where to where it is drawn, in 
 uniform float snowed = 0.0;
 uniform vec3 tint : source_color = vec3(1.0);
 // Things that stand outside all year (Season.coat): what comes out when their snow goes. 0 = it is not that kind of snow; 1 = a roof with grass on it, and boxes of
-// flowers under the windows; 2 = whatever it lay on, `under`; 3 = the striped tent of the stable.
+// flowers under the windows; 2 = whatever it lay on, `under`; 3 = the striped tent of the stable; 4 = snow that somebody has packed, rolled or built with: hay in
+// summer, leaves in autumn (stuff.gd).
 uniform int thaws = 0;
 uniform vec3 under : source_color = vec3(0.5);
 uniform int under_is = 1;
@@ -58,7 +59,14 @@ void fragment() {
 	col = cooked(col, cell, N, sp);
 #endif
 	bool lies = true; int stuff_ = made;      // is the snow that fell on this spot still there?
-	if (thaws > 0 && !season_idle()) { float keeps = season_things(wp.xz); lies = keeps > 0.001 && smoothstep(0.2, 0.8, nz(wp.xz * 0.05 + vec2(wp.y * 0.05, 0.3))) + (h - 0.5) * 0.06 < keeps && !(lp.y < sill && keeps < 0.6); if (made == SNOWY && !lies) { col = bared(cell, lp, wp, wn, h, stuff_); } }
+	if (thaws == 4) {
+		if (!season_idle() && COLOR.r > 0.82 && COLOR.b > COLOR.r + 0.03 && tint.r + tint.g + tint.b > 2.9 && UV2.x < 0.05) {
+			vec3 is = season_parts(wp.xz) * (1.0 - step(0.5, season_hill(wp.xz)));
+			if (is.y > 0.5) { stuff_ = 6; lies = false; col = mix(vec3(0.46, 0.31, 0.08), vec3(0.80, 0.62, 0.22), clamp(h * 0.8 + 0.25 * hash3(cell + 5.0), 0.0, 1.0)); if (h > 0.93) { col = vec3(0.34, 0.42, 0.10); } }
+			else if (is.z > 0.5) { stuff_ = 13; lies = false; col = leaf_col(h) * (0.80 + 0.35 * hash3(cell + 5.0)); }
+		}
+	}
+	else if (thaws > 0 && !season_idle()) { float keeps = season_things(wp.xz); lies = keeps > 0.001 && smoothstep(0.2, 0.8, nz(wp.xz * 0.05 + vec2(wp.y * 0.05, 0.3))) + (h - 0.5) * 0.06 < keeps && !(lp.y < sill && keeps < 0.6); if (made == SNOWY && !lies) { col = bared(cell, lp, wp, wn, h, stuff_); } }
 	float sn = UV2.y > 0.05 && lies ? step(h, wn.y > 0.5 ? 0.5 + 0.6 * UV2.y : 0.62 * UV2.y) : 0.0;
 	if (snowed > 0.0) { sn = max(sn, step(hash3(cell + 7.0), snowed * (0.55 + 0.45 * wn.y))); }      // (without the question, a few cubes whose number is exactly 0 are white all year round)
 	col = mix(col, vec3(0.80, 0.84, 0.92) * (0.95 + 0.05 * h), sn);
