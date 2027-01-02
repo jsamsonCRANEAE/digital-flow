@@ -196,7 +196,7 @@ func _takes(q: Dictionary) -> void:
 	s.leapt = 0; look.phase = "take"; look.t = 0.0; s.who = LineSim.Fighter.new(look.kind, look.cm, randi(), s.bait.hook); var b: Array = q.bite; s.who.sip = (Vector3.DOWN if b[3] < 0 else (Vector3.UP if b[3] > 0 else Vector3(randf_range(-1, 1), -0.3, randf_range(-1, 1)).normalized())) * float(b[4])
 	s.flt = Vector3(s.at.x, 0, s.at.z) if s.bait.get("rig", "") != "float" else s.flt; s.out = s.tip.distance_to(s.at) if not spot.down else s.out      # out there it swims off with it, until the line is tight
 func _hooked() -> void:
-	go("fight"); fight = 0.0; hooked_well = 0.0; grams = Tackle.weight(look.kind, look.cm) * 1000.0; look = {}; p._sqv += 2.5; buzz(0.5, 0.8, 0.18); G.sfx.ui("caught", -7.0, 1.0); G.fish.woof(p)
+	go("fight"); fight = 0.0; hooked_well = 0.0; kind = look.kind; cm = look.cm; grams = Tackle.weight(look.kind, look.cm) * 1000.0; look = {}; p._sqv += 2.5; buzz(0.5, 0.8, 0.18); G.sfx.ui("caught", -7.0, 1.0); G.fish.woof(p)
 
 # ---------------------------------------------------------------- Real: somebody on it
 func _fight(dt: float, own: bool) -> void:
@@ -229,7 +229,7 @@ func _fight(dt: float, own: bool) -> void:
 var _aloft := false; var _net := false
 func _lost(how: String) -> void:
 	var o := s.who; G.fish.got_away(self, o, how); play("throw" if how == "hook" else "clink", p.position, -5.0, 0.7 if how == "hook" else 0.6); buzz(0.0, 0.0, 0.01); p._sqv -= 4.0; var far := s.at; s.who = null; kind = ""
-	G.fish.teach(self, "broke" if how == "line" else "off"); look = {}; come = randf_range(7.0, 12.0)
+	G.fish.teach(self, "broke" if how == "line" else "off"); look = {}; come = randf_range(7.0, 12.0); G.fish.view.bare(self)
 	if how == "line": s.broke = true; go("tie"); tied = 0.0; was = true
 	else: s.at = far; s.flt = Vector3(far.x, 0, far.z); s.leapt = 0; bail = false; s.broke = false; pitch = 0.6; go("down"); deepest = -1.0
 func _out_of_water() -> void:

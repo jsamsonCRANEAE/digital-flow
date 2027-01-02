@@ -40,6 +40,18 @@ Fish marked **invented** in the game are invented: mittenfin, flurry, boot lodge
 | The soft wire at the tip dips, or rises when somebody lifts the bait | yes | [SI](https://www.si.com/onsi/fishing/freshwater/ice-fishing-success-4-easy-tips-for-light-bites) |
 | Running on the ice frightens them | yes | [klikk.no](https://www.klikk.no/friluftsliv/fiske/orretskole-dette-ma-du-vite-om-isfiske-etter-orret-6868487) |
 
+### Throwing, and bringing it back
+
+| What | In the game | Where from |
+|---|---|---|
+| How far it flies | 5 g: 37 m, 14 g: 65 m, with the best throw and no wind | one man's test, 31 to 40 m with 5 g and 54 to 65 m with 14 g: [Salt Strong](https://www.saltstrong.com/?p=23653) |
+| A rod throws best in the middle of its range | yes | Daiwa, as quoted to us. How much is lost at the ends is our reading |
+| Rods of 2.1 m for 4 to 20 g, and for 12 to 45 g | close to, not the same as | rods for perch, 5 to 25 g, and for pike-perch, 15 to 40 g: [Rapala](https://www.rapala.eu/how-to-choose-right-rod) |
+| Into the wind you let go a little later | comes out of the sums by itself | [Missouri](https://mdc.mo.gov/fishing/get-started-fishing/casting) |
+| They take it in the pause | a spoon that stops is taken much sooner than one that runs on | [FishUSA](https://www.fishusa.com/learn/cold-water-walleye-jerkbait-cadence/), about bass and walleye |
+| Rod down when it jumps, and tight again at once | yes: in the air a tight line works the hook loose | trout and tarpon people and bass people agree on that much, though they do it differently |
+| Garfish leap when hooked | yes | as quoted in our notes |
+
 ### Fighting, landing, letting go
 
 | What | In the game | Where from |
@@ -82,7 +94,7 @@ Air pressure and the moon do not change the bite here. Nobody has ever proved th
 
 ## 2. Worked out
 
-Checked by `tools/crew/tackle.gd`, groups `line_sums` and `line_duels`.
+Checked by `tools/crew/tackle.gd`, groups `line_sums`, `line_duels`, `line_cast` and `line_shore`.
 
 - **The pull in the line** is never decided. Rod and line are two springs one after the other, stretched by however much further away the fish is than there is line. Four times in every step of the game the sum is solved, and the pull is what comes out.
 - **The rod** bends by exactly a third of its length at the load in the table, and gets stiffer after that: load = L x 3x (1 - 1.6/9) / (1 - 1.6 x²), where x is the bend as a part of its length. Only what pulls across the rod bends it. Pointed at the fish it is a stick.
@@ -90,6 +102,8 @@ Checked by `tools/crew/tackle.gd`, groups `line_sums` and `line_duels`.
 - **Under the ice** the line goes round the lower edge of the hole as soon as the fish is off to the side, and wears there. With the tip in the water it does not touch.
 - **Force against weight:** twice its weight at 0.18 kg, once at 0.6, 0.7 times from 3.4 kg on. From cod that tugged at a net, *study*, [2012](https://agris.fao.org/search/en/providers/122535/records/65df02200f3e94b9e5d4057a), and a
   columnist's guess for bass ([Field & Stream](https://www.fieldandstream.com/blogs/bass-fishing/2009/11/merwin-what-fish-pulls-hardest/?amp)). Then times 1.5, see below.
+- **A throw:** the lure leaves the rod at up to 30 metres a second and the air takes 0.0045 x (14 / grams)^0.85 times its speed squared, every second. Laid through the two weights above. The wind is taken off its speed first. The angle comes from when you let go.
+- **A spoon in the water** sinks when it is left alone, holds its depth at a stroll, and rises when it is wound fast or the rod is high.
 - **How long a fight lasts:** 10 s + 42 s x kg^1.1, laid through trout of 0.7 kg (40 s, *study*, [USGS](https://www.usgs.gov/publications/fight-and-air-exposure-times-caught-and-released-salmonids-south-fork-snake-river)), steelhead (164 s, *study*, [Whitney](https://www.psmfc.org/steelhead/2018/WhitneyD_EffectsOfFightTime.pdf)) and carp of
   14 kg (a quarter of an hour, [Angling Times](https://anglingtimes.co.uk/news/stories/huge-carp-and-epic-battle-smashes-pb)). That is how much is in the fish. Pull harder and it is over sooner, pull too gently and it is never over.
 - Somebody who does everything right lands nearly all of them: perch of 800 g in 34 s, a pike of 3.4 kg in about a minute and a half.
@@ -98,6 +112,9 @@ Checked by `tools/crew/tackle.gd`, groups `line_sums` and `line_duels`.
 
 - **How hard a hooked fish pulls** has not been measured, as far as we could find. The 1.5 is set so that one of half a kilo takes a little line.
 - Power and action of the ice rods in newtons, how hard small reels can wind, how quickly the edge of the ice wears a line.
+- How fast the rod comes over (0.38 s), and how much is lost by letting go too early or too late.
+- From a quay or a mole, somebody of less than 450 g is simply swung in, before it is tired.
+- A pollack gives all it has in the first dive, so it lasts half as long as its weight says.
 - How firm a strike each mouth needs, when a lip tears, how fast a loose hook falls out. Sources only say: roach slip the hook, big perch and zander have hard mouths, pike and garfish are bony.
 - How each one bites: how many taps, how hard, how long until it spits the bait out.
 - Weights from lengths, kind by kind, checked against the lengths and weights in the sources.
@@ -106,5 +123,7 @@ Checked by `tools/crew/tackle.gd`, groups `line_sums` and `line_duels`.
 ## What the fishing in the game cannot do
 
 - The pond is four metres deep everywhere under the camp. Real ponds have hills and holes.
+- In the sea there are two rods and four ready-made sets, and you throw them over your shoulder, one way. No fly rod, no boat, no crab pots, no knots in the line from the wind.
+- A lead can only get stuck where the description of a place says there are rocks.
 - Nothing ever runs out: hooks, line, worms. A broken line costs you a minute.
 - On **Calm** none of this page counts. The line holds, and the fish always comes.

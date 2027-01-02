@@ -319,7 +319,7 @@ func _process(dt: float) -> void:
 	ban.modulate.a = move_toward(ban.modulate.a, 1.0 if _ban > 0 else 0.0, dt * 4.0); if _ban < -0.5: ban.visible = false
 	if G.player.ammo != _last_ammo: if G.player.ammo > _last_ammo: _ammo_pop = 1.0
 	_last_ammo = G.player.ammo; _ammo_pop = maxf(0.0, _ammo_pop - dt * 4.0)
-	var solo := not G.split.on; dot.queue_redraw(); ammo.queue_redraw(); ammo.visible = solo and G.player.mode in ["free", "glide"] and not G.snap.up(G.players[0]); dot.visible = solo and G.player.mode == "free" and not G.snap.up(G.players[0]); if not solo: prompt.visible = false
+	var solo := not G.split.on; var busy: bool = G.snap.up(G.players[0]) or G.fish.at(G.players[0]); dot.queue_redraw(); ammo.queue_redraw(); ammo.visible = solo and G.player.mode in ["free", "glide"] and not busy; dot.visible = solo and G.player.mode == "free" and not busy; if not solo: prompt.visible = false
 	_wave += dt; place_signs(signs, hud, playing and solo and not G.naughty.on() and not G.snap.up(G.players[0]) and G.fight.state == "off" and G.main._guide != 1, G.cam, Vector2.ONE, bubbles.values().map(func(q: Dictionary) -> Control: return q.p))
 	hint.visible = solo and G.cfg.get("hints", true); _pin_list(solo); if G.goods: _purse(dt)
 	if G.fight.state != "off": var s := ceili(G.fight.time); s_t.text = ("%d left" % G.fight.waves.left if G.fight.waves and G.fight.waves.left > 0 else "") if G.fight.kind == "waves" else ("Next!" if G.fight.last else "%d:%02d" % [s / 60, s % 60])

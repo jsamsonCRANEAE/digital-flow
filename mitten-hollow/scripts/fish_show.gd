@@ -202,9 +202,13 @@ func _shade(a: Angler, k: Kit, dt: float, deep: bool) -> void:
 func _swim(n: Node3D, go: Vector3, cm: float, dt: float) -> void: var size := Fish.metres(cm) * 1.4 + 0.1; n.scale = Vector3(size * 0.9, 1, size); (n.get_node("tail") as Node3D).rotation.y = sin(_t * 9.0) * 0.45; if go.length() > 0.0005: n.rotation.y = G.damp_ang(n.rotation.y, G.yaw_of(go), 9.0, dt)
 ## The one you see: leaping, swinging over, in your mittens, and home again.
 func _fish(a: Angler, k: Kit, dt: float) -> void:
+	if a.act == "fight" and not a.spot.down and a.s.who and a.s.who.air and k.fish == null: dress(a)
 	if k.fish == null: return
 	var p := a.p; var r := a.right(); var l := _mitt(p.arm_l); var m := _mitt(p.arm_r); var mid := (l + m) * 0.5 + a.fwd() * 0.07 + Vector3.UP * (0.035 + k.fish.long * 0.05); var held := Transform3D(Basis.looking_at(r.rotated(a.fwd(), 0.10), Vector3.UP), mid); var fish := k.fish
 	match a.act:
+		"fight": # out of the water, shaking its head, and gone again
+			fish.visible = a.s.who != null and a.s.who.air; if not fish.visible: return
+			var v := a.w(a.s.vel) - a.water(); v = v + a.fwd() * 0.01; var at_ := a.w(a.s.at); at_.y += _top(a, at_) - a.water().y; fish.air = true; fish.global_transform = Transform3D(Basis.looking_at(v.normalized(), Vector3.UP if absf(v.normalized().y) < 0.97 else r), at_); fish.wag(dt, 1.5, 20.0); _drip(at_, dt * 26.0)
 		"leap":
 			var u := clampf(a.t / 1.5, 0.0, 1.0); var high := 0.62 + fish.long * 0.45; var s := signf(a.pull_to); var at_ := a.from + r * s * (u - 0.5) * 0.36 + Vector3.UP * (4.0 * high * u * (1.0 - u) - 0.10); var v := r * s * 0.5 + Vector3.UP * (4.0 * high * (1.0 - 2.0 * u)) * 0.55; fish.air = true; fish.global_transform = Transform3D(Basis.looking_at(v.normalized(), Vector3.UP if absf(v.normalized().y) < 0.97 else -r * s), at_); fish.wag(dt, 1.5, 20.0, 0.5 * sin(u * 9.0)); _drip(at_, dt * 26.0)
 		"up":

@@ -254,7 +254,7 @@ func _otis(_dt: float) -> void:
 ## Everybody with a fish in the air or in their mittens, for Snap.everybody. Whoever takes their own picture is in it, too.
 func subjects(but: Player) -> Array:
 	var o := []; for a: Angler in of.values():
-		var b := view.body(a); if b and b.visible and a.act in ["leap", "up", "hold"]: o.append(["fish", Fish.a(a.kind), b.global_position, maxf(0.20, b.long * 0.62), b])
+		var b := view.body(a); if b and b.visible and a.act in ["leap", "up", "hold", "fight"]: o.append(["fish", Fish.a(a.kind), b.global_position, maxf(0.20, b.long * 0.62), b])
 		if a.p == but and posing(but): o.append(["player", but.kname if but.kname != "You" else "you", but.position + Vector3.UP * 0.62, 0.8, but])
 	return o
 ## With both hands full of fish the camera stands on the ice in front of you, and takes the picture by itself.
