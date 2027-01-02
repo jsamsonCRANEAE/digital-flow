@@ -226,6 +226,7 @@ func _hands(pad: bool) -> void:
 	if pad != using_pad: using_pad = pad; _nudge = 0.0; _pointer()
 func _pointer() -> void: if state in ["title", "pause"] and not bot: Input.mouse_mode = Input.MOUSE_MODE_HIDDEN if using_pad else Input.MOUSE_MODE_VISIBLE
 func quit() -> void: save_game(); save_cfg(); get_tree().quit()
+func _exit_tree() -> void: MK.settle()
 func _grab() -> void:
 	for p in G.players: p.let_go()
 	if not bot: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

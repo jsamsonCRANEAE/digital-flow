@@ -27,7 +27,8 @@ func _process(_dt: float) -> void:
 		if not WorkerThreadPool.is_task_completed(id): continue
 		WorkerThreadPool.wait_for_task_completion(id); var q: Array = _jobs[id]; _jobs.erase(id); if (q[1] as Callable).is_valid(): (q[1] as Callable).call(q[0][0])
 	if _jobs.is_empty(): set_process(false)
-func _exit_tree() -> void:
+func _exit_tree() -> void: settle()
+func settle() -> void:
 	for id: int in _jobs.keys(): WorkerThreadPool.wait_for_task_completion(id)
 	_jobs.clear()
 

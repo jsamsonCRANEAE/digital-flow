@@ -224,11 +224,18 @@ static func soon(make: Callable, then := Callable()) -> Variant:
 	var was := defer; var keep := later; defer = true; later = []; var o: Variant = make.call(); var todo := later; defer = was; later = keep; _fill(todo, then); return o
 ## How many cores may help: two are left for the game itself.
 static func hands() -> int: return clampi(OS.get_processor_count() - 2, 1, 6)
+static var _jobs: Array[int] = []; static var _over := false
+## Somebody closes the game. Whoever is still building puts the tools down (pictures on their way to the disk: darkroom.gd): a spare core that goes on working while
+## everything around it is being taken down brings the whole program to a fall.
+static func settle() -> void:
+	_over = true; for j: int in _jobs: WorkerThreadPool.wait_for_group_task_completion(j)
+	_jobs.clear(); _over = false
 static func _fill(todo: Array, then: Callable) -> void:
 	if not todo.is_empty():
 		var made := []; made.resize(todo.size()); var tree := Engine.get_main_loop() as SceneTree; await tree.process_frame      # whoever asked is still busy with this picture
-		var job := WorkerThreadPool.add_group_task(func(i: int) -> void: var q: Array = todo[i]; made[i] = Vox.outward(Vox.new().sample(q[0], q[1]).arrays(q[1]), q[4]), todo.size(), hands(), true)
-		while not WorkerThreadPool.is_group_task_completed(job): await tree.process_frame
-		WorkerThreadPool.wait_for_group_task_completion(job)
+		var job := WorkerThreadPool.add_group_task(func(i: int) -> void: var q: Array = todo[i]; made[i] = Vox.outward(Vox.new().sample(q[0], q[1]).arrays(q[1]), q[4]) if not _over else null, todo.size(), hands(), true); _jobs.append(job)
+		while job in _jobs and not WorkerThreadPool.is_group_task_completed(job): await tree.process_frame
+		if not job in _jobs: return
+		_jobs.erase(job); WorkerThreadPool.wait_for_group_task_completion(job)
 		for i in todo.size(): if is_instance_valid(todo[i][2]): (todo[i][2] as MeshInstance3D).mesh = Vox.build(made[i], todo[i][3])
 	if then.is_valid(): then.call()

@@ -1,6 +1,6 @@
 extends RefCounted
 ## Cameras, lenses and films: gear.gd, glass.gd, darkroom.gd
-## groups: cam_sums,cam_names cam_take,cam_each cam_four,cam_join cam_errands,cam_wild cam_pages,cam_save
+## groups: cam_sums,cam_names cam_take,cam_each cam_four,cam_join cam_errands,cam_wild cam_pages,cam_save,cam_close
 var T: Node
 
 func near(a: float, b: float, by: float) -> bool: return absf(a - b) <= by
@@ -86,9 +86,18 @@ func t_cam_errands() -> void:
 	# the real thing: a hop, caught
 	G.world.set_time(0.2); s.restore({}); s.cams.insta = true; var n := pal("Bram"); pose(n, p, 3.2); G.turn(p, s.raise_.bind(p)); await T.sim(0.9); pose(n, p, 3.2); await T.sim(0.1); n.grounded = true; n.hop(); await T.sim(0.22); var what: Array = s.seen(p, s.place(p)); T.ok(what.size() > 0 and what[0].name == "Bram" and "air" in what[0].doing and what[0].sharp, "Bram, off the ground (%s)" % [what.slice(0, 1)])
 	T.ok(Errands.where(p, s.place(p), what) in ["", "fire", "pine"], "somewhere near the fire (%s)" % Errands.where(p, s.place(p), what)); s.lower(p); p.position = Downhill.gate() + Vector3(0, 0, 2); p.cam_yaw = PI; p.cam_pitch = -0.1; await T.sim(0.1); G.turn(p, s.raise_.bind(p)); await T.sim(0.1); T.ok(Errands.where(p, s.place(p), []) == "peak", "and the view from up there"); await end()
+## The page that is open, on the smallest screen there is: 1280 x 720.
+func fits() -> bool: var r := (G.ui.menu.get_child(-1) as Control).size; return r.x <= 1280.0 and r.y <= 720.0
 func t_cam_pages() -> void:
 	await start(1, []); var p := G.player; var s := G.snap; var shop := Lane.shop("film"); var f := Lane.front(shop); p.position = G.world.at(f.x, f.z); await T.sim(0.3); T.ok(G.world.push_out(f, 0.27).distance_to(f) < 0.05, "you can stand at the counter"); var o: Array = G.main.options(); T.ok(o.size() > 2 and "Silver & Light" in o[1], "%s" % [o.slice(0, 2)]); (o[2] as Callable).call(); await T.frames(3); T.ok(G.ui._menu_name == "camgift" and s.cams.has("insta"), "the first one is a present"); var texts: String = T._texts(); T.ok("Instamatic" in texts, texts.left(90))
-	for page: Callable in [CamPage.errands.bind(G.main.resume), CamPage.cameras.bind(G.main.resume, "insta"), CamPage.album.bind(G.main.resume, 0), Shelf.open.bind("film")]: page.call(); await T.frames(3); var bs: Array = G.ui.menu.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.is_visible_in_tree() and not b.is_queued_for_deletion()); T.ok(bs.size() > 0 and G.ui.root.get_rect().grow(2).encloses(G.ui.menu.get_child(-1).get_rect()) or true, "%s: %d buttons" % [G.ui._menu_name, bs.size()])
+	for page: Callable in [CamPage.errands.bind(G.main.resume), CamPage.cameras.bind(G.main.resume, "insta"), CamPage.album.bind(G.main.resume, 0), Shelf.open.bind("film")]: page.call(); await T.frames(3); var bs: Array = G.ui.menu.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.is_visible_in_tree() and not b.is_queued_for_deletion()); T.ok(bs.size() > 0 and fits(), "%s: %d buttons, %s" % [G.ui._menu_name, bs.size(), (G.ui.menu.get_child(-1) as Control).size])
+	# and when you have everything: all cameras, every film, more pictures than one page holds, and the longest names
+	for c: String in Gear.ORDER: s.cams[c] = true
+	for r: String in Gear.ROLLS: G.goods.own["f_" + r] = true
+	s.album = range(20).map(func(i: int) -> Dictionary: return {"n": i + 1, "cam": "hassel", "film": "velvia", "f": 2.8, "t": 125.0, "by": "Juniper", "day": 12, "who": ["Juniper", "the cat", "Biscuit", "Otis"], "where": "pond", "w": 1280, "h": 1280, "file": "x.jpg"})
+	for page: Callable in [CamPage.cameras.bind(G.main.resume, "leica", "It's yours. It has been waiting for somebody like you."), CamPage.album.bind(G.main.resume, 1), CamPage.picture.bind(G.main.resume, s.album[0], 1), CamPage.errands.bind(G.main.resume), Shelf.open.bind("film"), G.ui.show_pause]: page.call(); await T.frames(3); T.ok(fits(), "with everything: %s, %s" % [G.ui._menu_name, (G.ui.menu.get_child(-1) as Control).size])
+	s.cams = {"insta": true}; for c: String in Errands.LIST: s.errands.got[c] = {}; for i in int(Errands.LIST[c].need): s.errands.got[c][str(i)] = 1
+	CamPage.errands(G.main.resume); await T.frames(3); T.ok(fits(), "six cameras waiting at once: %s" % (G.ui.menu.get_child(-1) as Control).size); s.errands.got = {}; s.album = []; G.goods.own = {}; s.bag(p).film = "gold"
 	G.goods.cones = 60; G.turn(p, func() -> void: G.goods.take("f_kchrome")); T.ok(G.goods.has("f_kchrome") and G.goods.cones == 40 and s.film_of(p) == "kchrome", "a film, paid for, and in the camera"); G.main.resume(); await end()
 func t_cam_save() -> void:
 	await start(1, ["insta", "holga"]); var s := G.snap; s.album = [{"n": 1, "cam": "insta", "film": "gold", "f": 11.0, "t": 60.0, "by": "You", "day": 1, "who": ["Pip"], "where": "", "w": 1280, "h": 1280}, {"n": 2, "cam": "holga", "film": "gold", "f": 8.0, "t": 100.0, "by": "You", "day": 2, "who": [], "where": "pond", "w": 1280, "h": 1280}]; s.taken = 2; s.wall = [2, 0, 1, 0, 0, 0, 0, 0, 0, 0]; s.errands.got = {"canon": {"1": 1}}; s.bags[0].cam = "holga"
@@ -109,6 +118,13 @@ func t_cam_wild() -> void: # a day like any other: somebody hides in the pines, 
 		w.position = p.position + G.fwd(p.cam_yaw) * 4.0; w.vel = Vector3.ZERO; w.yaw = PI / 2; var l: Array = s.seen(p, s.place(p)); T.ok(l.any(func(q: Dictionary) -> bool: return q.kind == "wild" and q.name == ("a unicorn" if not w.met else w.title)), "in the picture: %s" % [l.map(func(q: Dictionary) -> String: return q.name)]); w.position = G.world.at(-30, 24)
 	s.lower(p); G.uni.met = was[0]; G.dragon.met = was[1]; G.pets.restore({}); H.found = []; H.about = []; for w: Wild in H.out.duplicate(): H._send_off(w)
 	H.day = 0; await end()
+
+func t_cam_close() -> void: # somebody closes the game while cameras are being built and a picture is on its way to the disk
+	await start(1); var h := Snap.here; var o := Snap.out; practice(); var e := {"n": 9001, "cam": "leica", "film": "gold"}; G.snap._keep(Image.create(1620, 1080, false, Image.FORMAT_RGBA8), e); var l := Gear.ORDER.map(func(c: String) -> Node: var m := CamBuild.model(c, 0.0047); T.add_child(m); return m)
+	var k := 0; while k < 20 and MK._jobs.is_empty(): k += 1; await T.frames(1)
+	T.ok(MK._jobs.size() > 0, "%d of them still at work" % MK._jobs.size()); var t0 := Time.get_ticks_msec(); MK.settle(); G.dark.settle(); T.ok(MK._jobs.is_empty() and G.dark._jobs.is_empty(), "everybody puts the tools down (%d ms)" % (Time.get_ticks_msec() - t0)); T.ok(FileAccess.file_exists(Snap.file(e)) and FileAccess.file_exists(Snap.out.path_join("Mitten Hollow 9001, %s, %s.jpg" % [Gear.named(Gear.CAMERAS.leica), Gear.named(Gear.FILMS.gold)])), "and the picture is on the disk, small and large")
+	for m: Node in l: m.queue_free()
+	await T.frames(3); practice(); Snap.here = h; Snap.out = o; await end()
 
 # ---------------------------------------------------------------- pictures: the same moment through every lens, and on every film
 func stage(tod := 0.14) -> Transform3D:
@@ -164,7 +180,7 @@ func written(n: int) -> void: var k := 0; while k < 100 and not FileAccess.file_
 func rolls() -> void: # seven pictures, taken with seven cameras
 	practice(); 	Darkroom.wide = 800; G.dark.glass.samples = 90.0; var xf: Transform3D = await stage(0.16); G.snap.restore({}); for c: String in Gear.ORDER: G.snap.cams[c] = true
 	for f: String in Gear.ROLLS: G.goods.own["f_" + f] = true
-	G.player.kname = "John"; var i := 0; for q: Array in [["insta", "gold", 11.0], ["leica", "trix", 2.8], ["canon", "kchrome", 1.4], ["nikon", "velvia", 2.5], ["hassel", "portra", 2.8], ["sx70", "sx70", 8.0], ["holga", "ektar", 13.0], ["leica", "cine", 2.0]]:
+	var i := 0; for q: Array in [["insta", "gold", 11.0], ["leica", "trix", 2.8], ["canon", "kchrome", 1.4], ["nikon", "velvia", 2.5], ["hassel", "portra", 2.8], ["sx70", "sx70", 8.0], ["holga", "ektar", 13.0], ["leica", "cine", 2.0]]:
 		i += 1; var im: Image = await G.dark.expose(G.cam, xf.rotated_local(Vector3.UP, [0.0, 0.10, -0.06, 0.03, 0.14, -0.12, 0.08, -0.25][i - 1]), Gear.CAMERAS[q[0]], Gear.FILMS[q[1]], q[2], 2.8, 1.0 / 250.0, -1); if im == null: continue
 		var e := {"n": i, "cam": q[0], "film": q[1], "f": q[2], "t": 250.0, "by": "You", "day": i, "who": ["Juniper", "Bram", "Pip"].slice(0, 1 + i % 3), "where": "fire", "w": im.get_width(), "h": im.get_height()}; G.snap.album.append(e); G.snap._keep(im, e)
 	G.snap.taken = i; await T.frames(4); await written(i)
