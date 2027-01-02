@@ -1,6 +1,6 @@
 extends RefCounted
 ## The people of the harbour town: harbour_folk.gd
-## groups: folk_day folk_talk,folk_true folk_train
+## groups: folk_day folk_talk,folk_true folk_train play_alone play_four
 var T: Node
 var f: HarbourFolk; var pl: Place
 
@@ -40,6 +40,9 @@ func t_folk_talk() -> void:
 		while f.chats.has(P[0]): G.turn(P[0], f._next.bind(P[0])); await T.frames(1)
 	T.ok(heard.size() >= 5, "%d different things to say" % heard.size()); T.ok(f.met("marit") and (G.places.dump().been as Dictionary)["harbour folk"].met.has("marit"), "and whom you have met goes into the save")
 	G.turn(P[0], f.talk.bind(P[0], m)); stand(P[0], m.position + Vector3(0, 0, 9)); await T.sim(0.3); T.ok(not f.chats.has(P[0]), "walk away, and it is over"); G.turn(P[1], f.talk.bind(P[1], k)); G.party.leave(P[1]); await T.sim(0.3); T.ok(f.chats.is_empty(), "switch off in the middle of a sentence: nothing breaks")
+	for id: String in f.all: f.all[id].visible = true; f.all[id].round_.go("platform", f.all[id].position - pl.O)
+	var t0 := Time.get_ticks_usec(); for i in 600: f._process(1.0 / 60.0); for id: String in f.all: if id != "nils": f.all[id]._process(1.0 / 60.0)
+	print("    all of them walking: %.0f microseconds a picture" % ((Time.get_ticks_usec() - t0) / 600.0))
 	var nobody := true; for id: String in f.all: clock(23.0); nobody = nobody and (id == "tove") == (f._now(id) != "home")
 	T.ok(nobody, "at eleven at night only the goose is up"); clock(10.5); await end()
 func t_folk_true() -> void: # what they say about the town, counted again
@@ -58,6 +61,43 @@ func t_folk_train() -> void: # one to four of you get off, and somebody is there
 		for p in G.players: G.places.arrive(p, Harbour.spots().arrival)
 		await T.sim(1.2); var o: Node3D = f.all[was]; T.ok(o.visible and G.players.all(func(p: Player) -> bool: return p.position.distance_to(o.position) < 9.0), "there they stand"); var l: Array = Said.lines.slice(said).filter(func(q: Array) -> bool: return q[0] == o.kname); T.ok(l.size() == 1 and (n == 1 or Friends._cap(Friends._count(n)) in l[0][1]), "%s" % [l]); T.ok(G.players.all(func(p: Player) -> bool: return pl.open(p.position.x, p.position.z)), "nobody is pushed off the platform")
 		G.line.act = "wait"; await end()
+# ---------------------------------------------------------------- harbour_play.gd
+func push(p: Player, what: String, down: bool) -> void:
+	if down: Input.action_press(p.act(what), 1.0)
+	else: Input.action_release(p.act(what))
+func fine(p: Player) -> bool: return p.mode == "free" and pl.open(p.position.x, p.position.z) and absf(p.position.y - pl.ground(p.position.x, p.position.z)) < 0.15 and pl.push_out(p.position, 0.27).distance_to(p.position) < 0.05
+func press(p: Player) -> Array: # what the game itself would offer here, pressed
+	G.be(p); var o: Array = G.main.options(); if o.size() > 2: o[2].call()
+	G.home(); return o
+func t_play_alone() -> void:
+	await start(); var p := G.player; var h: HarbourPlay = pl.things.play; var S: Dictionary = Harbour.spots(); G.places.arrive(p, S.arrival); var fov := p.cam.fov; f.set_process(false)
+	stand(p, pl.O + (S["swing 0"][0] as Vector3)); await T.sim(0.1); var o := press(p); T.ok(o.size() > 2 and o[1] == "Swing" and HarbourPlay.on(p), "%s" % [o.slice(0, 2)]); var high := 0.0; var out := 0.0; push(p, "up", true); for i in 90: await T.sim(0.1); high = maxf(high, absf(h.swing[0][0])); out = maxf(out, p.position.y - pl.O.y - Harbour.ground(45.0, 20.0))
+	push(p, "up", false); T.ok(high > 0.75 and high < 1.1 and p.mode == "sit", "as high as %.2f radians, and %.1f m over the sand" % [high, out]); while h.swing[0][1] < 1.2 or absf(h.swing[0][0]) > 0.3: await T.sim(1.0 / 60.0)
+	push(p, "jump", true); await T.sim(0.05); push(p, "jump", false); var at := p.position; await T.sim(1.6); T.ok(fine(p) and p.position.distance_to(at) > 0.8, "jumping off in the middle: %.1f m, and on both feet" % p.position.distance_to(at)); await T.sim(9.0); T.ok(not h._held.has("swing0"), "the swing comes to rest by itself")
+	stand(p, pl.O + (S["seesaw 0"][0] as Vector3)); await T.sim(0.1); o = press(p); T.ok(o[1] == "Sit on the seesaw", "%s" % [o.slice(0, 2)]); var lo := 9.0; var hi := -9.0; push(p, "up", true); for i in 50: await T.sim(0.1); lo = minf(lo, p.position.y); hi = maxf(hi, p.position.y)
+	push(p, "up", false); T.ok(hi - lo > 0.45, "alone it goes up as well (%.2f m)" % (hi - lo)); push(p, "jump", true); await T.sim(0.05); push(p, "jump", false); await T.sim(0.4); T.ok(fine(p), "and off, next to it")
+	stand(p, pl.O + (S["slide up"][0] as Vector3)); await T.sim(0.1); o = press(p); T.ok(o[1] == "Climb up and slide", "%s" % [o.slice(0, 2)]); await T.sim(1.4); var up := p.position.y; await T.sim(2.0); T.ok(up - p.position.y > 1.3 and fine(p) and not HarbourPlay.on(p), "up %.1f m, and down again" % (up - p.position.y))
+	for i in 3:
+		stand(p, pl.O + (S["telescope %d" % i][0] as Vector3)); await T.sim(0.1); o = press(p); await T.sim(0.3); T.ok(o[1] == "Look through the telescope" and absf(p.cam.fov - HarbourPlay.ZOOM) < 0.1, "a telescope: %.0f degrees" % p.cam.fov); var ray := pl.O + Vector3(0, 0, 0); ray = p.cam.global_position; var clear := 0
+		for k in range(1, 40): var q := ray - p.cam.global_basis.z * k * 0.5; if pl.touch(q, 0.02).is_empty() and pl.ground(q.x, q.z) < q.y: clear += 1
+		T.ok(clear > 36, "nothing in front of it"); await T.sim(0.8); push(p, "jump", true); await T.sim(0.05); push(p, "jump", false); await T.sim(0.5); T.ok(fine(p) and p.cam.fov > 40.0, "and the world is its own size again")
+	var sat := 0
+	for q: Array in Harbour.THINGS:
+		if q[0] != "bench": continue
+		stand(p, pl.O + Harbour.thing(q) * Vector3(0.3, 0, 0.75)); await T.sim(0.06); G.be(p); o = G.main.options(); G.home(); var ok: bool = o.size() > 2 and o[1] in ["Sit down", "Sit on the bench"]      # those on the platform belong to the line: there you can doze off until the train comes
+		if ok: o[2].call(); await T.sim(0.1); p.stand_up(); await T.sim(0.15)
+		sat += int(ok and fine(p)); if not ok or not fine(p): print("    bench at %s: %s, then at %s" % [Harbour.thing(q).origin, o.slice(0, 2), p.position - pl.O])
+	var benches := Harbour.THINGS.filter(func(q: Array) -> bool: return q[0] == "bench").size(); T.ok(sat == benches, "%d of %d benches: down and up again" % [sat, benches]); T.ok(p.cam.fov >= fov - 8.0, "nothing is left behind"); await end()
+func t_play_four() -> void:
+	await start(4); var P := G.players; var h: HarbourPlay = pl.things.play; var S: Dictionary = Harbour.spots(); for p in P: G.places.arrive(p, S.arrival)
+	f.set_process(false); for i in 2: stand(P[i], pl.O + (S["swing %d" % i][0] as Vector3)); await T.sim(0.1); press(P[i])
+	stand(P[2], pl.O + (S["swing 0"][0] as Vector3)); await T.sim(0.1); G.be(P[2]); var o := HarbourPlay.offer(pl, P[2]); G.home(); T.ok(h.of.size() == 2 and (o.is_empty() or o[1] != "Swing"), "two swings, two children; the third one waits")
+	for i in 2: stand(P[i + 2], pl.O + (S["seesaw %d" % i][0] as Vector3)); await T.sim(0.1); press(P[i + 2])
+	T.ok(h.of.size() == 4, "and the others take the seesaw"); var hi := [-9.0, -9.0]; for i in 4: push(P[i], "up", true)
+	for k in 60: await T.sim(0.1); for i in 2: hi[i] = maxf(hi[i], P[i + 2].position.y)
+	for i in 4: push(P[i], "up", false)
+	T.ok(hi[0] - Harbour.ground(43.8, 23.7) - pl.O.y > 0.45 and hi[1] - Harbour.ground(46.6, 23.7) - pl.O.y > 0.45, "up and down, both of them (%.2f, %.2f)" % [hi[0] - Harbour.ground(43.8, 23.7), hi[1] - Harbour.ground(46.6, 23.7)]); G.party.leave(P[3]); await T.sim(0.3); T.ok(h.of.size() == 3, "one goes home in the middle of it"); G.places.home(); await T.sim(0.4); T.ok(h.of.is_empty() and G.players.all(func(p: Player) -> bool: return p.mode == "free" and not Places.there(p)), "and now everybody"); await end()
+
 ## Pictures
 func s_town_folk() -> void: # everybody side by side, on the quay
 	await start(); clock(10.0); G.places.arrive(G.player, [Harbour.at(0.0, 42.0), 0.0]); f.set_process(false); var i := 0
@@ -66,3 +106,4 @@ func s_town_folk() -> void: # everybody side by side, on the quay
 	G.world.air = {"name": "", "flakes": 0.0, "swell": 0.0, "cloud": 0.0, "blue": 0.35, "wind": 0.0, "mist": 0.05, "near": 90.0, "far": 620.0, "big": 1.0, "warm": 1.0}; G.main.photo = true; G.ui.hud.visible = false; G.main.state = "x"; await T.frames(3); G.cam.attributes = null; G.cam.fov = 42.0; G.cam.global_transform = Transform3D(Basis(), pl.O + Vector3(0.0, 2.35, 8.1)).looking_at(pl.O + Vector3(0.0, 1.85, 3.6)); await T.frames(8)
 func s_town_host() -> void: # the first thing you see
 	await start(); clock(15.0); await T.sim(0.6); G.line.act = "go"; G.line.at = 0; f._meet_train(0.5); f._rounds(); G.line.act = "wait"; var p := G.player; G.places.arrive(p, [Harbour.at(0.2, 52.0), 0.0]); p.cam_yaw = -0.35; await T.sim(1.6); await T.frames(4)
+func s_town_swing() -> void: await start(); clock(14.0); f.set_process(false); var p := G.player; G.places.arrive(p, Harbour.spots().arrival); stand(p, pl.O + (Harbour.spots()["swing 0"][0] as Vector3)); await T.sim(0.1); press(p); pl.things.play.swing[0] = [-0.2, 2.6]; await T.sim(0.35); G.main.photo = true; G.ui.hud.visible = false; G.main.state = "x"; await T.frames(2); var c := pl.O + Harbour.at(45.5, 19.9); G.cam.attributes = null; G.cam.fov = 50.0; G.cam.global_transform = Transform3D(Basis(), c + Vector3(-4.2, 1.9, 4.0)).looking_at(c + Vector3(0.2, 1.2, 0.2)); await T.frames(4)

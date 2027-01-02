@@ -234,7 +234,7 @@ const THINGS := [
 	["archroom", -1, Vector3(16.2, 6.55, 10.1), PI, []], ["bunting", 6, Vector3(0.25, 6.1, 8.9), 0.0, []], ["bunting", 6, Vector3(0.25, 6.3, 12.2), 0.03, []], ["washing", 4, Vector3(-16.25, 6.3, 8.9), 0.05, []], ["washing", 5, Vector3(-16.1, 6.9, 11.6), -0.08, []], ["washing", 5, Vector3(-10.8, 6.5, 22.6), 0.1, []], ["bunting", 5, Vector3(18.3, 8.6, 21.0), 0.0, []], ["washing", 4, Vector3(18.35, 9.0, 23.6), 0.0, []], ["bunting", 6, Vector3(1.2, 7.0, 22.4), 0.0, []],
 	# Middle Street and Top Street
 	["fountain", -1, Vector3(9.4, ON, 17.5), 0.0, [1.16, 2.2]], ["bench", -1, Vector3(-7.9, ON, 14.95), 0.06, [0.88, 0.32, 0.7]], ["bench", -1, Vector3(13.0, ON, 14.5), -0.1, [0.88, 0.32, 0.7]], ["tub", 1, Vector3(-3.3, ON, 15.2), 0.0, [0.38, 0.8]], ["tub", 0, Vector3(4.3, ON, 15.2), 0.0, [0.38, 0.8]], ["tub", 2, Vector3(-19.5, ON, 13.9), 0.0, [0.38, 0.8]], ["tub", 0, Vector3(-2.2, ON, 20.9), 0.0, [0.38, 0.8]], ["crates", 2, Vector3(-25.2, ON, 12.7), 0.2, [1.0, 1.0]], ["barrels", -1, Vector3(24.6, ON, 12.5), 0.4, [0.75, 0.9]],
-	["limetree", -1, Vector3(-6.6, ON, 30.1), 0.0, [1.0, 2.6]], ["bed", 3, Vector3(-6.7, ON, 38.15), 0.0, [1.55, 0.55, 0.45]], ["bench", -1, Vector3(-9.3, ON, 38.2), PI, [0.88, 0.32, 0.7]], ["bench", -1, Vector3(-4.3, ON, 38.35), PI, [0.6, 0.32, 0.7]], ["bush", 0, Vector3(3.4, ON, 38.1), 0.0, [0.75, 1.1]], ["tub", 1, Vector3(4.5, ON, 32.6), 0.0, [0.38, 0.8]], ["telescope", -1, Vector3(-25.2, ON, 24.9), PI, [0.25, 1.3]], ["bench", -1, Vector3(-25.3, ON, 27.6), PI / 2 + 0.2, [0.45, 0.8]], ["bush", 2, Vector3(-25.2, ON, 30.6), 0.0, [0.75, 1.1]],
+	["limetree", -1, Vector3(-6.6, ON, 30.1), 0.0, [1.0, 2.6]], ["bed", 3, Vector3(-6.7, ON, 38.15), 0.0, [1.55, 0.55, 0.45]], ["bench", -1, Vector3(-9.3, ON, 38.2), PI, [0.88, 0.32, 0.7]], ["bench", -1, Vector3(-4.3, ON, 38.35), PI, [0.6, 0.32, 0.7]], ["bush", 0, Vector3(3.4, ON, 38.1), 0.0, [0.75, 1.1]], ["tub", 1, Vector3(4.5, ON, 32.6), 0.0, [0.38, 0.8]], ["telescope", -1, Vector3(-25.4, ON, 25.3), PI + 0.8, [0.25, 1.3]], ["bench", -1, Vector3(-25.3, ON, 27.6), PI / 2 + 0.2, [0.45, 0.8]], ["bush", 2, Vector3(-25.2, ON, 30.6), 0.0, [0.75, 1.1]],
 	["gardenwall", 5, Vector3(23.72, ON, 31.1), PI, []], ["sundial", -1, Vector3(22.9, ON, 34.2), 0.0, [0.34, 1.0]], ["hives", -1, Vector3(22.5, ON, 36.0), PI, [0.95, 0.4, 1.0]], ["bench", -1, Vector3(25.2, ON, 34.9), -PI / 2 - 0.2, [0.45, 0.8]], ["bush", 1, Vector3(25.1, ON, 32.3), 0.0, [0.7, 1.1]], ["bush", 0, Vector3(24.8, ON, 36.1), 1.0, [0.7, 1.1]], ["bed", 2, Vector3(22.05, ON, 32.3), 0.0, [1.0, 0.5, 0.45]],
 	# the station
 	["station", -1, Vector3(0, STATION, 46.5), PI, []], ["canopy", -1, Vector3(0, STATION, 50.6), 0.0, []], ["luggage", -1, Vector3(5.2, ON, 49.9), 0.1, [0.95, 0.5, 1.1]], ["bench", -1, Vector3(-4.6, ON, 49.25), 0.0, [0.88, 0.32, 0.7]], ["bench", -1, Vector3(-10.0, ON, 49.25), 0.0, [0.88, 0.32, 0.7]], ["bench", -1, Vector3(10.0, ON, 49.25), 0.0, [0.88, 0.32, 0.7]], ["tub", 0, Vector3(-7.3, ON, 49.2), 0.0, [0.38, 0.8]], ["tub", 2, Vector3(7.3, ON, 49.2), 0.0, [0.38, 0.8]],
@@ -256,7 +256,7 @@ const THINGS := [
 	["gangway", -1, Vector3(-22.15, QUAY - 0.02, -13.4), PI / 2, []], ["pile", -1, Vector3(-9.3, 0, -7.4), 0.0, []], ["pile", -1, Vector3(-15.9, 0, -8.4), 0.0, []], ["pile", -1, Vector3(-7.4, 0, -10.2), 0.0, []], ["pile", -1, Vector3(2.4, 0, -5.4), 0.0, []], ["pile", -1, Vector3(19.0, 0, -6.2), 0.0, []], ["pile", -1, Vector3(25.6, 0, -7.0), 0.0, []], ["pile", -1, Vector3(-21.2, 0, -28.4), 0.0, []]]
 const MOORED := ["trawler", "sailboat", "ferry", "rowboat", "buoy"]
 ## What moves by itself (harbour_live.gd): the lamp in the lighthouse, two swings, the seesaw.
-const LIVELY := [["lens", -1, Vector3(40, ROCK + 12.42, -50), 0.0, []], ["swing", -1, Vector3(-0.75, 2.52, 0), 0.0, []], ["swing", -1, Vector3(0.75, 2.52, 0), 0.0, []], ["seesaw", -1, Vector3(45.2, ON, 23.7), 0.0, []]]
+const LIVELY := [["lens", -1, Vector3(40, ROCK + 12.42, -50), 0.0, []], ["swing", -1, Vector3(-0.75, 2.52, 0), 0.0, []], ["swing", -1, Vector3(0.75, 2.52, 0), 0.0, []], ["seesaw", -1, Vector3(45.2, ON, 23.7), 0.0, []]]      # the seesaw hangs on its foot, 56 cm up
 ## Big things have a coarse twin for eyes that are far away.
 const TWINS := ["station", "lighthouse", "canopy", "trawler", "ferry", "sailboat", "bandstand", "keeper", "tree", "limetree", "hut", "stall", "archroom", "pier", "whale", "crane", "gate"]
 ## Lamp posts.
@@ -309,7 +309,7 @@ static func parts() -> Array:
 	o.append(["harbour_pier", HarbourThings.pier, Transform3D(Basis(), Vector3(-23.75, QUAY, -2.0)), 0.0625, true])
 	for q: Array in grove(): o.append(["harbour_grove_%d" % q[2], HarbourThings.tree.bind(q[2]), Transform3D(Basis(Vector3.UP, q[3]).scaled(Vector3.ONE * q[4]), Vector3(q[0], nature(q[0], q[1]).x - 0.15, q[1])), 0.375, false])
 	for i in DUNES.size(): o.append(["harbour_tufts_%d" % (8 + i % 3 * 3), HarbourThings.tufts.bind(8 + i % 3 * 3), Transform3D(Basis(Vector3.UP, i * 1.3), at(DUNES[i].x, DUNES[i].y)), 0.035, false])
-	for q: Array in LIVELY: o.append(["harbour_" + q[0], _make.bind(q[0]), thing(q) if q[0] != "swing" else thing(["", 0, Vector3(45.5, ON, 19.9), 0.35]) * Transform3D(Basis(), q[2]), 0.05, false])
+	for q: Array in LIVELY: o.append(["harbour_" + q[0], _make.bind(q[0]), thing(q).translated(Vector3.UP * (0.56 if q[0] == "seesaw" else 0.0)) if q[0] != "swing" else thing(["", 0, Vector3(45.5, ON, 19.9), 0.35]) * Transform3D(Basis(), q[2]), 0.05, false])
 	for c: Array in _clocks(): for long in 2: o.append(["harbour_hand_%d" % long, _make.bind("hand", long), (c[0] as Transform3D).translated_local(Vector3(0, 0, 0.03 + 0.03 * long)) * Transform3D(Basis().scaled(Vector3(c[1], c[1], 1.0)), Vector3.ZERO), 0.05, false])
 	for q: Array in o.duplicate(): # and the twins
 		var w := (q[0] as String).trim_prefix("harbour_"); if HOUSES.has(w) or w.rstrip("0123456789").trim_suffix("_") in TWINS: o.append([q[0] + "_far", q[1], q[2], maxf(q[3] * 2.5, 0.1875), false])
@@ -319,8 +319,10 @@ static func _clocks() -> Array:
 	var o := []; var a := thing(["", 0, Vector3(-3.5, ON, 5.1), 0.0]); var b := Transform3D(Basis(Vector3.UP, PI), Vector3(0, STATION, 46.5))
 	for i in 4: var r := Basis(Vector3.UP, i * PI / 2); o.append([a * Transform3D(r, r * Vector3(0, 3.48, 0.40)), 0.31]); o.append([b * Transform3D(r, r * Vector3(0, 7.2, 1.13)), 0.62])
 	var h: Array = HOUSES.clocks; o.append([house("clocks").rotated_local(Vector3.BACK, HarbourBuild.STYLE.clocks[7]) * Transform3D(Basis(), Vector3(0, 0.3 + h[3] * FLOOR + 0.62, DEEP * 0.5 + 0.22 * (h[3] - 1) + 0.18)), 0.74]); return o
-static func begin(pl: Place) -> void: HarbourLive.begin(pl); Shoreline.begin(pl); HarbourFolk.begin(pl)
-static func offer(pl: Place, p: Player) -> Array: var a := HarbourFolk.offer(pl, p); return a if not a.is_empty() else Shoreline.offer(pl, p)
+static func begin(pl: Place) -> void: HarbourLive.begin(pl); Shoreline.begin(pl); HarbourFolk.begin(pl); HarbourPlay.begin(pl)
+static func offer(pl: Place, p: Player) -> Array:
+	var a := HarbourFolk.offer(pl, p); if a.is_empty(): a = HarbourPlay.offer(pl, p)
+	return a if not a.is_empty() else Shoreline.offer(pl, p)
 static func bye(pl: Place) -> void: Shoreline.bye(pl)
 static func stop() -> Array: return Shoreline.stop()
 
