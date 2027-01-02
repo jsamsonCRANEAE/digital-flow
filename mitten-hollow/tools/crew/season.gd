@@ -1,6 +1,6 @@
 extends RefCounted
 ## The seasons: season.gd, and the shaders that ask it.
-## groups: season_warm,season_stuff season_same,season_cover season_save season_turn,season_four,season_desk season_says season_games,season_flowers
+## groups: season_year season_warm,season_stuff season_same,season_cover season_save season_turn,season_four,season_desk season_says season_games,season_flowers
 var T: Node
 
 func _in(n: String) -> void: T.fresh(); G.season.restore(n)
@@ -113,6 +113,12 @@ func t_season_flowers() -> void:
 	T.ok(seen >= 2, "butterflies come by (%d at once)" % seen); G.world.set_time(0.64); await T.sim(0.3); T.ok(m.guests.all(func(g: Dictionary) -> bool: return not g.node.visible), "and sleep at night"); z.restore("winter"); T.ok(not m.is_processing() and m._beds[Season.SPRING].all(func(n: Node3D) -> bool: return not n.visible), "winter again: nothing of it is left to draw"); await _out()
 
 # ---------------------------------------------------------------- summer and autumn
+func t_season_year() -> void: # once round, four of you, a snowman in the grass and a game in every season
+	T.fresh(); await T.crew(4); T.play(); var z := G.season; var home := G.builds.piles.size(); G.builds.restore([[10.0, 34.0, 0.4, 0.5, 0.4, 0.3]]); var man := var_to_str(G.builds.dump())
+	for s: int in [Season.SPRING, Season.AUTUMN, Season.SUMMER, Season.WINTER]:
+		z.next = s; G.days.turn(); G.main._morning(); T.play(); var t := 0.0; while z.turning() and t < 60.0: await T.sim(1.0); t += 1.0
+		T.ok(z.now == s and not z.turning() and G.fish.frozen == (s < Season.SUMMER), "%s has come (%.0f s), and the pond is %s" % [Season.NAMES[s], t, "frozen" if G.fish.frozen else "open"]); G.cfg.game = s % Fight.GAMES.size(); G.main.start_fight(); await T.sim(9.0); T.ok(G.fight.state in ["count", "play", "rest"], "%s can be played (%s)" % [Stuff.re(Fight.GAMES[G.cfg.game]), G.fight.state]); G.fight.leave(); await T.sim(0.5)
+	T.ok(z.idle() and G.builds.piles.size() >= home + 1 and var_to_str(G.builds.dump()).contains(man.trim_prefix("[").trim_suffix("]")), "a year later the snowman stands where it stood"); G.cfg.game = 0; await _out()
 func t_season_warm() -> void:
 	for n: String in ["summer", "autumn"]:
 		_in(n); var w := G.world; var p := G.player; var z := G.season; T.ok(not w.on_ice(-36, 2) and w.on_water(-36, 2) and w.on_pond(-36, 2) and not G.fish.frozen and absf(w.ground(-36, 2) - (World.ICE_Y - 0.30)) < 0.01, "%s: the pond is open, and knee-deep" % n)
