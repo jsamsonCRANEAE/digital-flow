@@ -90,4 +90,4 @@ func s_ck_steps() -> void:
 		await robot(0.25); t += 0.25; var h: Cook.Hand = G.cook.of.get(G.players[0]); if h == null or h.act == null or not h.there or h.eye.distance_to(G.players[0].cam.global_position) > 0.25: continue
 		var a := h.act; var late: bool = a.verb in ["fry", "grill", "roast", "bake", "plank", "smoke", "toast", "simmer"]; var key := "%02d_%s_%s" % [a.i, a.verb, a.what if a.what is String else a.names[mini(int(a.hit) / (3 if a.verb == "rub" else 1), a.names.size() - 1)]]
 		if shot.has(a.i) or (a.t < 9.0 and not a.st.get("soft", false) and not a.st.has("said") if late else a.hit < a.want * 0.45): continue
-		shot[a.i] = true; T.get_viewport().disable_3d = false; await T.frames(2); await T.snap("st_%s_%s" % [id, key]); T.get_viewport().disable_3d = true
+		shot[a.i] = true; T._cap(false); await T.frames(2 + int(n > 1)); await T.snap("st_%s_%s" % [id, key]); T._cap(true)

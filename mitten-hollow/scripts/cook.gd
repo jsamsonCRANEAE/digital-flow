@@ -123,7 +123,7 @@ func _let_go(h: Hand) -> void:
 func hands_at(j: Job) -> Array: return of.values().filter(func(h: Hand) -> bool: return h.job == j)
 ## The next thing to do for these hands: something nobody is at, and if there is nothing, something somebody is at.
 func _next(h: Hand) -> void:
-	_let_go(h); var j := h.job; var l: Array = j.left(); if l.is_empty(): return
+	_let_go(h); _tool(h, ""); _left(h, ""); var j := h.job; var l: Array = j.left(); if l.is_empty(): return
 	var busy := func(i: int) -> int: return hands_at(j).filter(func(o: Hand) -> bool: return o != h and o.act and o.act.i == i).size()
 	l.sort_custom(func(a: int, b: int) -> bool: return [busy.call(a) + int(_waits(j.steps[a][0])) * 0.5, a] < [busy.call(b) + int(_waits(j.steps[b][0])) * 0.5, b]); var i: int = l[0]
 	if not j.acts.has(i): j.acts[i] = _start(j, i)
@@ -278,7 +278,7 @@ func _slice_up(it: Item, unit := -1) -> void: # the whole ones become slices. Al
 	var q: Array = Foods.ROOT[it.id]; var new: Array[MeshInstance3D] = []; var mats: Array[ShaderMaterial] = []
 	for u in it.parts.size():
 		if unit >= 0 and u != unit: continue
-		for i in int(q[4]): var m := Foods.skin(Color.WHITE, 1.0); var n := put("s_%s_%d" % [it.id, i], Foods.slice.bind(it.id, i), m); n.global_transform = it.parts[u].global_transform * Transform3D(Basis(), Vector3((i - (q[4] - 1) * 0.5) * q[1] * 2.0 / q[4], q[0], 0)); n.reset_physics_interpolation(); new.append(n); mats.append(m)
+		for i in int(q[4]): var m := Foods.skin(Color.WHITE, 1.0); var bare := it.form == "peeled"; var n := put("s_%s_%d%s" % [it.id, i, "b" if bare else ""], Foods.slice.bind(it.id, i, bare), m); n.global_transform = it.parts[u].global_transform * Transform3D(Basis(), Vector3((i - (q[4] - 1) * 0.5) * q[1] * 2.0 / q[4], q[0], 0)); n.reset_physics_interpolation(); new.append(n); mats.append(m)
 	if unit < 0: _clear(it); it.parts = new; it.mats = mats; it.form = "slices"
 	else: it.parts[unit].visible = false; it.spin += 1.0; it.bits.append([unit, new, mats])
 
@@ -306,8 +306,9 @@ func _start(j: Job, i: int) -> Act:
 		"cover": a.want = 4.0
 		"soak": a.want = 2.0
 		"lay": a.want = 4.0
-	if a.what is String and j.items.has(a.what) and _place(j, a) == "board" and (j.items[a.what] as Item).dish == null: var by: Array = hands_at(j).filter(func(h: Hand) -> bool: return h.act == null); a.st.slot = by[0].slot if not by.is_empty() else 0; lay_out(j, j.items[a.what], frame(j, "board", a.st.slot))
-	if a.verb == "rub" and j.items.has(a.at) and (j.items[a.at] as Item).at == "board": var by: Array = hands_at(j).filter(func(h: Hand) -> bool: return h.act == null); a.st.slot = by[0].slot if not by.is_empty() else 0; lay_out(j, j.items[a.at], frame(j, "board", a.st.slot))
+	var it_: Item = j.items.get(a.what) if a.what is String and j.items.has(a.what) else j.items.get(a.at); if it_ and it_.dish == null and it_.at == "board" and _place(j, a) == "board":
+		var by: Array = hands_at(j).filter(func(h: Hand) -> bool: return h.act == null); a.st.slot = by[0].slot if not by.is_empty() else 0; var F := frame(j, "board", a.st.slot); lay_out(j, it_, F)
+		for o: Item in j.items.values(): if o != it_ and o.at == "board" and o.dish == null and not o.parts.is_empty() and not j.acts.values().any(func(b: Act) -> bool: return not b.over and b.st.get("slot", -1) == a.st.slot and (b.what is String and b.what == o.id or b.at == o.id)): lay_out(j, o, F * Transform3D(Basis(), Vector3(0.0, -0.016, -0.245)), 0.35)      # one thing at a time on the board
 	if a.verb == "wrap": var n := put("f_sheet", Foods.form.bind("sheet")); a.st.sheet = n; n.global_transform = frame(j, "board", a.st.get("slot", 0)) * Transform3D(Basis(), Vector3(0, 0.0215, 0))
 	return a
 func _board(j: Job, h: Hand, a: Act) -> Transform3D: return frame(j, "board", a.st.get("slot", h.slot))
@@ -474,7 +475,7 @@ func _h_stir(h: Hand, a: Act, dt: float) -> void:
 	var v := _v(h.job, a.at if a.at != "cakes" else "pot"); var d := _circle(h, dt); a.hit = minf(a.want, a.hit + absf(d)); _spoon(h, v, d, dt); _warm_look(h.job, v)
 func _spoon(h: Hand, v: Vessel, d: float, dt: float) -> void:
 	var big := v.r > 0.2; h.F = Transform3D(h.F.basis, v.node.global_position); var r := v.r * (0.62 if not big else 0.5); var out := 0.45 if big else 0.0; var c := Vector3(cos(h.ang) * r, v.floor_ + 0.012 + 0.2 * maxf(0.0, v.level - 0.03), sin(h.ang) * r * 0.85 + out * v.r)
-	_long(h, "longspoon" if v.place == "pot" else "spoon", v.node.global_position + h.F.basis * c, Vector3(0.10 - c.x * 0.6, 0.85, 0.42 - c.z * 0.5)); h.gl = v.node.global_position + h.F.basis * (Vector3(-0.185, 0.14, 0.05) if v.place == "pot" and not big else (Vector3(-0.15, 0.09, 0.05) if v.place == "bowl" else Vector3(-0.16, 0.10, 0.24)))
+	_long(h, "longspoon" if big else "spoon", v.node.global_position + h.F.basis * c, Vector3(0.10 - c.x * 0.6, 0.85, 0.42 - c.z * 0.5)); h.gl = v.node.global_position + h.F.basis * (Vector3(-0.185, 0.14, 0.05) if v.place == "pot" and not big else (Vector3(-0.15, 0.09, 0.05) if v.place == "bowl" else Vector3(-0.16, 0.10, 0.24)))
 	v.turn = G.damp(v.turn, d / maxf(dt, 0.001) * 0.55, 5.0, dt); if v.broth and absf(d) > 0.001: v.broth.stir()
 	h.wave += absf(d); if h.wave > 3.1: h.wave = 0.0; hear("stir", v.node.global_position, 0.0, randf_range(0.9, 1.1))
 func _warm_look(j: Job, v: Vessel) -> void: # onions go glassy, leeks go soft and bright
@@ -487,7 +488,7 @@ func _h_whisk(h: Hand, a: Act, dt: float) -> void:
 func _h_knead(h: Hand, a: Act, dt: float) -> void:
 	var v := _v(h.job, a.at); h.F = Transform3D(h.F.basis, v.node.global_position); _tool(h, ""); _left(h, ""); var s := _stroke(h, dt, 0.55, 0.45, func() -> void: a.hit += 1.0; hear("knead", v.node.global_position, 0.0, 0.9 + 0.05 * (int(a.hit) % 3)); _knead_look(h.job, v, a); G.fx.emit(Fx.POWDER, v.node.global_position + Vector3.UP * 0.10, Vector3(randf_range(-0.2, 0.2), 0.25, randf_range(-0.2, 0.2)), 0.6, 0.06, 0.4, 1.0, 0.10, Color(1, 0.97, 0.9, 0.6)))
 	var d := sin(minf(1.0, s) * PI); var c := v.node.global_position; h.gr = c + h.F.basis * Vector3(0.055, 0.135 - 0.055 * d, 0.015 - 0.03 * d); h.gl = c + h.F.basis * Vector3(-0.055, 0.135 - 0.055 * (d if a.what == "dough" else sin(clampf(s - 0.18, 0.0, 1.0) * PI)), 0.015 - 0.03 * d); v.bob += d * dt * 3.0
-	if v.mash: v.mash.scale = Vector3(1.0 + 0.10 * d, 1.0 - 0.22 * d, 1.0 + 0.10 * d) * (0.35 + 0.65 * a.hit / a.want)
+	if v.mash: v.mash.scale = Vector3(1.0 + 0.10 * d, 1.0 - 0.22 * d, 1.0 + 0.10 * d) * (0.6 + 0.4 * a.hit / a.want)
 func _knead_look(j: Job, v: Vessel, a: Act) -> void:
 	if v.mash and v.mash.get_meta("f", "") != a.what: v.mash.queue_free(); v.mash = null
 	if v.mash == null: v.mash_mat = Foods.skin(Color.WHITE, 1.0); v.mash = put("f_" + str(a.what), Foods.form.bind("dough" if a.what == "dough" else "crumbs"), v.mash_mat); v.mash.set_meta("f", a.what); if a.what == "dough" and "rye" in j.food: v.mash_mat.set_shader_parameter("raw", Color(0.88, 0.76, 0.62)); v.mash_mat.set_shader_parameter("done", 0.0)
@@ -714,7 +715,7 @@ func _wait_place(j: Job, a: Act) -> String: return _place(j, a)
 func _wait_at(j: Job, a: Act, i: int, n: int) -> Transform3D:
 	var p := _wait_place(j, a); var F := frame(j, p, 0)
 	match p:
-		"oven": return F * Transform3D(Basis().scaled(Vector3(1.0, 1.0, 0.16)), Vector3((i - (n - 1) * 0.5) * 0.12, 0.045, 0.000))
+		"oven": return F * Transform3D(Basis().scaled(Vector3(1.0, 1.0, 0.14)) * Basis(Vector3.RIGHT, 0.95), Vector3((i - (n - 1) * 0.5) * 0.12, 0.10, 0.004))
 		"ash": return F * Transform3D(Basis(Vector3.UP, 0.2 - 0.4 * (i % 2)), Vector3((i - (n - 1) * 0.5) * 0.15, 0.0, 0.05 * (i % 2)))
 		"plank": return F * Transform3D(Basis(Vector3.RIGHT, -0.62), Vector3(0, 0.10, 0.02)) * Transform3D(Basis(Vector3.UP, PI / 2), Vector3((i - (n - 1) * 0.5) * 0.11, 0.014, 0))
 	return F * Transform3D(Basis(Vector3.UP, 0.25), Vector3((i - (n - 1) * 0.5) * 0.12, 0.60, 0))
@@ -747,6 +748,7 @@ func _hold_goods(j: Job, a: Act, l: Array, xf: Transform3D) -> void:
 	for i in l.size(): if not flying(l[i]): (l[i] as Node3D).global_transform = xf * Transform3D(Basis(), Vector3((i - (l.size() - 1) * 0.5) * 0.12, 0, 0))
 	if a.what == "dish": j.vs.dish.node.scale = Vector3.ONE
 func _wait_in(j: Job, a: Act) -> void:
+	if _place(j, a) == "oven" and not a.st.has("door"): a.st.door = ware("ovenfront"); (a.st.door as Node3D).global_transform = frame(j, "oven", 0); _prop(j, a.st.door)
 	a.st["in"] = true; var l := _goods(j, a); hear("oven" if _place(j, a) == "oven" else "iron", frame(j, _place(j, a), 0).origin); var cm: float = {"parcel": 3.3, "loaf": 4.0, "potato": 4.2, "dish": 3.2, "fish": 2.2}.get(a.what, 3.0); a.st.bit = Heat.Bit.new(cm, 10.0)
 	for i in l.size(): send(l[i], _wait_at(j, a, i, l.size()), 0.35)
 	if a.verb == "plank" and not a.st.has("wood"): var w := ware("plank"); a.st.wood = w; w.global_transform = frame(j, "plank", 0) * Transform3D(Basis(Vector3.RIGHT, -0.62), Vector3(0, 0.10, 0.02)) * Transform3D(Basis(Vector3.RIGHT, -PI / 2), Vector3(0, 0, 0.25)); _prop(j, w)
@@ -830,7 +832,10 @@ func _finish(j: Job, a: Act) -> void:
 			if fast: it.bit.most = 80.0; it.bit.brown = [0.55, 0.55]; it.look()
 			j.how.brown = maxf(float(j.how.get("brown", 0.0)), maxf(it.bit.brown[0], it.bit.brown[1])); it.at = "board"
 			for q: Dictionary in a.st.get("mine", {}).values(): if q.n and not q.n in it.parts: (q.n as Node).queue_free()
-			lay_out(j, it, B, 0.5) if a.verb != "toast" else _rest_sticks(it, B)
+			if it.form == "pancake":
+				it.at = "pan"; for i in it.parts.size(): send(it.parts[i], _flipped(_pan_spot(j, a, it, i), it, 0), 0.25)
+			elif a.verb == "toast": _rest_sticks(it, B)
+			else: lay_out(j, it, B, 0.5)
 			if a.verb == "fry" and j.vs.has("pan"): (j.vs.pan as Vessel).lit = false
 		"simmer":
 			var v := _v(j, a.at); j.how.caught = v.broth.caught; if fast: v.broth.t = 92.0; v.broth.soft = 1.0
@@ -838,6 +843,7 @@ func _finish(j: Job, a: Act) -> void:
 		"roast", "bake", "plank", "smoke":
 			var l := _goods(j, a); if a.st.has("bit"): j.how.brown = maxf(float(j.how.get("brown", 0.0)), a.st.bit.brown[1] * float(a.st.get("tone", 0.8)))
 			if a.st.has("wood"): (a.st.wood as Node3D).visible = false
+			if a.st.has("door"): (a.st.door as Node3D).visible = false
 			if a.what == "dish":
 				send(l[0], frame(j, "dish", 0), 0.4, 0.05); _v(j, "dish").node.scale = Vector3.ONE; if fast: for n in _v(j, "dish").more: ((n as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter("done", 1.0); ((n as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter("brown", Vector2(0.5, 0))
 			else:
@@ -892,6 +898,7 @@ func _rig(dt: float) -> void:
 	(rig.stones as Node3D).global_position = flat - Vector3.UP * 0.30 * (1.0 - u); (rig.crane as Node3D).global_transform = Transform3D(Basis(Vector3.UP, PI / 12).scaled(Vector3(1, u, 1)), flat); (rig.ring as Node3D).global_position = flat - Vector3.UP * 0.3 * (1.0 - u); (rig.embers as Node3D).global_transform = Transform3D(Basis().scaled(Vector3(1.0, maxf(0.05, _low) * (1.0 + 0.03 * sin(_t * 7.0)), 1.0)), flat)
 	var l: Dictionary = G.world.lamps[0]; if l.has("fire"): l.p.y = y + lerpf(0.95, 0.46, _low); l.e = lerpf(2.7, 2.0, _low); var tb: float = G.feast.light(); l.p = Vector3(0, l.p.y, 0).lerp(Vector3(Feast.WEST.x, y + 1.95, Feast.WEST.z + 0.5), tb * 0.92); l.e = lerpf(l.e, 1.7, tb)      # the light comes from the embers now
 	var g := flat + Vector3.UP * (high * u); var sway := Basis(Vector3.UP, 0.02 * sin(_t * 0.7)); for k: String in ["grate", "hangers"]: (rig[k] as Node3D).global_transform = Transform3D(sway, g)
+	var need: bool = j == null or j.steps.any(func(s: Array) -> bool: return s.size() > 2 and s[2] is String and s[2] in ["pan", "pot", "grate"]); for k: String in ["crane", "chain", "grate", "hangers"]: (rig[k] as Node3D).visible = need      # bread on a stick needs no iron
 	var top := y + 2.12 * u; var c0 := g.y + 0.80; (rig.chain as Node3D).global_transform = Transform3D(Basis().scaled(Vector3(1, maxf(0.05, (top - c0) / 0.83), 1)), Vector3(0, c0, 0)); (rig.bench as Node3D).global_transform = Transform3D(Basis().scaled(Vector3(1, u, 1)), Vector3(BENCH.x, y, 0)); (rig.lantern as Node3D).global_transform = Transform3D(Basis().scaled(Vector3.ONE * u), Vector3(BENCH.x + 0.90, y + 0.55 * u, 0))
 	if randf() < dt * 5.0 * _low: G.fx.emit(Fx.SPARK, Vector3(randf_range(-0.4, 0.4), y + 0.35, randf_range(-0.4, 0.4)), Vector3(randf_range(-0.1, 0.1), randf_range(0.5, 1.2), randf_range(-0.1, 0.1)), 1.2, 0.035, -0.05, 0.4, 0.0, Color("ffb35c"))
 
@@ -918,7 +925,7 @@ func _says(h: Hand) -> String:
 	return PROMPT.get(a.verb, "Go on")
 
 # ---------------------------------------------------------------- the view, and the arms
-const EYES := {"": [Vector3(0.92, 0.74, -0.16), Vector3(0.02, 0.05, 0.12)], "pan@fire": [Vector3(0.36, 0.74, -0.82), Vector3(0, 0.10, 0.20)], "oven": [Vector3(1.0, 0.62, 1.05), Vector3(0, 0.14, 0.12)], "stick": [Vector3(0.42, 0.95, -1.05), Vector3(0, 0.12, 0.25)], "smoke": [Vector3(1.25, 1.22, 0.85), Vector3(0, 0.58, 0.05)], "table": [Vector3(0.75, 1.05, 1.15), Vector3(-0.05, 0.0, -0.15)], "pot": [Vector3(0.90, 0.88, -0.14), Vector3(0, 0.13, 0.10)], "pot@fire": [Vector3(0.45, 1.02, -0.90), Vector3(0, 0.27, 0.24)], "board@fire": [Vector3(1.0, 0.70, -0.05), Vector3(0, 0.05, 0.10)], "ash": [Vector3(1.0, 0.80, 0.40), Vector3(0, 0.08, 0.0)], "plank": [Vector3(0.95, 0.72, -0.10), Vector3(0, 0.14, 0.0)], "grate": [Vector3(0.36, 0.72, -0.88), Vector3(0, 0.10, 0.20)]}
+const EYES := {"": [Vector3(0.92, 0.74, -0.16), Vector3(0.02, 0.05, 0.12)], "pan@fire": [Vector3(0.36, 0.74, -0.82), Vector3(0, 0.10, 0.20)], "oven": [Vector3(1.0, 0.62, 1.05), Vector3(0, 0.14, 0.12)], "stick": [Vector3(0.40, 0.78, -0.95), Vector3(0, 0.08, 0.20)], "smoke": [Vector3(1.25, 1.22, 0.85), Vector3(0, 0.58, 0.05)], "table": [Vector3(0.70, 0.95, -0.95), Vector3(0, 0.06, 0.30)], "table@fire": [Vector3(0.80, 0.80, -0.55), Vector3(0, 0.05, 0.16)], "pot": [Vector3(0.90, 0.88, -0.14), Vector3(0, 0.13, 0.10)], "pot@fire": [Vector3(0.45, 1.02, -0.90), Vector3(0, 0.27, 0.24)], "board@fire": [Vector3(1.0, 0.70, -0.05), Vector3(0, 0.05, 0.10)], "ash": [Vector3(1.0, 0.80, 0.40), Vector3(0, 0.08, 0.0)], "plank": [Vector3(0.95, 0.72, -0.10), Vector3(0, 0.14, 0.0)], "grate": [Vector3(0.36, 0.72, -0.88), Vector3(0, 0.10, 0.20)]}
 func look(p: Player, dt: float) -> void:
 	var h: Hand = of.get(p); var k := 0.0; var eye := Vector3.ZERO; var mid := Vector3.ZERO
 	if h:

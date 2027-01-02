@@ -9,7 +9,7 @@ const FINE := {"chain": 0.008, "hangers": 0.007, "grate": 0.010, "crane": 0.020,
 static func put(what: String) -> MeshInstance3D: return Foods.put("w_" + what, make.bind(what), FINE.get(what, 0.0125))
 
 static func make(what: String) -> MK:
-	var m := MK.new()
+	var m := MK.new(); m.tight = true      # a pot has no holes
 	match what:
 		# in your hand, from the tip up
 		"spoon": m.of(MK.WOOD).ball(Vector3(0, 0.03, 0), Vector3(0.030, 0.040, 0.014), WOOD, 12).cyl(Vector3(0, 0.05, 0), Vector3(0, 0.34, 0), 0.0085, 0.011, WOOD.lightened(0.06), 7)
@@ -33,11 +33,11 @@ static func make(what: String) -> MK:
 		"pot": m.of(MK.GLAZE).lathe([Vector2(0.001, 0.0), Vector2(0.145, 0.0), Vector2(0.158, 0.02), Vector2(0.162, 0.170), Vector2(0.170, 0.176), Vector2(0.152, 0.176), Vector2(0.148, 0.022), Vector2(0.001, 0.016)], Transform3D(), RED, 26); for s: float in [-1.0, 1.0]: m.torus(Vector3(s * 0.175, 0.135, 0), 0.030, 0.008, RED.darkened(0.12), 12, 5); m.of(MK.BRASS).torus(Vector3(0, 0.174, 0), 0.163, 0.006, BRASS, 26, 5)
 		"lid": m.of(MK.GLAZE).lathe([Vector2(0.168, 0.0), Vector2(0.160, 0.014), Vector2(0.060, 0.040), Vector2(0.001, 0.044)], Transform3D(), RED, 26).of(MK.BRASS).ball(Vector3(0, 0.056, 0), Vector3(0.018, 0.014, 0.018), BRASS, 9)
 		"cauldron": m.of(MK.IRON).lathe([Vector2(0.001, 0.0), Vector2(0.16, 0.012), Vector2(0.265, 0.095), Vector2(0.285, 0.190), Vector2(0.262, 0.262), Vector2(0.290, 0.285), Vector2(0.268, 0.285), Vector2(0.240, 0.255), Vector2(0.262, 0.180), Vector2(0.240, 0.10), Vector2(0.001, 0.03)], Transform3D(), IRON, 28); for k in 3: var a := k * TAU / 3; m.cyl(Vector3(cos(a) * 0.17, 0.02, sin(a) * 0.17), Vector3(cos(a) * 0.20, -0.055, sin(a) * 0.20), 0.020, 0.014, IRON, 7)
-		"bowl": m.of(MK.GLAZE).lathe([Vector2(0.001, 0.0), Vector2(0.062, 0.0), Vector2(0.070, 0.012), Vector2(0.138, 0.082), Vector2(0.148, 0.100), Vector2(0.136, 0.100), Vector2(0.060, 0.018), Vector2(0.001, 0.014)], Transform3D(), CREAM, 24).torus(Vector3(0, 0.070, 0), 0.128, 0.006, BLUE, 24, 5)
+		"bowl": m.of(MK.GLAZE).lathe([Vector2(0.001, 0.0), Vector2(0.062, 0.0), Vector2(0.070, 0.012), Vector2(0.138, 0.082), Vector2(0.148, 0.100), Vector2(0.136, 0.100), Vector2(0.060, 0.018), Vector2(0.001, 0.014)], Transform3D(), BLUE, 24).torus(Vector3(0, 0.098, 0), 0.142, 0.007, CREAM, 24, 5)
 		"plate": m.of(MK.GLAZE).lathe([Vector2(0.001, 0.0), Vector2(0.065, 0.0), Vector2(0.122, 0.014), Vector2(0.120, 0.020), Vector2(0.064, 0.008), Vector2(0.001, 0.007)], Transform3D(), CREAM, 24).torus(Vector3(0, 0.0165, 0), 0.112, 0.004, BLUE, 24, 4)
 		"small": _b(m.of(MK.WOOD), -0.15, 0.15, 0.0, 0.020, -0.095, 0.095, PALE)
 		"deep": m.of(MK.GLAZE).lathe([Vector2(0.001, 0.0), Vector2(0.046, 0.0), Vector2(0.086, 0.038), Vector2(0.092, 0.052), Vector2(0.084, 0.052), Vector2(0.046, 0.012), Vector2(0.001, 0.010)], Transform3D(), CREAM, 20).torus(Vector3(0, 0.044, 0), 0.0885, 0.004, RED, 20, 4)
-		"dish": m.of(MK.GLAZE); _b(m, -0.17, 0.17, 0.0, 0.014, -0.115, 0.115, CREAM); for s: float in [-1.0, 1.0]: _b(m, s * 0.17 - 0.008, s * 0.17 + 0.008, 0.0, 0.066, -0.12, 0.12, CREAM); _b(m, -0.175, 0.175, 0.0, 0.066, s * 0.115 - 0.008, s * 0.115 + 0.008, CREAM); _b(m, s * 0.20 - 0.022, s * 0.20 + 0.022, 0.040, 0.054, -0.05, 0.05, BLUE)
+		"dish": m.of(MK.GLAZE); _b(m, -0.17, 0.17, 0.0, 0.028, -0.115, 0.115, CREAM); for s: float in [-1.0, 1.0]: _b(m, s * 0.17 - 0.008, s * 0.17 + 0.008, 0.0, 0.066, -0.12, 0.12, CREAM); _b(m, -0.175, 0.175, 0.0, 0.066, s * 0.115 - 0.008, s * 0.115 + 0.008, CREAM); _b(m, s * 0.20 - 0.022, s * 0.20 + 0.022, 0.040, 0.054, -0.05, 0.05, BLUE)
 		"tray": m.of(MK.IRON); _b(m, -0.18, 0.18, 0.0, 0.010, -0.13, 0.13, IRON.lightened(0.06)); for s: float in [-1.0, 1.0]: _b(m, s * 0.18 - 0.006, s * 0.18 + 0.006, 0.0, 0.022, -0.13, 0.13, IRON.lightened(0.06)); _b(m, -0.18, 0.18, 0.0, 0.022, s * 0.13 - 0.006, s * 0.13 + 0.006, IRON.lightened(0.06))
 		"jug": m.of(MK.GLAZE).lathe([Vector2(0.001, 0.0), Vector2(0.042, 0.0), Vector2(0.056, 0.03), Vector2(0.050, 0.085), Vector2(0.040, 0.105), Vector2(0.046, 0.125), Vector2(0.038, 0.125), Vector2(0.001, 0.06)], Transform3D(), BLUE, 16).torus(Vector3(0.0, 0.07, 0.058), 0.030, 0.009, BLUE.darkened(0.1), 12, 5, 0, 0, Vector3(0, 0, PI / 2)).ball(Vector3(-0.046, 0.122, 0), Vector3(0.016, 0.008, 0.014), BLUE, 7)
 		"scrap": m.of(MK.GLAZE).lathe([Vector2(0.001, 0.0), Vector2(0.050, 0.0), Vector2(0.095, 0.036), Vector2(0.090, 0.042), Vector2(0.048, 0.012), Vector2(0.001, 0.010)], Transform3D(), BLUE.lightened(0.25), 18)
@@ -67,6 +67,6 @@ static func make(what: String) -> MK:
 			m.torus(Vector3(0, 0.17, 0), 0.175, 0.012, Color("936340"), 20, 5)
 		"ovenfront": # the door with its window. What bakes is seen in there
 			m.of(MK.IRON); for s: float in [-1.0, 1.0]: _b(m, s * 0.235 - 0.045, s * 0.235 + 0.045, -0.06, 0.34, -0.03, 0.05, IRON.lightened(0.04), 0.012); _b(m, -0.28, 0.28, 0.14 + s * 0.17 - 0.035, 0.14 + s * 0.17 + 0.035, -0.03, 0.05, IRON.lightened(0.04), 0.012)
-			m.of(MK.GLASS).box(Transform3D(Basis(), Vector3(0, 0.14, -0.025)), Vector3(0.20, 0.14, 0.006), 0.002, Color("ff8a3a"), 1.1); m.of(MK.BRASS).cyl(Vector3(-0.22, 0.385, 0.075), Vector3(0.22, 0.385, 0.075), 0.012, 0.012, BRASS, 7); for s: float in [-1.0, 1.0]: m.cyl(Vector3(s * 0.18, 0.37, 0.03), Vector3(s * 0.18, 0.385, 0.075), 0.008, 0.008, BRASS, 5)
+			m.of(MK.GLASS).box(Transform3D(Basis(), Vector3(0, 0.14, -0.025)), Vector3(0.20, 0.14, 0.006), 0.002, Color("a8380e"), 0.30); m.of(MK.BRASS).cyl(Vector3(-0.22, 0.385, 0.075), Vector3(0.22, 0.385, 0.075), 0.012, 0.012, BRASS, 7); for s: float in [-1.0, 1.0]: m.cyl(Vector3(s * 0.18, 0.37, 0.03), Vector3(s * 0.18, 0.385, 0.075), 0.008, 0.008, BRASS, 5)
 		"plate_hot": for i in 4: m.of(MK.IRON).torus(Vector3.ZERO, 0.060 + i * 0.050, 0.010, Color("ff6a24"), 26, 5, 1.6 - 0.2 * i)
 	return m
