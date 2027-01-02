@@ -23,7 +23,6 @@ func t_season_cover() -> void:
 	for i in 110: for j in 110: var x := -55.0 + i; var y := -61.0 + j; if Vector2(x, y + 6.0).length() < 50.0 and not G.world.on_pond(x, y) and y > -14.0: all += 1; white += int(z.snow(x, y)); bare += int(z.matter(x, y) == "earth")
 	T.ok(white > all * 0.2 and white < all * 0.5, "first thaw: %d %% of the hollow is still white, %d %% is bare earth" % [white * 100 / all, bare * 100 / all])
 	var run := 0; for i in 38: if z.snow(4.0, -52.0 + i) and z.snow(2.6, -52.0 + i) and z.snow(5.4, -52.0 + i): run += 1
-	if run < 38: for i in 38: for e: float in [2.6, 4.0, 5.4]: if not z.snow(e, -52.0 + i): print("    bare at ", e, " ", -52.0 + i, " ", z.cover(e, -52.0 + i))
 	T.ok(run == 38, "but the sled run on Big Hill is white from top to bottom (%d of 38)" % run); T.ok(z.cover(Friends.SKY_SPOT.x, Friends.SKY_SPOT.y) >= 1.0, "there is snow where Otis lies down in it"); T.ok(z.matter(0, 3) != "snow" and z.cover(0.0, 0.0) <= 0.0, "and none round the fire"); var d := G.days.door(); T.ok(not z.snow(d.x, d.z), "or on your doorstep")
 	T.ok(z.matter(-36, 2) == "ice" and G.world.on_ice(-36, 2) and G.world.on_pond(-36, 2), "the ice stays for now")
 	z.restore("summer"); var left := 0; for i in 40: for j in 40: left += int(z.snow(-40.0 + i * 2, -30.0 + j * 2)); 
@@ -155,3 +154,12 @@ func s_turnseason() -> void:
 	for q: String in at:
 		while G.season.reach < float(q): await T.frames(1)
 		T._cap(false); await T.frames(2); await T.snap("turn_%s_%s" % [to, q]); T._cap(true)
+## Asks the graphics card itself: a small picture in which every dot is a spot of the hollow, drawn with season.gdshaderinc, laid beside what the script says.
+func s_fseasonsame() -> void:
+	G.season.restore("spring"); G.season.was = Season.WINTER; G.season.now = Season.SPRING; G.season.reach = 41.0; G.season._tell(); G.season.set_process(false)
+	var v := SubViewport.new(); v.size = Vector2i(200, 200); v.render_target_update_mode = SubViewport.UPDATE_ALWAYS; G.main.add_child(v); var q := ColorRect.new(); q.size = Vector2(200, 200); v.add_child(q)
+	var s := Shader.new(); s.code = "shader_type canvas_item;\n#include \"res://shaders/season.gdshaderinc\"\nvoid fragment() { vec2 p = vec2(-80.0, -150.0) + floor(UV * 200.0) * vec2(0.8, 1.2) + 0.17; vec4 at = season_place(p); float k = season_new(p); float c = season_cover(p, at, k); COLOR = vec4(clamp(c, 0.0, 1.0), k, c >= 1.0 || season_patch(p) < c ? 1.0 : 0.0, 1.0); }"
+	var m := ShaderMaterial.new(); m.shader = s; q.material = m; await T.frames(6); await RenderingServer.frame_post_draw; var im := v.get_texture().get_image(); var off := [0.0, 0.0]; var other := 0
+	for j in 200: for i in 200:
+		var x := -80.0 + i * 0.8 + 0.17; var z := -150.0 + j * 1.2 + 0.17; var c := im.get_pixel(i, j); off[0] = maxf(off[0], absf(c.r - clampf(G.season.cover(x, z), 0.0, 1.0))); off[1] = maxf(off[1], absf(c.g - G.season.come(x, z))); other += int((c.b > 0.5) != G.season.snow(x, z))
+	print("    shot same: 40000 spots, cover at most %.4f off, the front %.4f, another answer to 'is there snow' at %d" % [off[0], off[1], other])

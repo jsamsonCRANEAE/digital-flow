@@ -42,7 +42,9 @@ func cover(x: float, z: float) -> float:
 	if idle(): return 1.0
 	var up := hill(x, z); var stays := _here(x, z, 1); return lerpf(white(was, stays, up), white(now, stays, up), come(x, z))
 ## Is there snow right here, under somebody's boots?
-func snow(x: float, z: float) -> bool: return idle() or smoothstep(0.2, 0.8, _grain(x, z, PATCH, 0)) < cover(x, z)
+func snow(x: float, z: float) -> bool:
+	if idle(): return true
+	var c := cover(x, z); return c >= 1.0 or smoothstep(0.2, 0.8, _grain(x, z, PATCH, 0)) < c
 ## What somebody stands on: "snow", "ice", "grass" or "earth".
 func matter(x: float, z: float) -> String:
 	if G.world.on_ice(x, z): return "ice"
