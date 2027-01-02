@@ -8,7 +8,7 @@ const DROP := Color("d5ecf6")
 ## The things of one of you.
 class Kit:
 	var root: Node3D; var rod: Node3D; var joints: Array[Node3D] = []; var reel: Node3D; var bob: Node3D; var bait: Node3D; var spring: Node3D; var line: MultiMeshInstance3D; var ring: MeshInstance3D; var hint: MultiMeshInstance3D; var shade: Node3D; var fish: FishBuild.Body
-	var auger: Node3D; var ladle: Node3D; var box: Node3D; var lid: Node3D; var parcel: Node3D; var card: Control; var gauge: Control; var aim := Vector2(0.0, 0.45); var bend := Vector2.ZERO; var cam := 0.0; var face := 0.0; var side := 1.0; var turn := Vector2(NAN, 0.0); var droop := 0.0; var droop_v := 0.0; var tug_ := 0.0
+	var auger: Node3D; var ladle: Node3D; var box: Node3D; var lid: Node3D; var parcel: Node3D; var card: Control; var gauge: Control; var aim := Vector2(0.0, 0.45); var bend := Vector2.ZERO; var cam := 0.0; var face := 0.0; var side := 1.0; var turn := Vector2(NAN, 0.0); var droop := 0.0; var droop_v := 0.0; var tug_ := 0.0; var off := 0.0
 var kits := {}; var place: Node3D; var idle: Array[Node3D] = []; var _open: Array[Node3D] = []; var _rings: MultiMeshInstance3D; var _rip: Array = []; var _t := 0.0; var _pass: Node3D; var _pass_t := -1.0; var _pass_way := [Vector3.ZERO, Vector3.ZERO]; var _pack: Node3D; var _bearer: Player
 
 func _ready() -> void:
@@ -49,13 +49,17 @@ static func _rod(c: Color, k: float) -> Array:
 # ---------------------------------------------------------------- one of you sits down
 func kit(a: Angler) -> Kit: return kits.get(a)
 func build(a: Angler) -> void:
-	var k := Kit.new(); kits[a] = k; k.root = Node3D.new(); add_child(k.root); var c: Color = a.p.paint(); var r := _rod(c, 0.78 if a.spot.down else float(a.spot.rod)); k.rod = r[0]; k.joints.assign(r[1]); k.reel = r[2]; k.root.add_child(k.rod); k.bob = Node3D.new(); k.root.add_child(k.bob); k.bob.add_child(FishGear.piece("bob")); k.bob.add_child(FishGear.piece("bobcap", FishGear.dyed(c)))
+	var k := Kit.new(); kits[a] = k; k.root = Node3D.new(); add_child(k.root); var c: Color = a.p.paint(); var r := _rod(c, 0.78 if a.spot.down else (_far(a) if a.real else float(a.spot.rod))); k.rod = r[0]; k.joints.assign(r[1]); k.reel = r[2]; k.root.add_child(k.rod); k.bob = Node3D.new(); k.root.add_child(k.bob); k.bob.add_child(FishGear.piece("bob")); k.bob.add_child(FishGear.piece("bobcap", FishGear.dyed(c)))
 	k.bait = FishGear.piece("jig"); k.root.add_child(k.bait); k.spring = Node3D.new(); k.joints[3].add_child(k.spring); k.spring.add_child(FishGear.piece("spring")); k.line = FishGear.beads(10, Color(0.93, 0.91, 0.85)); k.root.add_child(k.line); k.ring = FishGear.piece("ring", FishGear.plain(FishGear.GOLD), false); k.ring.visible = false; k.root.add_child(k.ring)
 	k.hint = FishGear.beads(5, FishGear.GOLD); k.hint.visible = false; k.root.add_child(k.hint); k.shade = FishGear.shade(); k.shade.visible = false; k.root.add_child(k.shade)
-	if a.spot.down: # a box for whoever comes home, and what you make a hole with
-		k.auger = FishGear.piece("auger"); k.ladle = FishGear.piece("ladle"); k.root.add_child(k.auger); k.root.add_child(k.ladle); k.box = _box(); k.root.add_child(k.box); k.lid = k.box.get_node("lid"); k.parcel = FishGear.piece("parcel"); k.parcel.visible = false; k.root.add_child(k.parcel)
-		k.box.position = Fishing.seat(a.spot, a.i) + a.fwd() * 0.30 + a.right() * 0.66; k.box.rotation.y = a.p.yaw - 0.15; if a.i < idle.size(): idle[a.i].visible = false
+	if a.spot.down: k.auger = FishGear.piece("auger"); k.ladle = FishGear.piece("ladle"); k.root.add_child(k.auger); k.root.add_child(k.ladle); if a.i < idle.size(): idle[a.i].visible = false
+	k.box = _box(); k.root.add_child(k.box); k.lid = k.box.get_node("lid"); k.parcel = FishGear.piece("parcel"); k.parcel.visible = false; k.root.add_child(k.parcel)      # a box for whoever comes home
+	k.box.position = Fishing.seat(a.spot, a.i) + a.fwd() * (0.30 if a.spot.down else -0.30) + a.right() * 0.66; k.box.rotation.y = a.p.yaw - 0.15
 	a.f = tip(a) + Vector3.DOWN * 0.3; k.aim = Vector2(0, 0.42)
+## The long rod for open water, as long as the table says: the parts are as long as in _point.
+static func _far(a: Angler) -> float: return (float(a.s.rod.long) + 0.15 - 0.16) / 0.64
+## How high the water stands just there: the sea goes up and down.
+static func _top(a: Angler, q: Vector3) -> float: return Sea.at(q) if Sea.me and "sea" in a.spot.live else a.water().y
 static func _box() -> Node3D:
 	var n := Node3D.new(); n.add_child(FishGear.piece("box")); n.add_child(FishGear.piece("iced")); var l := Node3D.new(); l.name = "lid"; l.position = Vector3(0, 0.235, -0.135); l.add_child(FishGear.piece("lid")); n.add_child(l); return n
 func drop(a: Angler) -> void:
@@ -80,7 +84,7 @@ func _process(dt: float) -> void:
 	_ripples(dt); _gliding(dt); _carry()
 func _draw(a: Angler, k: Kit, dt: float) -> void:
 	var p := a.p; if not k.rod.is_inside_tree(): return
-	var done := a.act in ["up", "hold", "water", "free", "pack"]; var work := a.act in ["drill", "skim"]; var deep := a.act in ["down", "fight"]
+	var done := a.act in ["up", "hold", "water", "free", "pack"]; var work := a.act in ["drill", "skim"]; var deep := a.act in ["down", "fight", "swing"]
 	_arms(a, k, done, work, deep); _point(a, k, dt, done, work, deep); _float(a, k, dt, deep); _ring(a, k); _shade(a, k, dt, deep); _fish(a, k, dt); _tools(a, k); _string(a, k, done, work, deep)
 	if k.parcel: _packing(a, k)
 	if a.act == "hold":
@@ -97,7 +101,7 @@ func _arms(a: Angler, k: Kit, done: bool, work: bool, deep: bool) -> void:
 	elif a.act == "water" or a.act == "free" and a.spot.down: p.lens_arms = [0.78 + 0.03 * sin(a.t * 6.0), 0.36, 0.0]; p.lens_up = a.act == "water" or a.t < 1.1
 	elif a.act == "pack": var u := a.t; p.lens_arms = [0.95 + 0.14 * sin(u * 9.0) * float(u > 0.6 and u < 2.4), 0.05, 0.0, 0.95 + 0.14 * cos(u * 9.0) * float(u > 0.6 and u < 2.4), -0.62, 0.0]
 	elif done: var wide := lerpf(0.34, -0.30, smoothstep(0.25, 1.0, Fish.metres(a.cm))); p.lens_arms = [1.62 + 0.05 * sin(a.t * 5.0), wide, 0.0]; p.lens_up = a.act != "free" or a.t < 0.5
-	elif deep: var up := clampf(a.pitch, -1.1, 1.2); p.lens_arms = [1.02 + 0.30 * up + 0.15 * go, 0.55 + 0.12 * go2, 0.0, 1.02 + 0.48 * up, -0.12 + a.yaw * 0.5, 0.0]
+	elif deep: var up := clampf(a.pitch, -1.1, 1.2 if a.act != "swing" else 2.3); p.lens_arms = [1.02 + 0.30 * up + 0.15 * go, 0.55 + 0.12 * go2, 0.0, 1.02 + 0.48 * up, -0.12 + a.yaw * 0.5, 0.0]
 	else: var up := k.aim.y; p.lens_arms = [1.10 + 0.16 * go + up * 0.35, 0.55 + 0.12 * go2, 0.0, 0.92 + up * 0.55, -0.10, 0.0]
 	if G.fish.posing(p) and CamBuild._held.has(p): CamBuild.hold(p, "", false); p.lens_up = true
 ## Where the rod points, and how it bends. In Real both come out of the sums.
@@ -107,8 +111,8 @@ func _point(a: Angler, k: Kit, dt: float, done: bool, work: bool, deep: bool) ->
 		b = Basis(Vector3.UP, p.yaw + 0.35); var down := Fishing.seat(a.spot, a.i) + Basis(Vector3.UP, p.yaw) * Vector3(-0.44, 0.03, -0.05); at_ = down if a.act != "up" else grip.lerp(down, smoothstep(0.0, 0.5, a.t))
 		if a.act == "tie": at_ = grip; b = Basis(Vector3.UP, p.yaw + 0.5) * Basis(Vector3.RIGHT, 0.5)
 	elif deep or a.real:
-		var to := a.w(a.s.tip) - grip; b = Basis.looking_at(to.normalized(), Vector3.UP if absf(to.normalized().y) < 0.97 else G.fwd(p.yaw)); k.rod.scale = Vector3.ONE; var long := 0.16 + 0.64 * 0.78; k.rod.scale.z = clampf(to.length() / long, 0.8, 1.5); bow = a.s.rod.bow
-		var x := a.s.bend / float(a.s.rod.long) + (0.0 if a.s.who and a.act == "fight" else 0.02); var dir := b.inverse() * (a.water() + Vector3.DOWN * 0.2 - a.w(a.s.tip)).normalized() if a.s.tip.y > -0.1 else b.inverse() * (a.w(a.s.at) - a.w(a.s.tip)).normalized(); load_ = x * 1.9 * maxf(0.0, -dir.y); aside = x * 1.9 * -dir.x
+		var to := a.w(a.s.tip) - grip; b = Basis.looking_at(to.normalized(), Vector3.UP if absf(to.normalized().y) < 0.97 else G.fwd(p.yaw)); k.rod.scale = Vector3.ONE; var long := 0.16 + 0.64 * (0.78 if a.spot.down else _far(a)); k.rod.scale.z = clampf(to.length() / long, 0.8, 1.5); bow = a.s.rod.bow
+		var x := a.s.bend / float(a.s.rod.long) + (0.0 if a.s.who and a.act == "fight" else 0.02); var dir := b.inverse() * (a.water() + Vector3.DOWN * 0.2 - a.w(a.s.tip)).normalized() if a.s.tip.y > -0.1 and a.spot.down else b.inverse() * (a.w(a.s.at) - a.w(a.s.tip)).normalized(); load_ = x * 1.9 * maxf(0.0, -dir.y); aside = x * 1.9 * -dir.x
 	else:
 		var flat := G.flat((a.to if a.act == "wait" else a.f if not a.act in ["ready", "aim"] else a.water()) - grip); var yaw := G.yaw_of(flat) if flat.length() > 0.15 else p.yaw; var pitch := 0.42
 		match a.act:
@@ -134,10 +138,14 @@ func _point(a: Angler, k: Kit, dt: float, done: bool, work: bool, deep: bool) ->
 	k.droop_v += ((heavy * 1.25 - k.droop) * 260.0 - k.droop_v * 11.0) * minf(dt, 0.03); k.droop = clampf(k.droop + k.droop_v * minf(dt, 0.03), -0.25, 1.4); k.spring.rotation = Vector3(-k.droop, 0, 0); k.spring.visible = a.real
 func end_of(a: Angler, k: Kit) -> Vector3: return k.spring.global_transform * Vector3(0, 0, -0.13) if a.real else tip(a)
 func _float(a: Angler, k: Kit, dt: float, deep: bool) -> void:
-	var wa := a.water(); var t := end_of(a, k); k.bob.visible = not a.real and a.act in ["ready", "aim", "fly", "wait", "bite"]; k.bait.visible = a.real and (a.act == "ready" or deep and a.s.who == null and a.s.at.y > -0.06) and not a.bare
+	var wa := a.water(); var t := end_of(a, k); var bobs: bool = a.real and a.s.bait.get("rig", "") == "float"; k.bob.visible = not a.real and a.act in ["ready", "aim", "fly", "wait", "bite"] or bobs and (a.act in ["ready", "swing"] or a.act == "down" and a.look.get("phase", "") != "take"); k.bait.visible = a.real and (a.act == "ready" or deep and a.s.who == null and a.s.at.y > -0.06) and not a.bare and not bobs
 	if a.real:
-		if a.act == "ready": a.f = a.f.lerp(t + Vector3(sin(_t * 2.1) * 0.02, -0.20, cos(_t * 1.7) * 0.02), 1.0 - exp(-10.0 * dt))
-		elif deep: a.f = a.w(a.s.at)
+		if a.act in ["ready", "swing"]: a.f = a.f.lerp(t + Vector3(sin(_t * 2.1) * 0.02, -0.20, cos(_t * 1.7) * 0.02), 1.0 - exp(-10.0 * dt))
+		elif deep and bobs and a.s.who == null and not a.s.flying: # a nod for every tap, and under it goes when somebody means it
+			a.f = a.w(a.s.flt); var dip := 0.0; if a.look.get("phase", "") == "nibble": dip = 0.10 * clampf(float(a.look.tap) / 0.09, 0.0, 1.0)
+			a.f.y = maxf(a.f.y, _top(a, a.f)) - dip; k.bob.rotation = Vector3(sin(_t * 1.9) * 0.12, 0, cos(_t * 1.5) * 0.12)
+		elif deep: a.f = a.w(a.s.at); if a.s.flying: k.bob.rotation.x += dt * 9.0
+		if bobs: k.bob.global_position = a.f; k.bob.scale = Vector3.ONE * clampf(a.f.distance_to(t) / 7.0, 1.0, 3.2)      # far out it is a little larger, or nobody could see it
 		k.bait.global_position = a.f; return
 	match a.act:
 		"ready", "aim": a.f = a.f.lerp(t + Vector3(sin(_t * 2.1) * 0.02, -0.30, cos(_t * 1.7) * 0.02), 1.0 - exp(-10.0 * dt)); k.bob.rotation = Vector3.ZERO
@@ -158,6 +166,9 @@ func _string(a: Angler, k: Kit, done: bool, work: bool, deep: bool) -> void:
 			if k.fish: end = k.fish.global_position + k.fish.global_basis.z * -0.38 * k.fish.long
 			elif a.spot.down: end = wa + Vector3.DOWN * 0.07
 			sag = 0.10 if a.slack else 0.02
+	if deep and not a.spot.down and a.act != "swing": # down to where it goes into the water. In the air it trails behind, and when it is loose it hangs in a bow
+		end = a.w(a.s.at) if not k.bob.visible else a.f; var top := _top(a, end); if end.y < top: end = from.lerp(end, clampf((from.y - top) / maxf(from.y - end.y, 0.05), 0.0, 1.0))
+		sag = clampf(0.02 * from.distance_to(end), 0.0, 0.5) * (1.0 if a.s.pull < 0.3 else 0.25) * (-0.6 if a.s.flying else 1.0)
 	if deep and a.s.at.y < -0.05 and a.spot.down: # it disappears in the hole, where the ice turns it
 		var q := a.s.path(a.s.at); var dir: Vector3 = q[1]; var l := maxf(0.0, (a.s.tip.y + 0.07) / maxf(-dir.y, 0.05)); var e := a.s.tip + dir * l; var r := Vector2(e.x, e.z).limit_length(Fishing.HOLE_R * 0.9); end = a.w(Vector3(r.x, -0.07, r.y)); if a.s.tip.y < 0.0: k.line.visible = false
 		sag = clampf((a.s.out - float(q[0])) * 0.4, 0.0, 0.16)
@@ -186,7 +197,7 @@ func _shade(a: Angler, k: Kit, dt: float, deep: bool) -> void:
 			"bite": to = c + Vector3(sin(a.t * 3.0), 0, cos(a.t * 3.0)) * 0.10; ink = 0.35
 			"reel": to = (a.f if not a.spot.down else w + a.right() * a.pull * 1.6 * a.d + a.fwd() * a.d) + Vector3(sin(_t * 5.0), 0, cos(_t * 4.0)) * 0.05; ink = 0.55 * (1.0 - 0.6 * a.d)
 			"free": if a.t > 0.62: var u := (a.t - 0.62) / 1.38; to = a.to.lerp(Vector3(a.gone.x, a.to.y, a.gone.z), u * u); ink = 0.5 * (1.0 - u)
-	m.albedo_color.a = move_toward(m.albedo_color.a, ink, dt * 2.0); k.shade.visible = m.albedo_color.a > 0.01; to.y = w.y + 0.008; if not k.shade.visible: k.shade.position = to; return
+	m.albedo_color.a = move_toward(m.albedo_color.a, ink, dt * 2.0); k.shade.visible = m.albedo_color.a > 0.01; to.y = w.y + 0.008 if a.spot.down else _top(a, to) + 0.02; if not k.shade.visible: k.shade.position = to; return
 	var go := G.flat(to - was); k.shade.position = to; _swim(k.shade, go, a.cm, dt)
 func _swim(n: Node3D, go: Vector3, cm: float, dt: float) -> void: var size := Fish.metres(cm) * 1.4 + 0.1; n.scale = Vector3(size * 0.9, 1, size); (n.get_node("tail") as Node3D).rotation.y = sin(_t * 9.0) * 0.45; if go.length() > 0.0005: n.rotation.y = G.damp_ang(n.rotation.y, G.yaw_of(go), 9.0, dt)
 ## The one you see: leaping, swinging over, in your mittens, and home again.
@@ -203,6 +214,7 @@ func _fish(a: Angler, k: Kit, dt: float) -> void:
 			var u := smoothstep(0.0, 0.55, a.t); var wake := clampf((a.t - 0.5) / maxf(a.rest, 0.1), 0.0, 1.0); var to := Transform3D(Basis.looking_at((Vector3.DOWN + a.fwd() * 0.15).normalized(), a.fwd()), a.water() + Vector3.DOWN * (fish.long * 0.05 + 0.02 * sin(a.t * 3.0))); fish.global_transform = Transform3D(held.basis.orthonormalized().slerp(to.basis, u), held.origin.lerp(to.origin, u)); fish.wag(dt, 0.15 + 1.1 * wake * wake, 5.0 + 11.0 * wake)
 		"free":
 			if a.spot.down: return
+			if a.t < 0.05: a.to.y = _top(a, a.to)
 			if a.t > 0.62: if fish.visible: fish.visible = false; splash(a.to, 0.9); G.sfx.play("scoop", a.to, -3.0, 0.9); p.wave = 1.4; a.gone = a.to + r * (1.0 if randf() < 0.5 else -1.0) * 3.0 + a.fwd() * 2.4
 			var u := clampf(a.t / 0.62, 0.0, 1.0); var at_ := a.from.lerp(a.to + Vector3.DOWN * 0.1, u) + Vector3.UP * 1.3 * u * (1.0 - u); var v := (a.to - a.from) + Vector3.UP * 1.3 * (1.0 - 2.0 * u); fish.global_transform = Transform3D(Basis.looking_at(v.normalized(), Vector3.UP if absf(v.normalized().y) < 0.97 else r), at_); fish.wag(dt, 1.4, 20.0)
 		"pack": var u := smoothstep(0.0, 0.6, a.t); var in_ := k.box.global_position + Vector3.UP * lerpf(0.42, 0.10, smoothstep(0.45, 0.8, a.t)); fish.global_transform = Transform3D(held.basis, held.origin.lerp(in_, u)); fish.wag(dt, 0.1, 6.0); if a.t > 0.75: fish.visible = false
@@ -244,7 +256,9 @@ func splash(at_: Vector3, k: float) -> void:
 	for i in int(22 * k) + 2: var v := Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)) * 0.9 * k; v.y = randf_range(1.2, 2.9) * (0.45 + 0.55 * k); G.fx.emit(Fx.CLUMP, at_ + Fx.rnd(0.06), v, randf_range(0.4, 0.75), randf_range(0.022, 0.050), 8.5, 0.5, 0.0, DROP)
 	for i in int(5 * k): G.fx.emit(Fx.POWDER, at_ + Fx.rnd(0.1), Vector3(0, 0.7 * k, 0) + Fx.rnd(0.3), 0.6, 0.16 * k + 0.06, 0.8, 1.5, 0.25, Color(0.86, 0.95, 1.0, 0.5))
 	ripple(at_, 0.30 + 0.35 * k, 0.6 + 0.4 * k)
-func ripple(at_: Vector3, wide: float, k: float) -> void: _rip.append([at_, wide, k, 0.0]); if _rip.size() > 24: _rip.pop_front()
+func ripple(at_: Vector3, wide: float, k: float) -> void:
+	if Sea.me and G.flat(at_ - Sea.me.O).length() < 120.0: Sea.ring(at_, k * 0.5); return      # the sea makes its own rings
+	_rip.append([at_, wide, k, 0.0]); if _rip.size() > 24: _rip.pop_front()
 func _ripples(dt: float) -> void:
 	var n := 0; var mm := _rings.multimesh; for q: Array in _rip: q[3] += dt / 1.15
 	_rip = _rip.filter(func(q: Array) -> bool: return q[3] < 1.0); var low := 0.062 if G.fish.frozen else -0.006
@@ -271,7 +285,7 @@ func shoot(a: Angler, dt: float) -> void:
 	k.turn.x = NAN; var calm: bool = G.cfg.calm; var front := a.act in ["hold", "pack"] or a.act == "up" and a.t > 0.25; k.cam = 1.0 if calm else move_toward(k.cam, 1.0, dt / 0.9); k.face = move_toward(k.face, 1.0 if front else 0.0, dt * (99.0 if calm else 1.5)); var h := smoothstep(0.0, 1.0, a.hush)
 	var b := Basis(Vector3.UP, p.cam_yaw) * Basis(Vector3.RIGHT, p.cam_pitch); var foc := p.shown() + Vector3.UP * (1.06 if a.sitting() else 1.42) + b.x * 0.46; var far := 2.7 - 0.35 * h; if a.spot.down: foc = a.water().lerp(p.shown(), 0.22) + Vector3.UP * 0.36; far = 2.65 - 0.45 * h
 	var r := far; for n in range(1, 9): var q := foc + b.z * far * n / 8.0; if G.world.ground(q.x, q.z) + 0.2 > q.y or p._cam_hit(q): r = maxf(0.6, far * (n - 1) / 8.0); break
-	var t := Transform3D(b, foc + b.z * r); var fov := 54.0 - 6.0 * h; var e := smoothstep(0.0, 1.0, k.face); if e > 0.0: t = t.interpolate_with(_portrait(a, k.side, 1.0), e); fov = lerpf(fov, 42.0, e)
+	var t := Transform3D(b, foc + b.z * r); var fov := 54.0 - 6.0 * h; k.off = move_toward(k.off, smoothstep(5.0, 28.0, a.f.distance_to(p.position)) if a.act in ["down", "fight"] and not a.spot.down else 0.0, dt * (99.0 if calm else 0.6)); fov -= 17.0 * k.off; var e := smoothstep(0.0, 1.0, k.face); if e > 0.0: t = t.interpolate_with(_portrait(a, k.side, 1.0), e); fov = lerpf(fov, 42.0, e)
 	var c := smoothstep(0.0, 1.0, k.cam); p.cam.global_transform = p.cam.global_transform.interpolate_with(t, c); p.cam.fov = lerpf(p.cam.fov, fov, c)
 
 # ---------------------------------------------------------------- on the glass

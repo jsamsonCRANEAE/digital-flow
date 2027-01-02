@@ -28,9 +28,10 @@ static func tackle(back: Callable, at := "") -> void:
 	Edge.mark(h, 0 if real else 1)
 	text.call("Everything as it is: the drag, the strike, a line that can break, and a fish with its own ideas. Otis helps." if real else "One button and one stick. The game looks after drag, strike and depth, the line holds, and the fish always comes.", 16, UI.INK)
 	if real:
-		for id: String in Tackle.SETS:
-			var q: Dictionary = Tackle.SETS[id]; var ro: Dictionary = Tackle.RODS[q.rod]; var li: Dictionary = Tackle.LINES[q.line]; var mine: bool = f.sets.get(k, "all") == id; var b := ui.button(q.name, func() -> void: f.sets[k] = id; again.call(id), mine, 19); v.add_child(b); if at == id: first = b
-			text.call("%s %s, %s: it holds about %d kg at the knot. %s." % [Friends._cap(ro.name), "%d cm" % roundi(ro.long * 100.0), li.name, roundi(Tackle.holds(q.line) / 9.8), Friends._cap(Tackle.BAITS[q.bait].name)] + "  " + q.say)
+		var wet: bool = f.at(p) and not f.of[p].spot.down; var key := k + (" open" if wet else "")
+		for id: String in Tackle.SETS.keys().filter(func(x: String) -> bool: return Tackle.SETS[x].has("open") == wet):
+			var q: Dictionary = Tackle.SETS[id]; var ro: Dictionary = Tackle.RODS[q.rod]; var li: Dictionary = Tackle.LINES[q.line]; var mine: bool = Tackle.set_for(f.sets.get(key, ""), wet) == id; var b := ui.button(q.name, func() -> void: f.sets[key] = id; again.call(id), mine, 19); v.add_child(b); if at == id: first = b
+			text.call("%s, %s, %s: it holds about %d kg at the knot. %s." % [Friends._cap(ro.name), "%d cm" % roundi(ro.long * 100.0) if ro.long < 1.0 else "%.1f m" % ro.long, li.name, roundi(Tackle.holds(q.line) / 9.8), Friends._cap(Tackle.BAITS[q.bait].name)] + "  " + q.say)
 		var g := ui.button("The little gauge in the corner: %s" % ("on" if f.gauge.get(k, true) else "off"), func() -> void: f.gauge[k] = not f.gauge.get(k, true); G.main.save_game(); tackle(back, "gauge"), false, 17); v.add_child(g); if at == "gauge": first = g
 	var two := HBoxContainer.new(); two.add_theme_constant_override("separation", 8); v.add_child(two); var bk := ui.button("The fish book", open.bind(tackle.bind(back, "book")), false, 19); bk.size_flags_horizontal = Control.SIZE_EXPAND_FILL; two.add_child(bk); if at == "book": first = bk
 	var z := ui.button("Back to the water", back, true, 19); z.size_flags_horizontal = Control.SIZE_EXPAND_FILL; two.add_child(z); ui._back = back; ui._focus(first if first else z)

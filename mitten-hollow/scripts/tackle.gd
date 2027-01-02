@@ -24,7 +24,9 @@ const STICKY := 1.15             # O: how much more it takes to start a good dra
 const RODS := {
 	"ice_s": {"name": "short ice rod, light", "long": 0.61, "third": 2.0, "bow": [0.12, 0.30, 0.58], "winch": 6.5, "gain": 0.34, "turns": 3.0},      # S length, O the rest
 	"ice_m": {"name": "ice rod, medium", "long": 0.74, "third": 4.0, "bow": [0.16, 0.32, 0.52], "winch": 10.0, "gain": 0.38, "turns": 3.0},
-	"ice_h": {"name": "ice rod, strong", "long": 0.91, "third": 8.5, "bow": [0.20, 0.34, 0.46], "winch": 20.0, "gain": 0.44, "turns": 3.0}}
+	"ice_h": {"name": "ice rod, strong", "long": 0.91, "third": 8.5, "bow": [0.20, 0.34, 0.46], "winch": 20.0, "gain": 0.44, "turns": 3.0},
+	"spin_s": {"name": "light spinning rod", "long": 2.1, "third": 2.4, "bow": [0.14, 0.32, 0.54], "winch": 14.0, "gain": 0.65, "turns": 3.0, "throws": [4.0, 20.0]},      # S length (1.8 to 2.1) and what it throws, the rest O
+	"spin_m": {"name": "spinning rod, medium", "long": 2.1, "third": 4.8, "bow": [0.20, 0.34, 0.46], "winch": 26.0, "gain": 0.72, "turns": 3.0, "throws": [12.0, 45.0]}}
 
 ## g: what hangs on the line, hook and lead     food: what it is     hook: 1 is a small one     trace: a piece of wire that teeth cannot cut
 const BAITS := {
@@ -32,13 +34,24 @@ const BAITS := {
 	"worm": {"name": "a worm on a jig", "g": 4.0, "food": "worm", "hook": 1.0, "live": 0.4},
 	"bread": {"name": "a pinch of bread", "g": 1.5, "food": "bread", "hook": 0.8, "live": 0.0},
 	"spoon": {"name": "a little spoon that flutters", "g": 7.0, "food": "shiny", "hook": 1.2, "live": 0.0},
-	"minnow": {"name": "a minnow made of wood, on a wire", "g": 9.0, "food": "fish", "hook": 1.6, "live": 0.0, "trace": true}}
+	"minnow": {"name": "a minnow made of wood, on a wire", "g": 9.0, "food": "fish", "hook": 1.6, "live": 0.0, "trace": true},
+	# for open water. rig: a lure is wound in, a float drifts with the bait below it, a lead lies on the bottom
+	"spinner": {"name": "a spoon of 18 g", "g": 18.0, "food": "shiny", "hook": 1.2, "live": 0.0, "rig": "lure", "trace": true},
+	"crumb": {"name": "bread under a float", "g": 10.0, "food": "bread", "hook": 0.9, "live": 0.0, "rig": "float", "under": 0.5},
+	"strip": {"name": "a worm under a float", "g": 10.0, "food": "worm", "hook": 1.0, "live": 0.4, "rig": "float", "under": 1.3},
+	"lead": {"name": "a worm, and 40 g of lead", "g": 40.0, "food": "worm", "hook": 1.2, "live": 0.4, "rig": "lead"}}
 const MOUTHFUL := 6.0            # O: cm of fish for a hook of size 1. Nobody takes what does not fit into their mouth
 ## Ready-made, for whoever just wants to sit down.
 const SETS := {
 	"fine": {"name": "Small and fine", "rod": "ice_s", "line": "n14", "bait": "maggot", "say": "For roach, and for everybody with a small mouth."},
 	"all": {"name": "A bit of everything", "rod": "ice_m", "line": "n20", "bait": "worm", "say": "Most of them like a worm."},
-	"big": {"name": "For the long ones", "rod": "ice_h", "line": "b16", "bait": "minnow", "say": "For pike. Sharp teeth, so there is a wire in front."}}
+	"big": {"name": "For the long ones", "rod": "ice_h", "line": "b16", "bait": "minnow", "say": "For pike. Sharp teeth, so there is a wire in front."},
+	"spoon": {"open": true, "name": "A spoon to throw", "rod": "spin_m", "line": "b10", "bait": "spinner", "say": "For everybody who likes a chase. Let it sink, then keep it moving."},
+	"float": {"open": true, "name": "A float", "rod": "spin_s", "line": "n20", "bait": "strip", "say": "For sitting and looking. Most of them like a worm."},
+	"bread": {"open": true, "name": "A float, with bread", "rod": "spin_s", "line": "n16", "bait": "crumb", "say": "For the careful ones."},
+	"lead": {"open": true, "name": "On the bottom", "rod": "spin_m", "line": "n30", "bait": "lead", "say": "Patience, and for whoever lives down there."}}
+## The ready-made set somebody starts with, through the ice or in open water; and is this one for the other kind of water?
+static func set_for(id: String, open: bool) -> String: return id if SETS.has(id) and SETS[id].has("open") == open else ("spoon" if open else "all")
 
 # ---------------------------------------------------------------- who pulls
 ## mouth: soft lips need little to take a hook, and tear; hard ones need a firm strike and never tear
@@ -66,7 +79,7 @@ const FISH := {
 	"herring": {"fat": [0.0060, 3.08], "fast": 12.0, "pull": 0.9, "mouth": "soft", "likes": {"shiny": 1.0, "maggot": 0.4}, "lively": 0.5, "rest": 0.3, "shy": 0.4, "run": [0.3, 0.8], "bite": [[0, 2], 0.3, [0.2, 0.4], 0, 0.9, 1.0]},
 	"mackerel": {"fat": [0.0078, 3.05], "fast": 18.0, "pull": 1.35, "mouth": "soft", "likes": {"shiny": 1.0, "fish": 0.9, "worm": 0.4}, "lively": 0.9, "rest": 0.0, "shy": 0.1, "run": [0.5, 1.0], "bite": [[0, 0], 0.0, [0.2, 0.3], 0, 3.0, 1.0]},
 	"cod": {"fat": [0.0085, 3.05], "fast": 7.0, "pull": 1.0, "mouth": "firm", "likes": {"worm": 1.0, "fish": 0.9, "shiny": 0.7}, "lively": 0.4, "rest": 1.0, "shy": 0.1, "run": [1.0, 0.3], "bite": [[1, 2], 1.0, [0.4, 0.9], -1, 3.0, 3.5]},
-	"pollack": {"fat": [0.0080, 3.05], "fast": 9.0, "pull": 1.35, "mouth": "firm", "likes": {"fish": 1.0, "shiny": 0.9, "worm": 0.7}, "lively": 0.7, "rest": 0.3, "shy": 0.3, "run": [1.0, 0.2], "cover": true, "bite": [[0, 1], 0.8, [0.3, 0.6], -1, 4.0, 1.6]},
+	"pollack": {"fat": [0.0080, 3.05], "fast": 9.0, "pull": 1.35, "lasts": 0.5, "mouth": "firm", "likes": {"fish": 1.0, "shiny": 0.9, "worm": 0.7}, "lively": 0.7, "rest": 0.3, "shy": 0.3, "run": [1.0, 0.2], "cover": true, "bite": [[0, 1], 0.8, [0.3, 0.6], -1, 4.0, 1.6]},
 	"flounder": {"fat": [0.0100, 3.05], "fast": 6.0, "pull": 0.9, "mouth": "firm", "likes": {"worm": 1.0, "maggot": 0.3, "shiny": 0.3}, "lively": 0.15, "rest": 2.0, "shy": 0.2, "run": [1.0, 0.3], "bite": [[2, 4], 0.5, [0.5, 1.2], -1, 1.2, 4.0]},
 	"bass": {"fat": [0.0110, 3.00], "fast": 12.0, "pull": 1.15, "mouth": "firm", "likes": {"fish": 1.0, "worm": 0.9, "shiny": 0.8}, "lively": 0.6, "rest": 0.4, "shy": 0.5, "run": [0.4, 1.0], "bite": [[0, 2], 1.0, [0.3, 0.7], -1, 3.5, 1.8]},
 	"garfish": {"fat": [0.0011, 3.05], "fast": 12.0, "pull": 1.0, "mouth": "hard", "likes": {"fish": 1.0, "shiny": 1.0, "worm": 0.5}, "lively": 0.8, "rest": 0.3, "shy": 0.3, "run": [0.0, 1.0], "leaps": true, "bite": [[1, 3], 0.4, [0.2, 0.6], 1, 1.2, 1.4]},
@@ -95,6 +108,13 @@ static func speed(kind: String, cm: float) -> float: return float(FISH[kind].fas
 static func fight(kg: float) -> float: return 10.0 + 42.0 * pow(maxf(kg, 0.0), 1.1)
 ## Seconds it can go flat out before it has to breathe. O, but S says always less than a minute.
 static func sprint(kg: float) -> float: return 2.0 + 3.0 * sqrt(maxf(kg, 0.0))
+## How fast a lure leaves the rod. O: a rod throws best in the middle of what it is made for (S); too light does not bend it, too heavy tires it.
+static func leaves(rod: Dictionary, g: float) -> float: var q: Array = rod.throws; var mid := (float(q[0]) + float(q[1])) * 0.5; return 30.0 * (1.0 - 0.35 * clampf(absf(g - mid) / (float(q[1]) - mid), 0.0, 1.6))
+## u: how far the rod has come over, 0 to 1. How steeply it flies when you let go there (radians above level), and how much of the speed it has by then. O
+static func lets_go(u: float) -> float: return deg_to_rad(lerpf(84.0, -8.0, u))
+static func swung(u: float) -> float: return 0.72 + 0.28 * sin(PI * clampf(u * 0.9 + 0.05, 0.0, 1.0))
+## What the air takes from it: this times the speed squared, a second. W: laid so that 5 g fly 30 to 40 m and 14 g 55 to 65 (S).
+static func air(g: float) -> float: return 0.0045 * pow(14.0 / g, 0.85)
 ## How fast a thing of so many grams sinks. O: a small jig of 2 g about 0.45 m/s, one of 7 g about 0.8.
 static func sink(g: float) -> float: return 0.33 * pow(g, 0.46)
 static func gram(kg: float) -> String: return "%d g" % roundi(kg * 1000.0) if kg < 0.995 else "%.1f kg" % kg

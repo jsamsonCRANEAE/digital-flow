@@ -1,6 +1,6 @@
 extends RefCounted
 ## The sums behind a fight, without any picture: tackle.gd, line_sim.gd
-## groups: line_sums line_duels
+## groups: line_sums line_duels line_cast line_shore
 var T: Node
 const DT := 1.0 / 60.0
 
@@ -61,3 +61,57 @@ func t_line_duels() -> void:
 			var r := duel(q[0], q[1], q[2], "right", i * 7 + 3, said); won += int(r[0] == "landed"); secs.append(r[1]); if said: print("       ", r)
 			lost += int(duel(q[0], q[1], q[2], "haul", i * 7 + 3)[0] != "landed") if q[4] > 0 else 0
 		secs.sort(); T.ok(won >= q[3] - 1 and lost >= q[4], "%s of %.0f cm, %s: %d of 8 landed, in %.0f s or so%s" % [q[1], q[2], Tackle.gram(Tackle.weight(q[1], q[2])), won, secs[4], ". Drag closed and hauled: %d of 8 lost" % lost if q[4] > 0 else ""]); T.ok(absf(float(secs[4]) - Tackle.fight(Tackle.weight(q[1], q[2])) * float(Tackle.FISH[q[1]].get("lasts", 1.0))) < 14.0 + float(secs[4]) * 0.5, "about as long as the table says (%.0f s)" % (Tackle.fight(Tackle.weight(q[1], q[2])) * float(Tackle.FISH[q[1]].get("lasts", 1.0))))
+
+# ---------------------------------------------------------------- open water
+func shore(id: String, high := 1.0) -> LineSim: var q: Dictionary = Tackle.SETS[id]; var s := LineSim.new(); s.deep = 4.0; s.high = high; s.wide = 500.0; s.hold_it(0.3, 0.0); s.rig(q.rod, q.line, q.bait); return s
+## How far it flies when somebody lets go at u.
+func flung(s: LineSim, u: float, wind := Vector3.ZERO) -> float:
+	s.wind = wind; s.hold_it(1.2, 0.0); s.reset(); s.throw(Tackle.leaves(s.rod, s.bait.g) * Tackle.swung(u), Tackle.lets_go(u), 0.0); var t := 0.0; while s.flying and t < 20.0: s.step(DT); t += DT
+	return s.at.z
+func best(s: LineSim, wind := Vector3.ZERO) -> Array:
+	var o := [0.0, 0.0]; for i in 21: var d := flung(s, i / 20.0, wind); if d > o[0]: o = [d, i / 20.0]
+	return o
+func t_line_cast() -> void:
+	var s := shore("spoon"); s.bait = s.bait.duplicate(); s.bait.g = 14.0; var m: float = best(s)[0]; var mid := best(s)[1] as float; s.rod = Tackle.RODS.spin_s; s.bait.g = 5.0; var few: float = best(s)[0]; s.bait.g = 14.0; m = best(s)[0]
+	T.ok(few > 30.0 and few < 40.0 and m > 52.0 and m < 65.0, "5 g fly %.0f m and 14 g %.0f m, as people measure" % [few, m])
+	s = shore("spoon"); var l := [flung(s, 0.05), flung(s, mid), flung(s, 1.0)]; T.ok(l[1] > l[0] * 1.4 and l[1] > l[2] * 1.6, "let go at the right moment %.0f m, much too early %.0f, much too late %.0f" % [l[1], l[0], l[2]])
+	var to := best(s, Vector3(0, 0, -6)); var with := best(s, Vector3(0, 0, 6)); T.ok(to[0] < l[1] and with[0] > l[1] and to[1] >= with[1], "a fresh wind in your face: %.0f m, in your back: %.0f m; and into the wind you let go later (%.2f against %.2f)" % [to[0], with[0], to[1], with[1]])
+	# sink, and come back
+	s = shore("spoon"); flung(s, mid); var t := 0.0; while not s.ground and t < 30.0: s.step(DT); t += DT
+	T.ok(s.ground and t > 3.0 and t < 12.0, "a spoon is on the bottom, four metres down, after %.1f s" % t); s.open = false; s.crank = 0.6; var fast := 0.0; var high_ := -9.0; var n := 0; while s.tip.distance_to(s.at) > 4.0 and n < 6000: s.step(DT); n += 1; fast = maxf(fast, s.speed) if s.at.z > 12.0 else fast; high_ = maxf(high_, s.at.y) if s.at.z > 12.0 else high_
+	T.ok(n < 6000 and fast > 0.8 and fast < 1.8 and high_ > -3.5, "and wound in it swims at up to %.1f m/s, comes up to %.1f m, and is back after %.0f s" % [fast, -high_, n * DT])
+	s = shore("float"); flung(s, mid); s.open = false; s.out += 0.6; for i in 600: s.step(DT)
+	T.ok(absf(s.flt.y) < 0.01 and near(s.at.y, -1.3, 0.05) and s.pull < 0.1, "the float stays on top and the worm hangs %.1f m below it" % -s.at.y)
+## From the quay: rod up, side pressure, let it run, pump and wind; rod down when it jumps.
+func shore_duel(id: String, kind: String, cm: float, how: String, seed_: int, say := false) -> Array:
+	var s := shore(id, 1.3); s.wide = 30.0; var f := LineSim.Fighter.new(kind, cm, seed_, s.bait.hook); s.hold_it(0.3, 0.0); s.place(); s.was_tip = s.tip; s.at = Vector3(1.0, -1.5, 20.0); s.out = s.tip.distance_to(s.at); s.who = f; if how == "haul": s.drag = 9999.0
+	var pitch := 0.3; var t := 0.0; var up := true; var on := false; var air := 0; var log_ := ""
+	while t < 900.0:
+		t += DT; var was := f.act
+		if t < 0.25: pitch += DT * 5.0
+		elif how == "haul": pitch = 1.0; s.crank = 1.0
+		else:
+			if not on and t > 1.0: return ["missed", t, air, log_]
+			var load_ := s.pull / s.most_pull()
+			if f.air: s.crank = 0.0; pitch = move_toward(pitch, 0.1, DT * 7.0); up = true
+			elif s.run > 0.02 or f.act == "run" and load_ > 0.8: s.crank = 0.0; pitch = move_toward(pitch, 0.5, DT * 2.0); up = true
+			elif s.out < 4.2 and load_ > 0.15 and not f.tame(true): s.crank = 0.0; pitch = move_toward(pitch, 0.7, DT * 1.5)      # not under the tip yet: it still has too much in it
+			elif load_ < 0.15: s.crank = 1.0; pitch = move_toward(pitch, 1.1, DT * 2.5)
+			elif pitch > 1.1: s.crank = 1.0; pitch -= DT * 1.6
+			elif up: s.crank = 0.3; pitch += DT * 0.7; if pitch > 1.1: up = false
+			else: s.crank = 1.0; pitch -= DT * 0.5 * clampf(load_ * 3.0, 0.0, 1.0); if pitch < 0.45: up = true
+		var flew := f.air; s.hold_it(clampf(pitch, 0.0, 1.25), 0.0); s.step(DT); f.think(s, DT); air += int(f.air and not flew); var e := f.hooked(s, DT); if e == "hooked": on = true
+		if say and f.act != was: log_ += " %s@%.0f(%.0fm %.1fN w%.2f)" % [f.act, t, s.at.z, s.pull, f.will]
+		if s.broke: return ["broke", t, air, log_]
+		if e == "off": return ["off", t, air, log_]
+		if f.tame(true) and Vector2(s.at.x, s.at.z).length() < 2.8 and s.at.y > -0.7: return ["landed", t, air, log_]
+	return ["never", t, air, log_]
+func t_line_shore() -> void:
+	var said := OS.get_environment("SAY") != ""; var flew := 0
+	for q: Array in [["spoon", "mackerel", 32.0, 7, 0], ["spoon", "garfish", 60.0, 5, 0], ["spoon", "bass", 50.0, 7, 0], ["bread", "mullet", 42.0, 6, 0], ["lead", "flounder", 32.0, 7, 0], ["spoon", "pollack", 66.0, 5, 6]]:
+		var won := 0; var lost := 0; var secs := []; var ends := {}
+		for i in 8:
+			var r := shore_duel(q[0], q[1], q[2], "right", i * 7 + 3, said); won += int(r[0] == "landed"); secs.append(r[1]); flew += r[2]; ends[r[0]] = int(ends.get(r[0], 0)) + 1; if said: print("       ", r)
+			lost += int(shore_duel(q[0], q[1], q[2], "haul", i * 7 + 3)[0] != "landed") if q[4] > 0 else 0
+		secs.sort(); T.ok(won >= q[3] and lost >= q[4], "%s of %.0f cm, %s: %d of 8 landed, in %.0f s or so %s%s" % [q[1], q[2], Tackle.gram(Tackle.weight(q[1], q[2])), won, secs[4], ends if won < 8 else "", ". Drag closed and hauled: %d of 8 lost" % lost if q[4] > 0 else ""])
+	T.ok(flew > 3, "somebody jumped %d times" % flew)
