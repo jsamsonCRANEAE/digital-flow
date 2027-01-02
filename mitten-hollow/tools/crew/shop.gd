@@ -1,6 +1,6 @@
 extends RefCounted
 ## The Full Basket from the inside: grocery.gd, grocery_build.gd, stock.gd, basket.gd, hotcorner.gd, shopper.gd
-## groups: sp_room,sp_in sp_buy,sp_four sp_ends sp_warm sp_folk sp_talk sp_look
+## groups: sp_room,sp_in sp_buy,sp_four sp_ends sp_warm sp_folk sp_talk sp_look sp_keys
 var T: Node
 const S := Grocery.O
 
@@ -134,10 +134,10 @@ func t_sp_warm() -> void: # the warm corner: order, carry, sit, eat; here, by th
 
 ## The shop alone, without the rest of the game, as fast as it goes. What everybody does is counted.
 func run(secs: float, each := Callable()) -> Dictionary:
-	var g := G.grocery; var f := g.folk; var dt := 1.0 / 30.0; var o := {"most": 0, "sum": 0, "n": 0, "close": 0, "inside": 0, "pairs": 0, "us": 0, "worst": 0, "still": {}, "long": 0.0, "who": {}, "says": 0, "wall": 0, "max": 0.0, "out": 0}; var n := int(secs / dt); var born := {}; var last := {}
+	var g := G.grocery; var f := g.folk; var dt := 1.0 / 30.0; var o := {"most": 0, "sum": 0, "n": 0, "close": 0, "inside": 0, "pairs": 0, "us": 0, "worst": 0, "still": {}, "long": 0.0, "who": {}, "says": 0, "wall": 0, "max": 0.0, "out": 0, "slow": {}}; var n := int(secs / dt); var born := {}; var last := {}
 	for i in n:
 		g._t += dt; G.world.set_time(fmod(0.05 + 0.4 * i / n, 1.0)); for x: Npc in G.main.npcs: if f.has(x): G.be(G.players[0]); x.think(dt); x.step(dt)
-		G.home(); var t0 := Time.get_ticks_usec(); g._physics_process(dt); var us := Time.get_ticks_usec() - t0; o.us += us; o.worst = maxi(o.worst, us)
+		G.home(); var t0 := Time.get_ticks_usec(); g._physics_process(dt); var us := Time.get_ticks_usec() - t0; o.us += us; o.worst = maxi(o.worst, us); if us > 4000: o.slow[snappedf(i * dt, 0.1)] = [us / 1000, f.who.map(func(x: Shoppers.Shopper) -> String: return "%s %s" % [x.n, x.todo[0][0] if not x.todo.is_empty() else ""])]
 		if each.is_valid(): each.call(i * dt)
 		var l := f.about(); o.most = maxi(o.most, l.size()); o.sum += l.size(); o.n += 1
 		for a in l:
@@ -152,12 +152,13 @@ func run(secs: float, each := Callable()) -> Dictionary:
 	return o
 func t_sp_folk() -> void: # customers, for an hour of their time
 	await start(1, false); var g := G.grocery; var f := g.folk; G.world.set_time(0.05); g._through(G.player, true); at(G.player, 0.0, 1.9, 0.4); var secs := float(OS.get_environment("SECS")) if OS.has_environment("SECS") else 900.0
-	var o := await run(secs); print("    %d s: %s" % [secs, {"most": o.most, "mean": snappedf(float(o.sum) / o.n, 0.1), "ms": snappedf(o.us / 1000.0 / o.n, 0.001), "worst ms": snappedf(o.worst / 1000.0, 0.1), "close %": snappedf(100.0 * o.close / maxf(1.0, o.pairs), 0.01), "in walls": o.wall, "longest visit": o.max, "stats": f.stats, "who": o.who.keys()}])
+	var o := await run(secs); print("    %d s: %s" % [secs, {"most": o.most, "mean": snappedf(float(o.sum) / o.n, 0.1), "ms": snappedf(o.us / 1000.0 / o.n, 0.001), "worst ms": snappedf(o.worst / 1000.0, 0.1), "steps over 4 ms": o.slow.size(), "close %": snappedf(100.0 * o.close / maxf(1.0, o.pairs), 0.01), "in walls": o.wall, "longest visit": o.max, "stats": f.stats, "who": o.who.keys()}]); print("    slow: ", str(o.slow).left(900))
 	T.ok(o.most >= 4 and o.most <= 8, "never more than %d at once" % o.most); T.ok(f.stats.paid > secs / 60.0, "%d paid" % f.stats.paid); T.ok(o.still.is_empty(), "nobody is stuck: %s" % [o.still]); T.ok(float(o.close) / maxf(1.0, o.pairs) < 0.004, "nobody stands in anybody (%.2f %%)" % (100.0 * o.close / maxf(1.0, o.pairs))); T.ok(o.wall == 0, "nor in a shelf (%d)" % o.wall); T.ok(o.max < 420.0, "the longest visit took %.0f s" % o.max)
 	f.clear(); f._came.clear(); f.awake = true; f._next = 999.0; f.invite("Mo"); var b := {}; o = await run(70.0, func(t: float) -> void:
 		for s in f.about(): b[s.n] = [s.kind, s.todo[0] if not s.todo.is_empty() else []])
 	T.ok(b.has("Mo") and b.has("Tansy"), "Mo brings Tansy: %s" % [b])
-	g._through(G.player, false); await T.sim(0.5); T.ok(f.about().is_empty(), "when you have gone, the room is empty"); f.clear(); T.ok(f.who.is_empty() and G.main.npcs.all(func(x: Npc) -> bool: return not Grocery.here(x) and x.visible) and G.main.keepers.values().all(func(k: Keeper) -> bool: return k.id == "grocer" or k.position.distance_to(Lane.behind(Lane.shop(k.id))) < 0.1), "and everybody is where they belong"); await end()
+	g._through(G.player, false); await T.sim(0.5); T.ok(f.about().is_empty(), "when you have gone, the room is empty"); f.clear(); T.ok(f.who.is_empty() and G.main.npcs.all(func(x: Npc) -> bool: return not Grocery.here(x) and x.visible) and G.main.keepers.values().all(func(k: Keeper) -> bool: return k.id == "grocer" or k.position.distance_to(Lane.behind(Lane.shop(k.id))) < 0.1), "and everybody is where they belong"); var t0 := Time.get_ticks_usec(); for i in 600: g._physics_process(1.0 / 60.0); g._process(1.0 / 60.0)
+	var idle := (Time.get_ticks_usec() - t0) / 600000.0; print("    nobody in there: %.3f ms a step" % idle); T.ok(idle < 0.25, "and costs next to nothing"); await end()
 
 func t_sp_talk() -> void: # what they say is so, and you always go first
 	await start(); var g := G.grocery; var f := g.folk; var p := G.player; g._through(p, true); at(p, 0.0, 0.0); f.awake = true; f._next = 999.0; G.cook.plan = ""; g.carry.basket(p, "basket"); await fetch(p, "leek")
@@ -184,6 +185,11 @@ func t_sp_look() -> void: # does everything lie in its crate?
 				if s.how == "bin": break
 				if b.position.y < -0.06 or b.end.y > 0.42 or absf(b.get_center().x) > s.size.x * 0.5 + 0.06 or absf(b.get_center().z) > s.size.y * 0.5 + 0.10: T.ok(false, "%s in %s: %s of %s" % [s.id, s.dept, b, box]); break
 	T.ok(true, "looked at everything"); G.season.set_(0); await end()
+
+func t_sp_keys() -> void: # with nothing but the keyboard: in, take two, put one back, pay, out
+	await start(); var p := G.player; var g := G.grocery; p.mode = "free"; p.position = Grocery.porch(); await T.sim(0.3); await tap(KEY_E); await T.sim(1.3); T.ok(Grocery.here(p), "E at the door"); stand(p, g.carry.spot_of("apple")); await T.sim(0.3); await tap(KEY_E); await T.sim(0.5); await tap(KEY_E); await T.sim(0.5); T.ok(g.carry.cart(p).items.size() == 2, "E takes one, and another"); await tap(KEY_F); await T.sim(0.5); T.ok(g.carry.cart(p).items.size() == 1 and p.mode == "free", "F puts one back")
+	till(p); await T.sim(0.3); await tap(KEY_E); await T.sim(6.0); T.ok(G.larder.have("apple") == 2 and g.carry.cart(p).bag != null, "E pays"); at(p, GroceryBuild.DOOR, 3.9); await T.sim(0.3); await tap(KEY_E); await T.sim(1.3); T.ok(House.room(p) == 0, "and E goes out"); await T.sim(0.3); await tap(KEY_F); await T.sim(0.5); T.ok(T.page(p) == "grocer", "F is the old counter: %s" % T.page(p)); G.main.resume(); await end()
+func tap(k: int) -> void: T.key(k, true); await T.sim(0.06); T.key(k, false); await T.sim(0.1)
 
 # ---------------------------------------------------------------- pictures
 func eye(from: Vector3, to: Vector3, fov := 60.0) -> void: G.main.state = "x"; G.cam.global_transform = Transform3D(Basis(), S + from).looking_at(S + to); G.cam.fov = fov; G.cam.far = 34.0

@@ -9,7 +9,7 @@ const X := GroceryBuild.X; const Z := GroceryBuild.Z; const SHOP := "grocer"; co
 ## What stands in the way: from x to x, from z to z, how high.
 const SOLID := [[0.91, 5.70, 3.44, 4.5, 1.15], [1.35, 3.75, 1.15, 2.10, 0.95], [4.98, 6.0, 0.02, 3.19, 1.45], [-0.20, 3.44, -4.5, -4.08, 3.0], [0.66, 3.44, -1.80, -0.93, 1.13], [5.36, 6.0, -1.52, 0.12, 1.70], [5.26, 6.0, -3.16, -1.64, 1.86], [3.60, 6.0, -4.5, -3.68, 0.95],
 	[-4.78, -3.86, -1.93, 1.53, 0.90], [-4.74, -4.18, -1.93, 0.05, 1.54], [-6.0, -5.44, -1.86, 1.58, 1.72], [-3.34, -0.26, -3.08, -2.36, 0.90], [-4.10, -0.70, -4.5, -4.12, 2.7], [-5.85, -3.10, 3.98, 4.5, 0.44], [-5.58, -3.27, 2.84, 3.22, 0.73], [-2.94, -2.36, 4.02, 4.5, 0.9],
-	[-5.28, -4.92, 2.30, 2.66, 0.43], [-4.60, -4.24, 2.30, 2.66, 0.43], [-3.92, -3.56, 2.30, 2.66, 0.43], [3.78, 3.95, 1.30, 1.95, 0.6]]
+	[-5.28, -4.92, 2.30, 2.66, 0.43], [-4.60, -4.24, 2.30, 2.66, 0.43], [-3.92, -3.56, 2.30, 2.66, 0.43], [3.75, 3.84, 1.48, 1.76, 0.6]]
 ## Somewhere to sit: the place, which way you look, and what the button says.
 const SEATS := [[Vector3(-5.10, 0.02, 2.48), Vector3.BACK, "Sit on the stool"], [Vector3(-4.42, 0.02, 2.48), Vector3.BACK, "Sit on the stool"], [Vector3(-3.74, 0.02, 2.48), Vector3.BACK, "Sit on the stool"], [Vector3(-5.38, 0.02, 4.20), Vector3.FORWARD, "Sit in the window"], [Vector3(-4.47, 0.02, 4.20), Vector3.FORWARD, "Sit in the window"], [Vector3(-3.56, 0.02, 4.20), Vector3.FORWARD, "Sit in the window"]]
 const MATS := [Vector3(-2.35, 0, 3.55), Vector3(-0.75, 0, 3.75), Vector3(-0.45, 0, 3.40), Vector3(-2.65, 0, 3.20), Vector3(-0.90, 0, 3.25), Vector3(-2.35, 0, 3.10)]      # where somebody with paws waits for you
@@ -264,9 +264,9 @@ func _square(p: Vector3) -> Vector2i: # the nearest one somebody can stand on
 			var d := c + Vector2i(x, z); if not net.is_in_boundsv(d) or net.is_point_solid(d): continue
 			var l := Vector2(d.x * 0.25 - q.x, d.y * 0.25 - q.z).length(); if l < far: far = l; best = d
 	return best
-func line_free(a: Vector3, b: Vector3, r := 0.22) -> bool:
-	var n := ceili(a.distance_to(b) / 0.12)
-	for i in range(1, n): var q := a.lerp(b, float(i) / n); if G.flat(push_out(q, r) - q).length() > 0.03: return false
+func line_free(a: Vector3, b: Vector3) -> bool: # looked up in the net, not worked out: this is asked a hundred times for every way
+	var p := Vector2(a.x - O.x, a.z - O.z) * 4.0; var d := Vector2(b.x - a.x, b.z - a.z) * 4.0; var n := ceili(d.length() * 2.5); d /= maxf(n, 1.0)
+	for i in range(1, n): var q := p + d * i; var c := Vector2i(roundi(q.x), roundi(q.y)); if net.is_in_boundsv(c) and net.is_point_solid(c): return false
 	return true
 ## The way there, with the corners cut where there is room for it.
 func way(from: Vector3, to: Vector3) -> PackedVector3Array:

@@ -96,12 +96,16 @@ func _others(s: Shopper) -> Array: # everybody else with a body in the room: [wh
 	return o
 func _room(at: Vector3, s: Shopper, r := 0.55) -> bool: return not _others(s).any(func(q: Array) -> bool: return G.flat(q[0] - at).length() < r) and not who.any(func(q: Shopper) -> bool: return q != s and q.stand != Vector3.INF and not q.outside and G.flat(Grocery.O + q.stand - at).length() < r)
 ## Somewhere in front of it where nobody stands yet.
+var _places := {}
 func _stand(q: Stock.Spot, s: Shopper) -> Vector3:
-	var side := Vector3(-q.out.z, 0, q.out.x); var best := Vector3.INF; var far := INF
-	for d: float in [0.70, 0.85, 1.0, 1.15]: for x: float in [0.0, 0.25, -0.25, 0.5, -0.5]:
-		var at := Vector3(q.eye.x, 0, q.eye.z) + q.out * d + side * x; if G.flat(Grocery.push_out(Grocery.O + at, 0.27) - Grocery.O - at).length() > 0.03 or not _room(Grocery.O + at, s, 0.62): continue
-		var l := d + absf(x) * 0.6; if l < far: far = l; best = at
-	return best
+	if not _places.has(q): # where there is floor in front of it, the best place first. Worked out once
+		if _places.size() > 200: _places.clear()
+		var side := Vector3(-q.out.z, 0, q.out.x); var l := []
+		for d: float in [0.70, 0.85, 1.0, 1.15]:
+			for x: float in [0.0, 0.25, -0.25, 0.5, -0.5]: var at := Vector3(q.eye.x, 0, q.eye.z) + q.out * d + side * x; if G.flat(Grocery.push_out(Grocery.O + at, 0.27) - Grocery.O - at).length() <= 0.03: l.append([d + absf(x) * 0.6, at])
+		l.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0]); _places[q] = l
+	for a: Array in _places[q]: if _room(Grocery.O + (a[1] as Vector3), s, 0.62): return a[1]
+	return Vector3.INF
 func _go_to(s: Shopper, at: Vector3, look := Vector3.INF) -> void: s.stand = at; s.turn = look; s.way = shop.way(s.k.position * Vector3(1, 0, 1), Grocery.O + at); s.w = 0; s.stuck = 0.0
 ## The same again, but round whoever stands there.
 func _way_round(s: Shopper) -> void:
