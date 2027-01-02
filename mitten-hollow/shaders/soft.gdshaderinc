@@ -3,6 +3,9 @@
 #include "res://shaders/matter.gdshaderinc"
 #include "res://shaders/meadow.gdshaderinc"
 uniform float fuzz = 0.5;
+#ifdef CUT
+uniform vec2 cut = vec2(-1e6, 1e6);      // from where to where it is drawn, in the world's metres (soft_cut.gdshader)
+#endif
 uniform float snowed = 0.0;
 uniform vec3 tint : source_color = vec3(1.0);
 // Things that stand outside all year (Season.coat): what comes out when their snow goes. 0 = it is not that kind of snow; 1 = a roof with grass on it, and boxes of
@@ -40,6 +43,9 @@ vec3 bared(vec3 cell, vec3 at, vec3 wp, vec3 n, float h, out int is) {
 void fragment() {
 #ifdef VEIL
 	vec4 me = FOCUS(CAMERA_VISIBLE_LAYERS); if (PROJECTION_MATRIX[3][3] < 0.5 && rt_veil(VERTEX, (VIEW_MATRIX * vec4(me.xyz, 1.0)).xyz, me.w) <= grain(ivec2(FRAGCOORD.xy / 3.0))) { discard; }
+#endif
+#ifdef CUT
+	float along_ = (MODEL_MATRIX * vec4(lp, 1.0)).x; if (along_ < cut.x || along_ > cut.y) { discard; }
 #endif
 	vec3 N = normalize(ln); float dist = length(VERTEX); float s = max(UV.x, 0.005); float big = length(MODEL_MATRIX[1].xyz);
 	float ts = texel_for(s, dist / big, PROJECTION_MATRIX[1][1], VIEWPORT_SIZE.y);

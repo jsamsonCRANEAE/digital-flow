@@ -61,11 +61,11 @@ func _ready() -> void:
 	var w := G.world; var bake := w.baked.has("cab_shell") or OS.get_cmdline_user_args().has("--bake")
 	for q: Array in CarriageBuild.parts(): # baked with the hollow if it has been, or else made now, on a spare core
 		if bake: var mk: MK = q[1].call(); mk.tight = true; _all.append(w.part(q[0], mk, Transform3D(Basis(), O), q[2], q[3])); w.standing = w.standing.filter(func(s: Array) -> bool: return s[0] != _all.back()); continue
-		_build += 1; var m: MeshInstance3D = MK.soon(func() -> MeshInstance3D: var mk: MK = q[1].call(); mk.tight = true; return mk.cubes(q[2], G.soft_mat, false), func() -> void: _build -= 1); add_child(m); _all.append(m)
-	for x: float in CarriageBuild.LAMPS: var n := Node3D.new(); n.position = Vector3(x, CarriageBuild.RIDGE - 0.10, 0); add_child(n); n.add_child(MK.soon(func() -> MeshInstance3D: return CarriageBuild.lamp().cubes(0.04, G.soft_mat, false))); _hung.append(n)
-	_slide = MK.soon(func() -> MeshInstance3D: return CarriageBuild.slide().cubes(0.04, G.soft_mat, false)); _slide.position = Vector3(-X - 0.18, 0, 0); add_child(_slide)
-	_dot = MK.soon(func() -> MeshInstance3D: return MK.new().of(MK.GLASS).ball(Vector3.ZERO, Vector3.ONE * 0.03, Color("ffd36b"), 8, 1.8).cubes(0.02, G.soft_mat, false)); add_child(_dot)
-	punch = Conductor.new(); add_child(punch); MK.soon(punch.be_.bind("punch")); punch.position = HOME; punch.yaw = PI / 2
+		_build += 1; var m: MeshInstance3D = Line.soon(func() -> MeshInstance3D: var mk: MK = q[1].call(); mk.tight = true; return mk.cubes(q[2], G.soft_mat, false), func() -> void: _build -= 1); add_child(m); _all.append(m)
+	for x: float in CarriageBuild.LAMPS: var n := Node3D.new(); n.position = Vector3(x, CarriageBuild.RIDGE - 0.10, 0); add_child(n); n.add_child(Line.soon(func() -> MeshInstance3D: return CarriageBuild.lamp().cubes(0.04, G.soft_mat, false))); _hung.append(n)
+	_slide = Line.soon(func() -> MeshInstance3D: return CarriageBuild.slide().cubes(0.04, G.soft_mat, false)); _slide.position = Vector3(-X - 0.18, 0, 0); add_child(_slide)
+	_dot = Line.soon(func() -> MeshInstance3D: return MK.new().of(MK.GLASS).ball(Vector3.ZERO, Vector3.ONE * 0.03, Color("ffd36b"), 8, 1.8).cubes(0.02, G.soft_mat, false)); add_child(_dot)
+	punch = Conductor.new(); add_child(punch); Line.soon(punch.be_.bind("punch")); punch.position = HOME; punch.yaw = PI / 2
 	visible = false
 const HOME := Vector3(5.75, 0, -0.35)      # where Punch stands when nobody needs it
 func whole() -> bool: return _build == 0
@@ -77,17 +77,17 @@ func _process(dt: float) -> void:
 		visible = open_; for n in _all: if n.get_parent() != self: n.visible = open_
 	for p: Variant in gaze.keys(): if not is_instance_valid(p) or not p in on or (p as Player).mode != "sit": gaze.erase(p)
 	if not open_: return
-	var step_ := 1.0 / Engine.physics_ticks_per_second; var along := line.along + line.v * step_ * (Engine.get_physics_interpolation_fraction() - 1.0) if line.act == "go" else line.along; var dark := line.darkness(along); var fast := clampf(line.v / Line.TOP, 0.0, 1.0)
+	var step_ := 1.0 / Engine.physics_ticks_per_second; var along := line.along + line.v * step_ * (Engine.get_physics_interpolation_fraction() - 1.0) if line.act == "go" else line.along; var dark := line.darkness(along); var fast := clampf(absf(line.v) / Line.TOP, 0.0, 1.0)
 	_tilt = G.damp(_tilt, sin(along * 0.021) * 0.05 * fast, 1.2, dt); var calm: bool = G.cfg.calm
-	for s in _mats: s.set_shader_parameter("along", along); s.set_shader_parameter("smear", 0.0 if calm else minf(0.45, line.v * dt) * [0.0, 0.8, 1.2][clampi(G.cfg.blur, 0, 2)]); s.set_shader_parameter("flakes", clampf(G.world.air.flakes, 0.0, 1.0)); s.set_shader_parameter("steam", fast * 0.75 + 0.10); s.set_shader_parameter("sway", 0.0 if calm else (0.010 * sin(_t * 6.1) + 0.006 * sin(_t * 9.7)) * fast)
+	for s in _mats: s.set_shader_parameter("along", along); s.set_shader_parameter("smear", 0.0 if calm else minf(0.45, absf(line.v) * dt) * [0.0, 0.8, 1.2][clampi(G.cfg.blur, 0, 2)]); s.set_shader_parameter("white", G.season.cover(Station.AT.x, Station.AT.z)); s.set_shader_parameter("flakes", clampf(G.world.air.flakes, 0.0, 1.0)); s.set_shader_parameter("steam", fast * 0.75 + 0.10); s.set_shader_parameter("sway", 0.0 if calm else (0.010 * sin(_t * 6.1) + 0.006 * sin(_t * 9.7)) * fast)
 	for i in _hung.size(): (_hung[i] as Node3D).rotation = Vector3((_tilt + 0.035 * sin(_t * 2.4 + i)) * fast + 0.008 * sin(_t * 1.1 + i), 0, clampf(-line.push * 0.06, -0.12, 0.12) + 0.02 * sin(_t * 3.1 + i * 2.0) * fast)
-	var a := TAU * along / (Line.SEA * 2.0); _dot.position = Vector3(X - 0.10, 2.45 + sin(a) * 0.105, -cos(a) * 0.38); var near := on.any(func(p: Player) -> bool: var q := p.position - O; return absf(q.x + 6.55) < 1.05 and absf(q.z) < 0.8); var was := _slide.position.z; _slide.position.z = move_toward(was, 0.96 if near else 0.0, dt * 2.6)
+	_dot.position = Vector3(X - 0.10, 2.45, lerpf(-0.44, 0.44, Line.folded(along) / Line.SEA)); var near := on.any(func(p: Player) -> bool: var q := p.position - O; return absf(q.x + 6.55) < 1.05 and absf(q.z) < 0.8); var was := _slide.position.z; _slide.position.z = move_toward(was, 0.96 if near else 0.0, dt * 2.6)
 	if was == 0.0 and near: G.sfx.play("door", O + Vector3(-6.5, 1.0, 0), -12.0, 1.2)
 	_shine(along, dark); _folk -= dt; if _folk < 0.0: _folk = 0.12; _wavers(along)
 	_steam -= dt; if _steam < 0.0: _steam = 0.6; G.fx.emit(Fx.SMOKE, O + Vector3(5.55, 1.05, 1.28), Vector3(-0.05, 0.30, 0), 1.4, 0.04, -0.03, 0.6, 0.09, Color(1, 1, 1, 0.28))
 	_crackle -= dt; if _crackle < 0.0: _crackle = randf_range(0.5, 1.6); G.fx.emit(Fx.SPARK, O + Vector3(5.52, 0.42, 1.38), Vector3(-0.25, 0.25, 0), 0.5, 0.03, 0.2, 0.6, 0.0, Color("ffb35c"))
-	_log = maxf(0.0, _log - dt); _joint += line.v * dt # two beats where one rail ends and the next begins
-	if _joint > 18.3: _joint = fmod(_joint, 18.3); if line.v > 0.8: _beat()
+	_log = maxf(0.0, _log - dt); _joint += absf(line.v) * dt # two beats where one rail ends and the next begins
+	if _joint > 18.3: _joint = fmod(_joint, 18.3); if absf(line.v) > 0.8: _beat()
 	for p in on:
 		p.cam.far = 30.0; if p.mode == "sit" and p.lap == 0: p.idle = minf(p.idle, 4.9)      # the picture is outside; the camera need not go round for it
 	for p: Player in gaze: _lean(p, dt)
@@ -108,7 +108,7 @@ func _wavers(along: float) -> void:
 	var f := PackedVector4Array(); var c := PackedVector4Array(); f.resize(6); c.resize(6); var n := 0; var st := line.station_at(along)
 	if st: for k: Kid in G.kids:
 		if n > 5 or House.here(k) or Places.there(k) != (st.global_position.z > Places.FAR): continue
-		var q := st.to_local(k.position); if absf(q.x) > 11.0 or q.z > -1.6 or q.z < -6.4: continue
+		var q := st.to_local(k.position); if absf(q.x) > (11.0 if not st.bare() else 24.0) or q.z > -1.6 or q.z < -6.4: continue
 		f[n] = Vector4(q.x, -q.z, k.size, 1.0 if k.wave > 0.0 or line.act == "go" else 0.0); var col: Color = k.look.get("coat", Color.WHITE); col = col.srgb_to_linear(); c[n] = Vector4(col.r, col.g, col.b, 1.0); n += 1
 	for s in _mats: s.set_shader_parameter("folk", f); s.set_shader_parameter("coats", c)
 
