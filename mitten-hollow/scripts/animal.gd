@@ -48,7 +48,7 @@ static func part(on: Node3D, key: String, v: float, form: Callable, shadow := tr
 	if shapes.has(key) or asked.has(key): m = MeshInstance3D.new(); m.layers = 3 if shadow else 1; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if shapes.has(key): m.mesh = shapes[key]
 	elif asked.has(key): waiting.append([m, key])
-	else: m = (form.call() as MK).cubes(v, fur(), shadow, shadow); asked[key] = m      # eyes and whiskers get no ink line: they would be nothing but line
+	else: m = (form.call() as MK).cubes(v, fur(), shadow, shadow and v > 0.0135); asked[key] = m      # eyes, whiskers and crabs get no ink line: they would be nothing but line
 	on.add_child(m); return m
 ## The cubes are there: everybody gets theirs.
 static func handed_out() -> void:
@@ -61,6 +61,8 @@ static func freckles(m: MK, at: Vector3, r: Vector3, v: float, n: int, seed_: in
 	for i in n:
 		var a := fmod((i + seed_) * 2.39996, TAU); var u := 0.05 + 0.9 * fmod((i * 7 + seed_) * 0.618, 1.0)
 		for k in 1 + (i * 5 + seed_) % 4: var b := a + 0.16 * (k % 2); var w := clampf(u - 0.13 * (k / 2), 0.0, 1.0); var d := Vector3(cos(b) * sqrt(1.0 - w * w), w, sin(b) * sqrt(1.0 - w * w)); m.dot(Vector3i(((at + d * (r - Vector3.ONE * v * 0.45)) / v).floor()), v, c)
+## Everybody has gone home: nobody needs to remember what they look like.
+static func forget() -> void: shapes.clear(); asked.clear(); waiting.clear(); _fur = null
 static func joint(on: Node3D, at: Vector3) -> Node3D: var n := Node3D.new(); n.position = at; on.add_child(n); return n
 
 # ---------------------------------------------------------------- springs
@@ -69,7 +71,7 @@ static func joint(on: Node3D, at: Vector3) -> Node3D: var n := Node3D.new(); n.p
 func bend(to: PackedFloat32Array, quick: PackedFloat32Array, loose: float, dt: float) -> void:
 	if Q.size() != to.size(): Q = to.duplicate(); V.resize(to.size()); V.fill(0.0)
 	for i in to.size():
-		var w := quick[i] * TAU; V[i] += ((to[i] - Q[i]) * w * w - 2.0 * loose * w * V[i]) * dt; Q[i] += V[i] * dt
+		var w := quick[i] * TAU * dt; V[i] = (V[i] + (to[i] - Q[i]) * w * w / dt) / (1.0 + 2.0 * loose * w + w * w); Q[i] += V[i] * dt      # reckoned backwards: a long step makes it stiff, never wild
 ## How far to turn the head to look at somebody, left and up, as far as a neck goes.
 func look_at_(p: Vector3, most := 1.1) -> Vector2:
 	var d := p - position - Vector3.UP * (mid + high); var side := wrapf(G.yaw_of(d) - yaw, -PI, PI); if absf(side) > most * 2.0: return Vector2(signf(side) * most, 0.0)

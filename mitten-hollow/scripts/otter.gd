@@ -7,14 +7,14 @@ enum {Y, PITCH, ROLL, NECK, TURN, TILT, AL, AR, IL, IR, FEET, KICK, TAIL, SHUT, 
 const QUICK: Array[float] = [1.6, 1.3, 1.6, 2.2, 1.9, 1.8, 3.2, 3.2, 2.6, 2.6, 1.8, 2.6, 1.5, 2.5, 1.5]
 ## Height, nose up, rolled over | neck up, turned, tilted | arms up (left, right), arms in | feet up, kicking, tail, eyes shut, bent to a side
 const POSE := {
-	"rest": [0.00, 0.04, 0.0,  0.30, 0.0, 0.0,  0.55, 0.55, 0.9, 0.9,  0.75, 0.0, 0.1, 0.0, 0.0],
+	"rest": [0.00, 0.04, 0.0,  0.36, 0.0, 0.0,  0.26, 0.26, 1.0, 1.0,  0.75, 0.0, 0.1, 0.0, 0.0],
 	"hold": [-0.01, 0.0, 0.0,  0.10, 0.0, 0.0,  0.45, 0.45, 0.9, 0.9,  0.55, 0.0, 0.0, 1.0, 0.0],
 	"crack": [0.00, 0.10, 0.0,  0.62, 0.0, 0.0,  1.1, 1.1, 0.75, 0.75,  0.85, 0.0, 0.1, 0.0, 0.0],
 	"eat":  [0.00, 0.08, 0.0,  0.70, 0.0, 0.1,  1.25, 1.25, 1.15, 1.15,  0.80, 0.0, 0.1, 0.35, 0.0],
 	"rub":  [0.01, 0.05, 0.0,  0.45, 0.0, 0.0,  1.45, 1.45, 1.25, 1.25,  0.70, 0.0, 0.1, 0.8, 0.0],
-	"wave": [0.02, 0.10, 0.0,  0.60, 0.0, 0.15,  0.60, 1.55, 0.9, -0.25,  0.75, 0.0, 0.1, 0.0, 0.0],
+	"wave": [0.02, 0.10, 0.0,  0.66, 0.0, 0.15,  0.28, 1.55, 0.9, -0.25,  0.75, 0.0, 0.1, 0.0, 0.0],
 	"lie":  [0.00, 0.00, 0.0,  0.22, 0.0, 0.0,  1.25, 1.25, -0.9, -0.9,  0.45, 0.0, 0.0, 0.6, 0.0],
-	"up":   [0.02, 0.12, 0.0,  0.66, 0.0, 0.0,  0.65, 0.65, 1.0, 1.0,  0.70, 0.0, 0.15, 0.0, 0.0],
+	"up":   [0.02, 0.12, 0.0,  0.72, 0.0, 0.0,  0.30, 0.30, 1.1, 1.1,  0.70, 0.0, 0.15, 0.0, 0.0],
 	"stroke": [0.0, 0.05, 0.0,  0.45, 0.0, 0.25,  0.95, 0.95, 0.5, 0.5,  0.95, 0.0, 0.1, 0.9, 0.0]}
 const COAT := Color("6e4d36"); const FACE := Color("c9ab84"); const DARK := Color("463026")
 
@@ -28,22 +28,22 @@ func make(l: SeaLife, q: Dictionary) -> Animal:
 ## It is built lying on its back: belly up, head at the -z end and looking down over its own feet.
 func _build() -> void:
 	var v := 0.022
-	part(body, "otter_body", v, func() -> MK: return MK.new().of(MK.FUR).ball(Vector3(0, 0, -0.10), Vector3(0.125, 0.112, 0.215), COAT, 16).ball(Vector3(0, 0, 0.14), Vector3(0.130, 0.110, 0.220), COAT, 16).ball(Vector3(0, 0.030, -0.20), Vector3(0.100, 0.086, 0.110), COAT.lerp(FACE, 0.55), 12).ball(Vector3(0, 0.032, 0.02), Vector3(0.098, 0.086, 0.210), COAT.lightened(0.10), 12))
+	part(body, "otter_body", v, func() -> MK: return MK.new().of(MK.FUR).ball(Vector3(0, 0, -0.10), Vector3(0.140, 0.118, 0.215), COAT, 16).ball(Vector3(0, 0, 0.14), Vector3(0.148, 0.118, 0.225), COAT, 16).ball(Vector3(0, 0.030, -0.20), Vector3(0.116, 0.092, 0.110), COAT.lerp(FACE, 0.55), 12).ball(Vector3(0, 0.032, 0.02), Vector3(0.114, 0.092, 0.215), COAT.lightened(0.10), 12))
 	head = joint(body, Vector3(0, 0.030, -0.315)); eyes = joint(head, Vector3(0, 0.052, 0.085))
 	part(head, "otter_head", 0.020, func() -> MK:
-		var m := MK.new().of(MK.PLAIN).ball(Vector3(0, 0.030, 0.0), Vector3(0.108, 0.096, 0.100), FACE, 15).ball(Vector3(0, 0.030, -0.040), Vector3(0.104, 0.092, 0.080), COAT.lerp(FACE, 0.35), 13).ball(Vector3(-0.034, 0.008, 0.082), Vector3(0.042, 0.034, 0.034), FACE.lightened(0.25), 9).ball(Vector3(0.034, 0.008, 0.082), Vector3(0.042, 0.034, 0.034), FACE.lightened(0.25), 9)
+		var face := Color(FACE, 0.0); var m := MK.new().of(MK.PLAIN).ball(Vector3(0, 0.030, 0.0), Vector3(0.108, 0.096, 0.100), face, 15).ball(Vector3(0, 0.030, -0.040), Vector3(0.104, 0.092, 0.080), Color(COAT.lerp(FACE, 0.35), 0.0), 13).ball(Vector3(-0.034, 0.008, 0.082), Vector3(0.042, 0.034, 0.034), Color(FACE.lightened(0.25), 0.0), 9).ball(Vector3(0.034, 0.008, 0.082), Vector3(0.042, 0.034, 0.034), Color(FACE.lightened(0.25), 0.0), 9)
 		for s: float in [-1.0, 1.0]: m.ball(Vector3(s * 0.100, 0.066, -0.020), Vector3(0.022, 0.022, 0.014), DARK, 7)
-		return m.of(MK.LEATHER).ball(Vector3(0, 0.028, 0.104), Vector3(0.026, 0.019, 0.016), Color("2a1f22"), 8))
+		return m.of(MK.LEATHER).ball(Vector3(0, 0.028, 0.104), Vector3(0.020, 0.014, 0.014), Color("2a1f22"), 8))
 	part(eyes, "otter_eyes", 0.007, func() -> MK:
 		var m := MK.new()
 		for s: float in [-1.0, 1.0]:
-			m.of(MK.GLAZE).ball(Vector3(s * 0.052, 0, 0), Vector3(0.017, 0.019, 0.014), Color("1d1518"), 9).of(MK.PLAIN).ball(Vector3(s * 0.052 + 0.005, 0.007, 0.013), Vector3(0.005, 0.005, 0.004), Color.WHITE, 5, 0.9)
+			m.of(MK.GLAZE).ball(Vector3(s * 0.052, 0, 0), Vector3(0.021, 0.023, 0.015), Color("1d1518"), 9).of(MK.PLAIN).ball(Vector3(s * 0.052 + 0.006, 0.009, 0.015), Vector3(0.0042, 0.0042, 0.0035), Color.WHITE, 5, 0.9)
 			for i in 3: m.cyl(Vector3(s * 0.050, -0.046 - i * 0.008, 0.010), Vector3(s * (0.125 - i * 0.010), -0.040 - i * 0.022, 0.012), 0.0026, 0.0022, Color("fffaf0"), 4)
 		return m, false)
 	for s: float in [-1.0, 1.0]:
-		var a := joint(body, Vector3(s * 0.100, 0.045, -0.185)); arms.append(a); part(a, "otter_arm", 0.020, func() -> MK: return MK.new().of(MK.FUR).cyl(Vector3.ZERO, Vector3(0, 0, 0.125), 0.036, 0.030, COAT, 9).ball(Vector3(0, 0, 0.140), Vector3(0.034, 0.030, 0.034), DARK, 9))
+		var a := joint(body, Vector3(s * 0.112, 0.052, -0.135)); arms.append(a); part(a, "otter_arm", 0.020, func() -> MK: return MK.new().of(MK.FUR).cyl(Vector3.ZERO, Vector3(0, 0, 0.125), 0.036, 0.030, COAT, 9).ball(Vector3(0, 0, 0.140), Vector3(0.034, 0.030, 0.034), DARK, 9))
 		var f := joint(body, Vector3(s * 0.070, 0.020, 0.315)); feet.append(f); part(f, "otter_foot", 0.020, func() -> MK: return MK.new().of(MK.FUR).cyl(Vector3(0, 0, -0.03), Vector3(0, 0, 0.060), 0.044, 0.032, COAT, 9).ball(Vector3(0, 0, 0.120), Vector3(0.050, 0.018, 0.075), DARK, 9))
-	tail = joint(body, Vector3(0, -0.015, 0.330)); part(tail, "otter_tail", v, func() -> MK: return MK.new().of(MK.FUR).tube([Vector3(0, 0, -0.03), Vector3(0, 0.0, 0.14), Vector3(0, 0.005, 0.30)], 0.046, COAT.darkened(0.06), 9, 0, 0, 0.020))
+	head.scale = Vector3.ONE * 1.14; tail = joint(body, Vector3(0, -0.015, 0.330)); part(tail, "otter_tail", v, func() -> MK: return MK.new().of(MK.FUR).tube([Vector3(0, 0, -0.03), Vector3(0, 0.0, 0.14), Vector3(0, 0.005, 0.30)], 0.046, COAT.darkened(0.06), 9, 0, 0, 0.020))
 	shell = joint(body, Vector3(0, 0.130, -0.015)); part(shell, "otter_shell", 0.014, func() -> MK: return MK.new().of(MK.GLAZE).ball(Vector3.ZERO, Vector3(0.052, 0.022, 0.040), Color("4a5a78"), 9).ball(Vector3(0, 0.012, 0.004), Vector3(0.036, 0.014, 0.026), Color("e9dcc8"), 7)); shell.visible = false
 	stone = part(arms[1], "otter_stone", 0.014, func() -> MK: return MK.new().of(MK.STONE).ball(Vector3(0, -0.006, 0.180), Vector3(0.036, 0.028, 0.032), Color("8d8a92"), 8)); stone.visible = false
 
@@ -136,7 +136,7 @@ func _bodywork(show: String, p: Player, far: float, dt: float) -> void:
 	to[KICK] = _kick * sin(_ph_kick); to[TAIL] += 0.12 * sin(_t * 0.9) + 0.25 * _kick * sin(_ph_kick * 0.5); to[BEND] += 0.05 * sin(_t * 0.6); to[Y] += 0.008 * sin(_t * 1.4); bend(to, _quick, 0.60, dt)
 	var q := Q; var roll := q[ROLL] + (TAU * smoothstep(0.0, 1.0, 1.0 - spin / 1.5) if spin > 0.0 else 0.0); body.position = Vector3(0, 0.005 + q[Y], 0); body.rotation = Vector3(q[PITCH], yaw, roll)
 	# seen from its belly the head bends up towards the feet
-	head.rotation = Vector3(minf(q[NECK] * 1.4 - 1.0, 0.15), q[TURN], q[TILT]); head.position.y = 0.030 + 0.055 * q[NECK]
+	head.rotation = Vector3(minf(q[NECK] * 1.4 - 1.0, 0.15), q[TURN], q[TILT]); head.position.y = 0.056 + 0.070 * q[NECK]
 	arms[0].rotation = Vector3(-q[AL], q[IL] * 0.62, 0); arms[1].rotation = Vector3(-q[AR], -q[IR] * 0.62, 0)
 	for i in 2: feet[i].rotation = Vector3(-q[FEET] * 0.8 + q[KICK] * 0.45 * (1.0 if i else -1.0), (-0.16 if i == 0 else 0.16), 0)
 	tail.rotation = Vector3(-q[TAIL] * 0.4, q[BEND] * 2.0, 0); blink(clampf(q[SHUT], 0.0, 1.0), dt)

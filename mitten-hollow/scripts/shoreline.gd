@@ -19,7 +19,7 @@ static func stop() -> Array:
 
 static func begin(pl: Place) -> void:
 	var s := Sea.make(pl.O, bed, {"rect": Rect2(-80, -90, 160, 130), "calm": [[Rect2(-24, -42, 54, 42), 0.22, 14.0], [Rect2(-64, -18, 40, 22), 0.55, 10.0]], "lamps": Harbour.lamps()}); pl.add_child(s); pl.things.sea = s
-	var l := SeaLife.make(pl.O, animals()); pl.add_child(l); pl.things.life = l
+	var l := SeaLife.make(pl.O, animals(), pl.dyn); pl.add_child(l); pl.things.life = l
 	for q: Dictionary in waters(pl.O): G.fish.add(q)
 static func bye(_pl: Place) -> void: for k: String in SEATS: G.fish.drop("harbour_" + k)
 

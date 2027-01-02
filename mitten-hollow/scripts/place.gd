@@ -40,7 +40,6 @@ func push_out(p: Vector3, r: float) -> Vector3:
 		elif b.hx - absf(l.x) < b.hz - absf(l.y): l.x = signf(l.x) * (b.hx + r)
 		else: l.y = signf(l.y) * (b.hz + r)
 		var w := World._box_world(b, l); p.x = w.x; p.z = w.y
-	if SeaLife.me and things.get("life") == SeaLife.me: p = SeaLife.me.push_out(p, r)      # nobody walks through a seal
 	var v := within(p.x, p.z); return Vector3(v.x, p.y, v.y)
 ## The nearest place you may be. Small steps back towards where there is ground: nobody walks into the sea by mistake, nor gets stuck at its edge.
 func within(x: float, z: float) -> Vector2:
