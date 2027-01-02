@@ -1,6 +1,6 @@
 extends RefCounted
 ## The harbour town: harbour.gd (the map) and harbour_build.gd (the models), on a stage of their own.
-## groups: town_map town_walk town_trap town_things town_play town_time
+## groups: town_map town_walk town_trap town_things town_play
 var T: Node
 
 const COL := [Color("8f8c93"), Color("b3aeaa"), Color("e8cf98"), Color("7ea356"), Color("a87a4c"), Color("a87a4c"), Color("c9b48a"), Color("77706c"), Color("2f5f74"), Color("c8c2ba")]
@@ -101,7 +101,7 @@ func t_town_play() -> void: # a real child gets off the train, walks down to the
 	for q in l: while G.flat(q + O - p.position).length() > 0.5 and secs < 60.0: p.cam_yaw = G.yaw_of(q + O - p.position); await T.sim(0.1); secs += 0.1; lift = maxf(lift, absf(p.lift))
 	Input.action_release(p.act("up")); await T.sim(0.3); T.ok(p.position.z - O.z < 1.5 and absf(p.position.y - Harbour.QUAY) < 0.1, "down all the stairs to the water in %.0f seconds (%s)" % [secs, p.position - O])
 	var live: HarbourLive = G.places.away.things.live; T.ok(live.of.size() > 50 and live.of.ferry.size() == 1 and live.of.hand_0.size() == 9, "%d kinds of things have a name" % live.of.size()); var boat: MeshInstance3D = live.of.trawler[0]; var a := boat.transform; var lens: MeshInstance3D = live.of.lens[0]; var r := lens.rotation.y; await T.sim(1.0); T.ok(boat.transform != a and absf(lens.rotation.y - r) > 0.1, "boats rock, the lamp turns")
-	G.world.set_time(0.25); await T.sim(1.0); var h0: MeshInstance3D = live.of.hand_0[0]; var want := fposmod(0.25 * 24.0 + 9.0, 12.0) * TAU / 12.0; T.ok(absf(wrapf(-(live._rest[h0].basis.inverse() * h0.transform.basis).orthonormalized().get_euler().z - want, -PI, PI)) < 0.2, "the clocks show what the sky shows"); T.ok(not live.beams.visible, "no beam by day"); G.world.set_time(0.62); await T.sim(0.3); T.ok(live.beams.visible, "and one at night")
+	G.world.set_time(0.25); await T.sim(1.0); var h0: MeshInstance3D = live.of.hand_0[0]; var want := fposmod(Station.hour(), 12.0) * TAU / 12.0; T.ok(absf(wrapf(-(live._rest[h0].basis.inverse() * h0.transform.basis).orthonormalized().get_euler().z - want, -PI, PI)) < 0.2, "the clocks show what the sky shows"); T.ok(not live.beams.visible, "no beam by day"); G.world.set_time(0.62); await T.sim(0.3); T.ok(live.beams.visible, "and one at night")
 	var f := live.take("ferry"); var at := f.transform; await T.sim(0.5); T.ok(f.transform == at, "whoever takes the ferry has it to themselves"); live.give_back(f); G.places.home(); G.places._put_away(); T.tidy(); T.play(); await T.sim(0.3); T._hands_off()
 func t_town_time() -> void: # built from nothing, without the baked file, while the game goes on
 	T.fresh(); T.play(); G.places.maps.harbour_raw = Harbour; var t0 := Time.get_ticks_msec(); var worst := 0; var last := Time.get_ticks_usec(); G.places.call_for("harbour_raw"); print("    the first frame took %d ms" % ((Time.get_ticks_usec() - last) / 1000)); last = Time.get_ticks_usec(); var slow := 0
