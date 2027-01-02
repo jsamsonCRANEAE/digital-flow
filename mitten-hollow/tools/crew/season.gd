@@ -1,6 +1,7 @@
 extends RefCounted
 ## The seasons: season.gd, and the shaders that ask it.
 ## groups: season_year season_warm season_stuff season_same,season_cover season_save season_turn,season_four,season_desk season_says season_games,season_flowers season_ideas
+## not on windows: season_same
 var T: Node
 
 func _in(n: String) -> void: T.fresh(); G.season.restore(n)
