@@ -4,10 +4,11 @@
 // Rays leap through empty air with those jumps, so even long ones take only a dozen or so steps.
 // It runs in ordinary shader code: no RTX card needed, and no screen-space guesswork.
 // ---------------------------------------------------------------------------------------------
+#include "res://shaders/season.gdshaderinc"
 global uniform sampler3D g_vox;
 global uniform sampler3D g_vox2;      // the mountain behind the hollow: 192 x 64 x 896 cells of 50 cm, in a box that leans with the slope
 global uniform float g_lean;          // how steeply it leans
-global uniform sampler2D g_pal;       // 256 x 1: albedo rgb, glow a
+global uniform sampler2D g_pal;       // 256 x 4: albedo rgb, glow a, a row for each season
 global uniform sampler2D g_dyn;       // 32 x 2: moving friends as spheres (xyz r) and their colours
 global uniform sampler2D g_lamps;     // 128 x 2: lamp position + range, colour * energy
 global uniform sampler2D g_lampgrid;  // 16 x 72: the four lamps that matter in each 8 m square; the last 56 rows are the mountain

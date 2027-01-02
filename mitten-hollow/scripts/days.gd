@@ -83,7 +83,7 @@ func title() -> String: return "Day %d.  %s." % [n, sky().name]
 
 ## Close the diary page, turn it, and think of something for tomorrow.
 func turn() -> void:
-	var pg := page(); _close(log); pg.log = log; book.append(pg)
+	var pg := page(); _close(log); pg.log = log; book.append(pg); G.season.turn()
 	var was := today; n += 1; log = {}; got = {}; good = false; told = false; today = []; found = false; gift_at = Vector2.INF
 	for p: String in PARTS:
 		# through every idea of a kind once before any comes back; never the same two days running, and one kind of angel a day will do
@@ -160,7 +160,7 @@ func page() -> Dictionary:
 	var did: Array = []
 	if n == 1: for t: Array in Main.TASKS: if G.main.is_done(t[0]): did.append(t[1])
 	for q in today: if done(q): did.append(item(q)[2])
-	return {"n": n, "sky": sky_of(n), "did": did, "of": Main.TASKS.size() if n == 1 else today.size(), "good": good or G.main.finale and n == 1, "lines": story()}
+	return {"n": n, "sky": sky_of(n), "season": G.season.dump(), "did": did, "of": Main.TASKS.size() if n == 1 else today.size(), "good": good or G.main.finale and n == 1, "lines": story()}
 
 func story() -> Array:
 	var o: Array = log.get("heard", []).duplicate()
@@ -204,10 +204,10 @@ func sums() -> String:
 	return "   ·   ".join(o)
 
 func dump() -> Dictionary:
-	return {"n": n, "sow": sow, "today": today, "got": got, "good": good, "log": log, "book": book, "left": left, "gifts": gifts, "gift": gift, "gift_at": gift_at, "found": found, "finds": finds, "told": told, "turned": turned, "tod": G.world.tod, "hurry": G.world.hurry}
+	return {"n": n, "sow": sow, "today": today, "got": got, "good": good, "log": log, "book": book, "left": left, "gifts": gifts, "gift": gift, "gift_at": gift_at, "found": found, "finds": finds, "told": told, "turned": turned, "tod": G.world.tod, "hurry": G.world.hurry, "season": G.season.dump()}
 func restore(d: Dictionary) -> void:
 	for k: String in ["n", "sow", "today", "got", "good", "log", "book", "left", "gifts", "gift", "gift_at", "found", "finds", "told"]: if d.has(k): set(k, d[k])
-	turned = maxi(0, int(d.get("turned", 0))); if sow == 0: sow = randi() | 1
+	G.season.restore(d.get("season", "")); turned = maxi(0, int(d.get("turned", 0))); if sow == 0: sow = randi() | 1
 	today = today.filter(func(q: String) -> bool: return not item(q).is_empty())
 	if gift != "" and not GIFTS.has(gift): gift = ""
 	gifts = gifts.filter(func(q: String) -> bool: return GIFTS.has(q))
@@ -308,7 +308,7 @@ func clear_at(q: Vector2, r: float) -> bool:
 	if q.length() < 6.5 + r or Geometry2D.get_closest_point_to_segment(q, Vector2(d.x, d.z), Vector2(step_out().x, step_out().z)).distance_to(q) < 1.6 + r or q.distance_to(World.HOME) > World.REACH - 3.0: return false
 	for k in 9:
 		var s := q + (Vector2.ZERO if k == 8 else Vector2.from_angle(k * TAU / 8) * r)
-		if w.on_ice(s.x, s.y) or not w.touch(w.at(s.x, s.y, 0.35), 0.25).is_empty() or absf(w.ground(s.x, s.y) - w.ground(q.x, q.y)) > 0.2 + r * 0.3: return false
+		if w.on_pond(s.x, s.y) or not w.touch(w.at(s.x, s.y, 0.35), 0.25).is_empty() or absf(w.ground(s.x, s.y) - w.ground(q.x, q.y)) > 0.2 + r * 0.3: return false
 	return true
 
 ## Put today's surprise out in the snow. Coming back to a saved day (`again`), a snowman already stands.
@@ -347,7 +347,7 @@ func _hops(c: Vector2, r: RandomNumberGenerator) -> void:
 		var way: Array[Vector3] = []; var ok := true; var len := from.distance_to(bend) + bend.distance_to(to); var k := int(len / 0.95)
 		for i in k:
 			var u := float(i) / k; var q := from.lerp(bend, u).lerp(bend.lerp(to, u), u); var dir := (bend - from).lerp(to - bend, u).normalized().orthogonal() * r.randf_range(-0.12, 0.12)
-			if q.length() < 5.5 or G.world.on_ice(q.x, q.y) or not G.world.touch(G.world.at(q.x, q.y, 0.3), 0.3).is_empty(): ok = false; break
+			if q.length() < 5.5 or G.world.on_pond(q.x, q.y) or not G.world.touch(G.world.at(q.x, q.y, 0.3), 0.3).is_empty(): ok = false; break
 			way.append(Vector3(q.x + dir.x, 0, q.y + dir.y))
 		if ok: gift_at = to; steps = way; return
 	gift_at = open_spot(c + Vector2(4, -3), 0.7)

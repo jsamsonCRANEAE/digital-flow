@@ -29,6 +29,7 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args() if ResourceLoader.exists("res://tools/probe.gd") else PackedStringArray()      # the game people download has no harness, and no switches for one
 	for a in args: if a.begins_with("--shot") or a.begins_with("--test"): bot = true; done = {}; G.cfg.fullscreen = false; G.cfg.time = 0; G.cfg.quality = 2; G.cfg.blur = 1; G.cfg.ink = 1; G.cfg.words = Words.ALL; G.cfg.fps = false; G.cfg.lens = true; G.cfg.difficulty = 1; G.cfg.aim_help = true; G.cfg.merge({"coat": 0, "scarf": 0, "hat": 0, "face": 0, "guests": [[3, 4, 1, 1], [1, 2, 4, 2], [5, 6, 3, 3]], "rivals": false, "stacked": false}, true)
 	G.noise_tex = _noise(); Rays.put("g_noise", G.noise_tex); G.soft_mat = G.soft(0.55); G.snow_mat = G.lined(0.55)
+	G.season = Season.new(); add_child(G.season)
 	var mv := "res://baked/moves.json"; for a in args: if a.begins_with("--moves="): mv = a.substr(8)
 	Moves.read(mv)
 	G.fx = Fx.new(); add_child(G.fx)
@@ -78,7 +79,7 @@ func _noise() -> Texture2D:
 		chans.append(n.get_seamless_image(256, 256))
 	var im := Image.create(256, 256, true, Image.FORMAT_RGB8)
 	for y in 256: for x in 256: im.set_pixel(x, y, Color(chans[0].get_pixel(x, y).r, chans[1].get_pixel(x, y).r, 0))
-	im.generate_mipmaps(); return ImageTexture.create_from_image(im)
+	Season.read(im); im.generate_mipmaps(); return ImageTexture.create_from_image(im)
 
 ## Where everybody is when a day begins.
 func _posts() -> void:

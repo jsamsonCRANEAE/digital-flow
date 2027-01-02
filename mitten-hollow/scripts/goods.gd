@@ -152,7 +152,7 @@ func scatter() -> void:
 	for i in 200:
 		if wild.size() >= 10 or trees.is_empty(): break
 		var t: Dictionary = trees[r.randi() % trees.size()]; var a := r.randf() * TAU; var x: float = t.pos.x + cos(a) * (t.wide + 0.5); var z: float = t.pos.z + sin(a) * (t.wide + 0.5)
-		if not G.world.touch(G.world.at(x, z, 0.3), 0.4).is_empty() or G.world.on_ice(x, z) or World.within(x, z) != Vector2(x, z) or wild.any(func(q: Dictionary) -> bool: return Vector2(q.p.x - x, q.p.z - z).length() < 8.0): continue
+		if not G.world.touch(G.world.at(x, z, 0.3), 0.4).is_empty() or G.world.on_pond(x, z) or World.within(x, z) != Vector2(x, z) or wild.any(func(q: Dictionary) -> bool: return Vector2(q.p.x - x, q.p.z - z).length() < 8.0): continue
 		var n := MeshInstance3D.new(); n.mesh = _cone; n.layers = 3; n.position = Vector3(x, G.world.top(x, z) + 0.06, z); n.rotation = Vector3(1.2, a, 0.2); add_child(n); wild.append({"p": n.position, "node": n})
 static func cone(m: MK) -> void:
 	m.of(MK.WOOD); for k in 6: var y := k * 0.045; var r: float = [0.05, 0.085, 0.095, 0.085, 0.065, 0.035][k]; m.lathe([Vector2(0.001, y - 0.01), Vector2(r, y), Vector2(r * 0.6, y + 0.05), Vector2(0.001, y + 0.05)], Transform3D(), Color("8a5a3a") if k % 2 else Color("a26d45"), 10, 0, 0, 5, 0.12)

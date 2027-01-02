@@ -92,7 +92,9 @@ func height(x: float, z: float) -> float:
 	var k := j * N + i
 	return lerpf(lerpf(H[k], H[k + 1], fx), lerpf(H[k + N], H[k + N + 1], fx), fz)
 
-func on_ice(x: float, z: float) -> bool: return x < -18.0 and not House.has(x, z) and height(x, z) < ICE_Y
+## Two questions: is this the pond (nothing is built, hidden or planted there)? And is it slippery?
+func on_pond(x: float, z: float) -> bool: return x < -18.0 and not House.has(x, z) and height(x, z) < ICE_Y
+func on_ice(x: float, z: float) -> bool: return on_pond(x, z) and G.season.frozen()
 func ground(x: float, z: float) -> float:
 	if House.has(x, z): return House.floor_at(x, z)
 	var h := height(x, z)
@@ -126,7 +128,7 @@ func top(x: float, z: float) -> float:
 	return floorf((height((floorf(x / CELL) + 0.5) * CELL, (floorf(z / CELL) + 0.5) * CELL) + 0.09) / RISE) * RISE
 
 ## How far the stepped snow stands above (or below) the smooth ground at p.
-func lift(p: Vector3) -> float: return 0.0 if on_ice(p.x, p.z) else top(p.x, p.z) - ground(p.x, p.z)
+func lift(p: Vector3) -> float: return 0.0 if on_pond(p.x, p.z) else top(p.x, p.z) - ground(p.x, p.z)
 
 ## One 16 m square of stepped snow. Level patches become single rectangles.
 func ground_arrays(ci: int, cj: int, cube := 0.0, skirt := 0.0) -> Array:
@@ -686,8 +688,8 @@ func _build_undergrowth() -> void:
 			tries += 1; var x := snappedf(r.randf_range(-60, 60), q[2]); var z := snappedf(r.randf_range(-62, 52), q[2])
 			var pond := Vector2((x + 36.0) / 14.0, (z - 2.0) / 10.5).length()
 			if q[0] == "reed":        # on its own line: an elif after "if a: if b: ..." belongs to the inner if
-				if pond < 0.9 or pond > 1.3 or on_ice(x, z) or x > -23.0: continue
-			elif _tidy(x, z, 0.9 if q[0] == "grass" else 1.5) or pond < 1.25 or on_ice(x, z) or on_ice(x + 1.2, z) or on_ice(x - 1.2, z) or on_ice(x, z + 1.2) or on_ice(x, z - 1.2) or nz.get_noise_2d(x * 2.2 + 11, z * 2.2) < 0.02: continue
+				if pond < 0.9 or pond > 1.3 or on_pond(x, z) or x > -23.0: continue
+			elif _tidy(x, z, 0.9 if q[0] == "grass" else 1.5) or pond < 1.25 or on_pond(x, z) or on_pond(x + 1.2, z) or on_pond(x - 1.2, z) or on_pond(x, z + 1.2) or on_pond(x, z - 1.2) or nz.get_noise_2d(x * 2.2 + 11, z * 2.2) < 0.02: continue
 			if Vector2(x - HOME.x, z - HOME.y).length() > 61.0 or Lane.clear(x, z, 0.7): continue
 			var key := Vector2i(floori(x / 16.0), floori(z / 16.0)); if not by.has(key): by[key] = []
 			by[key].append(Transform3D(Basis(Vector3.UP, r.randi() % 4 * PI / 2), Vector3(x, snappedf(top(x, z), q[2]), z))); plants.append([q[0], by[key].back().origin]); n += 1

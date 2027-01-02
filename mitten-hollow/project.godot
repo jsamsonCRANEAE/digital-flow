@@ -41,6 +41,18 @@ textures/vram_compression/import_etc2_astc=false
 
 [shader_globals]
 
+g_season={
+"type": "vec4",
+"value": Vector4(0, 0, 10000, 1)
+}
+g_turn={
+"type": "vec4",
+"value": Vector4(1, 0, 19, 0)
+}
+g_place={
+"type": "sampler2D",
+"value": ""
+}
 g_vox2={
 "type": "sampler3D",
 "value": ""
