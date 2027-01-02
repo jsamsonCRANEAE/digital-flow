@@ -33,22 +33,38 @@ func setup() -> void:
 	if f2: for z in PEAK.z: up.append(Image.create_from_data(PEAK.x, PEAK.y, false, Image.FORMAT_RG8, f2.get_buffer(PEAK.x * PEAK.y * 2)))
 	else: var im := Image.create(2, 2, false, Image.FORMAT_RG8); im.fill(Color(0, 1, 0)); up = [im, im]
 	vox2 = ImageTexture3D.new(); vox2.create(Image.FORMAT_RG8, s2.x, s2.y, s2.z, false, up)
-	# which four lamps matter in each 8 m square
-	var g := Image.create(16, 72, false, Image.FORMAT_RGBA8); var L: Array = G.world.lamps
-	for j in 72: for i in 16:
-		var c := Vector2(ORIGIN.x + i * 8 + 4, ORIGIN.z + j * 8 + 4) if j < 16 else Vector2(i * 8 - 4, -74 - (j - 16) * 8); var near := []
-		for k in mini(L.size(), 128):
+	_none = ImageTexture3D.new(); var air := Image.create(2, 2, false, Image.FORMAT_RG8); air.fill(Color(0, 1, 0)); _none.create(Image.FORMAT_RG8, 2, 2, 2, false, [air, air] as Array[Image]); vox3 = _none; pal3 = pal; _own = G.world.lamps.size()
+	_squares(); put("g_vox3", vox3); put("g_pal3", pal3); put("g_place", corner)
+	put("g_vox", vox); put("g_vox2", vox2); put("g_lean", float(Peak.info.get("slope", 0.19))); put("g_pal", pal); put("g_dyn", dyn); put("g_lamps", lampt); put("g_lampgrid", grid); set_tier(tier)
+	if fancy:
+		lens = Lens.new(); lens.vox3_rid = RenderingServer.texture_get_rd_texture(vox3.get_rid()); lens.lamp_away = _own; if ready_ok: lens.vox_rid = RenderingServer.texture_get_rd_texture(vox.get_rid()); lens.vox2_rid = RenderingServer.texture_get_rd_texture(vox2.get_rid()); lens.lean = Peak.info.get("slope", 0.19); lens.lamp_rid = RenderingServer.texture_get_rd_texture(lampt.get_rid()); lens.noise_rid = RenderingServer.texture_get_rd_texture(G.noise_tex.get_rid())
+		var c := Compositor.new(); c.compositor_effects = [lens]; G.world.wenv.compositor = c
+
+## Which four lamps matter in each square of 8 m: the hollow, the mountain, and the other place, if there is one.
+var _own := 0
+func _squares() -> void:
+	var g := Image.create(16, 88, false, Image.FORMAT_RGBA8); var L: Array = G.world.lamps
+	for j in 88: for i in 16:
+		if j > 71 and L.size() == _own: continue
+		var c := Vector2(ORIGIN.x + i * 8 + 4, ORIGIN.z + j * 8 + 4) if j < 16 else (Vector2(i * 8 - 4, -74 - (j - 16) * 8) if j < 72 else Vector2(corner.x + i * 8 + 4, corner.z + (j - 72) * 8 + 4)); var near := []
+		for k in range(0 if j < 72 else _own, mini(_own if j < 72 else L.size(), 128)):
 			var d := maxf(0.0, Vector2(L[k].p.x, L[k].p.z).distance_to(c) - 4.0)
 			if d < L[k].r: near.append([L[k].e * pow(1.0 - pow(d / L[k].r, 4.0), 2.0) / (1.0 + 0.55 * d * d), k + 1])
 		near.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
 		var id := [0, 0, 0, 0]
 		for k in mini(4, near.size()): id[k] = near[k][1]
 		g.set_pixel(i, j, Color8(id[0], id[1], id[2], id[3]))
-	grid = ImageTexture.create_from_image(g)
-	put("g_vox", vox); put("g_vox2", vox2); put("g_lean", float(Peak.info.get("slope", 0.19))); put("g_pal", pal); put("g_dyn", dyn); put("g_lamps", lampt); put("g_lampgrid", grid); set_tier(tier)
-	if fancy:
-		lens = Lens.new(); if ready_ok: lens.vox_rid = RenderingServer.texture_get_rd_texture(vox.get_rid()); lens.vox2_rid = RenderingServer.texture_get_rd_texture(vox2.get_rid()); lens.lean = Peak.info.get("slope", 0.19); lens.lamp_rid = RenderingServer.texture_get_rd_texture(lampt.get_rid()); lens.noise_rid = RenderingServer.texture_get_rd_texture(G.noise_tex.get_rid())
-		var c := Compositor.new(); c.compositor_effects = [lens]; G.world.wenv.compositor = c
+	if grid and grid.get_size() == Vector2(16, 88): grid.update(g)
+	else: grid = ImageTexture.create_from_image(g)
+## The other place has come (with its grid, or without: then its rays find the sky), or gone.
+var vox3: ImageTexture3D; var pal3: ImageTexture; var corner := Vector4(0, 0, 0, 1); var _none: ImageTexture3D
+func place(p: Place, d: Dictionary) -> void:
+	G.world.lamps.resize(_own); vox3 = _none; pal3 = pal; corner = Vector4(0, 0, 0, 1)
+	if p:
+		G.world.lamps.append_array(p.lamps); corner = Vector4(p.O.x - 64.0, p.O.y - 4.0, p.O.z - 64.0, 0.25)
+		if not d.is_empty(): corner = Vector4(d.at.x + p.O.x, d.at.y + p.O.y, d.at.z + p.O.z, d.at.w); vox3 = ImageTexture3D.new(); vox3.create(Image.FORMAT_RG8, d.n.x, d.n.y, d.n.z, false, d.slices); pal3 = ImageTexture.create_from_image(d.pal)
+	put("g_vox3", vox3); put("g_pal3", pal3); put("g_place", corner); _squares()
+	for l: Lens in ([lens] if lens else []) + twins: l.vox3_rid = RenderingServer.texture_get_rd_texture(vox3.get_rid()); l.corner = corner; l.lamp_away = _own
 
 ## The palette entry of whatever stands at p. Windows and the television have one to themselves, so their light can change.
 var pane_id := 0; var tv_id := 0; var _pim: Image; var _tones := {}; var _tone_t := 0.0

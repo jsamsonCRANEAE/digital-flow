@@ -7,10 +7,13 @@
 global uniform sampler3D g_vox;
 global uniform sampler3D g_vox2;      // the mountain behind the hollow: 192 x 64 x 896 cells of 50 cm, in a box that leans with the slope
 global uniform float g_lean;          // how steeply it leans
+global uniform sampler3D g_vox3;      // the other place, if somebody is there (Place): its own cells...
+global uniform sampler2D g_pal3;      // ...and its own colours
+global uniform vec4 g_place;          // the corner of that grid, and how large a cell is
 global uniform sampler2D g_pal;       // 256 x 1: albedo rgb, glow a
 global uniform sampler2D g_dyn;       // 32 x 2: moving friends as spheres (xyz r) and their colours
 global uniform sampler2D g_lamps;     // 128 x 2: lamp position + range, colour * energy
-global uniform sampler2D g_lampgrid;  // 16 x 72: the four lamps that matter in each 8 m square; the last 56 rows are the mountain
+global uniform sampler2D g_lampgrid;  // 16 x 88: the four lamps that matter in each 8 m square; 56 rows are the mountain, the last 16 the other place
 global uniform vec4 g_rt;             // x bounce rays, y sun rays, z second-bounce shadows, w night glow
 global uniform vec4 g_sun;
 global uniform vec4 g_ambient;
@@ -46,6 +49,21 @@ float rt_veil(vec3 v, vec3 f, float wide) {
 	return smoothstep(wide, wide * 1.7, length((v.xy / max(t, 0.02) - f.xy) * vec2(1.0, 0.72)));
 }
 bool rt_up(vec3 p) { return p.z < -70.0; }      // is this on the mountain?
+bool rt_away(vec3 p) { return p.z > 1000.0; }   // or in the other place?
+// The same walk once more: a shader cannot choose between two grids in the middle of a step without paying for it in every step.
+float rt_trace3(vec3 ro, vec3 rd, float tmax, int steps, out int id, out vec3 n) {
+	rd = mix(rd, vec3(1e-5), lessThan(abs(rd), vec3(1e-5))); float cs = g_place.w; vec3 size = vec3(textureSize(g_vox3, 0));
+	vec3 p = (ro - g_place.xyz) / cs; vec3 inv = 1.0 / rd; vec3 up = step(vec3(0.0), rd); float t = 0.0; float lim = tmax / cs; bool out_yet = false;
+	for (int i = 0; i < steps; i++) {
+		vec3 c = floor(p + rd * t);
+		if (any(lessThan(c, vec3(0.0))) || any(greaterThanEqual(c, size)) || t > lim) { return -1.0; }
+		vec2 s = texelFetch(g_vox3, ivec3(c), 0).rg * 255.0; float r = 1.0;
+		if (s.r > 0.5) { if (out_yet || t > 2.6) { id = int(s.r + 0.5); return t * cs; } } else { out_yet = true; r = max(1.0, floor(s.g + 0.5)); }
+		vec3 e = (c + mix(vec3(1.0 - r), vec3(r), up) - p) * inv; float m = min(e.x, min(e.y, e.z));
+		n = -sign(rd) * vec3(lessThanEqual(e, vec3(m))); t = max(m, t) + 0.0015;
+	}
+	return -1.0;
+}
 // Height is measured from a tilted plane there. Seen from a tilted plane a straight ray is still a straight ray, so the walk from cell to cell is the same.
 float rt_trace2(vec3 ro, vec3 rd, float tmax, int steps, out int id, out vec3 n) {
 	vec3 p = vec3(ro.x + 8.0, ro.y + g_lean * (ro.z + 50.0) + 10.0, ro.z + 504.0) * 2.0; vec3 d = vec3(rd.x, rd.y + g_lean * rd.z, rd.z);
@@ -64,6 +82,7 @@ float rt_trace2(vec3 ro, vec3 rd, float tmax, int steps, out int id, out vec3 n)
 float rt_trace(vec3 ro, vec3 rd, float tmax, int steps, out int id, out vec3 n) {
 	id = 0; n = vec3(0.0, 1.0, 0.0);
 	if (rt_up(ro)) { return rt_trace2(ro, rd, tmax, steps, id, n); }
+	if (rt_away(ro)) { return rt_trace3(ro, rd, tmax, steps, id, n); }
 	rd = mix(rd, vec3(1e-5), lessThan(abs(rd), vec3(1e-5)));
 	vec3 p = (ro - VO) / VS; vec3 inv = 1.0 / rd; vec3 up = step(vec3(0.0), rd);
 	float t = 0.0; float lim = tmax / VS; bool out_yet = false;
@@ -102,7 +121,7 @@ float rt_sun(vec3 p, vec3 n, float b) {
 	return v / float(cnt);
 }
 vec3 rt_hit_light(vec3 hp, vec3 hn, int id, float b) {
-	vec4 m = texelFetch(g_pal, ivec2(id, 0), 0);
+	vec4 m = rt_away(hp) ? texelFetch(g_pal3, ivec2(id, 0), 0) : texelFetch(g_pal, ivec2(id, 0), 0);
 	float s = max(dot(hn, g_sun_dir), 0.0);
 	if (s > 0.0 && g_rt.z > 0.5) { s *= rt_blocked(hp + hn * 0.06, g_sun_dir, 40.0, 28) ? 0.0 : 1.0; }
 	else { s *= 0.6; }
@@ -135,8 +154,9 @@ vec3 rt_gi(vec3 p, vec3 n, float b, float dist) {
 }
 // Lamps: one shadow ray each, aimed at a random point on the bulb.
 vec3 rt_lamps(vec3 p, vec3 n, float b) {
-	ivec2 g = rt_up(p) ? ivec2(int(floor((p.x + 8.0) / 8.0)), 16 + int(floor((-70.0 - p.z) / 8.0))) : ivec2(floor((p.xz - VO.xz) / 8.0));
+	ivec2 g = rt_up(p) ? ivec2(int(floor((p.x + 8.0) / 8.0)), 16 + int(floor((-70.0 - p.z) / 8.0))) : ivec2(floor((p.xz - (rt_away(p) ? g_place.xz : VO.xz)) / 8.0));
 	if (g.x < 0 || g.y < 0 || g.x > 15 || g.y > (rt_up(p) ? 71 : 15)) { return vec3(0.0); }
+	if (rt_away(p)) { g.y += 72; }
 	vec4 ids = texelFetch(g_lampgrid, g, 0) * 255.0; vec3 acc = vec3(0.0);
 	for (int i = 0; i < 4; i++) {
 		int k = int(ids[i] + 0.5) - 1; if (k < 0) { break; }

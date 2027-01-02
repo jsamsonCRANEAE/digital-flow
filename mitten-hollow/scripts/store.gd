@@ -182,6 +182,8 @@ const DAY := {
 	"goods": ["form", {"cones": ["int", 0, 9999999], "own": ["map", YES], "use": ["map", ["use"]], "paid": ["map", COUNT], "been": YES, "posies": ["int", 0, 9999], "given": ["map", YES], "salted": YES, "kits": ["row", ["map", LINE]]}],
 	"cat": ["form", {"trust": ["int", 0, 2], "title": ["text", 14], "met": YES, "blinked": YES}], "uni": ["form", {"met": YES, "title": ["text", 14], "offered": YES, "rides": COUNT}], "santa": ["form", {"finds": COUNT, "sights": COUNT}],
 	"naughty": ["form", {"times": COUNT}],
+	"places": ["form", {"been": ["map", YES]}],
+	"larder": ["form", {"food": ["map", COUNT], "made": ["map", COUNT], "fish": ["list", ["form", {"kind": LINE, "grams": COUNT, "cm": COUNT, "by": LINE, "day": COUNT, "where": LINE, "cut": YES}]]}],
 	"snap": ["form", {"cams": ["map", YES], "wall": ["list", COUNT], "bags": ["row", ["form", {"cam": LINE, "film": LINE}]], "taken": COUNT, "told": YES, "taught": YES, "news": YES, "errands": ["form", {"got": ["map", ["map", COUNT]]}],
 		"album": ["list", ["form", {"n": COUNT, "cam": LINE, "film": LINE, "f": MUCH, "t": MUCH, "by": LINE, "day": COUNT, "who": LINES, "where": LINE, "w": COUNT, "h": COUNT, "file": LINE, "home": YES}]]}],
 	"fish": ["form", {"seen": ["map", ["open", {"by": LINE, "day": COUNT, "n": COUNT, "cm": MUCH, "cm_by": LINE, "art": COUNT}]], "casts": COUNT, "told": YES, "full": LINES, "wait": ["map", COUNT]}],

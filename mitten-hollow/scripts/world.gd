@@ -22,6 +22,7 @@ var H := PackedFloat32Array(); var peak: Peak
 var nz := FastNoiseLite.new()
 var circles: Array = []          # {x,z,r,h,kind,ref}
 var boxes: Array = []            # {x,z,hx,hz,c,s,h,kind,ref}
+var roofs: Array = []            # what you can walk under, but nobody can fly through: boxes again
 var dyn: Array = []              # moving or breakable colliders, same shapes as circles
 var _grid := {}
 var tod := 0.19                  # time of day, 0..1
@@ -92,13 +93,15 @@ func height(x: float, z: float) -> float:
 	var k := j * N + i
 	return lerpf(lerpf(H[k], H[k + 1], fx), lerpf(H[k + N], H[k + N + 1], fx), fz)
 
-func on_ice(x: float, z: float) -> bool: return x < -18.0 and not House.has(x, z) and height(x, z) < ICE_Y
+func on_ice(x: float, z: float) -> bool: return x < -18.0 and z < Places.FAR and not House.has(x, z) and height(x, z) < ICE_Y
 func ground(x: float, z: float) -> float:
 	if House.has(x, z): return House.floor_at(x, z)
+	if z > Places.FAR: return G.places.away.ground(x, z) if G.places.away else 0.0
 	var h := height(x, z)
 	return maxf(h, ICE_Y) if x < -18.0 else h
 func normal(x: float, z: float) -> Vector3:
 	if House.has(x, z): return Vector3.UP
+	if z > Places.FAR: return G.places.away.normal(x, z) if G.places.away else Vector3.UP
 	return Vector3(ground(x - 0.5, z) - ground(x + 0.5, z), 1.0, ground(x, z - 0.5) - ground(x, z + 0.5)).normalized()
 func at(x: float, z: float, up := 0.0) -> Vector3: return Vector3(x, ground(x, z) + up, z)
 
@@ -123,6 +126,7 @@ func _build_ground() -> void:
 ## Height of the snow you see: the smooth hollow, rounded to little steps.
 func top(x: float, z: float) -> float:
 	if House.has(x, z): return House.floor_at(x, z)
+	if z > Places.FAR: return ground(x, z)
 	return floorf((height((floorf(x / CELL) + 0.5) * CELL, (floorf(z / CELL) + 0.5) * CELL) + 0.09) / RISE) * RISE
 
 ## How far the stepped snow stands above (or below) the smooth ground at p.
@@ -236,6 +240,7 @@ static func _box_world(b: Dictionary, l: Vector2) -> Vector2:
 ## Slide a body of radius r out of anything solid.
 func push_out(p: Vector3, r: float) -> Vector3:
 	if House.has(p.x, p.z): return House.push_out(p, r)
+	if p.z > Places.FAR: return G.places.away.push_out(p, r) if G.places.away else p
 	var near: Array = _grid.get(_cell(p.x, p.z), [])
 	for lst: Array in [near, dyn]:
 		for o: Dictionary in lst:
@@ -262,6 +267,7 @@ func push_out(p: Vector3, r: float) -> Vector3:
 
 ## The nearest place you may be: anywhere in the round hollow, or in Lantern Lane, which sticks out of it.
 static func within(x: float, z: float) -> Vector2:
+	if z > Places.FAR: return G.places.away.within(x, z) if G.places.away else Vector2(x, z)
 	var p := Vector2(x, z); var v := p - HOME
 	if v.length() <= REACH or Lane.off(x, z) <= 0.0 or House.has(x, z) or Peak.nx > 0 and Peak.inside(x, z): return p
 	if Peak.nx > 0 and z < -56.0 and x > -12.0: return Peak.within(x, z)
@@ -271,6 +277,7 @@ static func within(x: float, z: float) -> Vector2:
 ## What does a snowball at p touch? Returns the collider or {}.
 func touch(p: Vector3, r: float) -> Dictionary:
 	if House.has(p.x, p.z): return {}
+	if p.z > Places.FAR: return G.places.away.touch(p, r) if G.places.away else {}
 	for lst: Array in [_grid.get(_cell(p.x, p.z), []), dyn]:
 		for o: Dictionary in lst:
 			if p.y > o.h + r * 0.5: continue
