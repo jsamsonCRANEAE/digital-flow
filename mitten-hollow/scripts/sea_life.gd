@@ -108,10 +108,11 @@ func clear(who: Animal, at: Vector3) -> bool:
 	return not G.players.any(func(p: Player) -> bool: return G.flat(p.position - at).length() < who.room + 0.25 and absf(p.position.y - at.y) < 0.9)
 func _apart(dt: float) -> void:
 	for i in all.size():
-		var a := all[i]; if not a.visible or a == whale or a is Shorebird or a is Dolphin and not (a as Dolphin).here(): continue
+		var a := all[i]; if not a.visible or a == whale or a is Shorebird and ((a as Shorebird).gull or a.act != "stand") or a is Dolphin and not (a as Dolphin).here(): continue
 		for j in i:
 			var b := all[j]; if not b.visible or b.kind != a.kind: continue
-			var e := G.flat(a.position - b.position); var l := e.length(); var r := a.room + b.room; if l >= r or absf(a.position.y - b.position.y) > 0.8: continue
+			if b is Shorebird and ((b as Shorebird).gull or b.act != "stand"): continue
+			var e := G.flat(a.position - b.position); var l := e.length(); var r := a.room + b.room if not a is Shorebird else 0.30; if l >= r or absf(a.position.y - b.position.y) > 0.8: continue
 			var d := (e / l if l > 0.01 else Vector3.RIGHT) * minf(r - l, dt * (3.6 if a.in_water() else 1.2)) * 0.5; if a.act != "rest" or a.kind != "seal": a.position += d
 			if b.act != "rest" or b.kind != "seal": b.position -= d
 

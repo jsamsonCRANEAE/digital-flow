@@ -93,7 +93,7 @@ func _next(far: float) -> void:
 	if pose == "eat": spin = 1.5; pose = "rest"; Sea.ring(position, 0.6); return      # crumbs
 	if r < 0.30: pose = "crack"; _taps = randi_range(7, 12); _tap = 1.0; t = 20.0; shell.visible = true; stone.visible = true
 	elif r < 0.52: pose = "rub"; t = randf_range(4.0, 7.0)
-	elif r < 0.78 and far > 3.0: pose = "hold"; t = randf_range(12.0, 24.0); mate.pose = "hold"; mate.t = t + 1.0; mate.shell.visible = false; mate.stone.visible = false
+	elif r < 0.78 and far > 3.0 and not mate.pose in ["crack", "eat"]: pose = "hold"; t = randf_range(12.0, 24.0); mate.pose = "hold"; mate.t = t + 1.0; mate.shell.visible = false; mate.stone.visible = false
 	else: pose = "rest"
 ## Tock, tock, tock: the shell on its belly, and a stone in its paws.
 func _crack(dt: float) -> void:

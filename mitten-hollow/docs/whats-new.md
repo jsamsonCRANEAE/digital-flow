@@ -25,7 +25,9 @@ The newest version first. tools/release.sh wants a part for the version it build
 - The table in the middle has what grows now: rhubarb and radishes, strawberries and peas, plums and wild mushrooms, clementines and kale. Everything for the cook book is there all year.
 
 **Small things**
-- In spring and summer there are more butterflies where you are. Whatever lies in your hands in the shop, on the scale and in the till has a sound of its own.
+- The butterflies are back. In 6.0 they stayed hidden after the first night, and nobody could see them; and some sat down on a flower and never left it.
+- Otters finish their dinner in peace, and puffins keep a little apart.
+- Whatever lies in your hands in the shop, on the scale and in the till has a sound of its own.
 
 What is real about the shop, from the slant of the crates to the 63 degrees of the soup, is written down in `docs/grocer.md`, with the sources.
 

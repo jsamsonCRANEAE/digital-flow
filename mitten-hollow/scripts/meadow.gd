@@ -131,14 +131,14 @@ func _process(dt: float) -> void:
 	var fine: bool = G.world.night < 0.3 and G.world.air.wind < 1.0
 	for q: Dictionary in guests:
 		var n: Node3D = q.node; var far: float = G.eye_far(q.at) if q.home != Vector3.ZERO else INF
-		if far > 24.0 or not fine: # out of sight: another flower, near somebody
+		if far > 24.0 or not fine or not n.visible: # out of sight, or hidden since last night or last winter: another flower, near somebody
 			n.visible = false; q.t -= dt; if not fine or q.t > 0.0: continue
 			q.t = randf_range(0.3, 2.0); var s: Vector3 = _spots.pick_random(); var d := G.eye_far(s)
 			for k in 14: if d < 5.0 or d > 19.0: s = _spots.pick_random(); d = G.eye_far(s)      # it looks round for a while: there are more flowers far away than near you
 			if d < 5.0 or d > 19.0 or G.season.come(s.x, s.z) < 1.0: continue
 			q.home = s; q.at = s + Vector3.UP * 0.5; q.to = q.at; n.position = q.at; n.visible = true; continue
 		q.t -= dt
-		if q.rest > 0.0: q.rest -= dt
+		if q.rest > 0.0: q.rest = maxf(0.0, q.rest - dt)      # and not below: less than nothing means "on its way to sit down", and it would sit for ever
 		elif q.t < 0.0: # on to the next blossom; now and then it sits down on one
 			q.t = randf_range(0.7, 1.8); if randf() < 0.22: q.home = _next(q.home); q.to = q.home + Vector3.UP * 0.36; q.rest = -1.0
 			else: q.to = q.home + Vector3(randf_range(-1.3, 1.3), randf_range(0.35, 1.25), randf_range(-1.3, 1.3)); q.rest = 0.0

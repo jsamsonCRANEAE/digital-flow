@@ -242,11 +242,12 @@ func t_fights_help() -> void:
 			var row := "    %s %2.0f m: " % ["walking" if walk_ > 0.0 else "still  ", d]
 			for e: float in [1.0, 2.0, 4.0, 8.0]:
 				var got := []
-				for help: int in 2:
+				for help: int in 2: # the same forty shaking hands, once without the help and once with it
+					var hand := RandomNumberGenerator.new(); hand.seed = hash([walk_, d, e])
 					G.fight.state = "play"; G.fight.score = [0, 0]; G.fight.time = 50.0; G.fight.last = false; G.balls.clear(); T._stand(n, -10.0 + d, 9.0); T.at(World.ARENA.x - 10.0, World.ARENA.y + 9.0, -PI / 2, -0.05); n.plop = 0.0; await T.sim(0.05); var mine := []
 					n.vel = Vector3(0, 0, -walk_); var away := INF
 					for i in 40: # aimed by somebody who leads a walker about right, off by e degrees
-						p.ammo = 6; var to := n.chest() + n.vel * d / 21.0 * 0.8; var v := Balls.solve(p.hand(), to, 21.0).rotated(Vector3.UP, deg_to_rad(randfn(0, e))); v = v.rotated(Vector3.RIGHT.rotated(Vector3.UP, p.cam_yaw), deg_to_rad(randfn(0, e * 0.6))); if help == 1: v = p._assist(v)
+						p.ammo = 6; var to := n.chest() + n.vel * d / 21.0 * 0.8; var v := Balls.solve(p.hand(), to, 21.0).rotated(Vector3.UP, deg_to_rad(hand.randfn(0, e))); v = v.rotated(Vector3.RIGHT.rotated(Vector3.UP, p.cam_yaw), deg_to_rad(hand.randfn(0, e * 0.6))); if help == 1: v = p._assist(v)
 						p.throw_at(v); mine.append(G.balls.live.back())
 					for i in int(d / 21.0 * 60.0) + 30: n.stun = 99.0; n.vel = Vector3.ZERO; n.position += Vector3(0, 0, -walk_ / 60.0); await T.get_tree().physics_frame
 					var c := 0; for b: Balls.Ball in mine: c += int(b.struck == n)

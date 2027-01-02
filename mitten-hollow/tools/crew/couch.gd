@@ -309,7 +309,7 @@ func _woods() -> int:
 	return c
 func t_couch_stress() -> void:
 	var sd := _env("COUCH_SEED", 1); var want := _env("COUCH_STEPS", 1500); r.seed = sd; seed(sd); print("    seed %d, %d steps" % [sd, want]); var t0 := Time.get_ticks_msec(); var base := -1; var orphan0 := 0; var marks := []; var joins := 0; var leaves := 0; var most := {}; var secs := int(OS.get_environment("COUCH_SECS")) if OS.get_environment("COUCH_SECS") != "" else 85
-	T.fresh(); T._hands(); G.main.using_pad = false; G.goods.cones = 9999
+	T.fresh(); T._hands(); G.main.using_pad = false; G.goods.cones = 9999; await _settled(); t0 = Time.get_ticks_msec()
 	while steps < want and Time.get_ticks_msec() - t0 < secs * 1000:
 		steps += 1; var n := G.players.size(); var before := G.players.map(func(p: Player) -> int: return p.get_instance_id()); var a: Array = _pick(); log_.append("%d %s" % [steps, a[0]]); if log_.size() > 14: log_.pop_front()
 		tried[a[2]] = int(tried.get(a[2], 0)) + 1; await (a[1] as Callable).call(); await T.frames(r.randi_range(1, 14) if r.randf() < 0.9 else r.randi_range(60, 330)); if r.randf() < 0.85: _loose()
@@ -557,12 +557,13 @@ func t_couch_control() -> void:
 func t_couch_churn2() -> void: await t_couch_churn(22)
 ## Until everything that is made once, in the background, has been made: the shop, its customers, whatever comes next. Then the counting can begin.
 func _settled() -> void:
+	T.play(); G.players[0].position = Lane.front(Lane.shop("grocer"))      # the shop is set up when somebody comes near
 	var was := -1; var same := 0
 	for i in 90:
 		await T.sim(1.0); var n := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)); same = same + 1 if absi(n - was) < 3 else 0; was = n
 		if same >= 5 and MK._jobs.is_empty(): break
 func t_couch_churn(sd := 21) -> void:
-	r.seed = sd; seed(sd); var t0 := Time.get_ticks_msec(); var n := {"in": 0, "off": 0, "back": 0, "gone": 0, "events": 0}; var where := {}; T.fresh(); T._hands(); G.main.using_pad = false; bad = {}; gone = {}; T.play(); G.players[0].position = Lane.front(Lane.shop("grocer")); await _settled(); await _home(); await T.sim(1.0); var n0 := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)); var o0 := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
+	r.seed = sd; seed(sd); var t0 := Time.get_ticks_msec(); var n := {"in": 0, "off": 0, "back": 0, "gone": 0, "events": 0}; var where := {}; T.fresh(); T._hands(); G.main.using_pad = false; bad = {}; gone = {}; await _settled(); await _home(); await T.sim(1.0); var n0 := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)); var o0 := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
 	while n.gone <= 300 and Time.get_ticks_msec() - t0 < 160000:
 		n.events += 1; var m := G.main; var d := r.randi() % 7; var w := G.players.size(); var x := r.randf(); var what := ""
 		if gone.has(d): gone.erase(d); back(d); n.back += 1; what = "back %d" % d
