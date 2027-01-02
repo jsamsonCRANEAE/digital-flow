@@ -25,7 +25,7 @@ func put(i: int, e: Dictionary, im: Image = null) -> void:
 func _nail(i: int, e: Dictionary, im: Image, t: int) -> void:
 	if t != int(_turn.get(i, 0)) or not is_inside_tree(): return
 	_down(i); var a := float(im.get_width()) / im.get_height(); var h := TALL * (1.0 if a < 1.2 else 0.92); var w := h * a; var slow: bool = e.cam == "sx70"; var n := Node3D.new(); n.position = Vector3(PLACES[i].x, PLACES[i].y, Z); n.rotation.y = PI; add_child(n); _up[i] = n
-	var wood: Color = [Color("6a4634"), Color("2f2a33"), Color("936340"), Color("c9b48a")][[2, 1, 0, 3, 1, 0, 3, 2, 1, 0][i % 10]]; var fr := func() -> MeshInstance3D:
+	var wood: Color = [Color("6a4634"), Color("2f2a33"), Color("a3412f"), Color("3f6b5e")][[2, 1, 0, 3, 1, 0, 3, 2, 1, 0][i % 10]]; var fr := func() -> MeshInstance3D:
 		var m := MK.new().of(MK.WOOD); var mat_ := 0.045 if not slow else 0.0; var ww := w / 2.0 + mat_; var hh := h / 2.0 + mat_; if slow: m.of(MK.PLAIN); m.box(Transform3D(Basis(), Vector3(0, -0.045, 0.0)), Vector3(ww + 0.035, hh + 0.085, 0.010), 0.004, Color("f4f1e8")); return m.cubes(0.016, G.lined(0.3), false, true)
 		for s: float in [-1.0, 1.0]: m.box(Transform3D(Basis(), Vector3(s * (ww + 0.022), 0, 0.004)), Vector3(0.022, hh + 0.044, 0.024), 0.008, wood); m.box(Transform3D(Basis(), Vector3(0, s * (hh + 0.022), 0.004)), Vector3(ww + 0.044, 0.022, 0.024), 0.008, wood)
 		m.of(MK.PLAIN).box(Transform3D(Basis(), Vector3(0, 0, -0.008)), Vector3(ww, hh, 0.008), 0.002, Color("f2eee4")); return m.cubes(0.016, G.lined(0.3), false, true)

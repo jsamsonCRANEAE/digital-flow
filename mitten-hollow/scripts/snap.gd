@@ -6,7 +6,7 @@ extends Node
 const SLOW := 0.42               # how fast you walk with your eye on the finder
 static var here := "user://album"; static var out := ""      # small prints for the wall and the album; the real ones go where the PC keeps its pictures (or to `out`)
 var cams := {}; var wall: Array = []; var bags: Array = range(Party.MOST).map(func(_i: int) -> Dictionary: return {"cam": "", "film": "gold"})      # earned and bought by all of you; in whose hands: by colour, like clothes
-var album: Array = []; var taken := 0; var of := {}; var views := {}; var errands := Errands.new(); var told := false; var _live := {}
+var album: Array = []; var taken := 0; var of := {}; var views := {}; var errands := Errands.new(); var told := false; var taught := false; var _live := {}
 
 func _ready() -> void: process_mode = Node.PROCESS_MODE_PAUSABLE
 
@@ -36,7 +36,8 @@ func raise_(p: Player) -> void:
 	_aim(p, 99.0); _glass(p, true); var host: Control = G.split.panes[p.seat] if G.split.on and p.seat < G.split.panes.size() else G.ui.hud
 	if views.has(p) and is_instance_valid(views[p]): views[p].queue_free()
 	views[p] = Finder.make(p, host); CamBuild.hold(p, id, true)
-	if not told: told = true; G.turn(p, func() -> void: G.ui.toast("%s takes the picture. %s holds the focus.\n%s and %s open and close the lens." % [Keys.of("throw", p), Keys.of("pack", p), Keys.of("run", p), Keys.of("wall", p)], 7.0))
+	if not told: told = true; G.turn(p, func() -> void: G.ui.toast("%s takes the picture, %s puts the camera down." % [Keys.of("throw", p), Keys.of("photo", p)], 6.0))
+	elif not taught and c.stops.size() > 1: taught = true; G.turn(p, func() -> void: G.ui.toast("%s holds the focus. %s and %s open and close the lens." % [Keys.of("pack", p), Keys.of("run", p), Keys.of("wall", p)], 7.0))
 func lower(p: Player) -> void:
 	if not up(p): return
 	_glass(p, false); of.erase(p); CamBuild.hold(p, "", false); G.sfx.play("cam_up", p.position, -16.0, 0.85)
@@ -182,11 +183,11 @@ func _printed(e: Dictionary, s: Image, then: Callable) -> void:
 	if not is_inside_tree(): return
 	if then.is_valid(): then.call(s)
 	var i := wall.find(int(e.n)); if i >= 0: G.house.wall.put(i, e, s)
-func dump() -> Dictionary: return {"cams": cams, "wall": wall, "bags": bags, "album": album, "taken": taken, "told": told, "news": news, "errands": errands.dump()}
+func dump() -> Dictionary: return {"cams": cams, "wall": wall, "bags": bags, "album": album, "taken": taken, "told": told, "taught": taught, "news": news, "errands": errands.dump()}
 func restore(d: Dictionary) -> void:
 	stop(); cams = (d.get("cams", {}) as Dictionary).duplicate(); for k: String in cams.keys(): if not Gear.CAMERAS.has(k): cams.erase(k)
 	var b: Array = d.get("bags", []); for i in bags.size(): bags[i] = {"cam": str(b[i].get("cam", "")), "film": str(b[i].get("film", "gold"))} if i < b.size() and b[i] is Dictionary else {"cam": "", "film": "gold"}
 	album = (d.get("album", []) as Array).filter(func(e: Variant) -> bool: return e is Dictionary and e.has("n") and Gear.CAMERAS.has(e.get("cam", "")) and Gear.FILMS.has(e.get("film", ""))); taken = int(d.get("taken", 0)); _seen = ""; for e: Dictionary in album: taken = maxi(taken, int(e.n))
-	told = bool(d.get("told", false)); news = bool(d.get("news", false)); _hint = 60.0; errands.restore(d.get("errands", {}))
+	told = bool(d.get("told", false)); taught = bool(d.get("taught", false)); news = bool(d.get("news", false)); _hint = 60.0; errands.restore(d.get("errands", {}))
 	wall = []; var w: Array = d.get("wall", []); for i in Gallery.PLACES.size(): wall.append(int(w[i]) if i < w.size() and album.any(func(e: Dictionary) -> bool: return int(e.n) == int(w[i])) else 0)
 	if G.house: G.house.wall.hang()

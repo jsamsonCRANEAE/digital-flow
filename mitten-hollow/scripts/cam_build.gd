@@ -39,12 +39,12 @@ static func shape(id: String) -> MK:
 			m.of(MK.LEATHER); _b(m, -19, 19, 70, 79, -24, -16, BLACK, 1); m.of(MK.BRASS); _knob(m, 32, 0, 68, 75, 9.5, CHROME); _knob(m, 50, 2, 68, 73, 9, CHROME); _knob(m, 63, 2, 68, 71, 6, DIM); _b(m, 50, 74, 72, 75, 8, 13, CHROME, 1); _knob(m, -50, 0, 68, 77, 11, CHROME); _b(m, -58, -42, 77, 79, -2, 2, DIM, 0.5)
 			_b(m, 36, 42, 26, 50, -23, -16, CHROME, 1); _knob(m, 39, -19, 48, 52, 4, CHROME)
 			_lens(m, 0, 36, [[17, 22, 31, CHROME], [22, 30, 28, BLACK], [30, 40, 31.5, BLACK], [40, 44, 29, CHROME], [44, 74, 31.5, BLACK], [74, 82, 30, BLACK], [82, 88, 27.5, CHROME], [88, 96, 29, BLACK]], 21)
-		"hassel": # 109 x 104 x 110 and then the lens. A cube with a chimney to look down into
-			m.of(MK.LEATHER); _b(m, -38, 38, 4, 72, -32, 34, SKIN, 2); m.of(MK.BRASS); for s: float in [-1.0, 1.0]: _b(m, s * 38 - 2, s * 38 + 2, 2, 74, -33, 35, CHROME, 1)
-			_b(m, -40, 40, 0, 5, -33, 35, CHROME, 1); _b(m, -40, 40, 71, 76, -33, 35, CHROME, 1); m.of(MK.LEATHER); _b(m, -37, 37, 6, 72, 36, 68, SKIN, 3); m.of(MK.BRASS); _b(m, -38, 38, 4, 7, 35, 68, CHROME, 1); _b(m, -38, 38, 70, 73, 35, 68, CHROME, 1); _b(m, -38, 38, 5, 72, 34.5, 36.5, CHROME, 0.5)      # the back, where the film lives
-			m.of(MK.LEATHER); _b(m, -30, 30, 76, 110, 28, 31, BLACK, 1); _b(m, -30, 30, 76, 104, -29, -26, BLACK, 1); for s: float in [-1.0, 1.0]: _b(m, s * 30 - 1.5, s * 30 + 1.5, 76, 106, -28, 30, BLACK, 0.7)
-			m.of(MK.GLASS); _b(m, -27, 27, 76, 78, -25, 27, Color("9fb4d0"), 0.5, 0.25); m.of(MK.BRASS); m.cyl(Vector3(40, 36, 2) * 0.001, Vector3(52, 36, 2) * 0.001, 0.015, 0.015, CHROME, 18); _b(m, 50, 54, 34, 54, -1, 5, DIM, 1)
-			_knob(m, 26, -36, 10, 18, 3.5, CHROME); _lens(m, 0, 38, [[32, 38, 33, CHROME], [38, 48, 31, DIM], [48, 62, 33, CHROME], [62, 72, 31, BLACK], [72, 82, 29.5, CHROME], [82, 86, 28, BLACK]], 19)
+		"hassel": # 106 x 103 x 88 and then the lens. A cube with a chimney to look down into
+			m.of(MK.LEATHER); _b(m, -38, 38, 4, 72, -29, 24, SKIN, 2); m.of(MK.BRASS); for s: float in [-1.0, 1.0]: _b(m, s * 38 - 2, s * 38 + 2, 2, 74, -30, 25, CHROME, 1)
+			_b(m, -40, 40, 0, 5, -30, 25, CHROME, 1); _b(m, -40, 40, 71, 76, -30, 25, CHROME, 1); m.of(MK.LEATHER); _b(m, -37, 37, 6, 72, 26, 58, SKIN, 3); m.of(MK.BRASS); _b(m, -38, 38, 4, 7, 25, 58, CHROME, 1); _b(m, -38, 38, 70, 73, 25, 58, CHROME, 1); _b(m, -38, 38, 5, 72, 24.5, 26.5, CHROME, 0.5)      # the back, where the film lives
+			m.of(MK.LEATHER); _b(m, -30, 30, 76, 103, 19, 22, BLACK, 1); _b(m, -30, 30, 76, 98, -28, -25, BLACK, 1); for s: float in [-1.0, 1.0]: _b(m, s * 30 - 1.5, s * 30 + 1.5, 76, 100, -27, 21, BLACK, 0.7)
+			m.of(MK.GLASS); _b(m, -27, 27, 76, 78, -24, 18, Color("9fb4d0"), 0.5, 0.25); m.of(MK.BRASS); m.cyl(Vector3(40, 36, 2) * 0.001, Vector3(60, 36, 2) * 0.001, 0.015, 0.015, CHROME, 18); _b(m, 60, 66, 34, 54, -1, 5, DIM, 1)
+			_knob(m, 26, -33, 10, 18, 3.5, CHROME); _lens(m, 0, 38, [[29, 38, 33, CHROME], [38, 48, 31, DIM], [48, 62, 33, CHROME], [62, 72, 31, BLACK], [72, 82, 29.5, CHROME], [82, 86, 28, BLACK]], 19)
 			m.of(MK.PLAIN); for k in 12: var a := k * TAU / 12.0; m.ball(Vector3(cos(a) * 33.2, 38 + sin(a) * 33.2, -55) * 0.001, Vector3.ONE * 0.0016, BLACK if k % 4 else RED, 5)
 		"sx70": # unfolded: a flat base with the picture inside, a slope of leather, and the finder standing up at the back. 103 wide, 180 long
 			m.of(MK.BRASS); _b(m, -51, 51, 0, 24, -96, 84, CHROME, 3); m.of(MK.LEATHER); _b(m, -48, 48, 2, 22, 78, 86, TAN, 2); m.of(MK.BRASS); _b(m, -51, 51, 24, 92, -96, -70, CHROME, 4)
@@ -55,7 +55,7 @@ static func shape(id: String) -> MK:
 			m.of(MK.PLAIN); _b(m, -68, 68, 4, 84, -18, 22, BLACK, 9); _b(m, -44, 44, 10, 80, -30, -16, Color("242227"), 7); _b(m, -22, 22, 82, 100, -20, 18, Color("242227"), 5); _b(m, -70, 70, 2, 9, -16, 20, Color("2a282d"), 3)
 			m.of(MK.GLASS); _b(m, -15, 15, 86, 97, -22, -19, GLASS, 1); m.of(MK.BRASS); _b(m, -10, 10, 99, 102, -4, 14, DIM, 1); m.of(MK.PLAIN); _knob(m, 50, 2, 84, 92, 13, Color("2f2d33")); _b(m, 48, 52, 92, 96, -8, 12, Color("3a383f"), 1); _b(m, 34, 42, 46, 52, -38, -28, Color("3a383f"), 1)
 			_lens(m, 0, 44, [[29, 40, 30, Color("242227")], [40, 52, 27, Color("2f2d33")], [52, 58, 24, BLACK]], 13); m.of(MK.PLAIN); for k in 4: m.ball(Vector3(-15 + k * 10, 44 + 27.5 - absf(k - 1.5) * 2.4, -46) * 0.001, Vector3(2.4, 2.0, 1.6) * 0.001, Color("e8d9a0"), 5)      # one person, three, a crowd, a mountain
-		_: # the Instamatic: 108 x 64 x 57, a slab of plastic with a silver face
+		_: # the Instamatic: 106 x 63 x 53, a slab of plastic with a silver face
 			m.of(MK.PLAIN); _b(m, -54, 54, 0, 60, -14, 24, BLACK, 5); m.of(MK.BRASS); _b(m, -52, 52, 6, 55, -19, -13, CHROME, 3); m.of(MK.PLAIN); _b(m, -52, 52, 40, 54, -20, -17, Color("3a3a42"), 1); _b(m, -50, -14, 58, 64, -12, 20, Color("2c2a30"), 2)
 			m.of(MK.GLASS); _b(m, -8, 12, 43, 52, -22, -19, GLASS, 1); m.of(MK.BRASS); _b(m, 30, 44, 42, 52, -21, -18, WHITE, 1); m.of(MK.BRASS); _knob(m, 40, 2, 60, 64, 6, CHROME); m.of(MK.PLAIN); _b(m, 20, 50, 1, 5, 18, 30, Color("3a3a42"), 1)
 			_lens(m, 2, 24, [[19, 24, 18, DIM], [24, 29, 15, BLACK]], 7)

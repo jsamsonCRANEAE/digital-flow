@@ -127,10 +127,10 @@ func leave(p: Player) -> void:
 	var name_ := p.kname; var his := pages.owner_() == p; _note(p); if G.main.state != "title": _left[p.was if p.dev == Player.LOST else p.dev] = ["keys" if p.dev == Player.KEYS else p.guid, p.peg, p.outfit.duplicate()]
 	if p.mode == "sled": p.sled.dismount()
 	G.peak_game.lose(p); G.naughty.lose(p); G.snap.lose(p)
-	G.uni.lose(p); G.dragon.lose(p); G.herd.lose(p); G.house.forget(p); G.pets.lose.call_deferred(p); G.visit.lose(p)
+	G.uni.lose(p); G.dragon.lose(p); G.herd.lose(p); G.house.forget(p); G.visit.lose(p)
 	if p.mode == "roll": G.builds.set_down(p)
 	if G.friends.talker == p: G.friends.stop()
-	G.fight.without(p); G.balls.forget(p); G.goods.lose(p); G.ui.mail.erase(p); G.players.erase(p); G.kids.erase(p)
+	G.fight.without(p); G.balls.forget(p); G.goods.lose(p); G.ui.mail.erase(p); G.players.erase(p); G.kids.erase(p); G.pets.lose(p)      # only now: the small ones look for somebody who is still here
 	for n: Npc in G.main.npcs:
 		if n.foe == p: n.foe = null
 		if n.prey == p: n.prey = null; n.rascal = 0.0

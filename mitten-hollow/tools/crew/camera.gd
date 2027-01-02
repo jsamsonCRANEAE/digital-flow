@@ -83,6 +83,11 @@ func t_cam_save() -> void:
 	var path := "user://camera_test.cfg"; var d := s.dump().duplicate(true); Store.new().save(path, {"settings": G.cfg.duplicate(true), "day": {"days": G.days.dump(), "snap": d}}); var back: Dictionary = Store.new().open(path).day.get("snap", {}); s.restore(back); T.ok(s.cams.size() == 2 and s.album.size() == 2 and s.wall == [2, 0, 1, 0, 0, 0, 0, 0, 0, 0] and s.errands.count("canon") == 1 and s.bags[0].cam == "holga" and s.taken == 2, "through the save and back (%s)" % [[s.cams.size(), s.album.size(), s.wall, s.errands.got, s.bags[0]]])
 	T.ok(Snap.caption(s.album[0]) == "Pip" and Snap.caption(s.album[1]) == "The pond", "%s / %s" % [Snap.caption(s.album[0]), Snap.caption(s.album[1])]); s.restore({}); T.ok(s.cams.is_empty() and s.album.is_empty(), "an older save has no cameras yet"); s.restore({"cams": {"leica": true, "toaster": true}, "album": [7, {"n": 3}, {"n": 4, "cam": "x", "film": "y"}], "wall": ["a", 99], "bags": [1, {}], "errands": {"got": {"canon": 3, "moon": {}}}}); T.ok(s.cams == {"leica": true} and s.album.is_empty() and s.wall.all(func(i: int) -> bool: return i == 0), "nonsense in a save does no harm"); DirAccess.remove_absolute(ProjectSettings.globalize_path(path)); await end()
 
+## Whole pictures, as large as they are saved.
+func s_cam_big() -> void:
+	G.dark.glass.samples = 160.0; var xf: Transform3D = await stage(0.16); await T.frames(3); await shoot("big_nikon", xf, "nikon", "kchrome", 2.5, 2.8); await shoot("big_leica", xf.rotated_local(Vector3.UP, 0.08), "leica", "trix", 2.8, 2.8)
+func s_cam_big2() -> void:
+	G.dark.glass.samples = 160.0; var xf: Transform3D = await stage(0.62); await T.frames(3); await shoot("big_canon", xf, "canon", "cine", 1.4, 2.8); await shoot("big_hassel", xf, "hassel", "portra", 4.0, 2.8)
 # ---------------------------------------------------------------- pictures: the same moment through every lens, and on every film
 func stage(tod := 0.14) -> Transform3D:
 	T.fresh(); T.play(); G.world.set_time(tod); var w := G.world; var k: Array = G.main.npcs; G.main.bot = true; G.player.position = w.at(9, 18); await T.sim(0.6)
@@ -137,7 +142,7 @@ func written(n: int) -> void: var k := 0; while k < 100 and not FileAccess.file_
 func rolls() -> void: # seven pictures, taken with seven cameras
 	practice(); 	Darkroom.wide = 800; G.dark.glass.samples = 90.0; var xf: Transform3D = await stage(0.16); G.snap.restore({}); for c: String in Gear.ORDER: G.snap.cams[c] = true
 	for f: String in Gear.ROLLS: G.goods.own["f_" + f] = true
-	G.player.kname = "John"; var i := 0; for q: Array in [["insta", "gold", 11.0], ["leica", "trix", 2.8], ["canon", "kchrome", 1.4], ["nikon", "velvia", 2.5], ["hassel", "portra", 2.8], ["sx70", "sx70", 8.0], ["holga", "ektar", 8.0], ["leica", "cine", 2.0]]:
+	G.player.kname = "John"; var i := 0; for q: Array in [["insta", "gold", 11.0], ["leica", "trix", 2.8], ["canon", "kchrome", 1.4], ["nikon", "velvia", 2.5], ["hassel", "portra", 2.8], ["sx70", "sx70", 8.0], ["holga", "ektar", 13.0], ["leica", "cine", 2.0]]:
 		i += 1; var im: Image = await G.dark.expose(G.cam, xf.rotated_local(Vector3.UP, [0.0, 0.10, -0.06, 0.03, 0.14, -0.12, 0.08, -0.25][i - 1]), Gear.CAMERAS[q[0]], Gear.FILMS[q[1]], q[2], 2.8, 1.0 / 250.0, -1); if im == null: continue
 		var e := {"n": i, "cam": q[0], "film": q[1], "f": q[2], "t": 250.0, "by": "You", "day": i, "who": ["Juniper", "Bram", "Pip"].slice(0, 1 + i % 3), "where": "fire", "w": im.get_width(), "h": im.get_height()}; G.snap.album.append(e); G.snap._keep(im, e)
 	G.snap.taken = i; await T.frames(4); await written(i)

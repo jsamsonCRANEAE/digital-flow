@@ -46,7 +46,7 @@ _wine() {
 _group() {
 	local g=$1 l="$R/log/$1.log" n why=""; _wine "$g" "$R/check" "$LIMIT" MittenHollow.exe --headless --fixed-fps 60 --log-file "..\\log\\$g.log" -- "--test=$g"; local code=$?
 	touch "$l"; n=$(grep -ac '^  pass' "$l"); [ $code = 0 ] || why="exit $code"; [ $code = 137 ] && why="not done after $LIMIT s"
-	grep -aqE '^  FAIL|SCRIPT ERROR|Parse Error' "$l" && why="$(grep -aE '^  FAIL|SCRIPT ERROR|Parse Error' "$l" | head -3 | tr '\n' ';' | cut -c1-400)"
+	grep -aqE '^  FAIL|SCRIPT ERROR|Parse Error|Error calling deferred' "$l" && why="$(grep -aE '^  FAIL|SCRIPT ERROR|Parse Error|Error calling deferred' "$l" | head -3 | tr '\n' ';' | cut -c1-400)"
 	[ -z "$why" ] && { grep -aq '^RESULT ok' "$l" && [ "$n" -gt 0 ] || why="no result"; }
 	if [ -z "$why" ]; then echo "$n" > "$R/green/$g"; echo "  green  $g ($n)"; else echo "$why" > "$R/red/$g"; echo "  RED    $g: $why"; return 255; fi
 }
