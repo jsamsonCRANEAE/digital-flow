@@ -43,10 +43,10 @@ const STORY := {
 	"Otis": [
 		{"say": ["I lose things. It's a sort of talent.", "Eight mittens this winter, all over the hollow.", "If you find one, keep it. Cold hands are worse than lost mittens."],
 			"note": "Lost eight mittens and doesn't seem to mind.", "diary": "Otis lost eight mittens and doesn't seem to mind."},
-		{"say": ["Nobody loses eight mittens. That's what you're thinking.", "Come and look up with me, some evening.", "When it's dark I'll be lying in the snow behind your cabin."], "want": "sky", "ask": "When it's dark, lie down next to Otis", "nag": "When it's dark. Behind your cabin. Bring your back.",
-			"note": "Lies in the snow behind your cabin when it's dark, looking up.", "diary": "Otis asked me to come and look up, some evening."},
+		{"say": ["Nobody loses eight mittens. That's what you're thinking.", "Come and look up with me, some evening.", "When it's dark I'll be lying on my back behind your cabin."], "want": "sky", "ask": "When it's dark, lie down next to Otis", "nag": "When it's dark. Behind your cabin. Bring your back.",
+			"note": "Lies behind your cabin when it's dark, looking up.", "diary": "Otis asked me to come and look up, some evening."},
 		{"say": ["There. It's easier to say things to the sky.", "I don't lose them. I leave them out.", "If I gave you mittens, you'd say 'oh no, I couldn't'.", "But nobody ever feels bad about finding one."],
-			"note": "Never lost a mitten. Leaves them out for cold hands.", "diary": "Lay in the snow with Otis. The mittens were never lost."},
+			"note": "Never lost a mitten. Leaves them out for cold hands.", "diary": "Lay under the stars with Otis. The mittens were never lost."},
 		{"say": ["Somebody did it for me once. My first winter here.", "One blue mitten, on a gatepost. Just my size.", "I never found out who. I rather like that."],
 			"note": "Once found a blue mitten on a gatepost, just the right size. Never found out who.", "diary": "Otis found a mitten once, too."},
 	],

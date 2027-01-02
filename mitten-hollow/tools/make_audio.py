@@ -489,6 +489,17 @@ def underfoot(): # what you walk on when it is not snow, and what hangs about in
         y = lp(N(401+i, d), 700)*np.exp(-t*26) + bp(N(404+i, d), 900, 4200)*np.exp(-((t-.05)/.04)**2)*.5
         for _ in range(6): o = r.uniform(.05, .24); hz = r.uniform(700, 1700); u = t_(.06); g = np.sin(2*np.pi*np.cumsum(hz*(1+7*u))/SR)*np.exp(-u*70)*r.uniform(.15, .45); k = int(o*SR); y[k:k+len(g)] += g[:len(y)-k]
         save(f'wet{i}', norm(fade(y, .002, .08), .4))
+        d = .26; t = t_(d); hz = [980, 1240, 1430][i]; save(f'drip{i}', norm(fade(np.sin(2*np.pi*np.cumsum(hz*(1+1.6*np.clip(t/.05, 0, 1)**2))/SR)*np.exp(-((t-.03)/.02)**2) + .35*np.sin(2*np.pi*hz*2.7*t)*np.exp(-t*60)*(t > .03), .002, .06), .26)) # from the eaves into a puddle
+        d = .36; t = t_(d); y = np.zeros(len(t)) # a ball of hay or leaves comes apart
+        for _ in range(95): k = int(abs(r.normal(0, .055))*SR); L = int(r.integers(40, 380)); k = min(k, len(t)-L-1); y[k:k+L] += r.normal(size=L)*np.exp(-np.linspace(0, 5, L))*r.uniform(.2, 1)
+        save(f'rustle{i}', norm(fade(bp(y, 700, 6500) + lp(N(407+i, d), 300)*np.exp(-t*24)*1.6, .002, .1), .5))
+    n = 7.0; t = t_(n); y = np.zeros((len(t), 2)); r = np.random.default_rng(410) # crickets: each rubs three or four times, rests, and never quite keeps time with the others
+    for c in range(5):
+        hz = r.uniform(3900, 4700); every = r.uniform(.52, .78); p = r.uniform(.1, .9); v = r.uniform(.35, 1); o = r.uniform(0, every)
+        while o < n - .2:
+            for k in range(3 + c % 2): u = t_(.026); g = np.sin(2*np.pi*hz*u)*np.sin(np.pi*u/.026)**1.5*v; i = int((o + k*.036)*SR); y[i:i+len(g), 0] += g*(1-p); y[i:i+len(g), 1] += g*p
+            o += every*r.uniform(.94, 1.07)
+    save('crickets', norm(loopify(y, .4), .2))
     def creak(d, lo, hi, seed, v=1.0): # wood or rope under load: it sticks and lets go, some eighty times a second
         t = t_(d); k = t/d; rate = lo + (hi-lo)*np.sin(np.pi*k); ph = np.cumsum(rate)/SR; saw = ph % 1; r = np.random.default_rng(seed); x = np.exp(-saw*7)*(1+.3*lp(r.normal(size=len(t)), 30)*8)
         return (bp(x, 320, 900) + .7*bp(x, 1100, 2300))*np.sin(np.pi*k)**1.2*v

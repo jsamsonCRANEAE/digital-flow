@@ -116,7 +116,8 @@ func _drip(dt: float) -> void:
 	_drop = randf_range(0.05, 0.16); var b: Dictionary = G.world.boxes.pick_random(); var c := G.eyes().pick_random() as Camera3D; if c == null or not c.is_inside_tree(): return
 	if b.hx < 1.2 or b.kind == "wall": return
 	var q := World._box_world(b, Vector2(randf_range(-b.hx, b.hx), (b.hz + 0.42) * (1.0 if randf() < 0.5 else -1.0))); var p := G.world.at(q.x, q.y, 2.25)
-	if c.global_position.distance_to(p) < 16.0 and come(p.x, p.z) > 0.5: G.fx.emit(Fx.CLUMP, p, Vector3.ZERO, 0.66, 0.035, 9.6, 0.0, 0.0, Color(0.70, 0.86, 1.0, 0.9))
+	if c.global_position.distance_to(p) < 16.0 and come(p.x, p.z) > 0.5:
+		G.fx.emit(Fx.CLUMP, p, Vector3.ZERO, 0.66, 0.035, 9.6, 0.0, 0.0, Color(0.70, 0.86, 1.0, 0.9)); if randf() < 0.4: G.sfx.play("drip%d" % (randi() % 3), G.world.at(p.x, p.z, 0.1), -15.0, randf_range(0.9, 1.15))
 
 ## Whoever runs over grass kicks up bits of that, not powder.
 func kick(p: Vector3, v: Vector3, n: int) -> void:
