@@ -27,6 +27,9 @@ void fragment() {
 	float h = hash3(cell); float b = grain(face_px(sp, N, ts));
 	vec3 col = pow(COLOR.rgb, vec3(1.72)) * tint;
 	col = mix(vec3(dot(col, vec3(0.3, 0.6, 0.1))), col, 1.02) * (0.965 + 0.07 * floor(h * 3.0) / 2.0);
+#ifdef FOOD
+	col = cooked(col, cell, N, sp);
+#endif
 	float sn = UV2.y > 0.05 ? step(h, wn.y > 0.5 ? 0.5 + 0.6 * UV2.y : 0.62 * UV2.y) : 0.0;
 	if (snowed > 0.0) { sn = max(sn, step(hash3(cell + 7.0), snowed * (0.55 + 0.45 * wn.y))); }      // (without the question, a few cubes whose number is exactly 0 are white all year round)
 	col = mix(col, vec3(0.80, 0.84, 0.92) * (0.95 + 0.05 * h), sn);
@@ -77,6 +80,9 @@ void fragment() {
 		LIGHT_VERTEX = (VIEW_MATRIX * vec4(wp + wn * 0.004 + (thin > 0.4 && away ? g_sun_dir * 0.12 : vec3(0.0)), 1.0)).xyz;
 		IRRADIANCE = vec4(gi, 1.0);
 		EMISSION = col * lamps + pow(col, vec3(1.25)) * UV2.x * (0.55 + 2.4 * g_night) + more;
+#ifdef FOOD
+		EMISSION += col * fireside * (0.4 + 0.6 * g_night);
+#endif
 		if ((W & EDGE) != 0 && fuzz > 0.0) { // light caught in the fluff along the edge, most of it when the sun is behind
 			float edge = pow(1.0 - clamp(dot(round_, V), 0.0, 1.0), 3.0) * (k >= 7 && k <= 9 ? 0.2 : 1.0); vec3 pale = col * 0.6 + 0.10;
 			float back = edge * smoothstep(-0.25, 0.75, -dot(V, g_sun_dir)); vec3 glow = gi * 0.9;

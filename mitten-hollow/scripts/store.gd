@@ -175,6 +175,7 @@ const YES := ["yes"]; const COUNT := ["int", 0, 1000000000]; const MUCH := ["num
 const LOG := ["open", {"did": ["map", COUNT], "by": ["map", MUCH], "near": ["map", MUCH], "walked": MUCH, "sled": MUCH, "snowmen": MUCH, "pets": MUCH, "skated": MUCH, "rode": MUCH, "flown": MUCH, "petted": MUCH, "down": MUCH, "naughty": MUCH, "buried": MUCH, "indoors": MUCH, "adopted": LINE, "strayed": MUCH, "wild": LINE, "height": MUCH, "watched": ["map", MUCH], "spent": MUCH, "strokes": MUCH, "gallop": MUCH,
 	"waves": COUNT, "fight": ["list", COUNT], "heard": LINES, "gift": LINE, "trinket": LINE, "bought": LINE, "posy": LINE, "santa": LINE, "present": LINE, "sleigh": COUNT, "flew": LINES, "visit": YES, "lane": YES, "wish": YES, "us": YES, "mixed": YES}]
 const PAGE := ["open", {"n": COUNT, "sky": LINE, "did": LINES, "of": COUNT, "good": YES, "lines": LINES, "log": LOG}]
+const FISH := ["form", {"kind": LINE, "grams": COUNT, "cm": COUNT, "by": LINE, "day": COUNT, "where": LINE, "cut": YES}]
 const DAY := {
 	"done": ["map", COUNT], "stats": ["map", COUNT], "finale": YES, "men": ["list", ["list", ["num", -1e6, 1e6]]],
 	"days": ["form", {"n": ["day"], "sow": ["int", -0x7fffffffffffffff, 0x7fffffffffffffff], "today": LINES, "got": ["map", COUNT], "good": YES, "log": LOG, "book": ["list", PAGE], "left": ["map", LINES], "gifts": LINES, "gift": LINE, "gift_at": ["spot"], "found": YES, "finds": LINES, "told": YES, "turned": COUNT, "tod": ["num", 0.0, 1.0], "hurry": ["num", -1.0, 1.0]}],
@@ -183,7 +184,8 @@ const DAY := {
 	"cat": ["form", {"trust": ["int", 0, 2], "title": ["text", 14], "met": YES, "blinked": YES}], "uni": ["form", {"met": YES, "title": ["text", 14], "offered": YES, "rides": COUNT}], "santa": ["form", {"finds": COUNT, "sights": COUNT}],
 	"naughty": ["form", {"times": COUNT}],
 	"places": ["form", {"been": ["map", YES]}],
-	"larder": ["form", {"food": ["map", COUNT], "made": ["map", COUNT], "fish": ["list", ["form", {"kind": LINE, "grams": COUNT, "cm": COUNT, "by": LINE, "day": COUNT, "where": LINE, "cut": YES}]]}],
+	"larder": ["form", {"food": ["map", COUNT], "made": ["map", COUNT], "fish": ["list", FISH]}],
+	"cook": ["form", {"jobs": ["map", ["form", {"id": LINE, "ok": ["list", YES], "fish": ["list", FISH], "food": LINES, "by": ["map", COUNT], "brown": MUCH}]], "dishes": ["list", ["form", {"id": LINE, "by": LINES, "day": COUNT, "at": LINE, "how": ["open", {"brown": MUCH, "caught": MUCH}], "fish": FISH}]], "book": ["map", ["form", {"n": COUNT, "day": COUNT, "by": LINES, "for": LINES}]], "known": ["map", YES], "plan": LINE, "been": YES}],
 	"snap": ["form", {"cams": ["map", YES], "wall": ["list", COUNT], "bags": ["row", ["form", {"cam": LINE, "film": LINE}]], "taken": COUNT, "told": YES, "taught": YES, "news": YES, "errands": ["form", {"got": ["map", ["map", COUNT]]}],
 		"album": ["list", ["form", {"n": COUNT, "cam": LINE, "film": LINE, "f": MUCH, "t": MUCH, "by": LINE, "day": COUNT, "who": LINES, "where": LINE, "w": COUNT, "h": COUNT, "file": LINE, "home": YES}]]}],
 	"peak": ["form", {"best": ["map", MUCH], "gear": ["map", LINE], "runs": COUNT, "been": YES, "told": YES}],

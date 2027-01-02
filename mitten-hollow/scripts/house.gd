@@ -95,7 +95,7 @@ func _process(dt: float) -> void:
 		p.cam.set_cull_mask_value(9, not on)
 	for p: Variant in _near.keys(): if not is_instance_valid(p) or not p in G.players: _near.erase(p)
 	_shine(dt); if inside.is_empty(): return
-	_steam -= dt; if _steam < 0.0: _steam = 0.5; G.fx.emit(Fx.SMOKE, O + Vector3(6.28, 1.26, -3.38), Vector3(-0.08, 0.35, 0), 1.5, 0.05, -0.03, 0.6, 0.10, Color(1, 1, 1, 0.30))
+	_steam -= dt; if _steam < 0.0: _steam = 0.5; G.fx.emit(Fx.SMOKE, O + Vector3(6.39, 1.20, -5.10), Vector3(-0.08, 0.35, 0), 1.5, 0.05, -0.03, 0.6, 0.10, Color(1, 1, 1, 0.30))
 	_crackle -= dt; if _crackle < 0.0: _crackle = randf_range(0.25, 1.1); G.fx.emit(Fx.SPARK, O + Vector3(-2.95, 0.5, randf_range(0.5, 1.1)), Vector3(randf_range(0.0, 0.25), randf_range(0.5, 1.1), 0), 0.9, 0.05, 0.1, 0.5, 0.0, Color("ffb35c"))
 	_log = maxf(0.0, _log - dt)
 ## The sky through the windows, the lamps, the fire and the television, each with its share.
