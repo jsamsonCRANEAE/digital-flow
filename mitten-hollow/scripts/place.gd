@@ -61,7 +61,7 @@ func build() -> void:
 		if s[0] == "circle": circle(s[1], s[2], s[3], s[4])
 		else: obox(s[1], s[2], s[3], s[4], s[5], s[6])
 	for l: Dictionary in map.lamps(): var o := l.duplicate(); o.p = (l.p as Vector3) + O; lamps.append(o)
-	_asked = 2; G.dark.aside(Place._read.bind("res://baked/%s.dat" % id), _got); G.dark.aside(Place._light.bind("res://baked/%s_grid.dat" % id), _lit)
+	_asked = 2; G.dark.alone(Place._read.bind("res://baked/%s.dat" % id), _got); G.dark.alone(Place._light.bind("res://baked/%s_grid.dat" % id), _lit)
 func _got(d: Dictionary) -> void: _asked -= 1; if is_inside_tree(): _todo = _list(d)
 func _lit(d: Dictionary) -> void: _asked -= 1; if is_inside_tree(): G.rays.place(self, d)
 static func _read(f: String) -> Dictionary:

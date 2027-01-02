@@ -9,7 +9,7 @@ var with := Callable()           # -> [where, how fast]. While there is nobody t
 func make(l: SeaLife, q: Dictionary) -> Animal:
 	super.make(l, q); kind = "dolphin"; called = "the dolphin"; tall = 1.3; mid = 0.1; room = 0.9; sees = 130.0; side = q.get("side", 1.0); ahead = q.get("ahead", 1.0); size = q.get("size", 1.0); _build(); body.visible = false; return self
 func _build() -> void:
-	var c := Color("71859b"); var dark := Color("4d5f76"); var pale := Color("e3e6e6"); var v := 0.034; body.scale = Vector3.ONE * size
+	var c := Color("5d7188"); var dark := Color("3d4d63"); var pale := Color("d3d8d9"); var v := 0.034; body.scale = Vector3.ONE * size
 	var a := joint(body, Vector3.ZERO); part(a, "dolphin_head", v, func() -> MK:
 		var m := MK.new().of(MK.LEATHER).ball(Vector3(0, 0.030, -0.06), Vector3(0.150, 0.155, 0.190), c, 17).ball(Vector3(0, 0.0, 0.26), Vector3(0.195, 0.195, 0.330), c, 18).ball(Vector3(0, 0.060, 0.24), Vector3(0.160, 0.155, 0.320), dark, 15).cyl(Vector3(0, -0.012, -0.16), Vector3(0, -0.022, -0.36), 0.070, 0.040, c, 11).ball(Vector3(0, -0.022, -0.36), Vector3(0.042, 0.034, 0.035), c, 8)
 		m.ball(Vector3(0, -0.080, 0.18), Vector3(0.150, 0.130, 0.330), pale, 15).cyl(Vector3(0, -0.046, -0.12), Vector3(0, -0.044, -0.35), 0.056, 0.030, pale, 9); return m)
@@ -17,7 +17,7 @@ func _build() -> void:
 		var m := MK.new()
 		for s: float in [-1.0, 1.0]: m.of(MK.GLAZE).ball(Vector3(s * 0.140, 0, 0), Vector3(0.018, 0.022, 0.024), Color("1c1a22"), 8).of(MK.PLAIN).ball(Vector3(s * 0.154, 0.010, -0.008), Vector3(0.006, 0.007, 0.007), Color.WHITE, 5, 0.9)
 		return m, false)
-	for s: float in [-1.0, 1.0]: var f := joint(a, Vector3(s * 0.150, -0.085, 0.16)); f.rotation = Vector3(0, s * -0.75, s * -0.55); part(f, "dolphin_fin%d" % int(s), v, func() -> MK: return MK.new().of(MK.LEATHER).ball(Vector3(s * 0.14, 0, 0), Vector3(0.170, 0.028, 0.072), dark, 10))
+	for s: float in [-1.0, 1.0]: var f := joint(a, Vector3(s * 0.150, -0.085, 0.16)); f.rotation = Vector3(0, s * -0.95, s * -0.60); part(f, "dolphin_fin%d" % int(s), v, func() -> MK: return MK.new().of(MK.LEATHER).ball(Vector3(s * 0.08, 0, 0), Vector3(0.110, 0.030, 0.075), dark, 10).ball(Vector3(s * 0.18, 0, 0.030), Vector3(0.075, 0.022, 0.042), dark, 8))
 	var b := joint(body, Vector3.ZERO); part(b, "dolphin_back", v, func() -> MK:
 		var m := MK.new().of(MK.LEATHER).ball(Vector3(0, 0, 0.0), Vector3(0.190, 0.190, 0.380), c, 18).ball(Vector3(0, 0.058, 0.0), Vector3(0.155, 0.150, 0.370), dark, 15).ball(Vector3(0, -0.075, -0.02), Vector3(0.140, 0.125, 0.330), pale, 13)
 		for i in 5: m.ball(Vector3(0, 0.200 + i * 0.042, 0.020 + i * i * 0.009 + i * 0.016), Vector3(0.026 - i * 0.002, 0.046, 0.115 - i * 0.019), dark, 9)

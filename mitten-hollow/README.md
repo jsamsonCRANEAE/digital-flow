@@ -426,6 +426,9 @@ test harness, starts it, installs and uninstalls it, and only then packs. `--fro
 | `scripts/rays.gd` + `shaders/rt.gdshaderinc` | The ray tracer: a 512 x 128 x 512 grid of 25 cm cells walked per pixel |
 | `scripts/lens.gd` + `shaders/*.glsl` | Sunbeams, mist, dark gaps and motion blur |
 | `scripts/words.gd` + `shaders/matter.gdshaderinc` | The twelve words: switches, viewpoints, and what each material is like |
+| `scripts/sea.gd` + `shaders/sea.gdshaderinc` | The sea of a place: one sheet that follows each eye, the height a boat floats at, rings, the map of the shore. `sea_light.gdshader` is the plain one for Picture on Light |
+| `scripts/sea_life.gd`, `animal.gd` | Who lives by the sea: who is near enough to be awake, what you just did, what is true about them; what they all have in common |
+| `scripts/seal.gd`, `otter.gd`, `shorebird.gd`, `crab.gd`, `swimmer.gd`, `dolphin.gd`, `whale.gd` | Each kind: how it is built, what it does, and how it moves on its springs |
 | `scripts/mirror.gd` + `shaders/ice.gdshader` | The pond: a second camera under the ice, stones, caustics and fish |
 | `scripts/near.gd`, `pace.gd` | Foreground and focus; the frame-rate keeper |
 | `scripts/trails.gd` + `shaders/snow.gdshader` | Footprints pressed into the snow |

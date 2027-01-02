@@ -19,7 +19,7 @@ class Testland:
 func start(n := 1) -> void: T.fresh(); T._hands(); G.places._put_away(); G.places.maps.test = Testland; await T.crew(n); T.play(); G.main.using_pad = false; await T.sim(0.2)
 func end() -> void: G.places.home(); G.places._put_away(); G.places.maps.erase("test"); G.places.been = {}; T.tidy(); T.play(); await T.sim(0.2); T._hands_off()
 func build() -> bool:
-	var ok: bool = G.places.call_for("test"); for i in 600: if not G.places.ready_("test"): await T.frames(1)
+	var ok: bool = G.places.call_for("test"); var t0 := Time.get_ticks_msec(); while not G.places.ready_("test") and Time.get_ticks_msec() - t0 < 60000: await T.frames(1)
 	return ok
 func over(p: Player, at := Vector3.ZERO) -> void: G.places.arrive(p, [at, 0.0]); await T.sim(0.1)
 
