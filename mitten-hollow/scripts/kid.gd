@@ -488,7 +488,8 @@ func _animate(dt: float) -> void:
 	body.position = Vector3(0, lerpf(v[Moves.Y] * size, 0.16, flat) + lift, 0) + Basis(Vector3.UP, yaw) * Vector3(v[Moves.X] * stand, 0, lerpf(v[Moves.Z], -0.55, flat)) * size
 	var eye := _w("lens", self is Player and (self as Player).lens_up, 0.15, dt)
 	if eye > 0.0: # both hands on the camera, in front of your face or in front of your belly
-		var h: Array = (self as Player).lens_arms; for q: Array in [[Moves.AL, h[0]], [Moves.AR, h[0]], [Moves.ALZ, h[1]], [Moves.ARZ, -h[1]], [Moves.ALY, h[2]], [Moves.ARY, -h[2]]]: v[q[0]] = lerpf(v[q[0]], q[1], eye)
+		var h: Array = (self as Player).lens_arms; if h.size() < 6: h = [h[0], h[1], h[2], h[0], -h[1], -h[2]]      # with a rod, each hand has its own work
+		for q: Array in [[Moves.AL, h[0]], [Moves.AR, h[3]], [Moves.ALZ, h[1]], [Moves.ARZ, h[4]], [Moves.ALY, h[2]], [Moves.ARY, h[5]]]: v[q[0]] = lerpf(v[q[0]], q[1], eye)
 	arm_l.rotation = Vector3(v[Moves.AL], v[Moves.ALY], v[Moves.ALZ]); arm_r.rotation = Vector3(v[Moves.AR], v[Moves.ARY], v[Moves.ARZ]); arm_l.scale.y = 1.0 + v[Moves.ALS]; arm_r.scale.y = 1.0 + v[Moves.ARS]
 	if not grips.is_empty(): Cook.reach(self)
 	leg_l.position.x = -0.098; leg_r.position.x = 0.098; leg_l.position.z = 0.0; leg_r.position.z = 0.0
@@ -524,7 +525,7 @@ func _animate(dt: float) -> void:
 	_breath -= dt
 	if _breath < 0.0:
 		_breath = randf_range(2.2, 3.4) / (1.0 + sp * 0.35)
-		if G.cam and G.eye_far(position) < 16.0 and mode != "angel" and not House.here(self):
+		if G.cam and G.eye_far(position) < 16.0 and G.season.breath(self) and mode != "angel" and not House.here(self):
 			var m := head.global_position + Basis(Vector3.UP, yaw + _look.y) * Vector3(0, -0.06, -0.3)
 			var tint := G.goods.breath_of(self); var thick := 0.34 if tint == Color.WHITE else 0.75
 			for i in 2: G.fx.emit(Fx.SMOKE, m, Basis(Vector3.UP, yaw + _look.y) * Vector3(0, 0.12, -0.45) + vel * 0.6, 1.1, 0.10, -0.1, 1.5, 0.28, Color(tint, thick))

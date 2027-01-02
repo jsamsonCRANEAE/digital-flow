@@ -49,7 +49,7 @@ func clear(at: String) -> void:
 	tables.erase(at)
 ## The nearest plate nobody is sitting at, and where to sit for it.
 func _free_plate(p: Player) -> Array:
-	var at := "home" if House.here(p) else "fire"; if not tables.has(at): return []
+	var at := "home" if House.room(p) == 1 else "fire"; if not tables.has(at): return []
 	var best := []; var far := 1.5
 	for i in (tables[at].plates as Array).size():
 		var n: Variant = tables[at].plates[i]; if not is_instance_valid(n) or eaters.values().any(func(e: Dictionary) -> bool: return e.plate == n): continue

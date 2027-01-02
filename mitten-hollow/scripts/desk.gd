@@ -94,7 +94,7 @@ func _touch(c: Variant) -> void: if is_instance_valid(c) and c == mine and held(
 static func pause(note := "") -> void:
 	var ui := G.ui; var p := now.who; var v := ui._open("pause", Control.PRESET_CENTER, Vector2.ZERO, 430); v.add_theme_constant_override("separation", 8)
 	var t := ui.label("Catching your breath", 28, UI.INK, 700); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(t); if note != "": var l := ui.label(note, 17, UI.INK, 500); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l)
-	var b := ui.button("Back to the snow", G.main.resume, true); v.add_child(b)
+	var b := ui.button(SeasonSays.outside(), G.main.resume, true); v.add_child(b)
 	_two(v, [["Clothes", clothes.bind(pause)], ["Your things", Shelf.things.bind(pause)], ["Diary", ui.show_diary.bind(pause)], ["Go in, %s" % p.kname, func() -> void: G.main.resume(); G.party.leave.call_deferred(p)]])
 	var all := ui.label("For everybody. The game waits meanwhile:", 16, UI.MUTE.darkened(0.2), 600); all.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(all)
 	var m := G.main; var q := [["Stop for everybody", m.for_all.bind(ui.show_pause)], ["Settings", m.for_all.bind(ui.show_settings.bind(ui.show_pause))], ["Controls", m.for_all.bind(ui.show_controls.bind(ui.show_pause))], ["Play together", m.for_all.bind(ui.show_together.bind(ui.show_pause))]]

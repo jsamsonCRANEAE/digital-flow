@@ -84,6 +84,7 @@ func _place(l: Track) -> void:
 ## Something that happens somewhere. The nearest ones win when there are too many; what nobody can hear is not played.
 func play(n: String, at: Vector3, db := 0.0, pitch := 1.0, wide := 0.406) -> void:
 	var far := G.eye_far(at); if quiet or far >= 48.0: return
+	if n.begins_with("step") and not G.season.snow(at.x, at.z): var q := G.season.tread(n, at); n = q[0]; db += q[1]; pitch *= q[2]
 	var f := n.rstrip("0123456789"); var told := f in TELL or f in SAY; var lanes := says if f in SAY else (tells if told else pool)
 	var rank := db - linear_to_db(maxf(far, 1.0)); var many := 0; var free: Track = null; var same: Track = null; var least: Track = null
 	for l in lanes:
@@ -132,7 +133,7 @@ func _process(dt: float) -> void:
 		if own != "": goal[own] = 1.0; goal.music_day = 0.0; goal.music_night = 0.0
 		if G.players.any(func(q: Player) -> bool: return Lane.inside(q.position, 1.0)): for k: String in goal: goal[k] = 1.0 if k == "tune_lane" else 0.0
 	goal.tune_sleigh = 0.0; if not fighting and G.visit and G.visit.act in ["in", "here", "up", "bye"]: for k: String in goal: goal[k] = 1.0 if k == "tune_sleigh" else 0.0
-	if G.house and G.house.tv.web() and (G.players.any(func(p: Player) -> bool: return House.here(p)) or G.house.tv.tube.music() and G.house.tv.tube.playing()): for k: String in goal: goal[k] = 0.0      # the television has the floor
+	if G.house and G.house.tv.web() and (G.players.any(func(p: Player) -> bool: return House.room(p) == 1) or G.house.tv.tube.music() and G.house.tv.tube.playing()): for k: String in goal: goal[k] = 0.0      # the television has the floor
 	if G.friends.kind == "evening" and G.friends.who != null: for k: String in goal: goal[k] *= 0.3      # one fire, one story: the music steps back
 	for k: String in music: level[k] = move_toward(level.get(k, 0.0), goal[k], dt * (0.9 if fighting else 0.28)); _vol(k, level[k])
 	want.wind = 0.0; want.slide = 0.0; want.roll = 0.0; want.skate = 0.0; var quick := 0.0

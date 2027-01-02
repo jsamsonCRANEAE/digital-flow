@@ -18,7 +18,7 @@ func sample(mk: MK, s: float, xf := Transform3D.IDENTITY) -> Vox:
 		if ar < 1e-9: continue
 		nn /= ar
 		var i0 := ix[t]
-		var k := mk.c[i0].to_rgba32(); var em := mk.u2[i0].x; var sn := mk.u2[i0].y; var kd := int(mk.u[i0].x)
+		var k := mk.c[i0].to_rgba32(); var em := mk.u2[i0].x; var sn := mk.u2[i0].y; var kd := int(mk.u[i0].x); var out := nn if mk.u[i0].y < 0.5 else Vector3.ZERO
 		a = (a - nn * s * 0.3) * inv; e1 *= inv; e2 *= inv
 		var m1 := ceili(e1.length() * s / step); var m2 := ceili(e2.length() * s / step)
 		var m3 := ceili((e2 - e1).length() * s / step); m1 = maxi(m1, mini(m3, m2 + 1)); m2 = maxi(m2, 1); m1 = maxi(m1, 1)
@@ -28,8 +28,8 @@ func sample(mk: MK, s: float, xf := Transform3D.IDENTITY) -> Vox:
 				var c := Vector3i((base + e2 * (float(j) / m2 if j <= lim else 1.0 - f)).floor())
 				var q: int = at.get(c, -1)
 				if q < 0:
-					at[c] = pos.size(); pos.append(c); col.append(k); emi.append(em); sno.append(sn); nrm.append(nn); knd.append(kd)
-				else: col[q] = k; emi[q] = em; sno[q] = sn; nrm[q] += nn; knd[q] = kd
+					at[c] = pos.size(); pos.append(c); col.append(k); emi.append(em); sno.append(sn); nrm.append(out); knd.append(kd)
+				else: col[q] = k; emi[q] = em; sno[q] = sn; nrm[q] += out; knd[q] = kd
 	return self
 
 func mesh(s: float, mat: Material = null, line := false) -> ArrayMesh: return build(outward(arrays(s), line), mat)

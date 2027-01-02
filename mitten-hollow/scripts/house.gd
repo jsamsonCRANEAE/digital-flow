@@ -23,12 +23,17 @@ var been := false; var mood := 0; var slept := false
 var wall: Gallery; var tv: Telly; var _veil := {}; var _lamps := {}; var _near := {}; var _t := 0.0; var _steam := 0.0; var _crackle := 0.0; var _far := 420.0; var _log := 0.0
 
 # ---------------------------------------------------------------- where is what
-static func has(x: float, z: float) -> bool: return x < -46.9 and z > 44.9 and x > -61.1 and z < 56.1
+static func has(x: float, z: float) -> bool: return x < -46.9 and z > 44.9 and x > -61.1 and z < 56.1 or Carriage.has(x, z)      # the train is a room in a hill as well
+## 0 out of doors, 1 at home, 2 on the train. Two who are in the same room can see each other.
+static func where(x: float, z: float) -> int: return 0 if not has(x, z) else (1 if x < 0.0 else 2)
+static func room(k: Node3D) -> int: return where(k.position.x, k.position.z)
 static func here(k: Node3D) -> bool: return has(k.position.x, k.position.z)
 static func floor_at(x: float, z: float) -> float:
+	if x > 0.0: return Carriage.floor_at(x, z)
 	var a := x - O.x; var b := z - O.z; if b <= 3.9: return O.y + (LOFT if a < EDGE + 0.06 else 0.0)
 	return O.y + LOFT * clampf((-1.4 - a) / 3.6, 0.0, 1.0)      # the stairs
 static func push_out(p: Vector3, r: float) -> Vector3:
+	if p.x > 0.0: return Carriage.push_out(p, r)
 	var q := p - O
 	for turn in 2:
 		for s: Array in SOLID:
@@ -45,6 +50,7 @@ static func push_out(p: Vector3, r: float) -> Vector3:
 	return q + O
 ## Room for the camera here?
 static func clear(p: Vector3) -> bool:
+	if p.x > 0.0: return Carriage.clear(p)
 	var q := p - O; if absf(q.x) > X - 0.22 or absf(q.z) > Z - 0.22 or q.y > HouseBuild.roof(q.z) - 0.32: return false
 	for s: Array in [SOLID[3], SOLID[15], SOLID[18]]: if q.x > s[0] - 0.15 and q.x < s[1] + 0.15 and q.z > s[2] - 0.15 and q.z < s[3] + 0.15 and q.y < s[4] + 0.1: return false
 	return q.y > floor_at(p.x, p.z) - O.y + 0.22
@@ -86,8 +92,8 @@ func _process(dt: float) -> void:
 		var v: Array = _veil[p]; var was: float = v[1]; v[1] += dt; if was < 0.28 and v[1] >= 0.28: G.turn(p, v[2] if v[2] is Callable else _through.bind(p, v[2]))
 		var r: ColorRect = v[0]; r.color.a = smoothstep(0.0, 0.26, v[1]) * smoothstep(0.85, 0.42, v[1]); var a: Control = G.split.panes[p.seat] if G.split.on and p.seat < G.split.panes.size() else G.ui.root; r.position = a.position if a != G.ui.root else Vector2.ZERO; r.size = a.size; if v[1] > 0.85: forget(p)
 	for p in G.players:
-		if here(p) and p.mode in ["sit", "rest"] and G.main.state == "play": var was: float = G.days.mine(p).get("indoors", 0.0); G.days.tally("indoors", dt, p); if was < 8.0 and was + dt >= 8.0: G.turn(p, G.main.task.bind("nest"))
-	var inside := G.players.filter(func(p: Player) -> bool: return here(p)); visible = not inside.is_empty() or G.main.state != "play"
+		if room(p) == 1 and p.mode in ["sit", "rest"] and G.main.state == "play": var was: float = G.days.mine(p).get("indoors", 0.0); G.days.tally("indoors", dt, p); if was < 8.0 and was + dt >= 8.0: G.turn(p, G.main.task.bind("nest"))
+	var inside := G.players.filter(func(p: Player) -> bool: return room(p) == 1); visible = not inside.is_empty() or G.main.state != "play"
 	for p in G.players: # nobody in here looks further than the walls
 		var on := here(p); if _near.get(p, false) != on: _near[p] = on; if on: _far = maxf(_far, p.cam.far)
 		if on: p.cam.far = 34.0
@@ -128,6 +134,7 @@ func use(p: Player, i: int) -> void:
 	p._sqv -= 2.0
 ## On your feet again, beside whatever it was.
 func rise(p: Player) -> void:
+	if room(p) == 2: G.line.cab.rise(p); return
 	var q := p.position - O; var best := q; var far := INF; var y := LOFT if q.y > LOFT - 0.3 else 0.0
 	for i in 16: for l: float in [0.7, 1.0, 1.35]:
 		var a := O + Vector3(q.x + cos(i * TAU / 16) * l, y, q.z + sin(i * TAU / 16) * l); if absf(floor_at(a.x, a.z) - O.y - y) > 0.05: continue
@@ -144,6 +151,7 @@ func dim() -> void: mood = (mood + 1) % MOODS.size(); G.sfx.ui("click", -4.0, 0.
 const SPOTS := [["door", Vector3(3.4, 0, 4.9), 1.25], ["dim", Vector3(2.5, 0, 4.9), 0.85], ["cocoa", Vector3(5.85, 0, -3.0), 1.05], ["drawer", Vector3(5.85, 0, -1.35), 0.75], ["cookie", Vector3(3.45, 0, -4.35), 0.85], ["log", Vector3(-2.05, 0, 0.85), 0.95], ["tv", Vector3(-2.45, 0, -2.5), 1.1], ["wall", Vector3(-0.1, 0, 4.35), 1.0]]
 ## What the two buttons do where you stand.
 func offer(p: Player) -> Array:
+	if room(p) == 2: return G.line.cab.offer(p)
 	if G.cook.up(p): return G.cook.offer(p)
 	var eat: Array = G.feast.offer(p); if not eat.is_empty(): return eat
 	if p.mode in ["sit", "rest"]:

@@ -41,6 +41,18 @@ textures/vram_compression/import_etc2_astc=false
 
 [shader_globals]
 
+g_season={
+"type": "vec4",
+"value": Vector4(0, 0, 10000, 1)
+}
+g_turn={
+"type": "vec4",
+"value": Vector4(1, 0, 19, 0)
+}
+g_place={
+"type": "sampler2D",
+"value": ""
+}
 g_vox2={
 "type": "sampler3D",
 "value": ""
@@ -48,6 +60,14 @@ g_vox2={
 g_lean={
 "type": "float",
 "value": 0.19
+}
+g_cab={
+"type": "vec4",
+"value": Vector4(0.4, 0.36, 0.32, 0)
+}
+g_cabway={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
 }
 g_home={
 "type": "vec4",
@@ -118,7 +138,7 @@ g_pal3={
 "type": "sampler2D",
 "value": ""
 }
-g_place={
+g_away={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 1)
 }

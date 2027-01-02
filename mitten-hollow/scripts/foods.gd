@@ -45,11 +45,11 @@ static var _have := {}; static var _hold := {}; static var _wait := {}
 static func put(key: String, make: Callable, s := S, mat: Material = null) -> MeshInstance3D:
 	var n := MeshInstance3D.new(); n.layers = 3; if mat: n.material_override = mat
 	if _have.has(key): n.mesh = _have[key]; return n
-	if not _wait.has(key): _wait[key] = []; _hold[key] = MK.soon(func() -> MeshInstance3D: return (make.call() as MK).cubes(s, G.soft_mat, true, true), _made.bind(key))
+	if not _wait.has(key): _wait[key] = []; _hold[key] = MK.soon(func() -> MeshInstance3D: return (make.call() as MK).cubes(s, G.soft_mat, true, true), _made.bind(key)); (_hold[key] as Node3D).visible = false; G.main.add_child(_hold[key])      # in the tree, so that it goes when the game is closed in the middle
 	(_wait[key] as Array).append(n); return n
 static func _made(key: String) -> void:
 	var h: MeshInstance3D = _hold.get(key); if h == null: return
-	_have[key] = h.mesh; _hold.erase(key); h.free(); for n: Variant in _wait[key]: if is_instance_valid(n): (n as MeshInstance3D).mesh = _have[key]
+	_have[key] = h.mesh; _hold.erase(key); h.queue_free(); for n: Variant in _wait[key]: if is_instance_valid(n): (n as MeshInstance3D).mesh = _have[key]
 	_wait.erase(key)
 static func busy() -> bool: return not _wait.is_empty()
 ## A coat of colour that changes while it cooks.
