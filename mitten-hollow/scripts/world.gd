@@ -317,7 +317,7 @@ func fingerprint() -> int:
 	for t: Dictionary in trees: h.append_array([t.k, _round(PackedVector3Array([t.xf.basis.x, t.xf.basis.y, t.xf.basis.z, t.xf.origin]))])
 	return hash(h)
 static func _round(v: PackedVector3Array) -> int:
-	var o := PackedInt32Array(); for q in v: o.append(roundi(q.x * 20000.0)); o.append(roundi(q.y * 20000.0)); o.append(roundi(q.z * 20000.0))
+	var o := PackedInt32Array(); for q in v: o.append(roundi(q.x * 20000.0 + 0.137)); o.append(roundi(q.y * 20000.0 + 0.137)); o.append(roundi(q.z * 20000.0 + 0.137))      # a little beside the round numbers, or the last digit decides, and that one differs from computer to computer
 	return hash(o)
 
 ## Register a static model. `rt` puts it in the ray grid; thin things use the sun's shadow map instead.

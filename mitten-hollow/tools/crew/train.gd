@@ -1,6 +1,7 @@
 extends RefCounted
 ## The railway to the sea: station.gd, train.gd, carriage.gd, line.gd, and the way outside the windows
 ## groups: tr_sums,tr_truth,tr_solid tr_turn tr_platform tr_look tr_alone tr_doze tr_four tr_oneway tr_join tr_ends tr_save tr_closed tr_smooth tr_town1 tr_town2 tr_town4
+## not on windows: tr_truth
 var T: Node
 
 func start(n := 1) -> void: # without a place at the other end, unless the check brings one: see seaside() and town()
