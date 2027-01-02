@@ -53,6 +53,8 @@ int main(int argc, char** argv) {
     p.rock.space = get("space", p.rock.space); p.rock.mix = get("mix", p.rock.mix);
     p.rock.touch = get("touch", .5f); p.rock.twice = get("double", .5f); p.rock.whammy = get("whammy", 0); p.rock.echo = get("echo", 0); p.rock.echoSec = get("echoSec", .375f); p.rock.echoRepeats = get("repeats", .35f);
     p.rock.burst = get("burst", 0); p.rock.ghost = get("ghost", 0); p.rock.glue = get("glue", 0); p.rock.swell = get("swell", 0); p.rock.drift = get("drift", 0);
+    p.four.on = get("four", 0) > 0; p.four.trim = get("trim4", .5f); p.four.low = get("low4", 0); p.four.high = get("high4", 0); p.four.fader = get("fader4", .7f); p.four.tape = get("tape4", 0); p.four.speed = int(get("speed4", 0)); p.four.dbx = get("dbx4", 1) > 0; p.four.jack = get("jack4", 0) > 0;
+    p.analog = {get("tube", 0), get("tape2", 0), get("iron", 0), get("life", .35f)};
     p.rock.grains = {get("grains", 0), get("grainMs", 92), get("grainRate", 8.6f), get("grainPitch", 0), get("grainScatter", .35f), get("grainReverse", 0), get("grainFreeze", 0) > 0};
     p.rock.lag = p.rock.on && (p.rock.drop > 0.005f || p.rock.whammy != 0.f);
     p.rock.voice = a.count("voice") ? int(a["voice"]) : -1;
@@ -65,6 +67,8 @@ int main(int argc, char** argv) {
         for (uint32_t i = 0; i < kPlayCount; ++i) v[kPlay + i] = kPresets[n].play[i];
         for (uint32_t i = 0; i < kPedalCount; ++i) v[kPedal + i] = kPresets[n].pedal[i];
         for (uint32_t i = 0; i < kGrainCount; ++i) v[kGrain + i] = kPresets[n].grain[i];
+        for (uint32_t i = 0; i < kAnalogCount; ++i) v[kAnalog + i] = kPresets[n].analog[i];
+        for (uint32_t i = 0; i < kFourCount; ++i) v[kFour + i] = kPresets[n].four[i];
         p = toEngine(v);
         std::printf("%-16s ", kPresets[n].name);
     }

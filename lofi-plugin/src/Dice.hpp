@@ -22,7 +22,7 @@ struct Roll { float v[kParamCount] = {}; std::string name; Print print{}; float 
 // What a roll may change. Not Drop, Tape Pitch or Whammy (they would change the key), nor bypass, the guitar match or the tuner.
 constexpr bool touches(uint32_t i) {
     return (i < kPresetParams && i != pDrop && i != pTape) || i == pVoice || (i >= kPlay && i < kPlay + kPlayCount && i != pWhammy)
-        || (i >= kPedal && i < kPedal + kPedalCount) || (i >= kGrain && i < kGrain + kGrainCount);
+        || (i >= kPedal && i < kPedal + kPedalCount) || (i >= kGrain && i < kGrain + kGrainCount) || (i >= kAnalog && i < kAnalog + kAnalogCount) || (i >= kFour && i < kFour + kFourCount);
 }
 
 inline float distance(const Print& a, const Print& b) { float d = 0; for (int i = 0; i < kPrint; ++i) d += (a[size_t(i)] - b[size_t(i)]) * (a[size_t(i)] - b[size_t(i)]); return std::sqrt(d / float(kPrint)); }
@@ -168,6 +168,21 @@ public:
             if (q == 4) { v[pOvertones] = in(60, 95); if (chance(.5f)) noun = word({"Wire", "Chimes", "Filament"}); }
         }
 
+        // Analog overtones on about half: one machine leads, sometimes with another behind it. A hot amp gets less.
+        if (chance(.5f)) {
+            const int lead = pick({4, 3, 3}); const uint32_t m[3] = {pTube, pTapeHeat, pIron}; const float hot = body == 2 ? 0.6f : 1.f;
+            v[m[lead]] = hot * in(30, 90); if (chance(.5f)) v[m[(lead + 1 + int(uni() * 1.99f)) % 3]] = hot * in(12, 45);
+            v[pLife] = in(15, 90);
+            if (chance(.25f)) adj = lead == 0 ? word({"Glowing", "Valve", "Honeyed"}) : lead == 1 ? word({"Magnetic", "Oxide", "Saturated"}) : word({"Iron", "Heavy", "Forged"});
+        }
+
+        // Now and then the whole thing goes through the four-track.
+        if (chance(.3f)) {
+            v[pFour] = 1; v[pFourTrim] = body == 2 ? in(10, 30) : in(15, 60); v[pFourLow] = std::round(in(-3, 5)); v[pFourHigh] = std::round(in(-2, 7)); v[pFourFader] = in(55, 85);
+            v[pFourTape] = in(15, 80); v[pFourSpeed] = float(pick({4, 3, 1})); v[pFourDbx] = chance(.7f) ? 1.f : 0.f; v[pFourJack] = 0;
+            if (chance(.35f)) noun = word({"Portable", "Demo", "Bounce", "Track Four"});
+        }
+
         // Lofi colour on about half
         if (chance(.5f)) {
             if (chance(.55f)) { v[pLowpassOn] = 1; v[pLowpass] = 1900.f * std::pow(4.2f, uni()); v[pTone] = std::max(v[pTone], 50.f); }
@@ -187,10 +202,11 @@ public:
         Roll r; std::copy(from, from + kParamCount, r.v);
         std::normal_distribution<float> n(0.f, 1.f);
         for (uint32_t i = 0; i < kParamCount; ++i) {
-            if (!touches(i) || i == pOutput || i == pMix || i == pVoice || i == pEchoTime || kParams[i].kind == Kind::Toggle || kParams[i].kind == Kind::Mode) continue;
+            if (!touches(i) || i == pOutput || i == pMix || i == pVoice || i == pEchoTime || kParams[i].kind == Kind::Toggle || kParams[i].kind == Kind::Mode || kParams[i].kind == Kind::Speed) continue;
             const float lo = kParams[i].min, hi = kParams[i].max;
             if (i == pGrainPitch) continue;
-            const bool amount = i == pGhost || i == pBurst || i == pGlue || i == pGrains || i == pBowed || i == pEcho;
+            const bool amount = i == pGhost || i == pBurst || i == pGlue || i == pGrains || i == pBowed || i == pEcho || i == pTube || i == pTapeHeat || i == pIron;
+            if (i >= kFour && i < kFour + kFourCount && from[pFour] < 0.5f) continue;
             if ((amount && from[i] < 1.f) || uni() < 0.3f) continue;
             if (kParams[i].kind == Kind::Hertz) r.v[i] = lofi::clampf(from[i] * std::exp(0.35f * far * n(g)), lo, hi);
             else r.v[i] = std::round(lofi::clampf(from[i] + (hi - lo) * 0.14f * far * n(g), amount ? 5.f : lo, hi));
@@ -221,7 +237,7 @@ constexpr float kDig = 9.9f;                             // how much louder a ha
 constexpr float kFresh = 0.5f;                           // this far from everything known is new enough; farther only means extreme
 
 // What the factory presets are like, so that a roll isn't one of them. Printed by `tests/dice.cpp 0 0 presets`.
-constexpr int kFactoryCount = 28;
+constexpr int kFactoryCount = 34;
 static_assert(kFactoryCount == int(kPresetCount), "print the factory presets again");
 inline const std::array<Print, size_t(kFactoryCount)>& factory() {
     static const std::array<Print, size_t(kFactoryCount)> t{{
@@ -252,7 +268,13 @@ inline const std::array<Print, size_t(kFactoryCount)>& factory() {
     {{2.40f, 2.62f, 2.48f, 1.45f, 0.06f, -2.23f, -6.79f, -0.71f, -3.33f, 1.00f, -0.87f, 2.37f, -3.66f}},
     {{1.63f, 2.37f, 2.13f, 1.29f, -0.27f, -1.60f, -5.54f, -0.81f, 0.42f, 1.16f, -1.08f, 2.37f, -2.91f}},
     {{1.13f, 1.83f, 1.80f, 0.99f, -0.33f, -1.73f, -3.70f, -0.91f, 0.08f, 1.74f, -0.97f, 2.43f, -2.75f}},
-    {{1.57f, 2.44f, 2.33f, 1.38f, -0.32f, -1.61f, -5.77f, -0.40f, 0.09f, 0.99f, -0.78f, 2.20f, -3.06f}}}};
+    {{1.57f, 2.44f, 2.33f, 1.38f, -0.32f, -1.61f, -5.77f, -0.40f, 0.09f, 0.99f, -0.78f, 2.20f, -3.06f}},
+    {{1.59f, 2.19f, 2.08f, 1.22f, -0.38f, -1.68f, -5.01f, -1.46f, 0.13f, 1.06f, -1.28f, 2.37f, -2.92f}},
+    {{1.45f, 1.99f, 1.85f, 1.10f, -0.38f, -1.40f, -4.61f, -1.46f, -0.01f, 0.98f, -1.24f, 2.09f, -2.52f}},
+    {{2.08f, 2.15f, 1.67f, 1.02f, -0.15f, -1.56f, -5.22f, -1.97f, 0.46f, 1.03f, -1.73f, 2.49f, -2.51f}},
+    {{1.70f, 2.20f, 1.96f, 1.11f, -0.43f, -1.69f, -4.86f, -1.05f, -0.04f, 1.04f, -1.23f, 2.57f, -2.84f}},
+    {{-1.91f, 2.53f, 2.15f, 1.26f, 0.48f, -1.37f, -3.13f, -4.50f, -0.02f, 0.82f, -4.44f, 2.15f, -2.74f}},
+    {{2.00f, 2.43f, 1.87f, 0.65f, -0.80f, -1.93f, -4.21f, -1.93f, 0.24f, 1.06f, -1.84f, 1.74f, -2.96f}}}};
     return t;
 }
 

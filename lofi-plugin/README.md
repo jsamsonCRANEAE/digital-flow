@@ -2,7 +2,7 @@
 
 A lofi effect with a second, separate effect called **Rockman**: direct-recorded baritone guitar in the style of mk.gee. It comes as VST3, CLAP and VST2, 64-bit Windows.
 
-**Download the 1.8 beta:** [`dist/LofiFilter-Windows-VST3.zip`](dist/LofiFilter-Windows-VST3.zip). [`BETA.txt`](BETA.txt) says what to test and report. It passes Steinberg's validator and runs in Wine, but hasn't been tried in a real Windows DAW yet.
+**Download the 1.9 beta:** [`dist/LofiFilter-Windows-VST3.zip`](dist/LofiFilter-Windows-VST3.zip). [`BETA.txt`](BETA.txt) says what to test and report. It passes Steinberg's validator and runs in Wine, but hasn't been tried in a real Windows DAW yet.
 
 ![The plugin window](docs/screenshot.png)
 
@@ -105,6 +105,42 @@ Where the ideas come from: [Gearnews](https://www.gearnews.com/the-mk-gee-guitar
 Measured against his records, Ghost brings the sound closer. Burst makes no difference in small amounts, and Glue takes it slightly further away. See "How close" below. Burst, Glue and Swell are there as effects, not as part of the match.
 
 Play, Echo and Pedals work while Rockman is on.
+
+### Analog
+
+![The Analog screen](docs/analog.png)
+
+**ANALOG** opens three machines that add overtones the way real gear does. They can be stacked, and the bars show what they add, measured from your settings.
+
+- **Tube** adds mostly even harmonics. Its bias moves as you play, so the mix changes along a note.
+- **Tape** adds odd harmonics, sooner in the treble. It holds on to what came just before, like magnetic tape.
+- **Iron** is a transformer. It thickens low notes and hardly touches high ones.
+- **Life** lets the parts wander and makes left and right slightly different.
+
+Only the added overtones are mixed in, over an untouched signal, so there's no delay and nothing changes at 0. The knobs keep the volume.
+
+### 4-Track
+
+![The 4-Track screen](docs/four-track.png)
+
+**4-TRACK** is a cassette recorder from 1990, built from the service manual of the Tascam 424: the channel strip played too loud, and the tape behind it.
+
+- **Guitar jack** loads the pickup as the original's input does, with about 50 kΩ and 1,500 pF. For a typical single coil, that moves the pickup's peak from about 3.5 to 1.4 kHz and takes 14 dB off at 5 kHz. Use it when a guitar goes straight in, with Rockman off.
+- **Trim** is the first op-amp's gain, 0 to 40 dB. Three op-amps on a 10 V supply do all the clipping.
+- **Low** and **High** are the original EQ circuit, at 100 Hz and 10 kHz.
+- **Fader** drives the last op-amp.
+- **Tape** sets how hard the tape is hit, and 0 leaves it out. **Speed** is 9.5, 4.8 or 2.4 cm/s. **Noise Red.** is dbx II, which breathes when the tape can't keep up.
+
+| | The manual says | This measures |
+|---|---|---|
+| EQ at 100 Hz and 10 kHz | ±10 dB | +11.7 / -12.4 and +10.0 / -9.8 dB |
+| Loudest input at minimum trim | 1.8 V | 1.8 V, 0.1% distortion |
+| Tape distortion at 0 dB | 2% at most | 1.6% |
+| Tape response, high speed, no dbx | 40 Hz to 16 kHz, ±3 dB | +1.6 / -1.8 dB |
+
+**It hasn't been compared with a real unit yet.** How close each op-amp gets to its supply, the cable and the pickup, and everything about the slow speed are estimates, marked `[E]` in `src/dsp/FourTrack.hpp`.
+
+Does it get closer to mk.gee? Full Rig recorded onto it (the preset Full Rig 4-Track) scores 47.7 against 48.2 without, closer on 9 of 12 songs and further on 1. That's a small step. Putting the real strip inside the Rockman chain, in place of the simpler one, made it worse (54.6).
 
 ### Random and Vary
 
@@ -280,6 +316,7 @@ Your hands, strings and guitar matter as much as the chain.
 - [Fretboard Journal: gear check](https://www.fretboardjournal.com/video/gear-check-the-guitarists-in-dijons-touring-band/)
 - [Rainger FX: Reverb-X](https://www.raingerfx.com/shop/p/reverb-x) (gated, distorted reverb)
 - [Aion FX: 424 tape preamp](https://aionfx.com/project/424-tape-preamp/) and its [build document](https://aionfx.com/app/files/docs/424_preamp_documentation.pdf)
+- [Tascam 424 service manual](https://tetrakansupermonobloc.home.blog/2019/08/13/tascam-424-service-manual-and-schematics/) (schematics, specifications and alignment, read in full)
 - [PedalPCB forum: Rockman X100 schematic](https://forum.pedalpcb.com/threads/rockman-x100-rev-10-schematic-release.18863/)
 - [FreeStompBoxes: Rockman X100](https://www.freestompboxes.org/viewtopic.php?t=30954)
 - [DIYStompboxes: X100 threads](https://www.diystompboxes.com/smfforum/index.php?topic=126919.0)
@@ -306,7 +343,7 @@ sudo apt install cmake git zip g++-mingw-w64-x86-64-posix
 | `src/LofiPlugin.cpp`, `src/LofiUI.cpp` | Plugin and interface, built on [DPF](https://github.com/DISTRHO/DPF) |
 | `art/` | Blender Cycles scenes for the whole interface. `layout.py` holds every position |
 | `assets/lofi.pak` | The rendered frames |
-| `tests/` | `dice.cpp` rolls the Random button by the hundred, `render.cpp` processes a WAV offline, `checks.cpp` stress-tests the engine, `judge.py` compares a change with an earlier version on every preset: sound and CPU |
+| `tests/` | `candy.cpp` plays nine ear candy prototypes that aren't in the plugin yet, `dice.cpp` rolls the Random button by the hundred, `render.cpp` processes a WAV offline, `checks.cpp` stress-tests the engine, `judge.py` compares a change with an earlier version on every preset: sound and CPU |
 | `patches/` | A DPF fix for parameter changes sent while the transport is stopped |
 
 To re-render the artwork, install Blender's Python module (`pip install bpy`) plus `numpy`, `scipy`, `pillow` and `fonttools`, then in `art/`:

@@ -21,7 +21,7 @@ protected:
     const char* getMaker() const override { return DISTRHO_PLUGIN_BRAND; }
     const char* getHomePage() const override { return DISTRHO_PLUGIN_URI; }
     const char* getLicense() const override { return "ISC"; }
-    uint32_t getVersion() const override { return d_version(1, 8, 0); }
+    uint32_t getVersion() const override { return d_version(1, 9, 0); }
 
     void initParameter(uint32_t i, Parameter& p) override {
         const ParamDef& d = kParams[i];
@@ -50,6 +50,12 @@ protected:
                 p.enumValues.restrictedMode = true;
                 p.enumValues.values = new ParameterEnumerationValue[3]{{0.f, "Clean"}, {1.f, "Edge"}, {2.f, "Distortion"}};
                 break;
+            case Kind::Speed:
+                p.hints |= kParameterIsInteger;
+                p.enumValues.count = 3;
+                p.enumValues.restrictedMode = true;
+                p.enumValues.values = new ParameterEnumerationValue[3]{{0.f, "High"}, {1.f, "Normal"}, {2.f, "Slow"}};
+                break;
         }
         if (d.kind == Kind::Time) p.unit = "%";
         if (i == pTunerOn) p.hints = kParameterIsBoolean | kParameterIsInteger | kParameterIsHidden;
@@ -74,6 +80,8 @@ protected:
         for (uint32_t i = 0; i < kPlayCount; ++i) values[kPlay + i] = kPresets[n].play[i];
         for (uint32_t i = 0; i < kPedalCount; ++i) values[kPedal + i] = kPresets[n].pedal[i];
         for (uint32_t i = 0; i < kGrainCount; ++i) values[kGrain + i] = kPresets[n].grain[i];
+        for (uint32_t i = 0; i < kAnalogCount; ++i) values[kAnalog + i] = kPresets[n].analog[i];
+        for (uint32_t i = 0; i < kFourCount; ++i) values[kFour + i] = kPresets[n].four[i];
         report();
         dirty = true;
     }

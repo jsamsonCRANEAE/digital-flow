@@ -287,6 +287,27 @@ int main() {
         std::snprintf(t, sizeof t, "Drift moves overtones apart, %.0f Hz (correlation)", sr); check(t, std::fabs(tOn) < 0.5, tOn);
         std::snprintf(t, sizeof t, "pitch stays put without it, %.0f Hz (cents)", sr); check(t, off < 4, off);
     }
+    {   // Analog and the four-track: nothing when off, overtones where they belong, the same loudness, and no clicks
+        const auto sine = [](double sr, double f, float a, double sec, auto&& go) { std::vector<float> o(size_t(sr * sec)); for (size_t i = 0; i < o.size(); ++i) { float l = a * float(std::sin(2 * lofi::kPi * f * double(i) / sr)), r = l; go(l, r); o[i] = l; } return o; };
+        const auto part = [](const std::vector<float>& v, double sr, double f) { const size_t n0 = v.size() / 2, N = v.size() - n0; double c = 0, s = 0, w = 0; for (size_t i = 0; i < N; ++i) { const double h = 0.5 - 0.5 * std::cos(2 * lofi::kPi * double(i) / double(N)), p = 2 * lofi::kPi * f * double(i) / sr; c += h * v[n0 + i] * std::cos(p); s += h * v[n0 + i] * std::sin(p); w += h; } return 20 * std::log10(2 * std::sqrt(c * c + s * s) / w + 1e-9); };
+        for (double sr : {44100., 48000., 96000.}) {
+            char t[90];
+            const auto machine = [&](lofi::AnalogSettings q, double f) { lofi::Analog a; a.prepare(sr); q.life = 0; a.set(q); a.snap(); return sine(sr, f, .3f, 1.0, [&](float& l, float& r) { a.process(l, r); }); };
+            const auto tube = machine({.6f, 0, 0, 0}, 220), tape = machine({0, .6f, 0, 0}, 220), low = machine({0, 0, .6f, 0}, 82), top = machine({0, 0, .6f, 0}, 660), off = machine({0, 0, 0, 0}, 220), all = machine({1, 1, 1, 0}, 220);
+            const double t2 = part(tube, sr, 440) - part(tube, sr, 220), t3 = part(tube, sr, 660) - part(tube, sr, 220); std::snprintf(t, sizeof t, "Tube leads with the 2nd harmonic, %.0f Hz (dB over the 3rd)", sr); check(t, t2 - t3 > 8 && t2 > -30, t2 - t3);
+            const double p2 = part(tape, sr, 440), p3 = part(tape, sr, 660); std::snprintf(t, sizeof t, "Tape is odd, %.0f Hz (3rd over 2nd, dB)", sr); check(t, p3 - p2 > 40, p3 - p2);
+            const double i1 = part(low, sr, 246) - part(low, sr, 82), i2 = part(top, sr, 1980) - part(top, sr, 660); std::snprintf(t, sizeof t, "Iron works on low notes, %.0f Hz (dB more than high)", sr); check(t, i1 - i2 > 15, i1 - i2);
+            const double loud = part(all, sr, 220) - 20 * std::log10(.3); std::snprintf(t, sizeof t, "Analog keeps the volume, all full, %.0f Hz (dB)", sr); check(t, std::fabs(loud) < 2.5, loud);
+            bool same = true; for (size_t i = 0; i < off.size(); ++i) same = same && off[i] == .3f * float(std::sin(2 * lofi::kPi * 220 * double(i) / sr)); std::snprintf(t, sizeof t, "Analog at 0 changes nothing, %.0f Hz", sr); check(t, same, 0);
+            // the four-track against its service manual
+            const auto strip = [&](lofi::FourTrackSettings q, double f, float a) { lofi::FourTrack m; q.on = true; m.prepare(sr); m.set(q); m.snap(); return sine(sr, f, a, 1.2, [&](float& l, float& r) { m.process(l, r); }); };
+            lofi::FourTrackSettings q; q.jack = false; q.trim = 0;
+            const float most = 1.8f * 1.4142f / lofi::FourTrack::kVolts; const auto edge = strip(q, 1000, most); const double thd = 100 * std::pow(10, (part(edge, sr, 3000) - part(edge, sr, 1000)) / 20); std::snprintf(t, sizeof t, "4-track takes 1.8 V at minimum trim, %.0f Hz (%% distortion)", sr); check(t, thd < 1, thd);
+            q.trim = .5f; const auto hot = strip(q, 220, .3125f); const double d3 = part(hot, sr, 660) - part(hot, sr, 220), lv = part(hot, sr, 220) + 10.1; std::snprintf(t, sizeof t, "4-track clips half a volt at +20 dB, %.0f Hz (3rd, dB)", sr); check(t, d3 > -25 && d3 < -12, d3); std::snprintf(t, sizeof t, "4-track keeps the volume, %.0f Hz (dB)", sr); check(t, std::fabs(lv) < 1.5, lv);
+            double worst = 0; for (double f : {100., 1000., 3000., 8000.}) for (double e : {-1., 0., 1.}) { lofi::FourTrack m; m.prepare(sr); m.loadEq(0.5 + 0.5 * e, 0.5 - 0.5 * e); auto& sd = const_cast<lofi::FourTrack&>(m); const double R = sr * 8; double c = 0, s = 0; const int N = int(R * 0.1); for (int i = 0; i < 2 * N; ++i) { const double y = double(sd.testEq(float(std::sin(2 * lofi::kPi * f * i / R)))); if (i >= N) { c += y * std::cos(2 * lofi::kPi * f * i / R); s += y * std::sin(2 * lofi::kPi * f * i / R); } } worst = std::max(worst, std::fabs(20 * std::log10(2 * std::hypot(c, s) / N * 1.22) - double(lofi::FourTrack::response(f, e, -e, false)))); }
+            std::snprintf(t, sizeof t, "4-track EQ is the circuit's, %.0f Hz (dB off)", sr); check(t, worst < 0.15, worst);
+        }
+    }
     {   // the Random button: same key, same loudness, no peaks through the top, and never the same sound twice
         dice::Taster taster; dice::Cook cook(11); std::vector<dice::Print> known; const auto never = [] { return false; };
         float from[kParamCount]; for (uint32_t i = 0; i < kParamCount; ++i) from[i] = kParams[i].def; for (uint32_t i = 0; i < kPresetParams; ++i) from[i] = kPresets[6].v[i];

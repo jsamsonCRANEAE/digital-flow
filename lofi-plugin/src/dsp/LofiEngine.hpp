@@ -1,7 +1,9 @@
-// Complete signal path: Rockman -> high/low-pass -> warmth -> tape pitch ->
+// Complete signal path: Rockman -> four-track -> analog overtones -> high/low-pass -> warmth -> tape pitch ->
 // wow/flutter -> room -> vinyl -> output. Same controls as the original web app.
 #pragma once
 
+#include "Analog.hpp"
+#include "FourTrack.hpp"
 #include "Rockman.hpp"
 #include "Tuner.hpp"
 
@@ -17,6 +19,8 @@ struct EngineParams {
     bool vinylOn = true;     float vinyl = 0.20f;
     float tapeSemis = 0.f;   // -6..+2
     float outputDb = 0.f;
+    FourTrackSettings four;
+    AnalogSettings analog;
     RockmanParams rock;
 };
 
@@ -121,6 +125,8 @@ public:
     void prepare(double sampleRate) {
         sr = sampleRate;
         rock.prepare(sr);
+        four.prepare(sr);
+        analog.prepare(sr);
         tuner.prepare(sr);
         room.prepare(sr);
         vinyl.prepare(sr);
@@ -143,7 +149,7 @@ public:
     void reset() {
         for (auto& d : late) d.reset();
         tuner.reset();
-        rock.reset(); room.reset(); vinyl.reset(); tape.reset();
+        rock.reset(); four.reset(); analog.reset(); room.reset(); vinyl.reset(); tape.reset();
         for (int c = 0; c < 2; ++c) {
             over[c].reset(); wowLine[c].reset(); lp[c].reset(); hp[c].reset(); hp2[c].reset(); head[c].reset(); loss[c].reset();
         }
@@ -158,10 +164,11 @@ public:
         sOut.set(dbToGain(p.outputDb)); sBypass.set(p.bypass ? 1.f : 0.f);
         tape.setSemitones(p.tapeSemis);
         rock.setParams(p.rock);
+        four.set(p.four); analog.set(p.analog);
     }
     void snap() {
         for (Smooth* s : {&sLag, &sLp, &sLpMix, &sPhone, &sWarm, &sRoom, &sWow, &sVinyl, &sOut, &sBypass}) s->snap();
-        rock.snap(); tape.reset(); tick = 0;
+        rock.snap(); four.snap(); analog.snap(); tape.reset(); tick = 0;
     }
 
     void process(const float* inL, const float* inR, float* outL, float* outR, uint32_t n) {
@@ -190,6 +197,8 @@ private:
     double sr = 48000;
     EngineParams p;
     Rockman rock;
+    FourTrack four;
+    Analog analog;
     Room room;
     Vinyl vinyl;
     PitchShifter<2> tape;
@@ -210,6 +219,9 @@ private:
             if (rockAsleep) { rock.reset(); rockAsleep = false; }          // no stale reverb tail on re-enable
             rock.process(on[0], on[1], x[0], x[1]);
         }
+
+        four.process(x[0], x[1]);
+        analog.process(x[0], x[1]);
 
         // ---- filters ----
         const float f = sLp.next(), lm = sLpMix.next(), ph = sPhone.next();
