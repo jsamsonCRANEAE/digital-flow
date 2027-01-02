@@ -74,3 +74,20 @@ func t_ck_supper() -> void: # everybody comes, is served, eats, and remembers
 	t = 0.0; while G.feast.act == "eat" and t < 120.0: t += 0.5; await T.sim(0.5)
 	T.ok(G.feast.act == "glow" and G.feast.guests.all(func(g: Feast.Guest) -> bool: return g.u >= 1.0 and g.said), "they ate it all up in %.0f seconds, and each of them said something" % t); T.ok(G.cook.dishes.is_empty() and G.cook.known.size() == 2, "two new recipes in the book: %s" % [G.cook.known.keys()]); T.ok((G.cook.book.mushroom["for"] as Array).size() > 1, "the book knows who had the mushrooms: %s" % [G.cook.book.mushroom["for"]])
 	var log: Dictionary = G.days.mine(p); T.ok(Friends.facts(log, "Pip").get("supper", "") != "" and Friends.facts({"supper": {}}, "Pip").get("supper", "") == "", "Pip will speak of the %s" % Friends.facts(log, "Pip").get("supper", "")); G.feast.over(); await T.sim(0.5); T.ok(not G.feast.busy() and G.main.npcs.all(func(n: Npc) -> bool: return n.grips.is_empty() and n.mode == "free") and G.main.keepers.grocer.position.distance_to(Lane.behind(Lane.shop("grocer"))) < 0.1, "and everybody is where they were"); await end()
+func _shop(k: String) -> void: await start(); G.larder.restore({}); G.goods.cones = 24; G.cook.plan = "soup"; G.main.using_pad = false; G.main._shop("grocer"); await T.wait(2.0)
+func s_ck_shop() -> void: await _shop("")
+func s_ck_book() -> void: await start(); G.main.hold(G.player, CookPage.open.bind("home")); await T.wait(2.5)
+func s_ck_recipe() -> void: await start(); G.larder.food.erase("leek"); G.cook.book.soup = {"n": 2, "day": 3, "by": ["You", "Honey"], "for": ["Pip", "Bram", "Otis"]}; G.main.hold(G.player, CookPage.recipe.bind("soup", "home", G.main.resume)); await T.wait(2.5)
+func s_ck_lane() -> void: await start(); G.world.set_time(0.33); G.cfg.time = 2; G.main.photo = true; var s := Lane.shop("grocer"); var f := Lane.front(s); T.at(f.x - 2.2, f.z - 2.6, PI - 0.55, -0.06); await T.wait(1.5)
+func s_ck_table() -> void: # the long table, when everybody has a plate
+	await start(); G.main.photo = true; G.world.set_time(0.64); G.cfg.time = 3; for id: String in ["soup", "grate", "ashes", "crumble"]: G.cook.dishes.append({"id": id, "by": ["You"], "day": 1, "at": "fire", "how": {"brown": 0.5}, "fish": {"kind": "trout"}})
+	G.player.mode = "free"; G.player.position = G.world.at(1.0, -2.5); G.feast.ring(G.player, true); await T.sim(1.0); for g: Feast.Guest in G.feast.guests: G.feast._sit(g); G.feast._pass_on()
+	G.feast._join(G.player, 15); await T.sim(7.5); var w := Feast.WEST; _cam(Vector3(w.x - 3.3, 2.35, w.z + 3.3), Vector3(w.x + 0.15, 0.85, w.z - 0.1)); await T.frames(3)
+## A strip of pictures, one for each step. CK=soup:home:1 (which, where, how many of you)
+func s_ck_steps() -> void:
+	var q := OS.get_environment("CK").split(":"); var id := q[0]; var at := q[1]; var n := int(q[2]) if q.size() > 2 else 1; await start(n); G.main.drive = false; G.world.set_time(0.19 if at == "home" else 0.64); G.cfg.time = 0 if at == "home" else 3; to(at, id); var j: Cook.Job = G.cook.jobs[at]; var shot := {}; var t := 0.0
+	while G.cook.jobs.has(at) and t < 260.0:
+		await robot(0.25); t += 0.25; var h: Cook.Hand = G.cook.of.get(G.players[0]); if h == null or h.act == null or not h.there or h.eye.distance_to(G.players[0].cam.global_position) > 0.25: continue
+		var a := h.act; var late: bool = a.verb in ["fry", "grill", "roast", "bake", "plank", "smoke", "toast", "simmer"]; var key := "%02d_%s_%s" % [a.i, a.verb, a.what if a.what is String else a.names[mini(int(a.hit) / (3 if a.verb == "rub" else 1), a.names.size() - 1)]]
+		if shot.has(a.i) or (a.t < 9.0 and not a.st.get("soft", false) and not a.st.has("said") if late else a.hit < a.want * 0.45): continue
+		shot[a.i] = true; T.get_viewport().disable_3d = false; await T.frames(2); await T.snap("st_%s_%s" % [id, key]); T.get_viewport().disable_3d = true

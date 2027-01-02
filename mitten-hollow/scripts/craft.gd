@@ -100,4 +100,4 @@ func _step_vessel(v: Vessel, dt: float, near: bool) -> void:
 
 # ---------------------------------------------------------------- the same for a fire or a hot plate
 ## How hot the pan gets where it is. At home a plate that is just right, and the cook lifts the pan off it; over the embers it is the chain that goes up and down.
-static func plate_heat(up: float, fire: bool, high: float) -> float: return Heat.pan_at(high - 0.56 + up) if fire else 172.0 / (1.0 + pow(up / 0.07, 1.6)) + 18.0
+static func plate_heat(up: float, fire: bool, high: float) -> float: return Heat.pan_at(high - 0.56 + up) if fire else 152.0 / (1.0 + pow(up / 0.07, 1.6)) + 18.0

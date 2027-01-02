@@ -34,9 +34,9 @@ const S := 0.0125
 
 static func kind(k: String) -> String: return k if FISH.has(k) else ALSO.get(k.to_lower(), "perch")
 static func fish_name(k: String) -> String: return FISH[kind(k)][0]
-static func named(id: String) -> String: return LIST[id][0] if LIST.has(id) else ("A fish" if id == "fish" else id)
+static func named(id: String) -> String: return LIST[id][0] if LIST.has(id) else ("Fish" if id == "fish" else id)
 ## In the middle of a sentence.
-static func said(id: String) -> String: var n := named(id); return n if id == "fish" and n != "A fish" else n.substr(0, 1).to_lower() + n.substr(1)
+static func said(id: String) -> String: var n := named(id); return n.substr(0, 1).to_lower() + n.substr(1)
 static func cost(id: String) -> int: return LIST[id][1]
 static func col(s: String) -> Color: return Color(s)
 

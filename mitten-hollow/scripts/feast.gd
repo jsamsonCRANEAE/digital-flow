@@ -38,6 +38,7 @@ func _post() -> void: # an iron triangle on a post, by the fire
 	gong = Ware.put("triangle"); add_child(gong); gong.position = Vector3(GONG.x, y + 1.24, GONG.z) + Basis(Vector3.UP, 0.5) * Vector3(0.27, 0, 0); gong.rotation.y = 0.5; G.world.dyn_circle(GONG.x, GONG.z, 0.09, 1.5, "solid", null)
 func on() -> bool: return tables.has("fire") or act != ""
 func busy() -> bool: return act != ""
+func light() -> float: return smoothstep(0.0, 1.0, _up) if act != "" else 0.0      # how much of the fire's light the little lamps over the table have taken over
 
 # ---------------------------------------------------------------- four plates on a table
 func table(at: String, plates: Array, d: Dictionary) -> void:
@@ -129,14 +130,14 @@ func _bring(all: bool) -> void:
 func _seat_order() -> Array: return [3, 11, 2, 12, 4, 10, 1, 13, 5, 9, 0, 14, 6, 8, 7, 15]
 ## Sixteen places, eight on each side, facing each other.
 func place(i: int) -> Transform3D: var s := 1.0 if i < 8 else -1.0; var x := WEST.x - LONG + 0.36 + (i % 8) * 0.69; return Transform3D(Basis(Vector3.UP, 0.0 if s > 0.0 else PI), Vector3(x, G.world.ground(x, WEST.z), WEST.z + s * 0.80))
-func plate_at(i: int) -> Transform3D: var q := place(i); return Transform3D(q.basis, q.origin + q.basis * Vector3(0, 0.76, -0.50))
+func plate_at(i: int) -> Transform3D: var q := place(i); return Transform3D(q.basis, q.origin + q.basis * Vector3(0, 0.78, -0.50))
 func _make(k: String) -> MK:
 	var m := MK.new().of(MK.WOOD)
 	match k:
 		"long": # three trestles, four boards, and a cloth
 			for i in 4: m.box(Transform3D(Basis(), Vector3(0, 0.715, -0.33 + i * 0.22)), Vector3(LONG, 0.022, 0.106), 0.01, Color("b98556").darkened(0.05 * (i % 2)))
 			for x: float in [-2.1, 0.0, 2.1]: for s: float in [-1.0, 1.0]: m.cyl(Vector3(x, 0.0, s * 0.32), Vector3(x, 0.70, s * 0.10), 0.040, 0.034, World.LOG, 7)
-			m.of(MK.CLOTH).box(Transform3D(Basis(), Vector3(0, 0.745, 0)), Vector3(LONG - 0.06, 0.006, 0.20), 0.003, Color("c4463c")); for i in 15: m.box(Transform3D(Basis(), Vector3(-LONG + 0.24 + i * 0.37, 0.748, 0)), Vector3(0.055, 0.006, 0.20), 0.003, Color("f6efe0"))
+			m.of(MK.CLOTH).box(Transform3D(Basis(), Vector3(0, 0.765, 0)), Vector3(LONG - 0.06, 0.010, 0.20), 0.003, Color("c4463c")); for i in 15: m.box(Transform3D(Basis(), Vector3(-LONG + 0.24 + i * 0.37, 0.768, 0)), Vector3(0.055, 0.012, 0.20), 0.003, Color("f6efe0"))
 			for s: float in [-1.0, 1.0]: m.of(MK.WOOD).box(Transform3D(Basis(), Vector3(0, 0.415, s * 0.82)), Vector3(LONG, 0.025, 0.155), 0.012, Color("a87a50")); for x: float in [-2.2, 0.0, 2.2]: m.cyl(Vector3(x, 0, s * 0.82), Vector3(x, 0.40, s * 0.82), 0.055, 0.05, World.LOG2, 7)
 		"lights": # two poles, and a string of little lamps from one to the other
 			for s: float in [-1.0, 1.0]: m.cyl(Vector3(s * (LONG + 0.35), -0.1, 0), Vector3(s * (LONG + 0.35), 2.35, 0), 0.045, 0.038, World.LOG2, 7)
@@ -145,7 +146,7 @@ func _make(k: String) -> MK:
 	return m
 func _lay() -> void:
 	var y := G.world.ground(WEST.x, WEST.z); for q: Array in [["long", 0.022], ["lights", 0.025]]: var n := Foods.put("t_" + q[0], _make.bind(q[0]), q[1]); add_child(n); n.position = Vector3(WEST.x, y, WEST.z); set_.append(n)
-	for i in 3: var n := Ware.put("lantern"); add_child(n); n.position = Vector3(WEST.x - 1.7 + i * 1.7, y + 0.752, WEST.z); set_.append(n)
+	for i in 3: var n := Ware.put("lantern"); add_child(n); n.position = Vector3(WEST.x - 1.7 + i * 1.7, y + 0.775, WEST.z); set_.append(n)
 	for i in menu.size(): # what there is stands at the end, in rows
 		var d: Dictionary = menu[i]; var n := Cook.plate(d.id, d.fish.get("kind", "white")); add_child(n); n.scale = Vector3.ONE * 1.25; n.position = Vector3(WEST.x + LONG + 0.62, y + 0.63, WEST.z - 0.5 + 0.30 * (i % 5) - 0.02 * (i / 5)) + Vector3(0.30 * (i / 5), 0, 0); set_.append(n)
 	var side := Foods.put("t_side", func() -> MK: return MK.new().of(MK.WOOD).box(Transform3D(Basis(), Vector3(0.12, 0.60, 0.1)), Vector3(0.32, 0.022, 0.82), 0.01, Color("b98556")).cyl(Vector3(0.1, 0, -0.5), Vector3(0.1, 0.59, -0.5), 0.05, 0.045, World.LOG, 7).cyl(Vector3(0.1, 0, 0.7), Vector3(0.1, 0.59, 0.7), 0.05, 0.045, World.LOG, 7), 0.022); add_child(side); side.position = Vector3(WEST.x + LONG + 0.62, y, WEST.z); set_.append(side)
@@ -217,7 +218,7 @@ func step(dt: float) -> void:
 	for p: Variant in hold.keys(): if not is_instance_valid(p) or not p in G.players or (p as Player).mode != "free" or (p as Player).in_fight or House.here(p) or act == "": drop(p)
 	for p: Player in hold: _carry(p, hold[p][0])
 	if act == "": return
-	if G.main.state != "play" or G.fight.state != "off" or G.visit.busy(): over(); return
+	if G.main.state in ["title", "sleep"] or G.fight.state != "off" or G.visit.busy(): over(); return
 	t += dt; _up = minf(1.0, _up + dt * 1.5); for i in set_.size(): if is_instance_valid(set_[i]) and not set_[i].has_meta("feast"): set_[i].scale.y = (1.25 if i >= 5 and i < 5 + menu.size() else 1.0) * clampf(smoothstep(0.0, 1.0, _up * 1.6 - 0.04 * i), 0.02, 1.0)
 	for g: Guest in guests: if not g.here and g.k is Keeper and t > g.late: _sit(g)
 	_idle += dt; _lines -= dt

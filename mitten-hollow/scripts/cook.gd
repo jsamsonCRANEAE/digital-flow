@@ -161,14 +161,14 @@ func offer(p: Player) -> Array:
 static func _warm(j: Job) -> Vector3: return Vector3(0.34, 0.24, 0.15) if j.at == "fire" else Vector3.ZERO
 func step(dt: float) -> void:
 	_t += dt; _step_fly(dt)
-	for p: Variant in of.keys(): if not is_instance_valid(p) or not p in G.players or p.in_fight or p.mode != "cook" or G.main.state != "play" or G.naughty.holds(p): lose(p)
+	for p: Variant in of.keys(): if not is_instance_valid(p) or not p in G.players or p.in_fight or p.mode != "cook" or G.main.state in ["title", "sleep"] or G.naughty.holds(p): lose(p)
 	for j: Job in jobs.values():
 		if not j.built: if G.eye_far(House.O + KITCHEN.pan if j.at == "home" else Vector3.ZERO) < 13.0: _build(j)
 		if not j.built: continue
 		fireside = _warm(j)
 		var near := G.eye_far(House.O + KITCHEN.pan if j.at == "home" else Vector3.ZERO) < 14.0; var crew := hands_at(j)
 		for v: Vessel in j.vs.values():
-			if v.pan and not crew.is_empty(): v.pan.warm(dt * float(Heat.QUICK.pan), plate_heat(v.up, j.at == "fire", j.high) if v.lit else 20.0, 1.0 if not v.swim.is_empty() or v.level > 0.0 else 0.0)
+			if v.pan and not crew.is_empty(): v.pan.warm(dt * float(Heat.QUICK.pan), plate_heat(v.up, j.at == "fire", j.high) if v.lit else 20.0, 1.0 if not v.swim.is_empty() or v.level > 0.0 or j.items.values().any(func(it: Item) -> bool: return it.at == "pan") else 0.0)
 			if v.broth and not crew.is_empty(): v.broth.cook(dt * float(Heat.QUICK.pot), 1.0 if v.lit else 0.0)
 			_step_vessel(v, dt, near)
 		if not crew.is_empty(): for a: Act in j.acts.values(): if not a.over: a.t += dt; _tick(j, a, dt)
@@ -758,9 +758,10 @@ func _tick_wait(j: Job, a: Act, dt: float) -> void:
 		"ash": b.cook(q, [230.0, 60.0], [160.0, 40.0], [1500.0 + 2500.0 * near, 800.0])
 		"plank": b.cook(q, [45.0, 10.0], [90.0, 18.0], [0.0, 5200.0 + 3500.0 * near])
 		"smoke": b.cook(q, [98.0, 30.0], [98.0, 30.0]); b.brown[0] = minf(0.85, b.brown[0] + q / 9000.0); b.brown[1] = b.brown[0]
+	var tone: float = {"loaf": 0.40, "parcel": 0.55, "dish": 0.75, "potato": 0.7}.get(a.what, 0.85 if p != "smoke" else 1.0); a.st.tone = tone      # a loaf is thick, and has all the time in the world to get dark
 	var it: Item = null if a.what == "dish" else (j.items.fish if a.verb in ["plank", "smoke"] else j.items[a.what]); var goal := 63.0 if a.what in ["parcel", "fish"] and p != "smoke" else {"loaf": 94.0, "potato": 93.0, "dish": 78.0, "fish": Heat.SMOKED}.get(a.what, 63.0) as float; var soft := b.most >= goal
-	if it: it.tint("done", clampf((b.most - 30.0) / (goal - 30.0), 0.0, 1.0)); it.tint("brown", Vector2(b.brown[1], b.brown[0]) * (0.75 if p != "smoke" else 1.0))
-	elif j.vs.has("dish"): var v: Vessel = j.vs.dish; for n in v.more: if (n as MeshInstance3D).material_override is ShaderMaterial: ((n as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter("done", 1.0); ((n as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter("brown", Vector2(b.brown[1] * 0.8, 0.0))
+	if it: it.tint("done", clampf((b.most - 30.0) / (goal - 30.0), 0.0, 1.0)); it.tint("brown", Vector2(b.brown[1], b.brown[0]) * tone)
+	elif j.vs.has("dish"): var v: Vessel = j.vs.dish; for n in v.more: if (n as MeshInstance3D).material_override is ShaderMaterial: ((n as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter("done", 1.0); ((n as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter("brown", Vector2(b.brown[1] * tone, 0.0))
 	if p == "smoke" and randf() < dt * (7.0 + 10.0 * float(a.st.more)): G.fx.emit(Fx.SMOKE, frame(j, "smoke", 0) * Vector3(randf_range(-0.16, 0.16), 0.60, randf_range(-0.16, 0.16)), Vector3(randf_range(-0.05, 0.1), randf_range(0.35, 0.7), 0), randf_range(2.0, 3.5), 0.10, -0.06, 0.4, 0.40, Color(0.80, 0.82, 0.88, 0.55))
 	elif p != "smoke" and randf() < dt * 2.0 * clampf((b.t[Heat.N - 1] - 80.0) / 30.0, 0.0, 1.0): _puff(frame(j, p, 0) * Vector3(randf_range(-0.1, 0.1), 0.34 if p == "oven" else 0.10, 0.06), 1, 0.45)
 	if soft and not a.st.get("soft", false): a.st.soft = true; hear("flakes", frame(j, p, 0).origin); _puff(frame(j, p, 0) * Vector3(0, 0.3, 0.05), 9, 0.8)
@@ -835,7 +836,7 @@ func _finish(j: Job, a: Act) -> void:
 			var v := _v(j, a.at); j.how.caught = v.broth.caught; if fast: v.broth.t = 92.0; v.broth.soft = 1.0
 			if a.what == "fish" and j.items.has("fish"): (j.items.fish as Item).tint("done", 1.0)
 		"roast", "bake", "plank", "smoke":
-			var l := _goods(j, a); if a.st.has("bit"): j.how.brown = maxf(float(j.how.get("brown", 0.0)), a.st.bit.brown[1] * 0.85)
+			var l := _goods(j, a); if a.st.has("bit"): j.how.brown = maxf(float(j.how.get("brown", 0.0)), a.st.bit.brown[1] * float(a.st.get("tone", 0.8)))
 			if a.st.has("wood"): (a.st.wood as Node3D).visible = false
 			if a.what == "dish":
 				send(l[0], frame(j, "dish", 0), 0.4, 0.05); _v(j, "dish").node.scale = Vector3.ONE; if fast: for n in _v(j, "dish").more: ((n as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter("done", 1.0); ((n as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter("brown", Vector2(0.5, 0))
@@ -876,20 +877,20 @@ func _served(j: Job) -> void:
 
 # ---------------------------------------------------------------- the iron over the campfire, and the board beside it
 func _rig(dt: float) -> void:
-	var j: Job = jobs.get("fire"); var on := j != null and (j.open() and (j.old < 90.0 or not hands_at(j).is_empty() or G.eye_far(Vector3.ZERO) < 16.0)) or G.feast != null and G.feast.on(); on = on and G.main.state == "play" and not G.visit.busy()
+	var j: Job = jobs.get("fire"); var on := j != null and (j.open() and (j.old < 90.0 or not hands_at(j).is_empty() or G.eye_far(Vector3.ZERO) < 16.0)) or G.feast != null and G.feast.on(); on = on and not G.main.state in ["title", "sleep"] and not G.visit.busy()
 	_rigs = move_toward(_rigs, 1.0 if on else 0.0, dt * 1.6); _low = G.damp(_low, 1.0 if on else 0.0, 1.5, dt); for q: Array in _flames: if is_instance_valid(q[0]): (q[0] as Node3D).scale = (q[1] as Vector3) * Vector3(lerpf(1.0, 0.86, _low), lerpf(1.0, 0.40, _low), 1.0)
 	if _rigs <= 0.0:
 		if not rig.is_empty():
 			for c: Dictionary in rig.col: G.world.dyn.erase(c)
 			for n: Variant in rig.values(): if n is Node: (n as Node).queue_free()
-			rig = {}; if G.world.lamps[0].has("fire"): G.world.lamps[0].p.y = ground() + 0.95; G.world.lamps[0].e = 2.7
+			rig = {}; if G.world.lamps[0].has("fire"): G.world.lamps[0].p = Vector3(0, ground() + 0.95, 0); G.world.lamps[0].e = 2.7
 		return
 	if rig.is_empty():
 		for k: String in ["stones", "crane", "ring", "chain", "grate", "hangers", "embers", "bench", "lantern"]: rig[k] = ware(k)
 		rig.col = [G.world.dyn_circle(BENCH.x - 0.66, 0.0, 0.34, 0.6, "seat", null), G.world.dyn_circle(BENCH.x, 0.0, 0.34, 0.6, "seat", null), G.world.dyn_circle(BENCH.x + 0.66, 0.0, 0.34, 0.6, "seat", null), G.world.dyn_circle(sin(PI / 12) * 1.22, cos(PI / 12) * 1.22, 0.06, 2.2, "solid", null)]; hear("iron", Vector3(0, 1, 0))
 	var y := ground(); var high := j.high if j else 0.84; var u := smoothstep(0.0, 1.0, _rigs); var flat := Vector3(0, y, 0)
 	(rig.stones as Node3D).global_position = flat - Vector3.UP * 0.30 * (1.0 - u); (rig.crane as Node3D).global_transform = Transform3D(Basis(Vector3.UP, PI / 12).scaled(Vector3(1, u, 1)), flat); (rig.ring as Node3D).global_position = flat - Vector3.UP * 0.3 * (1.0 - u); (rig.embers as Node3D).global_transform = Transform3D(Basis().scaled(Vector3(1.0, maxf(0.05, _low) * (1.0 + 0.03 * sin(_t * 7.0)), 1.0)), flat)
-	var l: Dictionary = G.world.lamps[0]; if l.has("fire"): l.p.y = y + lerpf(0.95, 0.46, _low); l.e = lerpf(2.7, 2.0, _low)      # the light comes from the embers now
+	var l: Dictionary = G.world.lamps[0]; if l.has("fire"): l.p.y = y + lerpf(0.95, 0.46, _low); l.e = lerpf(2.7, 2.0, _low); var tb: float = G.feast.light(); l.p = Vector3(0, l.p.y, 0).lerp(Vector3(Feast.WEST.x, y + 1.95, Feast.WEST.z + 0.5), tb * 0.92); l.e = lerpf(l.e, 1.7, tb)      # the light comes from the embers now
 	var g := flat + Vector3.UP * (high * u); var sway := Basis(Vector3.UP, 0.02 * sin(_t * 0.7)); for k: String in ["grate", "hangers"]: (rig[k] as Node3D).global_transform = Transform3D(sway, g)
 	var top := y + 2.12 * u; var c0 := g.y + 0.80; (rig.chain as Node3D).global_transform = Transform3D(Basis().scaled(Vector3(1, maxf(0.05, (top - c0) / 0.83), 1)), Vector3(0, c0, 0)); (rig.bench as Node3D).global_transform = Transform3D(Basis().scaled(Vector3(1, u, 1)), Vector3(BENCH.x, y, 0)); (rig.lantern as Node3D).global_transform = Transform3D(Basis().scaled(Vector3.ONE * u), Vector3(BENCH.x + 0.90, y + 0.55 * u, 0))
 	if randf() < dt * 5.0 * _low: G.fx.emit(Fx.SPARK, Vector3(randf_range(-0.4, 0.4), y + 0.35, randf_range(-0.4, 0.4)), Vector3(randf_range(-0.1, 0.1), randf_range(0.5, 1.2), randf_range(-0.1, 0.1)), 1.2, 0.035, -0.05, 0.4, 0.0, Color("ffb35c"))

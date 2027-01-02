@@ -45,7 +45,7 @@ static func recipe(id: String, at: String, back: Callable) -> void:
 	b.add_child(ui.label("How it goes", 19, UI.INK, 700)); var i := 1; for s: String in steps(id): b.add_child(ui.label("%d  %s" % [i, s], 15, UI.INK, 500)); i += 1
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 10); v.add_child(h); var go: Button
 	if miss.is_empty() and at != "" and at in r["at"]: go = ui.button("Let's cook", func() -> void: var p := _who(); G.main.resume(); G.cook.begin(p, at, id), true, 21); h.add_child(go)
-	elif not miss.is_empty(): go = ui.button("On your list already" if G.cook.plan == id else "Write a shopping list", func() -> void: G.cook.plan = id; G.main.save_game(); recipe(id, at, back), G.cook.plan != id, 19); h.add_child(go); v.add_child(ui.label("The Full Basket on Lantern Lane has all of it, for %d pine cones." % Grocer.cost(miss), 15, UI.MUTE.darkened(0.2), 500))
+	elif not miss.is_empty(): go = ui.button("On your list already" if G.cook.plan == id else "Write a shopping list", func() -> void: G.cook.plan = id; G.main.save_game(); recipe(id, at, back), G.cook.plan != id, 19); h.add_child(go); v.add_child(ui.label("The Full Basket on Lantern Lane has all of it, for %d pine cone%s." % [Grocer.cost(miss), "" if Grocer.cost(miss) == 1 else "s"], 15, UI.MUTE.darkened(0.2), 500))
 	elif at == "": v.add_child(ui.label("You have everything. %s" % {"home": "The stove is at home.", "fire": "The fire is on the green.", "both": "At home on the stove, or over the campfire."}["both" if r["at"].size() > 1 else r["at"][0]], 15, UI.PINE, 500))
 	var z := ui.button("Back", back, go == null, 19); h.add_child(z); for c: Control in h.get_children(): c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui._back = back; ui._focus(go if go else z)
