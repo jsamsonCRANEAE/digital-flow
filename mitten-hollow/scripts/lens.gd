@@ -9,7 +9,7 @@ var samples := 12.0
 var beams := 1.0; var haze := 1.0; var steps := 10.0
 var sun_dir := Vector3.UP; var sun_col := Color.WHITE; var lamp_count := 0; var lamp_peak := 0; var lean := 0.19      # from lamp_peak on they stand on the mountain
 var mist := 0.0; var mist_col := Color.WHITE; var gaps := 0.0; var wind := 0.0; var time := 0.0; var line := 0.0; var left := Vector2.ZERO      # `left`: mist and gaps left of the line, while there is one
-var vox_rid := RID(); var vox2_rid := RID(); var lamp_rid := RID(); var noise_rid := RID()
+var vox_rid := RID(); var vox2_rid := RID(); var vox3_rid := RID(); var corner := Vector4(0, 0, 0, 1); var lamp_away := 0; var lamp_rid := RID(); var noise_rid := RID()
 var works := false
 var _rd: RenderingDevice; var _sh := {}; var _pipe := {}; var _near: RID; var _lin: RID; var _wrap: RID; var _ubo: RID; var _prev := Projection(); var _has_prev := false; var _last := 0
 const CTX := &"mitten_lens"
@@ -29,11 +29,11 @@ func _setup() -> void:
 	var a := RDSamplerState.new(); _near = _rd.sampler_create(a)
 	var b := RDSamplerState.new(); b.mag_filter = RenderingDevice.SAMPLER_FILTER_LINEAR; b.min_filter = RenderingDevice.SAMPLER_FILTER_LINEAR; b.repeat_u = RenderingDevice.SAMPLER_REPEAT_MODE_CLAMP_TO_EDGE; b.repeat_v = b.repeat_u; _lin = _rd.sampler_create(b)
 	var w := RDSamplerState.new(); w.mag_filter = b.mag_filter; w.min_filter = b.min_filter; w.repeat_u = RenderingDevice.SAMPLER_REPEAT_MODE_REPEAT; w.repeat_v = w.repeat_u; _wrap = _rd.sampler_create(w)
-	_ubo = _rd.uniform_buffer_create(304); works = true
+	_ubo = _rd.uniform_buffer_create(320); works = true
 
 ## On a split screen every view has a lens of its own, since each remembers its own last picture. They all take their settings from the first.
 func like(o: Lens) -> void:
-	for k: String in ["shutter", "pace", "samples", "beams", "haze", "steps", "sun_dir", "sun_col", "lamp_count", "lamp_peak", "lean", "vox2_rid", "mist", "mist_col", "gaps", "wind", "time", "line", "left", "vox_rid", "lamp_rid", "noise_rid", "enabled"]: set(k, o.get(k))
+	for k: String in ["shutter", "pace", "samples", "beams", "haze", "steps", "sun_dir", "sun_col", "lamp_count", "lamp_peak", "lean", "vox2_rid", "vox3_rid", "corner", "lamp_away", "mist", "mist_col", "gaps", "wind", "time", "line", "left", "vox_rid", "lamp_rid", "noise_rid", "enabled"]: set(k, o.get(k))
 
 func _notification(w: int) -> void:
 	if w == NOTIFICATION_PREDELETE and _rd:
@@ -76,15 +76,15 @@ func _render_callback(_type: int, data: RenderData) -> void:
 	var sh := 0.0 if cut else minf(shutter * pace, 1.0)
 	var d := _mat(proj.inverse()); d.append_array(_mat(Projection(cam))); d.append_array(_mat(_prev if _has_prev else vp))
 	var c := sun_col.srgb_to_linear()
-	var high := cam.origin.z < -62.0
-	d.append_array([sun_dir.x, sun_dir.y, sun_dir.z, lamp_peak if high else 0, c.r, c.g, c.b, lean, beams if vox_rid.is_valid() else 0.0, haze * 0.012, lamp_count if high else lamp_peak, steps, sh, samples, sz.x, sz.y,
-		mist, left.x, gaps, left.y, line, time, wind, 0, mist_col.r, mist_col.g, mist_col.b, 1])
+	var high := cam.origin.z < -62.0; var off := cam.origin.z > 1000.0      # the lamps of the other place are the last ones on the list
+	d.append_array([sun_dir.x, sun_dir.y, sun_dir.z, lamp_away if off else lamp_peak if high else 0, c.r, c.g, c.b, lean, beams if vox_rid.is_valid() else 0.0, haze * 0.012, lamp_count if off else lamp_away if high else lamp_peak, steps, sh, samples, sz.x, sz.y,
+		mist, left.x, gaps, left.y, line, time, wind, 0, mist_col.r, mist_col.g, mist_col.b, 1, corner.x, corner.y, corner.z, corner.w])
 	_prev = vp; _has_prev = true
 	var bytes := d.to_byte_array(); _rd.buffer_update(_ubo, 0, bytes.size(), bytes)
 	var col := b.get_color_layer(0); var dep := b.get_depth_layer(0); var vel := b.get_velocity_layer(0)
 	var tmp := b.get_texture(CTX, &"tmp"); var shaft := b.get_texture(CTX, &"shaft"); var tile := b.get_texture(CTX, &"tile"); var veil := b.get_texture(CTX, &"veil"); var gap := b.get_texture(CTX, &"gap")
-	if not vel.is_valid() or not vox_rid.is_valid() or not vox2_rid.is_valid(): return
-	if beams + haze + mist + left.x > 0.001: _run("shafts", [_tex(0, dep), _tex(1, vox_rid), _tex(2, lamp_rid), _img(3, shaft), _buf(4), _img(5, veil), _tile(6, noise_rid), _tex(7, vox2_rid)], small)
+	if not vel.is_valid() or not vox_rid.is_valid() or not vox2_rid.is_valid() or not vox3_rid.is_valid(): return
+	if beams + haze + mist + left.x > 0.001: _run("shafts", [_tex(0, dep), _tex(1, vox_rid), _tex(2, lamp_rid), _img(3, shaft), _buf(4), _img(5, veil), _tile(6, noise_rid), _tex(7, vox2_rid), _tex(8, vox3_rid)], small)
 	if gaps + left.y > 0.001: _run("gaps", [_tex(0, dep), _img(1, gap), _buf(2)], (sz + Vector2i.ONE) / 2)
 	if sh > 0.001: _run("tiles", [_tex(0, vel), _tex(1, dep), _img(2, tile), _buf(3)], tiles)
 	_run("lens", [_tex(0, col), _tex(1, dep), _tex(2, vel), _tex(3, tile), _tex(4, shaft, true), _img(5, tmp), _buf(6), _tex(7, veil, true), _tex(8, gap)], sz)

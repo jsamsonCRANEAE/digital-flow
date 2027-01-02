@@ -32,10 +32,10 @@ func friends_now(key: String) -> Array: return order(int(G.main.stats.get(key, 0
 ## [Mittens, Snowcaps, whoever watches] for the next fight.
 func line_up() -> Array:
 	if KINDS[G.cfg.game] == "waves": # all of you, and a friend or two when you are few
-		var us: Array[Kid] = []; var none: Array[Kid] = []; us.append_array(G.players); us.append_array(friends_now("evenings").slice(0, maxi(0, 3 - G.players.size()))); return [us, none, null]
-	var who := sides(G.players.size(), G.cfg.rivals, rounds); var size := strong(G.players.size()); var warm: Array[Kid] = []; var cool: Array[Kid] = []; var rest: Npc = null
-	for i: int in who[0]: warm.append(G.players[i])
-	for i: int in who[1]: cool.append(G.players[i])
+		var us: Array[Kid] = []; var none: Array[Kid] = []; us.append_array(G.about()); us.append_array(friends_now("evenings").slice(0, maxi(0, 3 - G.about().size()))); return [us, none, null]
+	var who := sides(G.about().size(), G.cfg.rivals, rounds); var size := strong(G.about().size()); var warm: Array[Kid] = []; var cool: Array[Kid] = []; var rest: Npc = null
+	for i: int in who[0]: warm.append(G.about()[i])
+	for i: int in who[1]: cool.append(G.about()[i])
 	for n: Npc in friends_now("pairs"): # other friends beside you every time
 		if warm.size() < size: warm.append(n)
 		elif cool.size() < size: cool.append(n)
@@ -47,14 +47,14 @@ func who_plays() -> String:
 	return "%s against %s.%s" % [say.call(a[0]), say.call(a[1]), "" if a[2] == null else " %s cheers." % a[2].kname]
 
 ## Bonks that take a round: more of you throw more.
-static func goal() -> int: return 8 if strong(G.players.size()) == 3 else 12
+static func goal() -> int: return 8 if strong(G.about().size()) == 3 else 12
 func rules() -> String: return ["First to %d bonks takes the round. Two rounds win." % goal(), "Knock the snow off theirs. Keep yours standing.", "Keep them off your mugs for %d waves. They only want to get warm." % Waves.EVENING][G.cfg.game]
 
 func begin() -> void:
 	if state == "end": leave()
 	if state != "off": return
 	kind = KINDS[G.cfg.game]; _was = {}
-	for pl in G.players: _up(pl)
+	for pl in G.about(): _up(pl)
 	G.friends.stop(); _goal = goal()
 	wins = [0, 0]; sum = [0, 0]; round_n = 0; mine = 0; prizes = []; _said = {}
 	G.peak_game.stop(); G.naughty.morning(); var who := line_up(); rounds += 1; var turn_ := "evenings" if kind == "waves" else "pairs"; G.main.stats[turn_] = int(G.main.stats.get(turn_, 0)) + 1; warm_team = who[0]; cool_team = who[1]; fan = who[2]; even = not cool_team.is_empty() and cool_team[0] is Player
@@ -386,8 +386,8 @@ func leave() -> void:
 
 func step(dt: float) -> void:
 	for p in G.players: p.chain = maxf(0.0, p.chain - dt)
-	if state != "off" and not _was.is_empty() and G.players.any(func(p: Player) -> bool: return not p.in_fight and _was.has(p.peg)): let_in(true)
-	if busy(): for p in G.players: if not p.in_fight and not _said.has(p): _said[p] = true; tell(p, "A match is on. You are in from the next %s!" % ("wave" if waves else "round" if round_n < 3 else "one"), 4.0)
+	if state != "off" and not _was.is_empty() and G.about().any(func(p: Player) -> bool: return not p.in_fight and _was.has(p.peg)): let_in(true)
+	if busy(): for p in G.about(): if not p.in_fight and not _said.has(p): _said[p] = true; tell(p, "A match is on. You are in from the next %s!" % ("wave" if waves else "round" if round_n < 3 else "one"), 4.0)
 	match state:
 		"count":
 			count -= dt; var c := ceili(count - 0.6)
