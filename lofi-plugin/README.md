@@ -148,7 +148,7 @@ Two players have shared captures of their own Tascam 424s, which reproduce those
 | 424 Driven | Trim up, starting to clip | 99.7% |
 | 424 Cranked | Every knob near full | 98.3% |
 
-These are for the whole plugin with its factory presets, on recordings of three real players that weren't used for tuning. From 63 Hz to 4 kHz, the octave bands are within 0.5 dB (1 dB on Cranked), and the odd harmonics within about 1 dB. The even ones are quieter than the real machine's.
+These are for the whole plugin with its factory presets, on recordings of three real players that weren't used for tuning. Guitar Jack was off for this, since the captures were made from a line signal; the presets have it on, for a guitar plugged straight in. From 63 Hz to 4 kHz, the octave bands are within 0.5 dB (1 dB on Cranked), and the odd harmonics within about 1 dB. The even ones are quieter than the real machine's.
 
 Then the same parts, unchanged, against the other player's 424, with only the knobs and that recording's own low and high cut fitted: 98.2% on its dirty setting and 97.0% on its dirtier one. The misses are mostly on very low notes.
 
