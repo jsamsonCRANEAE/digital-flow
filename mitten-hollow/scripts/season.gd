@@ -7,11 +7,11 @@ extends Node
 
 enum {WINTER, SPRING, SUMMER, AUTUMN}
 const NAMES := ["winter", "spring", "summer", "autumn"]
-const READY := [WINTER, SPRING]                   # the ones that can be asked for
+const READY := [WINTER, SPRING, SUMMER, AUTUMN]                   # the ones that can be asked for
 const EVERYWHERE := 1.0e4                         # it has been all over the place
 const FRONT := 7.0; const PATCH := 0.0185; const SIZE := 256; const WIDE := 176.0       # as in season.gdshaderinc
 var now := WINTER; var was := WINTER; var reach := EVERYWHERE; var next := -1           # next: what has been asked for, and comes in the morning
-var door := Vector2(1.0, 19.0); var place: Texture2D; var _map := PackedByteArray(); var meadow: Meadow; var _dressed := Vector2i(-1, -1); var _t := 0.0
+var door := Vector2(1.0, 19.0); var place: Texture2D; var _map := PackedByteArray(); var meadow: Meadow; var _dressed := Vector2i(-1, -1); var _open := false; var heaps: Heaps; const DEEP := 0.30; var _t := 0.0
 static var _noise := PackedByteArray()            # the picture that both the shaders and we look things up in
 
 ## The same noise the shaders have, as plain numbers: three bytes a dot, 256 x 256.
@@ -35,6 +35,8 @@ func bare(x: float, z: float) -> float: return _here(x, z, 0)
 func stays(x: float, z: float) -> float: return _here(x, z, 1)
 ## Grandfather Hill is white all year round, down to the snow line above the yard of the lift.
 static func hill(x: float, z: float) -> float: return smoothstep(8.0, 20.0, -50.0 - z - 24.0 * (1.0 - smoothstep(14.0, 21.0, x)))
+## And so is the run on Big Hill: a ribbon of snow from the sleds down to the green, whatever grows beside it. So nobody ever has to do without the sled.
+static func run(x: float, z: float) -> float: var q := (x - 4.0) / 5.2; return maxf(0.0, 1.42 * exp(-q * q) - 0.07) * (1.0 - smoothstep(-12.5, -8.0, z)) * smoothstep(-66.0, -58.0, z)
 static func white(s: int, stays: float, up: float) -> float: return 1.0 if s == WINTER else maxf(up, stays if s == SPRING else 0.0)
 ## Has the new season been here yet? 0 = still as it was, 1 = all new.
 func come(x: float, z: float) -> float:
@@ -42,18 +44,21 @@ func come(x: float, z: float) -> float:
 	return clampf((reach - Vector2(x, z).distance_to(door) + (_grain(x, z, 0.021, 1) - 0.5) * 9.0) / FRONT, 0.0, 1.0)
 ## How much of this place lies under snow, 0 to 1.
 func cover(x: float, z: float) -> float:
-	if idle(): return 1.0
-	var up := hill(x, z); var stays := _here(x, z, 1); return lerpf(white(was, stays, up), white(now, stays, up), come(x, z))
+	if idle() and z < Places.FAR: return 1.0
+	if z > Places.FAR: return 0.0      # by the sea it never lies
+	var up := maxf(hill(x, z), run(x, z)); var stays := _here(x, z, 1); return lerpf(white(was, stays, up), white(now, stays, up), come(x, z))
 ## Is there snow right here, under somebody's boots?
 func snow(x: float, z: float) -> bool:
-	if idle(): return true
+	if idle() and z < Places.FAR: return true
 	var c := cover(x, z); return c >= 1.0 or smoothstep(0.2, 0.8, _grain(x, z, PATCH, 0)) < c
 ## What somebody stands on: "snow", "ice", "grass" or "earth".
 func matter(x: float, z: float) -> String:
+	if z > Places.FAR: return G.places.away.underfoot(x, z) if G.places.away else "sand"
 	if G.world.on_ice(x, z): return "ice"
+	if G.world.on_water(x, z): return "water"
 	return "snow" if snow(x, z) else ("earth" if _here(x, z, 0) > 0.55 else "grass")
-## Whether the pond is hard enough to stand on. In every season so far: the thaw does not get that far down.
-func frozen() -> bool: return true
+## Whether the pond is hard enough to stand on. In winter and in the first thaw it is; after that you can paddle in it.
+func frozen() -> bool: return not _open
 ## What season it is at a place, while the new one is still on its way.
 func at(x: float, z: float) -> int: return now if come(x, z) > 0.5 else was
 
@@ -78,12 +83,20 @@ func _tell() -> void:
 	if not idle() and _map.is_empty(): _draw()
 	if not idle() and not _map.is_empty(): if meadow == null: meadow = Meadow.new(); add_child(meadow)
 	if meadow and (_dressed.x != was or _dressed.y != now): _dressed = Vector2i(was, now); meadow.dress()
+	if G.world and G.days: _pond(); _rake()
+## The pond opens, or freezes over, as the season walks past it.
+func _pond() -> void:
+	var o: bool = at(-36.0, 2.0) >= SUMMER; if o == _open: return
+	_open = o; G.world.wade = DEEP if o else 0.0; if G.fish: G.fish.ice(not o)
+func _rake() -> void:
+	var on: bool = now == AUTUMN and not turning(); if heaps == null and on: heaps = Heaps.new(); add_child(heaps)
+	if heaps and heaps.visible != on or on and heaps.all.is_empty(): heaps.dress(on)
 	Rays.put("g_season", Vector4(was, now, reach, 1.0)); Rays.put("g_turn", Vector4(door.x, 0.0, door.y, 0.0))
 
 ## The first step it takes out of the door is what the diary remembers, and what everybody talks about that day.
 func _sets_out() -> void:
 	G.days.log.came = NAMES[now]; G.sfx.ui("shimmer", -8.0, 0.8 if now == WINTER else 1.1)
-	G.days.note({WINTER: "Winter came back this morning. It went out of our door and covered everything up again.", SPRING: "Spring went out of our door this morning, and all the way across the hollow."}.get(now, "A new season went out of our door this morning."))
+	G.days.note({WINTER: "Winter came back this morning. It went out of our door and covered everything up again.", SPRING: "Spring went out of our door this morning, and all the way across the hollow.", SUMMER: "Summer went out of our door this morning. The pond is open.", AUTUMN: "Autumn went out of our door this morning and turned the trees one after the other."}.get(now, "A new season went out of our door this morning."))
 ## Along its edge there is a glitter and a stir in the air, where somebody can see it.
 var _spark := 0.0
 func _edge(dt: float) -> void:
@@ -94,7 +107,7 @@ func _edge(dt: float) -> void:
 		var a := (look if to.length() < reach else -to.normalized()).angle() + randf_range(-0.9, 0.9); var q := door + Vector2.from_angle(a) * (reach - randf() * FRONT * 0.6); if Vector2(c.global_position.x, c.global_position.z).distance_to(q) > 40.0 or House.has(q.x, q.y): continue
 		var p := G.world.at(q.x, q.y, 0.1)
 		if now == WINTER: G.fx.emit(Fx.POWDER, p, Vector3(0, randf_range(0.3, 0.9), 0), 1.1, randf_range(0.10, 0.26), 0.3, 0.8, 0.25, Color(1, 1, 1, 0.7))
-		else: G.fx.emit(Fx.CLUMP, p, Fx.rnd(0.7) + Vector3.UP * randf_range(0.8, 2.0), randf_range(0.9, 1.5), randf_range(0.03, 0.055), 1.6, 1.4, 0.0, [Color("ffb0c8"), Color("fff2f6"), Color("ffe07a"), Color("a6dc5c")].pick_random())
+		else: G.fx.emit(Fx.CLUMP, p, Fx.rnd(0.7) + Vector3.UP * randf_range(0.8, 2.0), randf_range(0.9, 1.5), randf_range(0.03, 0.055), 1.6, 1.4, 0.0, (Stuff.BITS[Stuff.LEAVES] if now == AUTUMN else [Color("ffb0c8") if now == SPRING else Color("ff6a4a"), Color("fff2f6"), Color("ffe07a"), Color("a6dc5c")]).pick_random())
 		if i == 0: G.fx.emit(Fx.SPARK, p + Vector3.UP * 0.2, Vector3(0, 0.5, 0), 0.9, 0.10, 0.0, 0.5, 0.0, Color(1, 0.94, 0.72) if now != WINTER else Color(0.80, 0.90, 1.0))
 ## The eaves drip, near somebody who can see it.
 var _drop := 0.0
@@ -103,21 +116,43 @@ func _drip(dt: float) -> void:
 	_drop = randf_range(0.05, 0.16); var b: Dictionary = G.world.boxes.pick_random(); var c := G.eyes().pick_random() as Camera3D; if c == null or not c.is_inside_tree(): return
 	if b.hx < 1.2 or b.kind == "wall": return
 	var q := World._box_world(b, Vector2(randf_range(-b.hx, b.hx), (b.hz + 0.42) * (1.0 if randf() < 0.5 else -1.0))); var p := G.world.at(q.x, q.y, 2.25)
-	if c.global_position.distance_to(p) < 16.0 and come(p.x, p.z) > 0.5: G.fx.emit(Fx.CLUMP, p, Vector3.ZERO, 0.66, 0.035, 9.6, 0.0, 0.0, Color(0.70, 0.86, 1.0, 0.9))
+	if c.global_position.distance_to(p) < 16.0 and come(p.x, p.z) > 0.5:
+		G.fx.emit(Fx.CLUMP, p, Vector3.ZERO, 0.66, 0.035, 9.6, 0.0, 0.0, Color(0.70, 0.86, 1.0, 0.9)); if randf() < 0.4: G.sfx.play("drip%d" % (randi() % 3), G.world.at(p.x, p.z, 0.1), -15.0, randf_range(0.9, 1.15))
 
 ## Whoever runs over grass kicks up bits of that, not powder.
 func kick(p: Vector3, v: Vector3, n: int) -> void:
-	var earth := matter(p.x, p.z) == "earth"
-	for i in mini(n, 4): G.fx.emit(Fx.CLUMP, p + Fx.rnd(0.06), v * 0.22 + Fx.rnd(0.6) + Vector3.UP * randf_range(0.6, 1.5), randf_range(0.3, 0.55), randf_range(0.02, 0.04), 8.0, 0.6, 0.0, Color("6b4a33") if earth else [Color("7fae3c"), Color("a9c95a"), Color("5f8f34")].pick_random())
+	var on := matter(p.x, p.z); if on in ["stone", "plank"]: return
+	if on == "water": G.fish.view.splash(Vector3(p.x, World.ICE_Y, p.z), 0.30); return
+	var c: Array = {"earth": [Color("6b4a33")], "sand": [Color("e2cf9f"), Color("cdb682")]}.get(on, Stuff.BITS[Stuff.LEAVES] if at(p.x, p.z) == AUTUMN else [Color("7fae3c"), Color("a9c95a"), Color("5f8f34")])
+	for i in mini(n, 4): G.fx.emit(Fx.CLUMP, p + Fx.rnd(0.06), v * 0.22 + Fx.rnd(0.6) + Vector3.UP * randf_range(0.6, 1.5), randf_range(0.3, 0.55), randf_range(0.02, 0.04), 8.0, 0.6, 0.0, c.pick_random())
 ## Loose snow races along the ground in the wind. Where there is none: a petal or a leaf, now and then. True: it is the snow's turn.
 func gust(p: Vector3) -> bool:
+	if p.z > Places.FAR: return false
 	if idle() or G.world.air.wind > 1.0 and snow(p.x, p.z): return true
 	if randf() < 0.3 * G.world.air.wind: G.fx.emit(Fx.CLUMP, p + Vector3.UP * randf_range(0.0, 0.6), Vector3(1.2 + G.world.air.wind * 1.4, randf_range(0.1, 0.8), 0.6), randf_range(1.0, 1.8), randf_range(0.028, 0.045), 0.35, 0.1, 0.0, [Color("ffb4ca"), Color("fff0f4")].pick_random() if at(p.x, p.z) == SPRING else ([Color("d8862c"), Color("b4501e"), Color("e0b23c")].pick_random() if at(p.x, p.z) == AUTUMN else Color("f4f0d8")))
 	return false
 ## Steps on grass: a softer sound. [which, how much quieter, how much lower]. (`grass0` to `grass4` as soon as there are some.)
 func tread(n: String, at_: Vector3) -> Array:
-	var wet := _here(at_.x, at_.z, 0) > 0.86; var own := ("splash%d" if wet else "grass%d") % (randi() % 5); if G.sfx.bank.has(own): return [own, 0.0, 1.0]
+	var on := matter(at_.x, at_.z); var wet := on == "water" or at_.z < Places.FAR and _here(at_.x, at_.z, 0) > 0.86 and at(at_.x, at_.z) != SUMMER; var own := ("wet%d" if wet else (on + "%d" if on in ["sand", "stone", "plank"] else ("leaf%d" if at(at_.x, at_.z) == AUTUMN and at_.z < Places.FAR else "grass%d"))) % (randi() % 3); if G.sfx.bank.has(own): return [own, 0.0, 1.0]
 	return [n, -5.0, 0.74] if not wet else [n, -2.0, 1.25]
+## Somebody shakes a pine that has no snow on it: needles and cones in summer, and in autumn the gold of the larches.
+func shower(t: Dictionary) -> bool:
+	var s := at(t.pos.x, t.pos.z); if s < SUMMER or hill(t.pos.x, t.pos.z) > 0.5: return false
+	var c: Array = [Color("4f8a4a"), Color("6fa552"), Color("8a5a36")] if s == SUMMER else [Color("f0b43a"), Color("e08a28"), Color("c8641e"), Color("6fa552")]
+	for i in 40: var h: float = randf_range(0.8, 4.2) * t.s; var r: float = t.wide * (1.05 - h / (4.9 * t.s)); var a := randf() * TAU; G.fx.emit(Fx.CLUMP, t.pos + Vector3(cos(a) * r, h, sin(a) * r), Vector3(cos(a), 0, sin(a)) * randf_range(0.2, 0.9), randf_range(1.4, 2.6), randf_range(0.028, 0.06), 1.3, 1.4, 0.0, c.pick_random())
+	return true
+## Summer evenings are long: the clock takes its time between the afternoon and the stars.
+func slow(tod: float) -> float: return 1.7 if now == SUMMER and tod > 0.24 and tod < 0.50 else 1.0
+## What friends do instead of skating: paddle, or throw themselves into the leaves.
+func pastime(x: Npc) -> void:
+	x.act = "stroll"; x.act_t = randf_range(14.0, 24.0); var h: Dictionary = heaps.all.pick_random() if heaps and heaps.visible and not heaps.all.is_empty() and randf() < 0.55 else {}
+	if not h.is_empty(): x.goal = h.p
+	else: var a := randf_range(-0.5, 1.2); x.goal = Vector3(-36.0 + cos(a) * randf_range(7.0, 11.5), 0, 2.0 + sin(a) * randf_range(5.0, 8.5))
+## One step through the pond. Whoever has gone a good way through it has paddled.
+var _wet := {}
+func paddle(k: Kid, quick: bool) -> void:
+	var p := Vector3(k.position.x, World.ICE_Y, k.position.z); G.fish.view.ripple(p, 0.55 if quick else 0.42, 0.8); if quick: G.fish.view.splash(p, 0.34)
+	G.sfx.play("step%d" % (randi() % 5), p, 0.0 if quick else -3.0); if k is Player: _wet[k] = int(_wet.get(k, 0)) + 1; if _wet[k] == 24: _wet[k] = 0; G.turn(k as Player, G.main.task.bind("paddle"))
 ## You only see your breath when it is cold. What a sweet does to it shows all year.
 func breath(k: Kid) -> bool: return at(k.position.x, k.position.z) == WINTER or hill(k.position.x, k.position.z) > 0.5 or G.goods.breath_of(k) != Color.WHITE
 
@@ -157,7 +192,7 @@ static func rows(one: Image) -> Image:
 ## What the things of the village are wrapped in: as in winter while there is snow, and after that whatever was under it.
 ## [how: see `thaws` in soft.gdshaderinc, the colour under the snow, what that is made of, a chimney: x, z, half as wide, from how high up; below that height it is a window box]
 const COATS := {"cabin0": [1, "ffffff", 4, Vector4(1.5, -0.7, 0.55, 5.1), 1.9], "cabin1": [1, "ffffff", 4, Vector4(1.7, -0.7, 0.55, 5.1), 1.9], "cabin2": [1, "ffffff", 4, Vector4(1.45, -0.7, 0.55, 5.1), 1.9], "cabin3": [1, "ffffff", 4, Vector4(1.4, -0.7, 0.55, 5.1), 1.9],
-	"hut": [1], "liftfoot": [1], "stable": [3], "shop_flowers": [1, "ffffff", 4, Vector4(0, 0, -1, 99), 9.0], "shop_books": [2, "8a4f3a", 10], "lamp": [2, "3c4256", 8], "mailbox": [2, "d9534a", 9], "banners": [0], "shop": [1, "ffffff", 4, Vector4(-1.2, -0.7, 0.42, 4.36), -9.0]}
+	"hut": [1], "liftfoot": [1], "stable": [3], "shop_flowers": [1, "ffffff", 4, Vector4(0, 0, -1, 99), 9.0], "shop_books": [2, "8a4f3a", 10], "lamp": [2, "3c4256", 8], "rail_shed": [1], "rail_bed": [1], "rail_mouth": [1], "rail_engine": [2, "3a3c46", 8], "rail_tender": [2, "2c2a30", 4], "rail_car": [2, "7a3f38", 10], "rail_car2": [2, "7a3f38", 10], "mailbox": [2, "d9534a", 9], "banners": [0], "shop": [1, "ffffff", 4, Vector4(-1.2, -0.7, 0.42, 4.36), -9.0]}
 var _coats := {}
 func coat(key: String) -> Material:
 	if key.begins_with("home_"): return G.soft_mat      # indoors there is none
@@ -170,6 +205,9 @@ func coat(key: String) -> Material:
 
 ## The boughs in front of the lens: their snow goes wherever yours does.
 func bough() -> Material: var m := G.soft(0.3); m.set_shader_parameter("thaws", 2); m.set_shader_parameter("under", Color("3d6b3f")); m.set_shader_parameter("under_is", 13); return m
+
+## Leaves to jump into: the same mould as a snowball, and the same magic.
+func heap_mat() -> Material: var m: ShaderMaterial = G.soft_mat.duplicate(); m.set_shader_parameter("thaws", 4); return m
 
 func dump() -> String: return NAMES[now]
 ## While it is still on its way (or waits at the door, because you went to bed and stopped for the day): where it comes from. So nobody misses it.
@@ -194,7 +232,7 @@ func _draw() -> void:
 		var x := -88.0 + (i + 0.5) * 2.75; var z := -88.0 + (j + 0.5) * 2.75; var k := (j * 64 + i) * 4; var r := Vector2(x - World.HOME.x, z - World.HOME.y).length(); var h := w.height(x, z); var a := n.get_noise_2d(x, z); var b := n.get_noise_2d(x + 300.0, z)
 		var field := 1.0 - smoothstep(0.0, 4.0, maxf(absf(x - World.ARENA.x) - 15.0, absf(z - World.ARENA.y) - 11.5)); var pond := Vector2((x + 36.0) / 14.0, (z - 2.0) / 10.5).length(); var lane := 1.0 - smoothstep(0.0, 5.0, Lane.off(x, z))
 		c[k] = 0.0
-		c[k + 1] = lerpf(0.31 + 0.10 * a + 0.20 * smoothstep(3.0, 11.0, h) + 0.66 * smoothstep(53.0, 82.0, r), 0.56, field) + 1.4 * exp(-pow((x - 4.0) / 5.2, 2.0)) * smoothstep(-8.0, -12.5, z) * smoothstep(-64.0, -57.0, z) - 0.16 * lane
+		c[k + 1] = lerpf(0.31 + 0.10 * a + 0.20 * smoothstep(3.0, 11.0, h) + 0.66 * smoothstep(53.0, 82.0, r), 0.56, field) - 0.16 * lane
 		c[k + 2] = clampf(0.14 + 0.85 * b, 0.0, 0.62) * (1.0 - field) * (1.0 - 0.6 * smoothstep(44.0, 62.0, r))
 		c[k + 3] = clampf(0.34 + 0.5 * a + 0.55 * (1.0 - smoothstep(1.0, 1.45, pond)) + 0.25 * smoothstep(30.0, 50.0, r), 0.0, 1.0) * (1.0 - 0.8 * field) * (1.0 - 0.5 * lane)
 	var im := Image.create_from_data(64, 64, false, Image.FORMAT_RGBAF, c.to_byte_array()); im.resize(SIZE, SIZE, Image.INTERPOLATE_CUBIC); _f = im.get_data().to_float32_array()

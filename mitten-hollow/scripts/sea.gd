@@ -2,6 +2,11 @@ class_name Sea
 extends Node3D
 ## The sea of a place: the sheet of water (shaders/sea.gdshaderinc), how high it stands anywhere, and the rings where something fell in.
 ## It hangs on the middle of the place, its own height is that of the still water, and everything is reckoned from there. One at a time.
+## From outside (p is a spot in the world, and without a sea all of it says nothing):
+##   Sea.at(p)                     how high the water stands there now          Sea.lie(p, yaw, long, wide)   how a boat lies: x nose up, y height, z heel
+##   Sea.depth(p), Sea.land_at(p)  how deep, and how far to the land            Sea.ring(p, 0.3), Sea.splash(p, 1.0, vel)
+##   Sea.me.under[thing] = [p, yaw, long]   a dark shape below the surface: a fish, a seal. erase(thing) takes it away. Ten at once
+##   Sea.me.stir = 1.0             how much wind there is: the waves, in the picture and in the sums
 
 ## The five waves, the same as in the shader: kx, kz, how fast (whole turns in 600 seconds), how high.
 const WAVE := [[0.1106, 0.3527, 1.183333, 0.085], [-0.2855, 0.4945, 1.476549, 0.100], [0.6180, 0.5990, 1.801180, 0.060], [-1.1020, 0.9600, 2.345723, 0.034], [0.5100, -2.2710, 2.963569, 0.018]]
@@ -19,14 +24,14 @@ var _plain := -1; var _look := 0.0; var _sky := []
 
 ## `ground` says how high the land is at (x, z), from the middle and from the still water: below zero it is under water. It is asked on a spare core, so
 ## it may only reckon. `o`: rect (what part is worth a map, Rect2), cell (metres a square), calm ([[Rect2, how free the waves are in it, how wide the
-## seam], ...]), lamps, wall and sand (colours), now (do not use a spare core: for checks).
+## seam], ...]), hard ([Rect2, ...], flat but of stone), lamps, wall and sand (colours), now (do not use a spare core: for checks).
 static func make(at: Vector3, ground: Callable, o := {}) -> Sea:
 	var s := Sea.new(); s.name = "Sea"; s.O = at; s.top_level = true; s.position = at; s.rect = o.get("rect", s.rect); s.cell = o.get("cell", s.cell); s.lamps = o.get("lamps", [])
 	s.mat = ShaderMaterial.new(); s._dress(); for k: String in ["wall", "sand", "deep", "shallow"]: if o.has(k): s.mat.set_shader_parameter(k, o[k])
 	s.sheet = MeshInstance3D.new(); s.sheet.mesh = _mesh(); s.sheet.material_override = s.mat; s.sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; s.sheet.custom_aabb = AABB(Vector3(-2200, -1, -2200), Vector3(4400, 2, 4400)); s.sheet.visible = false; s.add_child(s.sheet)
-	s._w = int(s.rect.size.x / s.cell); s._d = int(s.rect.size.y / s.cell); var work := Sea._survey.bind(ground, s.rect, s.cell, s._w, s._d, o.get("calm", []))
+	s._w = int(s.rect.size.x / s.cell); s._d = int(s.rect.size.y / s.cell); var work := Sea._survey.bind(ground, s.rect, s.cell, s._w, s._d, o.get("calm", []), o.get("hard", []))
 	if o.get("now", false): s._mapped(work.call())
-	else: G.dark.alone(work, func(r: Variant) -> void: if is_instance_valid(s): s._mapped(r))
+	else: G.dark.alone(work, s._mapped)      # a Callable of somebody who has gone is not valid any more, and is not called
 	return s
 func _enter_tree() -> void: me = self
 func _exit_tree() -> void: if me == self: me = null
@@ -56,7 +61,7 @@ func _pick(a: PackedFloat32Array, x: float, z: float) -> float:
 
 # ---------------------------------------------------------------- the map of the shore
 ## Once, on a spare core: how high the land is, how far away it is, how free the waves are, and how flat the beach. A few tenths of a second.
-static func _survey(ground: Callable, r: Rect2, c: float, w: int, d: int, calm: Array) -> Array:
+static func _survey(ground: Callable, r: Rect2, c: float, w: int, d: int, calm: Array, hard := []) -> Array:
 	var H := PackedFloat32Array(); H.resize(w * d); var X := PackedFloat32Array(); X.resize(w * d); X.fill(1e6); var Z := X.duplicate()
 	for j in d: for i in w: H[j * w + i] = clampf(ground.call(r.position.x + (i + 0.5) * c, r.position.y + (j + 0.5) * c), -60.0, 60.0)
 	# where land and water meet between two squares, the meeting place is looked up to a few centimetres
@@ -85,6 +90,7 @@ static func _survey(ground: Callable, r: Rect2, c: float, w: int, d: int, calm: 
 		F[k] = f * lerpf(0.30, 1.0, smoothstep(0.0, 1.8, -H[k]))      # waves grow small where it is shallow
 		# flat or steep? Half a metre of water, or of land, tells: it is far from the edge on a beach, and right at it on a quay
 		var g := ground.call(X[k] + (x - X[k]) / maxf(far, 0.01) * 0.8, Z[k] + (z - Z[k]) / maxf(far, 0.01) * 0.8) as float if far < 12.0 and far > 0.01 else 9.0; B[k] = 1.0 - smoothstep(0.22, 0.60, absf(g))
+		if hard.any(func(q: Rect2) -> bool: return q.has_point(Vector2(x, z))): B[k] *= 0.4      # a ramp of stone is as flat as a beach, but less runs up it
 		im.set_pixel(i, j, Color(H[k], D[k], F[k], B[k]))
 	return [im, H, D, F, B]
 static func _nearer(X: PackedFloat32Array, Z: PackedFloat32Array, k: int, px: float, pz: float, x: float, z: float) -> void:

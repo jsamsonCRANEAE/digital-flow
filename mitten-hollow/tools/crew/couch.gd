@@ -499,7 +499,7 @@ func t_couch_table() -> void:
 		for p in P:
 			await _clear(n); _to(p, f); await T.sim(0.2); await _use(p, "interact"); shops += int(T.page(p) == "shop" and (n > 1 or Shelf.who == p)); Desk.clear(); if m.state == "pause": m.resume()
 			await T.frames(1); await T.frames(4)
-		put.call("shop, in turns", shops); var found := 0
+		put.call("shop, in turns", shops); var found := 0; G.goods.scatter()      # ten a day, and some of them have been picked up in passing by now
 		for p in P: await _clear(n); var c: int = G.goods.cones; var q: Dictionary = {} if G.goods.wild.is_empty() else G.goods.wild[0]; if not q.is_empty(): _to(p, q.p); await T.sim(0.2); found += int(G.goods.cones > c)
 		put.call("find pine cones", found)
 		for g in 3:

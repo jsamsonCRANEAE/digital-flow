@@ -15,6 +15,8 @@ func dress() -> void:
 	for s: int in _beds: _show(s)
 	if G.season.now in [Season.SPRING, Season.SUMMER] and guests.is_empty(): _invite()
 	set_process(G.season.now in [Season.SPRING, Season.SUMMER]); if not is_processing(): for q: Dictionary in guests: (q.node as Node3D).visible = false
+	if G.season.now == Season.AUTUMN and _steps.is_empty(): _doorsteps()
+	for n in _steps: n.visible = G.season.now == Season.AUTUMN and not G.season.turning()
 
 func _show(s: int) -> void: for n: MultiMeshInstance3D in _beds[s]: n.visible = s in [G.season.was, G.season.now]
 
@@ -99,6 +101,20 @@ static func flower(kind: String, twin: int) -> MK:
 static func _blades(m: MK, foot: Vector3, lean: Vector3, h: float, c: Color) -> void:
 	for s: float in [-1.0, 1.0]: var o := Vector3(-lean.z * s, 0, lean.x * s); m.tube([foot + o * 0.3, foot + o * 0.9 + Vector3.UP * h * 0.6, foot + o * 2.0 + Vector3.UP * h], 0.011, c, 5, 0, 0, 0.005)
 
+## Autumn, by every door: pumpkins, and one of them has a face with a light in it.
+var _steps: Array[Node3D] = []
+func _doorsteps() -> void:
+	for b: Array in [[-16.5, 9.5, -2.1], [1.0, 19.0, 3.05], [16.5, 13.5, 2.35], [-16.5, -14.5, -0.85]]:
+		var xf := G.world._xf(b[0], b[1], b[2]); for q: Array in [[Vector3(-1.52, 0, 3.55), 0, 1.0], [Vector3(-1.95, 0, 3.25), 1, 0.8], [Vector3(1.50, 0, 3.50), 1, 1.15]]:
+			var p: Vector3 = xf * (q[0] as Vector3); if b[0] == 1.0 and q[0].x > 0.0: continue      # there is your mailbox
+			var n := Node3D.new(); n.position = Vector3(p.x, G.world.top(p.x, p.z) - 0.03, p.z); n.rotation.y = b[2] + (0.25 if q[0].x > 0.0 else -0.25); n.scale = Vector3.ONE * float(q[2]); add_child(n); _steps.append(n); n.add_child(MK.soon(func() -> MeshInstance3D: return _lantern(q[1] == 0).cubes(0.028, G.soft_mat)))
+static func _lantern(face: bool) -> MK:
+	var m := MK.new(); var c := Color("e8862a") if face else Color("dba23c"); m.ball(Vector3(0, 0.19, 0), Vector3(0.20, 0.185, 0.20), c.darkened(0.12), 18); for i in 9: var a := TAU * i / 9.0; m.ball(Vector3(cos(a) * 0.115, 0.19, sin(a) * 0.115), Vector3(0.115, 0.185, 0.115), c.lightened(0.04 * (i % 2)), 12)
+	m.tube([Vector3(0, 0.34, 0), Vector3(0.01, 0.43, 0.01), Vector3(0.06, 0.47, 0.02)], 0.026, Color("6d7a3a"), 6); if not face: return m
+	m.of(MK.GLASS); var w := Color("ffc94a"); for s: float in [-1.0, 1.0]: m.box(Transform3D(Basis(Vector3.BACK, s * 0.78), Vector3(s * 0.082, 0.235, 0.198)), Vector3(0.036, 0.036, 0.030), 0.002, w, 1.5)
+	for i in 5: m.box(Transform3D(Basis(), Vector3((i - 2) * 0.047, 0.125 + 0.011 * absf(i - 2.0) + 0.012 * (i % 2), 0.203 - 0.010 * absf(i - 2.0))), Vector3(0.022, 0.018, 0.030), 0.002, w, 1.5)
+	return m
+
 # ---------------------------------------------------------------- butterflies
 func _invite() -> void:
 	var wings := [Color("ffd23a"), Color("fdfaf0"), Color("7fb0ff"), Color("ff9a5c")]
@@ -111,7 +127,8 @@ func _invite() -> void:
 		guests.append({"node": n, "wings": two, "home": Vector3.ZERO, "at": Vector3.ZERO, "to": Vector3.ZERO, "t": 0.0, "ph": randf() * TAU, "rest": 0.0})
 func _process(dt: float) -> void:
 	if _spots.is_empty() or G.main.state not in ["play", "title"]: return
-	_t += dt; var fine: bool = G.world.night < 0.3 and G.world.air.wind < 1.0
+	_t += dt; if G.season.now == Season.SUMMER: _sparks(dt)
+	var fine: bool = G.world.night < 0.3 and G.world.air.wind < 1.0
 	for q: Dictionary in guests:
 		var n: Node3D = q.node; var far: float = G.eye_far(q.at) if q.home != Vector3.ZERO else INF
 		if far > 24.0 or not fine: # out of sight: another flower, near somebody
@@ -130,6 +147,21 @@ func _process(dt: float) -> void:
 		var v: Vector3 = q.at - was; n.position = q.at; if Vector2(v.x, v.z).length() > 0.0005: n.rotation.y = G.damp_ang(n.rotation.y, G.yaw_of(v), 5.0, dt)
 		var up := 0.35 + 0.85 * absf(sin(_t * (17.0 if flap > 0.5 else 2.2) + q.ph)) if flap > 0.5 else 1.0 + 0.3 * sin(_t * 1.6 + q.ph)
 		(q.wings[0] as Node3D).rotation.z = -up; (q.wings[1] as Node3D).rotation.z = up
+## Fireflies, as soon as it gets dark: each glows, goes out, and glows again a little further on.
+var _flies: Array = []; var _stood := {}
+func _sparks(dt: float) -> void:
+	var n := G.world.night; if n < 0.42 or G.main.state != "play": _flies.clear(); return
+	while _flies.size() < 16: _flies.append([Vector3.INF, randf() * TAU, randf() * 2.0])
+	for q: Array in _flies:
+		q[2] -= dt; if q[0] == Vector3.INF or G.eye_far(q[0]) > 20.0: # a place in the grass, where somebody can see it
+			var c := G.eyes().pick_random() as Camera3D; if c == null or not c.is_inside_tree(): continue
+			var a := randf() * TAU; var d := randf_range(3.0, 13.0); var x := c.global_position.x + cos(a) * d; var z := c.global_position.z + sin(a) * d; if z > Places.FAR or House.has(x, z) or G.season.snow(x, z) or not G.world.touch(G.world.at(x, z, 0.5), 0.2).is_empty(): continue
+			q[0] = G.world.at(x, z, randf_range(0.3, 1.4))
+		q[0] += Vector3(sin(_t * 0.7 + q[1]), 0.5 * sin(_t * 1.1 + q[1] * 3.0), cos(_t * 0.6 + q[1] * 2.0)) * dt * 0.45
+		if q[2] < 0.0: q[2] = randf_range(0.9, 2.6); G.fx.emit(Fx.FLY, q[0], Vector3(sin(q[1]), 0.15, cos(q[1])) * 0.25, randf_range(1.2, 2.0), randf_range(0.13, 0.19), 0.0, 0.3, 0.0, Color(0.72, 0.95, 0.22))
+	for p in G.players: # standing still among them for a while
+		_stood[p] = float(_stood.get(p, 0.0)) + dt if p.mode == "free" and p.vel.length() < 0.2 and _flies.filter(func(q: Array) -> bool: return q[0] != Vector3.INF and (q[0] as Vector3).distance_to(p.position) < 7.0).size() >= 3 else 0.0
+		if _stood[p] > 4.0: _stood[p] = -60.0; G.turn(p, G.main.task.bind("flies"))
 func _next(from: Vector3) -> Vector3:
 	for i in 12: var s: Vector3 = _spots.pick_random(); if s.distance_to(from) < 6.0: return s
 	return from

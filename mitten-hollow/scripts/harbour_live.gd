@@ -12,11 +12,11 @@ var beams: Node3D; var _t := 0.0; var _tick := 0.0; var _puff := 0.0; var _taken
 static func begin(pl: Place) -> void:
 	var me := HarbourLive.new(); me.name = "Live"; var l: Array = Harbour.parts(); var k: Array = pl.get_children().filter(func(n: Node) -> bool: return n is MeshInstance3D).slice(Harbour.meshes().size())
 	for i in mini(l.size(), k.size()): me._note((l[i][0] as String).trim_prefix("harbour_"), k[i])
-	pl.add_child(me); pl.things.live = me; me._light(); me._chimneys()
+	pl.add_child(me); pl.things.live = me; me._light(); me._chimneys(); me._ponds()
 func _note(n: String, m: MeshInstance3D) -> void:
-	var w := n.rstrip("0123456789").trim_suffix("_")
+	var w := n.rstrip("0123456789").trim_suffix("_") if not n.begins_with("hand") else n
 	if n.ends_with("_far"): m.visibility_range_begin = NEAR; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.layers = 1; return
-	if SMALL.has(w): m.visibility_range_end = SMALL[w]
+	if SMALL.has(w.rstrip("0123456789").trim_suffix("_")): m.visibility_range_end = SMALL[w.rstrip("0123456789").trim_suffix("_")]
 	elif w in Harbour.TWINS or Harbour.HOUSES.has(n): m.visibility_range_end = NEAR
 	if not of.has(w): of[w] = []
 	of[w].append(m); _rest[m] = m.transform
@@ -30,6 +30,9 @@ func _light() -> void: # two beams, seen in the haze after dusk
 	for s in 2: for i in 16: var q := s * 34 + i * 2; I.append_array([q, q + 1, q + 2, q + 1, q + 3, q + 2])
 	var arr := []; arr.resize(Mesh.ARRAY_MAX); arr[Mesh.ARRAY_VERTEX] = V; arr[Mesh.ARRAY_TEX_UV] = U; arr[Mesh.ARRAY_INDEX] = I; var me := ArrayMesh.new(); me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	var mat := ShaderMaterial.new(); mat.shader = load("res://shaders/beam.gdshader"); me.surface_set_material(0, mat); var m := MeshInstance3D.new(); m.mesh = me; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; beams.add_child(m); beams.visible = false
+func _ponds() -> void: # still water: the duck pond, the tide pools
+	var mat := ShaderMaterial.new(); mat.shader = load("res://shaders/pond.gdshader")
+	for q: Array in Harbour.waters(): var m := MeshInstance3D.new(); var d := PlaneMesh.new(); d.size = Vector2.ONE * q[1] * 2.3; m.mesh = d; m.material_override = mat; m.position = q[0]; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m)
 func _chimneys() -> void:
 	for id: String in ["inn", "chowder", "bakery", "wool", "cottage"]:
 		var h: Array = Harbour.HOUSES[id]; var W: float = h[2]; var D := Harbour.DEEP * 0.5; var E: float = 0.3 + h[3] * Harbour.FLOOR; var kind: String = HarbourBuild.STYLE[id][3]
@@ -45,7 +48,7 @@ func _process(dt: float) -> void:
 		var ph := r.origin.x * 0.7 + r.origin.z; m.transform = r * Transform3D(Basis(Vector3.BACK, sin(_t * 0.9 + ph) * 0.028) * Basis(Vector3.RIGHT, sin(_t * 0.7 + ph * 1.3) * 0.014), Vector3(0, sin(_t * 1.1 + ph) * 0.045, 0))
 	for m: MeshInstance3D in of.get("swing", []): if not _taken.has(m): m.transform = (_rest[m] as Transform3D) * Transform3D(Basis(Vector3.RIGHT, sin(_t * 2.2 + m.position.x) * 0.045), Vector3.ZERO)
 	for m: MeshInstance3D in of.get("seesaw", []): if not _taken.has(m): m.transform = (_rest[m] as Transform3D) * Transform3D(Basis(Vector3.BACK, 0.27), Vector3.ZERO)
-	if _tick < 0.0: # the clocks show what the sky shows: breakfast is at nine
-		_tick = 0.5; var hour := fposmod(G.world.tod * 24.0 + 9.0, 12.0); for long in 2: for m: MeshInstance3D in of.get("hand_%d" % long, []): m.transform = (_rest[m] as Transform3D) * Transform3D(Basis(Vector3.BACK, -(hour * TAU if long else hour * TAU / 12.0)), Vector3.ZERO)
+	if _tick < 0.0: # the same time as by the clock of the railway
+		_tick = 0.5; var hour := fposmod(Station.hour(), 12.0); for long in 2: for m: MeshInstance3D in of.get("hand_%d" % long, []): m.transform = (_rest[m] as Transform3D) * Transform3D(Basis(Vector3.BACK, -(hour * TAU if long else hour * TAU / 12.0)), Vector3.ZERO)
 	_puff -= dt; if _puff < 0.0:
 		_puff = 0.45; for c in _stacks: var p: Vector3 = (get_parent() as Place).O + c; if G.eye_far(p) < 90.0: G.fx.emit(Fx.SMOKE, p, Vector3(0.25 + randf() * 0.2, 0.7, 0.15), 4.5, 0.30, -0.02, 0.12, 1.6, Color(0.92, 0.92, 0.96, 0.34))

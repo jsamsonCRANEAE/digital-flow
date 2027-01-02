@@ -77,6 +77,7 @@ func control(dt: float) -> void:
 	if G.naughty and G.naughty.holds(self): wish = Vector3.ZERO; charge = -1.0; _want_throw = false; return
 	if G.house and G.house.tv.holder == self: wish = Vector3.ZERO; G.house.tv.hands(self, dt, mv, stick); return
 	if G.fish and G.fish.at(self): wish = Vector3.ZERO; G.fish.hands(self, dt, mv); return
+	if HarbourPlay.on(self): wish = Vector3.ZERO; HarbourPlay.me.hands(self, dt, mv); return
 	if mode in ["sit", "rest"]:
 		if mv.length() > 0.4 and (mode == "sit" or cozy > 0.8) or hit("jump"): stand_up()
 		return

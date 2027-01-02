@@ -22,13 +22,13 @@ void vertex() {
 	if (!season_idle()) {
 		vec3 is = season_parts(p.xz) * (1.0 - step(0.5, season_hill(p.xz)));
 		if (is.x + is.y + is.z > 0.5) { // lighter than snow: it sways, and turns over, and takes its time
-			base = r.xyz * box; base.y -= TIME * sp * (is.z > 0.5 ? 0.85 : 0.55); float w = TIME * (0.9 + r.w * 0.8) + r.x * 40.0; base.x += TIME * (0.25 + wind) + sin(w) * 0.55; base.z += cos(w * 0.8 + r.z * 9.0) * 0.55; p = mod(base - c, box) - box * 0.5 + c; d = length(p - c);
+			base = r.xyz * box; base.y -= TIME * sp * (is.z > 0.5 ? 0.85 : (is.y > 0.5 ? 0.16 : 0.55)); float w = TIME * (0.9 + r.w * 0.8) + r.x * 40.0; base.x += TIME * (0.25 + wind) + sin(w) * 0.55; base.z += cos(w * 0.8 + r.z * 9.0) * 0.55; p = mod(base - c, box) - box * 0.5 + c; d = length(p - c);
 			float dice = fract(r.w * 29.0); turn_ = w * 1.3;
-			kind = vec4(is.x * mix(vec3(0.96, 0.46, 0.62), vec3(1.00, 0.84, 0.90), dice) + is.y * vec3(0.98, 0.97, 0.86) + is.z * mix(vec3(0.80, 0.24, 0.05), vec3(0.95, 0.62, 0.10), dice), 1.0);
+			kind = vec4(is.x * mix(vec3(0.96, 0.46, 0.62), vec3(1.00, 0.84, 0.90), dice) + is.y * vec3(1.00, 0.93, 0.62) + is.z * mix(vec3(0.80, 0.24, 0.05), vec3(0.95, 0.62, 0.10), dice), 1.0);
 		}
 	}
 	float s = mix(0.018 + 0.022 * fract(r.w * 7.31), 0.016 + 0.020 * fract(r.w * 7.31), close);
-	s *= big; if (kind.a > 0.5) { s *= mix(1.9, 1.3, close); }
+	s *= big; if (kind.a > 0.5) { s *= mix(1.9, 1.3, close) * (kind.b < 0.63 && kind.g > 0.92 ? 0.5 : 1.0); }
 	al = close > 0.5 ? smoothstep(0.35, 0.7, d) * smoothstep(1.7, 1.0, d) * 0.30 : smoothstep(0.7, 2.5, d) * (1.0 - smoothstep(box.x * 0.36, box.x * 0.5, d)) * step(fract(r.w * 13.7), amount) * 0.9;
 	POSITION = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(p, 1.0) + vec4(mat2(vec2(cos(turn_), sin(turn_)), vec2(-sin(turn_), cos(turn_))) * (VERTEX.xy * vec2(1.0, mix(1.0, 0.35 + 0.5 * abs(sin(turn_ * 0.7)), kind.a))) * s * 2.0, 0.0, 0.0));
 }

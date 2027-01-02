@@ -97,12 +97,14 @@ func height(x: float, z: float) -> float:
 ## Two questions: is this the pond (nothing is built, hidden or planted there)? And is it slippery?
 func on_pond(x: float, z: float) -> bool: return x < -18.0 and z < Places.FAR and not House.has(x, z) and height(x, z) < ICE_Y
 func on_ice(x: float, z: float) -> bool: return on_pond(x, z) and G.season.frozen()
+func on_water(x: float, z: float) -> bool: return wade > 0.0 and on_pond(x, z) and Vector2((x + 36.0) / 14.0, (z - 2.0) / 10.5).length() < 1.3      # (there are other low places in the west, and no water in them)
+var wade := 0.0                  # how deep you stand in the pond when it is open (season.gd)
 func ground(x: float, z: float) -> float:
 	if House.has(x, z): return House.floor_at(x, z)
 	if z > Places.FAR: return G.places.away.ground(x, z) if G.places.away else 0.0
 	if z > 42.0 and Station.has(x, z): return Station.up(x, z)
 	var h := height(x, z)
-	return maxf(h, ICE_Y) if x < -18.0 else h
+	return maxf(h, ICE_Y - wade) if x < -18.0 else h
 func normal(x: float, z: float) -> Vector3:
 	if House.has(x, z): return Vector3.UP
 	if z > Places.FAR: return G.places.away.normal(x, z) if G.places.away else Vector3.UP
@@ -329,7 +331,7 @@ func part(key: String, mk: MK, xf := Transform3D(), s := 0.0625, rt := true, mat
 	return mi
 func shared(key: String, mk: MK, s: float) -> ArrayMesh: # a model that moves about, or stands in many places
 	if not parts.any(func(p: Dictionary) -> bool: return p.key == key): parts.append({"key": key, "mk": mk, "xf": Transform3D(), "s": s, "rt": false})
-	return _cubes(key, mk, s, G.soft_mat)
+	return _cubes(key, mk, s, G.soft_mat if not key.begins_with("rail_") else G.season.coat(key))
 func cubes_of(key: String, mat: Material) -> ArrayMesh: # one of the parts that are used many times over
 	if not _meshes.has(key) and not baked.has(key): for p: Dictionary in parts: if p.key == key: return _cubes(key, p.mk, p.s, mat)
 	return _cubes(key, null, 0.0, mat)
@@ -735,7 +737,7 @@ func shake_tree(t: Dictionary) -> bool:
 	if not _busy_trees.has(t): _busy_trees.append(t)
 	if had > 0.5:
 		t.snow = 0.0
-		G.sfx.play("snowfall_tree", t.pos + Vector3.UP * 2, -2.0)
+		G.sfx.play("snowfall_tree", t.pos + Vector3.UP * 2, -2.0); if G.season.shower(t): return true
 		for i in 46:
 			var h: float = randf_range(0.8, 4.2) * t.s; var r: float = t.wide * (1.05 - h / (4.9 * t.s)); var a := randf() * TAU
 			G.fx.emit(Fx.CLUMP if i % 3 == 0 else Fx.POWDER, t.pos + Vector3(cos(a) * r, h, sin(a) * r), Vector3(cos(a), 0, sin(a)) * randf_range(0.2, 0.9), randf_range(0.8, 1.5), randf_range(0.07, 0.16) if i % 3 == 0 else randf_range(0.4, 0.8), 3.4, 0.7, 0.4, Color(1, 1, 1, 0.8))
@@ -859,7 +861,7 @@ func _process(dt: float) -> void:
 	_t += dt
 	var mode: int = G.cfg.time
 	if mode == 0 and hurry < 0.0: # twenty minutes from breakfast to starlight; then the night waits for you
-		var waits := tod >= Days.LATE and tod < 0.86 or G.main.state != "play"; set_time(tod + (0.0 if waits else dt / (1950.0 * G.days.longer())))
+		var waits := tod >= Days.LATE and tod < 0.86 or G.main.state != "play"; set_time(tod + (0.0 if waits else dt / (1950.0 * G.days.longer() * G.season.slow(tod))))
 	else:
 		var goal: float = hurry if hurry >= 0.0 else [0.0, 0.19, 0.37, 0.64][mode]
 		var d := goal - tod

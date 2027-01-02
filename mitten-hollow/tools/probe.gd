@@ -669,7 +669,7 @@ func t_ideas() -> void: # each idea on a short list can really be done, by doing
 	var s := w.seats[5]; m.npcs[0].mode = "free"; m.npcs[0].act = "fire"; m.npcs[0].seat = 2; m.npcs[0].goal = w.seats[2]; m.npcs[0].position = w.seats[2] * 1.2; m.npcs[0].act_t = 99; p.sit_at(s, -s); await sim(5.0); ok(d.done("company"), "company by the fire"); p.stand_up()
 	w.set_time(0.6); at(-3, 28, 0); await sim(0.2); p.lie_down(); await sim(2.6); ok(d.done("stars"), "under the stars"); p.get_up(); w.set_time(0.1); at(-30, 2, 0); m.drive = true; m.bot = true
 	for i in 5: p.skated = 61.0; p.skating = true; p.after(0.016)
-	ok(d.done("skate") and d.done("glide"), "a long, long skate"); var rest := d.today.filter(func(k: String) -> bool: return not d.done(k)); rest.sort(); ok(rest == ["angel", "catch", "cocoa", "dog", "down", "family", "fight", "fly", "lane", "mugs", "nest", "photo", "ride", "sled", "snowman", "uni"], "all but those with tests of their own %s" % [rest])
+	ok(d.done("skate") and d.done("glide"), "a long, long skate"); var rest := d.today.filter(func(k: String) -> bool: return not d.done(k)); rest.sort(); ok(rest == ["angel", "catch", "cocoa", "cook", "dog", "down", "family", "fight", "fish", "flies", "fly", "lane", "leaves", "mugs", "nest", "paddle", "photo", "ride", "sled", "snowman", "supper", "uni"], "all but those with tests of their own %s" % [rest])
 func t_dayspad() -> void: # to bed and through the diary with nothing but a controller
 	fresh(); var m := G.main; m.save_path = "user://probe_test.cfg"; m.bot = false; m.drive = true; m.using_pad = true; G.cfg.met = true; m.start_play(); var c := G.days.door(); at(c.x, c.z, 0); G.dog.position = G.world.at(0, 8); await sim(0.4)
 	await press(JOY_BUTTON_Y); ok(G.ui._menu_name == "bed" and _lit() == "Sleep until morning", "Y at the door opens bedtime"); await press(JOY_BUTTON_B); ok(m.state == "play", "B: not yet"); await sim(0.3); await press(JOY_BUTTON_Y); await press(JOY_BUTTON_A); await press(JOY_BUTTON_A); await press(JOY_BUTTON_START); await sim(6.5); ok(m.state == "play" and G.days.n == 2, "A sleeps, once (day %d)" % G.days.n)
@@ -1246,7 +1246,7 @@ func walk(p: Player, to: Vector3, secs := 14.0, near := 0.45) -> bool:
 func t_lane() -> void: # follow the lamps, and stand in front of every shop
 	fresh(); var p := G.player; at(0, 5, PI); await sim(0.3); var ok_ := true
 	for q: Vector2 in Lane.WAY: ok_ = ok_ and await walk(p, G.world.at(q.x, q.y))
-	ok(ok_ and Lane.inside(p.position), "along the path to the gate"); ok(G.goods.been, "and the lane says hello"); ok(G.world.lamps.size() <= 64, "%d lamps, 64 at most" % G.world.lamps.size())
+	ok(ok_ and Lane.inside(p.position), "along the path to the gate"); ok(G.goods.been, "and the lane says hello"); ok(G.world.lamps.size() <= 128, "%d lamps, 128 at most (rays.gd)" % G.world.lamps.size())
 	for s: Array in Lane.SHOPS:
 		var f := Lane.front(s); var there := true; var tent := absf(f.x - Lane.STABLE.x) < 2.6      # the stable stands in the middle of the street there: round it, along the fronts
 		for q: Vector3 in [Vector3(Lane.STABLE.x - 3.8, 0, 34.4), Vector3(Lane.STABLE.x - 2.2, 0, f.z)] if tent else [Vector3(f.x, 0, 34.4 if f.z < 36.0 else 37.6)]: there = there and await walk(p, q)
@@ -1259,7 +1259,7 @@ func t_lane() -> void: # follow the lamps, and stand in front of every shop
 
 func t_goods() -> void: # every single thing in every shop: buy it, use it, put it away
 	fresh(); var g := G.goods; var p := G.player; g.own = {}; g.use = {}; g.cones = 0; g.furnish(); var ids := {}; for q: Array in Goods.LIST: ids[q[0]] = 1
-	ok(ids.size() == Goods.LIST.size() and Goods.LIST.size() >= 55, "%d different things" % ids.size()); ok(Goods.LIST.all(func(q: Array) -> bool: return Goods.SHOP.has(q[1]) and q[3] > 0) and Goods.SHOP.keys().all(func(s: String) -> bool: return Goods.of(s).size() >= 3 and not Lane.shop(s).is_empty()), "on %d shelves, none of them bare" % Goods.SHOP.size())
+	ok(ids.size() == Goods.LIST.size() and Goods.LIST.size() >= 55, "%d different things" % ids.size()); ok(Goods.LIST.all(func(q: Array) -> bool: return Goods.SHOP.has(q[1]) and q[3] > 0) and Goods.SHOP.keys().all(func(s: String) -> bool: return (Grocer.goods(s).size() >= 30 if Grocer.has(s) else Goods.of(s).size() >= 3) and not Lane.shop(s).is_empty()), "on %d shelves, none of them bare" % Goods.SHOP.size())
 	ok(Goods.LIST.all(func(q: Array) -> bool: return Shelf.PIX.has(q[0]) or Shelf.PIX.has(q[4]) or q[4] in ["hat", "coat", "scarf"]), "each with a picture"); ok(Shelf.PIX.values().all(func(a: Array) -> bool: return a.all(func(r: String) -> bool: return r.length() == (a[0] as String).length())), "and no picture has a dent")
 	var said := g.take("train"); ok(g.cones == 0 and not g.has("train") and "45 more" in said, "too dear for now: %s" % said)
 	for q: Array in Goods.LIST:

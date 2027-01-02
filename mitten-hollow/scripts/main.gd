@@ -28,7 +28,7 @@ func _ready() -> void:
 	store.hello(); Keys.apply(); G.pad = Pad.new(); add_child(G.pad); add_child(Phones.new())
 	var args := OS.get_cmdline_user_args() if ResourceLoader.exists("res://tools/probe.gd") else PackedStringArray()      # the game people download has no harness, and no switches for one
 	for a in args: if a.begins_with("--shot") or a.begins_with("--test"): bot = true; done = {}; G.cfg.fullscreen = false; G.cfg.time = 0; G.cfg.quality = 2; G.cfg.blur = 1; G.cfg.ink = 1; G.cfg.words = Words.ALL; G.cfg.fps = false; G.cfg.lens = true; G.cfg.difficulty = 1; G.cfg.aim_help = true; G.cfg.merge({"coat": 0, "scarf": 0, "hat": 0, "face": 0, "guests": [[3, 4, 1, 1], [1, 2, 4, 2], [5, 6, 3, 3]], "rivals": false, "stacked": false}, true)
-	G.noise_tex = _noise(); Rays.put("g_noise", G.noise_tex); G.soft_mat = G.soft(0.55); G.snow_mat = G.lined(0.55)
+	G.noise_tex = _noise(); Rays.put("g_noise", G.noise_tex); G.soft_mat = G.soft(0.55); G.snow_mat = G.lined(0.55); G.snow_mat.set_shader_parameter("thaws", 4)
 	G.season = Season.new(); add_child(G.season)
 	var mv := "res://baked/moves.json"; for a in args: if a.begins_with("--moves="): mv = a.substr(8)
 	Moves.read(mv)
@@ -340,7 +340,8 @@ func options() -> Array:
 	if p.in_fight: return Nearby.fight(p)
 	if p.mode != "free": return []
 	if G.dog.position.distance_to(pos) < 1.7 and G.dog.pet <= 0.0 and G.dog.mode == "follow" and Lesson.at(p) == "pet": return ["interact", "Pet Biscuit", func() -> void: G.dog.do_pet(); p.pack_t = -1.0]
-	var he: Array = G.visit.offer(p); if not he.is_empty(): return he
+	var he: Array = G.visit.offer(p); if he.is_empty() and G.season.heaps: he = G.season.heaps.offer(p)
+	if not he.is_empty(): return he
 	var ev: Array = fr.eve.offer(p); if ev.is_empty(): ev = G.days.turning.offer(p)
 	if not ev.is_empty(): return ev
 	ev = G.naughty.offer(p); if not ev.is_empty(): return ev

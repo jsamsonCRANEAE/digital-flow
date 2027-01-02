@@ -16,6 +16,8 @@ func _can(f: String) -> bool: return map.has_method(f) or map.get_script_method_
 # ---------------------------------------------------------------- where is what. Everything from outside is asked in the world's metres
 func ground(x: float, z: float) -> float: return O.y + map.ground(x - O.x, z - O.z)
 func normal(x: float, z: float) -> Vector3: return Vector3(ground(x - 0.5, z) - ground(x + 0.5, z), 1.0, ground(x, z - 0.5) - ground(x, z + 0.5)).normalized()
+## "sand", "stone", "plank" or "grass": what it sounds like to walk there, if the map knows.
+func underfoot(x: float, z: float) -> String: return map.underfoot(x - O.x, z - O.z) if _can("underfoot") else "sand"
 func open(x: float, z: float) -> bool: return absf(x - O.x) < SIDE * 0.5 and absf(z - O.z) < SIDE * 0.5 and map.walkable(x - O.x, z - O.z)
 static func _sq(x: float, z: float) -> Vector2i: return Vector2i(floori(x / 8.0), floori(z / 8.0))
 func _add(o: Dictionary, wide: float) -> void:
@@ -40,11 +42,11 @@ func push_out(p: Vector3, r: float) -> Vector3:
 		elif b.hx - absf(l.x) < b.hz - absf(l.y): l.x = signf(l.x) * (b.hx + r)
 		else: l.y = signf(l.y) * (b.hz + r)
 		var w := World._box_world(b, l); p.x = w.x; p.z = w.y
-	if SeaLife.me and things.get("life") == SeaLife.me: p = SeaLife.me.push_out(p, r)      # nobody walks through a seal
 	var v := within(p.x, p.z); return Vector3(v.x, p.y, v.y)
 ## The nearest place you may be. Small steps back towards where there is ground: nobody walks into the sea by mistake, nor gets stuck at its edge.
 func within(x: float, z: float) -> Vector2:
 	if open(x, z): return Vector2(x, z)
+	if _can("within"): var w := Vector2(O.x, O.z) + (map.within(x - O.x, z - O.z) as Vector2); if open(w.x, w.y): return w      # a map that knows its edges lets you slide along them
 	for ring in range(1, 41): for i in 16:
 		var a := i * TAU / 16.0 + ring * 0.3; var q := Vector2(x + cos(a) * ring * 0.15, z + sin(a) * ring * 0.15); if open(q.x, q.y): return q
 	return Vector2(O.x, O.z) if not _can("home") else Vector2(O.x, O.z) + map.home()
@@ -86,9 +88,13 @@ func _one(q: Array) -> void:
 			if (q[-1] as Dictionary).has(key): m.mesh = Vox.build(q[-1][key], mat)
 			else: _wait += 1; G.dark.aside(q[2], _laid.bind(m, mat))
 		"part": # [key, Callable -> MK, where, size of a cube, in the light grid?]
-			var key: String = q[1]; var m: MeshInstance3D; if (q[-1] as Dictionary).has(key): m = MeshInstance3D.new(); m.mesh = Vox.build(q[-1][key], G.soft_mat)
-			else: _wait += 1; m = MK.soon(func() -> MeshInstance3D: return (q[2].call() as MK).cubes(q[4], G.soft_mat, true, true), func() -> void: _wait -= 1)
+			var key: String = q[1]; var m: MeshInstance3D
+			if _first.has(key): m = MeshInstance3D.new(); m.mesh = (_first[key][0] as MeshInstance3D).mesh; _first[key].append(m)      # thirty lamps are one model
+			elif (q[-1] as Dictionary).has(key): m = MeshInstance3D.new(); m.mesh = Vox.build(q[-1][key], G.soft_mat); _first[key] = [m]
+			else: _wait += 1; m = MK.soon(func() -> MeshInstance3D: return (q[2].call() as MK).cubes(q[4], G.soft_mat, true, true), _made.bind(key)); _first[key] = [m]
 			m.transform = q[3]; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if q[5] else GeometryInstance3D.SHADOW_CASTING_SETTING_ON; m.layers = 1 if q[5] else 3; add_child(m); things[key] = m
+var _first := {}                 # key -> everything that looks like this, the one it was made for first
+func _made(key: String) -> void: _wait -= 1; for m: MeshInstance3D in _first[key]: if is_instance_valid(m) and is_instance_valid(_first[key][0]): m.mesh = (_first[key][0] as MeshInstance3D).mesh
 func _laid(a: Array, m: MeshInstance3D, mat: Material) -> void: _wait -= 1; if is_instance_valid(m): m.mesh = Vox.build(a, mat)
 func _process(dt: float) -> void:
 	if not whole:

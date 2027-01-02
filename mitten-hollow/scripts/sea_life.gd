@@ -15,11 +15,13 @@ const HALF := 20.0
 static var me: SeaLife; var _n := 0
 static var known := {}           # kind -> how many true things somebody has been told about it; for the save
 var O := Vector3.ZERO; var all: Array[Animal] = []; var whale: Whale; var pod: Array[Dolphin] = []; var ready_ok := false; var busy := 0      # busy: how many of them did something in the last step
+var solid: Array = []; var _cols := {}      # seal -> what you bump into
 var _did := {}; var _boat := Callable(); var _pass := {}; var _next_pass := 70.0; var _next_whale := 45.0; var _bay := {}; var _told := {}; var _had := {}
 
-static func make(at: Vector3, spots: Dictionary) -> SeaLife:
-	var l := SeaLife.new(); l.name = "SeaLife"; l.O = at; l.top_level = true
-	MK.soon(l._settle.bind(spots), func() -> void: Animal.handed_out(); if is_instance_valid(l): l.ready_ok = true); return l
+## `solid`: the place's list of things that move and that nobody can walk through (Place.dyn). Seals that lie about are written into it.
+static func make(at: Vector3, spots: Dictionary, solid_ := []) -> SeaLife:
+	var l := SeaLife.new(); l.name = "SeaLife"; l.O = at; l.top_level = true; l.solid = solid_; Animal.handed_out(); MK.soon(l._settle.bind(spots), l._settled); return l
+func _settled() -> void: Animal.handed_out(); ready_ok = true
 func _settle(q: Dictionary) -> void:
 	for s: Dictionary in q.get("seals", []): _add(Seal.new().make(self, s))
 	for s: Dictionary in q.get("otters", []): for a in Otter.pair(self, s): _add(a)
@@ -28,9 +30,13 @@ func _settle(q: Dictionary) -> void:
 	for s: Dictionary in q.get("crabs", []): _add(Crab.new().make(self, s))
 	if q.has("dolphins"): _bay = q.dolphins; for i in int(_bay.get("n", 3)): var d := Dolphin.new().make(self, {"side": 1.0 if i % 2 == 0 else -1.0, "ahead": [1.2, 0.4, -1.4, 2.6][i % 4], "size": [1.0, 0.92, 0.72, 1.05][i % 4]}) as Dolphin; d.with = _company; pod.append(d); _add(d)
 	if q.has("whale"): whale = Whale.new().make(self, q.whale) as Whale; _add(whale)
-func _add(a: Animal) -> void: a.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON; add_child(a); all.append(a)
+func _add(a: Animal) -> void:
+	if a is Seal: _cols[a] = {"x": a.position.x, "z": a.position.z, "r": 0.40 * (a as Seal).size, "h": -99.0, "kind": "solid", "ref": null}; solid.append(_cols[a])
+	a.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON; add_child(a); all.append(a)
 func _enter_tree() -> void: me = self
-func _exit_tree() -> void: if me == self: me = null
+func _exit_tree() -> void:
+	for c: Dictionary in _cols.values(): solid.erase(c)
+	if me == self: me = null; Animal.forget()
 func _ready() -> void: process_mode = Node.PROCESS_MODE_PAUSABLE
 
 # ---------------------------------------------------------------- every step
@@ -48,7 +54,7 @@ func _physics_process(dt: float) -> void:
 		busy += 1; var far := G.eye_far(a.position) > HALF      # farther off, every second step is enough, and twice as long
 		if not far: a.step(dt)
 		elif (_n + a.get_index()) % 2 == 0: a.step(dt * 2.0)
-	_apart(dt)
+	_apart(dt); for a: Seal in _cols: var c: Dictionary = _cols[a]; c.x = a.position.x; c.z = a.position.z; c.h = a.position.y + 0.45 if a.visible and a.act == "rest" else -99.0
 ## What did you just do? They see it, if they are near enough and you do it towards the sea.
 func _watch(dt: float) -> void:
 	for p: Variant in _did.keys(): if not is_instance_valid(p) or not p in G.players: _did.erase(p)
@@ -69,12 +75,12 @@ func calm(p: Player) -> float: return (_did.get(p, {}) as Dictionary).get("still
 # ---------------------------------------------------------------- company
 ## A boat goes out: the dolphins come. `boat` hands back [where it is, how fast it goes], or nothing when it is over.
 func follow(boat: Callable) -> void: _boat = boat
-func follow_node(n: Node3D) -> void:
-	var last := [n.global_position, Vector3.ZERO, Engine.get_physics_frames()]
-	follow(func() -> Array:
-		if not is_instance_valid(n) or not n.is_inside_tree(): return []
-		var f := Engine.get_physics_frames(); if f != last[2]: var v := (n.global_position - (last[0] as Vector3)) * float(Engine.physics_ticks_per_second) / maxf(1.0, f - int(last[2])); last[1] = (last[1] as Vector3).lerp(G.flat(v), 0.15); last[0] = n.global_position; last[2] = f
-		return [n.global_position, last[1]])
+func follow_node(n: Node3D) -> void: _node = weakref(n); _last = [n.global_position, Vector3.ZERO, Engine.get_physics_frames()]; _boat = _beside_node
+var _node: WeakRef; var _last := []      # where it was a moment ago, how fast it goes, and when that was
+func _beside_node() -> Array:
+	var n := _node.get_ref() as Node3D; if n == null or not n.is_inside_tree(): return []
+	var f := Engine.get_physics_frames(); if f != _last[2]: var v := (n.global_position - (_last[0] as Vector3)) * float(Engine.physics_ticks_per_second) / maxf(1.0, f - int(_last[2])); _last[1] = (_last[1] as Vector3).lerp(G.flat(v), 0.15); _last[0] = n.global_position; _last[2] = f
+	return [n.global_position, _last[1]]
 func unfollow() -> void: _boat = Callable()
 func _company() -> Array:
 	if _boat.is_valid(): return _boat.call()
@@ -108,10 +114,6 @@ func _apart(dt: float) -> void:
 			var e := G.flat(a.position - b.position); var l := e.length(); var r := a.room + b.room; if l >= r or absf(a.position.y - b.position.y) > 0.8: continue
 			var d := (e / l if l > 0.01 else Vector3.RIGHT) * minf(r - l, dt * (3.6 if a.in_water() else 1.2)) * 0.5; if a.act != "rest" or a.kind != "seal": a.position += d
 			if b.act != "rest" or b.kind != "seal": b.position -= d
-## Somebody stands where a seal wants to lie? It waits. Nobody is pushed by an animal; but nobody can walk through a seal, either.
-func push_out(p: Vector3, r: float) -> Vector3:
-	for a in all: if a is Seal and a.visible and a.act == "rest": var e := G.flat(p - a.position); var l := e.length(); if l < 0.42 * (a as Seal).size + r and l > 0.001 and absf(p.y - a.position.y) < 1.0: p += e / l * (0.42 * (a as Seal).size + r - l)
-	return p
 
 # ---------------------------------------------------------------- what you can do
 ## The nearest one within reach. With `far`, somebody farther off who is looking can be waved to.
@@ -132,14 +134,14 @@ func faces(but: Player) -> Array:
 	return o
 
 # ---------------------------------------------------------------- true things
-const FACTS := {
-	"seal": ["A seal on land holds up its head and its tail. It likes to keep them dry.", "Seals can sleep upright in the water, with only the nose out. That is called bottling.", "This kind of seal has no ears you can see. Only a little hole on each side, and it hears very well."],
-	"otter": ["Sea otters hold paws so that they don't drift apart while they sleep.", "An otter has a pocket of loose skin under each arm. It keeps its stone in there.", "No other animal has fur as thick as a sea otter's. That is why it needs no blubber."],
-	"puffin": ["A puffin can carry ten little fish at once, crosswise in its beak.", "In winter a puffin's beak loses its bright colours. They come back in spring.", "To stay up in the air, a puffin beats its wings several times a second."],
-	"gull": ["Gulls can drink sea water. The salt runs out again through little holes in the beak.", "Gulls dance on the grass. The worms think it is raining and come up."],
-	"crab": ["A crab goes sideways because that is how its knees bend.", "A crab that has grown too large for its shell climbs out of it, and the next one is bigger."],
-	"dolphin": ["Every dolphin has a whistle of its own. The others use it like a name.", "A dolphin sleeps with one half of its brain at a time, so that it never forgets to breathe."],
-	"whale": ["The cloud over a whale is its breath. You can see it from miles away.", "Every humpback has its own pattern under its tail. That is how people tell them apart."]}
+const FACTS := { # each of them looked up: docs/animals.md
+	"seal": ["A seal on land often holds up its head and its tail, like a banana. People still argue whether that warms it or cools it.", "Seals can sleep upright in the water, with only the nose out. That is called bottling.", "This kind of seal has no ear flaps, so you can't see its ears."],
+	"otter": ["Sea otters are sometimes seen holding paws while they rest. Perhaps so as not to drift apart. Nobody has asked them yet.", "An otter has a pocket of loose skin under each arm, for food, and for its favourite stone.", "Sea otters have no blubber. What keeps them warm is fur, the thickest there is."],
+	"puffin": ["A puffin comes home with about ten little fish at once, crosswise in its beak. One in Britain had more than sixty.", "In winter a puffin's beak fades and even gets a little smaller. The bright colours come back for spring.", "A puffin can beat its wings four hundred times a minute."],
+	"gull": ["Gulls can drink sea water. The salt runs out again through the nose, and they shake off the drops.", "Gulls drum on the grass with their feet, and worms come up. Perhaps the worms think it is raining."],
+	"crab": ["Most crabs go sideways because that is how their knees bend.", "A crab's shell can't grow. When it gets too tight, the crab climbs out backwards, soft, and the new one stretches before it hardens."],
+	"dolphin": ["Every bottlenose dolphin has a whistle of its own. Close friends sometimes copy it, a little as if they were calling a name.", "A dolphin sleeps with one half of its brain at a time. The other half sees to the breathing."],
+	"whale": ["The cloud over a humpback is its breath. It stands three to five metres high.", "Every humpback has its own pattern under its tail. That is how people tell them apart."]}
 ## Somebody has stroked one. Now and then there is something to say about it that is true: one thing at a time, and nothing twice until all has been said.
 func told(a: Animal, p: Player) -> void:
 	var n := int(known.get(a.kind, 0)); var l: Array = FACTS.get(a.kind, []); if l.is_empty() or _told.get(a.kind, -99999) > Time.get_ticks_msec() - 90000: return

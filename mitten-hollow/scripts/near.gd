@@ -38,7 +38,7 @@ func _process(dt: float) -> void:
 	_t += dt; var cam := G.cam; var on: bool = G.cfg.lens and G.pace.level > 0
 	if cam == null or not cam.is_inside_tree(): return
 	var st: String = G.main.state; var p := G.player
-	var indoors := House.here(p) and st != "title"; want = 0.0; if indoors or G.words.showing >= 0 or G.split.on or Bench.on: show = 0.0      # half a screen has no room for boughs
+	var indoors := (House.here(p) or Places.there(p)) and st != "title"; want = 0.0; if indoors or G.words.showing >= 0 or G.split.on or Bench.on: show = 0.0      # half a screen has no room for boughs
 	if indoors or G.words.showing >= 0 or G.split.on or Bench.on: pass
 	elif st == "title": pass      # the washing line hangs where the boughs would be
 	elif G.cfg.calm: show = 0.0

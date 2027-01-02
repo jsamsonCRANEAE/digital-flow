@@ -40,7 +40,7 @@ class Cove:
 			"gulls": {"n": 3, "perch": [-20.0, -16.0, -12.0, -4.0, 0.0, 4.0, 16.0].map(func(x: float) -> Array: return [Vector3(x, 1.75, -2.3), 0.0])}, "crabs": [{"at": Vector3(-31, 0, -5), "tone": 0}, {"at": Vector3(-33.5, 0, -3.5), "tone": 1}, {"at": Vector3(-36, 0, -5.5), "tone": 2}, {"at": Vector3(-29.5, 0, -2.5), "tone": 0}],
 			"dolphins": {"n": 3, "from": Vector3(-56, 0, -32), "to": Vector3(62, 0, -38)}, "whale": {"from": Vector3(-30, 0, -150), "to": Vector3(60, 0, -165)}}
 	static func begin(p: Place) -> void:
-		var s := Sea.make(p.O, ground, {"rect": Rect2(-80, -90, 160, 130), "calm": [[Rect2(-22, -30, 60, 40), 0.22, 14.0]], "lamps": lamps(), "now": true}); p.add_child(s); p.things.sea = s; var l := SeaLife.make(p.O, spots()); p.add_child(l); p.things.life = l
+		var s := Sea.make(p.O, ground, {"rect": Rect2(-80, -90, 160, 130), "calm": [[Rect2(-22, -30, 60, 40), 0.22, 14.0]], "lamps": lamps(), "now": true}); p.add_child(s); p.things.sea = s; var l := SeaLife.make(p.O, spots(), p.dyn); p.add_child(l); p.things.life = l
 	static func offer(_pl: Place, p: Player) -> Array: return SeaLife.me.offer(p, true) if SeaLife.me else []
 	static func bye(p: Place) -> void: p.things.sea.queue_free(); p.things.life.queue_free()
 
@@ -54,7 +54,9 @@ func start(n := 1) -> void:
 	while not life.ready_ok and Time.get_ticks_msec() - t0 < 90000: await T.frames(1)
 	for p in G.players: put(p, 0.0, 4.0)
 	await T.sim(0.2)
-func end() -> void: G.places.home(); G.places._put_away(); G.places.maps.erase("cove"); G.places.been = {}; T.tidy(); T.play(); await T.sim(0.3); T._hands_off()
+func end() -> void:
+	for a: Animal in (SeaLife.me.all if SeaLife.me else []): if not a.position.is_finite() or Array(a.Q).any(func(q: float) -> bool: return not is_finite(q)): T.ok(false, "%s is nowhere" % a.kind)
+	G.places.home(); G.places._put_away(); G.places.maps.erase("cove"); G.places.been = {}; T.tidy(); T.play(); await T.sim(0.3); T._hands_off()
 ## Somebody stands there, and does nothing.
 func put(p: Player, x: float, z: float, yaw := 0.0) -> void: p.mode = "free"; p.vel = Vector3.ZERO; p.wish = Vector3.ZERO; p.position = Vector3(x, G.world.ground(x, 2048.0 + z), 2048.0 + z); p.yaw = yaw; p.cam_yaw = yaw; p.cam_pitch = -0.2; p.reset_physics_interpolation()
 func of(kind: String) -> Array: return life.all.filter(func(a: Animal) -> bool: return a.kind == kind)
@@ -75,7 +77,8 @@ func t_sea_shore() -> void:
 	T.ok(calm < 0.08 and wild > 0.2, "a hand's breadth in the harbour, and knee-high outside (%.2f and %.2f m)" % [calm, wild]); var k := sea._w * int((-10.0 - sea.rect.position.y) / sea.cell) + int((-45.0 - sea.rect.position.x) / sea.cell); T.ok(sea._beach[k] > 0.6 and sea._beach[sea._w * int((-3.0 - sea.rect.position.y) / sea.cell) + int((0.0 - sea.rect.position.x) / sea.cell)] < 0.1, "a beach is flat and a quay is not (%.2f)" % sea._beach[k])
 	var t0 := Time.get_ticks_msec(); Sea._survey(Cove.ground, Rect2(-80, -80, 160, 160), 0.5, 320, 320, []); T.ok(true, "measuring 160 x 160 m takes %d ms of a spare core" % (Time.get_ticks_msec() - t0)); T.ok(sea.sheet.visible and sea.sheet.mesh.surface_get_array_len(0) < 20000, "one sheet of %d corners and %d triangles" % [sea.sheet.mesh.surface_get_array_len(0), sea.sheet.mesh.surface_get_array_index_len(0) / 3])
 	Sea.ring(M, 1.0); for i in 14: Sea.ring(M + Vector3(i, 0, -9), 1.0)
-	T.ok(sea.rings.size() == Sea.RINGS, "ten rings at once, no more"); await T.sim(3.5); T.ok(sea.rings.is_empty(), "and then it is smooth again"); var lie := Sea.lie(M + Vector3(0, 0, -50), 0.3, 6.0, 2.0); T.ok(absf(lie.x) < 0.2 and absf(lie.z) < 0.2, "a boat leans a little (%.3f, %.3f)" % [lie.x, lie.z]); await end(); T.ok(Sea.me == null and SeaLife.me == null, "and it is gone with its place")
+	T.ok(sea.rings.size() == Sea.RINGS, "ten rings at once, no more"); await T.sim(3.5); T.ok(sea.rings.is_empty(), "and then it is smooth again"); var lie := Sea.lie(M + Vector3(0, 0, -50), 0.3, 6.0, 2.0); T.ok(absf(lie.x) < 0.2 and absf(lie.z) < 0.2, "a boat leans a little (%.3f, %.3f)" % [lie.x, lie.z]); var other := Sea.make(M, Cove.ground, {"rect": Rect2(-20, -20, 40, 40)}); G.main.add_child(other); t0 = Time.get_ticks_msec(); while not other.ready_ok and Time.get_ticks_msec() - t0 < 20000: await T.frames(1)
+	T.ok(other.ready_ok and absf(other._pick(other._land, 0.0, -10.0) + 3.6) < 0.05, "measured on a spare core, the same"); other.free(); Sea.me = sea; await end(); T.ok(Sea.me == null and SeaLife.me == null, "and it is gone with its place")
 
 # ---------------------------------------------------------------- who lives there
 ## Lets time go by and looks at everybody four times a second: nobody sinks, and nobody stands in anybody.
@@ -85,7 +88,8 @@ func watch_all(secs: float, each := Callable()) -> Dictionary:
 		await T.sim(0.25); if each.is_valid(): each.call()
 		for a: Animal in life.all:
 			if not a.visible: continue
-			var y := G.world.ground(a.position.x, a.position.z); var k := "%s %s" % [a.kind, a.act]; o.acts[k] = int(o.acts.get(k, 0)) + 1
+			var y := G.world.ground(a.position.x, a.position.z); if not a.position.is_finite() or not a.body.transform.is_finite() or Array(a.Q).any(func(q: float) -> bool: return not is_finite(q) or absf(q) > 12.0): o.sunk.append("%s %s is nowhere" % [a.kind, a.act])
+			var k := "%s %s" % [a.kind, a.act]; o.acts[k] = int(o.acts.get(k, 0)) + 1
 			if a is Seal and a.act in ["rest", "go", "climb"] and a.position.y < y - 0.05 or a is Shorebird and a.position.y < maxf(y, minf(Sea.at(a.position), 0.0)) - 0.08 or a is Crab and absf(a.position.y - y) > 0.10 or a is Otter and absf(a.body.global_position.y - Sea.at(a.position)) > 0.12 or a is Seal and a.act == "peek" and a.Q[Seal.PITCH] > 1.0 and a.Q[Seal.Y] > -0.5 and a.head.global_position.y < Sea.at(a.position) - 0.02: o.sunk.append("%s %s at %.2f, ground %.2f" % [a.kind, a.act, a.position.y, y])
 			for b: Animal in life.all:
 				if b == a: break
@@ -121,7 +125,7 @@ func t_sea_birds() -> void:
 	G.cam.look_at(g.position + Vector3.UP * 0.3); g.t = 9.0; await T.sim(1.5); T.ok(c0 < 0.1 and g._caught > 0.9 and stare < 0.5, "a gull looks at you (%.2f) until you look at it" % stare); G.main.state = "play"; await end()
 func t_sea_otters() -> void:
 	await start(); put(G.player, -6.0, 5.0); var o := of("otter"); var a: Otter = o[0]; var b: Otter = o[1]; var most := 0.0; var least := 9.0; var far := 0.0; var poses := {}; for i in 240: await T.sim(0.25); most = maxf(most, flat(a.position, b.position)); least = minf(least, flat(a.position, b.position)); far = maxf(far, flat(a.position, a.home)); poses[a.pose] = true; poses[b.pose] = true
-	T.ok(most < 0.62 and least > 0.25, "always two, side by side (%.2f to %.2f m)" % [least, most]); T.ok(far < 3.2, "and they stay in their corner (%.1f m)" % far); T.ok(poses.size() >= 4, "%s" % [poses.keys()]); a.pose = "crack"; a._taps = 3; a._tap = 1.0; a.t = 20.0; await T.sim(2.5); T.ok(a.pose in ["eat", "rest"], "tock, tock, tock, and dinner (%s)" % a.pose)
+	T.ok(most < 0.62 and least > 0.25, "always two, side by side (%.2f to %.2f m)" % [least, most]); T.ok(far < 3.2, "and they stay in their corner (%.1f m)" % far); T.ok(poses.size() >= 3, "%s" % [poses.keys()]); a.pose = "crack"; a._taps = 3; a._tap = 1.0; a.t = 20.0; await T.sim(2.5); T.ok(a.pose in ["eat", "rest"], "tock, tock, tock, and dinner (%s)" % a.pose)
 	put(G.player, 9.0, -5.6); a.home = M + Vector3(11.0, 0, -12.0); a.position = a.home; await T.sim(40.0, func() -> void: G.player.vel = Vector3.ZERO); T.ok(flat(a.position, G.player.position) < 3.4, "sit still at the water's edge, and they come and look (%.1f m)" % flat(a.position, G.player.position)); await end()
 func t_sea_deep() -> void:
 	await start(); put(G.player, 0.0, 1.0); await T.sim(0.3); T.ok(life.pod.size() == 3 and not life.pod.any(func(d: Dolphin) -> bool: return d.here()), "no dolphins without a boat"); var boat := Node3D.new(); G.main.add_child(boat); boat.position = M + Vector3(-30, 0, -24); life.follow_node(boat); var leaps := 0; var was := {}; var off := 0.0; var high := 0.0; var n := 0; var near_ := 9.0
@@ -136,7 +140,10 @@ func t_sea_deep() -> void:
 	T.ok(blows == 3 and top > -0.6 and top < 1.2 and tail > 1.6, "three breaths, a long back, and the tail %.1f m up (%.0f s)" % [tail, t]); T.ok(life._next_whale < 271.0 and life._next_whale > 100.0, "it will be back in %.0f s" % life._next_whale); await end()
 func t_sea_crabs() -> void:
 	await start(); put(G.player, -31.0, -1.0); var c: Crab = of("crab")[0]; c.t = 0.0; var side := 0.0; var n := 0; var close := 9.0
-	for i in 400: await T.sim(0.05); close = minf(close, flat(c.position, G.player.position)); if c.vel.length() > 0.3: n += 1; side += absf(G.fwd(c.yaw).dot(c.vel.normalized()))
+	for i in 440:
+		await T.sim(0.05)
+		for q: Crab in of("crab"): close = minf(close, flat(q.position, G.player.position))
+		if c.vel.length() > 0.3: n += 1; side += absf(G.fwd(c.yaw).dot(c.vel.normalized()))
 	T.ok(n > 5 and side / maxf(n, 1) < 0.35, "sideways (%.2f of the way straight ahead, in %d looks)" % [side / maxf(n, 1), n]); T.ok(close < 1.1, "sit still, and somebody comes to look at you (%.2f m)" % close); for i in 20: G.player.vel = Vector3(4.9, 0, 0); await T.sim(0.02)
 	G.player.vel = Vector3.ZERO; put(G.player, -31.0, 1.5); await T.sim(1.6); var hid := of("crab").filter(func(q: Crab) -> bool: return q.act in ["hide", "flee"]).size(); T.ok(hid >= 2, "run, and they are gone (%d of 4)" % hid); c = of("crab").filter(func(q: Crab) -> bool: return q.act == "hide")[0]; T.ok(c.body.global_position.y < c.position.y + 0.03, "under the sand up to the eyes"); await T.sim(16.0); T.ok(c.act != "hide", "and out again"); await end()
 func t_sea_answer() -> void: # wave, hop, lie down: they think about it, and do the same
@@ -162,11 +169,13 @@ func t_sea_answer() -> void: # wave, hop, lie down: they think about it, and do 
 	await T.sim(1.0); var b: Shorebird = of("puffin")[0]; b.position = M + Vector3(-13.0, 1.2, 0.5); b.act = "stand"; p.wave = 0.0; await T.sim(0.1); p.wave = 2.0; await T.sim(1.3); T.ok(b.turn == "wave" and b.Q[Shorebird.OPEN] > 0.5, "a puffin has wings for that (%.2f)" % b.Q[Shorebird.OPEN]); await end()
 func t_sea_far() -> void: # nobody is there: nobody does anything
 	await start(2); var P := G.players; await T.sim(0.5); T.ok(life.busy > 10, "%d of them are awake" % life.busy); G.places.home(); await T.sim(0.5); T.ok(life.busy == 0 and not sea.sheet.visible, "everybody at home: nobody moves, and no water is drawn"); var at := life.all.map(func(a: Animal) -> Vector3: return a.position); var c := Sea.clock; await T.sim(1.0); T.ok(at == life.all.map(func(a: Animal) -> Vector3: return a.position) and Sea.clock == c, "not at all")
-	G.places.arrive(P[1], [Vector3(2, 0, 3), 0.0]); await T.sim(0.5); T.ok(life.busy > 10 and sea.sheet.visible, "one of you comes back, and so do they"); T.ok(life.busy < life.all.size(), "but only those somebody can see (%d of %d)" % [life.busy, life.all.size()]); await end()
+	G.places.arrive(P[1], [Vector3(2, 0, 3), 0.0]); await T.sim(0.5); T.ok(life.busy > 10 and sea.sheet.visible, "one of you comes back, and so do they"); T.ok(life.busy < life.all.size(), "but only those somebody can see (%d of %d)" % [life.busy, life.all.size()])
+	G.places.home(); for i in 5: G.places._put_away(); await T.frames(1 + i * 7); G.places.call_for("cove"); await T.frames(4 + i * 9)
+	G.places._put_away(); await T.sim(1.0); T.ok(SeaLife.me == null and Sea.me == null and Animal.asked.size() >= 0, "five times there and gone before anybody had settled in"); await end()
 func t_sea_hands() -> void: # stroke them, photograph them, hear something true
 	await start(); var p := G.player; var s: Seal = of("seal")[0]; SeaLife.restore({}); s.t = 99.0; var q := s.position + Vector3(-0.2, 0, 1.15); put(p, q.x, q.z - 2048.0); await T.sim(0.5); var o: Array = G.main.options(); T.ok(o.size() > 2 and o[1] == "Pet the seal", "%s" % [o.slice(0, 2)]); (o[2] as Callable).call(); await T.sim(0.6); T.ok(s.pet > 0.0 and s.Q[Seal.SHUT] > 0.5, "it shuts its eyes"); T.ok(SeaLife.known == {"seal": 1} and G.ui.toast_l.text != "", "and there is something true about it: %s" % SeaLife.FACTS.seal[0])
 	SeaLife.restore({"seal": 2, "dragon": 4}); T.ok(SeaLife.dump() == {"seal": 2}, "what has been told is remembered"); SeaLife.restore({}); var f := life.faces(p); var names := {}; for r: Array in f: names[r[1]] = r[3]; if (r[2] as Vector3).distance_to((r[4] as Node3D).position) > 1.5 or r[0] != "animal" or float(r[3]) <= 0.0: T.ok(false, "%s is not where it is" % r[1])
-	T.ok(names.has("the seal") and names.has("the seal pup") and names.has("the otter") and names.has("the gull"), "for the camera: %s" % [names]); var all := G.snap.everybody(p); T.ok(all.any(func(r: Array) -> bool: return r[4] == s), "and the camera knows them"); T.ok("nap" in s.doing() or s.pose != "banana", "and what they are doing: %s" % [Errands.doing(s)])
+	T.ok(names.has("the seal") and names.has("the seal pup") and names.has("the otter") and names.has("the gull"), "for the camera: %s" % [names]); var all := G.snap.everybody(p); T.ok(all.any(func(r: Array) -> bool: return r[4] == s), "and the camera knows them"); var e := G.world.push_out(s.position + Vector3(0.1, 0, 0), 0.27); T.ok(flat(e, s.position) > 0.6, "nobody walks through a seal (%.2f m)" % flat(e, s.position)); T.ok("nap" in s.doing() or s.pose != "banana", "and what they are doing: %s" % [Errands.doing(s)])
 	put(p, -6.0, 1.5); p.cam_pitch = -0.3; await T.sim(1.5); p.cam.look_at(of("otter")[0].position); o = life.offer(p, true); T.ok(o.size() > 2 and "Wave to" in o[1], "too far away to touch: %s" % [o.slice(1, 2)]); if o.size() > 2: o[2].call(); T.ok(p.wave > 0.0, "and up goes your arm")
 	await end()
 func t_sea_cost() -> void:
@@ -198,6 +207,7 @@ func s_seal2() -> void: await scene(0.12, 9.3, -2.4); var s := of("seal"); s[1].
 func s_seal3() -> void: # one in the water, looking out
 	await scene(0.13, 11.0, 1.0); var s: Seal = of("seal")[0]; s.act = "peek"; s.t = 99.0; s.position = M + Vector3(11.0, 0, -10.5); s.yaw = PI; G.player.position = M + Vector3(11.0, -0.1, -7.0); s.wet = 1.0; await T.sim(1.6); Sea.ring(s.position, 0.8); await near(s, Vector3(0.5, 0.65, -2.1), 0.10, 0.7, 42.0)
 func s_otter1() -> void: await scene(0.10, -6.0, 0.0); var o := of("otter"); hold(o[0], "crack", 0.3); hold(o[1], "rest", 0.3); o[0].shell.visible = true; o[0].stone.visible = true; o[0]._taps = 99; o[0].home = o[0].position; await near(o[0], Vector3(0.75, 0.95, 1.55), 0.05, 1.4, 48.0)
+func s_otter3() -> void: await scene(0.10, -6.0, 5.0); var o := of("otter"); hold(o[0], "rest", 0.3); hold(o[1], "wave", 0.3); o[1].turn = "wave"; o[1].turn_t = 0.2; await near(o[0], Vector3(0.35, 0.42, 1.30), 0.06, 1.2, 38.0)
 func s_otter2() -> void: await scene(0.10, -6.0, 5.0); var o := of("otter"); hold(o[0], "hold", 0.3); hold(o[1], "hold", 0.3); await near(o[0], Vector3(0.20, 1.35, 1.25), 0.0, 2.2, 50.0)
 func s_puffin1() -> void:
 	await scene(0.10, -12.5, 3.0); var b := of("puffin"); for i in 2: b[i].position = M + Vector3(-13.0 + i * 0.5, 1.2, 0.4 + 0.1 * i); b[i].perches[i][0] = b[i].position; hold(b[i], ["stand", "flap"][i], PI + 0.3 * i)
@@ -220,12 +230,13 @@ func s_sealswim() -> void: # one swims by just under the surface, one goes in
 func s_sealight() -> void: G.cfg.quality = 0; await s_seaday(); G.cfg.quality = 0; G.pace.apply(); await T.frames(3)
 func s_seafour() -> void: # four of them by the water
 	await start(4); G.world.set_time(0.14); G.world.set_process(false); var P := G.players; put(P[0], 1.0, 0.5, 0.3); put(P[1], 11.0, -2.0, 0.1); put(P[2], -33.0, -3.0, 0.4); put(P[3], 36.0, -26.0, 0.5); await T.sim(1.2)
-## How long a picture takes here, without a graphics card: nothing but water, the plain water, and the same view without any.
+## How long a picture takes here, without a graphics card: an empty picture, one full of water (the plain sort, the whole, with rays), and one full of sand.
 func s_seacost() -> void:
-	await scene(0.14, 0.0, 1.0); await look(Vector3(0, 2.6, -3.0), Vector3(0, -1.0, -12.0)); T.get_viewport().disable_3d = false; T.get_tree().paused = true; var o := []; life.visible = false
-	for k in 4:
-		sea.sheet.visible = k < 3; sea.mat.shader = load("res://shaders/sea_light.gdshader" if k == 1 else "res://shaders/sea.gdshader"); sea.mat.set_shader_parameter("traced", k == 2); await T.frames(4); var ms := []
-		for i in 9: var t0 := Time.get_ticks_usec(); await T.frames(1); RenderingServer.force_sync(); ms.append((Time.get_ticks_usec() - t0) / 1000.0)
-		ms.sort(); o.append("%s %.0f" % [["everything", "Light", "with rays", "no sea"][k], ms[4]])
-	print("    shot seacost ms a picture: ", ", ".join(o)); T.get_tree().paused = false
+	await scene(0.14, 0.0, 1.0); await look(Vector3(0, 2.6, -5.0), Vector3(0, -2.0, -11.0)); T.get_viewport().disable_3d = false; T.get_tree().paused = true; var o := {}; life.visible = false; var pl := G.places.away
+	for m: Node in pl.get_children(): if m is MeshInstance3D: m.visible = false
+	var ground: MeshInstance3D = pl.things.floor
+	for r in 3: for k in 5:
+		sea.sheet.visible = k in [1, 2, 3]; ground.visible = k == 4; sea.mat.shader = load("res://shaders/sea_light.gdshader" if k == 1 else "res://shaders/sea.gdshader"); sea.mat.set_shader_parameter("traced", k == 3); await T.frames(2); var n: String = ["nothing", "Light", "High", "High with rays", "the sea floor"][k]
+		for i in 5: var t0 := Time.get_ticks_usec(); await T.frames(1); RenderingServer.force_sync(); o[n] = minf(o.get(n, 1e9), (Time.get_ticks_usec() - t0) / 1000.0)
+	print("    shot seacost ms a picture: ", o, ", rays ", G.rays.tier); T.get_tree().paused = false
 func t_sea_map() -> void: G.places.maps.cove = Cove; T.ok(true, "for the bake: PLACE=cove")

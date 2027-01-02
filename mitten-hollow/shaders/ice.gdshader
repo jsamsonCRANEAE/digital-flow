@@ -2,6 +2,7 @@ shader_type spatial;
 // The pond. Above: the hollow, traced ray by ray, with your friends drawn a second time from under the ice (mirror.gd).
 // Below: where the ice is clear you look down through it at stones and sleepy fish, with sunlight rippling over them.
 #include "res://shaders/matter.gdshaderinc"
+#include "res://shaders/meadow.gdshaderinc"
 uniform sampler2D trail : filter_linear, repeat_disable, hint_default_black;
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 uniform sampler2D bed : filter_nearest, repeat_disable, hint_default_black;             // r = how high the stones stand, g = which colour
@@ -40,6 +41,19 @@ int fish(vec2 p, float t) {
 	}
 	return 0;
 }
+// In summer and autumn it is open water: no cracks, no frost, little waves instead, and lily pads or leaves lying on it. Returns 0 for water.
+float drifts(vec2 p, vec3 is, out vec3 col) {
+	col = vec3(0.0); float edge = length((p - vec2(-36.0, 2.0)) / vec2(14.0, 10.5)); vec2 c = floor(p / TX);
+	if (is.y > 0.5) { // round pads with a notch, and a flower on some
+		vec2 g = floor(c / 12.0); float h = hash3(vec3(g, 51.0)); float many = smoothstep(0.50, 0.86, edge) * smoothstep(0.42, 0.62, nz2(g * 0.093)) * 0.85; if (h > many) { return 0.0; }
+		vec2 o = c - g * 12.0 - 5.5 + (vec2(hash3(vec3(g, 52.0)), hash3(vec3(g, 53.0))) - 0.5) * 4.0; float r = 2.6 + 1.9 * hash3(vec3(g, 54.0)); float d = length(o); if (d > r || (abs(o.x) < 0.8 && o.y > 0.6)) { return 0.0; }
+		col = mix(vec3(0.10, 0.28, 0.07), vec3(0.20, 0.42, 0.10), hash3(vec3(c, 55.0))) * (d > r - 1.0 ? 0.8 : 1.0);
+		if (fract(h * 77.0) < 0.35 && d < 1.9) { col = d < 0.8 ? vec3(0.95, 0.72, 0.16) : vec3(0.92, 0.55, 0.70); }
+		return 1.0;
+	}
+	p += vec2(sin(TIME * 0.05), cos(TIME * 0.04)) * 0.9 + TIME * 0.006; c = floor(p / TX); float h = hash3(vec3(c, 41.0)); float many = 0.010 + 0.10 * smoothstep(0.45, 0.95, edge) * smoothstep(0.45, 0.70, nz(p * 0.05)); if (h > many) { return 0.0; }
+	col = leaf_col(h / many); return 1.0;
+}
 void vertex() { wp0 = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
 	int W = words_at(SCREEN_UV.x); cast = (W & CAST) != 0 ? 1.0 : 0.0;
@@ -51,6 +65,14 @@ void fragment() {
 	float c = 0.0; float frost = 0.25;
 	if ((W & NOISE) != 0) { c = cracks(w * 0.33) * 0.5 + cracks(w * 0.9 + 7.0) * 0.16; frost = smoothstep(0.45, 0.8, texture(noise_tex, sp.xz * 0.11 + 0.3).r + (h - 0.5) * 0.16); }
 	float d = floor(texture(trail, (sp.xz - trail_rect.xy) / trail_rect.zw).r * 4.0 + 0.5) / 4.0;
+	float open_ = 0.0; float lies = 0.0; vec3 thing = vec3(0.0); vec2 swell = vec2(0.0);
+	if (!season_idle()) {
+		vec3 is = season_parts(sp.xz); open_ = is.y + is.z;
+		if (open_ > 0.0) {
+			c *= 1.0 - open_; frost *= 1.0 - open_; d *= 1.0 - open_; if (open_ > 0.5) { lies = drifts(sp.xz, is, thing); }
+			vec2 q = floor(sp.xz / max(ts, 0.125)) * max(ts, 0.125); swell = (vec2(nz(q * 0.085 + TIME * vec2(0.010, 0.006)), nz2(q * 0.110 - TIME * vec2(0.008, 0.011))) - 0.5) * 0.42 * open_ * (1.0 - lies);
+		}
+	}
 	float dull = clamp(c + frost * 0.6 + d * 0.8, 0.0, 0.95); float mist = (W & ROUGH) != 0 ? dull : 0.25;       // how blurred the reflection is, spot by spot
 	vec3 deep = mix(vec3(0.07, 0.17, 0.27), vec3(0.14, 0.32, 0.44), nzz.x); vec3 white = vec3(0.70, 0.79, 0.89);
 	sunny = cast > 0.5 ? rt_sun(sp, N, b) : 1.0; bool gaps = (W & GAPS) != 0;
@@ -76,11 +98,14 @@ void fragment() {
 			if (f > 0 && dp > 0.28) { under = (f == 1 ? vec3(0.80, 0.28, 0.06) : (f == 2 ? vec3(0.62, 0.60, 0.55) : vec3(0.75, 0.42, 0.10))) * (gi * 0.6 + lamps * 0.6 + sunlit * (0.45 + 0.8 * net(fp, TIME))) * vec3(0.62, 0.85, 0.92); }
 		}
 	}
+	if (open_ > 0.0) { deep = mix(deep, vec3(0.045, 0.150, 0.155), open_); clear *= 1.0 - lies; }
 	if (OUTPUT_IS_SRGB) { under = under * 2.2 + deep * 0.75; }      // the simple renderer has no bounced light, so the water would look like ink
 	vec3 col = mix(deep * (1.0 - 0.80 * clear), white, dull);
+	if (lies > 0.5) { col = thing; dull = 0.9; }
 	ALBEDO = col; ROUGHNESS = 0.4; SPECULAR = 0.3; polish = (W & ROUGH) != 0 ? mix(0.10, 0.60, dull) : 0.35;
 	LIGHT_VERTEX = (VIEW_MATRIX * vec4(sp, 1.0)).xyz; IRRADIANCE = vec4(gi, 1.0);
 	vec3 jit = (vec3(h, hash3(sp * 9.0), hash3(sp * 5.0 + 2.0)) - 0.5) * (0.012 + 0.10 * mist);
+	jit.xz += swell;      // the picture in the water sways
 	vec3 R = normalize(reflect(V, N) + jit); R.y = abs(R.y) + 0.002;
 	vec3 refl = rt_sky(R);
 	if ((W & MIRROR) != 0) {

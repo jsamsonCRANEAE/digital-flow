@@ -183,7 +183,7 @@ const DAY := {
 	"goods": ["form", {"cones": ["int", 0, 9999999], "own": ["map", YES], "use": ["map", ["use"]], "paid": ["map", COUNT], "been": YES, "posies": ["int", 0, 9999], "given": ["map", YES], "salted": YES, "kits": ["row", ["map", LINE]]}],
 	"cat": ["form", {"trust": ["int", 0, 2], "title": ["text", 14], "met": YES, "blinked": YES}], "uni": ["form", {"met": YES, "title": ["text", 14], "offered": YES, "rides": COUNT}], "santa": ["form", {"finds": COUNT, "sights": COUNT}],
 	"naughty": ["form", {"times": COUNT}],
-	"places": ["form", {"been": ["map", YES]}], "line": ["form", {"at": ["int", 0, 1], "rides": COUNT, "sold": COUNT, "been": YES}],
+	"places": ["form", {"been": ["map", YES], "sea": ["map", COUNT]}], "line": ["form", {"at": ["int", 0, 1], "rides": COUNT, "sold": COUNT, "been": YES}],
 	"larder": ["form", {"food": ["map", COUNT], "made": ["map", COUNT], "fish": ["list", FISH]}],
 	"cook": ["form", {"jobs": ["map", ["form", {"id": LINE, "ok": ["list", YES], "fish": ["list", FISH], "food": LINES, "by": ["map", COUNT], "brown": MUCH}]], "dishes": ["list", ["form", {"id": LINE, "by": LINES, "day": COUNT, "at": LINE, "how": ["open", {"brown": MUCH, "caught": MUCH}], "fish": FISH}]], "book": ["map", ["form", {"n": COUNT, "day": COUNT, "by": LINES, "for": LINES, "pic": COUNT}]], "known": ["map", YES], "plan": LINE, "been": YES}],
 	"feast": ["form", {"heard": ["map", ["form", {"yes": LINES, "no": YES}]], "suppers": COUNT}],

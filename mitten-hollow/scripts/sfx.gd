@@ -12,7 +12,7 @@ class Track:
 	var wide := 0.406; var what := ""; var rank := 0.0; var loud := 0.0; var hush := 1.0      # how far to a side it may go; what plays, how much it matters, how loud it arrives, and how much quieter in a crowd
 
 ## Three pools, so that footsteps can never take the voice of a chime. What is told and what is said is always heard to its end.
-const TELL := ["bell", "pickup", "shimmer", "jingle", "coming", "caught", "clink", "whump"]
+const TELL := ["bell", "pickup", "shimmer", "jingle", "coming", "caught", "clink", "whump", "nibble", "dragtick", "snap"]
 const SAY := ["hehe", "oof", "yay", "hum", "say", "hoho", "shh", "bark", "pant", "meow", "mrrp", "nicker", "whinny", "snort", "chirr"]
 const MANY := {"step": 5, "hit": 4, "throw": 4, "say": 4, "hehe": 2, "oof": 3, "clink": 2, "coming": 4}      # how many of a kind at once; of all others three
 const PARTS := {"Music": ["music", 0.75], "Sound": ["sound", 1.0], "Voices": ["voices", 1.0], "Around": ["around", 1.0], "Menu": ["menu", 1.0]}      # the sliders
@@ -33,7 +33,7 @@ func setup() -> void:
 	for i in 8: says.append(_lane("Say%d" % i, "Voices", true))
 	for i in 14: var p := AudioStreamPlayer.new(); p.bus = "Sound" if i < 11 else "Menu"; add_child(p); (flatp if i < 11 else menup).append(p)
 	for m in ["music_day", "music_night", "music_fight", "tune_lane", "tune_waltz", "tune_lullaby", "tune_sleigh"]: music[m] = _loop(m, "Music").p
-	for l in ["wind", "slide", "roll", "skate"]: loops[l] = _loop(l, "Around" if l == "wind" else "Sound").p; want[l] = 0.0
+	for l in ["wind", "waves", "rigging", "crickets", "slide", "roll", "skate"]: loops[l] = _loop(l, "Around" if l in ["wind", "waves", "rigging", "crickets"] else "Sound").p; want[l] = 0.0
 	var f := _loop("fire", "Around", true); f.at = Vector3(0, 0.6, 0); f.db = 3.0; f.unit = 4.0; f.reach = 24.0; fire = f.p
 	var c := _loop("purr", "Voices", true, false); c.unit = 2.2; c.reach = 12.0
 	apply()
@@ -85,6 +85,7 @@ func _place(l: Track) -> void:
 func play(n: String, at: Vector3, db := 0.0, pitch := 1.0, wide := 0.406) -> void:
 	var far := G.eye_far(at); if quiet or far >= 48.0: return
 	if n.begins_with("step") and not G.season.snow(at.x, at.z): var q := G.season.tread(n, at); n = q[0]; db += q[1]; pitch *= q[2]
+	elif n.begins_with("hit") and at.z < Places.FAR and Stuff.at(at) != Stuff.SNOW and not G.world.on_water(at.x, at.z): n = "rustle%d" % (randi() % 3)      # a ball of hay, or of leaves
 	var f := n.rstrip("0123456789"); var told := f in TELL or f in SAY; var lanes := says if f in SAY else (tells if told else pool)
 	var rank := db - linear_to_db(maxf(far, 1.0)); var many := 0; var free: Track = null; var same: Track = null; var least: Track = null
 	for l in lanes:
@@ -136,10 +137,13 @@ func _process(dt: float) -> void:
 	if G.house and G.house.tv.web() and (G.players.any(func(p: Player) -> bool: return House.room(p) == 1) or G.house.tv.tube.music() and G.house.tv.tube.playing()): for k: String in goal: goal[k] = 0.0      # the television has the floor
 	if G.friends.kind == "evening" and G.friends.who != null: for k: String in goal: goal[k] *= 0.3      # one fire, one story: the music steps back
 	for k: String in music: level[k] = move_toward(level.get(k, 0.0), goal[k], dt * (0.9 if fighting else 0.28)); _vol(k, level[k])
-	want.wind = 0.0; want.slide = 0.0; want.roll = 0.0; want.skate = 0.0; var quick := 0.0
+	want.wind = 0.0; want.waves = 0.0; want.rigging = 0.0; want.crickets = 0.0; want.slide = 0.0; want.roll = 0.0; want.skate = 0.0; var quick := 0.0
 	var still := get_tree().paused
 	for q in G.players: # one room, one pair of speakers: the loudest of you is what you hear
 		if House.here(q): want.wind = maxf(want.wind, 0.05 + 0.03 * G.world.air.wind); continue      # the storm stays outside
+		if not Places.there(q) and G.season.at(q.position.x, q.position.z) == Season.SUMMER: want.crickets = maxf(want.crickets, 0.8 * smoothstep(0.3, 0.8, G.world.night))
+		if Places.there(q) and G.places.away and G.places.away.id == "harbour": want.rigging = maxf(want.rigging, lerpf(0.55, 0.0, smoothstep(10.0, 46.0, Vector2(q.position.x - 15.0, q.position.z - 2048.0 + 14.0).length())))      # ropes against the masts
+		if Sea.me and Places.there(q): want.waves = maxf(want.waves, lerpf(0.85, 0.16, smoothstep(0.0, 42.0, -Sea.land_at(q.position))))      # you hear the sea everywhere in the town, and best of all from the sand
 		want.wind = maxf(want.wind, 0.22 + 0.12 * G.world.air.wind + clampf((q.position.y - 3.0) * 0.045, 0.0, 0.34))
 		if still: continue      # nothing glides while the game waits
 		if q.mode == "sled" and q.sled: want.slide = maxf(want.slide, clampf(absf(q.sled.vel) / 15.0, 0.0, 1.0) * (0.15 if q.sled.air else 0.9)); quick = maxf(quick, q.vel.length())

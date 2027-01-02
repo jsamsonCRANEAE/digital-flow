@@ -43,10 +43,10 @@ const STORY := {
 	"Otis": [
 		{"say": ["I lose things. It's a sort of talent.", "Eight mittens this winter, all over the hollow.", "If you find one, keep it. Cold hands are worse than lost mittens."],
 			"note": "Lost eight mittens and doesn't seem to mind.", "diary": "Otis lost eight mittens and doesn't seem to mind."},
-		{"say": ["Nobody loses eight mittens. That's what you're thinking.", "Come and look up with me, some evening.", "When it's dark I'll be lying in the snow behind your cabin."], "want": "sky", "ask": "When it's dark, lie down next to Otis", "nag": "When it's dark. Behind your cabin. Bring your back.",
-			"note": "Lies in the snow behind your cabin when it's dark, looking up.", "diary": "Otis asked me to come and look up, some evening."},
+		{"say": ["Nobody loses eight mittens. That's what you're thinking.", "Come and look up with me, some evening.", "When it's dark I'll be lying on my back behind your cabin."], "want": "sky", "ask": "When it's dark, lie down next to Otis", "nag": "When it's dark. Behind your cabin. Bring your back.",
+			"note": "Lies behind your cabin when it's dark, looking up.", "diary": "Otis asked me to come and look up, some evening."},
 		{"say": ["There. It's easier to say things to the sky.", "I don't lose them. I leave them out.", "If I gave you mittens, you'd say 'oh no, I couldn't'.", "But nobody ever feels bad about finding one."],
-			"note": "Never lost a mitten. Leaves them out for cold hands.", "diary": "Lay in the snow with Otis. The mittens were never lost."},
+			"note": "Never lost a mitten. Leaves them out for cold hands.", "diary": "Lay under the stars with Otis. The mittens were never lost."},
 		{"say": ["Somebody did it for me once. My first winter here.", "One blue mitten, on a gatepost. Just my size.", "I never found out who. I rather like that."],
 			"note": "Once found a blue mitten on a gatepost, just the right size. Never found out who.", "diary": "Otis found a mitten once, too."},
 	],
@@ -247,8 +247,8 @@ func _remember(log: Dictionary, peg: String) -> void:
 	for q: Array in all:
 		var key: String = q[2]; if mem.has(q[1]) or used.get(key, 0) >= (2 if key in ["won", "lost", "won2", "lost2", "waves", "waves2"] else (5 if key.begins_with("me") or key in ["evening", "supper"] else 1)): continue
 		var v: Array = MEM[q[1]][key].filter(func(l: String) -> bool: return _since(l) >= WAIT and not (SeasonSays.wintry(l) and G.season.now != Season.WINTER)); if v.is_empty(): continue      # said that not long ago
-		used[key] = int(used.get(key, 0)) + 1; var line: String = v[r.randi() % v.size()]; var id := _id(q[1], peg)
-		mem[q[1]] = _cap(line.replace("{x}", str(q[3])).replace("{cat}", G.cat.called(q[1])).replace("{uni}", G.uni.called()).replace("{drag}", G.dragon.called())); last[id] = ([key] + last.get(id, [])).slice(0, 2); src[id] = line
+		used[key] = int(used.get(key, 0)) + 1; var line: String = v[r.randi() % v.size()]; var told := Stuff.as_of(line, G.days.book[-1].get("season", "") if not G.days.book.is_empty() else ""); var id := _id(q[1], peg)
+		mem[q[1]] = _cap(told.replace("{x}", str(q[3])).replace("{cat}", G.cat.called(q[1])).replace("{uni}", G.uni.called()).replace("{drag}", G.dragon.called())); last[id] = ([key] + last.get(id, [])).slice(0, 2); src[id] = line
 	if peg == "0": recall = mem
 	else: others[peg] = mem
 func _of(peg: String) -> Dictionary: return recall if peg == "0" else others.get(peg, {})
@@ -334,7 +334,7 @@ func _pick(a: Array, days: int, n := "") -> String:
 		var v := w * 1000.0 - int(tired.get(_key(l), [0])[0]); if v > most: most = v; best = l
 	if best != "": _tire(best); _latest[n] = best
 	return best
-func _fill(l: String, n: String) -> String: return _cap(l.replace("{cat}", G.cat.called(n)).replace("{uni}", G.uni.called()).replace("{drag}", G.dragon.called()))
+func _fill(l: String, n: String) -> String: return _cap(Stuff.re(l).replace("{cat}", G.cat.called(n)).replace("{uni}", G.uni.called()).replace("{drag}", G.dragon.called()))
 func choose(a: Array, n: String) -> String: return _fill(_pick(SeasonSays.sift(a, npc(n).position), 0, n), n)
 ## Is that so right now? See lines.gd.
 func _so(c: String) -> bool:
@@ -395,9 +395,10 @@ func talk(n: Npc) -> void:
 	elif n.kname == "Juniper" and eve.s == "open": kind = "invite"; lines = Lines.INVITE.duplicate()
 	elif s.s == "open":
 		kind = "story"; var c: Dictionary = STORY[n.kname][s.i]; lines = (c.get("say", c.get(choice, [])) as Array).duplicate()
+		if n.kname == "Wren": lines.assign(lines.map(Stuff.re))      # (the bell is rung with whatever there is to throw)
 		if s.has("by") and int(s.by) != G.player.peg and Lines.OTHER.has(n.kname + str(s.i)): lines = Lines.OTHER[n.kname + str(s.i)].map(func(l: String) -> String: return l.replace("{who}", s.get("name", "Your friend")))
 	elif hello_waits(n.kname): kind = "chat"; lines = [hello(n.kname)]
-	elif s.s == "want" and not aired.has(n.kname + "?") and _since(STORY[n.kname][s.i - 1].nag) >= 6: kind = "chat"; aired[n.kname + "?"] = true; _tire(STORY[n.kname][s.i - 1].nag); lines = [STORY[n.kname][s.i - 1].nag]
+	elif s.s == "want" and not aired.has(n.kname + "?") and _since(STORY[n.kname][s.i - 1].nag) >= 6: kind = "chat"; aired[n.kname + "?"] = true; _tire(STORY[n.kname][s.i - 1].nag); lines = [Stuff.re(STORY[n.kname][s.i - 1].nag)]
 	else: kind = "chat"; lines = [_chat(n)]
 	next()
 func hello_waits(n: String) -> bool:

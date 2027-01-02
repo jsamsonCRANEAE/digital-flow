@@ -68,6 +68,7 @@ func think(dt: float) -> void:
 				look_at_p = Vector3(0, 0.8, 0)
 				if randf() < dt * 0.05: G.fx.emit(Fx.NOTE, head.global_position + Vector3(0.2, 0.3, 0), Vector3(0.1, 0.4, 0), 1.8, 0.16, 0, 0.4, 0, Color(1, 0.85, 0.5)); G.sfx.play("hum", position, -14.0, randf_range(0.9, 1.15))
 		"skate":
+			if not G.season.frozen(): G.season.pastime(self); return
 			skate_a += dt * 0.42 * _side
 			var c := Vector3(-36 + cos(skate_a) * 7.0, 0, 2 + sin(skate_a) * 5.0)
 			_go(c, 0.3, position.distance_to(c) > 9.0)
@@ -91,6 +92,7 @@ func _new_plan() -> void:
 		for k in G.kids: if k is Npc and k != self and k.act in ["fire", "post"]: taken.append(k.seat)
 		var open := range(G.world.seats.size()).filter(func(i: int) -> bool: return not taken.has(i) and G.far(G.world.seats[i]) > 0.8)
 		if not open.is_empty(): seat = pick(open); act = "fire"; goal = G.world.seats[seat]; act_t = randf_range(22, 45); return
+	if r < 0.46 and not G.season.frozen(): G.season.pastime(self); return
 	if r < 0.46: act = "skate"; act_t = randf_range(25, 45); _side = 1.0 if randf() < 0.5 else -1.0; skate_a = randf() * TAU; return
 	if r < 0.56: act = "angel"; act_t = 6.5; return
 	if r < 0.68: act = "cocoa"; var a := randf_range(-0.7, 0.7); goal = Vector3(World.COCOA.x, 0, World.COCOA.y) + Vector3(2.0 + a, 0, 1.6 - a); act_t = 22.0; return

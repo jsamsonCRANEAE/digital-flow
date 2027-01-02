@@ -241,6 +241,31 @@ The mountain stands in the north-east, behind the snowball arena. The lift start
 
 A flip or a spin starts when you push the stick in the air, or when you lean before you hop. Leaning forward to go fast does not turn you over, and a light push to the side only steers. Let go of the stick before the snow comes, and you land straight.
 
+### Fishing, through the ice and from the quay
+
+There is a camp on the pond: four seats round a lantern, and a wooden fish on a post so that you find it. Sit down with E (X).
+
+**Real** is how it is done: drill, skim the slush, let the bait sink, feel the bottom, lift a little and wait, strike, and then see who is stronger. Lines can break and fish can get away, and all it costs is a minute:
+hooks and line never run out. Otis comes over and tells you one thing at a time.
+
+| Real | Keyboard & mouse | Xbox |
+|---|---|---|
+| The rod: lift, lower, to the side | S, W, A, D | Left stick back, forward, left, right |
+| Wind in / let line out | Left click / right click | RT / LT |
+| Strike | E, or lift quickly | X, or flick the stick back |
+| Drag looser / tighter | Shift / Q | LB / RB |
+| Tackle and the fish book, while nothing is in the water | F | Y |
+
+**Calm** is one button and one stick. The game sees to drag, strike and depth, the line holds, and the fish always comes. Each of you chooses for yourself, on the tackle page, so a grown-up and a child can sit side by side.
+
+**In the harbour** you stand, and throw. Look where it should go and hold the left button (RT): the rod goes back, comes over, and you let go as it passes your ear. Too early and it goes up like a lark, too late and it slaps the water.
+Then count while it sinks, wind, and stop now and then. When somebody jumps, rod down. There are 14 places, on the quay, the mole, the pier and the rocks, and four things to put on the line: a spoon, two floats, and a lead for the bottom.
+
+- **Who bites** depends on the hour, the depth, what is on your hook, and how still you hold it. Somebody you have not met yet never lets you wait long.
+- **Let it swim, or keep it for dinner.** What you keep goes on ice, in the box on your back; eight fit. Small ones, rare ones and invented ones always go home. Nobody fishes for the eel: there are too few left.
+- **The fish book** has a drawing of everybody you have met, in pencil, ink or watercolour. It belongs to the whole sofa.
+- Which numbers are real, which are worked out and which are our guess: [docs/fishing.md](docs/fishing.md).
+
 ### Your home
 
 The cabin with the mailbox is yours. E (X on an Xbox controller) at the door takes you in, and the same button at the door takes you out.
@@ -359,6 +384,32 @@ Your cabin is the one with the red mailbox. Go to bed there whenever you like: t
 Night falls twenty to twenty-five minutes after breakfast, and then waits for you. Nothing expires, no days are counted against you, and a surprise you
 did not find comes back another day. Your snowmen stay (the twelve newest); small snow walls melt overnight.
 
+### The seasons
+
+It stays winter for as long as you like. When you would rather have something else, ask for it at bedtime: spring, summer or autumn.
+
+- **In the morning it walks out of your door** and across the whole hollow, faster and faster. You can stand there and watch the snow go, or run along. It waits for you if you are still indoors.
+- **Spring** is the first thaw: the last snow lies in the shade behind the houses, flowers stand between, the roofs turn green, and it drips from the eaves. The pond is still frozen.
+- **Summer:** poppies and cornflowers, lily pads, and a pond you can paddle in. The evenings are long, and after dark there are fireflies. You throw and build with hay.
+- **Autumn:** golden trees, pumpkins by the doors, and heaps of leaves. **E (X)** beside one, and you jump right into it. You throw and build with leaves.
+- **Nothing is taken away.** The run on Big Hill and all of Grandfather Hill stay white, so there is always something to sled on. A snowman turns into a scarecrow or a leaf man, in the same hat, and back again with the snow.
+- **Winter comes back whenever you ask,** in any order, as often as you like. No season ever ends by itself. When several of you play, everybody is asked.
+
+### The line to the sea
+
+The station is at the southern edge of the hollow. Get in with E (X), and tell the driver through the pipe when everybody is ready. 75 seconds later you are by the sea.
+
+- Inside there are benches, armchairs, a stove, and Punch, who stamps tickets. F (Y) on a seat by the window to lean there and look out. Lie down and doze, and you wake up when you are there.
+- **Nobody is left behind.** The train waits for whoever is on the platform, and it comes when somebody rings. Each of you can go or stay. Whoever goes to bed or switches off is simply at home.
+
+### The harbour town
+
+Quay, three streets, a pier, a mole with a lighthouse, a beach and a park. It is mild there all year.
+
+- **People:** Marit keeps the fish board, Anker cooks, Tove looks after the light, Captain Ida has the boat, and Nils counts crabs. You find them where they are at that hour.
+- **Animals:** E (X) beside a seal, an otter, a puffin or a gull. Sit still for a while, and the crabs come out. The whale comes by a few times a day, whether anybody looks or not.
+- **To do:** fish from fourteen places, swing, seesaw, slide, look through a telescope, or sit on a bench and do nothing at all.
+
 ## Build
 
 Made with [Godot 4.6.3](https://godotengine.org) (Forward+ renderer). Every mesh, texture and sound is generated by the
@@ -395,6 +446,9 @@ test harness, starts it, installs and uninstalls it, and only then packs. `--fro
 | `scripts/gear.gd` | The cameras, lenses and films: every number, and the sums. `REAL_NAMES` is here |
 | `scripts/darkroom.gd`, `glass.gd`, `shaders/glass*.glsl`, `film.glsl` | How a picture is taken: the lens, then the film |
 | `scripts/snap.gd`, `finder.gd`, `errands.gd`, `cam_page.gd`, `cam_build.gd`, `gallery.gd` | Cameras in your hands, what you see through them, how they are earned, their pages and models, and the photo wall |
+| `scripts/fishing.gd`, `angler.gd` | Fishing: the places, who is down there, what Otis knows; and one of you with a rod, Real or Calm |
+| `scripts/tackle.gd`, `line_sim.gd` | Every number about fishing; and the sums: a rod, a line, a fish on it |
+| `scripts/fish.gd`, `fish_build.gd`, `fish_gear.gd`, `fish_show.gd`, `fish_page.gd` | Who lives in the water; how they look, in cubes and on paper; rods, augers and the box; what you see; the fish book and the tackle page |
 | `scripts/house_build.gd`, `house.gd` | Your home: every wall, chair and mug, and what you can do in it |
 | `scripts/telly.gd`, `tube.gd` | The television and its remote; the browser behind it |
 | `scripts/pet.gd`, `pets.gd` | The six small ones: how they look and walk, who comes along and who stays |
@@ -407,6 +461,9 @@ test harness, starts it, installs and uninstalls it, and only then packs. `--fro
 | `scripts/cat.gd` | The cat: where it sits, when it comes over, what it is called |
 | `blender/` + `scripts/moves.gd` | Every movement, key-framed in Blender, and the player that blends them |
 | `scripts/ink.gd` + `shaders/rt.gdshaderinc`, `hull.gdshader` | Pixel hatching, outlines, impact stars, speed lines |
+| `scripts/season.gd` + `shaders/season.gdshaderinc` | What time of year it is and where, the morning it changes, the light and the colours of each season |
+| `scripts/season_says.gd`, `meadow.gd` + `shaders/meadow.gdshaderinc` | What is said in a season that is not winter; grass, flowers and butterflies |
+| `scripts/stuff.gd`, `heaps.gd` | What you throw and build with: snow, hay or leaves, and what it is called then; heaps of leaves |
 | `scripts/days.gd` | A new day: weather, short list, surprises, diary |
 | `scripts/friends.gd` | Talking, the five stories, and what they say about yesterday |
 | `scripts/evening.gd`, `turning.gd`, `lines.gd` | An evening with everybody, the morning after, and what friends say about the day |
@@ -426,6 +483,11 @@ test harness, starts it, installs and uninstalls it, and only then packs. `--fro
 | `scripts/rays.gd` + `shaders/rt.gdshaderinc` | The ray tracer: a 512 x 128 x 512 grid of 25 cm cells walked per pixel |
 | `scripts/lens.gd` + `shaders/*.glsl` | Sunbeams, mist, dark gaps and motion blur |
 | `scripts/words.gd` + `shaders/matter.gdshaderinc` | The twelve words: switches, viewpoints, and what each material is like |
+| `scripts/harbour.gd`, `harbour_build.gd`, `harbour_things.gd`, `harbour_live.gd` + `shaders/town.gdshader`, `pond.gdshader`, `beam.gdshader` | The harbour town: its map, its houses, everything that stands between them, and what moves by itself |
+| `scripts/harbour_folk.gd`, `harbour_play.gd`, `shoreline.gd` | The five people who live there and their days; swings, seesaw, slide and telescopes; what ties the town to its sea, its animals, its fish and the train |
+| `scripts/sea.gd` + `shaders/sea.gdshaderinc` | The sea of a place: one sheet that follows each eye, the height a boat floats at, rings, the map of the shore. `sea_light.gdshader` is the plain one for Picture on Light |
+| `scripts/sea_life.gd`, `animal.gd` | Who lives by the sea: who is near enough to be awake, what you just did, what is true about them; what they all have in common |
+| `scripts/seal.gd`, `otter.gd`, `shorebird.gd`, `crab.gd`, `swimmer.gd`, `dolphin.gd`, `whale.gd` | Each kind: how it is built, what it does, and how it moves on its springs |
 | `scripts/mirror.gd` + `shaders/ice.gdshader` | The pond: a second camera under the ice, stones, caustics and fish |
 | `scripts/near.gd`, `pace.gd` | Foreground and focus; the frame-rate keeper |
 | `scripts/trails.gd` + `shaders/snow.gdshader` | Footprints pressed into the snow |
