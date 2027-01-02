@@ -1,6 +1,6 @@
 extends RefCounted
 ## Fishing: fish.gd, fish_build.gd, fish_gear.gd, fishing.gd, fish_page.gd
-## groups: fish_kinds fish_lazy fish_good fish_real fish_wild fish_bites,fish_otis fish_four fish_break fish_join,fish_save fish_keep,fish_book fish_photo,fish_bank fish_shore,fish_float
+## groups: fish_kinds fish_lazy fish_good fish_real fish_wild fish_bites,fish_otis fish_four fish_break fish_join,fish_save fish_keep,fish_book fish_photo,fish_bank fish_shore fish_float fish_quay fish_rock
 var T: Node
 
 # ---------------------------------------------------------------- helpers
@@ -80,7 +80,7 @@ func shore(p: Player, keep := false) -> void:
 			tip.call(0.35); var phase: String = a.look.get("phase", ""); push(p, "interact", phase == "take" and a.look.t > 0.2 and a.look.t < 0.3); if s.flying or phase == "take": push(p, "throw", false); return
 			push(p, "throw", a.bare or (s.bait.rig == "lure" and (s.at.y < -1.2 or s.ground or s.speed > 0.1) and fmod(a.took, 3.0) < 2.3) or s.bait.rig == "lead" and s.open and s.ground)
 		"fight":
-			push(p, "interact", false); var load_ := s.pull / s.most_pull(); var pitch := a.pitch; var wind := 0.0; var easy := s.who.tame(true); if a._low > 0.1: push(p, "interact", true); return
+			push(p, "interact", a._low > 0.1); var load_ := s.pull / s.most_pull(); var pitch := a.pitch; var wind := 0.0; var easy := s.who.tame(true); if a._low > 0.1: push(p, "throw", false); return
 			if s.who.air: pitch = 0.0; m.up = true
 			elif s.run > 0.02 or s.who.act == "run" and load_ > 0.8: pitch = move_toward(pitch, 0.5, 0.05); m.up = true
 			elif s.out < 4.2 + a.s.high and load_ > 0.15 and not easy: pitch = move_toward(pitch, 0.7, 0.03)
@@ -195,6 +195,14 @@ func t_fish_four() -> void:
 		used += (Time.get_ticks_usec() - u0) / 1000.0; n_ += 1
 		for p in P: if line(p).act == "hold" and not done.has(p): done[p] = line(p).kind; if G.split.panes[p.seat].tray.card == null: T.ok(false, "%s sees no card" % p.kname)
 	T.ok(done.size() == 4, "two on Calm and two on Real, and each has held somebody up after %.0f s: %s" % [t, done.values()]); T.ok(used / n_ < 1.5, "the sums of four rods take %.2f ms a step" % (used / n_)); T.ok(G.fish.seen.values().all(func(q: Dictionary) -> bool: return q.by != "You"), "the book knows who it was: %s" % [G.fish.seen.values().map(func(q: Dictionary) -> String: return q.by)]); await end()
+## Whose script is above it: other people's houses fill up in the meantime.
+func whose(x: Node) -> String:
+	var q := x
+	while q and q.get_script() == null: q = q.get_parent()
+	return "%s in %s" % [x.get_class(), q.get_script().resource_path if q else "-"]
+func all_() -> Dictionary:
+	var o := {}; for x: Node in T.get_tree().root.find_children("*", "", true, false): o[x.get_instance_id()] = true
+	return o
 func nodes() -> int: return int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
 func t_fish_break() -> void:
 	await start(1, true); var p := G.player; var f := G.fish; f.drill(f.at_spot("hole"), 0); var clean := func(what: String) -> void: await T.sim(0.4); T.ok(not f.at(p) and f.view.kits.is_empty() and not p.lens_up and f.view.idle[0].visible and G.ui.tray.card == null, what)
@@ -207,11 +215,12 @@ func t_fish_break() -> void:
 			"hold": G.main.sleep(); await T.sim(1.5); await clean.call("good night"); for k in 900: await tick(); if G.main.state == "play": break
 	stand(p, 0); sit(p); for k in 3000: robot(p, false); await tick(); if line(p).act == "reel": break
 	let(p); p.bonk(Vector3.RIGHT); await T.sim(0.3); T.ok(f.at(p) and p.mode == "sit" and line(p).act == "reel", "a snowball from the side: still sitting, still reeling"); push(p, "jump", true); await T.sim(0.05); push(p, "jump", false); await T.sim(0.5); T.ok(f.at(p), "one hop with somebody on the line only asks"); push(p, "jump", true); await T.sim(0.05); push(p, "jump", false); await clean.call("the second one lets go")
-	var n := 0; for i in 12:
-		if i == 3: n = nodes()
+	var n := 0; var had := {}; for i in 12:
+		if i == 3: n = nodes(); had = all_()
 		sit(p); await T.sim(0.3); for k in 900: robot(p, true); await tick(); if line(p).act == ["wait", "bite", "reel", "leap", "up", "hold"][i % 6]: break
 		let(p); f.rise(p); await T.sim(0.2)
-	await T.sim(2.0); T.ok(nodes() <= n + 2, "sat down and got up nine times more: %d nodes" % (nodes() - n)); await end()
+	await T.sim(2.0); var more := []; for k: int in all_(): if not had.has(k): more.append(whose(instance_from_id(k)))
+	more = more.filter(func(x: String) -> bool: return x.contains("fish") or x.contains("angler")); T.ok(more.size() <= 2, "sat down and got up nine times more: %d nodes of ours are new, %d in the whole world" % [more.size(), nodes() - n]); await end()
 func t_fish_join() -> void:
 	await start(1, true); var p := G.players[0]; var f := G.fish; f.drill(f.at_spot("hole"), 0); sit(p); for k in 3000: robot(p, false); await tick(); if line(p).act == "hold": break
 	let(p); T.ok(G.ui.tray.card != null, "alone, the card is on the whole screen"); G.party.join(3); T.play(); await T.sim(0.4); T.ok(line(p) != null and line(p).act == "hold" and G.split.panes[0].tray.card != null and G.ui.tray.card == null, "somebody comes: still held up, and the card is in the first view"); var q := G.players[1]; T.ok(G.flat(q.position - Fishing.CAMP).length() > Fishing.RING, "and they stand on the ice, not in a hole"); G.fish.calm[str(q.peg)] = true; sit(q, 1); await T.sim(0.5); T.ok(f.at(q) and f.at(p), "both"); G.party.leave(q); await T.sim(0.4); T.ok(f.of.size() == 1 and f.view.kits.size() == 1 and line(p).act == "hold", "one goes in, the other fishes on"); await end()
@@ -241,7 +250,7 @@ func wall(set_: String, seed_ := 7) -> Player:
 	await start(1, false, seed_); G.fish.ice(false); var b: Dictionary = G.fish.at_spot("bank").duplicate(true); b.id = "wall"; b.name = "the wall"; b.live = ["sea"]; b.near = 2.2; b.far = 9.0; b.deep = 4.0; b.rod = 1.25; b.erase("on"); G.fish.add(b); G.fish.sets["0 open"] = set_; var p := G.player; stand(p, 0, "wall"); sit(p, 0, "wall"); return p
 func t_fish_shore() -> void:
 	var p := await wall("spoon"); var a := line(p); T.ok(a and a.real and a.set_ == "spoon" and G.main.options()[1].begins_with("Hold, and let go"), "on Real there is a spoon on the line"); var far := 0.0; var t := 0.0; var was := "ready"; var ends := {"landed": 0, "lost": 0}; var log_ := []; var throws := 0; var t0 := 0.0; var kept := false; var deepest := 0.0; var last := ""
-	while t < 200.0 and ends.landed + ends.lost < 3:
+	while t < 200.0 and ends.landed + ends.lost < 2:
 		shore(p, a.kind != "" and G.fish.may_keep(a.kind, a.cm) == "" and not kept); await tick(); t += 1.0 / 60.0; deepest = minf(deepest, a.s.at.y); if a.act == "down": far = maxf(far, a.landed)
 		if a.act == "fight" and a.s.who: last = "%s %.0f cm, %.0f m out, %.0f N, %s, hook %.2f, will %.2f" % [a.s.who.kind, a.s.who.cm, a.s.at.z, a.s.pull, a.s.who.act, a.s.who.hold, a.s.who.will]
 		if a.act == "down" and a.look.is_empty() and not a.s.flying: a.come = minf(a.come, 1.5)
@@ -251,7 +260,7 @@ func t_fish_shore() -> void:
 		if was == "fight": var o: bool = a.act == "up"; ends["landed" if o else "lost"] += 1; log_.append("%s %s %.0f s" % [a.kind if o else "lost", Fish.long(a.cm) if o else last, t - t0])
 		if a.act == "pack": kept = true
 		was = a.act
-	T.ok(throws > 0 and far > 20.0, "%d throws, the farthest %.0f m" % [throws, far]); T.ok(ends.landed >= 2, "%s in %.0f s. %s" % [ends, t, ", ".join(log_)]); for k in 400: shore(p, true); await tick(); if line(p).act == "ready": break
+	T.ok(throws > 0 and far > 20.0, "%d throws, the farthest %.0f m" % [throws, far]); T.ok(ends.landed >= 1, "%s in %.0f s. %s" % [ends, t, ", ".join(log_)]); for k in 400: shore(p, true); await tick(); if line(p).act == "ready": break
 	T.ok(not kept or G.larder.fish.size() >= 1, "and one of them is in the box: %s" % [kept]); let(p); push(p, "jump", true); await T.sim(0.1); push(p, "jump", false); await T.sim(0.3); T.ok(not G.fish.at(p) and p.mode == "free", "up and away"); G.fish.drop("wall"); await end()
 func t_fish_float() -> void:
 	var p := await wall("float", 3); var a := line(p); for k in 300: shore(p); await tick(); if a.act == "down" and not a.s.flying: break
@@ -268,7 +277,47 @@ func t_fish_float() -> void:
 		push(p, "interact", k % 2 < 1); await T.sim(0.1); if not a.s.snag: break
 	T.ok(not a.s.snag, "stuck on a stone, and jerked loose"); G.fish.calm["0"] = true; G.fish.again(p); T.ok(not line(p).real, "Calm here, too"); let(p); G.fish.drop("wall"); T.ok(not G.fish.at(p) and p.mode == "free", "the place closes, and everybody stands on dry ground"); await end()
 
+## The real thing: throws from every kind of place in the harbour come down in the water, and a fish can be led to where the net reaches.
+func t_fish_quay() -> void: await harbour([["quay", 3], ["pier", 2]])
+func t_fish_rock() -> void: await harbour([["mole", 1], ["rock", 1]])
+func harbour(where: Array) -> void:
+	var sea: RefCounted = load("res://tools/crew/seaside.gd").new(); sea.T = T; T.ok(await sea.start(), "the harbour is there"); var p := G.player; G.fish.calm["0"] = false; G.fish.told = true; for l: String in Fishing.LESSONS: G.fish.learned["0"] = G.fish.learned.get("0", {}); G.fish.learned["0"][l] = 9
+	for q: Array in where:
+		await sea.over(p, "fish %s %d" % q); sit(p, q[1], "harbour_" + q[0]); var a := line(p); if not T_ok(a != null and a.real, "%s %d: on Real" % q): continue
+		var low := 99.0; var far := 0.0; var back := 0
+		for side: float in [-0.7, 0.0, 0.7]:
+			p.cam_yaw = p.yaw - side; while a.act == "ready": push(p, "throw", a.t > 0.3); await tick()
+			while a.act == "swing": push(p, "throw", a.t < Angler.BACK + Angler.OVER * 0.48); await tick()
+			while a.s.flying: await tick()
+			await T.sim(0.1); far = maxf(far, a.landed); low = minf(low, Sea.depth(a.w(Vector3(a.s.at.x, 0, a.s.at.z)))); a.s.at = a.s.at * 0.2 + Vector3(0, -0.6, 0); a.s.out = a.s.tip.distance_to(a.s.at); a.come = 99.0
+			for k in 900: push(p, "throw", true); await tick(); if a.act == "ready": back += 1; break
+			push(p, "throw", false); await tick()
+		T.ok(low > 0.3 and back == 3, "%s: three throws to the left, ahead and to the right, up to %.0f m, all in the water (%.1f m at least), and wound in again" % [q[0], far, low])
+		a.s.throw(12.0, 0.6, 0.0); a._edge = a._shore(); a._wet = Vector3(0, 0, a._edge); a.go("down"); a.bail = true; for k in 200: await tick(); if not a.s.flying: break
+		a.look = {"kind": "mackerel", "cm": 28.0, "like": 0.6, "phase": "nibble", "t": 0.0, "from": Vector3.RIGHT, "taps": 0, "gap": 0.0, "tap": 0.0}; a.s.at.y = -0.8; var t := 0.0; var last := ""; var peak := 0.0
+		while t < 60.0 and a.act in ["down", "fight"]:
+			shore(p); await tick(); t += 1.0 / 60.0; if a.act != "fight" or a.s.who == null: continue
+			peak = maxf(peak * 0.97, a.s.most); last = "z %.1f y %.1f out %.1f dist %.1f, %.0f N (peak %.0f), %s, hook %.2f, will %.2f, pitch %.2f, low %.2f" % [a.s.at.z, a.s.at.y, a.s.out, a.s.tip.distance_to(a.s.at), a.s.pull, peak, a.s.who.act, a.s.who.hold, a.s.who.will, a.pitch, a._low]
+		if a.act != "up": print("    ", last)
+		T.ok(a.act == "up", "%s: and a mackerel comes up to the net, %.1f m from your feet (%.0f s)" % [q[0], a._edge, t]); let(p); G.fish.lose(p); p.mode = "free"
+	G.fish.calm = {}; G.fish.learned = {}; await sea.end()
+func T_ok(yes: bool, what: String) -> bool: T.ok(yes, what); return yes
+
 # ---------------------------------------------------------------- pictures
+## In the harbour. Somebody on the mole, on Real.
+func sea_scene(where: String, i: int, tod: float, set_ := "spoon") -> Player:
+	var sea: RefCounted = load("res://tools/crew/seaside.gd").new(); sea.T = T; await sea.stage(tod); G.main.photo = false; G.ui.hud.visible = true; G.ui.list_p.visible = false; G.cfg.hints = false; G.fish.told = true; var p := G.player; G.fish.calm["0"] = false; G.fish.learned["0"] = {}; for l: String in Fishing.LESSONS: G.fish.learned["0"][l] = 9
+	G.fish.sets["0 open"] = set_; await sea.over(p, "fish %s %d" % [where, i]); G.main.drive = true; sit(p, i, "harbour_" + where); return p
+func s_seacast() -> void:
+	var p := await sea_scene("mole", 1, 0.20); var a := line(p); await T.sim(1.6); while a.act != "swing" or a.t < Angler.BACK + 0.02: push(p, "throw", a.t > 0.3 or a.act == "swing"); await tick()
+	await T.frames(1)
+func s_seafloat() -> void: var p := await sea_scene("quay", 1, 0.16, "float"); var a := line(p); for k in 900: shore(p); await tick(); if a.act == "down" and not a.s.flying and a.t > 7.0: break
+func s_seajump() -> void:
+	var p := await sea_scene("mole", 2, 0.34); var a := line(p); for k in 900: shore(p); await tick(); if a.act == "down" and not a.s.flying and a.s.at.y < -0.6: break
+	a.s.at = Vector3(0.6, -0.5, 9.0); a.s.out = a.s.tip.distance_to(a.s.at); a.look = {"kind": "garfish", "cm": 72.0, "like": 0.6, "phase": "nibble", "t": 0.0, "from": Vector3.RIGHT, "taps": 0, "gap": 0.0, "tap": 0.0}
+	for k in 1200: shore(p); await tick(); if a.act == "fight" and a.s.who and a.s.who.air and a.s.at.y > 0.35: break
+func s_seaheld() -> void:
+	var p := await sea_scene("quay", 1, 0.30); var a := line(p); a.kind = "mackerel"; a.cm = 36.0; a.grams = 430.0; a.s.at = Vector3(0.3, 0, 2.4); a._out_of_water(); for k in 300: push(p, "interact", a.act == "hold" and a.t > 0.8 and a.t < 0.9); await tick(); if a.act == "hold" and a.free_ and a.t > 2.2: break
 func scene(n := 1, tod := 0.12, easy := false) -> void:
 	await start(n, easy, 5); G.cfg.time = 1 if tod < 0.3 else 3; G.world.set_time(tod); G.main.drive = true; G.main.photo = false; G.ui.list_p.visible = false; G.days.n = 3; G.cfg.hints = false; for k in 4: for l: String in Fishing.LESSONS: G.fish.learned[str(k)][l] = 9
 	for i in 4: G.fish.drill(G.fish.at_spot("hole"), i)

@@ -151,7 +151,7 @@ class Fighter:
 		kind = kind_; cm = cm_; q = Tackle.FISH[kind]; r.seed = seed_; kg = Tackle.weight(kind, cm); long = cm / 100.0; force = Tackle.force(kind, kg); top = maxf(0.25, Tackle.speed(kind, cm)); slick = force / (top * top); wind = Tackle.sprint(kg); lasts = Tackle.fight(kg) * float(q.get("lasts", 1.0)); kg = maxf(kg, 0.03)
 		var m: Array = Tackle.MOUTH["hard" if cm >= float(q.get("hard", 999.0)) else q.mouth]; need = float(m[0]) * (0.6 + 0.4 * hook) * clampf(0.45 + cm / 55.0, 0.5, 1.3); tear = float(m[1]) + float(m[2]) * kg
 	## Tired enough to be led by the nose. The very small ones always are.
-	func tame(quay := false) -> bool: return will < 0.34 or kg < 0.06 or quay and kg < 0.45 and act != "run" and will < 0.8      # from a wall the light ones are simply swung in
+	func tame(quay := false) -> bool: return will < 0.34 or kg < 0.06 or quay and kg < 0.45 and will < 0.8      # from a wall the light ones are simply swung in
 	## What its tail does right now.
 	func push() -> Vector3: return sip if act == "mouth" else head * force * work + Vector3(sin(_ph), 0, cos(_ph * 0.7)) * force * shake * 0.8
 	func _way(s: LineSim, down: float, side: float) -> Vector3:

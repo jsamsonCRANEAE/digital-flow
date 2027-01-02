@@ -223,6 +223,7 @@ func _fight(dt: float, own: bool) -> void:
 	# its head comes up in the hole, or it comes alongside, and it lets itself be led
 	if o.tame(not spot.down) and (s.at.y > -0.12 if spot.down else Vector2(s.at.x, s.at.z).length() < _edge and s.at.y > -0.7): G.fish.teach(self, "land" if spot.down else "net"); _low += dt
 	else: _low = 0.0; _net = false
+	if _low > 0.0: o.hold = maxf(o.hold, 0.15)      # as good as landed: it does not come off in the last second
 	if _low > 0.0 and strike: _net = true      # you reached for it a moment too soon? That counts
 	if _low > 0.35 and (press or strike or _net or _low > 1.6): kind = o.kind; cm = o.cm; art = int(hooked_well >= 0.7) + int(o.loose < 1.2 and s.strong > s.new_ * 0.85); _out_of_water(); if fight > 60.0: play("yay", p.position, -6.0, p.look.get("pitch", 1.0))
 var _aloft := false; var _net := false
