@@ -241,6 +241,28 @@ The mountain stands in the north-east, behind the snowball arena. The lift start
 
 A flip or a spin starts when you push the stick in the air, or when you lean before you hop. Leaning forward to go fast does not turn you over, and a light push to the side only steers. Let go of the stick before the snow comes, and you land straight.
 
+### Fishing through the ice
+
+There is a camp on the pond: four seats round a lantern, and a wooden fish on a post so that you find it. Sit down with E (X).
+
+**Real** is how it is done: drill, skim the slush, let the bait sink, feel the bottom, lift a little and wait, strike, and then see who is stronger. Lines can break and fish can get away, and all it costs is a minute:
+hooks and line never run out. Otis comes over and tells you one thing at a time.
+
+| Real | Keyboard & mouse | Xbox |
+|---|---|---|
+| The rod: lift, lower, to the side | S, W, A, D | Left stick back, forward, left, right |
+| Wind in / let line out | Left click / right click | RT / LT |
+| Strike | E, or lift quickly | X, or flick the stick back |
+| Drag looser / tighter | Shift / Q | LB / RB |
+| Tackle and the fish book, while nothing is in the water | F | Y |
+
+**Calm** is one button and one stick. The game sees to drag, strike and depth, the line holds, and the fish always comes. Each of you chooses for yourself, on the tackle page, so a grown-up and a child can sit side by side.
+
+- **Who bites** depends on the hour, the depth, what is on your hook, and how still you hold it. Somebody you have not met yet never lets you wait long.
+- **Let it swim, or keep it for dinner.** What you keep goes on ice, in the box on your back; eight fit. Small ones, rare ones and invented ones always go home. Nobody fishes for the eel: there are too few left.
+- **The fish book** has a drawing of everybody you have met, in pencil, ink or watercolour. It belongs to the whole sofa.
+- Which numbers are real, which are worked out and which are our guess: [docs/fishing.md](docs/fishing.md).
+
 ### Your home
 
 The cabin with the mailbox is yours. E (X on an Xbox controller) at the door takes you in, and the same button at the door takes you out.
@@ -395,6 +417,9 @@ test harness, starts it, installs and uninstalls it, and only then packs. `--fro
 | `scripts/gear.gd` | The cameras, lenses and films: every number, and the sums. `REAL_NAMES` is here |
 | `scripts/darkroom.gd`, `glass.gd`, `shaders/glass*.glsl`, `film.glsl` | How a picture is taken: the lens, then the film |
 | `scripts/snap.gd`, `finder.gd`, `errands.gd`, `cam_page.gd`, `cam_build.gd`, `gallery.gd` | Cameras in your hands, what you see through them, how they are earned, their pages and models, and the photo wall |
+| `scripts/fishing.gd`, `angler.gd` | Fishing: the places, who is down there, what Otis knows; and one of you with a rod, Real or Calm |
+| `scripts/tackle.gd`, `line_sim.gd` | Every number about fishing; and the sums: a rod, a line, a fish on it |
+| `scripts/fish.gd`, `fish_build.gd`, `fish_gear.gd`, `fish_show.gd`, `fish_page.gd` | Who lives in the water; how they look, in cubes and on paper; rods, augers and the box; what you see; the fish book and the tackle page |
 | `scripts/house_build.gd`, `house.gd` | Your home: every wall, chair and mug, and what you can do in it |
 | `scripts/telly.gd`, `tube.gd` | The television and its remote; the browser behind it |
 | `scripts/pet.gd`, `pets.gd` | The six small ones: how they look and walk, who comes along and who stays |

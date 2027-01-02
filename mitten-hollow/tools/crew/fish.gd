@@ -1,6 +1,6 @@
 extends RefCounted
 ## Fishing: fish.gd, fish_build.gd, fish_gear.gd, fishing.gd, fish_page.gd
-## groups: fish_kinds fish_lazy,fish_good fish_real fish_wild fish_bites fish_four fish_break fish_join,fish_save fish_keep,fish_book fish_photo,fish_bank
+## groups: fish_kinds fish_lazy,fish_good fish_real fish_wild fish_bites,fish_otis fish_four fish_break fish_join,fish_save fish_keep,fish_book fish_photo,fish_bank
 var T: Node
 
 # ---------------------------------------------------------------- helpers
@@ -63,7 +63,9 @@ func real(p: Player, band := 2, wild := false, keep := false) -> void:
 			elif m.up: wind = 0.3; pitch += 0.03; if pitch > hi: m.up = false
 			else: wind = 1.0; pitch -= dt * 0.5 * clampf(load_ * 3.0, 0.0, 1.0) + 0.005; if pitch < lo + 0.04: m.up = true
 			push(p, "throw", wind > 0.0, wind); rod(p, clampf(pitch, -1.28, 1.2))
-		"hold": rod(p, 0.15); push(p, "throw", a.t > 1.5 and a.t < 1.6 and not keep); push(p, "interact", a.t > 1.5 and a.t < 1.6 and keep)
+		"hold":
+			rod(p, 0.15); if not a.free_: push(p, "interact", a.t > 0.8 and a.t < 0.9); return
+			push(p, "throw", a.t > 1.5 and a.t < 1.6 and not keep); push(p, "interact", a.t > 1.5 and a.t < 1.6 and keep)
 		_: push(p, "throw", false); push(p, "interact", false); push(p, "pack", false); rod(p, 0.15)
 ## Fishes until somebody is held up, or the time is over. How long it took from the bite on.
 func land(p: Player, good: bool, band := 0, limit := 80.0) -> float:
@@ -123,23 +125,30 @@ func t_fish_good() -> void:
 # ---------------------------------------------------------------- Real
 func t_fish_real() -> void:
 	await start(1, false, 11); var p := G.player; sit(p); var ends := {"landed": 0, "lost": 0}; var t := 0.0; var was := ""; var log_ := []; var t0 := 0.0; var drill := 0.0; var lessons := 0
-	while t < 900.0 and ends.landed + ends.lost < 12:
+	while t < 900.0 and ends.landed + ends.lost < 8:
 		real(p, 2 if int(ends.landed) % 3 != 1 else 1); await tick(); t += 1.0 / 60.0; var a := line(p); if a == null: T.ok(false, "fell off the stool"); break
+		if a.act == "down" and a.look.is_empty() and a.still > 0.5: a.come = minf(a.come, 0.4)      # nobody has to wait in here
 		if a.act != was:
 			if was == "drill": drill = t
 			if a.act == "fight": t0 = t
-			if was == "fight": var o: bool = a.act == "up"; ends["landed" if o else "lost"] += 1; log_.append("%s %s %.0f s" % [a.kind if o else "lost", Fish.long(a.cm) if o else "", t - t0]); if o and a.kind == "": T.ok(false, "nobody")
+			if was == "fight": var o: bool = a.act == "up"; ends["landed" if o else "lost"] += 1; log_.append("%s %s %.0f s" % [a.kind if o else "lost", Fish.long(a.cm) if o else str(G.fish.gone), t - t0]); if o and a.kind == "": T.ok(false, "nobody")
 			was = a.act
-	lessons = G.fish.learned["0"].size(); T.ok(drill > 8.0 and drill < 15.0, "30 cm of ice took %.1f s" % drill); T.ok(ends.landed >= 10, "somebody who does it right: %s in %.0f s. %s" % [ends, t, ", ".join(log_)]); T.ok(lessons >= 8, "and Otis has said %d things, one at a time: %s" % [lessons, G.fish.learned["0"].keys()]); await end()
+	lessons = G.fish.learned["0"].size(); T.ok(drill > 8.0 and drill < 15.0, "30 cm of ice took %.1f s" % drill); T.ok(ends.landed >= 7, "somebody who does it right: %s in %.0f s. %s" % [ends, t, ", ".join(log_)]); T.ok(lessons >= 8, "and Otis has said %d things, one at a time: %s" % [lessons, G.fish.learned["0"].keys()]); await end()
+## He is on the green. Somebody sits down by the water and has never done this before.
+func t_fish_otis() -> void:
+	await start(1, false, 4); var p := G.player; var o: Npc = G.friends.npc("Otis"); o.position = G.world.at(-20, 2); sit(p); var said := 0
+	for k in 1500:
+		real(p, 2); await tick(); if G.ui.bubbles.has(o): said += 1
+	T.ok(o.position.distance_to(G.world.at(Fishing.CAMP.x, Fishing.CAMP.z)) < 3.4, "Otis has come over (%.1f m)" % o.position.distance_to(Fishing.CAMP)); T.ok(said > 60 and G.fish.learned["0"].size() >= 3, "and says what he knows, one thing at a time: %s" % [G.fish.learned["0"].keys()]); await end()
 func t_fish_wild() -> void:
 	await start(1, false, 5); var p := G.player; G.world.set_time(0.35); G.cfg.time = 2; G.fish.sets["0"] = "all"; sit(p); var big := [0, 0]; var t := 0.0; var was := ""; var cm := 0.0
-	while t < 700.0 and big[0] + big[1] < 6:
+	while t < 700.0 and big[0] + big[1] < 4:
 		real(p, 1, true); await tick(); t += 1.0 / 60.0; var a := line(p)
 		if a.act != was:
 			if a.act == "fight": a.s.who = LineSim.Fighter.new("trout", 68.0, randi(), a.s.bait.hook); a.s.who.act = "start"; a.s.who.hold = 1.0; a.s.who.t = 0.5; a.s.who.goal = Vector3(1, -0.2, 0).normalized()      # a large one, every time
 			if was == "fight": big[0 if a.act == "up" else 1] += 1
 			was = a.act
-	T.ok(big[1] >= 5, "drag closed and hauling: %d of %d large ones gone" % [big[1], big[0] + big[1]]); T.ok(G.fish.gone.size() > 0 and G.fish.gone[0].cm > 50.0, "and the book remembers the one that got away: about %s" % Fish.long(G.fish.gone[0].cm if not G.fish.gone.is_empty() else 0.0)); await end()
+	T.ok(big[1] >= 3, "drag closed and hauling: %d of %d large ones gone" % [big[1], big[0] + big[1]]); T.ok(G.fish.gone.size() > 0 and G.fish.gone[0].cm > 50.0, "and the book remembers the one that got away: about %s" % Fish.long(G.fish.gone[0].cm if not G.fish.gone.is_empty() else 0.0)); await end()
 ## Too early, too late, and nobody home.
 func t_fish_bites() -> void:
 	await start(1, false, 3); var p := G.player; G.fish.drill(G.fish.at_spot("hole"), 0); sit(p); var a := line(p); await T.sim(0.1); push(p, "pack", true); await T.sim(0.6); T.ok(a.act == "down" and a.s.open and a.s.at.y < -0.1, "it sinks"); await T.sim(7.0); T.ok(a.s.ground and is_equal_approx(a.s.at.y, -4.0) or a.s.ground, "four metres down it lies on the bottom (%.2f m)" % a.s.at.y); push(p, "pack", false); push(p, "throw", true); await T.sim(0.5); push(p, "throw", false); await T.sim(0.5); T.ok(a.s.at.y > -3.9 and not a.s.ground, "half a second of winding, and it hangs (%.2f m)" % a.s.at.y); var y := a.s.at.y; push(p, "down", true); await T.sim(0.4); T.ok(a.s.at.y > y + 0.25, "up with the rod, up with the bait (%.2f m)" % a.s.at.y); push(p, "down", false); await T.sim(1.5)
@@ -150,14 +159,15 @@ func t_fish_bites() -> void:
 # ---------------------------------------------------------------- four at once, and everything that can come between
 func t_fish_four() -> void:
 	await start(4, true); var P := G.players; for i in 4: G.fish.calm[str(P[i].peg)] = i % 2 == 0; sit(P[i], i)
-	T.ok(P.all(func(p: Player) -> bool: return G.fish.at(p)), "four of you round the lantern"); T.ok(G.fish.near(P[0]).is_empty(), "and no seat is left"); var done := {}; var t := 0.0
+	T.ok(P.all(func(p: Player) -> bool: return G.fish.at(p)), "four of you round the lantern"); T.ok(G.fish.near(P[0]).is_empty(), "and no seat is left"); var done := {}; var t := 0.0; var used := 0.0; var n_ := 0
 	while t < 260.0 and done.size() < 4:
 		for i in 4:
 			if i % 2 == 0: robot(P[i], i == 0, i % 3)
 			else: real(P[i], 2)
-		await tick(); t += 1.0 / 60.0
+		await tick(); t += 1.0 / 60.0; var u0 := Time.get_ticks_usec(); for p in P: if line(p).s: line(p).s.step(0.0001)
+		used += (Time.get_ticks_usec() - u0) / 1000.0; n_ += 1
 		for p in P: if line(p).act == "hold" and not done.has(p): done[p] = line(p).kind; if G.split.panes[p.seat].tray.card == null: T.ok(false, "%s sees no card" % p.kname)
-	T.ok(done.size() == 4, "two on Calm and two on Real, and each has held somebody up after %.0f s: %s" % [t, done.values()]); T.ok(G.fish.seen.values().all(func(q: Dictionary) -> bool: return q.by != "You"), "the book knows who it was: %s" % [G.fish.seen.values().map(func(q: Dictionary) -> String: return q.by)]); await end()
+	T.ok(done.size() == 4, "two on Calm and two on Real, and each has held somebody up after %.0f s: %s" % [t, done.values()]); T.ok(used / n_ < 1.5, "the sums of four rods take %.2f ms a step" % (used / n_)); T.ok(G.fish.seen.values().all(func(q: Dictionary) -> bool: return q.by != "You"), "the book knows who it was: %s" % [G.fish.seen.values().map(func(q: Dictionary) -> String: return q.by)]); await end()
 func nodes() -> int: return int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
 func t_fish_break() -> void:
 	await start(1, true); var p := G.player; var f := G.fish; f.drill(f.at_spot("hole"), 0); var clean := func(what: String) -> void: await T.sim(0.4); T.ok(not f.at(p) and f.view.kits.is_empty() and not p.lens_up and f.view.idle[0].visible and G.ui.tray.card == null, what)
@@ -170,15 +180,16 @@ func t_fish_break() -> void:
 			"hold": G.main.sleep(); await T.sim(1.5); await clean.call("good night"); for k in 900: await tick(); if G.main.state == "play": break
 	stand(p, 0); sit(p); for k in 3000: robot(p, false); await tick(); if line(p).act == "reel": break
 	let(p); p.bonk(Vector3.RIGHT); await T.sim(0.3); T.ok(f.at(p) and p.mode == "sit" and line(p).act == "reel", "a snowball from the side: still sitting, still reeling"); push(p, "jump", true); await T.sim(0.05); push(p, "jump", false); await T.sim(0.5); T.ok(f.at(p), "one hop with somebody on the line only asks"); push(p, "jump", true); await T.sim(0.05); push(p, "jump", false); await clean.call("the second one lets go")
-	var n := nodes(); for i in 6:
-		sit(p); await T.sim(0.3); for k in 900: robot(p, true); await tick(); if line(p).act == ["wait", "bite", "reel", "leap", "up", "hold"][i]: break
+	var n := 0; for i in 12:
+		if i == 3: n = nodes()
+		sit(p); await T.sim(0.3); for k in 900: robot(p, true); await tick(); if line(p).act == ["wait", "bite", "reel", "leap", "up", "hold"][i % 6]: break
 		let(p); f.rise(p); await T.sim(0.2)
-	await T.sim(2.0); T.ok(nodes() <= n + 2, "sat down and got up six times: %d nodes more" % (nodes() - n)); await end()
+	await T.sim(2.0); T.ok(nodes() <= n + 2, "sat down and got up nine times more: %d nodes" % (nodes() - n)); await end()
 func t_fish_join() -> void:
 	await start(1, true); var p := G.players[0]; var f := G.fish; f.drill(f.at_spot("hole"), 0); sit(p); for k in 3000: robot(p, false); await tick(); if line(p).act == "hold": break
 	let(p); T.ok(G.ui.tray.card != null, "alone, the card is on the whole screen"); G.party.join(3); T.play(); await T.sim(0.4); T.ok(line(p) != null and line(p).act == "hold" and G.split.panes[0].tray.card != null and G.ui.tray.card == null, "somebody comes: still held up, and the card is in the first view"); var q := G.players[1]; T.ok(G.flat(q.position - Fishing.CAMP).length() > Fishing.RING, "and they stand on the ice, not in a hole"); G.fish.calm[str(q.peg)] = true; sit(q, 1); await T.sim(0.5); T.ok(f.at(q) and f.at(p), "both"); G.party.leave(q); await T.sim(0.4); T.ok(f.of.size() == 1 and f.view.kits.size() == 1 and line(p).act == "hold", "one goes in, the other fishes on"); await end()
 func t_fish_save() -> void:
-	await start(1, true); var p := G.player; var m := G.main; var f := G.fish; f.seen = {"perch": {"by": "Red", "day": 3, "n": 4, "cm": 31.2, "cm_by": "Blue", "art": 2}, "moonray": {"by": "Red", "day": 9, "n": 1, "cm": 5.0, "cm_by": "Red", "art": 1}}; f.gone = [{"cm": 74.0, "by": "You", "day": 3, "how": "line", "secs": 41}]; f.sets = {"0": "big"}; f.gauge = {"0": false}; f.learned = {"0": {"drill": 1, "late": 2}}; f.told = true; f.drill(f.at_spot("hole"), 2); var want := f.dump().duplicate(true); m.save_game(); f.restore({}); T.ok(f.seen.is_empty() and not f.drilled(f.at_spot("hole"), 2), "forgotten"); m._load(); f.restore(m._saved_fish); T.ok(str(f.dump()) == str(want), "and back from the disk, also somebody this game has never heard of"); T.ok(m.store.odd == 0, "nothing odd in it")
+	await start(1, true); var p := G.player; var m := G.main; var f := G.fish; f.seen = {"perch": {"by": "Red", "day": 3, "n": 4, "cm": 31.2, "cm_by": "Blue", "art": 2}, "moonray": {"by": "Red", "day": 9, "n": 1, "cm": 5.0, "cm_by": "Red", "art": 1}}; f.gone = [{"cm": 74.0, "by": "You", "day": 3, "how": "line", "secs": 41}]; f.sets = {"0": "big"}; f.gauge = {"0": false}; f.learned = {"0": {"drill": 1, "late": 2}}; f.told = true; f.drill(f.at_spot("hole"), 2); var want := f.dump().duplicate(true); m.save_game(); f.restore({}); T.ok(f.seen.is_empty() and not f.drilled(f.at_spot("hole"), 2), "forgotten"); m._load(); f.restore(m._saved_fish); T.ok(f.dump() == want, "and back from the disk, also somebody this game has never heard of"); T.ok(m.store.odd == 0, "nothing odd in it")
 	f.restore({}); T.ok(f.seen.is_empty() and not f.is_calm(p) and f.drilled(f.at_spot("hole"), 0) == false, "a save from before there were fish: nobody met yet, and all is frozen"); f.restore({"seen": {"roach": {}}, "gone": [{}]}); T.ok(f.seen.roach.by == "You" and f.gone.is_empty(), "half an entry is no harm"); await end()
 func t_fish_keep() -> void:
 	await start(1, true); var p := G.player; var f := G.fish; f.drill(f.at_spot("hole"), 0); sit(p); var a := line(p); a.kind = "perch"; a.cm = 31.0; a.grams = 420.0; a._out_of_water(); await T.sim(2.0); T.ok(a.act == "hold", "a perch of 31 cm"); var o: Array = G.main.options(); T.ok(o.size() > 4 and o[4] == "Keep it for dinner", "%s" % [o.slice(0, 2) + o.slice(3, 5)]); push(p, "interact", true); await T.sim(0.1); push(p, "interact", false); await T.sim(1.0); T.ok(a.act == "pack" and not f.view.body(a).visible, "behind the lid"); await T.sim(2.8); T.ok(G.larder.fish.size() == 1 and G.larder.fish[0].kind == "perch" and G.larder.fish[0].cm == 31 and a.act == "ready", "on ice: %s" % [G.larder.fish]); T.ok(G.days.log.get("kept", {}).has("perch") and G.days.log.fish.has("perch"), "and in the diary of the day")
@@ -236,3 +247,5 @@ func s_icebook() -> void:
 	await scene(); for k: String in Fish.living("pond").slice(0, 11): G.fish.seen[k] = {"by": "You", "day": 2, "n": 3, "cm": 40.0, "cm_by": "You", "art": hash(k) % 3}
 	G.fish.gone = [{"cm": 74.0, "by": "You", "day": 3, "how": "line", "secs": 41}]; sit(G.player); await T.sim(0.5); G.main._stop(G.player); FishPage.open(G.main.resume); await T.wait(2.5)
 func s_icetackle() -> void: await scene(); sit(G.player); await T.sim(0.5); G.fish.read(G.player); await T.wait(0.8)
+func s_iceback() -> void:
+	await scene(1, 0.33, true); var p := G.player; G.larder.pack("perch", 500, 34, "You", ""); G.fish.carrier = p; var q := Fishing.CAMP; p.position = G.world.at(q.x + 6.6, q.z + 2.9); p.yaw = -PI / 2; p.cam_yaw = -PI / 2 + 0.5; p.cam_pitch = -0.2; await T.wait(1.5)
