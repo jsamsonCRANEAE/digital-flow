@@ -61,7 +61,7 @@ func place_wall(k: Kid) -> void:
 	var yaw := (k as Player).cam_yaw if k is Player else k.yaw
 	if k.ammo < 3: G.ui.toast("Pack 3 snowballs to build a wall", 1.6, true); return
 	var p := k.position + G.fwd(yaw) * 1.15
-	if G.world.on_ice(p.x, p.z) or not G.world.touch(p + Vector3.UP * 0.4, 0.45).is_empty(): G.ui.toast("Not enough room here", 1.4, true); return
+	if G.world.on_pond(p.x, p.z) or not G.world.touch(p + Vector3.UP * 0.4, 0.45).is_empty(): G.ui.toast("Not enough room here", 1.4, true); return
 	var mine := walls.filter(func(w: Wall) -> bool: return not w.fort and w.alive)
 	if mine.size() >= 14: mine[0].hp = 1; mine[0].hurt()
 	k.ammo -= 3
@@ -73,7 +73,7 @@ func _new_ball(r: float) -> Node3D:
 	var n := MeshInstance3D.new(); n.mesh = _ball_mesh; n.layers = 3; n.scale = Vector3.ONE * r / 1.03; var h := Node3D.new(); h.add_child(n); return h
 
 func start_roll(k: Player) -> void:
-	if G.world.on_ice(k.position.x, k.position.z): G.ui.toast("You need deeper snow to roll one", 1.5, true); return
+	if G.world.on_pond(k.position.x, k.position.z): G.ui.toast("You need deeper snow to roll one", 1.5, true); return
 	var n := _new_ball(0.17); n.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON; add_child(n)
 	k.mode = "roll"; k.roll = {"node": n, "r": 0.17, "s": 0.0}
 	G.sfx.play("scoop", k.position); _place_roll(k, 0.0); n.reset_physics_interpolation()
@@ -91,7 +91,7 @@ func pile_near(p: Vector3, reach := 1.25) -> Pile:
 func step(k: Player, dt: float) -> void:
 	if k.mode != "roll" or k.roll.is_empty(): return
 	var o := k.roll; var d := G.flat(k.vel).length() * dt
-	if G.world.on_ice(k.position.x, k.position.z): d *= 0.0
+	if G.world.on_pond(k.position.x, k.position.z): d *= 0.0
 	o.r = minf(0.62, o.r + d * 0.03 * (0.75 / (0.4 + o.r))); o.s += d
 	(o.node.get_child(0) as Node3D).scale = Vector3.ONE * o.r / 1.03
 	_place_roll(k, G.flat(k.vel).length() * dt)

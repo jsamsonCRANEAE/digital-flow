@@ -37,6 +37,7 @@ func burst(p: Vector3, n: Vector3, power := 1.0) -> void:
 	for i in int(8 * power): emit(POWDER, p + rnd(0.1), n * randf_range(0.3, 1.4) + rnd(1.0) + Vector3.UP * 0.4, randf_range(0.5, 1.1), randf_range(0.3, 0.6) * power, 0.9, 2.4, 0.8, Color(1, 1, 1, 0.8))
 
 func kick(p: Vector3, v: Vector3, n := 2, s := 0.16) -> void:
+	if not G.season.snow(p.x, p.z): G.season.kick(p, v, n); return
 	for i in n: emit(POWDER, p + rnd(0.07), v * 0.25 + rnd(0.45) + Vector3.UP * randf_range(0.3, 0.9), randf_range(0.3, 0.6), s * randf_range(0.7, 1.4), 2.0, 2.0, 0.35, Color(1, 1, 1, 0.55))
 
 func hearts(p: Vector3, n := 5) -> void:

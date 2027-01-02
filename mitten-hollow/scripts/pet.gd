@@ -82,7 +82,7 @@ func step(dt: float) -> void:
 		elif t < 0.0: _next_nook()
 	elif G.away(pal) and not inside:
 		var d := G.flat(G.lift.waiting() + Vector3(0.7 * line - 1.0, 0, 0.8) - position); act = "sit"; if d.length() > 1.2: want = d.normalized(); sp = clampf(d.length(), 0.8, fast); act = "walk"
-	elif House.here(pal) != inside: act = "sit"      # you went in, or out. It will be with you in a moment: Pets.follow
+	elif House.room(pal) != House.room(self): act = "sit"      # you went in, or out. It will be with you in a moment: Pets.follow
 	else:
 		var to: Vector3 = G.pets.before(self); var d := G.flat(to - position); var far := d.length(); var busy := pal.in_fight or pal.mode in ["sleigh", "pillion"] or pal.mode == "ride" and pal.mount is Dragon
 		_far = _far + dt if G.flat(pal.position - position).length() > 26.0 and not busy else 0.0; if _far > 1.0: # round the next corner, and there it is
@@ -137,4 +137,4 @@ func _animate(dt: float) -> void:
 	head.rotation.x = (0.20 if to != 0.0 else 0.0) * (1.0 - _go) - pitch * 0.6 - eat - 0.35 * _low
 	_wink -= dt; if _wink < 0.0: _wink = randf_range(1.8, 5.0)
 	eyes.scale.y = G.damp(eyes.scale.y, 0.12 if _wink < 0.1 or nap or pet > 0.0 else 1.0, 26.0, dt)
-	_step += v * dt; if _step > (0.62 if gait == "hop" else 0.26): _step = 0.0; if not House.here(self) and not G.world.on_ice(position.x, position.z): var r := Basis(Vector3.UP, yaw) * Vector3(0.05 * _side, 0, 0); _side = -_side; G.trails.dab(position + r, 0.045, 0.5)
+	_step += v * dt; if _step > (0.62 if gait == "hop" else 0.26): _step = 0.0; if not House.here(self) and not G.world.on_pond(position.x, position.z): var r := Basis(Vector3.UP, yaw) * Vector3(0.05 * _side, 0, 0); _side = -_side; G.trails.dab(position + r, 0.045, 0.5)

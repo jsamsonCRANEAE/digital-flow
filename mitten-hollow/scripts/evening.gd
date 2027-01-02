@@ -83,7 +83,7 @@ func begin(sat: Array) -> void:
 ## The last line is out. Tomorrow the light has turned, and everything goes on.
 func finish() -> void:
 	s = "done"; at = 0; G.days.turned = G.days.n + 1
-	G.days.note("%s mugs round one fire. The days are getting longer, and the snow is staying." % Lines.MUGS[clampi(_m - 6, 0, 3)])
+	G.days.note("%s mugs round one fire. The days are getting longer, and the %s is staying." % [Lines.MUGS[clampi(_m - 6, 0, 3)], "snow" if G.season.now == Season.WINTER else "grass"])
 	for p in G.players: if G.flat(p.position).length() < 8.0: G.days.fact("evening", _m, p)
 	G.world.release_lanterns(24); G.sfx.ui("win", -7.0, 0.85); G.ui.banner("%s mugs" % Lines.MUGS[clampi(_m - 6, 0, 3)], "Stay as long as you like. The night waits for you.", 7.0)
 	for n: Npc in G.main.npcs: n.act_t = 150.0 + randf() * 40.0

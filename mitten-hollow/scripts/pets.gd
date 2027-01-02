@@ -18,7 +18,7 @@ func line_up() -> void:
 	var n := {}
 	for q in all: if not q.home and q.act != "off": var k: Variant = q.pal; q.line = n.get(k, 0); n[k] = q.line + 1
 func before(x: Pet) -> Vector3:
-	if x.line > 0: for q in all: if q != x and not q.home and q.pal == x.pal and q.line == x.line - 1 and House.here(q) == House.here(x): return q.position - (Basis(Vector3.UP, q.yaw) * Vector3(0, 0, -0.55))
+	if x.line > 0: for q in all: if q != x and not q.home and q.pal == x.pal and q.line == x.line - 1 and House.room(q) == House.room(x): return q.position - (Basis(Vector3.UP, q.yaw) * Vector3(0, 0, -0.55))
 	var p := x.pal; var back := Basis(Vector3.UP, p.yaw) * Vector3(0.45 * x._side, 0, 0.95); return G.world.push_out(p.position + back, 0.15) if p.vel.length() < 0.6 else p.position - G.flat(p.vel).normalized() * 1.1
 func nook_free(i: int, but: Pet) -> bool:
 	var at: Vector3 = House.O + Pet.NOOKS[i][0]; return not all.any(func(q: Pet) -> bool: return q != but and q.home and (q.nook == i or q.position.distance_to(at) < 0.35)) and not G.players.any(func(p: Player) -> bool: return House.here(p) and G.flat(p.position - at).length() < 0.55) and not (i == 0 and House.here(G.dog))
@@ -46,7 +46,7 @@ func morning() -> void:
 func close(p: Player) -> float: return all.reduce(func(o: float, q: Pet) -> float: return minf(o, q.position.distance_to(p.position)), INF)
 func offer(p: Player) -> Array:
 	var best: Pet = null; var far := 0.95
-	for q in all: var d := q.position.distance_to(p.position); if d < far and q.pet <= 0.0 and q.act != "off" and House.here(q) == House.here(p): far = d; best = q
+	for q in all: var d := q.position.distance_to(p.position); if d < far and q.pet <= 0.0 and q.act != "off" and House.room(q) == House.room(p): far = d; best = q
 	if best == null or p.in_fight or p.vel.length() > 2.0: return []
 	return ["interact", "Pet %s" % best.called(), best.do_pet, "roll", "Come along" if best.home else "Stay at home", best.ask.bind(not best.home)]
 

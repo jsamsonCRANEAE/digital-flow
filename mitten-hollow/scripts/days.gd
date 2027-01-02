@@ -32,7 +32,7 @@ const POOL := [
 	["fight", "fight", "Play a snowball fight", 1, "play"], ["bonk", "bonk", "Bonk three different friends", 3, "play"], ["catch", "catch", "Catch a snowball in a fight", 1, "play"], ["mugs", "mugs", "Keep the cocoa safe for three waves", 1, "play"], ["ding", "ding", "Ring the bell with a snowball", 1, "play"], ["bigpine", "bigpine", "Hit the big pine with a snowball", 1, "play"], ["hiss", "hiss", "Make the campfire go psssh", 1, "play"], ["trees", "trees", "Shake snow off pines with snowballs", 5, "play"],
 	["sled", "sled", "Sled down Big Hill", 1, "roam"], ["skate", "skate", "Skate a while on the pond", 1, "roam"], ["glide", "skate", "Skate a long, long way", 4, "roam"], ["view", "view", "See the view from the top of Big Hill", 1, "roam"], ["bench", "bench", "Find the quiet bench past the pines", 1, "roam"],
 	["hello", "hello", "Say hello to all five friends", 5, "friends"], ["fetch", "fetch", "Throw snowballs for Biscuit", 3, "friends"], ["dog", "dog", "Pet Biscuit", 1, "friends"], ["cat", "cat", "Let the cat come to you", 1, "friends"], ["uni", "uni", "Pet the unicorn", 1, "friends"],
-	["lane", "lane", "Look at the lights on Lantern Lane", 1, "calm"], ["ride", "ride", "Go for a ride on the unicorn", 1, "roam"], ["fly", "fly", "Fly a round on the dragon", 1, "roam"], ["nest", "nest", "Put your feet up at home", 1, "calm"], ["down", "downhill", "Ride The Long Way Down", 1, "roam"], ["photo", "photo", "Take three pictures", 3, "make"],
+	["lane", "lane", "Look at the lights on Lantern Lane", 1, "calm"], ["ride", "ride", "Go for a ride on the unicorn", 1, "roam"], ["fly", "fly", "Fly a round on the dragon", 1, "roam"], ["nest", "nest", "Put your feet up at home", 1, "calm"], ["fish", "fish", "Go fishing, and hold one up", 1, "calm"], ["down", "downhill", "Ride The Long Way Down", 1, "roam"], ["photo", "photo", "Take three pictures", 3, "make"],
 ]
 const PARTS := ["calm", "make", "play", "roam", "friends"]
 const ENOUGH := 3
@@ -53,7 +53,7 @@ func _ready() -> void:
 
 # ---------------------------------------------------------------- a new day
 static func item(k: String) -> Array:
-	for q: Array in POOL: if q[0] == k: return q
+	for q: Array in POOL: if q[0] == k: return SeasonSays.idea(q)
 	return []
 
 ## The weather of any day, worked out from the seed alone, so that a forecast can never be wrong. Each kind comes once in five days.
@@ -73,25 +73,26 @@ static func _shuffled(a: Array, s: int) -> Array:
 	for i in range(o.size() - 1, 0, -1): var j := r.randi_range(0, i); var x: Variant = o[i]; o[i] = o[j]; o[j] = x
 	return o
 
-func sky() -> Dictionary:
+func sky() -> Dictionary: return SeasonSays.sky(sky_of(n), _sky())
+func _sky() -> Dictionary:
 	var k := sky_of(n); if turned == 0 or n < turned or k == "first": return SKY.get(k, LATER.get(k))
 	var s: Dictionary = SKY[k].duplicate(); s.warm = 0.35; return s      # a softer light from now on, whatever the weather
-static func sky_name(k: String) -> String: return SKY.get(k, LATER.get(k, {})).get("name", "")
+static func sky_name(k: String, season := "") -> String: var s := SeasonSays.sky_name(k, season); return s if s != "" else SKY.get(k, LATER.get(k, {})).get("name", "")
 ## How much longer a day has become: a little every day, up to a quarter.
 func longer() -> float: return 1.0 + (clampf(0.01 * (n - turned + 1), 0.0, 0.25) if turned > 0 else 0.0)
 func title() -> String: return "Day %d.  %s." % [n, sky().name]
 
 ## Close the diary page, turn it, and think of something for tomorrow.
 func turn() -> void:
-	var pg := page(); _close(log); pg.log = log; book.append(pg)
+	var pg := page(); _close(log); pg.log = log; book.append(pg); G.season.turn()
 	var was := today; n += 1; log = {}; got = {}; good = false; told = false; today = []; found = false; gift_at = Vector2.INF
 	for p: String in PARTS:
 		# through every idea of a kind once before any comes back; never the same two days running, and one kind of angel a day will do
 		var mine: Array = left.get(p, []); var fits := func(k: String) -> bool: return not k in was and not today.any(func(q: String) -> bool: return item(q)[1] == item(k)[1])
-		if not mine.any(fits): mine = mine + _shuffled(POOL.filter(func(q: Array) -> bool: return q[4] == p and not q[0] in mine and (G.uni.met or not q[0] in ["uni", "ride"]) and (G.dragon.met or q[0] != "fly") and (G.house.been or q[0] != "nest") and (G.peak_game.been or q[0] != "down") and (not G.snap.cams.is_empty() or q[0] != "photo")).map(func(q: Array) -> String: return q[0]), hash([sow, n, p]))
+		if not mine.any(fits): mine = mine + _shuffled(POOL.filter(func(q: Array) -> bool: return q[4] == p and not q[0] in mine and (G.uni.met or not q[0] in ["uni", "ride"]) and (G.dragon.met or q[0] != "fly") and (G.house.been or q[0] != "nest") and (G.peak_game.been or q[0] != "down") and (G.fish.open() or q[0] != "fish") and (not G.snap.cams.is_empty() or q[0] != "photo")).map(func(q: Array) -> String: return q[0]), hash([sow, n, p]))
 		var good_ones := mine.filter(fits); var k: String = good_ones[0] if not good_ones.is_empty() else mine[0]; mine.erase(k); today.append(k); left[p] = mine
 	if gifts.is_empty(): gifts = _shuffled(GIFTS.keys(), hash([sow, n]))
-	gift = gifts[0]; G.friends.morning(pg.log)
+	gift = SeasonSays.gift(gifts); G.friends.morning(pg.log)
 
 ## Something happened. Does it tick anything on today's list? True when it just completed a line.
 func mark(what: String, k := 1) -> bool:
@@ -160,7 +161,7 @@ func page() -> Dictionary:
 	var did: Array = []
 	if n == 1: for t: Array in Main.TASKS: if G.main.is_done(t[0]): did.append(t[1])
 	for q in today: if done(q): did.append(item(q)[2])
-	return {"n": n, "sky": sky_of(n), "did": did, "of": Main.TASKS.size() if n == 1 else today.size(), "good": good or G.main.finale and n == 1, "lines": story()}
+	return {"n": n, "sky": sky_of(n), "season": G.season.dump(), "did": did, "of": Main.TASKS.size() if n == 1 else today.size(), "good": good or G.main.finale and n == 1, "lines": story()}
 
 func story() -> Array:
 	var o: Array = log.get("heard", []).duplicate()
@@ -191,11 +192,12 @@ func story() -> Array:
 	if log.get("snowmen", 0.0) > 0.0: o.append("Built a snowman." if log.snowmen < 1.5 else "Built %d snowmen." % roundi(log.snowmen))
 	if log.get("pets", 0.0) > 0.0: o.append("Petted Biscuit %s. It was not enough." % _times(log.pets))
 	if log.get("petted", 0.0) > 0.0: o.append("Petted somebody small %s." % ("once" if log.petted < 1.5 else _times(log.petted)))
+	if log.has("fish"): o.append(Fishing.page(log))
 	if log.get("indoors", 0.0) > 45.0: o.append("Sat at home for a while and let the snow do the work." if not us else "Sat at home together for a while and let the snow do the work.")
 	if log.get("skated", 0.0) > 60.0: o.append(("Between us, skated %d m on the pond." if us else "Skated %d m on the pond.") % roundi(log.skated))
 	if log.get("walked", 0.0) > 300.0: o.append(("Between us, walked %.1f km through the snow." if us else "Walked %.1f km through the snow.") % (log.walked / 1000.0))
 	if o.is_empty(): o.append("A quiet day. Some of the best ones are.")
-	return o.slice(0, 6)
+	return SeasonSays.diary(o.slice(0, 6))
 
 func sums() -> String:
 	var s := G.main.stats; var o := ["%d day%s" % [n, "" if n == 1 else "s"], "%d bonk%s" % [s.get("hits", 0), "" if s.get("hits", 0) == 1 else "s"], "%d fight%s, %d won" % [s.get("fights", 0), "" if s.get("fights", 0) == 1 else "s", s.get("wins", 0)]]
@@ -204,10 +206,10 @@ func sums() -> String:
 	return "   ·   ".join(o)
 
 func dump() -> Dictionary:
-	return {"n": n, "sow": sow, "today": today, "got": got, "good": good, "log": log, "book": book, "left": left, "gifts": gifts, "gift": gift, "gift_at": gift_at, "found": found, "finds": finds, "told": told, "turned": turned, "tod": G.world.tod, "hurry": G.world.hurry}
+	return {"n": n, "sow": sow, "today": today, "got": got, "good": good, "log": log, "book": book, "left": left, "gifts": gifts, "gift": gift, "gift_at": gift_at, "found": found, "finds": finds, "told": told, "turned": turned, "tod": G.world.tod, "hurry": G.world.hurry, "season": G.season.dump(), "season_was": G.season.dump_was()}
 func restore(d: Dictionary) -> void:
 	for k: String in ["n", "sow", "today", "got", "good", "log", "book", "left", "gifts", "gift", "gift_at", "found", "finds", "told"]: if d.has(k): set(k, d[k])
-	turned = maxi(0, int(d.get("turned", 0))); if sow == 0: sow = randi() | 1
+	G.season.restore(d.get("season", ""), d.get("season_was", "")); turned = maxi(0, int(d.get("turned", 0))); if sow == 0: sow = randi() | 1
 	today = today.filter(func(q: String) -> bool: return not item(q).is_empty())
 	if gift != "" and not GIFTS.has(gift): gift = ""
 	gifts = gifts.filter(func(q: String) -> bool: return GIFTS.has(q))
@@ -292,7 +294,7 @@ func _mailbox() -> void:
 	var p := home * Vector3(1.95, 0, 4.4); var m := MK.new(); var red := Color("d9534a")
 	m.of(MK.WOOD).cyl(Vector3(0, 0, 0), Vector3(0, 0.82, 0), 0.05, 0.045, World.LOG, 8); m.of(MK.GLAZE).box(Transform3D(Basis(), Vector3(0, 0.94, 0)), Vector3(0.15, 0.12, 0.23), 0.05, red); m.cyl(Vector3(0, 1.0, -0.22), Vector3(0, 1.0, 0.22), 0.15, 0.15, red, 14)
 	m.box(Transform3D(Basis(), Vector3(0, 1.17, 0)), Vector3(0.15, 0.05, 0.22), 0.05, G.SNOW); m.box(Transform3D(Basis(), Vector3(0, 0.96, 0.235)), Vector3(0.09, 0.07, 0.012), 0.01, Color("fff3df"))
-	var n3 := m.cubes(0.04, G.soft_mat); n3.transform = Transform3D(home.basis, G.world.at(p.x, p.z)); add_child(n3); G.world.circle(p.x, p.z, 0.16, 1.2)
+	var n3 := m.cubes(0.04, G.season.coat("mailbox")); n3.transform = Transform3D(home.basis, G.world.at(p.x, p.z)); add_child(n3); G.world.circle(p.x, p.z, 0.16, 1.2)
 	flag = Node3D.new(); flag.position = Vector3(0.18, 1.0, -0.10); n3.add_child(flag); var f := MK.new().of(MK.BRASS); f.box(Transform3D(Basis(), Vector3(0, 0.15, 0)), Vector3(0.018, 0.16, 0.022), 0.01, Color("f0c050")); f.box(Transform3D(Basis(), Vector3(0, 0.27, 0.07)), Vector3(0.018, 0.06, 0.08), 0.01, Color("f0c050")); flag.add_child(f.cubes(0.03, G.soft_mat))
 	flag.rotation.x = 1.5
 
@@ -308,7 +310,7 @@ func clear_at(q: Vector2, r: float) -> bool:
 	if q.length() < 6.5 + r or Geometry2D.get_closest_point_to_segment(q, Vector2(d.x, d.z), Vector2(step_out().x, step_out().z)).distance_to(q) < 1.6 + r or q.distance_to(World.HOME) > World.REACH - 3.0: return false
 	for k in 9:
 		var s := q + (Vector2.ZERO if k == 8 else Vector2.from_angle(k * TAU / 8) * r)
-		if w.on_ice(s.x, s.y) or not w.touch(w.at(s.x, s.y, 0.35), 0.25).is_empty() or absf(w.ground(s.x, s.y) - w.ground(q.x, q.y)) > 0.2 + r * 0.3: return false
+		if w.on_pond(s.x, s.y) or not w.touch(w.at(s.x, s.y, 0.35), 0.25).is_empty() or absf(w.ground(s.x, s.y) - w.ground(q.x, q.y)) > 0.2 + r * 0.3: return false
 	return true
 
 ## Put today's surprise out in the snow. Coming back to a saved day (`again`), a snowman already stands.
@@ -347,7 +349,7 @@ func _hops(c: Vector2, r: RandomNumberGenerator) -> void:
 		var way: Array[Vector3] = []; var ok := true; var len := from.distance_to(bend) + bend.distance_to(to); var k := int(len / 0.95)
 		for i in k:
 			var u := float(i) / k; var q := from.lerp(bend, u).lerp(bend.lerp(to, u), u); var dir := (bend - from).lerp(to - bend, u).normalized().orthogonal() * r.randf_range(-0.12, 0.12)
-			if q.length() < 5.5 or G.world.on_ice(q.x, q.y) or not G.world.touch(G.world.at(q.x, q.y, 0.3), 0.3).is_empty(): ok = false; break
+			if q.length() < 5.5 or G.world.on_pond(q.x, q.y) or not G.world.touch(G.world.at(q.x, q.y, 0.3), 0.3).is_empty(): ok = false; break
 			way.append(Vector3(q.x + dir.x, 0, q.y + dir.y))
 		if ok: gift_at = to; steps = way; return
 	gift_at = open_spot(c + Vector2(4, -3), 0.7)

@@ -5,10 +5,10 @@ var T: Node
 
 func near(a: float, b: float, by: float) -> bool: return absf(a - b) <= by
 func start(n := 1, cams := ["insta"]) -> void:
-	T.fresh(); T._hands(); G.snap.restore({}); G.goods.own = {}; await T.crew(n); T.play(); G.main.using_pad = false; for c: String in cams: G.snap.cams[c] = true
+	T.fresh(); T._hands(); practice(); G.snap.restore({}); G.goods.own = {}; await T.crew(n); T.play(); G.main.using_pad = false; for c: String in cams: G.snap.cams[c] = true
 	for i in G.players.size(): var p := G.players[i]; p.mode = "free"; p.position = G.world.at(2.0 + i * 2.0, 14.0); p.cam_yaw = 0.0; p.cam_pitch = 0.0
 	await T.sim(0.2)
-func end() -> void: G.snap.restore({}); G.goods.own = {}; T.tidy(); T.play(); await T.sim(0.3); T._hands_off()
+func end() -> void: practice(); Snap.here = "user://album"; Snap.out = ""; G.snap.restore({}); G.goods.own = {}; T.tidy(); T.play(); await T.sim(0.3); T._hands_off()
 func pal(n: String) -> Npc: return G.friends.npc(n)
 ## Stands somebody in front of a player's lens, so many metres away.
 func pose(n: Kid, p: Player, far: float, side := 0.0) -> void: n.mode = "free"; n.vel = Vector3.ZERO; n.stun = 0.0; n.plop = 0.0; var f := G.fwd(p.cam_yaw); var q := p.position + f * far + f.cross(Vector3.UP) * side; n.position = G.world.at(q.x, q.z); n.yaw = p.cam_yaw + PI; if n is Npc: n.act = "idle"; n.act_t = 50.0; n.rascal = 0.0
@@ -47,7 +47,8 @@ func t_cam_take() -> void:
 	G.days.today = ["photo", "skate"]; G.days.got = {}; var balls := p.ammo; for i in 3:
 		pose(n, p, 3.0); Input.action_press(p.act("throw"), 1.0); await T.sim(0.05); Input.action_release(p.act("throw")); for k in 60: await T.frames(1); if s.album.size() > i: break
 		await T.sim(1.3)
-	T.ok(s.album.size() == 3 and s.album[0].film == "trix" and s.album[0].cam == "leica" and "Pip" in s.album[0].who and s.taken == 3, "three pictures (%s)" % [s.album.slice(0, 1)]); T.ok(G.days.done("photo"), "and the list has noticed"); T.ok(s.wall.size() == Gallery.PLACES.size() and s.wall[2] == 1 and s.wall.count(0) == 9, "the first one hangs at home, the others wait to be chosen"); T.ok(G.dark._jobs.is_empty(), "nothing is left lying in the darkroom"); T.ok(p.ammo == balls and G.balls.live.is_empty(), "and nobody throws a snowball by mistake")
+	T.ok(s.album.size() == 3 and s.album[0].film == "trix" and s.album[0].cam == "leica" and "Pip" in s.album[0].who and s.taken == 3, "three pictures (%s)" % [s.album.slice(0, 1)]); T.ok(G.days.done("photo"), "and the list has noticed"); T.ok(s.wall.size() == Gallery.PLACES.size() and s.wall[2] == 1 and s.wall.count(0) == 9, "the first one hangs at home, the others wait to be chosen"); for k in 200: if not G.dark._jobs.is_empty(): await T.frames(1)
+	T.ok(G.dark._jobs.is_empty(), "nothing is left lying in the darkroom"); T.ok(s.album.all(func(e: Dictionary) -> bool: return e.has("file") and FileAccess.file_exists(Snap.out.path_join(e.file)) and FileAccess.file_exists(Snap.file(e))), "all three are on the disk, large and small, in a folder for practice"); T.ok(p.ammo == balls and G.balls.live.is_empty(), "and nobody throws a snowball by mistake")
 	T.key(KEY_H, true); await T.frames(2); T.key(KEY_H, false); await T.sim(0.2); T.ok(not s.up(p) and G.ui.ammo.visible and p.cam.compositor == null, "down again, and everything is back")
 	T.key(KEY_H, true); await T.sim(0.9); T.ok(G.main.photo and not s.up(p), "keep the button down: everything goes away, as before"); T.key(KEY_H, false); await T.frames(2); T.key(KEY_H, true); await T.frames(2); T.key(KEY_H, false); await T.sim(0.2); T.ok(not G.main.photo and not s.up(p), "and comes back"); await end()
 func t_cam_each() -> void: # every camera with every film that fits, and nothing breaks; and when somebody has to stop
@@ -120,11 +121,11 @@ func t_cam_wild() -> void: # a day like any other: somebody hides in the pines, 
 	H.day = 0; await end()
 
 func t_cam_close() -> void: # somebody closes the game while cameras are being built and a picture is on its way to the disk
-	await start(1); var h := Snap.here; var o := Snap.out; practice(); var e := {"n": 9001, "cam": "leica", "film": "gold"}; G.snap._keep(Image.create(1620, 1080, false, Image.FORMAT_RGBA8), e); var l := Gear.ORDER.map(func(c: String) -> Node: var m := CamBuild.model(c, 0.0047); T.add_child(m); return m)
+	await start(1); var e := {"n": 9001, "cam": "leica", "film": "gold"}; G.snap._keep(Image.create(1620, 1080, false, Image.FORMAT_RGBA8), e); var l := Gear.ORDER.map(func(c: String) -> Node: var m := CamBuild.model(c, 0.0047); T.add_child(m); return m)
 	var k := 0; while k < 20 and MK._jobs.is_empty(): k += 1; await T.frames(1)
 	T.ok(MK._jobs.size() > 0, "%d of them still at work" % MK._jobs.size()); var t0 := Time.get_ticks_msec(); MK.settle(); G.dark.settle(); T.ok(MK._jobs.is_empty() and G.dark._jobs.is_empty(), "everybody puts the tools down (%d ms)" % (Time.get_ticks_msec() - t0)); T.ok(FileAccess.file_exists(Snap.file(e)) and FileAccess.file_exists(Snap.out.path_join("Mitten Hollow 9001, %s, %s.jpg" % [Gear.named(Gear.CAMERAS.leica), Gear.named(Gear.FILMS.gold)])), "and the picture is on the disk, small and large")
 	for m: Node in l: m.queue_free()
-	await T.frames(3); practice(); Snap.here = h; Snap.out = o; await end()
+	await T.frames(3); await end()
 
 # ---------------------------------------------------------------- pictures: the same moment through every lens, and on every film
 func stage(tod := 0.14) -> Transform3D:

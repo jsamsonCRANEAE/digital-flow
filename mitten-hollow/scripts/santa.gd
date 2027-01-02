@@ -40,7 +40,7 @@ func places(p: Player) -> Array:
 
 func _fits(o: Array, any := false) -> bool:
 	var a: Vector3 = o[1]; if World.within(a.x, a.z) != Vector2(a.x, a.z) and not any: return false
-	if G.flat(G.world.push_out(a, 0.26) - a).length() > 0.05 or G.world.on_ice(a.x, a.z): return false
+	if G.flat(G.world.push_out(a, 0.26) - a).length() > 0.05 or G.world.on_pond(a.x, a.z): return false
 	if G.kids.any(func(k: Kid) -> bool: return G.flat(k.position - a).length() < 5.0): return false
 	var h := G.world.at(a.x, a.z, 0.8); return not G.seen(h, 55.0) and not G.eyes().any(func(c: Camera3D) -> bool: return (-c.global_basis.z).angle_to(h - c.global_position) < 1.05)      # nor at the edge of your eye, if you are just turning round
 

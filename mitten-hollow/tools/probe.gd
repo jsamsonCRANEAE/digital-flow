@@ -529,7 +529,7 @@ func t_dogroute() -> void: # from anywhere in the village he finds his way to th
 	play(); var d := G.dog; G.fight.begin(); var bell := Vector3(World.ARENA.x - 18.5, 0, 2.5); var late := []; var n := 0; var longest := 0.0; seed(7)
 	for i in 24:
 		var q := G.world.at(randf_range(-26, 14), randf_range(-26, 44))
-		if G.world.on_ice(q.x, q.z) or not G.world.touch(q + Vector3.UP * 0.3, 0.4).is_empty(): continue
+		if G.world.on_pond(q.x, q.z) or not G.world.touch(q + Vector3.UP * 0.3, 0.4).is_empty(): continue
 		n += 1; d.mode = "follow"; d.vel = Vector3.ZERO; d.position = q; d._stuck = 0.0; var t := 0.0; G.fight.time = 100.0; G.fight.score = [0, 0]      # once a fight is won he rightly comes back to you
 		while t < 25.0 and G.flat(d.position - bell).length() > 1.6: await sim(0.25); t += 0.25
 		longest = maxf(longest, t); if t >= 25.0: late.append([q.snapped(Vector3.ONE * 0.1), d.position.snapped(Vector3.ONE * 0.1)])
@@ -646,7 +646,7 @@ func t_months() -> void: # sixty days in a row: variety, fairness, and nothing i
 		if d.today.size() != 5 or d.today.any(func(k: String) -> bool: return Days.item(k).is_empty()): bad.append(d.today)
 		where[d.gift] = int(where.get(d.gift, 0)) + 1
 		if d.gift in ["lanterns", "stars"]: d.found = true; d.gifts.erase(d.gift); continue
-		var g := Vector3(d.gift_at.x, 0, d.gift_at.y); if d.gift_at == Vector2.INF or w.on_ice(g.x, g.z) or g.distance_to(Vector3(World.HOME.x, 0, World.HOME.y)) > 58.0 or g.length() < 5.0: bad.append([d.gift, d.gift_at])
+		var g := Vector3(d.gift_at.x, 0, d.gift_at.y); if d.gift_at == Vector2.INF or w.on_pond(g.x, g.z) or g.distance_to(Vector3(World.HOME.x, 0, World.HOME.y)) > 58.0 or g.length() < 5.0: bad.append([d.gift, d.gift_at])
 		if d.gift == "tracks": if d.steps.size() < 10: bad.append(["few steps", d.steps.size()])
 		at(d.gift_at.x, d.gift_at.y + 0.5, 0); await sim(0.4); if not d.found: bad.append(["not found", d.gift, d.gift_at])
 		if d.log.has("trinket"): trinkets[d.log.trinket] = 1
@@ -955,7 +955,7 @@ func t_bake() -> void:
 	for p: Dictionary in w.parts: if p.rt: _cells(n, cells[p.key], p.s, p.xf, false); n += 1
 	for t: Dictionary in w.trees: _cells(n, cells["pine%d_0" % t.k], 0.125, t.xf, true); n += 1
 	var tops := PackedInt32Array(); var ice := PackedByteArray()
-	for j in 512: for i in 512: var x := -64.0 + (i + 0.5) * 0.25; var z := -70.0 + (j + 0.5) * 0.25; tops.append(roundi(w.top(x, z) * 1000.0)); ice.append(int(w.on_ice(x, z)))
+	for j in 512: for i in 512: var x := -64.0 + (i + 0.5) * 0.25; var z := -70.0 + (j + 0.5) * 0.25; tops.append(roundi(w.top(x, z) * 1000.0)); ice.append(int(w.on_pond(x, z)))
 	FileAccess.open(out.path_join("ground.i32"), FileAccess.WRITE).store_buffer(tops.to_byte_array()); FileAccess.open(out.path_join("ice.u8"), FileAccess.WRITE).store_buffer(ice)
 	o["fingerprint"] = w.fingerprint()
 	var f := FileAccess.open_compressed("res://baked/hollow.dat", FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD); f.store_var(o); f.close()
@@ -1021,7 +1021,7 @@ func t_plants() -> void:
 	var n := 0; var bad := []; var by := {}
 	for q: Array in G.world.plants:
 		n += 1; by[q[0]] = int(by.get(q[0], 0)) + 1; var p: Vector3 = q[1]
-		if Vector2(p.x, p.z).length() < 7.4 or G.world.on_ice(p.x, p.z) or absf(p.y - G.world.top(p.x, p.z)) > 0.1 or Vector2(p.x - 4.1, p.z - 8.5).length() < 2.5: bad.append(q)
+		if Vector2(p.x, p.z).length() < 7.4 or G.world.on_pond(p.x, p.z) or absf(p.y - G.world.top(p.x, p.z)) > 0.1 or Vector2(p.x - 4.1, p.z - 8.5).length() < 2.5: bad.append(q)
 	print("    ", by, "  first few out of place: ", bad.slice(0, 6)); ok(n > 500, "%d plants" % n); ok(bad.is_empty(), "none on the ice, in the fire circle or in front of the mirror")
 func s_post() -> void: play(); at(0, 14, 0.0); await wait(0.4)
 func s_pine() -> void:

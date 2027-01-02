@@ -7,6 +7,7 @@ uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 uniform sampler2D bed : filter_nearest, repeat_disable, hint_default_black;             // r = how high the stones stand, g = which colour
 uniform sampler2D twin : filter_linear, repeat_disable, hint_default_transparent, source_color;
 uniform float twin_on = 0.0;
+uniform vec3 camp = vec3(0.0); uniform vec3 holes[8];      // somebody has drilled: where to look (xz, how far round it), and each hole (xz, how wide). See fishing.gd
 uniform vec4 trail_rect = vec4(-64.0, -70.0, 128.0, 128.0);
 const vec2 BED_AT = vec2(-55.0, -13.0); const float BC = 0.125; const float DEEP = 0.80;       // the bed: where its corner is, how big a square, how deep
 varying vec3 wp0;
@@ -44,6 +45,7 @@ void fragment() {
 	int W = words_at(SCREEN_UV.x); cast = (W & CAST) != 0 ? 1.0 : 0.0;
 	float dist = length(VERTEX); vec3 N = vec3(0.0, 1.0, 0.0);
 	float ts = texel_for(0.0625, dist, PROJECTION_MATRIX[1][1], VIEWPORT_SIZE.y);
+	if (camp.z > 0.0 && length(wp0.xz - camp.xy) < camp.z) { vec2 o = (floor(wp0.xz / 0.03125) + 0.5) * 0.03125; for (int i = 0; i < 8; i++) { if (length(o - holes[i].xy) < holes[i].z) { discard; } } }
 	vec3 sp = face_snap(wp0, N, ts); float b = grain(face_px(sp, N, ts)); float h = hash3(floor(sp / ts));
 	vec2 nzz = texture(noise_tex, sp.xz * 0.06).rg; vec2 w = sp.xz + (nzz - 0.5) * 2.2;
 	float c = 0.0; float frost = 0.25;

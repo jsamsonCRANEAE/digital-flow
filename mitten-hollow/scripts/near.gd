@@ -23,7 +23,7 @@ static func bough(seed_: int, lights: bool) -> MK:
 	return m
 
 func setup() -> void:
-	var mat := G.soft(0.3)
+	var mat := G.season.bough()
 	for i in 3:
 		var b := Node3D.new(); var mi := bough(4 + i * 3, i != 1).cubes(VS, mat, false); mi.scale.x = 1.0 if i != 1 else -1.0
 		b.add_child(mi); add_child(b); boughs.append(b)
@@ -59,7 +59,7 @@ func _process(dt: float) -> void:
 		b.rotation = Vector3(0.1, 0.0, [-0.16, 0.20, 0.10][i] + sin(_t * (0.8 + i * 0.17) + i) * 0.022 + _sway.x * side * 0.5)
 	flakes.visible = on and st in ["play", "title", "pause", "opening"] and not indoors
 	# focus: never on you, always on what is nearer than you or far beyond
-	focus.dof_blur_near_enabled = on; focus.dof_blur_far_enabled = on
+	var sharp := on and House.room(p) != 2; focus.dof_blur_near_enabled = sharp; focus.dof_blur_far_enabled = sharp      # on the train you look through a pane right in front of you
 	var title := st == "title" and not Bench.on; var near := 1.5 if title else clampf(p.dist * 0.42, 0.3, 1.5)
 	focus.dof_blur_near_distance = near; focus.dof_blur_near_transition = near * 0.7
 	_far = G.damp(_far, 15.0 if title else (22.0 if p.mode == "sit" or G.main.photo else (30.0 if p.charge >= 0.0 else 48.0)), 2.0, dt)

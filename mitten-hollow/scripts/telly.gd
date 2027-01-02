@@ -29,7 +29,7 @@ func _process(dt: float) -> void:
 	_mat.set_shader_parameter("dot_", Vector3(dot.x, dot.y, 1.0 if holder and web() else 0.0)); if not on: return
 	if show_ == 4:
 		if tube.pic != _pic: _pic = tube.pic; _mat.set_shader_parameter("pic", _pic); _look()
-		glow = tube.glow if tube.frames > 0 else Color("9fb4e8"); _alone = 0.0 if G.players.any(func(p: Player) -> bool: return House.here(p)) else _alone + dt; tube.rest(_alone > 1.5 and not tube.music()); return      # music goes on while you are out in the snow
+		glow = tube.glow if tube.frames > 0 else Color("9fb4e8"); _alone = 0.0 if G.players.any(func(p: Player) -> bool: return House.room(p) == 1) else _alone + dt; tube.rest(_alone > 1.5 and not tube.music()); return      # music goes on while you are out in the snow
 	var c: Color = [Color("ff9040"), Color("3f8fd0"), Color("5a6fb8"), Color("9fb4e8")][show_]; glow = c * (1.0 + 0.12 * sin(_t * [9.0, 0.7, 1.3, 0.5][show_]) + 0.08 * sin(_t * [15.7, 1.9, 4.1, 0.9][show_]))
 
 # ---------------------------------------------------------------- the remote control
