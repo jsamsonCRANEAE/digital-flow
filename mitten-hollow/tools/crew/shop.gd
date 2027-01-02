@@ -1,6 +1,6 @@
 extends RefCounted
 ## The Full Basket from the inside: grocery.gd, grocery_build.gd, stock.gd, basket.gd, hotcorner.gd, shopper.gd
-## groups: sp_room,sp_in sp_buy,sp_four sp_ends
+## groups: sp_room,sp_in sp_buy,sp_four sp_ends sp_warm
 var T: Node
 const S := Grocery.O
 
@@ -112,6 +112,26 @@ func t_sp_ends() -> void: # whatever comes between: nothing is lost, nothing is 
 		T.ok(G.larder.food.values().all(func(n: int) -> bool: return n >= 0) and p_free(), "%s: your hands are your own" % how); var left := c.get_children().filter(func(n: Node) -> bool: return n is MeshInstance3D and not n.is_queued_for_deletion()).size(); T.ok(left <= 24, "%s: nothing lies about (%d things)" % [how, left]); await end()
 func p_free() -> bool: return G.players.all(func(p: Player) -> bool: return p.mode != "till")
 
+func t_sp_warm() -> void: # the warm corner: order, carry, sit, eat; here, by the fire, at home, and tomorrow
+	await start(); var p := G.player; var g := G.grocery; var w := g.warm
+	for season in 4: for day in 6: for id: String in HotCorner.menu(season, day): if not HotCorner.DISH.has(id): T.ok(false, "nobody can cook %s" % id)
+	T.ok(HotCorner.in_it("chowder") == ["milk", "gluten", "fish"], "on the label of the chowder: %s" % [HotCorner.in_it("chowder")]); T.ok(HotCorner.in_it("peasoup").has("celery") and HotCorner.in_it("roast").is_empty(), "celery in the pea soup, nothing in the potatoes")
+	var had := G.goods.cones; at(p, HotCorner.FRONT, HotCorner.AT[4], PI / 2); await T.sim(0.2); var o := says(p); T.ok(o[1].begins_with(HotCorner.named(w.today[4])), "the kettle: %s" % o[1]); does(p); T.ok(G.goods.cones == had - 2 and w.mine(p) == [w.today[4]], "ordered, paid, and yours")
+	var t := 0.0
+	while w.waiting(p) and t < 15.0: await T.sim(0.2); t += 0.2
+	T.ok(t < 8.0, "Millet took %.1f seconds" % t); await T.sim(0.3); T.ok(is_instance_valid(w.held[p][1]) and p.grips.size() == 3, "in both hands")
+	g.use(p, 1); await T.sim(1.0); o = says(p); T.ok(o[1].begins_with("Eat the"), "on the stool: %s" % o[1]); does(p); t = 0.0
+	while not w.mine(p).is_empty() and t < 60.0: await T.sim(0.5); t += 0.5
+	T.ok(w.mine(p).is_empty() and not G.feast.eaters.has(p) and p.grips.is_empty(), "eaten in %.0f seconds" % t); p.stand_up(); await T.sim(0.2); T.ok(p.mode == "free" and Grocery.here(p), "and up again")
+	for i in 3: w.order(p, ["shepherd", "roast", "fishpie"][i])
+	t = 0.0
+	while w.waiting(p) and t < 30.0: await T.sim(0.5); t += 0.5
+	T.ok(w.mine(p).size() == 3, "three more to take along (%.0f s)" % t); g._through(p, false); await T.sim(0.5); T.ok(is_instance_valid(w.held[p][1]), "carried through the snow"); var s := G.world.seats[2]; p.position = s; p.sit_at(s, -s); await T.sim(1.0); o = says(p); T.ok(o[1] == "Eat the lentil pie", "by the campfire: %s" % o[1]); does(p); await T.sim(3.0); p.stand_up(); await T.sim(0.3); T.ok(w.mine(p).size() == 3 and p.grips.size() == 3, "somebody called, and the pie waits")
+	G.house._through(p, true); await T.sim(0.2); G.house.use(p, 0); await T.sim(1.0); does(p); t = 0.0
+	while w.mine(p).size() == 3 and t < 60.0: await T.sim(0.5); t += 0.5
+	T.ok(w.mine(p) == ["roast", "fishpie"], "one eaten on the couch"); var d := g.dump(); g.restore(JSON.parse_string(JSON.stringify(d))); T.ok(w.mine(p) == ["roast", "fishpie"], "the rest is still there tomorrow"); g.restore({}); T.ok(w.mine(p).is_empty() and not g.been, "an older save has never been here")
+	p.stand_up(); await T.sim(0.3); g._through(p, true); at(p, -3.55, 1.72, PI / 2); await T.sim(0.2); o = says(p); T.ok(o[1] == "Ask for a biscuit", "and a biscuit"); does(p); T.ok(w.mine(p) == ["biscuit"], "for nothing"); await end()
+
 # ---------------------------------------------------------------- pictures
 func eye(from: Vector3, to: Vector3, fov := 60.0) -> void: G.main.state = "x"; G.cam.global_transform = Transform3D(Basis(), S + from).looking_at(S + to); G.cam.fov = fov; G.cam.far = 34.0
 func look(from: Vector3, to: Vector3, fov := 60.0, tod := 0.19) -> void: await start(); G.main.photo = true; G.world.set_time(tod); at(G.player, 0.2, 2.6); G.grocery._process(0.016); await T.sim(0.6); G.player.visible = false; G.ui.hud.visible = false; eye(from, to, fov); await T.frames(3)
@@ -128,5 +148,7 @@ func s_sp_shop() -> void:
 	G.cook.plan = "soup"; var p := await filled(["onion", "potato", "lemon"]); stand(p, G.grocery.carry.spot_of("apple")); await T.sim(1.6)
 func s_sp_pay() -> void:
 	var p := await filled(["onion", "potato", "lemon", "carrot", "honey", "bread"]); till(p); await T.sim(0.6); G.grocery.carry.pay(p); await T.sim(1.9)
+func s_sp_order() -> void:
+	await start(); G.world.set_time(0.19); var p := G.player; at(p, HotCorner.FRONT, 0.1, PI / 2); await T.sim(0.3); G.grocery.warm.order(p, G.grocery.warm.today[4]); await T.sim(2.5)
 func s_sp_hot() -> void: await look(Vector3(-1.2, 1.75, 1.6), Vector3(-5.2, 0.9, -0.5), 62.0)
 func s_sp_till() -> void: await look(Vector3(-1.2, 1.6, 0.6), Vector3(-1.6, 0.9, -4.0), 62.0)

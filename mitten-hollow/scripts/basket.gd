@@ -6,12 +6,12 @@ extends Craft
 const RACK := Vector3(-0.85, 0, 4.10); const PARK := {"trolley": Vector3(-0.20, 0, 3.98), "small": Vector3(0.38, 0, 4.06)}      # by the door: the baskets, one inside the other, and the two trolleys
 const DESK := Vector3(-2.15, 0, -2.05); const DIAL := Vector3(3.95, 0, 1.62); const ROOM := {"arms": 3, "basket": 14, "trolley": 24, "small": 14}
 class Cart:
-	var p: Player; var kind := ""; var node: MeshInstance3D; var items: Array = []; var flag: MeshInstance3D; var eye: Stock.Spot; var show := 0.0; var note := ""; var note_t := 0.0; var act := ""; var t := 0.0; var k := 0; var sum := 0; var reach := Vector3.INF; var reach_t := 0.0; var bag: MeshInstance3D; var bag_t := 0.0; var weigh := {}; var card: PanelContainer; var yaw := 0.0; var said := {}; var fare := []; var key := ""; var how := {}; var rung := false
+	var p: Player; var kind := ""; var node: MeshInstance3D; var items: Array = []; var flag: MeshInstance3D; var eye: Stock.Spot; var hot := ""; var show := 0.0; var note := ""; var note_t := 0.0; var act := ""; var t := 0.0; var k := 0; var sum := 0; var reach := Vector3.INF; var reach_t := 0.0; var bag: MeshInstance3D; var bag_t := 0.0; var weigh := {}; var card: PanelContainer; var yaw := 0.0; var said := {}; var fare := []; var key := ""; var how := {}; var rung := false
 	func size() -> int: return items.size()
 var shop: Grocery; var of := {}; var drawer: MeshInstance3D; var needle: Array[MeshInstance3D] = []; var pan: MeshInstance3D; var _drawer := 0.0; var _needle := 0.0; var _needle_v := 0.0; var _stack: Array[MeshInstance3D] = []; var _parked := {}; var marks: Array[MeshInstance3D] = []; var lists := {}; var _look := 0.0; var knife := {}; var _had: Array = []
 
 func _init(s: Grocery) -> void: shop = s
-func _ready() -> void: top_level = true; process_mode = Node.PROCESS_MODE_PAUSABLE; physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON
+func _ready() -> void: top_level = true; global_transform = Transform3D(); process_mode = Node.PROCESS_MODE_PAUSABLE; physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON
 func begin() -> void: # what stands about for everybody
 	for i in 4: var b := _thing("w_basket"); _stack.append(b); b.global_transform = Transform3D(Basis(Vector3.UP, 0.1 * (i % 2)), Grocery.O + RACK + Vector3(0, 0.055 * i, 0))
 	for k: String in PARK: var b := _thing("w_" + k); _parked[k] = b; b.global_transform = Transform3D(Basis(Vector3.UP, PI + 0.06), Grocery.O + PARK[k])
@@ -197,7 +197,7 @@ func clear() -> void: # good night, or back to the title
 
 # ---------------------------------------------------------------- what the buttons say
 func offer(p: Player) -> Array:
-	var c := cart(p); var at := p.position - Grocery.O; if c.act == "pay": return []
+	var c := cart(p); var at := p.position - Grocery.O; c.eye = null; if c.act == "pay": return []
 	if c.act == "ask": return ["interact", "Write it down, please", write_down.bind(p), "roll", "Put it back", leave_it.bind(p)]
 	var o := []; var rack := G.flat(at - RACK).length()
 	if G.flat(at - DESK).length() < 0.95 and at.z > -2.4 and not shop.queue_waits(p):
@@ -242,7 +242,7 @@ func draw(dt: float) -> void:
 	_look -= dt; var l := list()
 	for p: Variant in of.keys():
 		if not is_instance_valid(p): continue
-		var c: Cart = of[p]; var on: bool = Grocery.here(p) and G.main.state == "play" and not G.main.photo and not G.snap.up(p) and Desk.of(p) == null and (c.note_t > 0.0 or c.eye != null and (p as Player).mode == "free"); _card(c, on)
+		var c: Cart = of[p]; var on: bool = Grocery.here(p) and G.main.state == "play" and not G.main.photo and not G.snap.up(p) and Desk.of(p) == null and (c.note_t > 0.0 or (c.eye != null or c.hot != "") and (p as Player).mode == "free"); _card(c, on)
 	if _look < 0.0: _look = 0.25; _marks(l); _lists()
 	for i in marks.size(): if marks[i].visible: var at: Vector3 = marks[i].get_meta("at"); marks[i].global_transform = Transform3D(Basis(Vector3.UP, _t * 1.6), at + Vector3(0, 0.05 * absf(sin(_t * 2.6 + i)), 0))
 func _card(c: Cart, on: bool) -> void:
@@ -252,7 +252,7 @@ func _card(c: Cart, on: bool) -> void:
 		if c.card: c.card.visible = false
 		if c.card and tray.card == c.card: tray.card = null
 		return
-	var key := c.note if c.note_t > 0.0 else "%s %d %s" % [c.eye.id, c.items.size(), c.kind]
+	var key := c.note if c.note_t > 0.0 else "hot " + c.hot if c.hot != "" else "%s %d %s" % [c.eye.id, c.items.size(), c.kind]
 	if c.card == null or c.key != key:
 		_tear(c); c.key = key; c.card = _write_card(c, tray.size.x < 760.0); tray.put(c.card); tray.card = c.card; tray.lay()
 	tray.card = c.card; c.card.visible = true
@@ -263,8 +263,11 @@ func _tear(c: Cart) -> void:
 func _write_card(c: Cart, tight: bool) -> PanelContainer:
 	var ui := G.ui; var o := ui.panel(Color(UI.PAPER, 0.96), 14, 8); o.mouse_filter = Control.MOUSE_FILTER_IGNORE; var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 0); o.add_child(v); var wide := 46 if tight else 62
 	if c.note_t > 0.0: v.add_child(ui.label(UI.fold(c.note, wide), 17, UI.INK, 500)); return o
-	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 6); v.add_child(h); var id := c.eye.id; h.add_child(ui.label(Stock.named(id), 21, UI.ROSE, 700))
-	for i in Stock.cost(id): var k := Control.new(); k.custom_minimum_size = Vector2(18, 18); k.size_flags_vertical = Control.SIZE_SHRINK_CENTER; k.mouse_filter = Control.MOUSE_FILTER_IGNORE; k.draw.connect(func() -> void: Shelf.pix(k, "cone", Vector2.ZERO, 2.0)); h.add_child(k)
+	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 6); v.add_child(h); var warm := c.hot != ""; var id := c.hot if warm else c.eye.id; h.add_child(ui.label(HotCorner.named(id) if warm else Stock.named(id), 21, UI.ROSE, 700))
+	for i in (HotCorner.cost(id) if warm else Stock.cost(id)): var k := Control.new(); k.custom_minimum_size = Vector2(18, 18); k.size_flags_vertical = Control.SIZE_SHRINK_CENTER; k.mouse_filter = Control.MOUSE_FILTER_IGNORE; k.draw.connect(func() -> void: Shelf.pix(k, "cone", Vector2.ZERO, 2.0)); h.add_child(k)
+	if warm:
+		var l := HotCorner.in_it(id); v.add_child(ui.label(UI.fold(HotCorner.DISH[id][4], wide), 16, UI.INK, 500)); if not l.is_empty(): v.add_child(ui.label("In it: %s." % ", ".join(l), 15, UI.MUTE.darkened(0.2), 600))
+		return o
 	var mine := c.items.filter(func(q: Dictionary) -> bool: return q.id == id).size(); var tell := "for %s" % Recipes.said(G.cook.plan) if Stock.home(id) in Grocer.list() else ""
 	if mine > 0: tell = "%s in your %s" % [Friends._count(mine), {"arms": "arms", "basket": "basket"}.get(c.kind, "trolley")]
 	if tell != "": h.add_child(ui.label(tell, 15, UI.PINE, 700))

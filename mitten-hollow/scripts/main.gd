@@ -163,7 +163,7 @@ func ring_bell() -> void:
 func to_title() -> void:
 	if state != "boot": G.fight.leave(); save_game()
 	for p in G.players: _drop(p); if House.here(p): G.house.forget(p); G.house._through(p, false)      # the title looks out over the hollow, not at a wall
-	G.visit.leave(); G.naughty.morning(); G.snap.stop(); G.places.home(); G.line.home(); Desk.clear(); G.ui.hush(); G.party.host_first(); state = "title"; get_tree().paused = false; _pointer(); G.ui.show_title()
+	G.visit.leave(); G.naughty.morning(); G.snap.stop(); G.places.home(); G.line.home(); G.grocery.morning(); Desk.clear(); G.ui.hush(); G.party.host_first(); state = "title"; get_tree().paused = false; _pointer(); G.ui.show_title()
 func _drop(p: Player) -> void:
 	if p.mode == "sled": p.sled.dismount()
 	if p.mode in ["glide", "lift", "queue"]: G.peak_game.lose(p)
@@ -202,7 +202,7 @@ func _morning() -> void:
 		var q := G.players[i]; q.yaw = G.days.out_yaw(); q.cam_yaw = q.yaw; q.cam_pitch = -0.12; q._focus = Vector3.ZERO; q.skated = 0.0; q.wave = 0.0
 		if i > 0: var o := p.position + Basis(Vector3.UP, p.yaw) * Vector3([0.0, 1.0, -1.0, 2.0][i], 0, [0.0, 0.5, 0.6, 0.9][i]); o = w.push_out(o, 0.27); q.position = w.at(o.x, o.z)
 	var by := G.days.home * Vector3(-1.5, 0, 7.6); G.dog.position = w.at(by.x, by.z); G.dog.mode = "follow"; G.dog.pet = 0.0; G.dog.vel = Vector3.ZERO; G.cat.morning(); G.uni.morning(); G.dragon.morning(); G.herd.morning(); G.house.morning(); G.santa.morning(); G.visit.morning(); if G.dog.home: G.dog.to_rug()
-	G.pets.morning(); G.feast.morning()
+	G.pets.morning(); G.feast.morning(); G.grocery.morning()
 	for k in G.kids: k.reset_physics_interpolation()
 	for s in sleds: s.reset_physics_interpolation()
 	G.days.place(); G.goods.morning(); G.ui.refresh_list(); for q in G.players: q.after(0.016)
@@ -316,6 +316,7 @@ func options() -> Array:
 	if G.cook.up(p): return G.cook.offer(p)
 	if G.naughty.busy(p): return []      # your hands are full, and so is your collar
 	if G.fish.at(p): return G.fish.offer(p)
+	var eat_: Array = G.grocery.warm.meal(p); if not eat_.is_empty(): return eat_
 	if House.here(p): return G.house.offer(p)
 	var rail: Array = G.line.offer(p); if not rail.is_empty(): return rail
 	if Places.there(p): var near := G.places.offer(p); if not near.is_empty(): return near

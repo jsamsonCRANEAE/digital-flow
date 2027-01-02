@@ -111,9 +111,9 @@ func _model(id: String, then: Callable) -> void:
 	if _meshes.has(id): then.call(_meshes[id]); return
 	if _wait.has(id): _wait[id].append(then); return
 	_wait[id] = [then]; _build += 1; var box := []; box.append(MK.soon(_cubes.bind(id), func() -> void: _made(id, box[0])))
-func _cubes(id: String) -> MeshInstance3D: return (GroceryBuild.gear(id) if id.begins_with("w_") else Stock.heap(id.substr(4)) if id.begins_with("bin_") else (Foods.fish(Grocer.today(SHOP), 0.34) if id.begins_with("fish") else Stock.model(id))).cubes(fine(id), G.soft_mat, false)
+func _cubes(id: String) -> MeshInstance3D: return (GroceryBuild.gear(id) if id.begins_with("w_") else HotCorner.food(id.substr(2)) if id.begins_with("f_") else HotCorner.model(id) if id.begins_with("h_") else Stock.heap(id.substr(4)) if id.begins_with("bin_") else (Foods.fish(Grocer.today(SHOP), 0.34) if id.begins_with("fish") else Stock.model(id))).cubes(fine(id), G.soft_mat, false)
 func _made(id: String, n: MeshInstance3D) -> void: _build -= 1; _meshes[id] = n.mesh; n.free(); var l: Array = _wait[id]; _wait.erase(id); for f: Callable in l: f.call(_meshes[id])
-static func fine(id: String) -> float: return 0.0118 if id == "apple" else float(GroceryBuild.FINE.get(id, 0.0125)) if id.begins_with("w_") else 0.0140 if Foods.ROOT.has(id) or id in ["pear", "plum", "clementine", "newpotato", "chanterelle"] else (0.02 if id.begins_with("bin_") else 0.0125)
+static func fine(id: String) -> float: return 0.0118 if id == "apple" else float(GroceryBuild.FINE.get(id, 0.0125)) if id.begins_with("w_") else (0.0167 if id.begins_with("h_kettle") or id == "h_spit" else 0.0125) if id.begins_with("h_") or id.begins_with("f_") else 0.0140 if Foods.ROOT.has(id) or id in ["pear", "plum", "clementine", "newpotato", "chanterelle"] else (0.02 if id.begins_with("bin_") else 0.0125)
 func thing(id: String) -> MeshInstance3D: var n := MeshInstance3D.new(); n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.layers = 3; _model(id, func(m: Mesh) -> void: if is_instance_valid(n): n.mesh = m); return n
 func _show(one: Stock.Spot) -> void: # the first ones in the list are gone, the others lie there. Where and what colour, always both and for the whole heap: with motion blur on, the engine forgets the colour of a thing that is only moved, and it turns black
 	var n: MultiMeshInstance3D = heaps.get(one.id); if n == null: return
@@ -134,6 +134,7 @@ const CHALK := Color("f4f1e6")
 static func write(m: MK, text: String, t: Transform3D, s: float, c: Color, glow := 0.10) -> void:
 	var w := text.length() * 6 - 1
 	for i in text.length():
+		if text[i] == "'": for y in 2: _dot(m, t * Transform3D(Basis(), Vector3((i * 6 + 2 - w / 2.0 + 0.5) * s, (2 - y) * s, 0)), s * 0.5, s * 0.5, c, glow)
 		if not Station.ABC.has(text[i]): continue
 		for y in 5: for x in 5: if int(Station.ABC[text[i]][y]) >> (4 - x) & 1: _dot(m, t * Transform3D(Basis(), Vector3((i * 6 + x - w / 2.0 + 0.5) * s, (2 - y) * s, 0)), s * 0.5, s * 0.5, c, glow)
 ## A pine cone, as it stands on every ticket.
@@ -222,14 +223,14 @@ func _physics_process(dt: float) -> void:
 # ---------------------------------------------------------------- sitting, and what the two buttons do
 func _free(i: int, but: Player) -> bool: return not G.kids.any(func(k: Kid) -> bool: return k != but and k.mode == "sit" and here(k) and (k.position - O - (SEATS[i][0] as Vector3)).length() < 0.4)
 func seat(p: Player) -> int:
-	var best := -1; var far := 0.85; var q := p.position - O
+	var best := -1; var far := 0.72; var q := p.position - O
 	for i in SEATS.size(): var d := Vector2(q.x - SEATS[i][0].x, q.z - SEATS[i][0].z).length(); if d < far and _free(i, p): far = d; best = i
 	return best
 func use(p: Player, i: int) -> void: G.sfx.play("cushion", O + SEATS[i][0], -6.0, randf_range(0.92, 1.08)); p.crouch = false; p.idle = 0.0; p.sit_at(O + SEATS[i][0], SEATS[i][1]); p.look_in(p.yaw + (0.5 if i < 3 else -0.35), -0.20, 0.9, 4.0); p._sqv -= 2.0
 func rise(p: Player) -> void:
 	var q := p.position - O; var a := push_out(O + Vector3(q.x, 0, 1.95 if q.z < 3.1 else 3.68), 0.24); p.mode = "free"; p.position = Vector3(a.x, O.y, a.z); p.vel = Vector3.ZERO; p.grounded = true; p.vy = 0.0; p._sqv += 3.0; p.reset_physics_interpolation(); p._was_at = p.position
 func offer(p: Player) -> Array:
-	if p.mode == "sit": return ["jump", "Stand up", p.stand_up] if p.cozy > 0.6 else []
+	if p.mode == "sit": var eat: Array = G.feast.offer(p); return eat if not eat.is_empty() else ["jump", "Stand up", p.stand_up] if p.cozy > 0.6 else []
 	if p.mode != "free" or not whole(): return []
 	if carry.cart(p).act != "": return carry.offer(p)
 	var q := p.position - O; if G.flat(q - Vector3(GroceryBuild.DOOR, 0, 4.15)).length() < 0.95: return ["interact", "Go outside", go.bind(p, false)]
@@ -271,5 +272,7 @@ func thanks(p: Player, _ids: Array) -> void: barley.say("Thank you%s. See you so
 func queue_waits(_p: Player) -> bool: return false
 
 # ---------------------------------------------------------------- night, the title, and remembering
-func dump() -> Dictionary: return {"been": been}
-func restore(d: Dictionary) -> void: been = d.get("been", false)
+func dump() -> Dictionary: return {"been": been, "meals": warm.dump()}
+func restore(d: Dictionary) -> void: been = d.get("been", false); warm.restore(d.get("meals", {}))
+## Good night, or back to the title: whoever worked puts things down.
+func morning() -> void: carry.clear(); warm.clear(); for c: Clerk in [barley, millet]: if c: c.position = c.post; c.way.clear(); c.goal = Vector3.INF; c.hands = [Vector3.INF, Vector3.INF]; c.eyes_on = Vector3.INF; c.reset_physics_interpolation()
