@@ -1,5 +1,6 @@
 // Robustness checks for the audio engine. Prints one line per check, exits 1 on any failure.
 #include "../src/Params.hpp"
+#include "../src/Dice.hpp"
 #include <cstdlib>
 #include <random>
 #include <xmmintrin.h>
@@ -285,6 +286,23 @@ int main() {
         std::snprintf(t, sizeof t, "Drift moves the pitch, %.0f Hz (cents)", sr); check(t, on > off + 1.5 && on < 14, on);
         std::snprintf(t, sizeof t, "Drift moves overtones apart, %.0f Hz (correlation)", sr); check(t, std::fabs(tOn) < 0.5, tOn);
         std::snprintf(t, sizeof t, "pitch stays put without it, %.0f Hz (cents)", sr); check(t, off < 4, off);
+    }
+    {   // the Random button: same key, same loudness, no peaks through the top, and never the same sound twice
+        dice::Taster taster; dice::Cook cook(11); std::vector<dice::Print> known; const auto never = [] { return false; };
+        float from[kParamCount]; for (uint32_t i = 0; i < kParamCount; ++i) from[i] = kParams[i].def; for (uint32_t i = 0; i < kPresetParams; ++i) from[i] = kPresets[6].v[i];
+        from[pDrop] = 4; from[pTape] = -1; from[pGuitar3] = 5;
+        double off = 0, peak = -99, close = 99; bool kept = true, valid = true, named = true;
+        for (int n = 0; n < 4; ++n) {
+            const dice::Roll r = dice::explore(cook, taster, from, known, 2, never); valid = valid && r.ok; named = named && r.name.size() > 4 && r.name.size() < 28;
+            kept = kept && r.v[pDrop] == 4 && r.v[pTape] == -1 && r.v[pGuitar3] == 5 && r.v[pWhammy] == 0 && r.v[pBypass] == 0;
+            for (uint32_t i = 0; i < kParamCount; ++i) valid = valid && r.v[i] >= kParams[i].min && r.v[i] <= kParams[i].max;
+            off = std::max(off, double(r.loud - dice::kLoud)); peak = std::max(peak, double(r.peak)); if (n) close = std::min(close, double(dice::nearest(r.print, known))); known.push_back(r.print);
+        }
+        check("random: rolls are complete and in range", valid, 0); check("random: drop, tape pitch and guitar match are left alone", kept, 0); check("random: every roll has a name", named, 0);
+        check("random: none louder than the presets (dB)", off < 0.6, off); check("random: highest peak (dBFS)", peak < -0.8, peak); check("random: closest to anything known", close > 0.15, close);
+        from[pRockOn] = 0; const dice::Roll lone = dice::explore(cook, taster, from, known, 1, never); check("random: Rockman was off, so nothing drops in pitch", lone.v[pDrop] == 0, lone.v[pDrop]);
+        from[pRockOn] = 1; from[pOutput] = -9; dice::Roll now; std::copy(from, from + kParamCount, now.v); taster.taste(now, never); const dice::Roll v = dice::vary(cook, taster, from, 2, never); const double d = dice::distance(now.print, v.print);
+        check("vary: keeps the loudness it found (dB)", v.ok && std::fabs(v.loud - now.loud) < 2.1, v.loud - now.loud); check("vary: changed, but related", d > 0.02 && d < 1.2, d);
     }
     {   // the fast maths against the real thing
         double e = 0, sn = 0, at = 0, cb = 0;

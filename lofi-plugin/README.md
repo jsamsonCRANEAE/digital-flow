@@ -2,7 +2,7 @@
 
 A lofi effect with a second, separate effect called **Rockman**: direct-recorded baritone guitar in the style of mk.gee. It comes as VST3, CLAP and VST2, 64-bit Windows.
 
-**Download the 1.7 beta:** [`dist/LofiFilter-Windows-VST3.zip`](dist/LofiFilter-Windows-VST3.zip). [`BETA.txt`](BETA.txt) says what to test and report. It passes Steinberg's validator and runs in Wine, but hasn't been tried in a real Windows DAW yet.
+**Download the 1.8 beta:** [`dist/LofiFilter-Windows-VST3.zip`](dist/LofiFilter-Windows-VST3.zip). [`BETA.txt`](BETA.txt) says what to test and report. It passes Steinberg's validator and runs in Wine, but hasn't been tried in a real Windows DAW yet.
 
 ![The plugin window](docs/screenshot.png)
 
@@ -105,6 +105,18 @@ Where the ideas come from: [Gearnews](https://www.gearnews.com/the-mk-gee-guitar
 Measured against his records, Ghost brings the sound closer. Burst makes no difference in small amounts, and Glue takes it slightly further away. See "How close" below. Burst, Glue and Swell are there as effects, not as part of the match.
 
 Play, Echo and Pedals work while Rockman is on.
+
+### Random and Vary
+
+**RANDOM** makes a new sound, and **VARY** makes a relative of the one you have. The arrows on RANDOM go back and forward through everything rolled while the window is open, so a good one is never lost. Save keeps it, with its name already filled in.
+
+It's more than a throw of the dice:
+
+- **It cooks.** Each sound gets a body, a room, some movement and a texture, each from a range that works, with a limit on how much can go on at once. Drop, Tape Pitch and your guitar match are left alone and grain pitches are octaves or fifths, so you stay in the key of the song.
+- **It listens.** Every candidate plays a short phrase that you don't hear. Broken, dull, harsh or boomy ones are thrown away, and the rest are set to the loudness of the factory presets.
+- **It explores.** It picks sounds unlike anything you've rolled before, factory presets included. What you've heard is remembered between sessions in `%APPDATA%\Lofi Filter\explored.txt`. Delete that file to start over.
+
+Of 200 blind draws of every setting, 28% failed those checks, and no roll leaves without passing them. Played on four guitars, three of them recordings of real players, nine out of ten of 60 rolls stayed within 4 dB of the typical one, and the loudest was 4.5 dB above it. A telephone is never rolled on a dropped guitar: it cuts off the very notes that were dropped.
 
 ### Tools
 
@@ -294,7 +306,7 @@ sudo apt install cmake git zip g++-mingw-w64-x86-64-posix
 | `src/LofiPlugin.cpp`, `src/LofiUI.cpp` | Plugin and interface, built on [DPF](https://github.com/DISTRHO/DPF) |
 | `art/` | Blender Cycles scenes for the whole interface. `layout.py` holds every position |
 | `assets/lofi.pak` | The rendered frames |
-| `tests/` | `render.cpp` processes a WAV offline, `checks.cpp` stress-tests the engine, `judge.py` compares a change with an earlier version on every preset: sound and CPU |
+| `tests/` | `dice.cpp` rolls the Random button by the hundred, `render.cpp` processes a WAV offline, `checks.cpp` stress-tests the engine, `judge.py` compares a change with an earlier version on every preset: sound and CPU |
 | `patches/` | A DPF fix for parameter changes sent while the transport is stopped |
 
 To re-render the artwork, install Blender's Python module (`pip install bpy`) plus `numpy`, `scipy`, `pillow` and `fonttools`, then in `art/`:

@@ -3,6 +3,7 @@
 #include "DistrhoUI.hpp"
 #include "Assets.hpp"
 #include "Params.hpp"
+#include "Roller.hpp"
 #include "UserPresets.hpp"
 #include "nanovg.h"
 
@@ -213,7 +214,7 @@ protected:
         const int hg = grainsOpen && !menuOpen ? grainAt(x, y) : -1;
         if (hg != hoverGrain) { hoverGrain = hg; dirty = true; }
         const int hc = menuOpen ? -1 : chipAt(x, y);
-        if (hc != hoverChip) { hoverChip = hc; dirty = true; }
+        if (hc != hoverChip) { hoverChip = hc; dirty = true; if (hc == layout::kChip_random || hc == layout::kChip_vary) roller.warm(values); }      // a head start
         const MouseCursor c = inGrip(x, y) ? kMouseCursorUpLeftDownRight : hk >= 0 ? kMouseCursorUpDown
                             : (hb >= 0 || hc >= 0 || hg >= 0 || hoverRow >= 0 || inside(layout::kDisplay, x, y)) ? kMouseCursorHand : kMouseCursorArrow;
         if (c != cursor) { cursor = c; setCursor(c); }
@@ -301,6 +302,9 @@ private:
     bool naming = false, untouched = true, usedB = false;
     std::string newName;
     Spring cents;
+    Roller roller;
+    int rolling = 0, pastAt = -1;                                  // 1 a new sound is on its way, 2 a variation
+    std::string diceName;
     float tunerFade = 0, tunerHeard = 0;
     bool grainsOpen = false;                                       // the granular screen over the picture
     float grainFade = 0, grainDue = 0, freezeLamp = 0;
@@ -471,6 +475,12 @@ private:
                 grainsOpen = false;
                 show(layout::kHero_strings);
                 break;
+            case layout::kChip_random: {
+                const layout::Rect& r = layout::kChips[c];
+                if (x < r.x + 24.f) travel(-1); else if (x > r.x + r.w - 24.f) travel(1); else roll(1);
+                break;
+            }
+            case layout::kChip_vary: roll(2); break;
             case layout::kChip_grains:
                 grainsOpen = !grainsOpen;
                 if (grainsOpen && on(pTunerOn)) { editParameter(pTunerOn, true); setValue(pTunerOn, 0.f); editParameter(pTunerOn, false); }
@@ -478,9 +488,73 @@ private:
                 break;
         }
     }
+    // ------------------------------------------------------------ the dice
+    using Sound = std::array<float, kPresetParams + 1 + kPlayCount + kPedalCount + kGrainCount>;
+    struct Past { Sound s; std::string name; int preset; bool edited; };
+    std::vector<Past> past;                                        // everything rolled while the window is open, and what came before it
+    void keepPast() {                                                // the sound now, before it changes
+        const Past p{sound(), diceName, preset, presetEdited};
+        if (pastAt >= 0 && pastAt < int(past.size())) past[size_t(pastAt)] = p;
+        else { past.push_back(p); pastAt = int(past.size()) - 1; }
+    }
+    void roll(int kind) {
+        if (rolling) return;
+        roller.warm(values);
+        if (kind == 2) roller.askVariation(values);
+        rolling = kind;
+        lastTouch = clock;
+        kick(0.7f);
+        pollDice();
+    }
+    void pollDice() {
+        if (!rolling) return;
+        dice::Roll r;
+        if (rolling == 2) {
+            const int got = roller.takeVariation(r);
+            if (got == 0) return;
+            if (got < 0) { rolling = 0; say("VARY", "Nothing close enough"); return; }
+            const std::string was = preset >= 0 || !diceName.empty() ? presetName(preset) : "My Sound";
+            r.name = nextOf(was);
+        } else if (!roller.take(r)) return;
+        keepPast();
+        const bool rockWasOff = values[pRockOn] < 0.5f;
+        for (uint32_t i = 0; i < kParamCount; ++i) if (dice::touches(i) || (i == pDrop && rockWasOff && rolling == 1)) put(i, r.v[i], true);
+        put(pGrainFreeze, 0.f, true);
+        landed(rolling == 2 ? "VARIATION" : "RANDOM", r.name, -1, false);
+        past.resize(size_t(pastAt + 1));
+        past.push_back({sound(), diceName, preset, presetEdited});
+        if (past.size() > 100) past.erase(past.begin());
+        pastAt = int(past.size()) - 1;
+        Roller::remember(r.print);
+        rolling = 0;
+        roller.warm(values);
+    }
+    void travel(int d) {
+        if (rolling || past.empty() || pastAt + d < 0 || pastAt + d >= int(past.size())) return;
+        keepPast();
+        pastAt += d;
+        const Past p = past[size_t(pastAt)];
+        applySound(p.s);
+        landed(d < 0 ? "BACK" : "FORWARD", p.name, p.preset, p.edited);
+    }
+    void landed(const char* title, const std::string& name, int which, bool edited) {
+        for (int k = 0; k < layout::kKnobCount; ++k) knob[k].delay = 0.018f * float(k < 9 ? k : k < 16 ? k - 9 : k - 16);
+        diceName = name; preset = which; presetEdited = edited;
+        say(title, presetName(which));
+        show(idleScene());
+        flash = 0.5f; kick(0.9f);
+    }
+    // "Amber Dust" -> "Amber Dust 2" -> "Amber Dust 3"
+    static std::string nextOf(const std::string& s) {
+        const size_t gap = s.find_last_of(' ');
+        if (gap != std::string::npos && gap + 1 < s.size() && s.find_first_not_of("0123456789", gap + 1) == std::string::npos && s.size() - gap < 5) return s.substr(0, gap + 1) + std::to_string(std::atoi(s.c_str() + gap + 1) + 1);
+        return s.substr(0, 25) + " 2";
+    }
+
     void startNaming() {
         grainsOpen = false;
-        const std::string base = preset >= int(kPresetCount) && presetEdited ? "" : preset >= 0 ? presetName(preset) : "My Sound";
+        const bool rolled = preset < 0 && !diceName.empty();
+        const std::string base = (preset >= int(kPresetCount) && presetEdited) || rolled ? "" : preset >= 0 ? presetName(preset) : "My Sound";
         if (base.empty()) newName = presetName(preset);              // editing one of your own: suggest overwriting it
         else for (int n = 2; n < 1000; ++n) {
             newName = base + " " + std::to_string(n);
@@ -515,7 +589,7 @@ private:
         } else formatValue(p, values[p], v, n);
     }
     void drawTools() {
-        static const char* names[] = {"", "", "", "", "SAVE", "TUNER", "GRAINS"};
+        static const char* names[] = {"", "", "", "", "SAVE", "TUNER", "GRAINS", "RANDOM", "VARY"};
         save();
         fontFace("bold"); fontSize(10.f); textAlign(ALIGN_CENTER | ALIGN_MIDDLE);
         for (int c = layout::kChip_ab; c < layout::kChipCount; ++c) {
@@ -532,6 +606,18 @@ private:
                     fillColor(k == ab ? Color(255, 236, 218) : rgba(255, 196, 150, a * 2 / 3));
                     text(x, cy, k ? "B" : "A", nullptr);
                 }
+                continue;
+            }
+            if (c == layout::kChip_random) {                         // arrows through what was rolled so far
+                for (int d = -1; d <= 1; d += 2) {
+                    const bool can = d < 0 ? pastAt > 0 : pastAt + 1 < int(past.size());
+                    const float ax = cx + float(d) * (r.w * 0.5f - 12.f);
+                    beginPath(); moveTo(ax - float(d) * 2.5f, cy - 4.5f); lineTo(ax + float(d) * 2.5f, cy); lineTo(ax - float(d) * 2.5f, cy + 4.5f);
+                    strokeColor(rgba(255, 150, 95, can ? int(150 + 105 * h) : 45)); strokeWidth(1.6f); lineCap(ROUND); stroke();
+                }
+            }
+            if ((c == layout::kChip_random && rolling == 1) || (c == layout::kChip_vary && rolling == 2)) {
+                for (int k = 0; k < 3; ++k) { beginPath(); circle(cx + float(k - 1) * 11.f, cy, 2.f + 1.4f * std::max(0.f, float(std::sin(clock * 9.0 - k * 0.9)))); fillColor(rgba(255, 190, 140, 255)); fill(); }
                 continue;
             }
             fillColor(rgba(255, 214, 180, a));
@@ -838,7 +924,7 @@ private:
         const int n = int(kPresetCount + mine.size());
         applyPreset(((preset < 0 ? (d > 0 ? -1 : 0) : preset) + d + n) % n, true);
     }
-    const char* presetName(int n) const { return n < 0 ? "Custom" : n < int(kPresetCount) ? kPresets[n].name : size_t(n) < kPresetCount + mine.size() ? mine[size_t(n) - kPresetCount].name.c_str() : "Custom"; }
+    const char* presetName(int n) const { return n < 0 ? (diceName.empty() ? "Custom" : diceName.c_str()) : n < int(kPresetCount) ? kPresets[n].name : size_t(n) < kPresetCount + mine.size() ? mine[size_t(n) - kPresetCount].name.c_str() : "Custom"; }
     void put(uint32_t i, float v, bool tellHost) {
         if (values[i] == v) return;
         values[i] = v;
@@ -846,7 +932,6 @@ private:
         syncKnob(i);
     }
     // Everything a preset holds: the sound, not bypass, the guitar match or the tuner.
-    using Sound = std::array<float, kPresetParams + 1 + kPlayCount + kPedalCount + kGrainCount>;
     static uint32_t soundParam(size_t k) { return k < kPresetParams ? uint32_t(k) : k == kPresetParams ? uint32_t(pVoice) : k <= kPresetParams + kPlayCount ? kPlay + uint32_t(k - kPresetParams - 1) : k <= kPresetParams + kPlayCount + kPedalCount ? kPedal + uint32_t(k - kPresetParams - 1 - kPlayCount) : kGrain + uint32_t(k - kPresetParams - 1 - kPlayCount - kPedalCount); }
     Sound sound() const { Sound s; for (size_t k = 0; k < s.size(); ++k) s[k] = values[soundParam(k)]; return s; }
     void applySound(const Sound& s) { for (size_t k = 0; k < s.size(); ++k) if (soundParam(k) != pWhammy) put(soundParam(k), s[k], true); }
@@ -866,6 +951,7 @@ private:
             knob[k].delay = 0.018f * float(k < 9 ? k : k < 16 ? k - 9 : k - 16);
         preset = n;
         presetEdited = false;
+        diceName.clear();
         say("PRESET", presetName(n));
         show(idleScene());
         kick(0.8f);
@@ -899,6 +985,7 @@ private:
         ease(rockLamp, on(pRockOn) && powered ? 1.f : 0.f, 0.07f);
         ease(flash, 0.f, 0.16f);
         ease(menuFade, menuOpen ? 1.f : 0.f, 0.05f);
+        if (rolling) { pollDice(); moving = true; }
         followLearning();
         if (followTuner(dt) || naming) moving = true;
         ease(tunerFade, on(pTunerOn) ? 1.f : 0.f, 0.08f);
@@ -1150,7 +1237,7 @@ private:
     void drawDisplay() {
         const layout::Rect& r = layout::kDisplay;
         char name[40];
-        std::snprintf(name, sizeof name, "%s%s", presetName(preset), presetEdited && preset >= 0 ? " *" : "");
+        std::snprintf(name, sizeof name, "%s%s", presetName(preset), presetEdited && (preset >= 0 || !diceName.empty()) ? " *" : "");
         save();
         scissor(r.x, r.y, r.w, r.h);
         glow(r.x + r.w * 0.5f, r.y + r.h * 0.5f, 4, 90, Color(255, 130, 60), 0.10f * power);

@@ -1,4 +1,4 @@
-LOFI FILTER 1.7 BETA - what's new and what to test
+LOFI FILTER 1.8 BETA - what's new and what to test
 ==================================================
 
 Install it as described in INSTALL.txt, replacing any older LofiFilter.vst3.
@@ -8,6 +8,13 @@ ABLETON LIVE
  Plug-In System Folders" > Rescan. If you set a Track Delay of -11 ms for the
  1.1 beta, put it back to 0: Live now lines the track up by itself.
  Automation and mappings made with 1.1 need to be made again. Settings are kept.
+
+NEW IN 1.8
+ - RANDOM: a new sound on every press. It stays in your key, checks each sound
+   before you hear it, matches the volume, and steers away from everything you
+   have already heard. The arrows step back and forward.
+ - VARY: a relative of the sound you have.
+ - SAVE keeps a roll under its own name.
 
 NEW IN 1.7
  - GRAINS: a granular effect with its own screen. Press GRAINS above the Glue

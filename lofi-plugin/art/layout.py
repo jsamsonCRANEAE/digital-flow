@@ -68,7 +68,7 @@ HEROES = {
 }
 HERO_PX = (840, 540)
 # recessed slots drawn by the interface: voice, match, A/B, copy, save, tuner
-CHIPS = [("voice", 474, 378, 232, 19), ("match", 966, 378, 158, 19), ("ab", 62, 343, 56, 19), ("copy", 123, 343, 73, 19), ("save", 201, 343, 60, 19), ("tuner", 266, 343, 60, 19), ("grains", 1022, 541, 102, 19)]
+CHIPS = [("voice", 474, 378, 232, 19), ("match", 966, 378, 158, 19), ("ab", 62, 343, 56, 19), ("copy", 123, 343, 73, 19), ("save", 201, 343, 60, 19), ("tuner", 266, 343, 60, 19), ("grains", 1022, 541, 102, 19), ("random", 858, 309, 110, 19), ("vary", 1012, 309, 110, 19)]
 
 
 def header():
